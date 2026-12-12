@@ -15,9 +15,13 @@ if (root) {
   const crowd = root.querySelector('[data-people-crowd]');
   const faces = root.querySelector('[data-people-faces]');
   const count = root.querySelector('[data-people-count]');
-  const PAGE = 48; // follow state is read in batches of 60; spotlight (6) + one page stays within one
+  const sort = root.querySelector('[data-people-sort]');
+  const reset = root.querySelector('[data-people-reset]');
+  const rotate = root.querySelector('[data-people-rotate]');
+  const PAGE = 24;
+  let start = 0, failed = false;
   const TONES = ['#526c89', '#a06936', '#397373', '#715a92', '#2f765c', '#b0562f', '#386981', '#666489'];
-  let people = [], shown = PAGE, filter = 'all', query = '', next = 0, loading = false, firstPaint = true;
+  let people = [], shown = PAGE, filter = 'all', query = '', next = 0, loading = false;
   const el = (tag, className, text) => { const node = document.createElement(tag); if (className) node.className = className; if (text != null) node.textContent = text; return node; };
   const roleOf = person => person.role === 'browser' ? 'browser' : 'maker';
   const idHref = person => '/creator?id=' + encodeURIComponent(person.id);
@@ -41,8 +45,8 @@ if (root) {
     return name;
   };
 
-  const card = (person, index) => {
-    const item = el('li', 'people-card'); item.style.setProperty('--i', String(Math.min(index, 11)));
+  const card = person => {
+    const item = el('li', 'people-card');
     const link = el('a', 'people-link'); link.href = hrefOf(person);
     const copy = el('span', 'people-copy');
     copy.append(nameLine(person));
@@ -55,8 +59,8 @@ if (root) {
     return item;
   };
 
-  const spotCard = (person, index) => {
-    const item = el('li', 'people-spot'); item.style.setProperty('--i', String(index));
+  const spotCard = person => {
+    const item = el('li', 'people-spot');
     const link = el('a', 'people-spot-link'); link.href = hrefOf(person);
     link.append(avatar(person, 'people-avatar is-large'), nameLine(person), el('span', 'people-about', person.headline || person.bio));
     item.append(link);
@@ -67,13 +71,27 @@ if (root) {
 
   const visible = () => {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-    return people.filter(person => (filter === 'all' || roleOf(person) === filter)
-      && words.every(word => `${person.name} ${person.headline || ''} ${person.bio || ''}`.toLowerCase().includes(word)));
+    const matches = people.filter(person => (filter === 'all' || roleOf(person) === filter)
+      && words.every(word => `${person.name} ${person.headline || ''} ${person.bio || ''} ${person.path?.split('/').pop() || ''}`.toLowerCase().includes(word)));
+    return sort.value === 'name' ? matches.sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity:'base' })) : matches;
   };
 
-  // Makers with a photo and a line about them, newest first. Shown only on the unfiltered view.
-  // Three or six different people (one per name), so the row is always full and never repeats.
-  const spotlightPeople = () => { const names = new Set(); const picks = people.filter(person => { const key = String(person.name).trim().toLowerCase(); if (roleOf(person) !== 'maker' || !person.logoUrl || !(person.headline || person.bio) || names.has(key)) return false; names.add(key); return true; }); return picks.slice(0, picks.length >= 6 ? 6 : 3); };
+  // Only feature public makers with context for the reader. Keep the list stable during search.
+  const renderSpotlight = () => {
+    const names = new Set();
+    const spots = people.filter(person => {
+      const key = person.name.trim().toLowerCase();
+      if (roleOf(person) !== 'maker' || !person.logoUrl || !(person.headline || person.bio) || names.has(key)) return false;
+      names.add(key);
+      return true;
+    });
+    spotlight.hidden = filter !== 'all' || !!query || spots.length < 3;
+    rotate.hidden = spots.length <= 3;
+    if (spotlight.hidden) { spotList.replaceChildren(); return; }
+    const picks = Array.from({ length:3 }, (_, i) => spots[(start+i) % spots.length]);
+    spotList.replaceChildren(...picks.map(spotCard));
+  };
+  rotate.addEventListener('click', () => { start += 1; renderSpotlight(); });
 
   const renderCrowd = () => {
     if (!people.length) { crowd.hidden = true; return; }
@@ -85,16 +103,18 @@ if (root) {
 
   const render = () => {
     const matches = visible();
-    const spots = filter === 'all' && !query ? spotlightPeople() : [];
-    spotlight.hidden = spots.length < 3;
-    spotList.replaceChildren(...(spots.length >= 3 ? spots.map(spotCard) : []));
+    renderSpotlight();
+    reset.hidden = !(query || filter !== 'all') || matches.length > 0;
     list.replaceChildren(...matches.slice(0, shown).map(card));
-    list.classList.toggle('is-entering', firstPaint); firstPaint = false;
     more.hidden = matches.length <= shown && next == null;
+    more.textContent = failed ? 'Try again' : 'Show more members';
     renderCrowd();
-    if (!people.length) status.textContent = 'No public profiles yet. Be the first.';
+    if (failed) status.textContent = 'Couldn’t load members. Please try again.';
+    else if (!people.length) status.textContent = 'No public profiles yet. Be the first.';
+    else if (!matches.length && next != null) status.textContent = 'No matches in the loaded members. Load more to keep looking.';
     else if (!matches.length) status.textContent = query ? `No one matches “${query}”.` : 'No one here yet.';
     else status.textContent = `${matches.length}${next != null ? '+' : ''} ${matches.length === 1 ? 'person' : 'people'}`;
+    status.classList.toggle('is-quiet', !!matches.length && !query && filter === 'all' && !failed);
   };
 
   const load = async () => {
@@ -103,23 +123,36 @@ if (root) {
     try {
       const response = await fetch('/api/creator-profile?action=discover' + (next ? `&offset=${next}` : ''), { cache: 'no-store', signal: AbortSignal.timeout(12000) });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw Error(data.error || 'People are temporarily unavailable.');
+      if (!response.ok || !Array.isArray(data.creators)) throw Error('Invalid directory response');
+      failed = false;
       const seen = new Set(people.map(person => person.id));
-      people = people.concat((data.creators || []).filter(person => person?.id && person.name && !seen.has(person.id)));
-      next = Number.isInteger(data.next) ? data.next : null;
+      for (const person of data.creators) {
+        if (!person?.id || !person.name || seen.has(person.id)) continue;
+        seen.add(person.id);
+        people.push(person);
+      }
+      next = Number.isInteger(data.next) && data.next > next ? data.next : null;
       render();
-    } catch (error) {
-      status.textContent = error.name === 'TimeoutError' ? 'People are taking too long to load. Try again shortly.' : (error.message || 'People are temporarily unavailable.');
+    } catch {
+      failed = true;
+      render();
     } finally { loading = false; more.disabled = false; }
   };
 
   more.addEventListener('click', async () => {
-    shown += PAGE;
+    if (!failed) shown += PAGE;
     if (visible().length < shown && next != null) await load();
-    render();
+    else render();
+  });
+  sort.addEventListener('change', render);
+  reset.addEventListener('click', () => {
+    clearTimeout(typing);
+    query = search.value = '';
+    filters[0].click();
+    search.focus();
   });
   let typing = 0;
-  search.addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(() => { query = search.value.trim().slice(0, 60); shown = PAGE; render(); }, 120); });
+  search.addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(() => { query = search.value.trim().slice(0, 100); shown = PAGE; render(); }, 120); });
   for (const button of filters) button.addEventListener('click', () => {
     filter = button.dataset.peopleFilter; shown = PAGE;
     filters.forEach(item => item.setAttribute('aria-pressed', String(item === button)));

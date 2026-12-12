@@ -225,8 +225,8 @@ for (const width of [390, 1280]) test(`People lists who to follow, filters and s
   if (action === 'follow') { const body = route.request().postDataJSON(); follows.push(body); return route.fulfill({ json: { following: body.operation === 'follow' } }); }
   return route.fulfill({ status: 404, json: {} });
  });
- await page.goto(base + '/people');
- await expect(page.getByRole('heading', { level: 1, name: 'People' })).toBeVisible();
+ await page.goto(base + '/community');
+ await expect(page.getByRole('heading', { level: 1, name: 'Community' })).toBeVisible();
  const cards = page.locator('.people-card');
  await expect(cards).toHaveCount(4);
  await expect(page.locator('[data-people-status]')).toHaveText('4 people');
@@ -261,7 +261,7 @@ for (const width of [390, 1280]) test(`People spotlights makers with a photo, in
   if (url.searchParams.get('logo')) return route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect width="8" height="8"/></svg>' });
   return route.fulfill({ json: { creators: crowd } });
  });
- await page.goto(base + '/people');
+ await page.goto(base + '/community');
  await expect(page.locator('.people-card')).toHaveCount(7);
  // Five makers have a photo and a headline: the spotlight shows a full row of three.
  await expect(page.locator('.people-spot')).toHaveCount(3);
@@ -295,4 +295,36 @@ for (const width of [390, 1280]) test(`profile links show real brand marks and a
  await expect(email).toHaveText('hello@ada.dev');
  await expect(page.getByRole('link', { name: 'Threads: @ada (opens a new tab)' })).toHaveAttribute('href', 'https://www.threads.net/@ada');
  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('Community preserves old links and recovers from failed loads, empty searches and rotation',async({page})=>{
+  await page.setViewportSize({width:375,height:812});
+  const errors:string[]=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  const members=['Zed','Bri','Clare','Ari'].map((name,i)=>({
+    name, id:'55555555-5555-4555-8555-55555555555'+i,
+    headline:'Working on project '+i,role:'maker',logoUrl:'/digivated-daylight-mark.png'
+  }));
+  let attempts=0;
+  await page.route('**/api/creator-profile?action=discover*',route=>{
+    attempts++;
+    return attempts===1 ? route.fulfill({status:503,json:{}}) : route.fulfill({json:{creators:members}});
+  });
+  await page.goto(base+'/people');
+  await expect(page).toHaveURL(/\/community\/?$/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href','https://digivated.com/community');
+  await page.getByRole('button',{name:'Try again',exact:true}).click();
+  await expect(page.locator('.people-card')).toHaveCount(4);
+  await page.locator('[data-people-sort]').selectOption('name');
+  await expect(page.locator('.people-card').first()).toContainText('Ari');
+  await page.locator('[data-people-search]').fill('nothing-here');
+  await page.locator('[data-people-reset]').click();
+  await expect(page.locator('[data-people-search]')).toBeFocused();
+  await expect(page.locator('.people-card')).toHaveCount(4);
+  await page.locator('.people-jump').click();
+  await page.locator('[data-people-rotate]').click();
+  await expect(page.locator('.people-spot').first()).toContainText('Bri');
+  await expect(page.locator('.people-intro')).toHaveAttribute('href','/threads/new?forum=introductions&starter=intro-hello');
+  await expect(page.locator('.people-topics a').nth(1)).toHaveAttribute('href','/threads?forum=feedback');
+  expect(errors).toEqual([]);
 });

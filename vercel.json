@@ -245,18 +245,18 @@
       "permanent": true
     },
     {
-      "source": "/community",
-      "destination": "https://digivated.com/",
-      "permanent": false
+      "source": "/people",
+      "destination": "/community",
+      "permanent": true
     },
     {
       "source": "/community/chat",
-      "destination": "https://digivated.com/",
+      "destination": "/threads",
       "permanent": false
     },
     {
       "source": "/community/members",
-      "destination": "https://digivated.com/",
+      "destination": "/community",
       "permanent": false
     },
     {

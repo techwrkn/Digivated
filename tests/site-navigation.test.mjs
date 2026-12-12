@@ -6,13 +6,13 @@ test('shared public destinations use canonical current routes without repeated f
  const header=[...primaryLinks,...moreLinks];
  const footer=footerGroups.flatMap(group=>group.links);
  assert.equal(new Set(header.map(([href])=>href)).size,header.length);
- assert.deepEqual(primaryLinks.map(([href])=>href),['/','/discover','/threads','/people','/news','/pricing']);
+ assert.deepEqual(primaryLinks.map(([href])=>href),['/','/discover','/threads','/community','/news','/pricing']);
  assert.deepEqual(moreLinks.map(([href])=>href),['/tools','/points','/dashboard']);
  assert.equal(new Set(footer.map(([href])=>href)).size,footer.length);
  for(const [link] of [...header,...footer]){
   if(!link.startsWith('/'))continue;
   const href=link.split(/[?#]/)[0];
-  assert.ok(!['/membership','/products','/promote','/founding-members','/community'].includes(href));
+  assert.ok(!['/membership','/products','/promote','/founding-members','/people'].includes(href));
   const base=href==='/'?'/index':href;
   await readFile(new URL('../src/pages'+base+'.astro',import.meta.url)).catch(()=>readFile(new URL('../src/pages'+base+'/index.astro',import.meta.url)));
  }

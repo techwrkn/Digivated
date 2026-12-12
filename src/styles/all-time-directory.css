@@ -86,3 +86,11 @@ html[data-ascii] body .dg-dir-dialog-hint{margin:6px 0 0!important;font-family:v
   }
   #digivated-root .dg-dir .dg-dir-boost:hover { text-decoration: underline !important; }
 }
+
+/* Give the category picker more space for full names on narrow screens. */
+@layer clean-first {
+  @media(max-width:560px){
+    #digivated-root body #main .dg-dir-filters { display:grid!important; grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)!important; gap:10px!important }
+    #digivated-root body #main .dg-dir-filters select { padding-inline:10px 25px!important; font-size:14px!important;min-width:0!important }
+  }
+}

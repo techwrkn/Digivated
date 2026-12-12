@@ -31,7 +31,7 @@ export const robotDisallows = [
   '/checkout',
   '/connect-x.html',
   '/research.html',
-  '/community',
+  '/community/',
   '/video-player',
   '/launch-template',
   '/carousels',
