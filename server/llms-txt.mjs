@@ -15,6 +15,7 @@ const pages = [
   ['/pricing', 'Pricing', `Free is $${PLANS.free.priceUSD} for ${PLANS.free.limit} project and needs a verified badge for a Monday launch. Starter is a one-time $${PLANS.starter.priceUSD} payment for up to ${PLANS.starter.limit} projects. Pro is a one-time $${PLANS.member.priceUSD} payment for unlimited projects, a promotional post on X, and product testing and feedback for one project. Paid plans publish instantly and do not require a badge. Stripe handles checkout.`],
   ['/badges', 'Embed badges', 'Featured on Digivated badge styles. Any visible style qualifies a free launch. The badge links to the maker’s listing.'],
   ['/points', 'Feedback Points', 'Earn points by leaving specific feedback after visiting someone else’s project. Points from the past seven days can add a boost to your own projects in the Top directory.'],
+  ['/community', 'Community', 'Find and follow makers and browsers by name or what they build.'],
   ['/threads', 'Threads', 'Community discussions for makers. Search uses /threads?q=.'],
   ['/tools', 'Tools', 'A curated list of tools and sites for designers, makers, and founders. Visitors can upvote a link.'],
   ['/news', 'News', 'Short summaries of AI, tech, markets, security, and indie building news. Each item links to its original publisher.'],

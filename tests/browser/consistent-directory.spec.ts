@@ -17,7 +17,7 @@ for(const width of [320,390,768,1440])test(`plain pagination, category filtering
  await page.setViewportSize({width,height:950});await page.addInitScript(()=>sessionStorage.setItem('digivated-announcement-seen-v2','1'));
  await page.route('**/api/**',r=>r.fulfill({json:{items,next:null,views:12,ready:false}}));await page.goto(base+'/discover');
  await expect(page.locator('.dg-dir-row')).toHaveCount(24);
- await expect(page.locator('[data-dir-sorts]')).toHaveValue('new');
+ await expect(page.locator('[data-dir-sorts]')).toHaveValue('top');
  await expect(page.locator('.dg-meta span:first-child').first()).toHaveText('Education');
  await page.getByRole('button',{name:'Show 3 more'}).click();await expect(page.locator('.dg-dir-row')).toHaveCount(27);
  await page.getByRole('combobox',{name:'Category',exact:true}).selectOption('Education');await expect(page.locator('.dg-dir-row')).toHaveCount(1);
@@ -55,6 +55,6 @@ test('the current brand mark loads on public pages',async({page})=>{
   expect(size?.width).toBeGreaterThanOrEqual(28);
   expect(size?.height).toBe(size?.width);
   await expect.poll(()=>logo.evaluate(e=>(e as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href','/digivated-ascii-icon-transparent.png');
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href','/digivated-daylight-mark.png');
  }
 });

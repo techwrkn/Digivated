@@ -44,7 +44,7 @@
 
   .dg-footer-main {
     display: grid;
-    gap: 32px;
+    gap: 24px;
     align-items: start;
   }
 

@@ -23,5 +23,6 @@ const { active = 'home', showStart = false, showSearch = true } = Astro.props;
     </div>
   </details>
   {showStart && <a href="/threads/new" class="dg-btn dg-btn-primary dg-forum-start"><UiIcon name="plus" size={16}/>Start a thread</a>}
+  <a class="dg-forum-directory" href="/community"><span>Meet the community</span> <UiIcon name="people" size={16}/></a>
   <a class="dg-forum-directory" href="/discover"><span>Browse product discussions</span> <UiIcon name="external" size={14}/></a>
 </aside>

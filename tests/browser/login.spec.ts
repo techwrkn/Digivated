@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 test('login entry point exposes sign-in and sign-up email flows', async ({ page }) => {
   await page.route('**/api/project-account?action=config', route => route.fulfill({ json: { ready: false } }));
@@ -23,8 +23,7 @@ test('login entry point exposes sign-in and sign-up email flows', async ({ page 
   await expect(page.getByText('Account sign-in is temporarily unavailable.')).toBeVisible();
 });
 
-test('verified account keeps notifications, menu, welcome, and sign-out usable at both layouts', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 900 });
+async function seedMember(page: Page) {
   const email = 'verified-builder-with-a-long-account-name@example.invalid';
   const user = { id: '4ad90c9b-5666-482d-899c-d0d3ef41ee46', email, email_confirmed_at: '2026-10-23T00:00:00Z', role: 'authenticated', aud: 'authenticated' };
   const expires = Math.floor(Date.now() / 1000) + 3600;
@@ -36,6 +35,23 @@ test('verified account keeps notifications, menu, welcome, and sign-out usable a
   }, { token, user, expires });
   await page.route('**/api/project-account?action=config', route => route.fulfill({ json: { ready: true, url: 'https://fixture.supabase.co', key: 'sb_publishable_fixture' } }));
   await page.route('**/api/project-account?action=me', route => route.fulfill({ json: { email } }));
+  return { email, user };
+}
+
+test('sign-in returns members to Community and preserves the introduction prompt', async ({ page }) => {
+  const { user } = await seedMember(page);
+  await page.route('https://fixture.supabase.co/auth/v1/**', route => route.fulfill({ json: user }));
+  const base = 'http://127.0.0.1:4321';
+  for (const next of ['/community', '/threads/new?forum=introductions&starter=intro-hello']) {
+    await page.goto(base + '/login?next=' + encodeURIComponent(next));
+    await expect(page).toHaveURL(base + next);
+  }
+  await expect(page.locator('input[name="title"]')).toHaveValue('Hi, I am building ');
+});
+
+test('verified account keeps notifications, menu, welcome, and sign-out usable at both layouts', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  const { email, user } = await seedMember(page);
   let profileResponseReady: Promise<void> | undefined;
   await page.route('**/api/creator-profile', async route => {
     await profileResponseReady;

@@ -95,7 +95,13 @@ export function followButton(profileUrl, name, { size = 'sm' } = {}) {
   if (!buttons.has(id)) buttons.set(id, new Set());
   buttons.get(id).add(button);
   if (known.has(id)) {
-    who().then(me => { button.hidden = Boolean(me && me.id === id); });
+    who().then(me => {
+      // Searching or rotating the spotlight replaces previously rendered controls.
+      for (const other of buttons.get(id)) {
+        if (other !== button && !other.isConnected) buttons.get(id).delete(other);
+      }
+      button.hidden = Boolean(me && me.id === id);
+    });
   } else {
     pending.add(id);
     if (!timer) timer = setTimeout(load, 60);

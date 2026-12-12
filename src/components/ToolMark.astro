@@ -1,0 +1,17 @@
+---
+// Domains with no usable icon get a local mark immediately. Other domains
+// retain the same initials if their lazy-loaded image ever fails.
+const localMarks = new Set([
+  'awwwards.com', 'behance.net', 'bestwebsite.gallery', 'brutalistwebsites.com',
+  'csszengarden.com', 'godly.website', 'httpster.net', 'logolounge.com',
+  'saaspo.com', 'screenlane.com',
+]);
+const { name, href } = Astro.props;
+const host = new URL(href).hostname;
+const initials = name.replace(/^(app|get|use|try|go)\.|^the/, '').replace(/[^a-z0-9]/gi, '').slice(0, 2).toUpperCase() || 'TL';
+const tone = Array.from(host).reduce((n, char) => (n * 31 + char.charCodeAt(0)) >>> 0, 7) % 5;
+---
+<span class="rl-mono" data-tone={tone} aria-hidden="true">
+  <span class="rl-fallback">{initials}</span>
+  {!localMarks.has(host) && <img class="rl-icon" src={`https://icons.duckduckgo.com/ip3/${host}.ico`} alt="" width="20" height="20" loading="lazy" decoding="async" referrerpolicy="no-referrer"/>}
+</span>

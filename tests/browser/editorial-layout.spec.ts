@@ -75,7 +75,7 @@ test('resource icons replace initials in one slot and votes stay separate', asyn
 
   await page.goto(base + '/tools');
   const alphabeticalSort = page.getByRole('button', { name: 'a–z' });
-  await expect(alphabeticalSort).toHaveCSS('color', 'rgb(27, 27, 27)');
+  await expect(alphabeticalSort).toHaveCSS('color', 'rgb(11, 11, 12)');
   await alphabeticalSort.click();
   await expect(alphabeticalSort).toHaveAttribute('aria-pressed', 'true');
   await expect(alphabeticalSort).toHaveCSS('color', 'rgb(255, 255, 255)');

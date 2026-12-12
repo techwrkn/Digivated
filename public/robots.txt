@@ -17,7 +17,7 @@ Disallow: /email-preferences
 Disallow: /checkout
 Disallow: /connect-x.html
 Disallow: /research.html
-Disallow: /community
+Disallow: /community/
 Disallow: /video-player
 Disallow: /launch-template
 Disallow: /carousels
@@ -38,7 +38,7 @@ Disallow: /email-preferences
 Disallow: /checkout
 Disallow: /connect-x.html
 Disallow: /research.html
-Disallow: /community
+Disallow: /community/
 Disallow: /video-player
 Disallow: /launch-template
 Disallow: /carousels
@@ -59,7 +59,7 @@ Disallow: /email-preferences
 Disallow: /checkout
 Disallow: /connect-x.html
 Disallow: /research.html
-Disallow: /community
+Disallow: /community/
 Disallow: /video-player
 Disallow: /launch-template
 Disallow: /carousels
@@ -80,7 +80,7 @@ Disallow: /email-preferences
 Disallow: /checkout
 Disallow: /connect-x.html
 Disallow: /research.html
-Disallow: /community
+Disallow: /community/
 Disallow: /video-player
 Disallow: /launch-template
 Disallow: /carousels
@@ -101,7 +101,7 @@ Disallow: /email-preferences
 Disallow: /checkout
 Disallow: /connect-x.html
 Disallow: /research.html
-Disallow: /community
+Disallow: /community/
 Disallow: /video-player
 Disallow: /launch-template
 Disallow: /carousels
@@ -122,7 +122,7 @@ Disallow: /email-preferences
 Disallow: /checkout
 Disallow: /connect-x.html
 Disallow: /research.html
-Disallow: /community
+Disallow: /community/
 Disallow: /video-player
 Disallow: /launch-template
 Disallow: /carousels
@@ -143,7 +143,7 @@ Disallow: /email-preferences
 Disallow: /checkout
 Disallow: /connect-x.html
 Disallow: /research.html
-Disallow: /community
+Disallow: /community/
 Disallow: /video-player
 Disallow: /launch-template
 Disallow: /carousels
@@ -164,7 +164,7 @@ Disallow: /email-preferences
 Disallow: /checkout
 Disallow: /connect-x.html
 Disallow: /research.html
-Disallow: /community
+Disallow: /community/
 Disallow: /video-player
 Disallow: /launch-template
 Disallow: /carousels
@@ -185,7 +185,7 @@ Disallow: /email-preferences
 Disallow: /checkout
 Disallow: /connect-x.html
 Disallow: /research.html
-Disallow: /community
+Disallow: /community/
 Disallow: /video-player
 Disallow: /launch-template
 Disallow: /carousels
@@ -206,7 +206,7 @@ Disallow: /email-preferences
 Disallow: /checkout
 Disallow: /connect-x.html
 Disallow: /research.html
-Disallow: /community
+Disallow: /community/
 Disallow: /video-player
 Disallow: /launch-template
 Disallow: /carousels
@@ -227,7 +227,7 @@ Disallow: /email-preferences
 Disallow: /checkout
 Disallow: /connect-x.html
 Disallow: /research.html
-Disallow: /community
+Disallow: /community/
 Disallow: /video-player
 Disallow: /launch-template
 Disallow: /carousels
@@ -248,7 +248,7 @@ Disallow: /email-preferences
 Disallow: /checkout
 Disallow: /connect-x.html
 Disallow: /research.html
-Disallow: /community
+Disallow: /community/
 Disallow: /video-player
 Disallow: /launch-template
 Disallow: /carousels
@@ -269,7 +269,7 @@ Disallow: /email-preferences
 Disallow: /checkout
 Disallow: /connect-x.html
 Disallow: /research.html
-Disallow: /community
+Disallow: /community/
 Disallow: /video-player
 Disallow: /launch-template
 Disallow: /carousels
@@ -290,7 +290,7 @@ Disallow: /email-preferences
 Disallow: /checkout
 Disallow: /connect-x.html
 Disallow: /research.html
-Disallow: /community
+Disallow: /community/
 Disallow: /video-player
 Disallow: /launch-template
 Disallow: /carousels

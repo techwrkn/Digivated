@@ -107,3 +107,15 @@ html#digivated-root[data-ascii] body .rl-vote[aria-pressed=true] .rl-caret{anima
   }
 }
 @media (prefers-reduced-motion:reduce){html#digivated-root[data-ascii] body .rl-vote[aria-pressed=true] .rl-caret{animation:none}}
+
+@layer clean-first {
+  #digivated-root body #main .rl-mono[data-tone]:not(.has-icon){
+    --tile:#e8f0ff;--letter:#375280;
+    background:var(--tile)!important;color:var(--letter)!important;border:0!important;border-radius:9px!important;
+    font:700 12px/1 Inter,sans-serif!important
+  }
+  #digivated-root body #main .rl-mono[data-tone="1"]:not(.has-icon){--tile:#e1f3ec;--letter:#27664f}
+  #digivated-root body #main .rl-mono[data-tone="2"]:not(.has-icon){--tile:#f3e9ff;--letter:#74439b}
+  #digivated-root body #main .rl-mono[data-tone="3"]:not(.has-icon){--tile:#ffede4;--letter:#933e1e}
+  #digivated-root body #main .rl-mono[data-tone="4"]:not(.has-icon){--tile:#fff1cc;--letter:#7b5118}
+}

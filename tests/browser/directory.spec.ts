@@ -92,7 +92,7 @@ for (const width of [320, 768, 1440]) {
     expect(layout).toMatchObject({ sideBySide: width === 1440, stacked: width !== 1440, controlsFit: true, creditsBelow: true, groupsAligned: true, wordmarkFits: true, footerVisible: true });
     expect(layout.height, JSON.stringify(layout.dimensions)).toBeLessThan(width === 320 ? 950 : 820); // Contact, Editorial policy, How to launch, FAQ and the Follow Digivated icons sit in the footer
     await expect(footer.getByRole('navigation', { name: 'Footer', exact: true }).getByRole('link')).toHaveText([
-      'Categories', 'All projects', 'Pricing', 'Submit a product', 'How to launch', 'Embed badges', 'Email settings', 'About', 'FAQ', 'Contact', 'Editorial policy', 'Privacy', 'Terms',
+      'Categories', 'All projects', 'Community', 'Pricing', 'Submit a product', 'How to launch', 'Embed badges', 'Email settings', 'About', 'FAQ', 'Contact', 'Editorial policy', 'Privacy', 'Terms',
     ]);
     await expect(footer).toHaveCSS('background-color', 'rgb(15, 15, 17)'); // a black card, like the whatdidyoumake.com footer
     await expect(footer.getByRole('link', { name: 'Report a bug' })).toBeVisible();
@@ -252,7 +252,7 @@ test('workspace navigation and homepage search work on desktop and mobile', asyn
   await expect(rail).toHaveCSS('background-image', 'none');
   const workspace = rail.getByRole('navigation', { name: 'Workspace navigation' });
   await expect(workspace.locator('a')).toHaveText([
-    'New Launch', 'Home', 'Directory', 'Threads', 'People', 'News', 'Pricing', 'Tools', 'Feedback Points', 'Dashboard',
+    'New Launch', 'Home', 'Directory', 'Threads', 'Community', 'News', 'Pricing', 'Tools', 'Feedback Points', 'Dashboard',
   ]);
   await expect(workspace.getByRole('link', { name: 'News', exact: true })).toBeVisible();
   // Tools, Feedback Points and Dashboard sit under a More pill that starts closed on Home.
@@ -571,7 +571,8 @@ test('Top displays feedback boosts separately from actual upvotes', async ({ pag
 test('the footer links to Digivated on X, Pinterest and Product Hunt with icon-only, labelled links', async ({ page }) => {
   await page.goto(base + '/');
   const social = page.getByRole('navigation', { name: 'Follow Digivated' });
-  await expect(social.getByRole('link')).toHaveCount(3);
+  await expect(social.getByRole('link')).toHaveCount(4);
+  await expect(social.getByRole('link', { name: 'Email Digivated' })).toHaveAttribute('href', /^mailto:/);
   await expect(social.getByRole('link', { name: 'Digivated on X' })).toHaveAttribute('href', 'https://x.com/digivatedx');
   await expect(social.getByRole('link', { name: 'Digivated on Pinterest' })).toHaveAttribute('href', 'https://www.pinterest.com/digivated/');
   await expect(social.getByRole('link', { name: 'Digivated on Product Hunt' })).toHaveAttribute('href', 'https://www.producthunt.com/products/digivated');

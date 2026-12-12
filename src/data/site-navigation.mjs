@@ -3,7 +3,7 @@ export const primaryLinks = [
   ['/', 'Home'],
   ['/discover', 'Directory'],
   ['/threads', 'Threads'],
-  ['/people', 'People'],
+  ['/community', 'Community'],
   ['/news', 'News'],
   ['/pricing', 'Pricing'],
 ];
@@ -23,7 +23,7 @@ export function isNavigationCurrent(path, href) {
 }
 // Essential footer shortcuts.
 export const footerGroups = [
-  { title: 'Explore', links: [['/categories', 'Categories'], ['/projects', 'All projects'], ['/pricing', 'Pricing']] },
+  { title: 'Explore', links: [['/categories', 'Categories'], ['/projects', 'All projects'], ['/community', 'Community'], ['/pricing', 'Pricing']] },
   { title: 'Makers', links: [['/launch', 'Submit a product'], ['/how-to-launch', 'How to launch'], ['/badges', 'Embed badges'], ['/dashboard?tab=settings', 'Email settings']] },
   { title: 'Company', links: [['/about', 'About'], ['/faq', 'FAQ'], ['/about#about-contact', 'Contact'], ['/about#editorial-policy', 'Editorial policy'], ['/privacy', 'Privacy'], ['/terms', 'Terms']] },
 ];

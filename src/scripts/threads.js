@@ -164,7 +164,7 @@ async function listPage() {
   function showStarters() {
     if (!empty) return;
     empty.hidden = false;
-    empty.replaceChildren(emptyState({ kind: 'threads', title: 'No threads in here yet', description: 'Pick a starter prompt. Nothing is posted until you submit it.' }), el('p', 'Starter prompts', 'dg-starters-label'), el('p', 'Nothing is posted until you submit one.', 'dg-starters-note'));
+    empty.replaceChildren(emptyState({ kind: 'threads', title: 'Start the first conversation', description: 'Choose a prompt and make it your own.' }), el('p', 'Starter prompts', 'dg-starters-label'), el('p', 'You can edit your draft before posting.', 'dg-starters-note'));
     const choices = el('div', null, 'dg-starter-list');
     for (const starter of starters) {
       const link = el('a', null, 'dg-starter');
