@@ -2,6 +2,7 @@
 import Platform from '../layouts/Platform.astro';
 import UiIcon from '../components/UiIcon.astro';
 import ReputationMark from '../components/ReputationMark.astro';
+import FeedbackIcon from '../components/FeedbackIcon.astro';
 import { BOOST_POINTS_PER_VOTE, DAILY_POINT_CAP, REVIEW_MIN_SECONDS } from '../lib/feedback-score.mjs';
 import '../styles/feedback-points.css';
 import '../styles/reputation.css';
@@ -24,8 +25,8 @@ const questStops = [
   [6, 64], [20, 18], [36, 70], [52, 16], [68, 68], [84, 20], [96, 52],
 ];
 const sections = [
-  ['reputation-overview', 'Earn', 0], ['reputation-statuses', 'Statuses', 2],
-  ['reputation-achievements', 'Achievements', 3], ['reputation-activity', 'Activity', 4], ['reputation-contributors', 'Leaderboard', 6],
+  ['reputation-overview', 'Earn', 'meaningful'], ['reputation-statuses', 'Statuses', 'launch'],
+  ['reputation-achievements', 'Achievements', 'implemented'], ['reputation-activity', 'Activity', 'streak'], ['reputation-contributors', 'Leaderboard', 'challenge'],
 ];
 ---
 <Platform title="Feedback Points" description="Give makers useful feedback, earn Feedback Points, and give your own product a boost in the Digivated directory.">
@@ -74,7 +75,7 @@ const sections = [
         </div>
       </header>
       <nav class="reputation-jump" aria-label="Reputation sections">
-        {sections.map(([id, label, icon]) => <a href={`#${id}`}><ReputationMark tier={icon} size={17}/><span>{label}</span></a>)}
+        {sections.map(([id, label, icon]) => <a href={`#${id}`}><FeedbackIcon name={icon} size={22}/><span>{label}</span></a>)}
       </nav>
     </> : <header class="points-intro">
       <h1>Feedback Points</h1>
@@ -131,7 +132,7 @@ const sections = [
             <path fill="none" stroke="#26344e" stroke-width="2" d="M81 38q6-3 10 4 2-7 9-7m-41 20q4-3 9 2 2-6 7-6"/>
           </svg>
           <div class="quest-card-head">
-            <span class="reputation-icon"><ReputationMark award="challenge" size={28}/></span>
+            <span class="reputation-icon"><FeedbackIcon name="challenge" size={28}/></span>
             <div>
               <h3>Weekly quest</h3>
               <p>Leave useful feedback on 3 different projects this week.</p>
@@ -143,20 +144,20 @@ const sections = [
           <p data-quest-countdown>This week</p>
         </article>
       <section class="reputation-section" aria-labelledby="reputation-earning">
-        <div class="reputation-heading"><span class="reputation-icon"><ReputationMark award="meaningful" size={22}/></span><div>
+        <div class="reputation-heading"><span class="reputation-icon"><FeedbackIcon name="meaningful" size={22}/></span><div>
           <h2 id="reputation-earning">Ways to earn</h2>
           <p>Open a reward for tips and examples. Earn up to {DAILY_POINT_CAP} points per day. The first time you earn points, a one-time bonus fills the gap to {firstGoal.name}.</p>
         </div></div>
         <div class="earning-guide">
           {Object.entries(REPUTATION_AWARDS).map(([id, award]) => <details data-reputation-award={award.label}>
-            <summary><ReputationMark award={id} size={28}/><span>{award.label}</span><strong>+{award.points} FP</strong></summary>
+            <summary><FeedbackIcon name={id} size={28}/><span>{award.label}</span><strong>+{award.points} FP</strong></summary>
             <p>{tips[id]}</p>
           </details>)}
         </div>
         <p class="points-fine reputation-note"><ReputationMark tier={2} size={16}/><span>An owner verifies higher-value contributions. The weekly challenge requires qualifying feedback on three different projects in the same week.</span></p>
       </section>
       <section class="reputation-section" aria-labelledby="reputation-statuses">
-        <div class="reputation-heading"><span class="reputation-icon"><ReputationMark tier={2} size={22}/></span><div>
+        <div class="reputation-heading"><span class="reputation-icon"><FeedbackIcon name="launch" size={25}/></span><div>
           <h2 id="reputation-statuses">Community statuses</h2>
           <p>Your lifetime Feedback Points determine your status.</p>
         </div></div>
@@ -183,14 +184,14 @@ const sections = [
         {discovery && <p class="points-fine reputation-note"><ReputationMark tier={4} size={16}/><span>Boosts apply in Top after the weekly fair-start window and add up to five directory score points.</span></p>}
       </section>
       <section class="reputation-section" aria-labelledby="reputation-achievements">
-        <div class="reputation-heading"><span class="reputation-icon"><ReputationMark tier={3} size={22}/></span><div>
+        <div class="reputation-heading"><span class="reputation-icon"><FeedbackIcon name="implemented" size={25}/></span><div>
           <h2 id="reputation-achievements">Achievements</h2>
           <p>Equip one unlocked achievement alongside your community status.</p>
         </div></div>
         <ul class="reputation-achievements">
           {REPUTATION_ACHIEVEMENTS.map(item => <li data-achievement={item.id} data-target={item.target}>
             <div class="reputation-achievement-top">
-              <span class="reputation-icon"><ReputationMark achievement={item.id} size={23}/></span>
+              <span class="reputation-icon"><FeedbackIcon name={item.id} size={34}/></span>
               <span class="reputation-lock" data-achievement-lock><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="11" width="12" height="8" rx="2"/><path d="M8.5 11V8.5a3.5 3.5 0 0 1 7 0V11"/></svg><span class="sr-only">Locked</span></span>
             </div>
             <h3>{item.name}</h3>
@@ -206,7 +207,7 @@ const sections = [
       </section>
       <div class="reputation-journey">
         <section class="reputation-section" aria-labelledby="reputation-activity">
-          <div class="reputation-heading"><span class="reputation-icon"><ReputationMark award="challenge" size={22}/></span><div>
+          <div class="reputation-heading"><span class="reputation-icon"><FeedbackIcon name="streak" size={25}/></span><div>
             <h2 id="reputation-activity">Activity</h2><p>Points, status upgrades, and unlocks.</p>
           </div></div>
           <div class="reputation-empty dg-empty" data-reputation-activity-empty>
@@ -217,7 +218,7 @@ const sections = [
           <ul class="reputation-feed" data-reputation-activity></ul>
         </section>
         <section class="reputation-section" aria-labelledby="reputation-contributors">
-          <div class="reputation-heading"><span class="reputation-icon"><ReputationMark tier={4} size={22}/></span><div>
+          <div class="reputation-heading"><span class="reputation-icon"><FeedbackIcon name="challenge" size={26}/></span><div>
             <h2 id="reputation-contributors">Top contributors</h2><p>Ranked by Feedback Points earned.</p>
           </div></div>
           <div class="reputation-period-tabs" role="group" aria-label="Period" data-period-tabs><button type="button" data-period="weekly" aria-pressed="true">This week</button><button type="button" data-period="monthly" aria-pressed="false">This month</button><button type="button" data-period="all" aria-pressed="false">All time</button></div><label class="reputation-period" hidden><span>Period</span><select data-reputation-period><option value="weekly">This week</option><option value="monthly">This month</option><option value="all">All time</option></select></label>

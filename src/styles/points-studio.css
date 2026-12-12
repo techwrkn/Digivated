@@ -83,3 +83,15 @@
 @keyframes fp-flight { 50% { transform:translate(-6px,6px) } }
 @keyframes fp-spin { from { transform:perspective(300px) rotateY(-90deg) scale(.7) } }
 }
+@layer clean-first {
+  #digivated-root .points-page[data-reputation] .feedback-art {
+    filter:drop-shadow(0 2px 0 #22355816)!important;
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    #digivated-root .points-page[data-reputation] :is(summary,li,.quest-card):is(:hover,:focus-visible) .feedback-art {
+      rotate:-9deg;
+      scale:1.12;
+    }
+    .feedback-art { transition:rotate .28s var(--rep-ease),scale .3s var(--rep-ease) }
+  }
+}
