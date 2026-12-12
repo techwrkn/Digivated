@@ -116,6 +116,14 @@ if (page && header) {
   }
 
   tierOptions.forEach((option, index) => {
+    option.addEventListener('keydown', event => {
+      const last = tierOptions.length - 1;
+      const target = { ArrowLeft: index ? index - 1 : last, ArrowRight: index === last ? 0 : index + 1, Home: 0, End: last }[event.key];
+      if (target === undefined) return;
+      event.preventDefault();
+      tierOptions[target].focus();
+      tierOptions[target].click();
+    });
     option.addEventListener('click', () => {
       selectedManually = true;
       selectTier(index, true);

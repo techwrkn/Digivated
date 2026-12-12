@@ -5,6 +5,17 @@ import ReputationMark from '../components/ReputationMark.astro';
 import { BOOST_POINTS_PER_VOTE, DAILY_POINT_CAP, REVIEW_MIN_SECONDS } from '../lib/feedback-score.mjs';
 import '../styles/feedback-points.css';
 import '../styles/reputation.css';
+import '../styles/points-studio.css';
+const tips: Record<string, string> = {
+  meaningful: 'Name the task and what happened. “I imported my contacts in one step, but couldn’t tell which rows were skipped.”',
+  helpful: 'Make it easy for the maker to act. They can mark feedback helpful when it answers a question or clears up a problem.',
+  design: 'Point to one change and explain why. “Move the file size limit above Upload so I can check before selecting a video.”',
+  testing: 'Walk through a complete task. Include the device, what you expected and what actually worked.',
+  bug: 'Give steps the maker can repeat. “In Safari on iPhone, open a draft, attach a photo and tap Save. Reopening the draft shows no photo.”',
+  detailed: 'Describe your goal, what went well, where you got stuck and the one improvement that would help most.',
+  challenge: 'Give qualifying feedback on three different projects in the same week. Three comments on one project count as one project.',
+  implemented: 'Suggest a specific fix the maker can ship. The maker verifies when they have put your idea into the product.',
+};
 import { COMMUNITY_STATUSES, REPUTATION_AWARDS, REPUTATION_ACHIEVEMENTS } from '../lib/reputation.mjs';
 const reputation = process.env.DIGIVATED_REPUTATION === '1';
 const discovery = process.env.DIGIVATED_REPUTATION_DISCOVERY === '1';
@@ -13,18 +24,18 @@ const questStops = [
   [6, 64], [20, 18], [36, 70], [52, 16], [68, 68], [84, 20], [96, 52],
 ];
 const sections = [
-  ['reputation-overview', 'Points', 0], ['reputation-statuses', 'Statuses', 2],
-  ['reputation-achievements', 'Achievements', 3], ['reputation-activity', 'Activity', 4],
+  ['reputation-overview', 'Earn', 0], ['reputation-statuses', 'Statuses', 2],
+  ['reputation-achievements', 'Achievements', 3], ['reputation-activity', 'Activity', 4], ['reputation-contributors', 'Leaderboard', 6],
 ];
 ---
 <Platform title="Feedback Points" description="Give makers useful feedback, earn Feedback Points, and give your own product a boost in the Digivated directory.">
   <article class="points-page" data-feedback-points data-reputation={reputation ? "enabled" : undefined} data-discovery={discovery ? "on" : undefined}>
     {reputation ? <>
       <header class="reputation-hero">
-        <div class="reputation-hero-depth" aria-hidden="true"><span></span><span></span><span></span></div>
         <div class="reputation-hero-copy">
-          <h1>Feedback Points</h1>
-          <p>Try a project and share what worked or what could be better. Useful feedback earns points and builds your community status.</p>
+          <span class="studio-label"><UiIcon name="sparkle" size={16}/> Community rewards</span>
+          <h1>Feedback <span>Points</span></h1>
+          <p>Help a maker improve their project. Earn points for useful feedback and unlock new community badges as you go.</p>
           <p class="reputation-next-goal" data-next-goal>{firstGoal.minimum} points to {firstGoal.name}</p>
           <div class="points-actions">
             <a class="button primary" href="/discover?sort=needs">Find projects to review <span class="reputation-cta-arrow"><UiIcon name="arrow" size={17}/></span></a>
@@ -32,10 +43,22 @@ const sections = [
           </div>
         </div>
         <div class="reputation-explorer" data-reputation-explorer>
-          <div class="reputation-explorer-head"><span>Community statuses</span></div>
+          <svg class="orbit" viewBox="0 0 390 154" fill="none" aria-hidden="true">
+            <g transform="rotate(-13 195 77)" stroke="#9db6dc">
+              <ellipse cx="195" cy="77" rx="154" ry="42" stroke-dasharray="4 5"/>
+              <ellipse cx="195" cy="77" rx="132" ry="54" opacity=".45"/>
+              <circle cx="63" cy="77" r="6" fill="#89d9c4" stroke="#16463e"/>
+              <circle cx="312" cy="102" r="4" fill="#719aff" stroke="#274397"/>
+            </g>
+            <g stroke="#26344e" stroke-linejoin="round" stroke-width="1.6">
+              <path fill="#ffc546" d="M89 20q2 14 15 16-13 2-15 16-2-14-15-16 13-2 15-16Zm189 74q2 11 12 12-10 2-12 13-2-11-12-13 10-1 12-12Z"/>
+              <g class="plane"><path fill="#fff" d="M291 29 344 8l-17 42-12-13-9 6 2-11Z"/><path fill="#90baff" d="M308 32 344 8l-29 29-9 6Z"/><path d="m293 45-11 8m16-2-5 4"/></g>
+            </g>
+            <path stroke="#5582d8" stroke-width="2" d="M124 114v12m-6-6h12M254 14v10m-5-5h10M349 74v8m-4-4h8"/>
+          </svg>
           <div class="reputation-stage" id="reputation-stage">
             {COMMUNITY_STATUSES.map((tier, index) => <div data-tier-preview={index} data-tier-style={index} hidden={index !== 0}>
-              <span class="reputation-medallion"><ReputationMark tier={index} size={29}/></span>
+              <span class="reputation-medallion"><ReputationMark tier={index} size={104}/></span>
               <div>
                 <strong>{tier.name}</strong>
                 <small>{tier.minimum.toLocaleString('en-US')} lifetime points{discovery && tier.boost ? ` · +${tier.boost}% discovery boost` : ''}</small>
@@ -44,7 +67,7 @@ const sections = [
           </div>
           <div class="reputation-tier-picker" role="group" aria-label="Preview a community status">
             {COMMUNITY_STATUSES.map((tier, index) => <button type="button" data-tier-option={index} data-tier-style={index} aria-label={tier.name} title={tier.name} aria-controls="reputation-stage" aria-pressed={index === 0}>
-              <ReputationMark tier={index} size={21}/>
+              <ReputationMark tier={index} size={30}/>
             </button>)}
           </div>
           <span class="sr-only" data-tier-announcement role="status"></span>
@@ -94,18 +117,19 @@ const sections = [
     </section>
 
     {reputation ? <>
-      <section class="reputation-section" aria-labelledby="reputation-earning">
-        <div class="reputation-heading"><span class="reputation-icon"><ReputationMark award="meaningful" size={22}/></span><div>
-          <h2 id="reputation-earning">Ways to earn</h2>
-          <p>Try a project and share specific feedback. Earn up to {DAILY_POINT_CAP} points per day. The first time you earn points, a one-time bonus fills the gap to {firstGoal.name}.</p>
-        </div></div>
-        <dl class="reputation-awards">
-          {Object.entries(REPUTATION_AWARDS).map(([id, award]) => <div data-reputation-award={award.label}>
-            <dt><span class="reputation-icon" aria-hidden="true"><ReputationMark award={id} size={22}/></span><span>{award.label}</span></dt>
-            <dd>+{award.points} <span>FP</span></dd>
-          </div>)}
-        </dl>
         <article class="quest-card" data-weekly-quest>
+          <svg class="summit" viewBox="0 0 320 160" aria-hidden="true">
+            <circle cx="204" cy="81" r="56" fill="#ffda80"/>
+            <path fill="#bdd8f9" d="M0 160 96 64l68 53 93-55 63 60v38Z"/>
+            <path fill="#79a8eb" d="M48 160 188 44l132 116Z"/>
+            <path fill="#497ad2" d="M188 44 163 110l24-4-42 54h175Z"/>
+            <path fill="white" d="M129 93 188 44l60 53-47-17-14 10-15-13Z"/>
+            <path fill="#93d6bd" d="M0 160q80-90 206-19l114-46v65Z"/>
+            <path fill="#339884" d="M92 160q165-82 228-24v24Z"/>
+            <path fill="#ff7757" stroke="#26344e" stroke-width="2" d="M188 44V6l36 10-36 10"/>
+            <path fill="none" stroke="white" stroke-width="3" stroke-dasharray="5 5" d="M66 160q-6-25 77-21t41-25"/>
+            <path fill="none" stroke="#26344e" stroke-width="2" d="M81 38q6-3 10 4 2-7 9-7m-41 20q4-3 9 2 2-6 7-6"/>
+          </svg>
           <div class="quest-card-head">
             <span class="reputation-icon"><ReputationMark award="challenge" size={28}/></span>
             <div>
@@ -113,11 +137,22 @@ const sections = [
               <p>Leave useful feedback on 3 different projects this week.</p>
             </div>
           </div>
-          <p class="quest-reward">Reward preview <strong>+{REPUTATION_AWARDS.challenge.points} points</strong></p>
+          <p class="quest-reward"><strong>+{REPUTATION_AWARDS.challenge.points} points</strong></p>
           <p data-quest-count>0/3 projects</p>
           <div class="quest-meter" aria-hidden="true"><span data-quest-fill></span></div>
           <p data-quest-countdown>This week</p>
         </article>
+      <section class="reputation-section" aria-labelledby="reputation-earning">
+        <div class="reputation-heading"><span class="reputation-icon"><ReputationMark award="meaningful" size={22}/></span><div>
+          <h2 id="reputation-earning">Ways to earn</h2>
+          <p>Open a reward for tips and examples. Earn up to {DAILY_POINT_CAP} points per day. The first time you earn points, a one-time bonus fills the gap to {firstGoal.name}.</p>
+        </div></div>
+        <div class="earning-guide">
+          {Object.entries(REPUTATION_AWARDS).map(([id, award]) => <details data-reputation-award={award.label}>
+            <summary><ReputationMark award={id} size={28}/><span>{award.label}</span><strong>+{award.points} FP</strong></summary>
+            <p>{tips[id]}</p>
+          </details>)}
+        </div>
         <p class="points-fine reputation-note"><ReputationMark tier={2} size={16}/><span>An owner verifies higher-value contributions. The weekly challenge requires qualifying feedback on three different projects in the same week.</span></p>
       </section>
       <section class="reputation-section" aria-labelledby="reputation-statuses">
