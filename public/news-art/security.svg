@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<defs>
+ <pattern id="screen" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#18283b"/></pattern>
+</defs>
+<circle fill="#f46440" cx="181" cy="146" r="113" opacity=".28"/>
+<circle cx="254" cy="152" r="92" fill="url(#screen)" opacity=".32"/>
+<ellipse fill="none" stroke="#18283b" stroke-width="2" cx="200" cy="150" rx="178" ry="68" transform="rotate(-24 200 150)"/>
+<g fill="#fff6db" stroke="#18283b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<g transform="rotate(10 200 150)">
+<path fill="#18283b" d="M211 59q35 27 83 30v66q-4 68-83 107-79-39-83-107V89q48-3 83-30Z"/>
+<path d="M200 49q35 27 83 30v66q-4 68-83 107-79-39-83-107V79q48-3 83-30Z"/>
+<path fill="#f5b494" d="M200 68q30 20 66 24v53q0 54-66 89Z" stroke="none"/>
+<path fill="#18283b" d="M193 154a22 22 0 1 1 14 0l9 39h-32Z"/></g>
+<path stroke-width="2" d="M335 41l4 16 15 5-15 4-4 16-4-16-16-4 16-5zM70 192l4 16 15 4-15 5-4 15-4-15-15-5 15-4z"/>
+<circle cx="308" cy="232" r="6" fill="#18283b"/><circle cx="94" cy="80" r="6" fill="#18283b"/>
+</g></svg>

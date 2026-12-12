@@ -65,10 +65,48 @@ if(root){
   article.append(tile(story,'news-story-icon'),main,go);return article;
  }
  function dayLabel(n){const day=new Date(n);day.setHours(0,0,0,0);const today=new Date();today.setHours(0,0,0,0);const diff=Math.round((today-day)/86400000);return diff===0?'Today':diff===1?'Yesterday':day.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});}
+ const dateLine=$('[data-edition-date]');
+ function editionDate(){
+  const date=new Date();
+  dateLine.dateTime=[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+  dateLine.textContent=date.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+ }
+ editionDate();
+ const mode=$('.press-mode');
+ mode.hidden=false;
+ for(const button of mode.querySelectorAll('button')){
+  button.addEventListener('click',()=>{
+   root.dataset.layout=button.dataset.mode;
+   for(const option of mode.querySelectorAll('button'))option.setAttribute('aria-pressed',String(option===button));
+  });
+ }
+
+ // Count the stories on screen, including the lead exactly once. No popularity estimates.
+ function renderMix(stories){
+  const box=$('.press-mix'),bars=$('.press-bars'),topics=$('.press-topics');
+  const counts=new Map();
+  for(const story of stories)counts.set(story.category,(counts.get(story.category)||0)+1);
+  box.hidden=counts.size<2||category!=='all'||!!stock||!!query;
+  if(box.hidden)return;
+  const active=document.activeElement?.dataset?.desk;
+  bars.replaceChildren();topics.replaceChildren();
+  for(const [key,count] of [...counts].sort((a,b)=>b[1]-a[1])){
+   const bar=element('span');bar.dataset.newsCat=key;bar.style.flexGrow=String(count);bars.append(bar);
+   const button=element('button');button.type='button';button.dataset.desk=key;button.dataset.newsCat=key;
+   button.append(element('span',categories[key]),element('strong',String(count)));
+   button.addEventListener('click',()=>{
+    const filter=$('[data-news-category="'+key+'"]');
+    filter.click();filter.focus({preventScroll:true});toolbar.scrollIntoView({block:'center'});
+   });
+   topics.append(button);
+   if(active===key)button.focus({preventScroll:true});
+  }
+ }
  function renderStories(){
   feature.replaceChildren();feature.hidden=!featured;
   if(featured){feature.dataset.newsCat=featured.category;feature.append(featureContents(featured));}
   const shown=items.filter(story=>story.id!==featured?.id);
+  renderMix(featured?[featured,...shown]:shown);
   const groups=document.createDocumentFragment();let lastDay='';
   for(const story of shown){const date=timestamp(story.sourcePublishedAt),day=date===null?'':dayLabel(date);if(day!==lastDay){groups.append(element('h3',day,'news-day'));lastDay=day;}groups.append(storyRow(story));}
   feed.replaceChildren(groups);
@@ -134,6 +172,7 @@ if(root){
   if(renderedView!==view||priorStories!==JSON.stringify([items,featured,next]))renderStories();
   renderedView=view;
   if(reset){const nextStocks=JSON.stringify(data.stocks||[]);if(nextStocks!==renderedStocks){renderStocks(data.stocks);renderedStocks=nextStocks;}}
+  editionDate();
   updated(data.updatedAt,data.pipeline||{});
   renderFilter();
   if(!items.length&&!featured){status.textContent=query||stock||category!=='all'?'No stories match. Try another topic or category.':'No verified stories are published yet. New reporting will appear here after source checks.';status.hidden=false;}
@@ -146,7 +185,7 @@ if(root){
   const sameView=renderedView===currentView();
   const moreStatus=$('[data-news-more-status]');moreStatus.hidden=true;
   feed.setAttribute('aria-busy','true');refresh.disabled=true;more.disabled=true;
-  if(!sameView&&!layout.hidden){status.textContent='Checking stories…';status.hidden=false;}
+  if(!sameView&&!layout.hidden){$('.press-mix').hidden=true;status.textContent='Checking stories…';status.hidden=false;}
   try{
    const params=new URLSearchParams({category});if(query)params.set('q',query);if(stock)params.set('stock',stock);if(cursor!==null)params.set('cursor',cursor);
    const response=await fetch('/api/news?'+params,{credentials:'same-origin',cache:'no-store',signal:AbortSignal.any([controller.signal,AbortSignal.timeout(15000)])});
