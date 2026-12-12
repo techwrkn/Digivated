@@ -1,0 +1,37 @@
+<aside class="edition-wire" aria-label="News headlines">
+  <a href="/news" class="wire-label"><svg width="16" height="16" fill="none" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 4h12v13H4a2 2 0 0 1-2-2zM14 8h4v7a2 2 0 0 1-2 2h-2M5 8h6m-6 3h6m-6 3h3"/></svg>News</a>
+  <div class="wire-current" aria-live="polite" aria-atomic="true"><a href="/news">Read the latest in indie building and tech →</a></div>
+  <div class="wire-controls" hidden>
+    {['Previous', 'Next'].map(label => <button type="button" aria-label={label + ' headline'}><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>)}
+  </div>
+</aside>
+<script>
+  import { newsStoryPath, validNewsId } from '../lib/news-story.mjs';
+  type Headline = { headline: string; id: string };
+  const strip = document.querySelector<HTMLElement>('.edition-wire');
+  async function loadHeadlines(root: HTMLElement) {
+    const response = await fetch('/api/news?view=brief', { priority:'low', signal:AbortSignal.timeout(8000) });
+    if (!response.ok) return;
+    const { items } = await response.json();
+    if (!Array.isArray(items)) return;
+    const stories = items.filter((s): s is Headline => typeof s?.headline === 'string' && s.headline.trim() && validNewsId(s.id)).slice(0, 3);
+    const current = root.querySelector<HTMLAnchorElement>('.wire-current a')!;
+    const controls = root.querySelector<HTMLElement>('.wire-controls')!;
+    if (!stories.length || current.matches(':focus,:hover')) return;
+    let index = 0;
+    function show(step: number) {
+      index = (index + step + stories.length) % stories.length;
+      const story = stories[index];
+      current.href = newsStoryPath(story);
+      current.textContent = current.title = story.headline;
+      if (step && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        current.animate([{ opacity:.45, transform:'translateX(' + (step * 9) + 'px)' }, { opacity:1, transform:'none' }], { duration:210, easing:'ease-out' });
+      }
+    }
+    controls.querySelectorAll('button').forEach((button, i) => button.addEventListener('click', () => show(i ? 1 : -1)));
+    controls.hidden = stories.length < 2;
+    show(0);
+  }
+  // A slow or unavailable news feed leaves the static News link in place.
+  if (strip) loadHeadlines(strip).catch(() => {});
+</script>

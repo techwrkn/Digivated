@@ -1,0 +1,127 @@
+/* Section artwork stays decorative. Container units follow the reading column,
+   including when the workspace navigation is visible. */
+@layer clean-first {
+#digivated-root body #main {
+  & .rise-field {
+    background: radial-gradient(circle at 67% 85%, #ff9463 0 8%, transparent 8.2%),
+      linear-gradient(170deg,#b7dcef,#ffefc9 63%,#ffbd97) !important;
+    border-radius: 20px 20px 0 0 !important;
+  }
+  & .rise-field .rise-cell.is-block { fill:#172937 }
+  & .rise-field .rise-cell.is-ground { fill:#405567 }
+  & .edition-wire {
+    display:flex!important;align-items:center!important;gap:14px!important;
+    width:100%!important;box-sizing:border-box!important;min-height:50px!important;
+    padding:5px 8px 5px 16px!important;margin:0 auto 14px!important;
+    border-block:1px solid #dbdce1!important;
+    font:500 14px/1.35 Inter,system-ui,sans-serif!important;
+    & a {color:#24252a!important;text-decoration:none!important}
+    & a:hover {text-decoration:underline!important;text-underline-offset:3px}
+    & .wire-label {display:flex!important;align-items:center;gap:7px;color:#a43d20!important;font-size:12px!important;font-weight:750!important;text-transform:uppercase;letter-spacing:.06em}
+    & .wire-current {min-width:0;flex:1;overflow:hidden;padding:3px}
+    & .wire-current a {display:block!important;white-space:nowrap!important;text-overflow:ellipsis;overflow:hidden;font:inherit!important}
+    & .wire-controls:not([hidden]) {display:flex!important;gap:4px}
+    & button {display:grid!important;place-items:center;min-width:36px!important;width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;border-radius:50%!important;border:1px solid #dedee3!important;background:#fff!important;color:#222!important;cursor:pointer}
+    & button:first-child svg {transform:rotate(180deg)}
+    & button:is(:hover,:focus-visible) {background:#ffeadc!important;border-color:#d78563!important}
+    & :is(a,button):focus-visible {outline:2px solid #4266b6!important;outline-offset:1px}
+  }
+
+  & .news-masthead > div:first-child {--plate:url('/edition/press.svg');--paper:#ffeadb}
+  & .dg-forum-heading {--plate:url('/edition/threads.svg');--paper:#daf1e9}
+  & .dg-dir .dg-hero-copy, & .category-index > header {--plate:url('/edition/index.svg');--paper:#ede7fc}
+  & .rl .dg-hero-copy {--plate:url('/edition/tools.svg');--paper:#fff0c9}
+  & :is(.news-masthead,.dg-forum-header) {display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:16px!important;padding:0!important}
+  & .news-check {justify-content:flex-end;align-self:stretch}
+  & .news-check .news-updated {margin-right:auto!important}
+  & .dg-forum-tools {width:100%!important;max-width:none!important}
+  & .dg-forum-search {flex:1;max-width:none!important}
+  & :is(.dg-dir,.rl,.shop) .dg-hero {display:block!important;padding:0!important}
+  & :is(.news-masthead > div:first-child,.dg-forum-heading,.dg-dir .dg-hero-copy,.rl .dg-hero-copy,.shop-hero .dg-hero-copy,.category-index > header,.submission-intro,.about-intro) {
+    position:relative!important;isolation:isolate;box-sizing:border-box!important;
+    width:100%!important;max-width:none!important;display:flex!important;flex-direction:column!important;
+    align-items:flex-start!important;justify-content:center!important;gap:8px!important;text-align:left!important;
+    min-height:134px!important;padding:24px min(31%,310px) 24px clamp(18px,3vw,36px)!important;
+    background:linear-gradient(105deg,#fffaf2,var(--paper,#d9ecfa))!important;
+    border-radius:20px!important;box-shadow:inset 0 0 0 1px #2326380c!important;
+    &::after {content:""!important;display:block!important;position:absolute!important;inset:0 0 0 auto!important;width:min(32%,310px)!important;height:100%!important;background:var(--plate,url('/edition/flight.svg')) center bottom / contain no-repeat!important;pointer-events:none!important;z-index:-1!important;border-radius:0 20px 20px 0}
+    & h1 {font-size:clamp(30px,3.45vw,48px)!important;line-height:1.08!important;letter-spacing:-.048em!important;color:#1b2029!important;text-align:left!important;margin:0!important;text-wrap:balance}
+    & p {font-size:clamp(14px,1.18vw,17px)!important;line-height:1.45!important;color:#454752!important;text-align:left!important;max-width:62ch!important;margin:0!important}
+  }
+  & .about-intro {margin-bottom:18px!important}
+  & .shop-assurances {margin-top:18px!important}
+  & .news-page .news-lead h3, & .news-article #news-article-title {
+    font-family:Georgia,'Times New Roman',serif!important;letter-spacing:-.035em!important;line-height:1.09!important;font-weight:700!important;text-wrap:balance;
+    & a {font:inherit!important;letter-spacing:inherit!important}
+  }
+  & .news-article :is(.news-article-body,.news-article-lead) p {font-family:Georgia,serif!important;font-size:clamp(18px,1.5vw,21px)!important;line-height:1.66!important;max-width:66ch}
+  & .news-page .news-story {border-inline-start:3px solid var(--desk,#c3b4df)!important}
+  & [data-news-cat="security"] {--desk:#f1a483}
+  & [data-news-cat="markets"] {--desk:#83bfaa}
+  & [data-news-cat="ai-tech"] {--desk:#91b9ed}
+  & :is(.news-story,.news-lead,.news-read-card) a.news-story-link:hover {text-decoration:underline!important;text-decoration-thickness:1px!important;text-underline-offset:.14em!important}
+
+  @media(max-width:760px) {
+    & .edition-wire {gap:6px!important;padding:4px 0!important;font-size:13px!important;min-height:56px!important}
+    & .edition-wire .wire-label {font-size:10px!important;gap:4px}
+    & .edition-wire .wire-current a {display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal!important;overflow-wrap:anywhere}
+    & .edition-wire button {min-height:40px!important;height:40px!important}
+    & :is(.news-masthead > div:first-child,.dg-forum-heading,.dg-dir .dg-hero-copy,.rl .dg-hero-copy,.shop-hero .dg-hero-copy,.category-index > header,.submission-intro,.about-intro) {
+      min-height:98px!important;padding:18px 16px!important;gap:9px!important;border-radius:16px!important;
+      & h1 {font-size:clamp(23px,5.8vw,31px)!important}
+      & > :is(h1,.dg-forum-titleline) {max-width:71%!important;min-height:37px!important;display:flex!important;align-items:center!important}
+      & > h1 {display:block!important;padding-top:5px!important}
+      &::after {inset:5px 2px auto auto!important;height:53px!important;width:32%!important;background-position:center!important}
+    }
+  }
+}
+}
+
+@layer clean-first {
+#digivated-root body #main {
+  & .dg-starter:has([data-topic="feedback"]) {background:linear-gradient(130deg,#eaf2fd,#fff)!important}
+  & .dg-starter:has([data-topic="show"]) {background:linear-gradient(130deg,#fff1da,#fff)!important}
+  & .dg-starter:has([data-topic="introductions"]) {background:linear-gradient(130deg,#ddf5ed,#fff)!important}
+  & .news-article-head {border-top:3px solid var(--desk,#bfacdd)!important;padding-top:20px!important}
+  & :is(.dg-project-tile,.rl-grid > li,.dg-thread-row,.news-story,.news-read-card,.people-card):focus-within {
+    box-shadow:inset 3px 0 #688ab3!important;
+  }
+  @media(max-width:699px) {
+    & .rise-field {max-height:95px!important;overflow:hidden!important;align-items:flex-end!important}
+    & .rise-field .rise-svg.is-compact {flex-shrink:0}
+    & .dg-hero-panel {margin-block:8px 12px!important}
+    & .dg-hero-stats-source {margin-top:6px!important}
+    & .launch-welcome .dg-hero-actions.is-single {margin-block:12px 0!important}
+  }
+  @media(hover:hover) and (pointer:fine) {
+    & :is(.dg-project-tile,.rl-grid > li,.dg-thread-row,.news-story,.news-read-card,.people-card):hover {
+      background-color:#f7f8fc!important;
+    }
+    & :is(.news-story,.news-read-card):hover {box-shadow:inset 3px 0 var(--desk,#c3b4df)!important}
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    & :is(.news-masthead > div:first-child,.dg-forum-heading,.dg-dir .dg-hero-copy,.rl .dg-hero-copy,.shop-hero .dg-hero-copy,.category-index > header,.submission-intro,.about-intro)::after {
+      animation:plate-arrive .57s cubic-bezier(.2,.78,.27,1) backwards;
+      transition:translate .38s ease;
+    }
+    & :is(.news-story,.news-read-card,.dg-thread-row,.dg-starter) {
+      animation:edition-enter .32s cubic-bezier(.2,.75,.25,1) backwards;
+      &:nth-child(2) {animation-delay:45ms}
+      &:nth-child(3) {animation-delay:90ms}
+    }
+    & :is(.dg-project-tile,.rl-grid > li,.dg-thread-row,.news-story,.news-read-card,.people-card,.wire-controls button) {
+      transition:background-color .2s ease,box-shadow .22s ease,border-color .2s ease!important;
+    }
+    & :is(.dg-logo,.rl-mono,.people-avatar,.news-read-card-icon,.wire-controls button svg) {transition:scale .3s cubic-bezier(.2,.85,.3,1.45),rotate .28s ease!important}
+    & :is(.wire-controls button,.news-refresh,.dg-forum-new,.news-article-share,.dg-follow):active {scale:.95!important}
+    & :is(.wire-controls button,.news-refresh,.dg-forum-new,.news-article-share,.dg-follow) {transition:scale .17s ease,background-color .2s ease!important}
+    @media(hover:hover) and (pointer:fine) {
+      & :is(.news-masthead > div:first-child,.dg-forum-heading,.dg-dir .dg-hero-copy,.rl .dg-hero-copy,.shop-hero .dg-hero-copy,.category-index > header,.submission-intro,.about-intro):hover::after {translate:-6px 0}
+      & :is(.dg-project-tile,.rl-grid > li,.people-card,.news-read-card):hover :is(.dg-logo,.rl-mono,.people-avatar,.news-read-card-icon) {scale:1.08;rotate:-3deg}
+      & .wire-controls button:hover svg {scale:1.22}
+    }
+  }
+}
+@keyframes plate-arrive {from {opacity:.15;translate:0 8px;scale:.94}}
+@keyframes edition-enter {from {opacity:.6;translate:0 5px}}
+}

@@ -1,4 +1,5 @@
 ---
+import HeadlineStrip from '../components/HeadlineStrip.astro';
 import Platform from '../layouts/Platform.astro';
 import DiscoveryHero from '../components/DiscoveryHero.astro';
 import LaunchBoard from '../components/LaunchBoard.astro';
@@ -20,8 +21,9 @@ const asOfLabel = asOf.toLocaleDateString('en-US', { month: 'short', day: 'numer
       <div class="dg-hero-stat"><dt>Browsing now</dt><dd><span data-site-online data-home-metric data-loading role="img" aria-label="Browsing count loading">—</span></dd></div>
       <div class="dg-hero-stat"><dt>Site visits</dt><dd><span data-site-visits data-home-metric data-loading role="img" aria-label="Site visits loading">—</span></dd></div>
     </dl>
-    <p class="dg-hero-stats-source">Live counts measured by Digivated, <time datetime={asOfIso} data-stats-asof>{asOfLabel}</time> · <a href="/privacy#privacy-analytics">How we count</a></p>
+    <p class="dg-hero-stats-source">Live counts · <time datetime={asOfIso} data-stats-asof>{asOfLabel}</time> · <a href="/privacy#privacy-analytics">How we count</a></p>
   </section>
+  <HeadlineStrip/>
   <div class="dg-home">
     <div class="dg-launch-feed"><LaunchBoard/></div>
   </div>
