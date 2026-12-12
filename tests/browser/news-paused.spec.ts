@@ -182,3 +182,31 @@ test('home headlines cycle by keyboard, honor reduced motion and fall back to Ne
   await expect(link).toHaveAttribute('href', '/news');
   await expect(wire.getByRole('button')).toHaveCount(0);
 });
+
+test('news layout switches without losing links and the topic breakdown counts the lead once', async ({page})=>{
+ const at=new Date(Date.now()-60000).toISOString();
+ const stories=['markets','security','security'].map((category,i)=>({
+  id:String(i+1).repeat(24),category,headline:'News item '+i,summary:'Summary '+i,
+  sourceName:'Publisher',sourceUrl:'https://example.com/'+i,sourcePublishedAt:at,publishedAt:at,
+ }));
+ await page.route('**/api/news*',route=>{
+  const filtered=new URL(route.request().url()).searchParams.get('category')==='security';
+  return route.fulfill({json:{items:filtered?stories.slice(1):stories,featured:filtered?null:stories[0],next:null,updatedAt:at}});
+ });
+ await page.goto('http://127.0.0.1:4321/news');
+ const mix=page.locator('.press-topics');
+ await expect(mix.locator('strong')).toHaveText(['2','1']);
+ const feature=page.locator('.news-lead');
+ await expect(feature.locator('.news-summary')).toBeVisible();
+ await page.getByRole('button',{name:'Headlines',exact:true}).press('Enter');
+ await expect(feature.locator('.news-summary')).toBeHidden();
+ await expect(feature.locator('.news-source')).toBeVisible();
+ await expect(page.locator('.news-story-link')).toHaveCount(3);
+ await mix.getByRole('button',{name:/Security/}).click();
+ await expect(page.locator('.news-story-link')).toHaveCount(2);
+ await expect(page.locator('.press-mix')).toBeHidden();
+ await expect(page.locator('[data-news-category=security]')).toBeFocused();
+ await expect(page.locator('.news-story .news-summary').first()).toBeHidden();
+ await page.getByRole('button',{name:'Briefing',exact:true}).click();
+ await expect(page.locator('.news-story .news-summary').first()).toBeVisible();
+});

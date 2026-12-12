@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<defs>
+ <pattern id="screen" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#143f3a"/></pattern>
+</defs>
+<circle fill="#3eb998" cx="181" cy="146" r="113" opacity=".28"/>
+<circle cx="254" cy="152" r="92" fill="url(#screen)" opacity=".32"/>
+<ellipse fill="none" stroke="#143f3a" stroke-width="2" cx="200" cy="150" rx="178" ry="68" transform="rotate(-24 200 150)"/>
+<g fill="#fff6db" stroke="#143f3a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<path fill="#143f3a" d="M120 235v-64h40v64zm64 0V135h40v100zm64 0V98h40v137z"/>
+<path d="M112 227v-64h40v64zm64 0V127h40v100zm64 0V90h40v137z"/>
+<path fill="none" stroke-width="10" d="M99 145l58-50 34 7 74-53m-36-2 36 2-9 28"/>
+<path stroke-width="2" d="M335 41l4 16 15 5-15 4-4 16-4-16-16-4 16-5zM70 192l4 16 15 4-15 5-4 15-4-15-15-5 15-4z"/>
+<circle cx="308" cy="232" r="6" fill="#143f3a"/><circle cx="94" cy="80" r="6" fill="#143f3a"/>
+</g></svg>

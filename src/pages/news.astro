@@ -3,12 +3,22 @@ import Platform from '../layouts/Platform.astro';
 import UiIcon from '../components/UiIcon.astro';
 import { NEWS_CATEGORIES, NEWS_CATEGORY_ICONS } from '../lib/news-story.mjs';
 import '../styles/news.css';
+import '../styles/newsroom.css';
 const newsFilters = ['indie-building', 'all', 'ai-tech', 'markets', 'security'] as const;
 ---
 <Platform showBreadcrumb={false} title="Indie building, AI, tech and markets news" description="Source-linked news on indie building, product discovery, AI, technology, markets and security, with original publication times." canonicalPath="/news">
   <section class="news-page" data-news-page aria-labelledby="news-title">
     <header class="news-masthead">
-      <div><h1 id="news-title">News</h1><p class="news-intro">Indie launches, technology, markets, and security.</p></div>
+      <div class="press-brand">
+        <svg class="press-globe" aria-hidden="true" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5">
+          <g transform="rotate(-24 32 32)">
+            <circle cx="32" cy="32" r="28"/><ellipse cx="32" cy="32" rx="13" ry="28"/>
+            <path d="M4 32h56M8 18q24 9 48 0M8 46q24-9 48 0M32 4v56"/>
+          </g>
+        </svg>
+        <h1 id="news-title">Digivated <em>News</em></h1>
+      </div>
+      <div class="press-edition"><time data-edition-date></time><span>Independent makers &amp; technology</span></div>
       <div class="news-check"><p class="news-updated" data-news-updated role="status" hidden></p><a class="news-rss" href="/news/feed.xml">RSS</a><button type="button" class="news-refresh" data-news-refresh aria-label="Refresh news"><span>Refresh</span></button></div>
     </header>
     <p class="news-status" data-news-paused hidden>Source checks are paused.</p>
@@ -27,7 +37,12 @@ const newsFilters = ['indie-building', 'all', 'ai-tech', 'markets', 'security'] 
     <div class="news-layout" hidden>
       <div class="news-editorial">
         <section class="news-latest" data-section-reveal aria-labelledby="news-latest-title">
-          <header class="news-section-heading"><h2 id="news-latest-title" data-news-latest-title tabindex="-1">Latest</h2></header>
+          <header class="news-section-heading"><h2 id="news-latest-title" data-news-latest-title tabindex="-1">Latest</h2>
+            <div class="press-mode" role="group" aria-label="Feed layout" hidden>
+              <button type="button" data-mode="briefing" aria-pressed="true">Briefing</button>
+              <button type="button" data-mode="headlines" aria-pressed="false">Headlines</button>
+            </div>
+          </header>
           <p class="news-results" data-news-results hidden role="status"></p>
           <p class="news-status" data-news-status role="status">Loading the latest stories…</p>
           <section class="news-lead" data-news-feature aria-label="Top story" hidden></section>
@@ -37,7 +52,12 @@ const newsFilters = ['indie-building', 'all', 'ai-tech', 'markets', 'security'] 
           <a class="news-top" data-news-top href="#news-title" hidden>Back to top</a>
         </section>
       </div>
-      <aside class="news-sidebar" aria-label="Stocks in the news" data-news-sidebar>
+      <aside class="news-sidebar" aria-label="News overview" data-news-sidebar>
+        <section class="press-mix" aria-labelledby="press-mix-title" hidden>
+          <h2 id="press-mix-title">In this feed</h2>
+          <div class="press-bars" aria-hidden="true"></div>
+          <div class="press-topics"></div>
+        </section>
         <section class="news-pulse" data-section-reveal aria-labelledby="news-pulse-title" data-news-stocks-block hidden>
           <header class="news-pulse-head">
             <h2 id="news-pulse-title">Stocks in the news</h2>

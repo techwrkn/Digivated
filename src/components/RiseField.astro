@@ -1,222 +1,75 @@
 ---
-// Homepage hero art: a pixel launch yard. Products get built block by block on a workbench line,
-// their "windows" blink like work in progress, and small pixel rockets sit on pads between them,
-// then lift off one after another (a new one is built back on the pad) with a flicker of exhaust and a puff of smoke, and come back.
-// Loose cells drift up like sparks, and an upvote arrow rises from the tallest build.
-// Two renders: a compact scene on phones, and a full-width band across the top of the page panel
-// from 700px up. Pure SVG + CSS (transform/opacity/fill only). Static when the visitor prefers
-// reduced motion, and paused while off screen.
-const STEP = 11;
-const SIZE = 8;
-
-type Kind = 'ground' | 'block' | 'window' | 'dust';
-type Cell = { x: number; y: number; d: number; kind: Kind };
-type Rocket = { x: number; y: number; delay: number };
-
-// A rocket is 5 cells wide and 7 tall: nose, body with a porthole, fins. Exhaust sits under the body.
-const ROCKET = ['..X..', '.XXX.', '.XoX.', '.XXX.', '.XXX.', 'XXXXX', 'X.X.X'];
-
-function build(cols: number, rows: number, seedStart: number, pads: number[], height: (t: number) => number, firstLaunch: number) {
-  // Small deterministic random so the server render is identical on every build.
-  let seed = seedStart;
-  const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-  const cells: Cell[] = [];
-  const rockets: Rocket[] = [];
-  const ground = rows - 1;
-  // The workbench: one full row along the bottom, drawn left to right.
-  for (let c = 0; c < cols; c++) cells.push({ x: c * STEP, y: ground * STEP, d: c * 14, kind: 'ground' });
-
-  // Rocket pads (5 columns each, a free column either side), placed at fractions of the width.
-  const padStarts = pads.map(f => Math.round(f * (cols - 5)));
-  const reserved = new Set(padStarts.flatMap(start => [start - 1, start, start + 1, start + 2, start + 3, start + 4, start + 5]));
-  padStarts.forEach((start, index) => rockets.push({ x: start * STEP, y: (ground - ROCKET.length) * STEP, delay: firstLaunch + index * 4200 }));
-
-  // Products: blocks 2–5 columns wide with a one-column gap, taller toward the right.
-  let c = 0, peak = { h: 0, x: 0 };
-  while (c < cols) {
-    if (reserved.has(c)) { c++; continue; }
-    let width = 2 + Math.floor(rand() * 4);
-    let w = 0;
-    while (w < width && c + w < cols && !reserved.has(c + w)) w++;
-    const h = Math.max(1, Math.min(rows - 4, Math.round(height(c / cols) + (rand() - 0.5) * 2)));
-    for (let i = 0; i < w; i++) {
-      for (let r = 1; r <= h; r++) {
-        const inside = w >= 3 && i > 0 && i < w - 1 && r > 1 && r < h;
-        const lit = inside && rand() < 0.35;
-        cells.push({ x: (c + i) * STEP, y: (ground - r) * STEP, d: lit ? Math.round(rand() * 9000) : 300 + (c + i) * 22 + r * 45, kind: lit ? 'window' : 'block' });
-      }
-    }
-    if (h > peak.h) peak = { h, x: c + Math.floor(w / 2) };
-    // Sparks above the builds.
-    for (let i = 0; i < w; i++) for (let r = h + 2; r < rows - 1; r++) if (rand() < 0.05) cells.push({ x: (c + i) * STEP, y: (ground - r) * STEP, d: Math.round(rand() * 11000), kind: 'dust' });
-    c += w + 1;
-  }
-  return {
-    cells, rockets,
-    upvote: { x: peak.x * STEP, y: (ground - peak.h - 2) * STEP },
-    width: cols * STEP - (STEP - SIZE),
-    height: rows * STEP - (STEP - SIZE),
-  };
-}
-
-// Phones: one rocket pad, a short row of builds climbing to the right.
-const compact = build(34, 13, 7, [0.58], t => 1.5 + 5.5 * Math.pow(t, 1.3), 1700);
-// Desktop and tablet: three pads across a wide yard; one launches every few seconds.
-const wide = build(96, 13, 11, [0.16, 0.5, 0.83], t => 1.6 + 5 * Math.pow(t, 1.2) + 1.2 * Math.sin(t * 9), 1700);
-const rocketCells = ROCKET.flatMap((row, y) => [...row].flatMap((mark, x) => (mark === '.' ? [] : [{ x: x * STEP, y: y * STEP, porthole: mark === 'o' }])));
+/* One continuous harbor panorama. The narrow view crops to the launch,
+   retaining the two headlands and the reflection in the water. */
+const towers = [
+ [0,58,37],[38,78,29],[69,46,42],[112,94,32],[145,112,29],[175,76,30],[206,49,36],[244,70,22],[268,89,21],[290,56,28],[319,104,30],[350,84,26],[377,59,23],[400,43,28],
+ [693,37,36],[731,61,29],[762,78,25],[788,54,37],[826,99,33],[860,116,29],[890,63,25],[916,88,36],[953,65,28],[982,53,44],[1028,92,27],[1058,69,42],[1102,104,32],[1136,72,68]
+];
+const blocks = Array.from({length:67},(_,i)=>({x:i*18,y:75+(i*37%49)}));
 ---
-
-<div class="rise-field" aria-hidden="true">
-  {[['is-compact', compact], ['is-wide', wide]].map(([variant, field]: any) => (
-    <svg class={`rise-svg ${variant}`} viewBox={`0 0 ${field.width} ${field.height}`} preserveAspectRatio="xMidYMax meet" focusable="false">
-      {field.cells.map((cell: Cell) => (
-        <rect class={`rise-cell is-${cell.kind}`} x={cell.x} y={cell.y} width={SIZE} height={SIZE} rx="1.5" style={`--d:${cell.d}ms`} />
-      ))}
-      {field.rockets.map((rocket: Rocket) => (
-        <g style={`--launch:${rocket.delay}ms`}>
-          {[-1, 5].map(side => (
-            <rect class={`rise-smoke ${side < 0 ? 'is-left' : 'is-right'}`} x={rocket.x + side * STEP} y={rocket.y + (ROCKET.length - 1) * STEP} width={SIZE} height={SIZE} rx="1.5" />
-          ))}
-          <g class="rise-rocket">
-            {rocketCells.map(cell => (
-              <rect class={cell.porthole ? 'rise-porthole' : 'rise-hull'} x={rocket.x + cell.x} y={rocket.y + cell.y} width={SIZE} height={SIZE} rx="1.5" />
-            ))}
-            {[1, 2, 3].map(col => <rect class="rise-flame" x={rocket.x + col * STEP} y={rocket.y + ROCKET.length * STEP} width={SIZE} height={SIZE} rx="1.5" />)}
-            <rect class="rise-flame is-tail" x={rocket.x + 2 * STEP} y={rocket.y + (ROCKET.length + 1) * STEP} width={SIZE} height={SIZE} rx="1.5" />
-            <rect class="rise-flame is-tail" x={rocket.x + 2 * STEP} y={rocket.y + (ROCKET.length + 2) * STEP} width={SIZE} height={SIZE} rx="1.5" />
-          </g>
-        </g>
-      ))}
-      <path class="rise-upvote" d={`M${field.upvote.x + SIZE / 2} ${field.upvote.y} l${SIZE / 2 + 1} ${SIZE - 1} h${-(SIZE + 2)} z`} />
-    </svg>
-  ))}
+<div class="launch-harbor" aria-hidden="true">
+  <svg viewBox="0 0 1200 208" preserveAspectRatio="xMidYMid slice" width="1200" height="208" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#a9d4e2" stop-opacity="0"/><stop offset=".37" stop-color="#ffdbac" stop-opacity=".69"/><stop offset=".7" stop-color="#ff9a71"/></linearGradient>
+      <linearGradient id="water" x2="0" y2="1"><stop stop-color="#f9b89a"/><stop offset=".44" stop-color="#669dae"/><stop offset="1" stop-color="#22516a"/></linearGradient>
+      <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fffbd1"/><stop offset="1" stop-color="#ffcb72"/></linearGradient>
+      <pattern id="windows" width="8" height="11" patternUnits="userSpaceOnUse"><path stroke="#ffcf8e" stroke-width="3" d="M4 3v5"/></pattern>
+      <pattern id="print" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".65" fill="#523952"/></pattern>
+      <g id="cloud"><path fill="#fff5d7" d="M0 0q15-9 45-7Q62-28 87-15q24-42 65 0 34-2 40 10l75 5Z"/><path stroke="#fff5d7" stroke-width="3" d="M55 6h72m12 0h24"/></g>
+    </defs>
+    <path fill="url(#sky)" d="M0 0h1200v152H0z"/>
+    <circle cx="536" cy="107" r="80" fill="#ffdf95" opacity=".37"/>
+    <circle cx="536" cy="107" r="66" fill="url(#sun)"/>
+    <g class="harbor-clouds" opacity=".78"><use href="#cloud" transform="translate(135 53) scale(.8)"/><use href="#cloud" transform="translate(640 86) scale(.64)"/><use href="#cloud" transform="translate(922 48) scale(.89)"/><use href="#cloud" transform="translate(360 77) scale(.5)"/></g>
+    <path fill="#b97d7e" d="M0 105L183 62l55 31 64-14 99 27 58-14 105 29 33-14 46 5 110-38 51 18 122-34 96 33 178-51v115H0z"/>
+    <path fill="#776885" d="M0 88l172-13 100 39 53-25 145 33 110 12 76-31 63 8 108-43 112 38 78-47 183 46v50H0z"/>
+    <g fill="#495871" opacity=".72">{blocks.map(({x,y})=><rect x={x} y={x>422&&x<695?y*.35+96:y} width="19" height="75"/>)}</g>
+    <path fill="url(#water)" d="M0 150h1200v58H0z"/>
+    <path d="M465 153h142m-119 5h97m-115 5h62m7 0h32m-74 6h97m-108 7h61m9 0h24m-70 8h65m-78 8h46m-17 9h35" stroke="#ffd18d" stroke-width="4"/>
+    <g stroke="#ffe7c4" opacity=".55">{blocks.map(({x},i)=><path d={`M${x} ${154+i*23%55}h${9+i*7%30}`}/>)}</g>
+    {towers.map(([x,h,w],i)=><g transform={`translate(${x} ${152-h})`}>
+      <rect width={w} height={h} fill={['#23435a','#193447','#31576c'][i%3]}/>
+      <path fill="#132d42" d={`M0 0h${w*.3}v${h}H0z`}/>
+      <rect x={w*.3+3} y="5" width={w*.7-6} height={h-9} fill="url(#windows)" opacity={i%3===0?.8:.35}/>
+      {h>75&&<><path fill="#1b374d" d={`M5 0v-7h${w-10}v7Z`}/><path stroke="#1b374d" stroke-width="2" d={`M${w/2} 0v-22`}/><circle cx={w/2} cy="-22" r="2" fill="#ff5531"/></>}
+    </g>)}
+    <g stroke="#19374c" fill="none">
+      <path stroke-width="5" d="M280 151h208m173 0h238M397 161V87m330 72V93"/>
+      <path d="M267 101q82 69 130-14 43 58 91 62m173 0q44-8 66-56 45 69 123 12" stroke-width="2.5"/>
+      {Array.from({length:8},(_,i)=><path d={`M397 91L${337+i*17} 151M727 96L${675+i*16} 151`}/>)}
+    </g>
+    <path fill="#22465a" d="M0 127h77v-12h58v22h83v-14h47v20h63l25 14 70 7-93 12-141 6L0 204zm1200-4h-92v-13h-36v18h-70v14h-86v-14h-44v16H774l-41 11-65 9 62 9 179 8 291 27z"/>
+    <g fill="#fff2cf"><path d="M610 148v28h-19zM614 157v19h11z"/><path fill="#153549" d="M586 178h44l-7 6h-30z"/></g>
+    <path fill="none" stroke="#234059" stroke-width="2" d="M297 26q6-4 10 3 5-7 10-6m-37 13q4-3 8 2 4-5 7-4m423-7q6-3 10 4 6-8 12-6m21 12q-6-2-9 4-5-6-9-4"/>
+    <path fill="url(#print)" opacity=".14" d="M0 0h1200v208H0z"/>
+    <path class="flight-trail" d="M440 152Q528 142 585 86" fill="none" stroke="#fff8dc" stroke-width="6" stroke-linecap="round"/>
+    <g transform="translate(610 60) rotate(45)">
+      <g class="city-rocket" stroke="#152e44" stroke-width="2.8" stroke-linejoin="round">
+        <path class="engine" fill="#ff7738" stroke="none" d="M-9 31Q-13 49 0 69 13 49 9 31Z"/>
+        <path fill="#fff2a2" stroke="none" d="M-5 31Q-7 44 0 55 7 44 5 31Z"/>
+        <path fill="#ed5337" d="M-12 5Q-30 16-26 38L-8 25H8L26 38Q30 16 12 5Z"/>
+        <path fill="#41566a" d="M-10 23h20v11h-20z"/>
+        <path fill="#fff8e5" d="M0-47Q-27-19-12 27H12Q27-19 0-47Z"/>
+        <path fill="#f55e40" d="M0-47Q-8-39-12-26H12Q8-39 0-47Z"/>
+        <circle cy="-7" r="9" fill="#70c9da"/><path stroke="#fff" d="M-5-7q0-5 5-5"/>
+        <path stroke="#e75435" stroke-width="5" d="M0 14v15"/>
+      </g>
+    </g>
+  </svg>
 </div>
-
 <style>
-  .rise-field {
-    display: flex;
-    justify-content: center;
-    width: min(100%, 420px);
-    margin: 0 auto 6px;
-    pointer-events: none;
-  }
-
-  .rise-svg {
-    display: block;
-    width: 100%;
-    height: auto;
-    overflow: visible;
-  }
-  .rise-svg.is-wide { display: none; }
-
-  /* Tablet and desktop: the wide band runs edge to edge at the very top of the page. */
-  @media (min-width: 700px) {
-    .rise-field {
-      width: calc(100% + 6vw);
-      max-width: none;
-      margin: -4vw -3vw 18px;
-    }
-    .rise-svg.is-compact { display: none; }
-    .rise-svg.is-wide { display: block; }
-  }
-
-  /* From 1120px the page sits in a rounded panel; reach its top and side edges. */
-  @media (min-width: 1120px) and (pointer: fine) {
-    .rise-field {
-      width: calc(100% + 2 * min(3vw, 38px));
-      margin: -64px calc(-1 * min(3vw, 38px)) 22px;
-    }
-  }
-
-  .rise-cell { transform-box: fill-box; transform-origin: 50% 100%; }
-  .rise-cell.is-ground { fill: #d4d4da; animation: rise-build .4s ease-out both; animation-delay: var(--d); }
-  .rise-cell.is-block { fill: #141414; animation: rise-build .55s cubic-bezier(.2, .8, .2, 1) both; animation-delay: var(--d); }
-  /* Windows in the builds blink like work in progress. */
-  .rise-cell.is-window {
-    fill: #c9c9cf;
-    animation: rise-build .55s cubic-bezier(.2, .8, .2, 1) both, rise-blink 9s ease-in-out infinite;
-    animation-delay: 1s, calc(1.6s + var(--d));
-  }
-  .rise-cell.is-dust { fill: #c9c9cf; opacity: 0; animation: rise-float 12s ease-in-out infinite; animation-delay: var(--d); }
-
-  .rise-hull { fill: #141414; }
-  .rise-porthole { fill: #fff; }
-  .rise-flame { fill: #141414; opacity: 0; }
-  .rise-flame.is-tail { fill: #a1a1aa; }
-  .rise-smoke { fill: #d4d4da; opacity: 0; }
-  .rise-rocket, .rise-smoke, .rise-flame { transform-box: fill-box; }
-
-  /* Each rocket: sits on its pad, lifts off slowly, fades out up top, then a new one is built. */
-  .rise-rocket { animation: rise-launch 12.6s cubic-bezier(.5, 0, .75, .4) infinite both; animation-delay: var(--launch); }
-  .rise-flame { animation: rise-exhaust 12.6s linear infinite; animation-delay: var(--launch); }
-  .rise-smoke.is-left { animation: rise-smoke-left 12.6s ease-out infinite; animation-delay: var(--launch); }
-  .rise-smoke.is-right { animation: rise-smoke-right 12.6s ease-out infinite; animation-delay: var(--launch); }
-
-  .rise-upvote { fill: #141414; animation: rise-climb 10s ease-in-out 2.4s infinite both; }
-
-  @keyframes rise-build {
-    from { opacity: 0; transform: translateY(5px) scale(.35); }
-    to { opacity: 1; transform: none; }
-  }
-  @keyframes rise-blink {
-    0%, 70%, 100% { fill: #c9c9cf; }
-    78%, 88% { fill: #141414; }
-  }
-  @keyframes rise-float {
-    0% { opacity: 0; transform: translateY(4px); }
-    30% { opacity: .6; }
-    70% { opacity: .35; }
-    100% { opacity: 0; transform: translateY(-10px); }
-  }
-  @keyframes rise-launch {
-    0%, 40% { opacity: 1; transform: translateY(0); }
-    43% { transform: translateY(-1px); }
-    46% { transform: translateY(0); }
-    76% { opacity: 1; transform: translateY(-150px); }
-    84% { opacity: 0; transform: translateY(-200px); }
-    88% { opacity: 0; transform: translateY(6px); }
-    100% { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes rise-exhaust {
-    0%, 45% { opacity: 0; }
-    48%, 56%, 64%, 72% { opacity: .95; }
-    52%, 60%, 68% { opacity: .45; }
-    82%, 100% { opacity: 0; }
-  }
-  @keyframes rise-smoke-left {
-    0%, 45% { opacity: 0; transform: translate(0, 0); }
-    50% { opacity: .9; }
-    68%, 100% { opacity: 0; transform: translate(-14px, -6px); }
-  }
-  @keyframes rise-smoke-right {
-    0%, 45% { opacity: 0; transform: translate(0, 0); }
-    50% { opacity: .9; }
-    68%, 100% { opacity: 0; transform: translate(14px, -6px); }
-  }
-  @keyframes rise-climb {
-    0% { opacity: 0; transform: translateY(22px); }
-    12% { opacity: 1; transform: translateY(22px); }
-    50%, 82% { opacity: 1; transform: translateY(0); }
-    100% { opacity: 0; transform: translateY(-4px); }
-  }
-
-  /* Pause the motion while the art is off screen or the tab is hidden (set by the script below). */
-  .rise-field[data-paused] :is(.rise-cell, .rise-rocket, .rise-flame, .rise-smoke, .rise-upvote) { animation-play-state: paused; }
-
-  @media (prefers-reduced-motion: reduce) {
-    .rise-cell, .rise-rocket, .rise-flame, .rise-smoke, .rise-upvote { animation: none !important; }
-    .rise-rocket, .rise-upvote { opacity: 1; }
-    .rise-cell.is-dust { opacity: .6; }
+  .launch-harbor {width:100%;height:clamp(125px,17.35vw,208px);margin:0 auto 3px;overflow:hidden;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 10% 90%,transparent),linear-gradient(transparent,#000 12% 72%,transparent 99%);mask-composite:intersect}
+  .launch-harbor svg {display:block;width:100%;height:100%}
+  @media(min-width:700px){.launch-harbor {width:calc(100% + 6vw);margin:-2vw -3vw 6px}}
+  @media(min-width:1120px) and (pointer:fine){.launch-harbor {width:calc(100% + 2 * min(3vw,38px));margin:-44px calc(-1 * min(3vw,38px)) 4px}}
+  @media(prefers-reduced-motion:no-preference){
+    .city-rocket {animation:ascent 2s cubic-bezier(.22,.75,.28,1) both}
+    .engine {animation:burn .17s ease-in-out 25 alternate;transform-origin:0 31px}
+    .flight-trail {animation:trail 2s ease-out both}
+    .harbor-clouds {animation:drift 4.8s ease-out}
+    @keyframes ascent {from{transform:translateY(125px);opacity:0}15%{opacity:1}70%{transform:translateY(-4px)}}
+    @keyframes trail {from{stroke-dasharray:0 220;opacity:0}to{stroke-dasharray:220 220}}
+    @keyframes burn {to{transform:scaleY(.75)}}
+    @keyframes drift {from{transform:translateX(-28px)}}
   }
 </style>
-
-<script>
-  // Saves battery: pause the endless motion when the art can't be seen.
-  const field = document.querySelector<HTMLElement>('.rise-field');
-  if (field && 'IntersectionObserver' in window) {
-    let visible = true;
-    const sync = () => field.toggleAttribute('data-paused', !visible || document.hidden);
-    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(field);
-    document.addEventListener('visibilitychange', sync);
-  }
-</script>
