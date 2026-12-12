@@ -471,7 +471,7 @@
   }
   .points-page[data-reputation] [data-quest-locked] .reputation-medal,
   .points-page[data-reputation] [data-tier-locked] .reputation-medal {
-    filter: grayscale(1) brightness(.78) !important;
+    filter: saturate(.78) !important;
     opacity: .62;
   }
   .points-page[data-reputation] [data-quest-next] .reputation-medal,

@@ -1,4 +1,6 @@
 ---
+import ReputationMark from '../components/ReputationMark.astro';
+import { COMMUNITY_STATUSES } from '../lib/reputation.mjs';
 import UiIcon from '../components/UiIcon.astro';
 import Platform from '../layouts/Platform.astro';
 import '../styles/project-account.css';
@@ -62,7 +64,7 @@ import SettingsMasthead from '../components/SettingsMasthead.astro';
         <div id="account-submissions" aria-live="polite"><p class="fl-status dash-loading">Loading your projects…</p></div>
         <div class="dash-link-grid">
         <a class="dash-link-card" href="/badges"><span class="dash-link-icon"><UiIcon name="chart" size={18}/></span><span><strong>Embed badges</strong><small>Show your launch on your own site.</small></span></a>
-        <a class="dash-link-card" href="/points"><span class="dash-link-icon"><UiIcon name="sparkle" size={18}/></span><span><strong>Feedback Points</strong><small data-dashboard-reputation>See your points and directory boost.</small></span></a>
+        <a class="dash-link-card" href="/points"><span class="dash-link-icon" data-status-icon><UiIcon name="sparkle" size={18}/></span><span><strong>Feedback Points</strong><small data-dashboard-reputation>See your points and directory boost.</small></span></a>
         </div>
       </section>
       <section id="account-panel-analytics" role="tabpanel" aria-labelledby="account-tab-analytics" class="fl-tabpanel" hidden>
@@ -214,5 +216,8 @@ import SettingsMasthead from '../components/SettingsMasthead.astro';
       </section>
     </div>
   </section>
+  <template id="dashboard-status-icons">
+    {COMMUNITY_STATUSES.map((tier,index) => <span data-status-name={tier.name}><ReputationMark tier={index} size={24}/></span>)}
+  </template>
   <script>import '../scripts/project-account.js';import '../scripts/dashboard-shell.js';import '../scripts/dash-start.js';</script>
 </Platform>

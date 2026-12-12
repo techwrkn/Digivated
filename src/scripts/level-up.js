@@ -1,11 +1,6 @@
 import { COMMUNITY_STATUSES } from '../lib/reputation.mjs';
 
-const tones = ['#6d7c8f', '#2f8f86', '#3c7ea3', '#7a5eab', '#3e8a62', '#c47a45', '#e0b03a'];
-
-function medalSvg(tier, index) {
-  const color = tones[index] || tones[0];
-  return `<svg class="reputation-medal" width="88" height="88" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="${color}"/><circle cx="12" cy="12" r="10" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".8"/><text x="12" y="13.2" text-anchor="middle" fill="#fffdf8" font-size="7.5" font-family="Inter, sans-serif">${tier.emblem}</text></svg>`;
-}
+import { statusArt } from '../lib/status-art.mjs';
 
 export function showLevelUp(upgrade, { discovery = false } = {}) {
   if (!upgrade?.status) return;
@@ -23,7 +18,7 @@ export function showLevelUp(upgrade, { discovery = false } = {}) {
   kicker.textContent = 'New status';
   const medal = document.createElement('span');
   medal.className = 'level-up-medal';
-  medal.innerHTML = medalSvg(tier, Math.max(0, index));
+  medal.innerHTML = `<svg class="reputation-medal" width="88" height="88" viewBox="0 0 64 64" aria-hidden="true">${statusArt(index)}</svg>`;
   const title = document.createElement('h2');
   title.id = 'level-up-title';
   title.textContent = tier.name;

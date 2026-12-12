@@ -193,5 +193,8 @@ document.addEventListener('digivated:points', event => {
   const card = document.querySelector('[data-dashboard-reputation]');
   const data = event.detail;
   if (!card || !data?.reputation) return;
-  card.textContent = `${data.reputation.emblem} ${data.reputation.status} · ${new Intl.NumberFormat().format(data.total)} FP`;
+  const icons = document.getElementById('dashboard-status-icons')?.content;
+  const badge = icons && [...icons.children].find(item => item.dataset.statusName === data.reputation.status);
+  if (badge) document.querySelector('[data-status-icon]')?.replaceChildren(badge.firstElementChild.cloneNode(true));
+  card.textContent = `${data.reputation.status} · ${new Intl.NumberFormat().format(data.total)} FP`;
 });

@@ -1,19 +1,7 @@
 ---
-import { nextMedalId } from '../lib/medal-ids.mjs';
+import { statusArt } from '../lib/status-art.mjs';
 
 const { tier, achievement, award, size = 24 } = Astro.props;
-const uid = nextMedalId();
-
-const medals = [
-  { deep: '#3e4c5e', mid: '#6d7c8f', light: '#d5e2ee', rim: '#f4f7fb', glyph: 'M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z' },
-  { deep: '#145e58', mid: '#2f8f86', light: '#b7ebe3', rim: '#e7fffb', glyph: 'M12 7.4 16.4 15.2H7.6Z' },
-  { deep: '#1d4e6d', mid: '#3c7ea3', light: '#c5e4f6', rim: '#f3fbff', glyph: 'M12 6.6 16.6 12 12 17.4 7.4 12Z' },
-  { deep: '#463068', mid: '#7a5eab', light: '#e4d4f7', rim: '#fbf7ff', glyph: 'M12 6.2 13.3 10.2 17.5 10.4 14.2 12.8 15.3 16.8 12 14.6 8.7 16.8 9.8 12.8 6.5 10.4 10.7 10.2Z' },
-  { deep: '#1d5438', mid: '#3e8a62', light: '#c9efd8', rim: '#f3fff7', glyph: 'M12 6.4 16.8 9.1 16.8 14.9 12 17.6 7.2 14.9 7.2 9.1Z' },
-  { deep: '#6a3e22', mid: '#c47a45', light: '#f3d2b4', rim: '#fff6ee', glyph: 'm12 6.4 1.5 3.4 3.7.4-2.8 2.5.8 3.6L12 14.6 8.8 16.3l.8-3.6-2.8-2.5 3.7-.4Z' },
-  { deep: '#8a6410', mid: '#e0b03a', light: '#fff1c2', rim: '#fffbeb', glyph: 'M5.4 15.6 7.2 8.8 10 11.2 12 6.6 14 11.2 16.8 8.8 18.6 15.6Z M6.2 17.2h11.6' },
-];
-
 const strokes = {
   meaningful: { motion: 'star', paths: ['M12 3.8 13.7 8.4 18.6 8.8 14.8 11.8 16.1 16.6 12 14.2 7.9 16.6 9.2 11.8 5.4 8.8 10.3 8.4Z'] },
   helpful: { motion: 'heart', paths: ['M12 18.6C7.2 15.2 4.8 12.6 4.8 9.7 4.8 7.6 6.4 6.2 8.4 6.2c1.2 0 2.3.6 3.1 1.7.8-1.1 1.9-1.7 3.1-1.7 2 0 3.6 1.4 3.6 3.5 0 2.9-2.4 5.5-6.2 8.9Z'] },
@@ -36,30 +24,10 @@ const palette = {
 };
 
 const icon = strokes[award] || strokes[achievement];
-const medal = medals[tier];
-const showMedal = !icon && medal;
+const showMedal = !icon && Number.isInteger(tier);
 ---
 {showMedal ? (
-  <svg class:list={['reputation-mark', 'reputation-medal', tier === 6 && 'is-legend']} data-medal={tier} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-    <defs>
-      <linearGradient id={`${uid}g`} x1="18%" y1="0%" x2="82%" y2="100%">
-        <stop offset="0%" stop-color={medal.light} />
-        <stop offset="46%" stop-color={medal.mid} />
-        <stop offset="100%" stop-color={medal.deep} />
-      </linearGradient>
-      <radialGradient id={`${uid}h`} cx="32%" cy="26%" r="58%">
-        <stop offset="0%" stop-color="#fff" stop-opacity="0.95" />
-        <stop offset="70%" stop-color="#fff" stop-opacity="0" />
-      </radialGradient>
-    </defs>
-    <circle cx="12" cy="12" r="10.15" fill={`url(#${uid}g)`} />
-    <circle cx="12" cy="12" r="10.15" fill="none" stroke={medal.rim} stroke-width="0.9" />
-    <circle cx="12" cy="12" r="8.15" fill="none" stroke="#fff" stroke-opacity="0.38" stroke-width="0.55" />
-    <ellipse class="medal-shine" cx="9.1" cy="7.3" rx="4.1" ry="2.3" fill={`url(#${uid}h)`} />
-    {medal.glyph.includes('M6.2')
-      ? medal.glyph.split(' M').map((part, index) => <path d={index ? `M${part}` : part} fill="none" stroke="#fffdf8" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />)
-      : <path d={medal.glyph} fill="#fffdf8" />}
-  </svg>
+  <svg class:list={['reputation-mark', 'reputation-medal', tier === 6 && 'is-legend']} data-medal={tier} width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" set:html={statusArt(tier)} />
 ) : icon && (
   <svg class:list={['reputation-mark', 'reputation-glyph', `rm-${icon.motion}`]} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={palette[award] || palette[achievement] || 'currentColor'} stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     {icon.paths.map(d => <path d={d} />)}
