@@ -9,7 +9,8 @@ if(form){
  // Older links may still carry the long page names; send people to the short ones directly.
  const renamed={'/new-launch':'/launch','/submit-project':'/launch','/feedback-points':'/points','/membership':'/pricing'};
  const next=renamed[params.get('next')]||params.get('next');
- const safeNext=next&&(/^\/dashboard\?tab=(analytics|profile|settings)$/.test(next)||/^\/dashboard#project-[a-z0-9_-]{1,100}$/i.test(next)||/^\/creator\?id=[a-f0-9-]{36}$/i.test(next)||/^\/(?:launch|new-launch|submit-project|notifications|dashboard|account|saved|pricing|membership|points|feedback-points)$/.test(next)||/^\/(?:threads(?:\/(?:new|[a-z0-9][a-z0-9-]{0,99}))?(?:\?(?:forum|view|q|sort)=[a-z0-9 %-]{0,60})?|projects\/(?:listing\/)?[a-z0-9][a-z0-9-]{0,99})?(?:#(?:feedback|launching-next|comment-[a-f0-9-]{36}))?$/.test(next));
+ const communityReturn=next==='/community'||/^\/threads\/new\?forum=[a-z0-9-]{1,60}&starter=[a-z0-9-]{1,60}$/.test(next);
+ const safeNext=next&&(communityReturn||/^\/dashboard\?tab=(analytics|profile|settings)$/.test(next)||/^\/dashboard#project-[a-z0-9_-]{1,100}$/i.test(next)||/^\/creator\?id=[a-f0-9-]{36}$/i.test(next)||/^\/(?:launch|new-launch|submit-project|notifications|dashboard|account|saved|pricing|membership|points|feedback-points)$/.test(next)||/^\/(?:threads(?:\/(?:new|[a-z0-9][a-z0-9-]{0,99}))?(?:\?(?:forum|view|q|sort)=[a-z0-9 %-]{0,60})?|projects\/(?:listing\/)?[a-z0-9][a-z0-9-]{0,99})?(?:#(?:feedback|launching-next|comment-[a-f0-9-]{36}))?$/.test(next));
  const destination=safeNext?next:'/dashboard';
  let mode=params.get('mode')==='signup'?'signup':'signin';
  let client=null,busy=false,unavailable='',pending=null;
@@ -85,7 +86,7 @@ if(form){
    }
    const {data,error}=await client.auth.signInWithPassword({email:address,password:password.value});
    if(error)throw error;
-   if(data.session){password.value='';say(destination==='/launch'?'Signed in. Taking you back to your launch…':'Signed in. Taking you to your dashboard…','ok');location.replace(destination);return;}
+   if(data.session){password.value='';say(communityReturn?'Signed in. Taking you back…':destination==='/launch'?'Signed in. Taking you back to your launch…':'Signed in. Taking you to your dashboard…','ok');location.replace(destination);return;}
    say('Please try signing in again.','error');
   },{needsPassword:true});
  };
@@ -134,7 +135,7 @@ if(form){
   if(result.config?.google)$('login-google-group').hidden=false;
   const callback=new URLSearchParams(location.hash.slice(1));
   if(callback.get('error_description')){say('Google sign-in didn’t finish. Please try again or use your email.','error');history.replaceState(null,'',location.pathname+location.search);}
-  if(result.state==='signed-in'){say(destination==='/launch'?'Signed in. Taking you back to your launch…':'You’re already signed in. Taking you to your dashboard…','ok');location.replace(destination);return;}
+  if(result.state==='signed-in'){say(communityReturn?'Signed in. Taking you back…':destination==='/launch'?'Signed in. Taking you back to your launch…':'You’re already signed in. Taking you to your dashboard…','ok');location.replace(destination);return;}
   if(result.state==='unverified')say('Finish verifying your email with the link we sent, then sign in.','error');
   if(result.state==='unavailable')say('Account verification is temporarily unavailable. Please try again.','error');
  }
