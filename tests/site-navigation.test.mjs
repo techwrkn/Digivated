@@ -1,13 +1,14 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {primaryLinks,moreLinks,footerGroups} from '../src/data/site-navigation.mjs';
+import {primaryLinks,workspaceLinks,moreLinks,footerGroups} from '../src/data/site-navigation.mjs';
 test('shared public destinations use canonical current routes without repeated footer links',async()=>{
- const header=[...primaryLinks,...moreLinks];
+ const header=[...primaryLinks,...workspaceLinks,...moreLinks];
  const footer=footerGroups.flatMap(group=>group.links);
  assert.equal(new Set(header.map(([href])=>href)).size,header.length);
- assert.deepEqual(primaryLinks.map(([href])=>href),['/','/discover','/threads','/community','/news','/pricing']);
- assert.deepEqual(moreLinks.map(([href])=>href),['/tools','/points','/dashboard']);
+ assert.deepEqual(primaryLinks.map(([href])=>href),['/','/discover','/news','/threads','/community']);
+ assert.deepEqual(workspaceLinks.map(([href])=>href),['/dashboard','/saved','/points']);
+ assert.deepEqual(moreLinks.map(([href])=>href),['/tools','/how-to-launch','/pricing','/faq']);
  assert.equal(new Set(footer.map(([href])=>href)).size,footer.length);
  for(const [link] of [...header,...footer]){
   if(!link.startsWith('/'))continue;

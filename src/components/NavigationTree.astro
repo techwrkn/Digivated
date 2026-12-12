@@ -1,10 +1,10 @@
 ---
-import { primaryLinks, moreLinks, isNavigationCurrent } from '../data/site-navigation.mjs';
+import { primaryLinks, workspaceLinks, moreLinks, isNavigationCurrent } from '../data/site-navigation.mjs';
 import UiIcon from './UiIcon.astro';
 
 const { path } = Astro.props;
 const icons: Record<string, string> = {
-  '/': 'layers', '/discover': 'grid', '/dashboard': 'profile', '/pricing': 'save',
+  '/': 'home', '/discover': 'grid', '/dashboard': 'profile', '/pricing': 'layers', '/saved': 'bookmark', '/how-to-launch': 'book', '/faq': 'info',
   '/news': 'book', '/threads': 'comment', '/community': 'people', '/tools': 'tool', '/points': 'sparkle',
 };
 // Inside the maker dashboard, the Dashboard item opens into its sections.
@@ -13,28 +13,31 @@ const inDashboard = ['/dashboard', '/launch', '/notifications'].includes(path);
 const dashboardSections = [
   { href: '/dashboard', label: 'Overview', icon: 'grid', tab: 'projects' },
   { href: '/dashboard?tab=analytics', label: 'Analytics', icon: 'chart', tab: 'analytics' },
-  { href: '/launch', label: 'New launch', icon: 'upload', current: path === '/launch' },
   { href: '/dashboard?tab=profile', label: 'Profile', icon: 'user', tab: 'profile' },
   { href: '/dashboard?tab=settings', label: 'Settings', icon: 'sliders', tab: 'settings', current: path === '/notifications' },
 ];
 // "More" starts open on its own pages, so the current page is always visible.
-const moreOpen = inDashboard || moreLinks.some(([href]) => isNavigationCurrent(path, href));
+const moreOpen = moreLinks.some(([href]) => isNavigationCurrent(path, href));
 ---
 <ul class="navigation-tree">
-  {primaryLinks.map(([href, label]) => (
-    <li>
-      <a href={href} aria-current={isNavigationCurrent(path, href) ? 'page' : undefined}>
-        <UiIcon name={icons[href]} size={18}/><span translate={href === '/threads' ? 'no' : undefined}>{label}</span>
-      </a>
-    </li>
-  ))}
-  <li class="navigation-more">
-    <details open={moreOpen} data-navigation-more>
-      <summary><UiIcon name="more" size={18}/><span>More</span><span class="navigation-more-chevron" aria-hidden="true"><UiIcon name="chevron" size={14}/></span></summary>
-      <ul class="navigation-more-list">
-        {moreLinks.map(([href, label]) => (
+  <li class="nav-group">
+    <span class="nav-heading">Explore</span>
+    <ul aria-label="Explore">
+      {primaryLinks.map(([href, label]) => (
+        <li>
+          <a href={href} aria-current={isNavigationCurrent(path, href) ? 'page' : undefined}>
+            <UiIcon name={icons[href]} size={18}/><span translate={href === '/threads' ? 'no' : undefined}>{label}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </li>
+  <li class="nav-group">
+    <span class="nav-heading">Workspace</span>
+    <ul aria-label="Workspace">
+        {workspaceLinks.map(([href, label]) => (
           <li class:list={{ 'has-sections': href === '/dashboard' && inDashboard }}>
-            <a href={href} aria-current={isNavigationCurrent(path, href) ? 'page' : undefined}>
+            <a href={href} aria-current={href !== '/dashboard' && isNavigationCurrent(path, href) ? 'page' : undefined}>
               <UiIcon name={icons[href]} size={18}/><span>{label}</span>
             </a>
             {href === '/dashboard' && inDashboard && (
@@ -48,7 +51,44 @@ const moreOpen = inDashboard || moreLinks.some(([href]) => isNavigationCurrent(p
             )}
           </li>
         ))}
+    </ul>
+  </li>
+  <li class="navigation-more">
+    <details open={moreOpen} data-navigation-more>
+      <summary><UiIcon name="more" size={18}/><span>More</span><span class="navigation-more-chevron" aria-hidden="true"><UiIcon name="chevron" size={14}/></span></summary>
+      <ul class="navigation-more-list">
+        {moreLinks.map(([href, label]) => (
+          <li><a href={href} aria-current={isNavigationCurrent(path, href) ? 'page' : undefined}>
+            <UiIcon name={icons[href]} size={18}/><span>{label}</span>
+          </a></li>
+        ))}
       </ul>
     </details>
   </li>
 </ul>
+<style is:global>
+@layer clean-first {
+  #digivated-root .navigation-tree .nav-group > ul {
+    display:grid; gap:2px; padding:0!important; margin:0!important; list-style:none!important;
+  }
+  #digivated-root .navigation-tree .nav-heading {
+    display:block; padding:3px 12px 6px; font-size:11px!important; font-weight:680!important;
+    line-height:16px; letter-spacing:.09em; text-transform:uppercase; color:#656570!important;
+  }
+  #digivated-root .navigation-tree .nav-group + .nav-group {
+    margin-top:7px!important; padding-top:9px!important; border-top:1px solid #dedee5!important;
+  }
+  #digivated-root .navigation-tree :is(a, summary):focus-visible {
+    outline:2px solid #4064c5!important; outline-offset:-2px;
+  }
+  #digivated-root .site-menu-panel .navigation-tree :is(a,summary) { min-height:44px!important }
+  @media (min-width:1120px) {
+    #digivated-root .dg-workspace .dg-rail-navigation {
+      flex:0 1 auto!important; min-height:0; overflow-y:auto; scrollbar-width:thin;
+    }
+  }
+  @media (max-width:1119px) {
+    #digivated-root body:has([data-navigation][open]) :is(.dg-tabbar,#cookie-consent) { visibility:hidden!important }
+  }
+}
+</style>

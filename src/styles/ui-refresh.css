@@ -50,8 +50,8 @@
   /* ---------- Sidebar: no bell for visitors, launch prompt instead ---------- */
   #digivated-root .dg-shell[data-account="signed-out"]:not([data-account-guess]) .dg-shell-notifications { display: none !important; }
   #digivated-root .dg-rail-prompt { display: none !important; }
-  @media (min-width: 1120px) and (min-height: 700px) {
-    #digivated-root .dg-workspace .dg-workspace-rail > .dg-rail-prompt {
+  @media (min-width: 1120px) and (min-height: 820px) {
+    #digivated-root .dg-workspace .dg-workspace-rail:not(:has([data-navigation-more][open],.has-sections)) > .dg-rail-prompt {
       order: 2 !important;
       display: grid !important;
       gap: 4px !important;
@@ -65,7 +65,7 @@
       transition: border-color .18s ease, transform .18s ease !important;
     }
     #digivated-root .dg-workspace .dg-workspace-rail > .dg-rail-prompt:hover { border-color: #cfcfd6 !important; }
-    #digivated-root .dg-workspace .dg-workspace-rail:has(> .dg-rail-prompt) > .dg-shell { order: 3 !important; margin-top: 0 !important; }
+    #digivated-root .dg-workspace .dg-workspace-rail:has(> .dg-rail-prompt):not(:has([data-navigation-more][open],.has-sections)) > .dg-shell { order: 3 !important; margin-top: 0 !important; }
     #digivated-root .dg-workspace .dg-workspace-rail:has(> .dg-shell:is([data-account="signed-in"], [data-account-guess])) > .dg-rail-prompt { display: none !important; }
     #digivated-root .dg-workspace .dg-workspace-rail:has(> .dg-shell:is([data-account="signed-in"], [data-account-guess])) > .dg-shell { margin-top: auto !important; }
   }

@@ -1,17 +1,21 @@
-// The sidebar (and the phone menu) shows New Launch plus these main destinations.
+// Shared by the desktop rail and the phone drawer.
 export const primaryLinks = [
   ['/', 'Home'],
   ['/discover', 'Directory'],
+  ['/news', 'News'],
   ['/threads', 'Threads'],
   ['/community', 'Community'],
-  ['/news', 'News'],
-  ['/pricing', 'Pricing'],
 ];
-// Everything else sits under a "More" pill, which opens on its own on these pages.
+export const workspaceLinks = [
+  ['/dashboard', 'Dashboard'],
+  ['/saved', 'Saved items'],
+  ['/points', 'Feedback Points'],
+];
 export const moreLinks = [
   ['/tools', 'Tools'],
-  ['/points', 'Feedback Points'],
-  ['/dashboard', 'Dashboard'],
+  ['/how-to-launch', 'How to launch'],
+  ['/pricing', 'Pricing'],
+  ['/faq', 'FAQ'],
 ];
 export function isNavigationCurrent(path, href) {
   return !href.includes('?') && (
