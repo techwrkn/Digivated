@@ -13,8 +13,43 @@ type Kind = 'ground' | 'block' | 'window' | 'dust';
 type Cell = { x: number; y: number; d: number; kind: Kind };
 type Rocket = { x: number; y: number; delay: number };
 
-// A rocket is 5 cells wide and 7 tall: nose, body with a porthole, fins. Exhaust sits under the body.
-const ROCKET = ['..X..', '.XXX.', '.XoX.', '.XXX.', '.XXX.', 'XXXXX', 'X.X.X'];
+// Draw the ship on a finer grid than the skyline. Each scanline is 15 pixels.
+const PAD_HEIGHT = 7;
+const paint = {
+  k: '#16171c', s: '#939dab', w: '#ffffff', g: '#d9dfe6',
+  a: '#ffad32', r: '#ea641d', b: '#7bd5ff', d: '#357bad',
+};
+const sprite = [
+  '.......k.......',
+  '......kak......',
+  '.....kwaak.....',
+  '.....kaark.....',
+  '....kwaaark....',
+  '....kaaaark....',
+  '...kkkkkkkkk...',
+  '...kwwwwwgsk...',
+  '...kwwkkkgsk...',
+  '..kwgkwbbkssk..',
+  '..kwkwbbbdksk..',
+  '..kwkbbbddksk..',
+  '..kwgkdddkssk..',
+  '..kwwgkkkgssk..',
+  '..kwwwwwggssk..',
+  '..kwwwwwggssk..',
+  '.kkwakkkaasskk.',
+  '.kakwwwwggskrk.',
+  'kaakgggggsskrrk',
+  'karkkkkkkkkkrrk',
+  'krkkkssgsskkkrk',
+  'kk..kkkkkkk..kk',
+  'k.............k',
+];
+// Merge pixels by ink into one SVG path per color.
+const inks = Object.entries(paint).map(([ink, fill]) => ({
+  fill,
+  d: sprite.map((row, y) => [...row.matchAll(new RegExp(ink + '+', 'g'))]
+    .map(run => `M${run.index} ${y}h${run[0].length}v1H${run.index}Z`).join('')).join(''),
+}));
 
 function build(cols: number, rows: number, seedStart: number, pads: number[], height: (t: number) => number, firstLaunch: number) {
   // Small deterministic random so the server render is identical on every build.
@@ -29,7 +64,7 @@ function build(cols: number, rows: number, seedStart: number, pads: number[], he
   // Rocket pads (5 columns each, a free column either side), placed at fractions of the width.
   const padStarts = pads.map(f => Math.round(f * (cols - 5)));
   const reserved = new Set(padStarts.flatMap(start => [start - 1, start, start + 1, start + 2, start + 3, start + 4, start + 5]));
-  padStarts.forEach((start, index) => rockets.push({ x: start * STEP, y: (ground - ROCKET.length) * STEP, delay: firstLaunch + index * 4200 }));
+  padStarts.forEach((start, index) => rockets.push({ x: start * STEP, y: (ground - PAD_HEIGHT) * STEP, delay: firstLaunch + index * 4200 }));
 
   // Products: blocks 2–5 columns wide with a one-column gap, taller toward the right.
   let c = 0, peak = { h: 0, x: 0 };
@@ -63,7 +98,6 @@ function build(cols: number, rows: number, seedStart: number, pads: number[], he
 const compact = build(34, 13, 7, [0.58], t => 1.5 + 5.5 * Math.pow(t, 1.3), -3400);
 // Desktop and tablet: three pads across a wide yard; one launches every few seconds.
 const wide = build(96, 13, 11, [0.16, 0.5, 0.83], t => 1.6 + 5 * Math.pow(t, 1.2) + 1.2 * Math.sin(t * 9), -3400);
-const rocketCells = ROCKET.flatMap((row, y) => [...row].flatMap((mark, x) => (mark === '.' ? [] : [{ x: x * STEP, y: y * STEP, porthole: mark === 'o' }])));
 ---
 
 <div class="rise-field" aria-hidden="true">
@@ -83,18 +117,17 @@ const rocketCells = ROCKET.flatMap((row, y) => [...row].flatMap((mark, x) => (ma
       {field.rockets.map((rocket: Rocket) => (
         <g style={`--launch:${rocket.delay}ms`}>
           {[0, 1, 2].map(i => (
-            <rect class="rise-light" x={rocket.x + (i+1)*STEP} y={rocket.y + ROCKET.length*STEP} width={SIZE} height={SIZE} rx="1.5" style={`--offset:${i * 420}ms`} />
+            <rect class="rise-light" x={rocket.x + (i+1)*STEP} y={rocket.y + PAD_HEIGHT*STEP} width={SIZE} height={SIZE} rx="1.5" style={`--offset:${i * 420}ms`} />
           ))}
           {[-1, 5].map(side => (
-            <rect class={`rise-smoke ${side < 0 ? 'is-left' : 'is-right'}`} x={rocket.x + side * STEP} y={rocket.y + (ROCKET.length - 1) * STEP} width={SIZE} height={SIZE} rx="1.5" />
+            <rect class={`rise-smoke ${side < 0 ? 'is-left' : 'is-right'}`} x={rocket.x + side * STEP} y={rocket.y + (PAD_HEIGHT - 1) * STEP} width={SIZE} height={SIZE} rx="1.5" />
           ))}
           <g class="rise-rocket">
-            {rocketCells.map(cell => (
-              <rect class={cell.porthole ? 'rise-porthole' : 'rise-hull'} x={rocket.x + cell.x} y={rocket.y + cell.y} width={SIZE} height={SIZE} rx="1.5" />
-            ))}
-            {[1, 2, 3].map(col => <rect class="rise-flame" x={rocket.x + col * STEP} y={rocket.y + ROCKET.length * STEP} width={SIZE} height={SIZE} rx="1.5" />)}
-            <rect class="rise-flame is-tail" x={rocket.x + 2 * STEP} y={rocket.y + (ROCKET.length + 1) * STEP} width={SIZE} height={SIZE} rx="1.5" />
-            <rect class="rise-flame is-tail" x={rocket.x + 2 * STEP} y={rocket.y + (ROCKET.length + 2) * STEP} width={SIZE} height={SIZE} rx="1.5" />
+            <g class="rise-ship" transform={`translate(${rocket.x + 1.625} ${rocket.y - 0.75}) scale(3.25)`}>
+              {inks.map(({fill, d}) => <path fill={fill} d={d} />)}
+              <path class="rise-flame" d="M5 22h5v4H9v2H6v-2H5Z"/>
+              <path class="rise-flame is-tail" d="M6 22h3v4H8v4H7v-4H6Z"/>
+            </g>
           </g>
         </g>
       ))}
@@ -150,8 +183,7 @@ const rocketCells = ROCKET.flatMap((row, y) => [...row].flatMap((mark, x) => (ma
   }
   .rise-cell.is-dust { fill: #c9c9cf; opacity: 0; animation: rise-float 12s ease-in-out infinite; animation-delay: var(--d); }
 
-  .rise-hull { fill: #141414; }
-  .rise-porthole { fill: #fff; }
+  .rise-ship { shape-rendering: crispEdges; }
   .rise-light { fill:#ffab39; animation: pad-light 12.6s steps(1) calc(var(--launch) + var(--offset)) infinite; }
   .rise-satellite { transform: translateX(9%); animation: flyby 32s linear infinite; }
   .is-compact .rise-satellite { animation-duration: 23s; }
