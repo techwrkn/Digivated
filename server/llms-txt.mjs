@@ -1,5 +1,5 @@
 import { PLANS } from '../src/lib/plans.mjs';
-import { faq, launchSteps } from '../src/data/public-answers.mjs';
+import { faq, launchAssistantSteps, launchSteps } from '../src/data/public-answers.mjs';
 import { publicPagePaths } from '../src/data/public-pages.mjs';
 
 const ORIGIN = 'https://digivated.com';
@@ -49,6 +49,11 @@ export function renderLlmsTxt() {
     '## Main pages',
     '',
     ...pages.map(([path, name, summary]) => `- [${name}](${link(path)}): ${summary}`),
+    '',
+    '## AI-assisted launch preparation',
+    '',
+    `- [How to use AI to prepare a launch](${ORIGIN}/how-to-launch#ai-assisted-launch)`,
+    ...launchAssistantSteps.map(step => `- ${step}`),
     '',
     '## More detail',
     '',
