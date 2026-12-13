@@ -1,0 +1,23 @@
+import {test,expect} from '@playwright/test';
+
+const base='http://127.0.0.1:4321';
+for (const width of [320,390,1440]) {
+  test(`AI launch links reach themed instructions and a readable prompt at ${width}px`,async({page})=>{
+    await page.setViewportSize({width,height:900});
+    await page.goto(base+'/launch');
+    await page.getByRole('link',{name:'launch with AI help',exact:true}).click();
+    await expect(page).toHaveURL(/\/how-to-launch\/?#ai-assisted-launch$/);
+    const guide=page.locator('#ai-assisted-launch');
+    await expect(guide.getByRole('heading',{name:'Launch with AI help'})).toBeVisible();
+    const top=await guide.evaluate(el=>el.getBoundingClientRect().top);
+    expect(top).toBeGreaterThanOrEqual(65);
+    const prompt=guide.locator('summary');
+    expect(await prompt.evaluate(el=>Math.max(...(getComputedStyle(el).color.match(/\d+/g)||[]).slice(0,3).map(Number)))).toBeLessThan(75);
+    await prompt.hover();
+    expect(await prompt.evaluate(el=>Math.max(...(getComputedStyle(el).color.match(/\d+/g)||[]).slice(0,3).map(Number)))).toBeLessThan(75);
+    await prompt.click();
+    await expect(guide.locator('#launch-assistant-prompt')).toBeVisible();
+    await expect(guide).toContainText('Check my website');
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}

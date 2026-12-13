@@ -41,7 +41,7 @@ import '../styles/about.css';
         </ol>
         <p><a href="/launch">Open New Launch</a> · <a href="/badges">See badge styles</a> · <a href="/pricing">Compare plans</a></p>
         <details class="launch-ai-prompt">
-          <summary>A prompt to paste into your AI assistant</summary>
+          <summary><span>A prompt to paste into your AI assistant</span></summary>
           <p id="launch-assistant-prompt">{launchAssistantPrompt}</p>
         </details>
       </section>
@@ -57,7 +57,22 @@ import '../styles/about.css';
 
 <style>
   #ai-assisted-badge { margin: 18px 0 0; font-size: 16px; }
-  .launch-ai-prompt { margin-block: 14px 0; border-top: 1px solid var(--fl-line); padding-top: 12px; }
-  .launch-ai-prompt summary { cursor: pointer; }
+  #ai-assisted-launch, #ai-assisted-badge { scroll-margin-block-start: 84px; }
+  #ai-assisted-launch ol + p { margin-block-start: 10px; }
+  .launch-ai-prompt { margin-block: 14px 0; border-top: 1px solid var(--fl-line); padding-top: 9px; }
   .launch-ai-prompt p { padding-block-start: 6px; overflow-wrap: anywhere; }
+  @layer clean-first {
+    :global(#digivated-root #main) .launch-ai-prompt > summary {
+      color: var(--fl-ink) !important;
+      border-radius: 8px !important;
+      cursor: pointer;
+      min-height: 44px;
+      padding: 11px 8px;
+    }
+    :global(#digivated-root #main) .launch-ai-prompt > summary:is(:hover, :focus-visible) {
+      color: var(--fl-ink) !important;
+      background: var(--fl-raised) !important;
+      text-decoration: none !important;
+    }
+  }
 </style>
