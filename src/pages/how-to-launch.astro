@@ -1,7 +1,7 @@
 ---
 import Platform from '../layouts/Platform.astro';
 import UiIcon from '../components/UiIcon.astro';
-import { launchAssistantSteps, launchSteps, launchStepLinks } from '../data/public-answers.mjs';
+import { launchAssistantBadgeSteps, launchAssistantPrompt, launchAssistantSteps, launchSteps, launchStepLinks } from '../data/public-answers.mjs';
 import '../styles/about.css';
 ---
 <Platform title="How to launch an indie product for free" description="Launch your startup, side project, or AI tool on Digivated. Submit one project for free, verify your badge, and go live on a Monday at 9 AM Eastern.">
@@ -9,6 +9,7 @@ import '../styles/about.css';
     <header class="about-intro">
       <h1 id="launch-guide-title">How to launch an indie product on Digivated</h1>
       <p>Digivated is a launch site for indie startups, side projects, and AI tools. You can launch one project free on a Monday at 9 AM Eastern once your badge is verified. Paid plans publish immediately without a badge.</p>
+      <p><a href="#ai-assisted-launch">Launch with AI help</a></p>
     </header>
     <div class="about-sections">
       <section aria-labelledby="launch-guide-steps">
@@ -29,12 +30,20 @@ import '../styles/about.css';
         </ul>
       </section>
       <section id="ai-assisted-launch" aria-labelledby="launch-guide-ai">
-        <h2 id="launch-guide-ai"><span class="about-icon"><UiIcon name="sparkle" size={16}/></span>Can AI help me submit a launch?</h2>
-        <p>Yes. Use it to prepare a draft, then review it yourself before sending it.</p>
+        <h2 id="launch-guide-ai"><span class="about-icon"><UiIcon name="sparkle" size={16}/></span>Launch with AI help</h2>
+        <p>Use ChatGPT, Claude, Gemini, Perplexity, or another assistant to prepare your listing and help add the free-launch badge. You stay in control of sign-in, changes to your site, and final submission.</p>
         <ol class="about-steps">
           {launchAssistantSteps.map(step => <li>{step}</li>)}
         </ol>
-        <p><a href="/launch">Open the official New Launch form</a> or <a href="/pricing">compare launch plans</a>.</p>
+        <h3 id="ai-assisted-badge">Add your free-launch badge</h3>
+        <ol class="about-steps">
+          {launchAssistantBadgeSteps.map(step => <li>{step}</li>)}
+        </ol>
+        <p><a href="/launch">Open New Launch</a> · <a href="/badges">See badge styles</a> · <a href="/pricing">Compare plans</a></p>
+        <details class="launch-ai-prompt">
+          <summary>A prompt to paste into your AI assistant</summary>
+          <p id="launch-assistant-prompt">{launchAssistantPrompt}</p>
+        </details>
       </section>
       <section aria-labelledby="launch-guide-after">
         <h2 id="launch-guide-after"><span class="about-icon"><UiIcon name="sparkle" size={16}/></span>What you get</h2>
@@ -45,3 +54,10 @@ import '../styles/about.css';
     <p class="about-more"><a href="/launch">Start a launch</a> or read <a href="/about">what Digivated is</a>.</p>
   </article>
 </Platform>
+
+<style>
+  #ai-assisted-badge { margin: 18px 0 0; font-size: 16px; }
+  .launch-ai-prompt { margin-block: 14px 0; border-top: 1px solid var(--fl-line); padding-top: 12px; }
+  .launch-ai-prompt summary { cursor: pointer; }
+  .launch-ai-prompt p { padding-block-start: 6px; overflow-wrap: anywhere; }
+</style>

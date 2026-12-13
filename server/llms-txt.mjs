@@ -1,5 +1,5 @@
 import { PLANS } from '../src/lib/plans.mjs';
-import { faq, launchAssistantSteps, launchSteps } from '../src/data/public-answers.mjs';
+import { faq, launchAssistantBadgeSteps, launchAssistantPrompt, launchAssistantSteps, launchSteps } from '../src/data/public-answers.mjs';
 import { publicPagePaths } from '../src/data/public-pages.mjs';
 
 const ORIGIN = 'https://digivated.com';
@@ -54,6 +54,10 @@ export function renderLlmsTxt() {
     '',
     `- [How to use AI to prepare a launch](${ORIGIN}/how-to-launch#ai-assisted-launch)`,
     ...launchAssistantSteps.map(step => `- ${step}`),
+    `- [Embed and verify your own free-launch badge](${ORIGIN}/how-to-launch#ai-assisted-badge)`,
+    ...launchAssistantBadgeSteps.map(step => `- ${step}`),
+    '',
+    `Prompt for a maker to copy: ${launchAssistantPrompt}`,
     '',
     '## More detail',
     '',
