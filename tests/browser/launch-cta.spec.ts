@@ -4,7 +4,7 @@ const base = 'http://127.0.0.1:4321';
 const heroLink = '.dg-home-hero .dg-launch-cta';
 
 for (const width of [320, 390, 1440]) {
-  test(`the New Launch tile stays readable and opens /launch at ${width}px`, async ({ browser }) => {
+  test(`the New Launch rocket stays readable and opens /launch at ${width}px`, async ({ browser }) => {
     const context = await browser.newContext({
       viewport: { width, height: 900 },
       isMobile: width < 500,
@@ -15,7 +15,7 @@ for (const width of [320, 390, 1440]) {
     await page.goto(base + '/');
     const link = page.locator('.dg-home-hero').getByRole('link', { name: 'New Launch', exact: true });
     await expect(link).toBeVisible();
-    await expect(link).toHaveAccessibleDescription('Put your build on the board');
+    await expect(link).toHaveText('New Launch');
     await expect(link).toHaveAttribute('href', '/launch');
     await expect(link.locator('svg')).toHaveAttribute('aria-hidden', 'true');
     const box = (await link.boundingBox())!;
@@ -30,19 +30,19 @@ for (const width of [320, 390, 1440]) {
   });
 }
 
-test('the tile lifts on hover and keyboard focus, without shifting the button', async ({ page }) => {
+test('the rocket lifts on hover and keyboard focus, without shifting the button', async ({ page }) => {
   await page.goto(base + '/');
   const link = page.locator(heroLink);
-  const tile = link.locator('.dg-launch-cta-tile');
+  const rocket = link.locator('.dg-launch-cta-rocket');
   const original = await link.boundingBox();
   await link.hover();
-  await expect(tile).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -5)');
+  await expect(rocket).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -2)');
   expect(await link.boundingBox()).toEqual(original);
   await page.mouse.move(0, 0);
   await page.keyboard.press('Tab');
   await link.focus();
   await expect(link).toHaveCSS('outline-style', 'solid');
-  await expect(tile).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -5)');
+  await expect(rocket).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -2)');
   await expect(link).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(base + '/launch');
@@ -52,10 +52,10 @@ test('reduced motion and forced colors keep the native link usable', async ({ pa
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(base + '/');
   const link = page.locator(heroLink);
-  const tile = link.locator('.dg-launch-cta-tile');
+  const rocket = link.locator('.dg-launch-cta-rocket');
   await link.hover();
-  await expect(tile).toHaveCSS('transform', 'none');
-  expect(await tile.evaluate(node => Math.max(...getComputedStyle(node).transitionDuration.split(',').map(parseFloat)))).toBeLessThan(.001);
+  await expect(rocket).toHaveCSS('transform', 'none');
+  expect(await rocket.evaluate(node => Math.max(...getComputedStyle(node).transitionDuration.split(',').map(parseFloat)))).toBeLessThan(.001);
   await page.emulateMedia({ forcedColors: 'active' });
   await expect(link).toBeVisible();
   await expect(link.locator('svg')).toBeHidden();
