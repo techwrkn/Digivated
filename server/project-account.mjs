@@ -3,7 +3,7 @@ import { handleSignup } from './signup-code.mjs';
 import { badgeSnippet } from './launch-queue.mjs';
 import { AdminError } from './admin-auth.mjs';
 import { projectPublic } from './admin-store.mjs';
-import { allowsListingEdit, editOwnedListing } from './listing-edit.mjs';
+import { allowsListingEdit, canEditScheduledDescription, editOwnedListing, editScheduledDescription } from './listing-edit.mjs';
 import { createHmac } from 'node:crypto';
 import { claimGuestMaker, guestLinkKey } from './guest-makers.mjs';
 import { createClient } from '@supabase/supabase-js';
@@ -178,7 +178,7 @@ export function makeProjectAccountHandler(deps={}) {
         if(result===-1)return send(409,{error:'This project changed while deleting. Reload the page and try again.'});
         return send(200,{deleted:true,id});
       }
-      if(req.method==='POST'&&url.searchParams.get('action')==='edit-listing'){
+      if(req.method==='POST'&&['edit-listing','edit-scheduled-description'].includes(url.searchParams.get('action'))){
         if(!env.SUBMISSIONS_REDIS_REST_TOKEN)return send(503,{error:'Editing is temporarily unavailable. Please try again later.'});
         if(!allowsListingEdit(req,env))return send(403,{error:'Open your launch on Digivated to edit it.'});
         let body;
@@ -193,6 +193,10 @@ export function makeProjectAccountHandler(deps={}) {
         const redis=deps.redis||redisClient(env);
         const row=(await ownedSubmissions(redis,account,env.SUBMISSIONS_REDIS_REST_TOKEN)).find(item=>item.id===id);
         if(!row)return send(404,{error:'That project is not in your account.'});
+        if(url.searchParams.get('action')==='edit-scheduled-description'){
+          try {return send(200,{ok:true,description:await editScheduledDescription(redis,row,account.id,body.description)});}
+          catch(error){return send(error instanceof AdminError?error.status:503,{error:error instanceof AdminError?error.message:'Could not save the description. Try again.'});}
+        }
         const patch={};
         if(typeof body.description==='string')patch.description=body.description;
         if(Array.isArray(body.gallery))patch.gallery=body.gallery;
@@ -226,7 +230,7 @@ export function makeProjectAccountHandler(deps={}) {
       if(!env.SUBMISSIONS_REDIS_REST_TOKEN)return send(503,{error:'Your submissions could not be loaded. Try again shortly.'});
       const redis=deps.redis||redisClient(env);
       const rows = await ownedSubmissions(redis, account, env.SUBMISSIONS_REDIS_REST_TOKEN);
-      const submissions = rows.map(row=>({id:row.id,name:row.name,url:row.url,date:row.date,status:row.status,...(projectPublic(row)?{pageUrl:projectPublic(row).pageUrl}:{}),...(row.launch?.kind==='free'&&(row.accountId===account.id||row.badgeHold&&!row.accountId&&account.mailboxVerified!==false)?{launch:{...row.launch,...freeLaunchSchedule(row),badge:badgeSnippet(row.id)}}:{}),...(row.badgeHold&&row.status==='pending'?{awaitingBadgeRestore:true}:{}),feedback:row.reviewFeedback||'',reviewedAt:row.reviewedAt||null,...(row.accountId===account.id && row.status==='pending' && row.promotion?.included==='instant-launch' && !row.promotion.verified ? { awaitingInstantPayment:true } : {})}));
+      const submissions = rows.map(row=>({id:row.id,name:row.name,url:row.url,date:row.date,status:row.status,...(canEditScheduledDescription(row,account.id)?{scheduledDescription:row.description||''}:{}),...(projectPublic(row)?{pageUrl:projectPublic(row).pageUrl}:{}),...(row.launch?.kind==='free'&&(row.accountId===account.id||row.badgeHold&&!row.accountId&&account.mailboxVerified!==false)?{launch:{...row.launch,...freeLaunchSchedule(row),badge:badgeSnippet(row.id)}}:{}),...(row.badgeHold&&row.status==='pending'?{awaitingBadgeRestore:true}:{}),feedback:row.reviewFeedback||'',reviewedAt:row.reviewedAt||null,...(row.accountId===account.id && row.status==='pending' && row.promotion?.included==='instant-launch' && !row.promotion.verified ? { awaitingInstantPayment:true } : {})}));
       return send(200,{email:account.email,submissions,mailboxVerified:account.mailboxVerified!==false});
     } catch {return send(503,{error:'Your submissions could not be loaded. Try again shortly.'});}
   };

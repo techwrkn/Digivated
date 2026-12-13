@@ -319,3 +319,31 @@ test('signup requests a code, recovers from a typo, and signs in only after veri
   await expect(page).toHaveURL(/\/launch$/);
   expect(attempts).toEqual(['654321', '123456']);
 });
+
+test('a maker can polish a scheduled launch without changing its date or badge', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  const { email, user } = await seedMember(page);
+  const id = 'scheduled-fixture';
+  await page.route('https://fixture.supabase.co/auth/v1/**', route => route.fulfill({ json: user }));
+  await page.route('**/api/creator-profile', route => route.fulfill({ json: { id: user.id, role: 'maker', profile: { name: 'Test maker', public: true } } }));
+  await page.route('**/api/project-account', route => route.fulfill({ json: { email, submissions: [{
+    id, status: 'pending', name: 'Orbit', date: '2026-12-12', url: 'https://example.com',
+    scheduledDescription: 'A plain initial project description.',
+    launch: { kind: 'free', scheduledAt: '2026-12-14T14:00:00.000Z', badgeVerifiedAt: '2026-12-12T14:00:00.000Z' },
+  }] } }));
+  const description = 'A clearer description for the Orbit launch.';
+  await page.route('**/api/project-account?action=edit-scheduled-description', route => {
+    expect(route.request().postDataJSON()).toEqual({ id, description });
+    return route.fulfill({ json: { ok: true, description } });
+  });
+  await page.goto('http://127.0.0.1:4321/dashboard');
+  const card = page.locator('#project-'+id);
+  await expect(card.locator('[data-submission-state]')).toHaveText('Scheduled');
+  await card.getByText('Edit launch description', { exact: true }).click();
+  const field = card.getByRole('textbox', { name: 'Launch description' });
+  await expect(field).toHaveValue('A plain initial project description.');
+  await field.fill(description);
+  await card.getByRole('button', {name:'Save description'}).click();
+  await expect(card.getByText('Description saved. Your launch is still scheduled.')).toBeVisible();
+  await expect(card.locator('[data-submission-state]')).toHaveText('Scheduled');
+});

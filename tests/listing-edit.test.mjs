@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateEdit } from '../server/admin-store.mjs';
 import { launchFields } from '../server/launch-pages.mjs';
-import { allowsListingEdit, buildOwnerEdit } from '../server/listing-edit.mjs';
+import { allowsListingEdit, buildOwnerEdit, editScheduledDescription } from '../server/listing-edit.mjs';
 
 const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aFJkAAAAASUVORK5CYII=';
 const row = {
@@ -40,4 +40,22 @@ test('listing edits stay on the same site', () => {
   assert.equal(allowsListingEdit({ headers: { ...headers, 'sec-fetch-site': 'cross-site' } }, {}), false);
   assert.equal(allowsListingEdit({ headers: { ...headers, origin: 'https://evil.example' } }, { VERCEL: '1', VERCEL_ENV: 'production' }), false);
   assert.equal(allowsListingEdit({ headers: { ...headers, origin: 'http://127.0.0.1:4321' } }, { VERCEL: '0' }), true);
+});
+
+test('scheduled owner copy edit updates only description and revision, not the badge or date', async () => {
+  const scheduled = {
+    ...row, accountId: 'maker-one', status: 'pending', pagePublished: false,
+    launch: { kind: 'free', scheduledAt: '2026-12-14T14:00:00.000Z', badgeVerifiedAt: '2026-12-13T04:35:00.000Z' },
+  };
+  const description = 'Discover indie startups in head-to-head matchups.';
+  const redis = async args => {
+    assert.deepEqual(args.slice(2,5), [1,'digivated:submission:project-one',2]);
+    assert.deepEqual(JSON.parse(args[5]), { ...scheduled, description, revision: 3 });
+    return 1;
+  };
+  assert.equal(await editScheduledDescription(redis, scheduled, 'maker-one', description), description);
+  await assert.rejects(() => editScheduledDescription(redis, scheduled, 'another-maker', description), {status:404});
+  await assert.rejects(() => editScheduledDescription(redis, {...scheduled,status:'approved'}, 'maker-one', description), {status:404});
+  await assert.rejects(() => editScheduledDescription(redis, scheduled, 'maker-one', 'Too short'), {status:400});
+  await assert.rejects(() => editScheduledDescription(async () => 0, scheduled, 'maker-one', description), {status:409});
 });
