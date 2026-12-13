@@ -3,6 +3,7 @@ import { footerGroups, footerSocial } from '../data/site-navigation.mjs';
 import { brandSvg } from '../lib/social-brands.mjs';
 import BugReport from './BugReport.astro';
 import LanguagePicker from './LanguagePicker.astro';
+import ColorMode from './ColorMode.astro';
 import { contactEmailHref } from '../lib/contact.mjs';
 import '../styles/site-footer.css';
 
@@ -59,6 +60,7 @@ const bugHref = `${contactEmailHref}?subject=Digivated%20bug%20report`;
         <a class="dg-footer-help" href={bugHref} data-bug-open>Report a bug</a>
         <a class="dg-footer-help" href="/privacy#privacy-analytics" data-cookie-settings>Cookie settings</a>
         <LanguagePicker/>
+        <ColorMode/>
       </div>
     </div>
     <div class="dg-footer-wordmark notranslate" translate="no" aria-hidden="true">{'Digivated'.split('').map(letter => <span>{letter}</span>)}</div>
