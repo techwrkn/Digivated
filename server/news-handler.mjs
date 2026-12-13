@@ -57,7 +57,7 @@ export function makeNewsHandler(deps={}){
    const raw=ids.length?await redis(['MGET',...ids.map(id=>NEWS+'public:'+id)]):[];
    const all=raw.filter(Boolean).flatMap(value=>{try{return[JSON.parse(value)];}catch{return[];}});
    const now=deps.now?.()||Date.now();
-   const feed=assembleNews(all,{now,category:brief||feedView?'all':category,q:brief||feedView?'':q,stock:brief||feedView?'':stock,cursor:brief||feedView?0:cursor,limit:brief?12:feedView?100:20});
+   const feed=assembleNews(all,{now,category:brief||feedView?'all':category,q:brief||feedView?'':q,stock:brief||feedView?'':stock,cursor:brief||feedView?0:cursor,limit:brief?20:feedView?100:20});
    if(feedView){
     res.setHeader('Cache-Control','public, max-age=300, s-maxage=600, stale-while-revalidate=900');
     return send(200,{items:feed.items});
@@ -66,7 +66,7 @@ export function makeNewsHandler(deps={}){
     res.setHeader('Cache-Control','public, max-age=60, s-maxage=300, stale-while-revalidate=900');
     res.setHeader('Vercel-CDN-Cache-Control','public, s-maxage=300, stale-while-revalidate=900');
     res.setHeader('CDN-Cache-Control','public, s-maxage=300, stale-while-revalidate=900');
-    return send(200,{items:feed.items.slice(0,3).map(item=>({id:item.id,headline:item.headline,sourceName:item.sourceName,sourcePublishedAt:item.sourcePublishedAt,category:item.category}))});
+    return send(200,{items:feed.items.map(item=>({id:item.id,headline:item.headline,sourceName:item.sourceName,sourcePublishedAt:item.sourcePublishedAt,category:item.category}))});
    }
    const [status,market]=await Promise.all([newsStatus(redis),redis(['GET',NEWS+'markets'])]);
    let markets={status:'unavailable',items:[],updatedAt:null};try{if(market)markets=JSON.parse(market);}catch{}
