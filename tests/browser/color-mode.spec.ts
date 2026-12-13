@@ -55,11 +55,16 @@ test('the miniature sky scene switches without moving the footer layout', async 
   expect(lightBounds).toMatchObject({ width: 52, height: 44 });
   await expect(scene).toHaveCSS('width', '50px');
   await expect(orb).toHaveCSS('transform', 'none');
+  await expect(scene).toHaveCSS('background-image', /linear-gradient/);
+  await expect(orb).toHaveCSS('background-color', 'rgb(255, 218, 100)');
   await expect(orb).toHaveCSS('transition-property', 'none');
   await control.press('Enter');
   await expect(scene.locator('.dg-mode-clouds')).toHaveCSS('opacity', '0');
   await expect(scene.locator('.dg-mode-stars')).toHaveCSS('opacity', '1');
   await expect(scene.locator('.dg-mode-craters')).toHaveCSS('opacity', '1');
+  await expect(scene.locator('.dg-mode-craters')).toHaveCSS('background-image', /radial-gradient/);
+  expect(await scene.evaluate(node => getComputedStyle(node, '::before').backgroundImage)).toMatch(/linear-gradient/);
+  await expect(orb).toHaveCSS('background-color', 'rgb(240, 243, 254)');
   await expect(orb).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 30, 0)');
   const nightBounds = await control.boundingBox();
   expect(nightBounds?.x).toBe(lightBounds?.x);
