@@ -1,11 +1,42 @@
 .dg-color-mode:not([hidden]) {
-  display:inline-grid;place-items:center;flex:none;inline-size:44px;block-size:44px;padding:0;
+  display:inline-grid;place-items:center;flex:none;inline-size:52px;block-size:44px;padding:0;
   border:1px solid transparent;border-radius:9px;background:none;color:var(--fl-muted);cursor:pointer;
 }
-.dg-color-mode[hidden],.dg-color-mode .dg-mode-sun,[data-night] .dg-color-mode .dg-mode-moon{display:none!important}
-[data-night] .dg-color-mode .dg-mode-sun{display:block!important}
+.dg-color-mode[hidden]{display:none!important}
 .dg-color-mode:hover{border-color:var(--fl-line);background:var(--daylight-wash);color:var(--fl-ink)}
 .dg-color-mode:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+.dg-mode-sky {
+  position:relative;isolation:isolate;display:block;inline-size:50px;block-size:20px;overflow:hidden;border-radius:999px;
+  background:linear-gradient(160deg,#73c7ff,#3b96e5);
+  box-shadow:inset 0 1px 3px #164d8569,0 1px 4px #375e882f;
+}
+.dg-mode-sky::before {
+  content:"";position:absolute;inset:0;background:linear-gradient(155deg,#10152e,#1a2449);
+  opacity:0;transition:opacity 250ms ease;
+}
+.dg-mode-clouds,.dg-mode-stars{position:absolute;inset:0;inline-size:100%;block-size:100%;transition:opacity 240ms ease,transform 340ms cubic-bezier(.2,.7,.2,1)}
+.dg-mode-stars{opacity:0;transform:translateY(-4px)}
+.dg-mode-orb {
+  position:absolute;inset-block-start:2px;inset-inline-start:2px;inline-size:16px;block-size:16px;border-radius:50%;
+  background:#ffda64;box-shadow:inset -1px -1.5px 1px #d19624,0 0 0 3px #d0eeff38,0 0 0 6px #d0eeff22;
+  transition:transform 340ms cubic-bezier(.2,.7,.2,1),box-shadow 240ms ease,background 240ms ease;
+}
+.dg-mode-craters {
+  position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity 240ms ease;
+  background:radial-gradient(circle at 37% 33%,#b7bdd0 0 18%,transparent 20%),
+    radial-gradient(circle at 70% 63%,#c3c9d9 0 13%,transparent 16%),
+    radial-gradient(circle at 29% 74%,#b9c0d3 0 8%,transparent 12%);
+}
+[data-night] .dg-mode-sky::before,[data-night] .dg-mode-stars,[data-night] .dg-mode-craters{opacity:1}
+[data-night] .dg-mode-stars{transform:translateY(0)}
+[data-night] .dg-mode-clouds{opacity:0;transform:translateY(5px)}
+[data-night] .dg-mode-orb {
+  transform:translateX(30px);background:#f0f3fe;
+  box-shadow:inset -1px -1.5px 1px #bbc3d9,0 0 0 3px #a6b4e229,0 0 0 6px #a6b4e215;
+}
+@media (prefers-reduced-motion:reduce){
+  .dg-mode-sky::before,.dg-mode-sky *{transition:none}
+}
 @layer night {
   /* Independent of data-theme="daylight": that attribute also controls layout. */
   #digivated-root[data-night] {
