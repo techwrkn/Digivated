@@ -307,6 +307,8 @@ test('signup requests a code, recovers from a typo, and signs in only after veri
   await expect(page.locator('#login-email-form')).toBeHidden();
   await expect(page.locator('#login-code-email')).toHaveText(email);
   await expect(page.locator('#login-code')).toBeFocused();
+  await expect(page.locator('#login-code-help')).toContainText('No email? Check your spam folder.');
+  await expect(page.locator('#login-code')).toHaveAccessibleDescription(/Check your spam folder/);
   await page.getByRole('button', { name: 'Send a new code' }).click();
   await expect(page.locator('#login-status')).toContainText('We sent a new code');
   await page.locator('#login-code').fill('654321');
