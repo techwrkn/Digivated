@@ -144,7 +144,9 @@ test('public creator surfaces share owned product defaults without changing save
  assert.equal(people[0].logoUrl,shown.logoUrl);
  assert.equal(people[0].bio,shown.bio);
  assert.equal(people[0].headline,shown.headline);
- assert.equal(people[1].logoUrl,'','a different creator never borrows this product');
+ assert.equal(people[1].logoUrl,'/community-avatar.svg','a same-name creator receives a neutral avatar, never another maker’s product');
+ assert.equal(people[1].headline,'Community member');
+ assert.equal(people[1].bio,'Part of the Digivated community.');
  assert.equal((await call('GET','/?action=posts')).posts[0].author.logoUrl,shown.logoUrl);
  assert.equal((await call('GET','/?action=connections&type=followers&id='+bob)).people[0].logoUrl,shown.logoUrl);
  assert.equal(values.get('digivated:creator:profile:'+alice),saved,'display enrichment never writes profile fields');
@@ -158,8 +160,8 @@ test('public creator surfaces share owned product defaults without changing save
  for(const extra of [{status:'pending'},{status:'archived'},{consent:false},{accountId:bob}]){
   values.set('digivated:submission:launch',JSON.stringify({...project,...extra}));
   const excluded=(await call('GET','/?id='+alice)).profile;
-  assert.equal(excluded.logoUrl,'');
-  assert.equal(excluded.bio,'');
-  assert.equal((await call('GET','/?action=discover')).creators[0].logoUrl,'');
+  assert.equal(excluded.logoUrl,'/community-avatar.svg');
+  assert.equal(excluded.bio,'Part of the Digivated community.');
+  assert.equal((await call('GET','/?action=discover')).creators[0].logoUrl,'/community-avatar.svg');
  }
 });
