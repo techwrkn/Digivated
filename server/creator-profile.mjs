@@ -12,6 +12,7 @@ import {createClient} from '@supabase/supabase-js';
 import {addNotification} from './notifications.mjs';
 import {ROLES,roleKey,readRoles} from './member-role.mjs';
 import { earnedMakerBadges } from './maker-badges.mjs';
+import { reviewedCreatorDetails } from './creator-reviewed-details.mjs';
 
 // Optional maker profile details: headline, location, what they are building, skills,
 // what they are open to, and GitHub / LinkedIn links.
@@ -194,8 +195,10 @@ export function makeCreatorProfileHandler(deps={}){
     const followingCount=Number(await redis(['SCARD',`digivated:creator:following:${id}`]))||0;
     const role=(await readRoles(redis,[id])).get(id)||'maker';
     const filled={...profile,...launchDefaults(profile,projects)};
+    const reviewed=reviewedCreatorDetails(id,filled,projects);
+    const display={...filled,...reviewed};
     const badges=await earnedMakerBadges(redis,id,projects);
-    return send(200,{profile:{...(reputation ? { reputation } : {}),name:profile.name,bio:profile.bio,website:filled.website,social:profile.social||'',...publicExtras(filled),role,...(profile.guest?{claimable:true}:{}),joinedAt:profile.createdAt||profile.updatedAt||'',logoUrl:profile.hasLogo?`/api/creator-profile?logo=${id}`:'',id},projects,followers,followingCount,following,ownProfile:viewer?.id===id,badges});
+    return send(200,{profile:{...(reputation ? { reputation } : {}),name:profile.name,bio:display.bio,website:display.website,social:profile.social||'',...publicExtras(display),role,...(profile.guest?{claimable:true}:{}),joinedAt:profile.createdAt||profile.updatedAt||'',logoUrl:profile.hasLogo?`/api/creator-profile?logo=${id}`:(reviewed.logoUrl||''),id},projects,followers,followingCount,following,ownProfile:viewer?.id===id,badges});
    }
    if(!['GET','POST'].includes(req.method))return send(405,{error:'Method not allowed.'});
    const account=await(deps.verifyAccount||verifiedAccount)(req,env,deps.fetcher||fetch);if(!account)return send(401,{error:'Sign in to manage your profile.'});
