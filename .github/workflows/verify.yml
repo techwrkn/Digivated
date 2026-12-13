@@ -60,6 +60,7 @@ jobs:
           tests/browser/creator-seo.spec.ts
           tests/browser/creators-experience.spec.ts
           tests/browser/free-launch-guide.spec.ts
+          tests/browser/submission-workspace.spec.ts
           tests/browser/login.spec.ts
           tests/browser/instant-checkout.spec.ts
           tests/browser/membership-offer.spec.ts
