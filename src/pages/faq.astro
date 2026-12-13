@@ -19,6 +19,7 @@ import '../styles/about.css';
         <section id={item.id} aria-labelledby={`faq-${item.id}`}>
           <h2 id={`faq-${item.id}`}><span class="about-icon"><UiIcon name="message" size={16}/></span>{item.question}</h2>
           <p>{item.answer}</p>
+          {item.id === 'ai-assisted-launch' && <p><a href="/how-to-launch#ai-assisted-launch">Use the AI-assisted launch guide</a></p>}
         </section>
       ))}
     </div>

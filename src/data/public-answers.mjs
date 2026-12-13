@@ -24,6 +24,11 @@ export const faq = [
     answer: 'Digivated is an independent launch board for products from indie makers. Visitors browse weekly launches, upvote, and discuss them. One project can launch for free. Digivated has a Product Hunt listing, linked from the site footer, and the footer also shows a Featured on LaunchAI mark for Digivated itself. Makers embed a separate Featured on Digivated badge. Digivated does not publish comparison scores against other launch sites.',
   },
   {
+    id: 'ai-assisted-launch',
+    question: 'Can ChatGPT, Claude, Gemini, or another AI help me launch on Digivated?',
+    answer: 'Yes. An AI assistant can draft your listing, help fill the official New Launch form with your permission, and help embed your own Digivated badge for a free launch. You sign in directly, review your details and site changes, and submit or pay yourself.',
+  },
+  {
     id: 'feedback',
     question: 'Where can I get feedback on my app?',
     answer: 'Each published project has a discussion on its launch page. Threads is a forum where makers ask questions and talk about building. Visitors can try a product and leave a specific comment, which can earn them Feedback Points.',
@@ -101,7 +106,16 @@ export const launchStepLinks = [
 
 // Shared by the public launch guide and the machine-readable site guide.
 export const launchAssistantSteps = [
-  'Read the public launch guide and pricing. Help the maker prepare a product name, public website URL, category, a description of 20 to 600 characters, and a logo they have permission to use.',
+  'Read the public launch guide and pricing. Help the maker prepare a product name, exact public launch URL, category, a description of 20 to 600 characters, and a square logo they have permission to use.',
   'With the maker’s permission, help fill the form on the official Digivated New Launch page. The maker signs in on Digivated directly. Never ask for their password, verification codes, or payment details in chat.',
   'Hand control back before publishing or checkout. The maker reviews the details, picks the plan and launch date where applicable, confirms they can share the product and logo, and submits or pays themselves.',
 ];
+
+
+export const launchAssistantBadgeSteps = [
+  'Free launches require a badge. Copy the exact code for your project from New Launch when it appears, or from Your Projects after saving. The public badge gallery shows styles, not your project code. Paid launches do not require a badge.',
+  'If the maker authorizes edits to their own site, draft the smallest HTML change. Put the code in a visible spot such as the footer on the exact URL they submitted. Use the original snippet in the HTML served by the site, not a hidden widget or a badge injected only after JavaScript runs.',
+  'Have the maker review the change before deploying their site. After it is live, the maker uses Verify badge & submit if the listing is still a draft, or Check my website if they already saved it. If verification fails, check the live URL and page source for the original code. Do not mark the launch verified until Digivated confirms it.',
+];
+
+export const launchAssistantPrompt = 'Read https://digivated.com/how-to-launch#ai-assisted-launch. Help me draft a Digivated listing from my public product URL. Ask for anything missing and show me the draft. If I choose Free, ask me for my exact project badge code and show the smallest change to put it in the visible HTML of the page I submitted. Let me review before any edit or deploy. Leave sign-in, checkout, and final submission to me.';

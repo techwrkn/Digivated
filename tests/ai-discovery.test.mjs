@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PLANS } from '../src/lib/plans.mjs';
-import { faq, launchAssistantSteps, launchSteps } from '../src/data/public-answers.mjs';
+import { faq, launchAssistantBadgeSteps, launchAssistantPrompt, launchAssistantSteps, launchSteps } from '../src/data/public-answers.mjs';
 import { publicPagePaths } from '../src/data/public-pages.mjs';
 import { siteSchema } from '../src/lib/site-schema.mjs';
 import { renderLlmsTxt, renderLlmsFullTxt } from '../server/llms-txt.mjs';
@@ -47,12 +47,18 @@ test('the public AI launch guide shares one review-first workflow', () => {
   assert.match(guide, /id="ai-assisted-launch"/);
   assert.match(guide, /launchAssistantSteps\.map/);
   assert.match(renderLlmsTxt(), /https:\/\/digivated\.com\/how-to-launch#ai-assisted-launch/);
-  for (const step of launchAssistantSteps) {
+  assert.match(guide, /id="ai-assisted-badge"/);
+  for (const step of [...launchAssistantSteps, ...launchAssistantBadgeSteps, launchAssistantPrompt]) {
     assert.ok(renderLlmsTxt().includes(step));
     assert.ok(renderLlmsFullTxt().includes(step));
   }
   assert.match(launchAssistantSteps[1], /signs in .* directly/);
   assert.match(launchAssistantSteps[2], /Hand control back before publishing or checkout/);
+  assert.match(launchAssistantBadgeSteps[0], /exact code.*Paid launches do not require a badge/);
+  assert.match(launchAssistantBadgeSteps[1], /exact URL.*HTML served by the site/);
+  assert.match(launchAssistantBadgeSteps[2], /Verify badge & submit.*Check my website.*Digivated confirms/);
+  assert.match(readFileSync(new URL('../src/pages/launch.astro', import.meta.url), 'utf8'), /href="\/how-to-launch#ai-assisted-launch"/);
+  assert.match(readFileSync(new URL('../src/pages/badges.astro', import.meta.url), 'utf8'), /href="\/how-to-launch#ai-assisted-badge"/);
 });
 
 test('site schema resolves, describes search, and matches FAQ answers', () => {
