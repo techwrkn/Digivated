@@ -55,3 +55,13 @@ After owner authorization, Bing confirmed **Indexing requested.** separately for
 Fresh local unit run: 558 tests, 517 passed, 41 skipped, 0 failed. Syntax checks and the production build passed. The previously failing short-viewport menu test passed after its one-line update. Full current browser and PR/preview checks are recorded in the accompanying pull request.
 
 This verification does not certify instant indexing, all possible user journeys, or a zero-defect production system. No speculative visual overhaul, data cleanup, dependency upgrade or database migration was made.
+
+## Follow-up: stale checks and duplicate loading
+
+PR #472 passed all three GitHub workflows, including 106 current browser tests, and shipped as `fb875d4`. Vercel production deployment `dpl_79LpwZkBVioo9mQx8ZMvDBo3452q` was READY with `digivated.com` assigned; the five inspected public pages still returned 200 without redirects afterward.
+
+The historical submission-workspace browser suite reproduced the previously reported false failure: it expected `rgb(24, 23, 30)` where the shipped daylight account card is white. Its remaining assertions also used retired promotion controls and an old submit button label. The follow-up replaces that outdated scenario with current badge-first form coverage at 390, 820 and 1440 pixels: preview, upload, a failed submission preserving the draft, a successful retry preserving its payload, and the scheduled-badge confirmation. Signed-out account gating remains covered. These four checks are added to regular Site CI instead of living only in the optional historical suite. Application code and styling are unchanged.
+
+A scan of all 74 built HTML pages found no duplicate external script or stylesheet tags. All 79 distinct local script/stylesheet paths resolved to built files (the platform-provided Vercel Insights endpoint was excluded). Shared CSS layers remain referenced by the layout; this is not evidence that they can safely be deleted. Retired routes, compatibility redirects and archived documentation were preserved.
+
+The production dependency audit reported zero high/critical, four moderate package findings along the Astro → SVGO → css-select/css-what build-tool chain, and one low minimatch finding under Sentry's bundler tooling. No direct application use of those parsers was found. npm proposed a major Astro downgrade for the moderate findings; this was not applied as an untested cleanup. See [css-what advisory](https://github.com/advisories/GHSA-4x64-245j-54h4) and [minimatch advisory](https://github.com/advisories/GHSA-3924-r96c-gp9w). These findings remain tracked, not certified fixed.

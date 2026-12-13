@@ -13,58 +13,66 @@ async function account(page, signedIn = true) {
   });
   await page.route('https://fixture.supabase.co/**', route => route.fulfill({ json: user }));
 }
-for (const width of [390, 820, 1440]) test(`submission stays readable and usable at ${width}px`, async ({ page }) => {
+// Current badge-first flow: keep error recovery coverage independent of historical
+// promotional receipt fields and the retired dark workspace layout.
+for (const width of [390, 820, 1440]) test(`submission preserves a draft through a failed request at ${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height: 900 });
   await account(page);
+  const reservedId = '123e4567-e89b-42d3-a456-426614174055';
+  const submissions: Record<string, unknown>[] = [];
+  await page.route('**/api/submissions**', route => {
+    if (route.request().method() !== 'POST') return route.fulfill({ json: { instant: null } });
+    const body = route.request().postDataJSON();
+    if (body.action === 'reserve-badge') return route.fulfill({ json: { id: reservedId, token: 'signed-fixture' } });
+    if (body.action === 'plan') return route.fulfill({ json: { plan: 'free', limit: 1, used: 0, remaining: 1 } });
+    submissions.push(body);
+    return submissions.length === 1
+      ? route.fulfill({ status: 503, json: { error: 'Please try again shortly.' } })
+      : route.fulfill({ status: 201, json: { ok: true, id: reservedId, status: 'pending', launch: {
+        kind: 'free', scheduledAt: '2026-12-14T14:00:00.000Z', badgeVerifiedAt: '2026-12-13T00:00:00.000Z',
+      } } });
+  });
   await page.goto(base + '/launch');
-  await expect(page.locator('#submission-details')).toBeVisible();
-  await expect(page.locator('#submission-account-status')).toHaveCSS('background-color', 'rgb(24, 23, 30)');
-  for (const fieldset of await page.locator('#project-form fieldset').all()) {
-    await expect(fieldset).toHaveCSS('background-color', 'rgb(16, 16, 20)');
-    await expect(fieldset.locator('legend')).toHaveCSS('color', 'rgb(244, 242, 248)');
-  }
-  await expect(page.locator('.submission-preview-panel')).toBeVisible();
-  await page.locator('#project-form [name=name]').fill('Orbit');
-  await page.locator('#project-form [name=url]').fill('https://example.com');
-  await page.locator('#project-form [name=description]').fill('A useful workspace for independent builders to organize their projects.');
-  await page.locator('#project-form [name=category]').selectOption('Developer Tools');
+  await page.getByRole('button', { name: 'Enter details manually' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'daylight');
+  await expect(page.locator('#sub-step-details')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  const form = page.locator('#project-form');
+  for (const [name, value] of Object.entries({
+    name: 'Orbit', url: 'https://example.com',
+    description: 'A useful workspace for independent builders to organize their projects.', creator: 'Builder',
+  })) await form.locator(`[name=${name}]`).fill(value);
+  await form.locator('[name=category]').selectOption('Developer Tools');
+  await page.getByText('Preview your public listing', { exact: true }).click();
   await expect(page.locator('[data-listing-name]')).toHaveText('Orbit');
   await expect(page.locator('[data-listing-domain]')).toHaveText('example.com');
   await expect(page.locator('[data-listing-category]')).toHaveText('Developer Tools');
-  await page.locator('#submission-type').selectOption('founding-feature');
-  await expect(page.locator('#membership-fields')).toBeVisible();
-  await page.locator('#submission-type').selectOption('promotion');
-  await expect(page.locator('#promotion-fields')).toBeVisible();
-  await expect(page.locator('#promotion-receipt')).toHaveJSProperty('required', true);
-  await page.locator('#submission-type').selectOption('directory');
-  await expect(page.locator('#promotion-fields')).toBeHidden();
-  await expect(page.locator('#promotion-receipt')).toBeDisabled();
-  await page.locator('#project-form [name=creator]').fill('Builder');
-  await page.locator('#project-image').setInputFiles({ name: 'cover.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a3foAAAAASUVORK5CYII=', 'base64') });
-  await expect(page.locator('[data-listing-image]')).toBeVisible();
-  await expect(page.locator('#project-image-preview')).toBeVisible();
-  await expect(page.locator('#project-image-preview')).toHaveCSS('background-color', 'rgb(24, 23, 30)');
-  await page.locator('#project-form [name=consent]').check();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.evaluate(() => scrollTo(0, 0));
-  await page.screenshot({ path: test.info().outputPath(`submission-${width}.png`), fullPage: true });
-  let payload;
-  await page.route('**/api/submissions', async route => {
-    payload = route.request().postDataJSON();
-    await route.fulfill({ status: 503, json: { error: 'Please try again shortly.' } });
+  const image = await page.evaluate(() => {
+    const canvas = document.createElement('canvas'); canvas.width = canvas.height = 64;
+    canvas.getContext('2d')!.fillRect(0, 0, 64, 64);
+    return canvas.toDataURL('image/png').split(',')[1];
   });
-  await page.getByRole('button', { name: 'Submit Your Project', exact: true }).click();
+  await page.locator('#project-image').setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: Buffer.from(image, 'base64') });
+  await form.locator('[name=consent]').check();
+  const submit = form.locator('button[type=submit]');
+  await expect(submit).toHaveText('Verify badge & submit');
+  await submit.click();
   await expect(page.locator('#submission-status')).toHaveText('Please try again shortly.');
-  await expect(page.locator('#project-form [name=name]')).toHaveValue('Orbit');
-  expect(payload.submissionType).toBe('directory');
-  expect(payload.email).toBe('builder@example.com');
-  expect(payload.image).toBeTruthy();
-  await page.route('**/api/submissions', route => route.fulfill({ status: 201, json: { ok: true, status: 'pending' } }));
-  await page.getByRole('button', { name: 'Submit Your Project', exact: true }).click();
-  await expect(page.locator('#submission-status')).toContainText('received for review');
-  await expect(page.locator('[data-listing-name]')).toHaveText('Your project name');
-  await expect(page.locator('[data-listing-image]')).toBeHidden();
-  await expect(page.locator('#project-form [name=email]')).toHaveValue('builder@example.com');
+  await expect(form.locator('[name=name]')).toHaveValue('Orbit');
+  await expect(submit).toBeEnabled();
+  expect(submissions).toHaveLength(1);
+  expect(submissions[0]).toMatchObject({
+    submissionType: 'directory', email: 'builder@example.com', reservedId,
+    reservedToken: 'signed-fixture', verifyBadge: true, consent: true,
+  });
+  expect(submissions[0].image).toBeTruthy();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await submit.click();
+  await expect(page.locator('#submission-status')).toContainText('Badge verified');
+  await expect(page.locator('#submission-badge-title')).toHaveText('Badge found. You’re in the launch.');
+  expect(submissions).toHaveLength(2);
+  expect(submissions[1]).toEqual(submissions[0]);
+  await expect(form.locator('[name=name]')).toHaveValue('');
+  await expect(form.locator('[name=email]')).toHaveValue('builder@example.com');
 });
 test('signed-out visitors start with their link before the account step', async ({ page }) => {
   await account(page, false);
