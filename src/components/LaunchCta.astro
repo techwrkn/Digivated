@@ -31,7 +31,7 @@
       outline-offset: 3px !important;
     }
 
-    .dg-launch-cta-mark { display: block; flex: 0 0 22px; pointer-events: none; }
+    .dg-launch-cta-mark { display: block; flex: 0 0 22px; overflow: visible; pointer-events: none; }
     .dg-launch-cta-ember { transform-origin: 11px 21px; opacity: .86; }
     .dg-launch-cta-sparks { opacity: 0; }
     @media (forced-colors: active) {
@@ -42,17 +42,18 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .dg-launch-cta-flight { animation: launch-cta-flight 3.4s ease-in-out infinite; }
-    .dg-launch-cta-sparks { animation: launch-cta-sparks 3.4s ease-out infinite; }
+    .dg-launch-cta-flight { animation: launch-cta-flight 2.2s ease-in-out infinite; }
+    .dg-launch-cta-sparks { animation: launch-cta-sparks 2.2s ease-out infinite; }
     @keyframes launch-cta-flight {
       0%, 100% { transform: translateY(0); }
-      24%, 64% { transform: translateY(.5px); }
-      44% { transform: translateY(1px); }
+      16% { transform: translateY(1px); }
+      44% { transform: translateY(-4px); }
+      62% { transform: translateY(-3px); }
     }
     @keyframes launch-cta-sparks {
       0%, 23%, 70%, 100% { opacity: 0; transform: translateY(0); }
-      42% { opacity: .9; transform: translateY(.5px); }
-      69% { opacity: 0; transform: translateY(2px); }
+      38% { opacity: 1; transform: translateY(0); }
+      69% { opacity: 0; transform: translateY(4px); }
     }
     .dg-launch-cta-rocket, .dg-launch-cta-ember {
       transition: transform 260ms cubic-bezier(.2,.75,.25,1), opacity 200ms ease-out;
