@@ -751,3 +751,8 @@ html body.platform.light-theme .creator-picks-heading{grid-column:1/-1;padding:1
     #digivated-root body #main .fl-dash .dash-browser-actions { width: 100% !important; }
   }
 }
+
+.fl-scheduled-editor > form { display: grid; gap: 8px; padding: 0 12px 12px; }
+.fl-scheduled-editor textarea { width: 100%; min-width: 0; resize: vertical; }
+.fl-scheduled-editor button { justify-self: start; }
+.fl-scheduled-editor [role="status"]:empty { display: none; }

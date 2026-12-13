@@ -198,6 +198,7 @@ if(state){
    if(['approved','featured'].includes(item.status)){const view=Object.assign(document.createElement('a'),{className:'button primary',href:item.pageUrl||'/projects/listing/'+encodeURIComponent(item.id),textContent:'View project and feedback'});actions.append(view);}
    if(item.awaitingInstantPayment){const finish=Object.assign(document.createElement('a'),{className:'button primary',href:'/launch?resume='+encodeURIComponent(item.id),textContent:'Finish publishing'});const cancel=Object.assign(document.createElement('button'),{type:'button',className:'button',textContent:'Cancel checkout'});cancel.dataset.cancelInstant=item.id;cancel.onclick=()=>cancelInstant(item,cancel);actions.append(finish,cancel);}
    if(actions.childElementCount)card.append(actions);
+   if(stage.key==='scheduled' && typeof item.scheduledDescription==='string') card.append(scheduledEditor(item));
    const later=badgeLater(item,stage);if(later)card.append(later);
    if (item.feedback) {
     const feedback = document.createElement('div');
@@ -210,6 +211,36 @@ if(state){
     card.append(feedback);
    }
    return card;
+  }
+  function scheduledEditor(item) {
+   const details = Object.assign(document.createElement('details'), { className: 'fl-badge-later fl-scheduled-editor' });
+   const summary = Object.assign(document.createElement('summary'), { textContent: 'Edit launch description' });
+   const edit = Object.assign(document.createElement('form'), { className: 'fl-form' });
+   const field = Object.assign(document.createElement('textarea'), { id: 'launch-copy-'+item.id, rows: 3, maxLength: 600, minLength: 20, required: true, value: item.scheduledDescription });
+   const label = Object.assign(document.createElement('label'), { htmlFor: field.id, textContent: 'Launch description' });
+   const help = Object.assign(document.createElement('p'), { className: 'fl-hint', textContent: 'Your launch date and badge stay the same.' });
+   const save = Object.assign(document.createElement('button'), { type: 'submit', className: 'fl-btn', textContent: 'Save description' });
+   const status = Object.assign(document.createElement('p'), { className: 'fl-status' });
+   status.setAttribute('role','status');
+   edit.append(label,field,help,save,status);
+   details.append(summary,edit);
+   edit.onsubmit = async event => {
+    event.preventDefault();
+    save.disabled = true;
+    field.readOnly = true;
+    status.textContent = 'Saving…';
+    try {
+     const { data: { session: current } } = await client.auth.getSession();
+     if(!current) throw Error('Sign in again to save the description.');
+     const response = await fetch('/api/project-account?action=edit-scheduled-description',{ method:'POST', headers:{'Content-Type':'application/json',Authorization:`Bearer ${current.access_token}`}, body:JSON.stringify({id:item.id,description:field.value}), signal:AbortSignal.timeout(20000) });
+     const data = await response.json();
+     if(!response.ok || typeof data.description!=='string') throw Error(data.error || 'Could not save the description.');
+     field.value = item.scheduledDescription = data.description;
+     status.textContent = 'Description saved. Your launch is still scheduled.';
+    } catch(error) { status.textContent = error instanceof DOMException ? 'Could not save the description. Try again.' : humanError(error); }
+    finally { save.disabled = false; field.readOnly = false; }
+   };
+   return details;
   }
   // Delete a project in two steps: the X opens this panel, then the maker types the
   // project's name and presses Delete. Nothing happens on the first click.

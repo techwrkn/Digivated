@@ -66,3 +66,24 @@ export function buildOwnerEdit(row, patch = {}) {
 export async function editOwnedListing(redis, row, patch) {
   return saveRecord(redis, 'submission', buildOwnerEdit(row, patch));
 }
+
+export function canEditScheduledDescription(row, accountId) {
+  return !!accountId && row?.accountId === accountId && row.consent === true &&
+    row.status === 'pending' && row.launch?.kind === 'free' &&
+    Boolean(row.launch.badgeVerifiedAt || row.launch.ownerApprovedAt);
+}
+
+export async function editScheduledDescription(redis, row, accountId, value) {
+  if (!canEditScheduledDescription(row, accountId)) throw new AdminError(404, 'That scheduled launch is not editable from this account.');
+  const description = typeof value === 'string' ? value.trim() : '';
+  if (description.length < 20 || description.length > 600) throw new AdminError(400, 'Use a description of 20 to 600 characters.');
+  const revision = row.revision || 0;
+  // Change only the private record. The queue, badge, URL and public indexes stay as-is.
+  const saved = await redis(['EVAL', `
+    local raw=redis.call('GET',KEYS[1])
+    if not raw or (cjson.decode(raw).revision or 0)~=tonumber(ARGV[1]) then return 0 end
+    redis.call('SET',KEYS[1],ARGV[2])
+    return 1`, 1, `digivated:submission:${row.id}`, revision, JSON.stringify({ ...row, description, revision: revision + 1 })]);
+  if (saved !== 1) throw new AdminError(409, 'The launch changed while you were editing. Reload before saving.');
+  return description;
+}
