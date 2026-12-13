@@ -375,6 +375,7 @@ test('the desktop menu keeps New Launch reachable in a short viewport', async ({
   await page.goto(base + '/badges');
   const rail = page.getByRole('complementary', { name: 'Digivated sidebar' });
   const nav = rail.getByRole('navigation', { name: 'Workspace navigation' });
+  await nav.getByText('More', { exact: true }).click();
   await expect(nav.getByRole('link', { name: 'Pricing', exact:true })).toHaveAttribute('href', '/pricing');
   const action = rail.getByRole('link', { name: 'New Launch' });
   await action.scrollIntoViewIfNeeded();
