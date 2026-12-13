@@ -5,7 +5,8 @@ const reviewed = new Map([
   ['8a18cbb1-fbfb-4000-9d40-e5fd86a349b7', {name:'CompressVid', site:'https://compressvid.io/', project:'CompressVid', bio:'An online video compressor that lets you choose a target file size.'}],
   ['9133f552-f1e9-4795-84ed-73756073a038', {name:'Preetham', site:'https://www.zipora.online/', project:'Zipora', bio:'Builds Zipora, a browser toolkit for working with PDFs, images, and videos.'}],
   // GitHub links matched to the portfolios supplied on the creator profiles.
-  ['8c86d463-edd8-4ba1-bf0a-51694afb8ded', {name:'kamran zafar', site:'https://kamranzafar4343.github.io/portfolio_kz', github:'https://github.com/kamranzafar4343'}],
+  // The same portfolio links directly to this LinkedIn profile (checked 2026-12-13).
+  ['8c86d463-edd8-4ba1-bf0a-51694afb8ded', {name:'kamran zafar', site:'https://kamranzafar4343.github.io/portfolio_kz', github:'https://github.com/kamranzafar4343', linkedin:'https://www.linkedin.com/in/kamranzafar4343'}],
   // https://profiles.wordpress.org/m615926/ lists both the saved personal website and GitHub.
   ['c8249d29-4659-4235-9ae3-f251ba552093', {name:'Oberon Lai', site:'https://oberonlai.blog/', github:'https://github.com/oberonlai'}],
   // Short descriptions from each existing creator bio and its own product or company site.
@@ -28,7 +29,7 @@ export function reviewedCreatorDetails(id, profile, projects) {
   const project=entry.project && projects.find(p=>p.name===entry.project && normalizeSite(p.url)===normalizeSite(entry.site));
   if(entry.project && !project)return {};
   const details={};
-  for(const field of ['bio','headline','github']){
+  for(const field of ['bio','headline','github','linkedin']){
     if(entry[field] && blank(profile[field]))details[field]=entry[field];
   }
   if(!profile.hasLogo && project && /^\/(?:api\/projects\?image=|media\/project-logos\/)/.test(project.image || '')){

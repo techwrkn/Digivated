@@ -12,7 +12,7 @@ import {createClient} from '@supabase/supabase-js';
 import {addNotification} from './notifications.mjs';
 import {ROLES,roleKey,readRoles} from './member-role.mjs';
 import { earnedMakerBadges } from './maker-badges.mjs';
-import { reviewedCreatorDetails } from './creator-reviewed-details.mjs';
+import { creatorDisplayDetails } from './creator-display-details.mjs';
 
 // Optional maker profile details: headline, location, what they are building, skills,
 // what they are open to, and GitHub / LinkedIn links.
@@ -80,18 +80,18 @@ async function makersOfLaunches(redis){
  const [records,links,guests]=await Promise.all([redis(['MGET',...ids.map(item=>`digivated:submission:${item}`)]),redis(['MGET',...ids.map(item=>`digivated:submission:maker:${item}`)]).catch(()=>[]),redis(['MGET',...ids.map(item=>`digivated:submission:guest-maker:${item}`)]).catch(()=>[])]);
  return ids.flatMap((item,index)=>{try{const record=JSON.parse(records[index]);if(!record)return[];const maker=record.accountId||(UUID.test(String(links?.[index]||''))?links[index]:'')||(UUID.test(String(guests?.[index]||''))?guests[index]:'');return maker?[{record,maker}]:[];}catch{return[];}});
 }
-// Profiles fill blank details from the member's own launches, so makers look complete without editing.
-// Only empty fields are filled, nothing is saved, and anything the member typed always wins.
-function launchDefaults(profile,projects){
- const latest=projects[0];
- if(!latest)return{};
- const fill={};
- if(!String(profile.building||'').trim())fill.building=`${latest.name}${latest.description?` — ${String(latest.description).replace(/\s+/g,' ').trim().slice(0,160)}`:''}`;
- if(!String(profile.headline||'').trim())fill.headline=projects.length>1?`Maker of ${latest.name} and ${projects.length-1} more`:`Maker of ${latest.name}`;
- if(!String(profile.website||'').trim()&&latest.url)fill.website=latest.url;
- // Launching on Digivated is asking for feedback.
- if(!(Array.isArray(profile.openTo)&&profile.openTo.length))fill.openTo=['feedback'];
- return fill;
+// Resolve public launch ownership once per response; no profile records are changed.
+async function creatorDisplays(redis, ids, profiles) {
+ if(!ids.length)return new Map();
+ const launches=await makersOfLaunches(redis).catch(()=>[]);
+ const projects=new Map();
+ for(const {record,maker} of launches){
+  if(!ids.includes(maker))continue;
+  const project=projectPublic(record);if(!project)continue;
+  if(!projects.has(maker))projects.set(maker,[]);
+  projects.get(maker).push(project);
+ }
+ return new Map(ids.map((id,index)=>[id,creatorDisplayDetails(id,profiles[index]||{},projects.get(id)||[])]));
 }
 export function makeCreatorProfileHandler(deps={}){
  return async(req,res)=>{
@@ -118,7 +118,8 @@ export function makeCreatorProfileHandler(deps={}){
     const roles=ids.length?await readRoles(redis,ids).catch(()=>new Map()):new Map();
     // Each person's real address (/creator/name), so links skip the /creator?id= redirect.
     const slugs=ids.length?await loadCreatorSlugMap(redis).then(index=>index.map).catch(()=>null):null;
-    const creators=rows.flatMap((raw,index)=>{try{const p=JSON.parse(raw);return isPublicProfile(p)&&!UNLISTED_FROM_PEOPLE.has(ids[index])?[{id:ids[index],name:p.name,...(slugs?.has(ids[index])?{path:creatorPath({id:ids[index],name:p.name},slugs)}:{}),bio:p.bio,headline:String(p.headline||'').slice(0,80),role:roles.get(ids[index])||'maker',logoUrl:p.hasLogo?`/api/creator-profile?logo=${ids[index]}`:''}]:[];}catch{return[];}});
+    const displays=await creatorDisplays(redis,ids,rows.map(raw=>{try{return JSON.parse(raw);}catch{return null;}}));
+    const creators=rows.flatMap((raw,index)=>{try{const p=JSON.parse(raw);return isPublicProfile(p)&&!UNLISTED_FROM_PEOPLE.has(ids[index])?[{id:ids[index],name:p.name,...(slugs?.has(ids[index])?{path:creatorPath({id:ids[index],name:p.name},slugs)}:{}),bio:displays.get(ids[index]).bio,headline:String(displays.get(ids[index]).headline||'').slice(0,80),role:roles.get(ids[index])||'maker',logoUrl:displays.get(ids[index]).logoUrl}]:[];}catch{return[];}});
     return send(200,{creators,...(ids.length===100?{next:offset+100}:{})});
    }
    if(req.method==='GET'&&url.searchParams.get('action')==='posts'){
@@ -154,9 +155,10 @@ export function makeCreatorProfileHandler(deps={}){
     const authorIds=[...new Set(posts.map(post=>post.authorId))];
     const profiles=authorIds.length?await redis(['MGET',...authorIds.map(key)]):[];
     const people=new Map(authorIds.map((id,i)=>{try{return[id,JSON.parse(profiles[i])];}catch{return[id,null];}}));
+    const displays=await creatorDisplays(redis,authorIds,authorIds.map(id=>people.get(id)));
     const viewerSaved=viewer?new Set(savedIds||await redis(['SMEMBERS',savedKey(viewer.id)])):new Set();
     const publicPosts=posts.filter(post=>isPublicProfile(people.get(post.authorId)));
-    const enriched=await Promise.all(publicPosts.map(async post=>({id:post.id,body:post.body,media:post.media&&env.COMMUNITY_SUPABASE_URL?{type:post.media.type,url:mediaUrl(env,post.media.path)}:null,createdAt:post.createdAt,parentId:post.parentId||null,replies:post.replies||0,likes:Number(await redis(['SCARD',likeKey(post.id)]))||0,liked:viewer?Number(await redis(['SISMEMBER',likeKey(post.id),viewer.id]))===1:false,saved:viewerSaved.has(post.id),author:{id:post.authorId,name:people.get(post.authorId).name,logoUrl:people.get(post.authorId).hasLogo?`/api/creator-profile?logo=${post.authorId}`:''}})));
+    const enriched=await Promise.all(publicPosts.map(async post=>({id:post.id,body:post.body,media:post.media&&env.COMMUNITY_SUPABASE_URL?{type:post.media.type,url:mediaUrl(env,post.media.path)}:null,createdAt:post.createdAt,parentId:post.parentId||null,replies:post.replies||0,likes:Number(await redis(['SCARD',likeKey(post.id)]))||0,liked:viewer?Number(await redis(['SISMEMBER',likeKey(post.id),viewer.id]))===1:false,saved:viewerSaved.has(post.id),author:{id:post.authorId,name:people.get(post.authorId).name,logoUrl:displays.get(post.authorId).logoUrl}})));
     return send(200,{posts:saved?enriched.sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt)):enriched,next:nextOffset});
    }
    // Which of these authors does the signed-in viewer follow? Lets comments and thread pages show the right button.
@@ -178,7 +180,8 @@ export function makeCreatorProfileHandler(deps={}){
     const viewer=req.headers.authorization?await(deps.verifyAccount||verifiedAccount)(req,env,deps.fetcher||fetch).catch(()=>null):null;
     const mine=viewer?new Set(await redis(['SMEMBERS',`digivated:creator:following:${viewer.id}`])||[]):new Set();
     const roles=await readRoles(redis,members);
-    const people=members.flatMap((member,index)=>{try{const p=JSON.parse(raws[index]);return isPublicProfile(p)?[{id:member,name:String(p.name||'Member').slice(0,60),headline:String(p.headline||'').slice(0,80),logoUrl:p.hasLogo?`/api/creator-profile?logo=${member}`:'',role:roles.get(member)||'maker',following:mine.has(member),self:viewer?.id===member}]:[];}catch{return[];}})
+    const displays=await creatorDisplays(redis,members,raws.map(raw=>{try{return JSON.parse(raw);}catch{return null;}}));
+    const people=members.flatMap((member,index)=>{try{const p=JSON.parse(raws[index]);return isPublicProfile(p)?[{id:member,name:String(p.name||'Member').slice(0,60),headline:String(displays.get(member).headline||'').slice(0,80),logoUrl:displays.get(member).logoUrl,role:roles.get(member)||'maker',following:mine.has(member),self:viewer?.id===member}]:[];}catch{return[];}})
      .sort((a,b)=>a.name.localeCompare(b.name)).slice(0,100);
     return send(200,{people,total:members.length});
    }
@@ -194,11 +197,9 @@ export function makeCreatorProfileHandler(deps={}){
       ? (await readPublicReputations(redis, [id]).catch(() => new Map())).get(id) : null;
     const followingCount=Number(await redis(['SCARD',`digivated:creator:following:${id}`]))||0;
     const role=(await readRoles(redis,[id])).get(id)||'maker';
-    const filled={...profile,...launchDefaults(profile,projects)};
-    const reviewed=reviewedCreatorDetails(id,filled,projects);
-    const display={...filled,...reviewed};
+    const display=creatorDisplayDetails(id,profile,projects);
     const badges=await earnedMakerBadges(redis,id,projects);
-    return send(200,{profile:{...(reputation ? { reputation } : {}),name:profile.name,bio:display.bio,website:display.website,social:profile.social||'',...publicExtras(display),role,...(profile.guest?{claimable:true}:{}),joinedAt:profile.createdAt||profile.updatedAt||'',logoUrl:profile.hasLogo?`/api/creator-profile?logo=${id}`:(reviewed.logoUrl||''),id},projects,followers,followingCount,following,ownProfile:viewer?.id===id,badges});
+    return send(200,{profile:{...(reputation ? { reputation } : {}),name:profile.name,bio:display.bio,website:display.website,social:display.social||'',...publicExtras(display),role,...(profile.guest?{claimable:true}:{}),joinedAt:profile.createdAt||profile.updatedAt||'',logoUrl:display.logoUrl,id},projects,followers,followingCount,following,ownProfile:viewer?.id===id,badges});
    }
    if(!['GET','POST'].includes(req.method))return send(405,{error:'Method not allowed.'});
    const account=await(deps.verifyAccount||verifiedAccount)(req,env,deps.fetcher||fetch);if(!account)return send(401,{error:'Sign in to manage your profile.'});
@@ -266,7 +267,8 @@ export function makeCreatorProfileHandler(deps={}){
     await redis(['ZADD',parentId?`digivated:creator:replies:${parentId}`:postIndex,Date.now(),id]);
     if(!parentId)await redis(['ZADD',`digivated:creator:author:${account.id}`,Date.now(),id]);
     if(parentId){const raw=await redis(['GET',postKey(parentId)]);if(raw){const parent=JSON.parse(raw);parent.replies=(parent.replies||0)+1;await redis(['SET',postKey(parentId),JSON.stringify(parent)]);}}
-    return send(201,{post:{...post,media:media?{type:media.type,url:mediaUrl(env,media.path)}:null,author:{id:account.id,name:profile.name,logoUrl:profile.hasLogo?`/api/creator-profile?logo=${account.id}`:''}}});
+    const display=(await creatorDisplays(redis,[account.id],[profile])).get(account.id);
+    return send(201,{post:{...post,media:media?{type:media.type,url:mediaUrl(env,media.path)}:null,author:{id:account.id,name:profile.name,logoUrl:display.logoUrl}}});
    }
    if(url.searchParams.get('action')==='delete-post'){
     const id=String(body?.id||'');if(!UUID.test(id))return send(400,{error:'Choose a post.'});

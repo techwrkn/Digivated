@@ -26,6 +26,6 @@ test('custom logo and bio win, and no saved profile data is touched',()=>{
 test('verified links only fill blanks without changing the existing website',()=>{
  const kamran='8c86d463-edd8-4ba1-bf0a-51694afb8ded';
  const profile={name:'kamran zafar',website:'https://kamranzafar4343.github.io/portfolio_kz'};
- assert.deepEqual(reviewedCreatorDetails(kamran,profile,[]),{github:'https://github.com/kamranzafar4343'});
- assert.deepEqual(reviewedCreatorDetails(kamran,{...profile,github:'https://github.com/custom'},[]),{});
+ assert.deepEqual(reviewedCreatorDetails(kamran,profile,[]),{github:'https://github.com/kamranzafar4343',linkedin:'https://www.linkedin.com/in/kamranzafar4343'});
+ assert.deepEqual(reviewedCreatorDetails(kamran,{...profile,github:'https://github.com/custom',linkedin:'https://www.linkedin.com/in/custom'},[]),{});
 });

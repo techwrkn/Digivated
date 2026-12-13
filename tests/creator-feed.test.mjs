@@ -120,3 +120,46 @@ test('the header avatar serves only the signed-in member’s uploaded logo', asy
  assert.deepEqual(owner.body,png);
  assert.equal(owner.headers.get('Cache-Control'),'private, no-store');
 });
+
+test('public creator surfaces share owned product defaults without changing saved profiles', async () => {
+ const {call,values,sets,members}=fixture();
+ const profile={name:'Alice',bio:'',website:'',social:'',hasLogo:false};
+ const saved=JSON.stringify(profile);
+ values.set('digivated:creator:profile:'+alice,saved);
+ values.set('digivated:creator:profile:'+bob,JSON.stringify({name:'Alice'}));
+ sets.set('digivated:creator:public',[alice,bob]);
+ const project={id:'launch',name:'Orbit',description:'Organize your project notes.',url:'https://orbit.example',socialUrl:'https://x.com/orbit',image:'data:image/png;base64,fixture',status:'approved',consent:true,accountId:alice};
+ values.set('digivated:submission:launch',JSON.stringify(project));
+ sets.set('digivated:public:submissions',['launch']);
+ const postId='123e4567-e89b-42d3-a456-426614174010';
+ values.set('digivated:creator:post:'+postId,JSON.stringify({id:postId,authorId:alice,body:'Building Orbit',createdAt:'2026-12-13T00:00:00Z'}));
+ sets.set('digivated:creator:posts',[postId]);
+ members.set('digivated:creator:followers:'+bob,new Set([alice]));
+ const shown=(await call('GET','/?id='+alice)).profile;
+ assert.match(shown.logoUrl,/^\/api\/projects\?image=launch&v=/);
+ assert.equal(shown.bio,'Maker of Orbit.');
+ assert.equal(shown.website,'https://orbit.example/');
+ assert.equal(shown.social,'https://x.com/orbit');
+ const people=(await call('GET','/?action=discover')).creators;
+ assert.equal(people[0].logoUrl,shown.logoUrl);
+ assert.equal(people[0].bio,shown.bio);
+ assert.equal(people[0].headline,shown.headline);
+ assert.equal(people[1].logoUrl,'','a different creator never borrows this product');
+ assert.equal((await call('GET','/?action=posts')).posts[0].author.logoUrl,shown.logoUrl);
+ assert.equal((await call('GET','/?action=connections&type=followers&id='+bob)).people[0].logoUrl,shown.logoUrl);
+ assert.equal(values.get('digivated:creator:profile:'+alice),saved,'display enrichment never writes profile fields');
+ values.set('digivated:creator:profile:'+alice,JSON.stringify({...profile,hasLogo:true,bio:'My own words',website:'https://alice.example',social:'https://x.com/alice'}));
+ const custom=(await call('GET','/?id='+alice)).profile;
+ assert.equal(custom.logoUrl,'/api/creator-profile?logo='+alice);
+ assert.equal(custom.bio,'My own words');
+ assert.equal(custom.website,'https://alice.example');
+ assert.equal(custom.social,'https://x.com/alice');
+ values.set('digivated:creator:profile:'+alice,saved);
+ for(const extra of [{status:'pending'},{status:'archived'},{consent:false},{accountId:bob}]){
+  values.set('digivated:submission:launch',JSON.stringify({...project,...extra}));
+  const excluded=(await call('GET','/?id='+alice)).profile;
+  assert.equal(excluded.logoUrl,'');
+  assert.equal(excluded.bio,'');
+  assert.equal((await call('GET','/?action=discover')).creators[0].logoUrl,'');
+ }
+});
