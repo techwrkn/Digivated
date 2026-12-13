@@ -46,6 +46,8 @@ test('the rocket lifts on hover and keyboard focus, without shifting the button'
   const link = page.locator(heroLink);
   const rocket = link.locator('.dg-launch-cta-rocket');
   const original = await link.boundingBox();
+  await expect(link.locator('.dg-stars')).not.toHaveCSS('background-image', 'none');
+  await expect(link.locator('.dg-ring')).not.toHaveCSS('border-bottom-color', 'rgba(0, 0, 0, 0)');
   await link.hover();
   await expect(rocket).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -2)');
   expect(await link.boundingBox()).toEqual(original);

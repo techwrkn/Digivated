@@ -1,6 +1,8 @@
 <a class="dg-btn dg-btn-primary dg-launch-cta" href="/launch">
-  <span class="dg-launch-cta-label">Launch My Product</span>
+  <span class="dg-orbit" aria-hidden="true"><span class="dg-comet"></span></span>
+  <span class="dg-launch-cta-label">Launch My Product<span aria-hidden="true" class="dg-charge"></span></span>
   <span class="dg-launch-cta-bay" aria-hidden="true">
+    <span class="dg-sky"><span class="dg-stars"></span></span>
     <svg class="dg-launch-cta-mark" width="28" height="28" viewBox="0 0 22 22" fill="none" aria-hidden="true" focusable="false">
       <g class="dg-launch-cta-flight">
         <g class="dg-launch-cta-rocket">
@@ -16,6 +18,7 @@
       </g>
       <path class="dg-launch-cta-sparks" fill="#ffb24a" d="M2 13h1v2H2zm17-2h1v2h-1zm-3 7h1v1h-1z"/>
     </svg>
+    <span class="dg-ring"></span>
   </span>
 </a>
 
@@ -59,38 +62,60 @@
       font-weight: 800;
     }
 
-    .dg-launch-cta::before {
-      content: '';
+    .dg-orbit {
       position: absolute;
-      inset: 14px auto 14px 6px;
-      width: 2px;
-      border-radius: 2px;
-      background: linear-gradient(#8ad9ff, #ffb24a);
-      opacity: .8;
+      inset: -1px;
+      padding: 2px;
+      mask: linear-gradient(white 0 0) content-box, linear-gradient(white 0 0);
+      mask-composite: exclude;
+      border-radius: inherit;
+      overflow: hidden;
       pointer-events: none;
+    }
+    .dg-launch-cta-label { position: relative; }
+    .dg-charge {
+      position: absolute;
+      inset: auto 0 -4px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #79dfff 70%, #fff 96%, #ffb24a) !important;
+      transform-origin: left;
+      transform: scaleX(0);
     }
     :global(#digivated-root .dg-home-hero) .dg-launch-cta .dg-launch-cta-bay {
+      position: relative;
       display: grid;
-      grid-template-columns: 6px 28px;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
+      place-items: center;
       min-inline-size: 0;
       min-block-size: 44px;
-      border-radius: 4px 15px 4px 10px !important;
-      background: repeating-linear-gradient(90deg, #8ad9ff66 0 3px, transparent 3px 6px) center bottom 4px / 24px 2px no-repeat,
-        linear-gradient(150deg, #334356, #17202e 70%) !important;
-      box-shadow: inset 0 0 0 1px #8ad9ff55, inset 0 3px 7px #060b14a3 !important;
+      border-radius: 50% !important;
+      background: radial-gradient(ellipse at 50% 105%, #ff923966, transparent 44%),
+        radial-gradient(circle, #263854, #090f1c 72%) !important;
+      box-shadow: inset 0 0 0 1px #91dcff70, inset 0 2px 6px #020617 !important;
       pointer-events: none;
     }
-
-    .dg-launch-cta-bay::before {
-      content: '';
-      width: 3px;
-      height: 3px;
-      margin-left: 2px;
-      background: #8ad9ff;
-      box-shadow: 0 -6px #45728d, 0 6px #ffb24a;
+    .dg-sky {
+      position: absolute;
+      inset: 1px;
+      border-radius: inherit;
+      overflow: hidden;
+    }
+    .dg-stars {
+      position: absolute;
+      inset: -22px 0 0;
+      background: radial-gradient(circle at 16% 25%, #a2ddff 1px, transparent 1.3px),
+        radial-gradient(circle at 82% 70%, white .8px, transparent 1px),
+        radial-gradient(circle at 76% 9%, #ffbf6c 1px, transparent 1.3px) !important;
+      background-size: 100% 22px !important;
+    }
+    .dg-launch-cta-mark { position: relative; }
+    .dg-ring {
+      position: absolute;
+      inset: 12px -2px;
+      border: 1px solid #9de3ff !important;
+      border-top-color: transparent !important;
+      border-radius: 50%;
+      transform: rotate(-19deg);
+      opacity: .75;
     }
 
     :global(#digivated-root .dg-home-hero) .dg-launch-cta:focus-visible {
@@ -103,18 +128,35 @@
     .dg-launch-cta-sparks { opacity: 0; }
     @media (forced-colors: active) {
       .dg-launch-cta { grid-template-columns: minmax(0, 1fr); }
-      .dg-launch-cta::before, .dg-launch-cta-bay, .dg-launch-cta-mark { display: none !important; }
+      .dg-orbit, .dg-launch-cta-bay, .dg-launch-cta-mark { display: none !important; }
       :global(#digivated-root .dg-home-hero) .dg-launch-cta { border-color: ButtonText !important; }
       :global(#digivated-root .dg-home-hero) .dg-launch-cta:focus-visible { outline-color: Highlight !important; }
     }
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .dg-launch-cta-bay::before { animation: launch-cta-signal 2.2s ease-in-out infinite; }
-    @keyframes launch-cta-signal {
-      0%, 100% { opacity: .58; }
-      37%, 58% { opacity: 1; }
+    @supports (offset-path: inset(1px round 8px)) {
+      @layer clean-first {
+        .dg-comet {
+          position: absolute;
+          width: 46px;
+          height: 2px;
+          offset-path: inset(1px round 7px 19px 7px 19px);
+          background: linear-gradient(90deg, transparent, #70ceff 65%, white 90%, #ffba56) !important;
+          filter: drop-shadow(0 0 4px #59c7ff);
+          animation: launch-lap 4s linear infinite;
+        }
+      }
+      @keyframes launch-lap { to { offset-distance: 100%; } }
     }
+    .dg-stars { animation: launch-stars 1.6s linear infinite; }
+    @keyframes launch-stars { to { transform: translateY(22px); } }
+    .dg-charge, .dg-ring {
+      transition: transform 420ms cubic-bezier(.2,.8,.2,1);
+    }
+    .dg-launch-cta:is(:hover,:focus-visible,:active) .dg-charge { transform: scaleX(1); }
+    .dg-launch-cta:is(:hover,:focus-visible,:active) .dg-ring { transform: rotate(19deg); }
+    .dg-launch-cta:is(:hover,:focus-visible,:active) .dg-stars { animation-duration: .45s; }
 
     .dg-launch-cta-flight { animation: launch-cta-flight 2.2s ease-in-out infinite; }
     .dg-launch-cta-sparks { animation: launch-cta-sparks 2.2s ease-out infinite; }
