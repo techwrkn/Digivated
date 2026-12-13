@@ -19,6 +19,17 @@ for (const width of [320, 390, 1440]) {
     await expect(link).toHaveAttribute('href', '/launch');
     await expect(link.locator('svg')).toHaveAttribute('aria-hidden', 'true');
     const box = (await link.boundingBox())!;
+    for (const textSize of ['100%', '135%']) {
+      const separation = await link.evaluate((node, size) => {
+        const label = node.querySelector<HTMLElement>('.dg-launch-cta-label')!;
+        label.style.setProperty('font-size', size, 'important');
+        const range = document.createRange();
+        range.selectNodeContents(label);
+        const rightmostInk = Math.max(...Array.from(range.getClientRects(), rect => rect.right));
+        return node.querySelector('.dg-launch-cta-bay')!.getBoundingClientRect().left - rightmostInk;
+      }, textSize);
+      expect(separation).toBeGreaterThanOrEqual(8);
+    }
     expect(box.height).toBeGreaterThanOrEqual(44);
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
