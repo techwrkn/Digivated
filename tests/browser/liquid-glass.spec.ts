@@ -31,7 +31,7 @@ test('glass search stays usable at desktop and narrow widths',async({page,browse
 
 test('reduced motion keeps the glass surfaces and readable controls',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:390,height:844});await page.goto(base+'/');
- const launch = page.locator('.dg-home-hero').getByRole('link', { name: 'New Launch', exact: true });
+ const launch = page.locator('.dg-home-hero').getByRole('link', { name: 'Launch My Product', exact: true });
  await expect(launch).toBeVisible();
  await expect(launch).toHaveAttribute('href', '/launch');
  await expect(launch).toHaveCSS('transition-duration', '0s');
