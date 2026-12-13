@@ -10,6 +10,7 @@
     for (const control of document.querySelectorAll('[data-color-mode]')) {
       control.hidden = false;
       control.setAttribute('aria-pressed', String(dark));
+      control.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
     }
   };
   paint();
