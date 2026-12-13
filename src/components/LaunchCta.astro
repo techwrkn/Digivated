@@ -1,0 +1,67 @@
+<a class="dg-btn dg-btn-primary dg-launch-cta" href="/launch" aria-labelledby="dg-launch-cta-label" aria-describedby="dg-launch-cta-detail">
+  <span class="dg-launch-cta-copy">
+    <span id="dg-launch-cta-label">New Launch</span>
+    <span id="dg-launch-cta-detail">Put your build on the board</span>
+  </span>
+  <svg class="dg-launch-cta-mark" width="54" height="42" viewBox="0 0 54 42" fill="none" aria-hidden="true" focusable="false">
+    <rect x="0.5" y="0.5" width="53" height="41" rx="10" fill="#26252b" stroke="#3b3943"/>
+    <path d="M8 31.5h38M8 23.5h38M8 15.5h38M14 8v26m8-26v26m8-26v26m8-26v26" stroke="#37353f" stroke-width=".65"/>
+    <g class="dg-launch-cta-neighbors">
+      <rect x="9.5" y="20.5" width="12" height="12" rx="3" fill="#474452" stroke="#6a6578"/>
+      <rect x="33.5" y="20.5" width="11" height="12" rx="3" fill="#474452" stroke="#6a6578"/>
+      <path d="M12.5 28h5m19 0h4" stroke="#8d879e" stroke-linecap="round"/>
+    </g>
+    <g class="dg-launch-cta-tile">
+      <rect x="18.5" y="16.5" width="17" height="17" rx="4" fill="#0c0b11" opacity=".55"/>
+      <rect x="18.5" y="14.5" width="17" height="17" rx="4" fill="#d8ccff" stroke="#ede5ff"/>
+      <path d="M22.5 26.5h8" stroke="#514475" stroke-width="1.2" stroke-linecap="round"/>
+      <rect x="22" y="18" width="5" height="5" rx="1.25" fill="#514475"/>
+    </g>
+    <path class="dg-launch-cta-spark" d="M42 7v8m-4-4h8m-1-5v2m-1-1h2" stroke="#d1baff" stroke-width="1.1" stroke-linecap="round"/>
+  </svg>
+</a>
+
+<style>
+  @layer clean-first {
+    :global(#digivated-root .dg-home-hero) .dg-launch-cta {
+      min-block-size: 58px;
+      max-inline-size: 100%;
+      gap: 14px !important;
+      padding: 6px 7px 6px 14px !important;
+      border: 1px solid #38363e !important;
+      border-radius: 14px !important;
+    }
+
+    :global(#digivated-root .dg-home-hero) .dg-launch-cta:focus-visible {
+      outline: 2px solid #6c46bc !important;
+      outline-offset: 3px !important;
+    }
+
+    .dg-launch-cta-copy { display: grid; gap: 3px; text-align: start; min-inline-size: 0; }
+    #dg-launch-cta-label { color: #fff !important; font-size: 14px; font-weight: 680; line-height: 1.1; }
+    #dg-launch-cta-detail { color: #d7d3e0 !important; font-size: 11px; font-weight: 480; line-height: 1.2; }
+    .dg-launch-cta-mark { display: block; flex: 0 0 54px; pointer-events: none; }
+    .dg-launch-cta-spark { opacity: .62; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .dg-launch-cta-tile, .dg-launch-cta-neighbors, .dg-launch-cta-spark {
+      transition: transform 360ms cubic-bezier(.2,.75,.25,1), opacity 240ms ease-out;
+    }
+    .dg-launch-cta-spark { transform-origin: 42px 11px; }
+    .dg-launch-cta:is(:focus-visible, :active) .dg-launch-cta-tile { transform: translateY(-5px); }
+    .dg-launch-cta:is(:focus-visible, :active) .dg-launch-cta-neighbors { transform: translateY(1px); }
+    .dg-launch-cta:is(:focus-visible, :active) .dg-launch-cta-spark { transform: scale(1.2); opacity: 1; }
+    @media (hover: hover) {
+      .dg-launch-cta:hover .dg-launch-cta-tile { transform: translateY(-5px); }
+      .dg-launch-cta:hover .dg-launch-cta-neighbors { transform: translateY(1px); }
+      .dg-launch-cta:hover .dg-launch-cta-spark { transform: scale(1.2); opacity: 1; }
+    }
+  }
+
+  @media (forced-colors: active) {
+    .dg-launch-cta-mark { display: none; }
+    :global(#digivated-root .dg-home-hero) .dg-launch-cta { border-color: ButtonText !important; }
+    :global(#digivated-root .dg-home-hero) .dg-launch-cta:focus-visible { outline-color: Highlight !important; }
+  }
+</style>
