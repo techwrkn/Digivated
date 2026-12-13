@@ -131,7 +131,7 @@ async function publishPlanProject(redis, stored, now) {
   } catch { return null; }
 }
 async function planSummary(env, account, redis, fresh) {
-  const { plan, checkFailed } = await resolvePlan({ account, redis, fresh });
+  const { plan, checkFailed } = await resolvePlan({ env, account, redis, fresh });
   const used = await plansUsage(redis, accountIndex(account.email, env.SUBMISSIONS_REDIS_REST_TOKEN || 'test-only'), account.id);
   const { limit, name } = planOf(plan);
   const open = stripeOffers(env);
@@ -203,7 +203,7 @@ export function makeSubmissionHandler(deps={}) {
       let record = validateSubmission(body);
       if(account&&record.email.toLowerCase()!==account.email)throw new SubmissionError(403,'Use the same email as your verified account.');
       const redis=deps.redis||redisClient(env);
-      const {plan,checkFailed}=await resolvePlan({account,redis});
+      const {plan,checkFailed}=await resolvePlan({env,account,redis});
       const paid=isPaidPlan(plan);
       // Paid plans publish instantly; the old per-project paid types now mean "use my plan".
       if (['instant-launch','founding-membership'].includes(record.promotion?.included)) {
