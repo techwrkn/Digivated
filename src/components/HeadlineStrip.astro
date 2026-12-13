@@ -14,7 +14,7 @@
     if (!response.ok) return;
     const { items } = await response.json();
     if (!Array.isArray(items)) return;
-    const stories = items.filter((s): s is Headline => typeof s?.headline === 'string' && s.headline.trim() && validNewsId(s.id)).slice(0, 3);
+    const stories = items.filter((s): s is Headline => typeof s?.headline === 'string' && s.headline.trim() && validNewsId(s.id)).slice(0, 20);
     const current = root.querySelector<HTMLAnchorElement>('.wire-current a')!;
     const controls = root.querySelector<HTMLElement>('.wire-controls')!;
     if (!stories.length || current.matches(':focus,:hover')) return;
