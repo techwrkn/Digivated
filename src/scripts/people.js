@@ -81,7 +81,7 @@ if (root) {
     const names = new Set();
     const spots = people.filter(person => {
       const key = person.name.trim().toLowerCase();
-      if (roleOf(person) !== 'maker' || !person.logoUrl || !(person.headline || person.bio) || names.has(key)) return false;
+      if (roleOf(person) !== 'maker' || !person.logoUrl || person.logoUrl === '/community-avatar.svg' || !(person.headline || person.bio) || names.has(key)) return false;
       names.add(key);
       return true;
     });

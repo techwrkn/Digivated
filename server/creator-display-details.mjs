@@ -26,6 +26,10 @@ export function creatorDisplayDetails(id, profile, projects) {
  const latest=projects[0];
  if(latest && blank(display.bio))display.bio=`Maker of ${latest.name}.`;
  if(latest && blank(display.social) && /^https?:\/\//.test(latest.socialUrl || ''))display.social=latest.socialUrl;
- display.logoUrl=profile.hasLogo?`/api/creator-profile?logo=${id}`:(reviewed.logoUrl || projects.map(project=>productLogo(project.image)).find(Boolean) || '');
+ // A neutral community avatar and introduction keep incomplete profiles readable
+ // without assigning an unverified product, biography or social identity.
+ if(blank(display.bio))display.bio='Part of the Digivated community.';
+ if(blank(display.headline))display.headline='Community member';
+ display.logoUrl=profile.hasLogo?`/api/creator-profile?logo=${id}`:(reviewed.logoUrl || projects.map(project=>productLogo(project.image)).find(Boolean) || '/community-avatar.svg');
  return display;
 }
