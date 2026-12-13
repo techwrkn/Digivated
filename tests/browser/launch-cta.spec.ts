@@ -4,7 +4,7 @@ const base = 'http://127.0.0.1:4321';
 const heroLink = '.dg-home-hero .dg-launch-cta';
 
 for (const width of [320, 390, 1440]) {
-  test(`the New Launch rocket stays readable and opens /launch at ${width}px`, async ({ browser }) => {
+  test(`the Launch My Product rocket stays readable and opens /launch at ${width}px`, async ({ browser }) => {
     const context = await browser.newContext({
       viewport: { width, height: 900 },
       isMobile: width < 500,
@@ -13,9 +13,9 @@ for (const width of [320, 390, 1440]) {
     });
     const page = await context.newPage();
     await page.goto(base + '/');
-    const link = page.locator('.dg-home-hero').getByRole('link', { name: 'New Launch', exact: true });
+    const link = page.locator('.dg-home-hero').getByRole('link', { name: 'Launch My Product', exact: true });
     await expect(link).toBeVisible();
-    await expect(link).toHaveText('New Launch');
+    await expect(link).toHaveText('Launch My Product');
     await expect(link).toHaveAttribute('href', '/launch');
     await expect(link.locator('svg')).toHaveAttribute('aria-hidden', 'true');
     const box = (await link.boundingBox())!;

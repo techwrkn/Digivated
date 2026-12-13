@@ -69,7 +69,7 @@ test('resources search and home hero actions stay usable',async({page})=>{
  await page.goto(base+'/');
  await expect(page.locator('[data-ascii-field],.ascii-ambient')).toHaveCount(0);
  await expect(page.locator('.dg-hero-panel [role=timer]')).toBeVisible();
- await page.locator('.dg-home-hero').getByRole('link',{name:'New Launch',exact:true}).click();
+ await page.locator('.dg-home-hero').getByRole('link',{name:'Launch My Product',exact:true}).click();
  await expect(page).toHaveURL(base + '/launch');
 });
 
@@ -91,7 +91,7 @@ test('activity indicators follow system motion preferences and launch links stay
  await page.emulateMedia({ reducedMotion: 'no-preference' });
  await expect(ribbon).toHaveCSS('animation-name', 'dg-ribbon-signal');
 
- await page.locator('.dg-home-hero').getByRole('link', { name: 'New Launch', exact: true }).focus();
+ await page.locator('.dg-home-hero').getByRole('link', { name: 'Launch My Product', exact: true }).focus();
  await page.keyboard.press('Enter');
  await expect(page).toHaveURL(base + '/launch');
 });
@@ -133,7 +133,7 @@ test('sidebar and launch actions work with reduced motion and no hydrated visual
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto(base+'/');
   await expect(page.locator('[data-react-bits]')).toHaveCount(0);
-  await expect(page.locator('.dg-home-hero').getByRole('link',{name:'New Launch',exact:true})).toHaveAttribute('href','/launch');
+  await expect(page.locator('.dg-home-hero').getByRole('link',{name:'Launch My Product',exact:true})).toHaveAttribute('href','/launch');
   await page.getByRole('navigation',{name:'Workspace navigation'}).getByRole('link',{name:'Directory'}).press('Enter');
   await expect(page).toHaveURL(base+'/discover');
 });
