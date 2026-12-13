@@ -1,7 +1,7 @@
 ---
 import Platform from '../layouts/Platform.astro';
 import UiIcon from '../components/UiIcon.astro';
-import { launchSteps, launchStepLinks } from '../data/public-answers.mjs';
+import { launchAssistantSteps, launchSteps, launchStepLinks } from '../data/public-answers.mjs';
 import '../styles/about.css';
 ---
 <Platform title="How to launch an indie product for free" description="Launch your startup, side project, or AI tool on Digivated. Submit one project for free, verify your badge, and go live on a Monday at 9 AM Eastern.">
@@ -27,6 +27,14 @@ import '../styles/about.css';
         <ul class="about-links">
           {launchStepLinks.map(([href, label]) => <li><a href={href}>{label}</a></li>)}
         </ul>
+      </section>
+      <section id="ai-assisted-launch" aria-labelledby="launch-guide-ai">
+        <h2 id="launch-guide-ai"><span class="about-icon"><UiIcon name="sparkle" size={16}/></span>Can AI help me submit a launch?</h2>
+        <p>Yes. Use it to prepare a draft, then review it yourself before sending it.</p>
+        <ol class="about-steps">
+          {launchAssistantSteps.map(step => <li>{step}</li>)}
+        </ol>
+        <p><a href="/launch">Open the official New Launch form</a> or <a href="/pricing">compare launch plans</a>.</p>
       </section>
       <section aria-labelledby="launch-guide-after">
         <h2 id="launch-guide-after"><span class="about-icon"><UiIcon name="sparkle" size={16}/></span>What you get</h2>

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PLANS } from '../src/lib/plans.mjs';
-import { faq, launchSteps } from '../src/data/public-answers.mjs';
+import { faq, launchAssistantSteps, launchSteps } from '../src/data/public-answers.mjs';
 import { publicPagePaths } from '../src/data/public-pages.mjs';
 import { siteSchema } from '../src/lib/site-schema.mjs';
 import { renderLlmsTxt, renderLlmsFullTxt } from '../server/llms-txt.mjs';
@@ -40,6 +40,19 @@ test('llms files state live plan prices and public pages only', () => {
     assert.equal(text.includes(emDash), false);
     assert.equal(/\/admin|\/api\/|\/dashboard/.test(text), false);
   }
+});
+
+test('the public AI launch guide shares one review-first workflow', () => {
+  const guide = readFileSync(new URL('../src/pages/how-to-launch.astro', import.meta.url), 'utf8');
+  assert.match(guide, /id="ai-assisted-launch"/);
+  assert.match(guide, /launchAssistantSteps\.map/);
+  assert.match(renderLlmsTxt(), /https:\/\/digivated\.com\/how-to-launch#ai-assisted-launch/);
+  for (const step of launchAssistantSteps) {
+    assert.ok(renderLlmsTxt().includes(step));
+    assert.ok(renderLlmsFullTxt().includes(step));
+  }
+  assert.match(launchAssistantSteps[1], /signs in .* directly/);
+  assert.match(launchAssistantSteps[2], /Hand control back before publishing or checkout/);
 });
 
 test('site schema resolves, describes search, and matches FAQ answers', () => {

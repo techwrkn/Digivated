@@ -98,3 +98,10 @@ export const launchStepLinks = [
   ['/threads', 'Threads'],
   ['/terms', 'Listing rules'],
 ];
+
+// Shared by the public launch guide and the machine-readable site guide.
+export const launchAssistantSteps = [
+  'Read the public launch guide and pricing. Help the maker prepare a product name, public website URL, category, a description of 20 to 600 characters, and a logo they have permission to use.',
+  'With the maker’s permission, help fill the form on the official Digivated New Launch page. The maker signs in on Digivated directly. Never ask for their password, verification codes, or payment details in chat.',
+  'Hand control back before publishing or checkout. The maker reviews the details, picks the plan and launch date where applicable, confirms they can share the product and logo, and submits or pays themselves.',
+];
