@@ -182,5 +182,4 @@
   .launch-plan-list > div { display:grid; grid-template-columns:1fr 1.6fr auto; gap:8px; padding-block:7px; align-items:center; font-size:14px; }
   .launch-plan-list span { color:#56515e !important; font-size:13px !important; }
   .launch-plan-list b { font-variant-numeric:tabular-nums; }
-  #project-form .launch-clock { gap:16px !important; }
 }

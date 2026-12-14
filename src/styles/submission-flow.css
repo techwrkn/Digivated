@@ -844,21 +844,8 @@ html#digivated-root .dg-badge-first .fl-badge-actions { display: flex; flex-wrap
 }
 
 #launch-timing[hidden] { display: none !important; }
-.launch-clock {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  border-radius: 14px;
-  background: #f7f7fa;
-  border: 1px solid #e4e4e9;
-}
-.launch-clock input { min-width: 0; width: 100%; cursor: pointer; }
-.launch-clock > div { padding: 0 6px; }
-.launch-clock small { color: #62626b; font-weight: 600; }
-.launch-clock strong { display: block; font: 600 16px/1.5 ui-monospace, monospace; color: #111; }
-@media (max-width: 480px) {
-  .launch-clock { grid-template-columns: minmax(0, 1fr); }
-  .launch-clock > div { display: flex; align-items: center; justify-content: space-between; }
+.launch-date-picker input {
+  min-width: 0;
+  width: 100%;
+  cursor: pointer;
 }

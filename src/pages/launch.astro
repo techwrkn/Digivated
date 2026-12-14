@@ -152,9 +152,8 @@ const pricingBlurbs = {
           </label>
           <div id="free-launch-help" class="dgm-launch">
             <label class="dgm-launch-label" for="launch-date">Pick a launch date</label>
-            <div class="launch-clock">
+            <div class="launch-date-picker">
               <input type="date" id="launch-date" max="9999-12-31" required aria-describedby="free-launch-date"/>
-              <div><small>Launch in</small><strong id="launch-remaining" role="timer"></strong></div>
             </div>
             <p class="field-help" id="free-launch-date"></p>
           </div>
@@ -171,6 +170,7 @@ const pricingBlurbs = {
 
         <div class="submission-review">
           <h2 class="review-heading">Confirm and submit</h2>
+          <p class="field-help" id="submission-review-date" role="status" hidden></p>
           <label class="honeypot" aria-hidden="true">Leave this empty<input name="company" tabindex="-1" autocomplete="off"/></label>
           <label class="consent"><input name="consent" type="checkbox" required checked/><span>I have permission to submit this project and let Digivated display its details and logo.</span></label>
           <label class="consent"><input name="emailOutreachConsent" type="checkbox" checked/><span>Send me one follow-up email about my launch. No newsletter unless I opt in.</span></label>
