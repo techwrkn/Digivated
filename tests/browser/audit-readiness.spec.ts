@@ -8,10 +8,13 @@ test('public crawl files list canonical pages and exclude private routes',async(
  expect(await robots.text()).toContain('Sitemap: https://digivated.com/sitemap.xml');
  const sitemap=await request.get(`${base}/sitemap.xml`);
  expect(sitemap.status()).toBe(200);
- const xml=await sitemap.text();
+ expect(await sitemap.text()).toContain('<loc>https://digivated.com/sitemap-core.xml</loc>');
+ const core=await request.get(`${base}/sitemap-core.xml`);
+ expect(core.status()).toBe(200);
+ const xml=await core.text();
  expect(xml).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
  expect(xml).toContain('<loc>https://digivated.com/discover</loc>');
- expect(xml).toContain('<loc>https://digivated.com/resources/guides</loc>');
+ expect(xml).toContain('<loc>https://digivated.com/how-to-launch</loc>');
  expect(xml).not.toMatch(/<loc>[^<]*\/(?:admin|dashboard|account|inbox|login|saved)(?:<|\/)/);
 });
 
@@ -25,8 +28,8 @@ for(const width of [390,1366]) test(`home shows launches without the extra panel
       (pathname === '/api/submissions' && searchParams.get('action') === 'launch-options')) panelRequests.push(request.url());
  });
  await page.goto(base);
- await expect(page.getByRole('heading',{level:1,name:'Discover product launches'})).toBeVisible();
- await expect(page.getByText('See what makers are shipping.', {exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{level:1,name:'Digivated: Launch it. Get seen.'})).toBeVisible();
+ await expect(page.getByText('A weekly launch board for indie startups, side projects and AI tools. Launch free and get a dofollow backlink.', {exact:true})).toBeVisible();
  await expect(page.getByRole('contentinfo').getByRole('link',{name:'About',exact:true})).toHaveAttribute('href','/about');
  await expect(page.locator('[data-launch-id="audit-fixture"]')).toBeVisible();
  await expect(page.locator('.dg-home-extras, [data-spot-grid], main [data-feedback-points]')).toHaveCount(0);

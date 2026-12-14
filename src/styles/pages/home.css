@@ -3,7 +3,22 @@
 /* Homepage: hero, news wire and the weekly launch board. */
 .home-hero { display: grid; gap: 16px; margin: 6px 0 14px; padding: 20px; border: 1px dashed var(--line-dash); border-radius: 18px; background: var(--surface); }
 .home-hero-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.home-hero h1 { margin: 0 0 6px; font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2rem); letter-spacing: -.035em; }
+.home-hero h1 { margin: 0 0 .44em; font-size: clamp(1.5rem, 7.4vw, 2.65rem); font-weight: 800; line-height: 1.15; letter-spacing: -.055em; }
+.hero-lift, .hero-reveal { display: inline-block; white-space: nowrap; }
+.hero-seen { position: relative; }
+.hero-seen svg { position: absolute; width: 106%; left: -2%; top: 88%; color: #5855ef; overflow: visible; pointer-events: none; }
+html[data-theme="dark"] .hero-seen svg { color: #aaa4ff; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-lift, .hero-reveal { animation: headline-rise .62s cubic-bezier(.2,.85,.25,1.28) backwards; }
+  .hero-reveal { animation-delay: .12s; }
+  .hero-streak { stroke-dasharray: 1; animation: ink-in .52s .42s ease-out backwards; }
+  .hero-glint { transform-box: fill-box; transform-origin: center; animation: glint-in .58s .68s backwards; }
+  .home-hero h1:hover .hero-glint { animation: glint-turn .6s ease-out; }
+  @keyframes headline-rise { from { opacity: .3; transform: translateY(.34em) rotate(-3deg); } }
+  @keyframes ink-in { from { stroke-dashoffset: 1; } }
+  @keyframes glint-in { from { transform: scale(0) rotate(-90deg); } 68% { transform: scale(1.35); } }
+  @keyframes glint-turn { 50% { transform: rotate(90deg) scale(1.5); } to { transform: rotate(180deg); } }
+}
 .home-hero-line { margin: 0; color: var(--muted); font-size: .9375rem; max-width: 56ch; }
 .home-hero-mark { width: 40px; height: 40px; display: grid; place-items: center; flex-shrink: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-xs); }
 html[data-theme="dark"] .home-hero-mark img { filter: invert(1); }
@@ -48,7 +63,7 @@ html[data-theme="dark"] .home-hero-mark img { filter: invert(1); }
 .board-sort [data-board-results]:empty { display: none; }
 .board-rank-info > summary { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; color: var(--faint); }
 .board-rank-info > summary:hover, .board-rank-info[open] > summary { background: var(--surface); color: var(--ink); }
-.board-rank-panel { position: absolute; z-index: 30; top: calc(100% + 8px); left: 0; width: min(92vw, 340px); padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-lg); }
+.board-rank-panel { position: absolute; z-index: 30; top: calc(100% + 8px); left: 0; width: min(calc(100vw - 32px), 340px); padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-lg); }
 .board-rank-panel p { margin: 0; color: var(--muted); font-size: .8438rem; line-height: 1.5; }
 .board-rank-panel .board-rank-q { margin-bottom: 4px; color: var(--ink); font-weight: 650; }
 .board-category-bar { display: flex; align-items: center; gap: 10px; min-width: 0; }

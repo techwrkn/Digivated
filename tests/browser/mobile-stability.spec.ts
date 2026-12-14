@@ -120,3 +120,51 @@ for (const width of [320, 390, 1440]) test(`Community stays readable when select
   await expect(link).toHaveCSS('background-color', selected);
   await expect(link).toBeVisible();
 });
+
+test('topics follow the Threads column layout and fit the narrowest phone', async ({page}) => {
+  await page.setViewportSize({width:320,height:812});
+  await page.route('**/api/threads*', route=>route.fulfill({json:{items:[],counts:{}}}));
+  await page.goto(base+'/threads');
+  const topics = page.locator('.dg-forum-topics');
+  await expect(topics).toHaveJSProperty('open',false);
+  await topics.locator('summary').click();
+  await expect(topics).toHaveJSProperty('open',true);
+  for (const selector of ['.dg-forum-header','.dg-forum-tools','.dg-forum-topics']) {
+    expect(await page.locator(selector).evaluate(el=>el.getBoundingClientRect().right)).toBeLessThanOrEqual(320);
+  }
+  await page.setViewportSize({width:1101,height:812});
+  await expect(topics).toHaveJSProperty('open',true);
+  await page.setViewportSize({width:1100,height:812});
+  await expect(topics).toHaveJSProperty('open',false);
+  await page.setViewportSize({width:1101,height:812});
+  await expect(topics).toHaveJSProperty('open',true);
+});
+
+test('phone ranking explanation fits on screen and the drawer closes with Escape',async ({page})=>{
+  await page.route('**/api/projects?*',r=>r.fulfill({json:{items:[{...project,date:new Date().toISOString()}],next:null}}));
+  await page.setViewportSize({width:320,height:812});
+  await page.goto(base);
+  const drawer=page.locator('[data-navigation]');
+  await drawer.locator('summary').click();
+  await expect(drawer).toHaveJSProperty('open',true);
+  await page.keyboard.press('Escape');
+  await expect(drawer).toHaveJSProperty('open',false);
+  await page.locator('.board-rank-info summary').click();
+  const panel=page.locator('.board-rank-panel');
+  await expect(panel).toBeVisible();
+  expect(await panel.evaluate(el=>el.getBoundingClientRect().right)).toBeLessThanOrEqual(320);
+});
+
+test('mobile theme persists and zero unread badges stay empty',async ({page})=>{
+  await page.setViewportSize({width:320,height:812});
+  await page.emulateMedia({colorScheme:'light',reducedMotion:'reduce'});
+  await page.goto(base);
+  await page.getByRole('button',{name:'Switch to dark mode'}).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+  await expect(page.locator('#header-account-dot')).toBeHidden();
+  await expect(page.locator('#header-account-dot')).toHaveText('');
+  await page.getByRole('button',{name:'Switch to light mode'}).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+});

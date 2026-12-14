@@ -12,7 +12,7 @@ const panelNotifications=document.getElementById('header-menu-notifications');
 const dot=document.getElementById('header-account-dot');
 const avatar=document.getElementById('header-account-avatar');
 let notificationCount=0;
-const label=value=>value>9?'9+':String(value);
+const label=value=>value>9?'9+':value>0?String(value):'';
 const showCounts=()=>{
  if(panelNotifications){panelNotifications.textContent=label(notificationCount);panelNotifications.hidden=!notificationCount;}
  if(dot){dot.textContent=label(notificationCount);dot.hidden=!notificationCount;}
