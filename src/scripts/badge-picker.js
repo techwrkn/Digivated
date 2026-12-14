@@ -1,16 +1,11 @@
-// Embed badge picker: one card per style with a live preview, a Copy button and
-// the exact code. Previews are drawn locally (same SVG the server serves).
-import { BADGE_STYLES, BADGE_WIDTH, BADGE_HEIGHT, badgeSnippet } from '../../server/badge-snippets.mjs';
-import { renderBadge } from '../../server/badge-render.mjs';
+import { badgeAssistantPrompt } from '../data/public-answers.mjs';
+import { BADGE_STYLES, BADGE_TEXT, badgePreviewCss, badgeSnippet } from '../../server/badge-snippets.mjs';
 
 const el = (tag, props = {}, ...children) => {
   const node = Object.assign(document.createElement(tag), props);
   children.flat().forEach(child => child != null && node.append(child));
   return node;
 };
-export const badgePreviewSrc = (style, count = null) =>
-  'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(renderBadge(style, count));
-
 async function copyText(text, fallbackNode) {
   try { await navigator.clipboard.writeText(text); return true; }
   catch {
@@ -24,7 +19,7 @@ async function copyText(text, fallbackNode) {
 
 // The prompt asks for exactly what verification checks: the link and project ID kept intact,
 // visible, and present in the page's HTML (the checker reads the page without running scripts).
-export const aiBadgePrompt = code => `Add this Digivated badge to the footer of my website. Paste it exactly as written, keeping the link and the data-digivated-project attribute, and don't hide it, comment it out or add rel="nofollow". Put it directly in the page HTML (not added by JavaScript) so it appears on my home page. Don't change anything else.\n\n${code}`;
+export const aiBadgePrompt = code => `${badgeAssistantPrompt}\n\n${code}`;
 
 // One preview at a time: a compact switcher picks the style, like the big launch sites do.
 function styleChooser(root) {
@@ -33,10 +28,21 @@ function styleChooser(root) {
   BADGE_STYLES.forEach(style => {
     const choice = el('button', { type: 'button', className: 'fl-badge-choice', textContent: style.label, role: 'radio' });
     choice.setAttribute('data-badge-choice', style.key);
-    choice.setAttribute('aria-checked', String(style.key === 'dark'));
+    choice.style.setProperty('--badge-color', style.paper);
+    choice.setAttribute('aria-checked', String(style.key === 'text'));
+    choice.tabIndex = style.key === 'text' ? 0 : -1;
+    choice.onkeydown = event => {
+      const delta = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+      if (!delta) return;
+      event.preventDefault();
+      const options = [...group.children];
+      const next = options[(options.indexOf(choice) + delta + options.length) % options.length];
+      next.click();
+      next.focus();
+    };
     choice.onclick = () => {
       root.querySelectorAll('[data-badge-style]').forEach(card => { card.hidden = card.dataset.badgeStyle !== style.key; });
-      group.querySelectorAll('.fl-badge-choice').forEach(button => button.setAttribute('aria-checked', String(button === choice)));
+      group.querySelectorAll('.fl-badge-choice').forEach(button => { button.tabIndex = button === choice ? 0 : -1; button.setAttribute('aria-checked', String(button === choice)); });
       const status = root.querySelector('.fl-badge-status');
       if (status) { status.textContent = ''; status.dataset.tone = ''; }
     };
@@ -45,84 +51,66 @@ function styleChooser(root) {
   return group;
 }
 
-// id: the project id (or a placeholder for the public examples page).
-// copy: false shows code without Copy buttons (public examples).
-// onCopy(style, copied): optional hook after a copy attempt.
-// aiPrompt adds a second button that copies a ready-made assistant prompt.
-export function badgePicker(id, { copy = true, count = null, onCopy, label = '', aiPrompt = false, collapseAlternatives = false } = {}) {
-  // Owner views (copy + AI prompt) show one badge at a time; the public examples page keeps the full list.
-  const simple = copy && aiPrompt;
-  const root = el('div', { className: simple ? 'fl-badges is-simple' : 'fl-badges' });
+export function badgePicker(id, { label = '' } = {}) {
+  const root = el('div', { className: 'fl-badges is-simple', role: 'group' });
   root.setAttribute('data-badge-picker', '');
   if (label) root.setAttribute('aria-label', label);
+  root.append(styleChooser(root));
   const status = el('p', { className: 'fl-status fl-badge-status', role: 'status' });
-  status.setAttribute('aria-live', 'polite');
-  const alternatives = collapseAlternatives && !simple
-    ? el('details', { className: 'fl-badge-more' }, el('summary', { textContent: 'More badge styles' }))
-    : null;
+  let reset;
   for (const style of BADGE_STYLES) {
     const code = badgeSnippet(id, style.key);
-    const stage = el('div', { className: `fl-badge-stage is-${style.key}` });
-    if (style.key === 'text') stage.append(el('span', { className: 'fl-badge-preview', textContent: '[ listed on Digivated ]' }));
-    else stage.append(el('img', { src: badgePreviewSrc(style.key, count), width: BADGE_WIDTH, height: BADGE_HEIGHT, alt: `${style.label} badge preview`, decoding: 'async' }));
+    const preview = el('span', { className: 'listed-preview', textContent: BADGE_TEXT });
+    preview.style.cssText = badgePreviewCss(style);
+    const stage = el('div', { className: 'fl-badge-stage' }, preview);
     const codeNode = el('code', { textContent: code });
-    const name = el('div', {}, el('strong', { textContent: style.label }), el('span', { textContent: style.note }));
-    if (style.key === 'dark') name.prepend(el('em', { className: 'fl-badge-tag', textContent: 'Recommended' }));
-    const bar = el('div', { className: 'fl-badge-bar' }, name);
-    if (copy) {
-      const copyLabel = simple ? 'Copy code' : 'Copy';
-      const promptLabel = simple ? 'Copy AI prompt' : 'Copy prompt';
-      const button = el('button', { type: 'button', className: simple ? 'fl-btn fl-btn-small fl-btn-primary fl-badge-copy' : 'fl-btn fl-btn-small fl-badge-copy', textContent: copyLabel });
-      button.setAttribute('data-copy-badge', style.key);
-      button.setAttribute('aria-label', `Copy ${style.label} badge code`);
-      const resetCopies = () => {
-        root.querySelectorAll('.fl-badge-copy').forEach(b => { b.textContent = copyLabel; b.classList.remove('is-copied'); });
-        root.querySelectorAll('.fl-badge-prompt').forEach(b => { b.textContent = promptLabel; b.classList.remove('is-copied'); });
-      };
+    const promptNode = el('span', { hidden: true });
+    const summary = el('summary', { textContent: 'View embed code' });
+    const manual = el('details', { className: 'fl-badge-more fl-badge-code-details' },
+      summary, el('pre', { className: 'fl-badge-code' }, codeNode, promptNode));
+    const actions = el('div', { className: 'fl-badge-actions' });
+    for (const isPrompt of [false, true]) {
+      const text = isPrompt ? aiBadgePrompt(code) : code;
+      const copyLabel = isPrompt ? 'Copy AI prompt' : 'Copy code';
+      const classes = isPrompt ? 'fl-badge-prompt' : 'fl-btn-primary fl-badge-copy';
+      const button = el('button', { type: 'button', className: 'fl-btn fl-btn-small ' + classes, textContent: copyLabel });
+      button.setAttribute(isPrompt ? 'data-copy-badge-prompt' : 'data-copy-badge', style.key);
+      button.setAttribute('aria-label', isPrompt ? `Copy an AI prompt for the ${style.label} badge` : `Copy ${style.label} badge code`);
       button.onclick = async () => {
-        const copied = await copyText(code, codeNode);
-        resetCopies();
-        if (copied) { button.textContent = 'Copied ✓'; button.classList.add('is-copied'); setTimeout(() => { button.textContent = copyLabel; button.classList.remove('is-copied'); }, 2400); }
-        status.dataset.tone = copied ? 'ok' : '';
-        status.textContent = copied ? `${style.label} badge copied. Paste it into your site and publish.` : 'Code selected. Press Ctrl+C (or ⌘C) to copy it.';
-        onCopy?.(style.key, copied);
-      };
-      if (aiPrompt) {
-        const prompt = aiBadgePrompt(code);
-        const promptButton = el('button', { type: 'button', className: 'fl-btn fl-btn-small fl-badge-prompt', textContent: promptLabel });
-        promptButton.setAttribute('data-copy-badge-prompt', style.key);
-        promptButton.setAttribute('aria-label', `Copy an AI prompt for the ${style.label} badge`);
-        promptButton.onclick = async () => {
-          const copied = await copyText(prompt, codeNode);
-          resetCopies();
-          if (copied) { promptButton.textContent = 'Copied ✓'; promptButton.classList.add('is-copied'); setTimeout(() => { promptButton.textContent = promptLabel; promptButton.classList.remove('is-copied'); }, 2400); }
-          status.dataset.tone = copied ? 'ok' : '';
-          status.textContent = copied ? 'Prompt copied. Paste it into your AI coding assistant.' : 'Code selected. Press Ctrl+C (or ⌘C) to copy it.';
+        reset?.();
+        const showPrompt = show => {
+          promptNode.hidden = !show;
+          codeNode.hidden = show;
+          summary.textContent = show ? 'View AI prompt' : 'View embed code';
         };
-        bar.append(el('div', { className: 'fl-badge-actions' }, button, promptButton));
-      } else bar.append(button);
+        if (isPrompt) promptNode.textContent = text;
+        showPrompt(isPrompt);
+        const copied = await copyText(text, isPrompt ? promptNode : codeNode);
+        status.dataset.tone = copied ? 'ok' : '';
+        if (!copied) {
+          status.textContent = (isPrompt ? 'Prompt' : 'Code') + ' selected. Press Ctrl+C (or ⌘C) to copy it.';
+          return;
+        }
+        showPrompt(false);
+        button.textContent = 'Copied ✓';
+        button.classList.add('is-copied');
+        status.textContent = isPrompt ? 'Prompt copied. Paste it into your AI builder with your page URL.' : 'Badge copied. Paste it into your site and publish.';
+        const timer = setTimeout(() => reset?.(), 2400);
+        reset = () => {
+          clearTimeout(timer);
+          button.textContent = copyLabel;
+          button.classList.remove('is-copied');
+          reset = null;
+        };
+      };
+      actions.append(button);
     }
-    const codeBlock = el('pre', { className: 'fl-badge-code' }, codeNode);
-    const manualCode = alternatives || simple
-      ? el('details', { className: 'fl-badge-more fl-badge-code-details' }, el('summary', { textContent: 'View embed code' }), codeBlock)
-      : codeBlock;
-    const card = el('article', { className: 'fl-badge-card' }, stage, bar, manualCode);
+    const name = el('div', {}, el('strong', { textContent: style.label }), el('span', { textContent: style.note }));
+    const bar = el('div', { className: 'fl-badge-bar' }, name, actions);
+    const card = el('article', { className: 'fl-badge-card', hidden: style.key !== 'text' }, stage, bar, manual);
     card.setAttribute('data-badge-style', style.key);
-    if (simple) {
-      card.hidden = style.key !== 'dark';
-      root.append(card);
-    } else if (alternatives && style.key !== 'dark') {
-      alternatives.append(card);
-    } else if (style.key === 'text') {
-      const more = el('details', { className: 'fl-badge-more' }, el('summary', { textContent: 'Prefer a plain text link instead of an image?' }), card);
-      root.append(more);
-    } else root.append(card);
+    root.append(card);
   }
-  if (alternatives) root.append(alternatives);
-  if (simple) {
-    root.prepend(styleChooser(root));
-    root.append(el('p', { className: 'fl-badge-hint', textContent: 'Paste the code into your site\u2019s footer, then publish. Using an AI builder? Copy the AI prompt instead.' }));
-  }
-  if (copy) root.append(status);
+  root.append(el('p', { className: 'fl-badge-hint', textContent: 'Add the code to the page you submitted. Using an AI builder? Copy the prompt instead.' }), status);
   return root;
 }

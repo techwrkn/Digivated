@@ -126,12 +126,12 @@ export async function sendAwardEmail(record, rank, weekStart, env = process.env,
 const launchDay = record => new Date(freeLaunchTime(record)).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'America/New_York' });
 const badgeTip = {
   title: 'Using an AI site builder?',
-  body: 'Paste your badge HTML with this prompt: “Add this exact HTML to my homepage footer. Keep the link, image, and data attributes intact.”',
+  body: 'Paste your badge HTML with this prompt: “Add this exact link to the footer of the page I submitted. Keep the href, text and project ID intact.”',
 };
 const badgeWhen = record => freeLaunchTime(record) > Date.now() ? `is booked for ${launchDay(record)}` : 'is waiting to go live';
 const badgeSteps = [
   { label: '1. Copy the badge HTML from Your Projects.' },
-  { label: '2. Add it to your homepage footer.' },
+  { label: '2. Add it to the page you submitted.' },
   { label: '3. Publish your website.' },
 ];
 const badgeCheck = 'We check automatically every 15 minutes. Your launch can go live once we find the badge.';
@@ -163,7 +163,7 @@ const badgeMessages = {
   verified: record => ({
     subject: `Badge found. ${record.name || 'Your project'} launches ${launchDay(record)}`,
     label: 'DIGIVATED / LAUNCH', title: 'You’re all set',
-    paragraphs: [`We found the Digivated badge on your site, so ${record.name || 'your project'} is locked in for ${launchDay(record)} at 9:00 AM Eastern.`, 'Keep the badge up. It shows your live upvotes and links people to your listing.'],
+    paragraphs: [`We found the Digivated badge on your site, so ${record.name || 'your project'} is locked in for ${launchDay(record)} at 9:00 AM Eastern.`, 'Keep your badge visible so visitors can find your listing.'],
     cta: { label: 'Open your dashboard', href: ACCOUNT },
   }),
 };

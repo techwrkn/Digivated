@@ -1,5 +1,5 @@
 import { PLANS } from '../src/lib/plans.mjs';
-import { faq, launchAssistantBadgeSteps, launchAssistantPrompt, launchAssistantSteps, launchSteps } from '../src/data/public-answers.mjs';
+import { badgeAssistantPrompt, faq, launchAssistantBadgeSteps, launchAssistantPrompt, launchAssistantSteps, launchSteps } from '../src/data/public-answers.mjs';
 import { publicPagePaths } from '../src/data/public-pages.mjs';
 
 const ORIGIN = 'https://digivated.com';
@@ -13,7 +13,7 @@ const pages = [
   ['/launch', 'New Launch', 'Submit a product. All plans can launch instantly or schedule for 9 AM Eastern. Free requires a verified badge.'],
   ['/how-to-launch', 'How to launch', 'The steps to create an account, submit a product, add a badge, and go live.'],
   ['/pricing', 'Pricing', `Free is $${PLANS.free.priceUSD} for ${PLANS.free.limit} project and needs a verified badge to launch. Starter is a one-time $${PLANS.starter.priceUSD} payment for up to ${PLANS.starter.limit} projects. Pro is a one-time $${PLANS.member.priceUSD} payment for unlimited projects and 1on1 Verified Direct Product Feedback for one project. Both paid plans include a promotional post on X and do not require a badge. Stripe handles checkout.`],
-  ['/badges', 'Embed badges', 'Featured on Digivated badge styles. Any visible style qualifies a free launch. The badge links to the maker’s listing.'],
+  ['/badges', 'Embed badges', 'Listed on Digivated text links in Plain, Honey, Mint and Iris. Add your project link to the visible HTML of the page you submit.'],
   ['/points', 'Feedback Points', 'Earn points by leaving specific feedback after visiting someone else’s project. Points from the past seven days can add a boost to your own projects in the Top directory.'],
   ['/community', 'Community', 'Find and follow makers and browsers by name or what they build.'],
   ['/threads', 'Threads', 'Community discussions for makers. Search uses /threads?q=.'],
@@ -51,13 +51,15 @@ export function renderLlmsTxt() {
     ...pages.map(([path, name, summary]) => `- [${name}](${link(path)}): ${summary}`),
     '',
     '## AI-assisted launch preparation',
+    'Ask before making edits or deploying. Never request passwords, sign-in codes or payment details. The maker signs in, reviews the listing, confirms rights and handles submission and payment.',
     '',
     `- [How to use AI to prepare a launch](${ORIGIN}/how-to-launch#ai-assisted-launch)`,
     ...launchAssistantSteps.map(step => `- ${step}`),
     `- [Embed and verify your own free-launch badge](${ORIGIN}/how-to-launch#ai-assisted-badge)`,
     ...launchAssistantBadgeSteps.map(step => `- ${step}`),
     '',
-    `Prompt for a maker to copy: ${launchAssistantPrompt}`,
+    `Listing prompt for ChatGPT, Claude, Gemini or Perplexity: ${launchAssistantPrompt}`,
+    `Badge prompt for Lovable, Bolt, Cursor, Codex or Claude Code: ${badgeAssistantPrompt}`,
     '',
     '## More detail',
     '',

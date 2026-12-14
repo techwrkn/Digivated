@@ -1,4 +1,4 @@
-import { BADGE_WIDTH as W, BADGE_HEIGHT as H } from './badge-snippets.mjs';
+import { BADGE_TEXT, badgeStyle, BADGE_WIDTH as W, BADGE_HEIGHT as H } from './badge-snippets.mjs';
 import { BADGE_LOGO } from './badge-logo.mjs';
 
 // Pure SVG drawing for embed badges. No Node APIs, so the browser picker can
@@ -46,24 +46,12 @@ export function renderAwardBadge(theme = 'dark', award) {
     + `</svg>`;
 }
 
-export function renderBadge(theme = 'dark', count = null) {
-  const t = BADGE_THEMES[theme] || BADGE_THEMES.dark;
-  const terminal = theme === 'terminal';
-  // A brand-new project shows an arrow rather than a lonely zero.
-  const shown = count > 0 ? compactCount(count) : null;
-  const title = `Featured on Digivated${shown ? ` · ${shown} upvotes` : ''}`;
-  const label = terminal ? '$ featured on' : 'FEATURED ON';
-  const name = terminal
-    ? `<text x="54" y="39" fill="${t.name}" font-family="${MONO}" font-size="14" font-weight="700">[ DIGIVATED ]</text>`
-    : `<text x="54" y="39" fill="${t.name}" font-family="${SANS}" font-size="17" font-weight="600" letter-spacing="-.3">Digivated</text>`;
-  const right = shown
-    ? `<path d="M218 16.5l4.5 6h-9z" fill="${t.count}"/><text x="218" y="40" text-anchor="middle" fill="${t.count}" font-family="${MONO}" font-size="13" font-weight="600">${shown}</text>`
-    : `<text x="218" y="33" text-anchor="middle" fill="${t.count}" font-family="${MONO}" font-size="15">↗</text>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}"><title>${title}</title>`
-    + `<rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="6" fill="${t.bg}" stroke="${t.line}"${t.dash ? ` stroke-dasharray="${t.dash}"` : ''}/>`
-    + mark(theme === 'light' ? '#111' : t.line)
-    + `<text x="54" y="22" fill="${t.label}" font-family="${MONO}" font-size="9" letter-spacing="1.4">${label}</text>`
-    + name
-    + `<line x1="190.5" y1="12" x2="190.5" y2="42" stroke="${t.rule}"/>`
-    + right + `</svg>`;
+// Keep the dimensions and URLs of installed image embeds. Only earned awards
+// retain their original artwork. All ordinary badges show the same text as new links.
+export function renderBadge(theme = 'dark') {
+  const legacy = { dark: 'text', light: 'honey', terminal: 'mint' };
+  const { ink, paper } = badgeStyle(Object.hasOwn(legacy, theme) ? legacy[theme] : theme);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${BADGE_TEXT}"><title>${BADGE_TEXT}</title>`
+    + `<rect x="4" y="5" width="242" height="44" rx="10" fill="${paper}"/>`
+    + `<text x="125" y="32" text-anchor="middle" fill="${ink}" font-family="${MONO}" font-size="15" font-weight="500">${BADGE_TEXT}</text></svg>`;
 }

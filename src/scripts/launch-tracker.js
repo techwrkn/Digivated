@@ -78,7 +78,7 @@ export function badgeSteps(item, { onVerify } = {}) {
   const status = el('p', { className: 'fl-status', role: 'status' });
   status.setAttribute('data-badge-status', '');
   status.setAttribute('aria-live', 'polite');
-  const picker = badgePicker(item.id, { label: `Badge styles for ${item.name}`, aiPrompt: true });
+  const picker = badgePicker(item.id, { label: `Badge styles for ${item.name}` });
   const verify = el('button', { type: 'button', className: 'button primary fl-btn-primary', textContent: 'Check my website' });
   verify.setAttribute('data-verify-badge', item.id);
   verify.onclick = async () => {
@@ -121,13 +121,13 @@ export function badgeLater(item, stage) {
   if (!['scheduled', 'live', 'review'].includes(stage.key)) return null;
   const copy = stage.key === 'scheduled' && !item.launch?.planApprovedAt
     ? 'Keep your badge on your site.'
-    : stage.key === 'live' ? 'Your badge shows live upvotes. Switch styles any time.'
-    : 'Add a badge to your site to show off your listing and its upvotes.';
+    : stage.key === 'live' ? 'Your badge links to your listing. Change the color anytime.'
+    : 'Add a link to your listing.';
   const body = el('div', { className: 'fl-badge-later-body' }, el('p', { className: 'fl-hint', textContent: copy }));
   const details = el('details', { className: 'fl-badge-later' }, el('summary', {}, el('span', { textContent: 'Your badge' }), el('small', { textContent: 'Get the embed code' })), body);
   details.setAttribute('data-badge-later', item.id);
   details.addEventListener('toggle', () => {
-    if (details.open && !body.querySelector('[data-badge-picker]')) body.append(badgePicker(item.id, { label: `Badge styles for ${item.name}`, aiPrompt: true }));
+    if (details.open && !body.querySelector('[data-badge-picker]')) body.append(badgePicker(item.id, { label: `Badge styles for ${item.name}` }));
   });
   return details;
 }

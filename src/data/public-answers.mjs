@@ -41,7 +41,7 @@ export const faq = [
   {
     id: 'badge',
     question: 'How does the Digivated badge work?',
-    answer: `Your badge links to your listing and can show live upvotes. For Free, paste it into the visible HTML of the page you submit. All styles work. Starter and Pro skip this step.`,
+    answer: `The Listed on Digivated badge links to your project. Choose Plain, Honey, Mint or Iris. Paste the link into the visible HTML of the page you submit, then publish. Paid plans skip this step.`,
   },
   {
     id: 'backlink',
@@ -106,16 +106,17 @@ export const launchStepLinks = [
 
 // Shared by the public launch guide and the machine-readable site guide.
 export const launchAssistantSteps = [
-  'Check the guide and pricing. Gather the name, public URL, category, a 20 to 600 character description and a square logo the maker can use.',
-  'With permission, fill in New Launch. The maker signs in on Digivated directly. Never ask for passwords, codes or payment details in chat.',
-  'Hand control back before publishing or checkout. The maker reviews the listing, confirms rights, picks a plan and timing, then submits or pays.',
+  'Share your public URL. Ask for a product name, category and a description of 20 to 600 characters.',
+  'Sign in directly on Digivated. Keep passwords and payment details out of chat.',
+  'Add a square logo. Review your draft, plan and launch time before you publish or pay.',
 ];
 
 
 export const launchAssistantBadgeSteps = [
-  'Copy the exact code from New Launch or Your Projects. Paid launches do not require a badge.',
-  'With permission, draft a visible badge on the exact URL submitted. Keep the snippet in the HTML served by the site so it works without JavaScript.',
-  'Get approval before deploying. The maker clicks Verify badge & submit or, for a saved project, Check my website. Wait until Digivated confirms verification.',
+  'Choose Copy AI prompt in New Launch or Your Projects. It includes your badge code.',
+  'Paste it into your site builder with the exact URL you submitted. Check for a visible footer link in the page HTML.',
+  'Publish the page. Use Verify badge & submit or Check my website and wait for confirmation.',
 ];
 
-export const launchAssistantPrompt = 'Read https://digivated.com/how-to-launch#ai-assisted-launch. Help me draft a Digivated listing from my public product URL. Ask for anything missing and show me the draft. If I choose Free, ask me for my exact project badge code and show the smallest change to put it in the visible HTML of the page I submitted. Let me review before any edit or deploy. Leave sign-in, checkout, and final submission to me.';
+export const launchAssistantPrompt = 'Read https://digivated.com/how-to-launch#ai-assisted-launch. Draft a Digivated listing from my public URL. Ask about missing details and show me the draft. Leave sign-in, edits, checkout and submission to me.';
+export const badgeAssistantPrompt = 'Add this exact link to the visible footer of the page I submitted to Digivated. Keep the href, text and data-digivated-project attribute. Include it in the original HTML so it works without JavaScript. Show me the change before publishing.';
