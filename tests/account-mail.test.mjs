@@ -69,7 +69,7 @@ test('missing-badge reminders give an AI prompt and use the verified transaction
   for (const stage of ['finish', 'nudge', 'last-call']) {
     const message = badgeEmail(record, stage);
     assert.match(message.text, /automatically every 15 minutes/);
-    assert.match(message.text, /Add this exact HTML to my homepage footer/);
+    assert.match(message.text, /Add this exact link to the footer of the page I submitted/);
     assert.match(message.text, /dashboard#project-project-1/);
   }
   for (const [stage, from] of [['finish', env.SIGNUP_EMAIL_FROM], ['verified', env.ACCOUNT_EMAIL_FROM]]) {

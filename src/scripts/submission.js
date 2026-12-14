@@ -746,7 +746,7 @@ if (form) {
     badgeFirst.hidden=!show;
     if(!show)return;
     const slot=document.getElementById('badge-first-picker');
-    if(slot.dataset.id!==reservedBadge.id){slot.dataset.id=reservedBadge.id;slot.replaceChildren(badgePicker(reservedBadge.id,{label:'Your badge',aiPrompt:true,collapseAlternatives:true}));}
+    if(slot.dataset.id!==reservedBadge.id){slot.dataset.id=reservedBadge.id;slot.replaceChildren(badgePicker(reservedBadge.id,{label:'Your badge'}));}
     let host='your site';try{host=new URL(form.elements.url.value).hostname.replace(/^www\./,'')||host;}catch{}
     badgeFirst.querySelector('[data-badge-host]').textContent=host;
     updateButton();
@@ -865,7 +865,7 @@ if (form) {
       if (data.launch) {
         if (data.launch.badge) {
           status.textContent = 'Project saved. Add and verify your website badge to launch.';
-          badgePickerSlot.replaceChildren(badgePicker(data.id, { label: `Badge styles for ${payload.name}`, aiPrompt: true }));
+          badgePickerSlot.replaceChildren(badgePicker(data.id, { label: `Badge styles for ${payload.name}` }));
           const scheduledDate = new Date(data.launch.scheduledAt);
           document.getElementById('submission-badge-launch').textContent = data.launch.instant
             ? 'Your project goes live as soon as we verify your badge.'

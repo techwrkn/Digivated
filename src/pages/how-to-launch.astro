@@ -1,7 +1,7 @@
 ---
 import Platform from '../layouts/Platform.astro';
 import UiIcon from '../components/UiIcon.astro';
-import { launchAssistantBadgeSteps, launchAssistantPrompt, launchAssistantSteps, launchSteps, launchStepLinks } from '../data/public-answers.mjs';
+import { badgeAssistantPrompt, launchAssistantBadgeSteps, launchAssistantPrompt, launchAssistantSteps, launchSteps, launchStepLinks } from '../data/public-answers.mjs';
 import '../styles/about.css';
 ---
 <Platform title="How to launch an indie product for free" description="Launch your startup, side project, or AI tool on Digivated. Submit one project for free, verify your badge, and go live instantly or on your chosen date at 9 AM Eastern.">
@@ -31,19 +31,37 @@ import '../styles/about.css';
       </section>
       <section id="ai-assisted-launch" aria-labelledby="launch-guide-ai">
         <h2 id="launch-guide-ai"><span class="about-icon"><UiIcon name="sparkle" size={16}/></span>Launch with AI help</h2>
-        <p>An assistant can draft your listing and help add your badge. You review each change and submit the launch.</p>
-        <ol class="about-steps">
-          {launchAssistantSteps.map(step => <li>{step}</li>)}
-        </ol>
-        <h3 id="ai-assisted-badge">Add your free-launch badge</h3>
-        <ol class="about-steps">
-          {launchAssistantBadgeSteps.map(step => <li>{step}</li>)}
-        </ol>
+        <p>Choose the task you need. You’ll review the changes and publish them yourself.</p>
+        <div class="assistant-tasks">
+          <div class="assistant-task">
+            <h3>Draft your listing</h3>
+            <p>ChatGPT, Claude, Gemini or Perplexity</p>
+            <ol class="about-steps">
+              {launchAssistantSteps.map(step => <li>{step}</li>)}
+            </ol>
+            <details class="launch-ai-prompt">
+              <summary>Listing prompt</summary>
+              <p id="launch-assistant-prompt">{launchAssistantPrompt}</p>
+              <button type="button" hidden class="button" data-copy-task>Copy listing prompt</button>
+              <span role="status"></span>
+            </details>
+          </div>
+          <div class="assistant-task" id="ai-assisted-badge">
+            <h3>Add your free-launch badge</h3>
+            <p>Lovable, Bolt, Cursor, Codex or Claude Code</p>
+            <ol class="about-steps">
+              {launchAssistantBadgeSteps.map(step => <li>{step}</li>)}
+            </ol>
+            <details class="launch-ai-prompt">
+              <summary>Badge prompt</summary>
+              <p>Paste this into your assistant, then add your page URL and badge code.</p>
+              <p id="badge-assistant-prompt">{badgeAssistantPrompt}</p>
+              <button type="button" hidden class="button" data-copy-task>Copy badge prompt</button>
+              <span role="status"></span>
+            </details>
+          </div>
+        </div>
         <p><a href="/launch">Open New Launch</a> · <a href="/badges">See badge styles</a> · <a href="/pricing">Compare plans</a></p>
-        <details class="launch-ai-prompt">
-          <summary><span>A prompt to paste into your AI assistant</span></summary>
-          <p id="launch-assistant-prompt">{launchAssistantPrompt}</p>
-        </details>
       </section>
       <section aria-labelledby="launch-guide-after">
         <h2 id="launch-guide-after"><span class="about-icon"><UiIcon name="sparkle" size={16}/></span>What you get</h2>
@@ -55,24 +73,43 @@ import '../styles/about.css';
   </article>
 </Platform>
 
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-task]')) {
+    button.hidden = false;
+    button.onclick = async () => {
+      const prompt = button.previousElementSibling!;
+      const status = button.nextElementSibling!;
+      try {
+        await navigator.clipboard.writeText(prompt.textContent || '');
+        status.textContent = 'Copied ✓';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(prompt);
+        const selection = getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        status.textContent = 'Prompt selected. Copy it manually.';
+      }
+    };
+  }
+</script>
 <style>
-  #ai-assisted-badge { margin: 18px 0 0; font-size: 16px; }
   #ai-assisted-launch, #ai-assisted-badge { scroll-margin-block-start: 84px; }
-  #ai-assisted-launch ol + p { margin-block-start: 10px; }
-  .launch-ai-prompt { margin-block: 14px 0; border-top: 1px solid var(--fl-line); padding-top: 9px; }
-  .launch-ai-prompt p { padding-block-start: 6px; overflow-wrap: anywhere; }
-  @layer clean-first {
+  .assistant-tasks { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:16px; align-items:start; margin:18px 0; }
+  .assistant-task { padding:18px; }
+
+  .assistant-task h3 { margin:0; font-size:17px; }
+  .launch-ai-prompt { margin-top:14px; }
+  .launch-ai-prompt p { overflow-wrap:anywhere; margin-bottom:12px; }
+  .launch-ai-prompt [role=status] { font-size:13px; margin-left:6px; }
+  @layer calm {
+    .assistant-task { border:1px solid #efe2cd !important; border-radius:16px !important; background:linear-gradient(#fff5e6,#fff 125px) !important; }
+    #ai-assisted-badge { border-color:#d6e8df !important; background:linear-gradient(#eaf7ef,#fff 125px) !important; }
+    .assistant-task h3 { font-weight:650 !important; }
+    .launch-ai-prompt { border-top:1px solid #e8e5e1 !important; }
+    :global(#digivated-root #main) .assistant-task h3 + p { font-size:13px !important; margin-top:5px !important; }
     :global(#digivated-root #main) .launch-ai-prompt > summary {
-      color: var(--fl-ink) !important;
-      border-radius: 8px !important;
-      cursor: pointer;
-      min-height: 44px;
-      padding: 11px 8px;
-    }
-    :global(#digivated-root #main) .launch-ai-prompt > summary:is(:hover, :focus-visible) {
-      color: var(--fl-ink) !important;
-      background: var(--fl-raised) !important;
-      text-decoration: none !important;
+      color:#312c30 !important; font-weight:650; cursor:pointer; padding:14px 0; min-height:44px;
     }
   }
 </style>

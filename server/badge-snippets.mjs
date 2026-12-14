@@ -1,23 +1,25 @@
-// Embed badge code shared by the server (launch flow) and the browser (badge picker).
-// Every style keeps the same anchor (href + data-digivated-project), so badge
-// verification is identical whichever style a creator picks, and badges copied
-// before images existed keep verifying.
+// Embed one real, crawlable link. The plain version inherits the host site's typography.
+export const BADGE_TEXT = '[ listed on Digivated ]';
 export const BADGE_STYLES = [
-  { key: 'dark', label: 'Dark', note: 'For light or dark sites' },
-  { key: 'light', label: 'Light', note: 'For light pages' },
-  { key: 'terminal', label: 'Terminal', note: 'ASCII, monospace' },
-  { key: 'text', label: 'Text link', note: 'No image, just a link' },
+  { key: 'text', label: 'Plain', note: 'Matches your site', ink: '#423434', paper: '#faf6f0' },
+  { key: 'honey', label: 'Honey', note: 'Warm amber', ink: '#854017', paper: '#ffedcf' },
+  { key: 'mint', label: 'Mint', note: 'Soft green', ink: '#195a46', paper: '#def4e9' },
+  { key: 'iris', label: 'Iris', note: 'Quiet lilac', ink: '#514384', paper: '#ede9ff' },
 ];
+export const badgeStyle = key => BADGE_STYLES.find(s => s.key === key) || BADGE_STYLES[0];
+export const badgeCss = style => style.key === 'text' ? '' :
+  `color:${style.ink};background:${style.paper};display:inline-block;padding:5px 10px;border-radius:7px;font:500 13px/1.5 ui-monospace,monospace;text-decoration:none`;
+// Keep the preview faithful under Digivated’s global theme without forcing styles on other sites.
+export const badgePreviewCss = style => badgeCss(style).replace(/[^;]+/g, '$& !important');
 export const BADGE_WIDTH = 250;
 export const BADGE_HEIGHT = 54;
 export const listingUrl = id => `https://digivated.com/projects/listing/${id}`;
 export const badgeImageUrl = (id, style = 'dark', origin = 'https://digivated.com') =>
   `${origin}/badge/${encodeURIComponent(id)}?theme=${style}`;
 
-export function badgeSnippet(id, style = 'dark') {
-  if (style === 'text') return `<a href="${listingUrl(id)}" data-digivated-project="${id}">[ listed on Digivated ]</a>`;
-  const theme = BADGE_STYLES.some(s => s.key === style) ? style : 'dark';
-  return `<a href="${listingUrl(id)}" data-digivated-project="${id}" target="_blank" rel="noopener">\n  <img src="${badgeImageUrl(id, theme)}" alt="Featured on Digivated" width="${BADGE_WIDTH}" height="${BADGE_HEIGHT}">\n</a>`;
+export function badgeSnippet(id, style = 'text') {
+  const css = badgeCss(badgeStyle(style));
+  return `<a href="${listingUrl(id)}" data-digivated-project="${id}"${css ? ` style="${css}"` : ''}>${BADGE_TEXT}</a>`;
 }
 
 export const badgeSnippets = id => Object.fromEntries(BADGE_STYLES.map(s => [s.key, badgeSnippet(id, s.key)]));
@@ -27,6 +29,6 @@ export const badgeSnippets = id => Object.fromEntries(BADGE_STYLES.map(s => [s.k
 export const awardImageUrl = (id, style = 'dark', origin = 'https://digivated.com') =>
   `${origin}/badge/${encodeURIComponent(id)}?theme=${style}&award=week`;
 export function awardBadgeSnippet(id, style = 'dark') {
-  const theme = BADGE_STYLES.some(s => s.key === style && s.key !== 'text') ? style : 'dark';
+  const theme = ['dark', 'light', 'terminal'].includes(style) ? style : 'dark';
   return `<a href="${listingUrl(id)}" data-digivated-project="${id}" target="_blank" rel="noopener">\n  <img src="${awardImageUrl(id, theme)}" alt="Top launch of the week on Digivated" width="${BADGE_WIDTH}" height="${BADGE_HEIGHT}">\n</a>`;
 }
