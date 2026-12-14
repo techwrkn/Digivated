@@ -265,7 +265,8 @@ test('workspace navigation and homepage search work on desktop and mobile', asyn
   const rankInfo = page.getByLabel('How does the board rank?', { exact: true });
   await expect(rankInfo).toBeVisible();
   await rankInfo.click();
-  await expect(page.locator('.board-rank-panel')).toContainText('Top mixes upvotes with Feedback Points');
+  await expect(page.locator('.board-rank-panel')).toContainText('Top combines upvotes and Feedback Points');
+  await expect(page.locator('.board-rank-panel').getByRole('link', {name:'Feedback Points'})).toHaveAttribute('href', '/points');
   await page.keyboard.press('Escape');
   await expect(page.locator('.board-rank-panel')).toBeHidden();
   const login = rail.getByRole('link', { name: 'Log In', exact: true });

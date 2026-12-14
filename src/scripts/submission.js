@@ -353,8 +353,12 @@ if (form) {
         const when = new Date(verified.launch.scheduledAt);
         note.dataset.tone = 'ok';
         note.textContent = result.pageUrl ? 'Badge verified. Your project is live!'
+          : verified.launch.instant ? 'Badge verified. We’re publishing your project.'
           : `Badge verified. Your launch is scheduled${Number.isFinite(when.getTime()) ? ' for ' + when.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : ''}. Keep the badge on your site.`;
         document.getElementById('submission-badge-title').textContent = result.pageUrl ? 'You’re live.' : 'Badge verified. You’re all set.';
+        badgePickerSlot.replaceChildren();
+        badgePanel.querySelector('.badge-next-steps')?.setAttribute('hidden', '');
+        document.getElementById('submission-badge-launch').textContent = '';
         button.hidden = true; dashboard.classList.add('primary');
         if (result.pageUrl) { celebrate('Your project is live'); dashboard.href = result.pageUrl; dashboard.textContent = 'View your project →'; }
         document.dispatchEvent(new CustomEvent('digivated:notifications-updated'));
@@ -595,7 +599,7 @@ if (form) {
     try {
       const url = await startStripeCheckout(planBuy.dataset.plan);
       if (tab && !tab.closed) tab.location.href = url; else location.assign(url);
-      say('Finish checkout in the new tab. This page unlocks your plan by itself once the payment goes through.');
+      say('Finish checkout in the new tab. Your plan will unlock here.');
       watchForPlan();
     } catch (error) {
       try { tab?.close(); } catch {}
@@ -835,7 +839,7 @@ if (form) {
         return;
       }
       if (data.launch?.instant && data.launch.badgeVerifiedAt) {
-        status.textContent = 'Badge verified. Your project is queued for publication. Check your dashboard for updates.';
+        status.textContent = 'Badge verified. We’re publishing your project.';
         status.focus();
         return;
       }
@@ -847,7 +851,7 @@ if (form) {
         badgePickerSlot.replaceChildren();
         document.getElementById('submission-badge-title').textContent = 'Badge found. You’re in the launch.';
         badgePanel.querySelector('.badge-next-steps')?.setAttribute('hidden', '');
-        document.getElementById('submission-badge-launch').textContent = `Launch date: ${when}. Projects publish every day at 9:00 AM Eastern.`;
+        document.getElementById('submission-badge-launch').textContent = `${when} at 9:00 AM Eastern.`;
         document.getElementById('submission-badge-verify').hidden = true;
         badgePanel.hidden = false;
         form.classList.add('is-saved');
@@ -866,7 +870,7 @@ if (form) {
           document.getElementById('submission-badge-launch').textContent = data.launch.instant
             ? 'Your project goes live as soon as we verify your badge.'
             : Number.isFinite(scheduledDate.getTime())
-            ? `Launch date: ${scheduledDate.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'})}. Projects publish every day at 9:00 AM Eastern.`
+            ? `${scheduledDate.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'})} at 9:00 AM Eastern.`
             : 'Your scheduled launch date is shown in Your Projects.';
           badgePanel.hidden = false;
           form.classList.add('is-saved');

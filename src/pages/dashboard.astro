@@ -24,14 +24,14 @@ import SettingsMasthead from '../components/SettingsMasthead.astro';
         <p class="dash-preview-label">Your dashboard, once you launch</p>
         <div class="dash-preview-stats"><div><span>Projects</span><b>2</b></div><div><span>Scheduled</span><b>1</b></div><div><span>Live</span><b>1</b></div></div>
         <div class="dash-preview-rows">
-          <div class="dash-preview-row"><i data-tone="3">P</i><span><b>Your project</b><small>Live · 14 upvotes · 3 feedback</small></span><em>Live</em></div>
-          <div class="dash-preview-row"><i data-tone="5">N</i><span><b>Next idea</b><small>Next launch · 9 AM ET</small></span><em>Scheduled</em></div>
+          <div class="dash-preview-row"><i data-tone="3">P</i><span><b>Your project</b><small>14 upvotes · 3 comments</small></span><em>Live</em></div>
+          <div class="dash-preview-row"><i data-tone="5">N</i><span><b>Next idea</b><small>Tomorrow · 9 AM ET</small></span><em>Scheduled</em></div>
         </div>
       </div></div>
     <div id="account-signed-in" hidden>
       <div class="fl-dash-bar"><p>Signed in as <strong id="account-email"></strong></p><button class="fl-link" id="account-sign-out" type="button"><UiIcon name="external" size={15}/>Sign out</button></div>
       <section class="dash-role-choice" id="dash-role-choice" aria-labelledby="dash-role-choice-title" hidden>
-        <div class="dash-role-choice-copy"><p class="dash-role-kicker">Welcome to Digivated</p><h2 id="dash-role-choice-title">How will you use Digivated?</h2><p>Pick what fits you best. You can switch anytime from your profile.</p></div>
+        <div class="dash-role-choice-copy"><p class="dash-role-kicker">Welcome to Digivated</p><h2 id="dash-role-choice-title">How will you use Digivated?</h2><p>You can switch anytime in Profile.</p></div>
         <div class="dash-role-options">
           <button type="button" class="dash-role-option" data-role-choice="maker"><span class="dash-role-icon" aria-hidden="true"><UiIcon name="tool" size={18}/></span><span class="dash-role-copy"><strong>Maker</strong><small>I build and launch projects, and want feedback on them.</small></span><span class="dash-role-arrow" aria-hidden="true"><UiIcon name="arrow" size={16}/></span></button>
           <button type="button" class="dash-role-option" data-role-choice="browser"><span class="dash-role-icon" aria-hidden="true"><UiIcon name="eye" size={18}/></span><span class="dash-role-copy"><strong>Browser</strong><small>I explore launches, give feedback and join discussions.</small></span><span class="dash-role-arrow" aria-hidden="true"><UiIcon name="arrow" size={16}/></span></button>
@@ -57,7 +57,7 @@ import SettingsMasthead from '../components/SettingsMasthead.astro';
         <p class="dash-note" id="account-plan-note"><span class="dash-note-tag" data-plan-tag>Plan</span><span data-plan-copy>Checking your plan…</span></p>
         <div class="dash-browser-note" id="dash-browser-note" hidden>
           <span class="dash-link-icon" aria-hidden="true"><UiIcon name="eye" size={18}/></span>
-          <div class="dash-browser-copy"><strong>You’re here as a Browser</strong><p>Give feedback on launches and join discussions to earn Feedback Points and climb the ranks. Ready to launch something? Switch to Maker in Profile.</p></div>
+          <div class="dash-browser-copy"><strong>You’re here as a Browser</strong><p>Leave feedback to earn points. Ready to launch? Switch to Maker in Profile.</p></div>
           <div class="dash-browser-actions"><a class="dash-section-action" href="/discover">Explore launches</a><a class="dash-browser-link" href="/threads">Discussions</a></div>
         </div>
         <div class="dash-section-head"><h2>Your projects</h2><a class="dash-section-action" href="/launch"><UiIcon name="plus" size={15}/>New launch</a></div>

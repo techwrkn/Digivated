@@ -72,6 +72,7 @@ for (const width of [390, 1440]) test(`shop plans lead to the correct launch pat
  await expect(free.locator('.shop-price')).toHaveText('$0');
  await expect(starter.locator('[data-shop-price]')).toHaveText('$3');
  await expect(free).toContainText('Instant or scheduled launch');
+ await expect(free).toContainText('Verified badge required');
  await expect(starter).toContainText('Promotional post on X');
  await expect(membership).toContainText('1on1 Verified Direct Product Feedback');
  for (const card of [starter, membership]) await expect(card).not.toContainText(/instant/i);

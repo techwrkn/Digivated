@@ -77,7 +77,7 @@ async function saveVerified(redis,record,{quiet=false,now=Date.now(),accountId}=
  const saved=await redis(['EVAL',SAVE_EDIT,4,`digivated:submission:${id}`,'digivated:submissions',`digivated:public:submission:${id}`,'digivated:public:submissions',record.revision||0,JSON.stringify(updated),'',Date.parse(record.date),'submission']);
  if(saved!==1)throw Error('The project changed. Refresh Your Projects and try again.');
  const project=await publishQueued(redis,updated,now,{quiet});
- if(!project&&!quiet){try{await notifyLaunchScheduled(redis,updated);}catch{/* Verification already succeeded. */}}
+ if(!project&&!quiet&&!updated.launch.instant){try{await notifyLaunchScheduled(redis,updated);}catch{/* Verification already succeeded. */}}
  return {updated,project};
 }
 
@@ -201,7 +201,7 @@ export async function checkPendingBadges(redis,{now=Date.now(),readSite=readProj
     const {updated,project}=await saveVerified(redis,record,{quiet:silent,now});
     result.verified++;
     if(silent){result.queued.push(updated.name||record.id);await redis(['SADD','digivated:badge-scan:silent',record.id]);await redis(['EXPIRE','digivated:badge-scan:silent',6*3600]);return;}
-    if(project)return; // Publication already sent the live update.
+    if(project || updated.launch.instant)return; // Never send a scheduled date for instant launches.
     if(await redis(['SET',`digivated:badge-mail:${record.id}:verified`,'1','NX','EX',90*86400])==='OK'){
      const sent=await mail(updated,'verified');if(sent!=='sent')await redis(['DEL',`digivated:badge-mail:${record.id}:verified`]);
     }
@@ -269,28 +269,12 @@ export function makeLaunchQueueHandler(deps={}){
    const moved = now >= novemberBatchTime && now < skippedNovemberBatch
      ? await redis(['ZRANGEBYSCORE', QUEUE, skippedNovemberBatch, skippedNovemberBatch])
      : [];
-   // One-time owner-requested release of two verified legacy bookings.
-   // Only the original December booking qualifies. A later edit wins.
-   const original = '2026-12-14T14:00:00.000Z';
-   const releases = new Map([
-    ['6999857a-b57a-4a6d-bd43-346103c0c0be', 'BuildMyShopAI'],
-    ['941fbe04-e9b2-4404-be5c-3a410045e283', 'IndiePvP'],
-   ]);
-   const early = env.VERCEL_ENV === 'production' && now < Date.parse(original) ? [...releases.keys()] : [];
-   const ids = [...new Set([...due, ...moved, ...early])];
+   const ids = [...new Set([...due, ...moved])];
    let published = 0;
    let failed = 0;
    for (const id of ids) {
     try {
-     let record = JSON.parse(await redis(['GET', `digivated:submission:${id}`]));
-     if (early.includes(id)) {
-      if (record?.id !== id || record.name !== releases.get(id) || record.status !== 'pending' ||
-          record.launch?.kind !== 'free' || record.launch.scheduledAt !== original ||
-          !record.launch.badgeVerifiedAt || record.badgeHold || record.consent !== true ||
-          Number(await redis(['ZSCORE', QUEUE, id])) !== Date.parse(original)) continue;
-      record = { ...record, launch: { ...record.launch, instant: true,
-       scheduledAt: new Date(now).toISOString(), scheduledTimestamp: now } };
-     }
+     const record = JSON.parse(await redis(['GET', `digivated:submission:${id}`]));
      if (!record || record.status !== 'pending' || record.launch?.kind !== 'free') {
       await redis(['ZREM', QUEUE, id]);
       continue;
@@ -304,7 +288,11 @@ export function makeLaunchQueueHandler(deps={}){
     }
    }
    // Monday is also when last week's podium is frozen (also done lazily on first read).
-   try { if (new Date(now).getUTCMinutes() === 0) await finalizeLastWeek(redis, now); } catch { /* Retried on the next read. */ }
+   // Keep the previous podium checks. Extra runs only retry due publications.
+   const tick = new Date(now);
+   if (tick.getUTCMinutes() === 0 && [13, 14, 15].includes(tick.getUTCHours())) {
+    try { await finalizeLastWeek(redis, now); } catch { /* Retried on the next read. */ }
+   }
    const result = {checked: ids.length, published, failed};
    console.info('Launch queue run', result);
    return send(failed ? 503 : 200, result);

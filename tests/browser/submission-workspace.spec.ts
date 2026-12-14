@@ -28,9 +28,7 @@ for (const width of [390, 820, 1440]) test(`submission preserves a draft through
     submissions.push(body);
     return submissions.length === 1
       ? route.fulfill({ status: 503, json: { error: 'Please try again shortly.' } })
-      : route.fulfill({ status: 201, json: { ok: true, id: reservedId, status: 'pending', launch: {
-        kind: 'free', scheduledAt: '2026-12-14T14:00:00.000Z', badgeVerifiedAt: '2026-12-13T00:00:00.000Z',
-      } } });
+      : route.fulfill({ status: 201, json: { ok: true, id: reservedId, status: 'approved', pageUrl: '/projects/orbit' } });
   });
   await page.goto(base + '/launch');
   await page.getByRole('button', { name: 'Enter details manually' }).click();
@@ -62,13 +60,14 @@ for (const width of [390, 820, 1440]) test(`submission preserves a draft through
   expect(submissions).toHaveLength(1);
   expect(submissions[0]).toMatchObject({
     submissionType: 'directory', email: 'builder@example.com', reservedId,
-    reservedToken: 'signed-fixture', verifyBadge: true, consent: true,
+    reservedToken: 'signed-fixture', verifyBadge: true, consent: true, launchNow: true,
   });
   expect(submissions[0].image).toBeTruthy();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await submit.click();
-  await expect(page.locator('#submission-status')).toContainText('Badge verified');
-  await expect(page.locator('#submission-badge-title')).toHaveText('Badge found. You’re in the launch.');
+  await expect(page.locator('#submission-status')).toContainText('Your project is live');
+  await expect(page.locator('#submission-status a')).toHaveAttribute('href', '/projects/orbit');
+  await expect(page.locator('#submission-badge')).toBeHidden();
   expect(submissions).toHaveLength(2);
   expect(submissions[1]).toEqual(submissions[0]);
   await expect(form.locator('[name=name]')).toHaveValue('');

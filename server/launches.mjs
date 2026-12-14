@@ -18,7 +18,7 @@ const WINNERS_PAGE = 6;
 async function upcomingRecord(redis, id) {
   let record;
   try { record = JSON.parse(await redis(['GET', storageKey('submission', id)])); } catch { return null; }
-  if (!record || record.status !== 'pending' || !freeLaunchApproved(record)) return null;
+  if (!record || record.status !== 'pending' || record.launch?.instant || !freeLaunchApproved(record)) return null;
   const preview = projectPublic({ ...record, status: 'approved' });
   const { scheduledAt } = freeLaunchSchedule(record);
   if (!preview || !scheduledAt) return null;

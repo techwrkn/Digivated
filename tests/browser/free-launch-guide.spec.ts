@@ -77,7 +77,7 @@ for(const width of [390,1440])test(`free launch instructions, saved badge and ve
  await picker.locator('[data-copy-badge=light]').click();
  await expect(picker.locator('[data-copy-badge=light]')).toHaveText('Copied ✓');
  await expect(page.locator('#submission-badge-launch')).toContainText('November 23, 2026');
- await expect(page.locator('#submission-badge-launch')).toContainText('Projects publish every day at 9:00 AM Eastern.');
+ await expect(page.locator('#submission-badge-launch')).toContainText('November 23, 2026 at 9:00 AM Eastern.');
  await expect(page.locator('#sub-step-details')).toBeHidden();
  await expect(page.locator('#submission-badge .fl-tracker [aria-current=step]')).toContainText('Badge verified');
  await page.goto(base+'/dashboard?tab=profile#project-badge-fixture');
@@ -94,7 +94,7 @@ for(const width of [390,1440])test(`free launch instructions, saved badge and ve
  await page.locator('[data-verify-badge]').click();
  await expect(page.locator('[data-submission-state]')).toHaveText('Scheduled');
  await expect(page.locator('.account-launch')).toContainText('at 9:00 AM Eastern');
- await expect(page.locator('.account-launch')).toContainText('No admin approval needed.');
+ await expect(page.locator('.account-launch')).toContainText('Keep your badge on your site.');
  await expect(page.locator('[data-copy-badge]')).toHaveCount(0);
  await expect(page.locator('.fl-tracker [aria-current=step]')).toContainText('Launch day');
  const later=page.locator('[data-badge-later]');

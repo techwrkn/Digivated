@@ -182,7 +182,7 @@ if(state){
    updateOverview();
    list.replaceChildren();
    if(!submissions.length){
-    list.append(emptyLaunchState('No launches yet', 'Your drafts, scheduled launches, and live projects will appear here. Start with your product link.', { guide: true }));
+    list.append(emptyLaunchState('No launches yet', 'Start with your product link. Track your launches here.', { guide: true }));
     return;
    }
    for(const item of submissions)list.append(projectCard(item));
@@ -340,7 +340,7 @@ if(state){
    const updated={...item,status:result.pageUrl?'approved':item.status,...(result.pageUrl?{pageUrl:result.pageUrl}:{}),launch:{...item.launch,scheduledAt:result.scheduledAt||item.launch.scheduledAt,badgeVerifiedAt:new Date().toISOString()}};
    const card=document.getElementById('project-'+item.id),replacement=projectCard(updated);
    if(result.pageUrl)celebrate('Your project is live');
-   const note=document.createElement('p');note.className='fl-status';note.dataset.tone='ok';note.setAttribute('role','status');note.textContent=result.pageUrl?'Badge verified. Your project is live!':'Badge verified. Your launch is scheduled.';
+   const note=document.createElement('p');note.className='fl-status';note.dataset.tone='ok';note.setAttribute('role','status');note.textContent=result.pageUrl?'Badge verified. Your project is live!':item.launch.instant?'Badge verified. Publishing now.':'Badge verified. Your launch is scheduled.';
    replacement.querySelector('.fl-tracker').after(note);
    card.replaceWith(replacement);projects.set(updated.id,updated);updateOverview();note.focus?.();
    document.dispatchEvent(new CustomEvent('digivated:notifications-updated'));

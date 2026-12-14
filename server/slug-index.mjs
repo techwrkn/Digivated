@@ -39,8 +39,11 @@ function remember(redis, entry) {
 }
 
 export async function loadProjectSlugMap(redis, now = Date.now()) {
+  // A submission may publish on a different server from its first visitor.
+  // Read the version before building the map so a concurrent save invalidates it.
   const hit = redis?.[KEY]?.projects;
-  if (hit && now - hit.at < TTL) return hit;
+  const version = await redis(['GET', 'digivated:public:slug-version']);
+  if (hit && hit.version === version && now - hit.at < TTL) return hit;
   const { projectPublic } = await import('./admin-store.mjs');
   const records = (await readRecords(redis, await readIds(redis, 'digivated:public:submissions'), 'digivated:submission:'))
     .filter(record => projectPublic(record));
@@ -52,7 +55,7 @@ export async function loadProjectSlugMap(redis, now = Date.now()) {
     const id = String(record.id);
     if (extra && extra !== map.get(id) && !bySlug.has(extra) && !byFallback.has(extra)) byFallback.set(extra, id);
   }
-  const entry = { at: now, map, bySlug, byFallback, records };
+  const entry = { at: now, version, map, bySlug, byFallback, records };
   const slot = redis[KEY] || {};
   slot.projects = entry;
   return remember(redis, slot).projects;

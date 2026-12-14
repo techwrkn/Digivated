@@ -168,3 +168,24 @@ test('changing links cancels stale imports, preserves edits and allows a clean r
  await draft.click();
  await expect(description).toHaveValue('A workspace for developers at new.dev');
 });
+
+test('Free goes live on a later badge check without a scheduled date',async({page})=>{
+ await signedIn(page);
+ await page.route('**/api/submissions',route=>{
+  const req=route.request();
+  if(req.method()!=='POST')return route.fallback();
+  const body=req.postDataJSON();
+  if(body.action==='verify-badge')return route.fulfill({json:{verified:true,pageUrl:'/projects/orbit'}});
+  if(body.action)return route.fallback();
+  return route.fulfill({status:201,json:{id:body.reservedId,status:'pending',launch:{
+   kind:'free',instant:true,scheduledAt:new Date().toISOString(),badge:'badge'
+  }}});
+ });
+ await fill(page);
+ await page.getByRole('button',{name:'Verify badge & submit'}).click();
+ await expect(page.locator('#submission-badge-launch')).toContainText('as soon as we verify');
+ await page.locator('#submission-badge-verify').click();
+ await expect(page.locator('#submission-badge-status')).toContainText('Your project is live');
+ await expect(page.locator('#submission-badge-dashboard')).toHaveAttribute('href','/projects/orbit');
+ await expect(page.locator('#submission-badge')).not.toContainText(/9:00 AM|scheduled/);
+});

@@ -156,6 +156,10 @@ if KEYS[5] and not redis.call('SET',KEYS[5],id,'NX') then return -3 end
 redis.call('SET',KEYS[1],ARGV[2]); redis.call('ZADD',KEYS[2],ARGV[4],id)
 if ARGV[3]~='' then redis.call('SET',KEYS[3],ARGV[3]); redis.call('ZADD',KEYS[4],ARGV[4],id)
 else redis.call('DEL',KEYS[3]); redis.call('ZREM',KEYS[4],id) end
+-- Invalidate warm URL maps on every worker in the same write as publication.
+if ARGV[5]=='submission' and ARGV[3]~='' then
+ redis.call('SET','digivated:public:slug-version',id..':'..(record.revision or 0))
+end
 if ARGV[5]=='submission' and record.launch and record.launch.kind=='free' then
  if record.status=='pending' and (record.launch.badgeVerifiedAt or record.launch.ownerApprovedAt or record.launch.planApprovedAt) and record.launch.scheduledTimestamp then redis.call('ZADD','digivated:launch:free',record.launch.scheduledTimestamp,id)
  else redis.call('ZREM','digivated:launch:free',id) end

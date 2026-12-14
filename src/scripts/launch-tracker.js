@@ -36,11 +36,11 @@ export function projectStage(item, now = Date.now()) {
     const steps = [
       saved,
       { label: launch.planApprovedAt ? 'Plan verified' : launch.ownerApprovedAt ? 'Owner approved' : 'Badge verified', state: verified || live ? 'done' : 'current', detail: verified ? formatDate(launch.badgeVerifiedAt || launch.ownerApprovedAt || launch.planApprovedAt) : live ? '' : 'Action needed' },
-      { label: 'Launch day', state: live ? 'done' : verified ? 'current' : 'todo', detail: launch.instant ? 'Instant' : when ? `${when}${!live && days !== null && days > 0 ? ` · ${relativeDays(days)}` : ''}` : '' },
+      { label: launch.instant ? 'Publishing' : 'Launch day', state: live ? 'done' : verified ? 'current' : 'todo', detail: launch.instant ? 'Instant' : when ? `${when}${!live && days !== null && days > 0 ? ` · ${relativeDays(days)}` : ''}` : '' },
       { label: 'Live', state: live ? 'done' : 'todo', detail: live ? 'On Digivated' : '' },
     ];
     if (live) return { key: 'live', label: item.status === 'featured' ? 'Pro' : 'Live', tone: 'ok', steps };
-    return verified ? { key: 'scheduled', label: 'Scheduled', tone: 'info', steps } : { key: 'badge', label: 'Action needed', tone: 'warn', steps };
+    return verified ? { key: 'scheduled', label: launch.instant ? 'Publishing' : 'Scheduled', tone: 'info', steps } : { key: 'badge', label: 'Action needed', tone: 'warn', steps };
   }
   const steps = [{ ...saved, label: 'Submitted' }, { label: 'In review', state: live ? 'done' : 'current' }, { label: 'Live', state: live ? 'done' : 'todo' }];
   if (live) return { key: 'live', label: item.status === 'featured' ? 'Pro' : 'Live', tone: 'ok', steps };
@@ -94,15 +94,15 @@ export function badgeSteps(item, { onVerify } = {}) {
   const guide = el('ol', { className: 'fl-next-steps' },
     el('li', {}, el('b', { textContent: '1' }), el('span', {}, el('strong', { textContent: 'Copy the code' }), el('small', { textContent: 'Pick a style below.' }))),
     el('li', {}, el('b', { textContent: '2' }), el('span', {}, el('strong', { textContent: 'Paste and publish' }), el('small', { textContent: `In the footer of ${site}.` }))),
-    el('li', {}, el('b', { textContent: '3' }), el('span', {}, el('strong', { textContent: 'Check your site' }), el('small', { textContent: 'We confirm it in seconds.' }))));
+    el('li', {}, el('b', { textContent: '3' }), el('span', {}, el('strong', { textContent: 'Check your site' }), el('small', { textContent: 'Choose “Check my website”.' }))));
   panel.append(
     heading,
-    el('p', { className: 'fl-next-lede', textContent: item.awaitingBadgeRestore ? 'Your listing is paused. Add the badge, publish your site, then check your website below to restore it.' : 'Add the badge and publish your site. We check automatically every 15 minutes. You can also check now below.' }),
+    el('p', { className: 'fl-next-lede', textContent: item.awaitingBadgeRestore ? 'Your listing is paused. Publish your badge and check your site to restore it.' : 'Check now or leave it to us. We check automatically every 15 minutes.' }),
     guide,
     picker,
     el('div', { className: 'fl-actions' }, verify),
     status,
-    el('p', { className: 'fl-hint', textContent: item.awaitingBadgeRestore ? 'Your original listing, votes, and feedback are saved.' : item.launch.instant ? 'Your project goes live as soon as we verify your badge.' : days !== null && days > 0 ? `Your launch day is ${formatDate(item.launch.scheduledAt)} (${relativeDays(days)}). Publish your badge before then; we verify it automatically.` : 'Your launch date has arrived. Once we find your published badge, your project goes live automatically.' }),
+    el('p', { className: 'fl-hint', textContent: item.awaitingBadgeRestore ? 'Your original listing, votes, and feedback are saved.' : item.launch.instant ? 'Your project goes live as soon as we verify your badge.' : days !== null && days > 0 ? `Add your badge before ${formatDate(item.launch.scheduledAt)}.` : 'We’ll publish as soon as we find your badge.' }),
     el('details', { className: 'fl-help' }, el('summary', { textContent: 'Badge not found? Common fixes' }),
       el('ul', {},
         el('li', { textContent: `Add it to the exact page you submitted (${item.url}), not a different page or subdomain.` }),
@@ -120,7 +120,7 @@ export function badgeSteps(item, { onVerify } = {}) {
 export function badgeLater(item, stage) {
   if (!['scheduled', 'live', 'review'].includes(stage.key)) return null;
   const copy = stage.key === 'scheduled' && !item.launch?.planApprovedAt
-    ? 'Keep it on your site until launch day. You can switch styles any time.'
+    ? 'Keep your badge on your site.'
     : stage.key === 'live' ? 'Your badge shows live upvotes. Switch styles any time.'
     : 'Add a badge to your site to show off your listing and its upvotes.';
   const body = el('div', { className: 'fl-badge-later-body' }, el('p', { className: 'fl-hint', textContent: copy }));
@@ -134,9 +134,10 @@ export function badgeLater(item, stage) {
 
 export function nextStepCopy(stage, item) {
   if (stage.key === 'scheduled') {
-    if (item.launch.instant) return 'Badge verified. Your project is queued for publication.';
-    const days = daysUntil(item.launch.scheduledAt);
-    return `You’re all set. ${item.name} goes live automatically on ${formatDate(item.launch.scheduledAt)}${days > 0 ? ` (${relativeDays(days)})` : ''} at 9:00 AM Eastern, which is ${localLaunchTime(item.launch.scheduledAt)} your time. ${item.launch.planApprovedAt ? 'No badge needed.' : item.launch.ownerApprovedAt ? 'Digivated approved your launch.' : 'Keep the badge on your site.'} No admin approval needed.`;
+    if (item.launch.instant) return 'Badge verified. We’re publishing your project.';
+    const date = item.launch.scheduledAt;
+    const hint = item.launch.planApprovedAt || item.launch.ownerApprovedAt ? '' : ' Keep your badge on your site.';
+    return `Goes live ${formatDate(date)} at 9:00 AM Eastern (${localLaunchTime(date)} your time).${hint}`;
   }
   if (stage.key === 'review') return 'Your submission is waiting for review. We’ll notify you when it’s published.';
   if (stage.key === 'rejected') return 'This project wasn’t selected. Review the feedback below. You can submit an improved version later.';
