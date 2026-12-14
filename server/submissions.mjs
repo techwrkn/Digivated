@@ -239,7 +239,8 @@ export function makeSubmissionHandler(deps={}) {
       const schedule = !record.promotion && (!paid || body.scheduleLaunch === true);
       // Free instant launches still need a verified badge. Store them as due now
       // so later verification uses the same atomic publisher as scheduled launches.
-      const instantFree = schedule && !paid && body.launchNow === true && body.scheduleLaunch !== true && !body.launchAt;
+      const instantFree = schedule && !paid && body.scheduleLaunch !== true &&
+        (body.launchNow === true || body.launchAt === undefined || body.launchAt === '');
       const requested = body.launchAt;
       const scheduledAt = instantFree ? now.toISOString() : typeof requested === 'string' && requested
         ? freeLaunchAtDate(requested.slice(0, 10)) : nextFreeLaunch(now.getTime());

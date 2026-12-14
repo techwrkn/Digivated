@@ -137,7 +137,7 @@ test('verification runtime fits the website-check deadline and cycle has its own
  const config=JSON.parse(await readFile(new URL('../vercel.json',import.meta.url),'utf8'));
  assert.ok(config.functions['api/submissions.js'].maxDuration>=30);
  assert.ok(config.functions['api/[route].js'].maxDuration>=60);
- assert.ok(config.crons.some(c=>c.path==='/api/launch-queue'&&c.schedule==='0 13,14,15 * * *'));
+ assert.ok(config.crons.some(c=>c.path==='/api/launch-queue'&&c.schedule==='*/5 * * * *'));
 });
 
 test('website verification follows apex/www redirects but refuses unrelated domains',async()=>{
@@ -222,4 +222,28 @@ test('admin launch date accepts all days at 9 AM Eastern', async () => {
   assert.equal(freeLaunchAtDate('2027-01-19'), '2027-01-19T14:00:00.000Z');
   assert.equal(freeLaunchAtDate('2027-02-30'), null);
   assert.equal(freeLaunchAtDate(''), null);
+});
+
+test('December early release only publishes the requested verified bookings once', {skip:!process.env.DIGIVATED_TEST_REDIS_PORT},async()=>{
+ const {testRedis}=await import('./helpers/redis.mjs');
+ const redis=testRedis(12);await redis(['FLUSHDB']);
+ const scheduledAt='2026-12-14T14:00:00.000Z',now=Date.parse('2026-12-14T04:10:00Z');
+ const entries=[['6999857a-b57a-4a6d-bd43-346103c0c0be','BuildMyShopAI'],['941fbe04-e9b2-4404-be5c-3a410045e283','IndiePvP'],['other','Other']];
+ const handler=makeLaunchQueueHandler({redis,now:()=>now,env:{VERCEL_ENV:'production',CRON_SECRET:'fixture-secret'}});
+ async function run(){
+  const res={setHeader(){},end(body){this.body=JSON.parse(body);}};
+  await handler({method:'GET',headers:{authorization:'Bearer fixture-secret'}},res);
+  return res.body.published;
+ }
+ for(const verified of [false,true]){
+  for(const [id,name] of entries){
+   const launch={kind:'free',scheduledAt,scheduledTimestamp:Date.parse(scheduledAt),badgeVerifiedAt:verified?new Date(now).toISOString():null};
+   await redis(['SET','digivated:submission:'+id,JSON.stringify({...record,id,name,accountId:id,launch})]);
+   await redis(['ZADD','digivated:launch:free',launch.scheduledTimestamp,id]);
+  }
+  assert.equal(await run(),verified?2:0);
+ }
+ assert.equal(await run(),0);
+ assert.deepEqual(await redis(['ZRANGE','digivated:launch:free',0,-1]),['other']);
+ await redis(['FLUSHDB']);
 });

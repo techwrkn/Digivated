@@ -378,7 +378,7 @@
     },
     {
       "path": "/api/launch-queue",
-      "schedule": "0 13,14,15 * * *"
+      "schedule": "*/5 * * * *"
     },
     {
       "path": "/api/badge-check",
