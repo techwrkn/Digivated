@@ -144,6 +144,10 @@
 .dg-note.is-unread:hover { background: color-mix(in srgb, var(--accent) 9%, transparent); }
 
 /* ---------- Drawer (phone and tablet) ---------- */
+.topbar-theme { display: none; }
+.topbar-theme .theme-to-light, html[data-theme="dark"] .topbar-theme .theme-to-dark { display: none; }
+html[data-theme="dark"] .topbar-theme .theme-to-light { display: contents; }
+.topbar-theme .theme-to-dark { display: contents; }
 .drawer { display: none; }
 .drawer > summary { list-style: none; }
 .drawer-close { display: none; }
@@ -266,6 +270,7 @@ html[data-theme="dark"] .only-light { display: none !important; }
   .side { display: none; }
   .app-main { border: 0; min-height: 100dvh; }
   .drawer { display: block; margin-left: -8px; }
+  .topbar-theme { display: inline-grid; }
   .topbar { padding: 0 16px; gap: 8px; height: 58px; max-width: none !important; }
   .topbar::after { left: 0; right: 0; }
   .topbar-search { display: inline-grid; }
@@ -287,8 +292,10 @@ html[data-theme="dark"] .only-light { display: none !important; }
   .footer-row { grid-template-columns: 1fr 1fr; }
   .footer-groups { grid-column: 1 / -1; grid-row: 2; }
 }
-@media (max-width: 640px) {
+@media (max-width: 820px) {
   .week-pill { display: none; }
+}
+@media (max-width: 640px) {
   .topbar-submit span { display: none; }
   .topbar-submit { width: 38px; padding: 0; }
   .topbar .dg-lang--icon { display: none; }

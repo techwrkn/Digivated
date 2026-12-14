@@ -33,6 +33,7 @@ const active = (href: string) => isNavigationCurrent(path, href);
   </a>
   <div class="topbar-tools">
     <button type="button" class="icon-btn topbar-search" data-open-search aria-label="Search Digivated"><Icon name="search" size={19}/></button>
+    <button type="button" class="icon-btn topbar-theme" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode"><span class="theme-to-dark" aria-hidden="true"><Icon name="moon" size={19}/></span><span class="theme-to-light" aria-hidden="true"><Icon name="sun" size={19}/></span></button>
     <LanguagePicker variant="icon"/>
     <a class="icon-btn topbar-bell" id="header-notifications-link" href="/notifications" aria-label="Notifications" aria-current={active('/notifications') ? 'page' : undefined}><Icon name="bell" size={19}/><span id="header-notifications-badge" class="dot-badge" hidden></span></a>
     <a class="topbar-login" id="header-account-link" href="/login" aria-current={active('/login') ? 'page' : undefined}>Sign in</a>

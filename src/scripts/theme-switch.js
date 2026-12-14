@@ -9,6 +9,8 @@ function apply(pref) {
   root.style.colorScheme = dark ? 'dark' : 'light';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#09090b' : '#ffffff');
   for (const button of document.querySelectorAll('[data-theme-value]')) button.setAttribute('aria-checked', String(button.getAttribute('data-theme-value') === pref));
+  const label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+  for (const toggle of document.querySelectorAll('[data-theme-toggle]')) { toggle.setAttribute('aria-label', label); toggle.title = label; }
   document.dispatchEvent(new CustomEvent('dg:theme', { detail: { pref, dark } }));
 }
 function choose(pref) {
@@ -31,6 +33,10 @@ for (const group of document.querySelectorAll('[data-theme-switch]')) {
     next.focus(); choose(next.getAttribute('data-theme-value'));
     event.preventDefault();
   });
+}
+// One-tap toggle in the phone header: flips between light and dark.
+for (const toggle of document.querySelectorAll('[data-theme-toggle]')) {
+  toggle.addEventListener('click', () => choose(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
 }
 media.addEventListener?.('change', () => { if (read() === 'system') apply('system'); });
 apply(read());
