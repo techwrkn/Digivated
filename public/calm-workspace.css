@@ -219,7 +219,12 @@
   #digivated-root body.platform .launch-start #manual-launch { min-height: 54px !important; }
   #digivated-root body.platform .launch-howto { margin-top: 16px !important; }
   #digivated-root body.platform .launch-start .submission-url-row input { height: 54px !important; font-size: 16px !important; }
-  #digivated-root body.platform .launch-howto { grid-template-columns: 1fr !important; gap: 12px !important; }
+  /* On phones the steps shrink to one row so the link field stays above the fold. */
+  #digivated-root body.platform .launch-howto { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 6px !important; }
+  #digivated-root body.platform .launch-howto li { padding: 9px 8px !important; gap: 7px !important; align-items: center !important; }
+  #digivated-root body.platform .launch-howto-num { width: 22px !important; height: 22px !important; border-radius: 7px !important; font-size: 11.5px !important; }
+  #digivated-root body.platform .launch-howto-copy b { font-size: 12.5px !important; line-height: 1.2 !important; }
+  #digivated-root body.platform .launch-howto-copy small { display: none !important; }
   #digivated-root body.platform .launch-pitch { margin-top: 16px !important; }
 }
 
