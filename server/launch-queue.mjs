@@ -269,12 +269,28 @@ export function makeLaunchQueueHandler(deps={}){
    const moved = now >= novemberBatchTime && now < skippedNovemberBatch
      ? await redis(['ZRANGEBYSCORE', QUEUE, skippedNovemberBatch, skippedNovemberBatch])
      : [];
-   const ids = [...new Set([...due, ...moved])];
+   // One-time owner-requested release of two verified legacy bookings.
+   // Only the original December booking qualifies. A later edit wins.
+   const original = '2026-12-14T14:00:00.000Z';
+   const releases = new Map([
+    ['6999857a-b57a-4a6d-bd43-346103c0c0be', 'BuildMyShopAI'],
+    ['941fbe04-e9b2-4404-be5c-3a410045e283', 'IndiePvP'],
+   ]);
+   const early = env.VERCEL_ENV === 'production' && now < Date.parse(original) ? [...releases.keys()] : [];
+   const ids = [...new Set([...due, ...moved, ...early])];
    let published = 0;
    let failed = 0;
    for (const id of ids) {
     try {
-     const record = JSON.parse(await redis(['GET', `digivated:submission:${id}`]));
+     let record = JSON.parse(await redis(['GET', `digivated:submission:${id}`]));
+     if (early.includes(id)) {
+      if (record?.id !== id || record.name !== releases.get(id) || record.status !== 'pending' ||
+          record.launch?.kind !== 'free' || record.launch.scheduledAt !== original ||
+          !record.launch.badgeVerifiedAt || record.badgeHold || record.consent !== true ||
+          Number(await redis(['ZSCORE', QUEUE, id])) !== Date.parse(original)) continue;
+      record = { ...record, launch: { ...record.launch, instant: true,
+       scheduledAt: new Date(now).toISOString(), scheduledTimestamp: now } };
+     }
      if (!record || record.status !== 'pending' || record.launch?.kind !== 'free') {
       await redis(['ZREM', QUEUE, id]);
       continue;
@@ -288,7 +304,7 @@ export function makeLaunchQueueHandler(deps={}){
     }
    }
    // Monday is also when last week's podium is frozen (also done lazily on first read).
-   try { await finalizeLastWeek(redis, now); } catch { /* Retried on the next read. */ }
+   try { if (new Date(now).getUTCMinutes() === 0) await finalizeLastWeek(redis, now); } catch { /* Retried on the next read. */ }
    const result = {checked: ids.length, published, failed};
    console.info('Launch queue run', result);
    return send(failed ? 503 : 200, result);
