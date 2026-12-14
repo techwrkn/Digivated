@@ -14,6 +14,13 @@ function launchDefaults(profile,projects){
  return fill;
 }
 
+// Temporarily hide the owner's LinkedIn across Techwrk and both Digivated profiles.
+const HIDE_PUBLIC_LINKEDIN = new Set([
+ '3e8db551-84e8-4776-b1f1-7a14a0d7d740',
+ 'ee178701-c930-4193-b809-01174a1433aa',
+ 'f93275da-b86c-4bba-8d98-846c2e780f3a',
+]);
+
 const blank = value => !String(value ?? '').trim();
 const productLogo = value => /^\/(?:api\/projects\?image=|media\/project-logos\/)/.test(value || '') ? value : '';
 
@@ -23,6 +30,7 @@ export function creatorDisplayDetails(id, profile, projects) {
  const filled={...profile,...launchDefaults(profile,projects)};
  const reviewed=reviewedCreatorDetails(id,filled,projects);
  const display={...filled,...reviewed};
+ if(HIDE_PUBLIC_LINKEDIN.has(id))display.linkedin='';
  const latest=projects[0];
  if(latest && blank(display.bio))display.bio=`Maker of ${latest.name}.`;
  if(latest && blank(display.social) && /^https?:\/\//.test(latest.socialUrl || ''))display.social=latest.socialUrl;
