@@ -135,9 +135,18 @@ if (form) {
   const urlInput=form.elements.url;
   const editor = document.getElementById('launch-editor');
   const manual = document.getElementById('manual-launch');
+  const fresh = document.getElementById('launch-fresh');
+  let submitting = false;
+  let activeImport;
+  urlInput.addEventListener('input', () => {
+    activeImport?.abort();
+    importStatus.hidden = true;
+    if (!submitting) status.textContent = '';
+  });
   function openEditor(focus = false) {
     editor.hidden = false;
     manual.hidden = true;
+    fresh.hidden = false;
     document.querySelector('.submission-preview-panel').hidden = false;
     if (intent.value === 'directory') void ensureReservation();
     if (focus) form.elements.name.focus();
@@ -204,11 +213,16 @@ if (form) {
     const say=sayImport;
     normalizeUrl();
     if(!urlInput.reportValidity())return;
+    const requested = urlInput.value;
     if(!accountVerified){
       const state=await accountReady();
+      if (requested !== urlInput.value || button.disabled) return;
       if(state==='unavailable')return say('error','Accounts are temporarily unavailable. Please try again shortly.');
       if(state!=='verified')return startAccount({url:urlInput.value},state);
     }
+    if (submitting || activeImport) return;
+    const controller = activeImport = new AbortController();
+    updateButton();
     let host='';try{host=new URL(urlInput.value).hostname.replace(/^www\./,'');}catch{}
     button.disabled=true;button.setAttribute('aria-busy','true');label.textContent='Importing';
     let frame=0;const spin=setInterval(()=>{icon.textContent=SPIN[frame++%SPIN.length];},80);
@@ -216,23 +230,59 @@ if (form) {
     try{
       const {data:{session}}=await accountClient.auth.getSession();
       if(!session)throw Error('Sign in before importing project details.');
-      const response=await fetch('/api/submissions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${session.access_token}`},body:JSON.stringify({action:'read-site',url:urlInput.value}),signal:AbortSignal.timeout(40000)});
+      const response=await fetch('/api/submissions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${session.access_token}`},body:JSON.stringify({action:'read-site',url:requested}),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(40000)])});
       const data=await response.json();if(!response.ok)throw Error(data.error||'Could not read that website.');
-      let filled=0;
-      const fill=(key,value)=>{const field=form.elements[key];if(!field||!value||field.value.trim())return;field.value=value;filled++;};
-      fill('name',data.name);fill('description',data.description);fill('social',data.social);
-      const category=form.elements.category;
-      if(data.category&&category&&!category.value&&[...category.options].some(o=>o.value===data.category)){category.value=data.category;filled++;}
-      if(data.url&&data.url!==urlInput.value&&/^https:\/\//.test(data.url)){urlInput.value=data.url;}
-      const imageInput=document.getElementById('project-image');
-      if(data.logo&&imageInput&&!imageInput.files?.length){
-        try{const file=await iconToFile(data.logo,data.name);if(file){const dt=new DataTransfer();dt.items.add(file);imageInput.files=dt.files;imageInput.dispatchEvent(new Event('change',{bubbles:true}));filled++;}}catch{}
+      let file;
+      if (data.logo) {
+        try { file = await iconToFile(data.logo, data.name); } catch { /* Logo upload remains available. */ }
       }
+      if (controller.signal.aborted || requested !== urlInput.value) return;
+      let filled = 0;
+      // Refresh only values supplied by the previous import. Keep manual edits.
+      const previous = imported;
+      imported = {};
+      for (const key of ['name', 'description', 'social', 'category']) {
+        const field = form.elements[key];
+        if (field.value.trim() && field.value !== previous[key]) continue;
+        const value = data[key] || '';
+        if (!value && requested === previous.url) {
+          imported[key] = field.value;
+          continue;
+        }
+        field.value = value;
+        if (field.value) { imported[key] = field.value; filled++; }
+      }
+      if (/^https:\/\//.test(data.url)) urlInput.value = data.url;
+      imported.url = urlInput.value;
+      if (previous.logo && requested !== previous.url) {
+        imageInput.value = '';
+        imageInput.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      if (file && !imageInput.files.length && !preparedImage) {
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        imageInput.files = dt.files;
+        imageInput.dispatchEvent(new Event('change', { bubbles: true }));
+        imported.logo = true;
+        filled++;
+      } else if (previous.logo && requested === previous.url) imported.logo = true;
+      launchDraft?.save({ imported });
+      renderBadgeFirst();
       form.dispatchEvent(new Event('input',{bubbles:true}));
       if(filled)say('ok',`✓ ${filled} detail${filled===1?'':'s'} imported from ${host}. Check them below.`);
       else say('ok','Your fields were already filled, so nothing changed.');
-    }catch(error){say('error',error.message||'Import unavailable. You can enter your details manually.');}
-    finally{openEditor(document.activeElement === button);clearInterval(spin);icon.textContent='⇣';label.textContent='Draft from link';button.disabled=false;button.removeAttribute('aria-busy');}
+    } catch (error) {
+      if (!controller.signal.aborted) say('error', error.message || 'Import unavailable. You can enter your details manually.');
+    } finally {
+      activeImport = null;
+      clearInterval(spin);
+      icon.textContent = '⇣';
+      label.textContent = 'Draft from link';
+      button.disabled = false;
+      button.removeAttribute('aria-busy');
+      updateButton();
+      if (!controller.signal.aborted) openEditor(document.activeElement === button);
+    }
   };
   const accountStatus=document.getElementById('submission-account-status');
   const details=document.getElementById('submission-details');
@@ -261,9 +311,11 @@ if (form) {
         loadPlan(false);
         renderBadgeFirst();
         accountState='verified';
-        prefillCreator(session.user);
+
         // Back from sign-up: draft from the link they started with, or open the blank form.
         const start=takeStart();
+        connectDraft(!start && !urlInput.value);
+        prefillCreator(session.user);
         if(typeof start?.url==='string'&&/^https?:\/\//i.test(start.url)&&start.url.length<=500){urlInput.value=start.url;importButton.click();}
         else if(start?.manual)openEditor(true);
         return accountState;
@@ -335,10 +387,13 @@ if (form) {
   };
   const acceptLogo = file => {
     showImageError('');
+    const revision = ++logoRevision;
     preparing = prepareProjectImage(file).then(data => {
+      if (revision !== logoRevision) return;
       showPrepared(data, 'Cropped logo, ready to submit');
       launchDraft?.save({ image: data });
     }).catch(error => {
+      if (revision !== logoRevision) return;
       preparedImage = '';
       if (imageInput) imageInput.value = '';
       updateImagePreview();
@@ -366,6 +421,9 @@ if (form) {
   form.addEventListener('input', markSteps);
   form.addEventListener('change', markSteps);
   imageInput?.addEventListener('change', () => {
+    imported.logo = false;
+    ++logoRevision;
+    imageInput.required = true;
     const file = imageInput.files?.[0];
     if (!file) { preparedImage = ''; launchDraft?.save({ image: '' }); updateImagePreview(); markSteps(); return; }
     acceptLogo(file); markSteps();
@@ -395,12 +453,50 @@ if (form) {
       imageInput.dispatchEvent(new Event('change', { bubbles: true }));
     });
   }
-  launchDraft = rememberForm(form, 'digivated:launch-draft:v1', {
-    skip: ['company'],
-    onRestore(extra) {
-      if (typeof extra?.image === 'string' && extra.image.startsWith('data:image/')) showPrepared(extra.image, 'Saved logo, ready to submit');
-      markSteps();
-    },
+  let imported = {}, logoRevision = 0;
+  function connectDraft(restore) {
+    if (!accountUserId) return;
+    const key = 'digivated:launch-draft:v2:' + accountUserId;
+    launchDraft = rememberForm(form, key, {
+      restore,
+      skip: ['company', 'email', 'submissionType', 'dg-tier'],
+      onRestore(extra) {
+        imported = extra.imported || {};
+        if (typeof extra.image === 'string' && extra.image.startsWith('data:image/')) showPrepared(extra.image, 'Saved logo, ready to submit');
+      },
+    });
+    if (restore && (form.elements.name.value || form.elements.description.value || preparedImage)) {
+      openEditor();
+      sayImport('ok', 'Your draft is ready to continue.');
+      form.dispatchEvent(new Event('input'));
+    }
+  }
+  function resetProject() {
+    activeImport?.abort();
+    ++logoRevision;
+    preparing = null;
+    imported = {};
+    const { email, creator } = form.elements;
+    const identity = [email.value, creator.value];
+    form.reset();
+    [email.value, creator.value] = identity;
+    if (planInfo?.instant) intent.value = PLAN_TIER[planInfo.plan];
+    showPrepared('');
+    showImageError('');
+    updateImagePreview();
+    importStatus.hidden = true;
+    syncIntent();
+    renderBadgeFirst();
+    form.dispatchEvent(new Event('input'));
+    launchDraft?.clear({ resume: true });
+  }
+  fresh.addEventListener('click', () => {
+    if (submitting || !confirm('Discard this draft and start a new project?')) return;
+    resetProject();
+    status.textContent = '';
+    editor.hidden = fresh.hidden = document.querySelector('.submission-preview-panel').hidden = true;
+    manual.hidden = false;
+    urlInput.focus();
   });
   // Upload plans: Free 1 project, Starter 3, Membership unlimited. The server
   // decides; this only shows the plan, the slots left and how to upgrade.
@@ -467,6 +563,7 @@ if (form) {
       if (planInfo.instant && intent.value === 'directory') intent.value = PLAN_TIER[planInfo.plan];
       renderPlan();
       syncIntent();
+      renderBadgeFirst();
       updateButton();
     } catch { /* The form still works; the server enforces the plan. */ }
   }
@@ -672,7 +769,7 @@ if (form) {
     const locked = paidTier && !ownsTier(intent.value);
     const full = Boolean(planInfo && !planInfo.checkFailed && planInfo.limit && planInfo.remaining === 0);
     const showUpgrade = Boolean(accountVerified && full && !locked);
-    button.disabled = !accountVerified || locked || full;
+    button.disabled = submitting || !!activeImport || !accountVerified || locked || full;
     button.hidden = showUpgrade;
     if (slotEmpty) slotEmpty.hidden = !showUpgrade;
     button.textContent = !accountVerified ? 'Sign in to submit your project'
@@ -691,6 +788,8 @@ if (form) {
     // Open the checkout tab now, while this tap still counts as a user action
     // (browsers block tabs opened later). It's pointed at checkout once saved.
     let popup = null;
+    submitting = true;
+    form.inert = true;
     button.disabled = true;
     status.textContent = intent.value === 'directory' ? (reservedBadge ? 'Checking your site for the badge… this can take up to 30 seconds.' : 'Saving your project…') : !launchDate.disabled ? 'Scheduling your launch…' : intent.value === 'promotion' ? 'Submitting your project…' : 'Publishing your project…';
     try {
@@ -717,10 +816,12 @@ if (form) {
       if (!response.ok) throw new Error(data.error || 'Your project could not be submitted. Your details are still here; please try again.');
       document.dispatchEvent(new CustomEvent('digivated:notifications-updated'));
       window.digivatedTrack?.('project_submit', {project_category:payload.category});
-      launchDraft?.clear();
-      preparedImage = '';
-      form.reset();form.dispatchEvent(new Event('input'));if(session?.user?.email_confirmed_at)form.elements.email.value=session.user.email;syncIntent();updateImagePreview();
-      if (badgeFirstSubmit) { try { localStorage.removeItem(reserveKey()); } catch {} reservedBadge = null; if (badgeFirst) badgeFirst.hidden = true; ensureReservation(); }
+      if (badgeFirstSubmit) {
+        try { localStorage.removeItem(reserveKey()); } catch {}
+        reservedBadge = null;
+      }
+      form.inert = false;
+      resetProject();
       if (planInfo) { planInfo = { ...planInfo, used: (Number(planInfo.used) || 0) + 1, remaining: planInfo.limit ? Math.max(0, planInfo.remaining - 1) : null }; renderPlan(); }
       if (data.status === 'approved' && data.pageUrl) {
         celebrate('Your project is live');
@@ -788,6 +889,6 @@ if (form) {
     } catch (error) {
       popup?.close?.();
       status.textContent = error.name === 'TimeoutError' ? 'The response took too long. Your submission may have been received; please wait before trying again.' : (error.message || 'Unable to submit. Please try again.');
-    } finally { updateButton(); }
+    } finally { submitting = false; form.inert = false; updateButton(); }
   });
 }

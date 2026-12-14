@@ -2,7 +2,7 @@
 // File inputs are skipped. Callers can stash a prepared image in extra.
 const skipTypes = new Set(['file', 'password', 'submit', 'button', 'reset', 'image']);
 
-export function rememberForm(form, key, { skip = ['company'], onRestore } = {}) {
+export function rememberForm(form, key, { skip = ['company'], onRestore, restore = true } = {}) {
   if (!form || !key) return { save() {}, clear() {} };
   let stopped = false;
   let applying = false;
@@ -46,7 +46,7 @@ export function rememberForm(form, key, { skip = ['company'], onRestore } = {}) 
       try { localStorage.setItem(key, JSON.stringify({ fields: collect() })); } catch { /* storage full */ }
     }
   };
-  const saved = read();
+  const saved = restore && read();
   if (saved?.fields) apply(saved.fields);
   if (saved?.extra) { extra = saved.extra; onRestore?.(saved.extra); }
   const schedule = () => { if (stopped || applying) return; clearTimeout(timer); timer = setTimeout(() => save(), 350); };
@@ -54,6 +54,6 @@ export function rememberForm(form, key, { skip = ['company'], onRestore } = {}) 
   form.addEventListener('change', schedule);
   return {
     save,
-    clear() { stopped = true; clearTimeout(timer); try { localStorage.removeItem(key); } catch { /* ignore */ } },
+    clear({ resume = false } = {}) { stopped = !resume; extra = {}; clearTimeout(timer); try { localStorage.removeItem(key); } catch { /* ignore */ } },
   };
 }

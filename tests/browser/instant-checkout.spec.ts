@@ -93,3 +93,78 @@ test('Free sends an instant launch with a badge and never opens checkout', async
  expect(calls.payload).not.toHaveProperty('launchAt');
  expect(calls.checkouts).toBe(0);
 });
+
+test('returning Starter owner can draft and publish both remaining projects in one session',async({page})=>{
+ const calls=await signedIn(page,{submissions:[{id:'first',name:'First',status:'approved'}]});
+ await page.route('**/api/submissions',route=>{
+  const req=route.request();
+  const body=req.method()==='POST'?req.postDataJSON():{};
+  if(body.action==='plan')return route.fulfill({json:{...starterPlan,used:1,remaining:2}});
+  if(body.action==='read-site')return route.fulfill({json:{
+   name:new URL(body.url).hostname,description:'A product for independent software developers.',category:'Developer Tools'
+  }});
+  return route.fallback();
+ });
+ await page.goto(base+'/launch');
+ await expect(page.locator('#submission-details')).toBeVisible();
+ const field=name=>page.locator('#project-form [name='+name+']');
+ for(const host of ['second.dev','third.dev']){
+  await field('url').fill(host);
+  await page.locator('#project-import').click();
+  await expect(field('name')).toHaveValue(host);
+  await expect(field('submissionType')).toHaveValue('instant');
+  await expect(page.locator('#project-image')).toHaveValue('');
+  await field('creator').fill('Builder');
+  const logo=await page.evaluate(()=>document.createElement('canvas').toDataURL().split(',')[1]);
+  await field('image').setInputFiles({name:'logo.png',mimeType:'image/png',buffer:Buffer.from(logo,'base64')});
+  await page.locator('#project-form button[type=submit]').click();
+  await expect(field('url')).toHaveValue('');
+  await expect(page.locator('#submission-status')).toContainText('Your project is live');
+  expect(calls.payload).toMatchObject({submissionType:'instant',name:host,url:'https://'+host});
+  expect(calls.payload.reservedId).toBeUndefined();
+ }
+ expect(calls.submit).toBe(2);
+ await expect(page.locator('#submission-slot-empty')).toBeVisible();
+});
+
+test('changing links cancels stale imports, preserves edits and allows a clean restart',async({page})=>{
+ await signedIn(page,{submissions:[{id:'first',name:'First',status:'approved'}]});
+ let release!:()=>void;
+ const pending=new Promise<void>(resolve=>release=resolve);
+ await page.route('**/api/submissions',async route=>{
+  const req=route.request();
+  if(req.method()!=='POST'||req.postDataJSON().action!=='read-site')return route.fallback();
+  const url=req.postDataJSON().url;
+  const name=new URL(url).hostname;
+  if(name==='slow.dev')await pending;
+  await route.fulfill({json:{url,name,description:'A workspace for developers at '+name,category:'Developer Tools'}});
+ });
+ await page.goto(base+'/launch');
+ await expect(page.locator('#submission-details')).toBeVisible();
+ const url=page.getByLabel('Project URL');
+ const draft=page.locator('#project-import');
+ const name=page.getByLabel('Project name');
+ const description=page.locator('#project-form [name=description]');
+ const started=page.waitForRequest(req=>req.method()==='POST'&&req.postData()?.includes('slow.dev'));
+ await url.fill('slow.dev');
+ await draft.click();
+ await started;
+ await url.fill('second.dev');
+ await draft.click();
+ await expect(name).toHaveValue('second.dev');
+ release();
+ await description.fill('My manually edited project description.');
+ await url.fill('third.dev');
+ await draft.click();
+ await expect(name).toHaveValue('third.dev');
+ await expect(description).toHaveValue('My manually edited project description.');
+ await page.reload();
+ await expect(name).toHaveValue('third.dev');
+ await expect(description).toHaveValue('My manually edited project description.');
+ page.once('dialog',dialog=>dialog.accept());
+ await page.locator('#launch-fresh').click();
+ await expect(url).toHaveValue('');
+ await url.fill('new.dev');
+ await draft.click();
+ await expect(description).toHaveValue('A workspace for developers at new.dev');
+});
