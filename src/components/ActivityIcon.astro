@@ -1,12 +1,7 @@
 ---
+// Homepage stat glyphs: the same duotone set as navigation, tinted with the sky accent.
+import { iconStrokes } from '../lib/card-icons.mjs';
 const { kind } = Astro.props;
+const glyph = ({ products: 'box', online: 'community', visits: 'globe' } as Record<string, string>)[kind] || 'box';
 ---
-<svg class="activity-icon" aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--sky-blue)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
-  {kind === 'products' && <path d="M3 7 12 2l9 5v10l-9 5-9-5ZM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5v3"/>}
-  {kind === 'online' && <path d="M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6ZM17 10h1.5a3 3 0 0 1 0 6H17M3 20h15M7 6c2-2-2-2 0-4m5 4c2-2-2-2 0-4"/>}
-  {kind === 'visits' && <>
-    <circle cx="12" cy="12" r="9.5"/>
-    <ellipse cx="12" cy="12" rx="4.3" ry="9.5"/>
-    <path d="M2.5 12h19"/>
-  </>}
-</svg>
+<svg class="activity-icon" data-kind={kind} aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" set:html={iconStrokes[glyph]}/>

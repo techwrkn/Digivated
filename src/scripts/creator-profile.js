@@ -4,11 +4,12 @@ import {projectFeedbackHref} from '../lib/project-links.mjs';
 import {projectMarks} from '../lib/project-marks.mjs';
 import {paintMakerBadges} from './maker-badges-view.js';
 import {brandFor,brandSvg} from '../lib/social-brands.mjs';
+import {iconStrokes} from '../lib/card-icons.mjs';
 // Link marks: the real brand mark in its own color (very light brand colors fall back to ink),
 // a globe for any other site and an envelope for email. No tiles or backgrounds.
 const inkFor=hex=>{const n=parseInt(String(hex).slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return (0.299*r+0.587*g+0.114*b)/255>.72?'#0b0b0c':hex;};
-const globeSvg=size=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
-const mailSvg=size=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const globeSvg=size=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">${iconStrokes.globe}</svg>`;
+const mailSvg=size=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">${iconStrokes.letter}</svg>`;
 const linkIconSvg=(field,href,size=16)=>{
  if(field==='email')return mailSvg(size);
  const brand=href?brandFor(href):null;

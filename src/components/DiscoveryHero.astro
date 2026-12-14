@@ -8,6 +8,7 @@ import RiseField from './RiseField.astro';
   <div class="launch-welcome">
     <LaunchSky/>
     <RiseField/>
+    <span class="hero-mark" aria-hidden="true"><img src="/digivated-new-mark.svg" width="26" height="26" alt="" decoding="async"/></span>
     <h1 id="dg-home-title"><span class="sr-only" style="position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important">Digivated: </span><span class="hero-phrase">Launch it.</span> <span class="hero-phrase">Get <span class="dg-title-accent">seen</span>.</span></h1>
     <p class="board-introduction dg-hero-line">A daily launch site for indie startups, side projects, and AI tools.</p>
     <div class="dg-hero-actions is-single">
@@ -20,13 +21,13 @@ import RiseField from './RiseField.astro';
   /* Same first layer as the clean theme so these win over its broad !important text rules. */
   @layer clean-first {
     :global(#digivated-root .dg-home-hero h1 .dg-title-accent) {
-      position: relative; color: inherit !important; text-decoration: none !important;
+      position: relative; color: #2b78c2 !important; text-decoration: none !important;
     }
     .dg-title-accent::after {
       content: '';
       position: absolute; pointer-events: none;
-      inset: auto 0 .015em; height: .095em; border-radius: 50%;
-      background: linear-gradient(100deg, #bce5ff, #72baf3) !important;
+      inset: auto .02em -.02em; height: .07em; border-radius: 50%;
+      background: linear-gradient(100deg, #d7ecff, #a6d2f7) !important;
       transform-origin: left;
     }
     /* One line under the headline and one button. Search lives with the launch board. */
@@ -40,7 +41,7 @@ import RiseField from './RiseField.astro';
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .dg-title-accent::after { animation: dg-accent-in .65s cubic-bezier(.22,.8,.24,1) .34s backwards; }
+    .dg-title-accent::after { animation: dg-accent-in .7s cubic-bezier(.16,1,.3,1) .45s backwards; }
     @keyframes dg-accent-in { from { transform: scaleX(0); } }
   }
 </style>

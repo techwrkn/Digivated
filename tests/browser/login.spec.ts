@@ -365,15 +365,17 @@ for (const width of [390,1440]) test(`New Launch matches the homepage and opens 
   await expect(button.locator('svg')).toBeVisible();
   const hero=page.locator('.dg-launch-cta');
   await expect(page.locator('.dg-workspace-content')).toHaveCSS('background-color','rgb(255, 255, 255)');
-  for(const action of [hero,button]){
-    await expect(action).toHaveCSS('background-image','none');
-    await expect(action).toHaveCSS('background-color','rgb(203, 230, 255)');
-  }
+  // Both launch actions share one solid blue primary style with a white label.
+  const paint=(node:any)=>{const style=getComputedStyle(node);return {image:style.backgroundImage,border:style.borderTopColor};};
+  const heroPaint=await hero.evaluate(paint);
+  expect(heroPaint.image).toContain('linear-gradient');
+  expect(heroPaint.border).toBe('rgb(31, 102, 178)');
+  expect(await button.evaluate(paint)).toEqual(heroPaint);
   const label=button.locator('.dg-launch-cta-label');
-  await expect(label).toHaveCSS('color','rgb(18, 53, 80)');
+  await expect(label).toHaveCSS('color','rgb(255, 255, 255)');
   await button.hover();
-  await expect(button).toHaveCSS('background-color','rgb(185, 220, 251)');
-  await expect(label).toHaveCSS('color','rgb(18, 53, 80)');
+  await expect.poll(()=>button.evaluate(node=>getComputedStyle(node).backgroundImage)).not.toBe(heroPaint.image);
+  await expect(label).toHaveCSS('color','rgb(255, 255, 255)');
   await page.keyboard.press('Tab');
   await button.focus();
   await expect(button).toHaveCSS('outline-style','solid');

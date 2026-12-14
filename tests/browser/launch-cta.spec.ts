@@ -52,8 +52,8 @@ test('the rocket lifts on hover and keyboard focus, without shifting the button'
     await Promise.all(actions.getAnimations().map(animation => animation.finished));
   });
   const original = await link.boundingBox();
-  await expect(link).toHaveCSS('background-color', 'rgb(203, 230, 255)');
-  await expect(link).toHaveCSS('color', 'rgb(18, 53, 80)');
+  expect(await link.evaluate(node => getComputedStyle(node).backgroundImage)).toContain('linear-gradient');
+  await expect(link).toHaveCSS('color', 'rgb(255, 255, 255)');
   await link.hover();
   await expect(rocket).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 2, -2)');
   expect(await link.boundingBox()).toEqual(original);

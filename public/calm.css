@@ -68,11 +68,11 @@
     font-size: 14px !important; font-weight: 520 !important; letter-spacing: -.005em !important;
     transition: background-color .16s var(--calm-ease), color .16s var(--calm-ease) !important;
   }
-  /* Monochrome icons: one weight, one colour, so the list reads as a list. */
+  /* Duotone icons (solid shape over a 50% layer) at one size, so the list reads as a list.
+     Colour comes from sky.css: soft slate at rest, the label colour on hover and when current. */
   #digivated-root .dg-workspace-rail .navigation-tree a svg,
   #digivated-root .dg-workspace-rail .navigation-more summary > svg {
-    color: #8b8b95 !important; fill: none; filter: grayscale(1) !important; opacity: .9 !important;
-    width: 17px !important; height: 17px !important; flex: none !important;
+    width: 18px !important; height: 18px !important; flex: none !important;
     transition: color .16s var(--calm-ease), transform .2s var(--calm-ease) !important;
   }
   #digivated-root .dg-workspace-rail .navigation-tree a:hover,
@@ -165,36 +165,53 @@
 }
 
 /* ---------- Homepage: hero ---------- */
-/* Measure the sky against the space beside the rail, independent of the feed width. */
+/* Measure the sky against the space beside the rail, independent of the feed width.
+   White at the top, where the pixel mosaic band sits, settling into pale sky blue
+   behind the launch yard. The band and the yard live in LaunchSky and RiseField. */
 #digivated-root .home-refresh .dg-workspace-content { container-type: inline-size; }
 #digivated-root .home-refresh #main > .dg-home-hero {
+  --hero-band: clamp(58px, 8.4cqw, 122px);
   position: relative; isolation: isolate; container-type: inline-size;
   width: 100cqw !important; max-width: none !important;
   margin: 0 calc(50% - 50cqw) !important; padding: 0 !important;
-  background: radial-gradient(ellipse at 50% 22%, #fff 8%, #ffffffad 35%, transparent 72%),
-              linear-gradient(#fff, #e6f5ff 56%, #b6dfff) !important;
+  background: radial-gradient(60% 46% at 50% 44%, #ffffff 22%, #ffffffb8 52%, transparent 78%),
+              linear-gradient(#ffffff 0%, #fbfdff 34%, #eef7ff 70%, #dcefff 100%) !important;
   border-radius: 0 !important; overflow: hidden;
 }
 #digivated-root .dg-home-hero .launch-welcome {
   display: grid !important; justify-items: center; text-align: center;
-  gap: 14px !important; padding: clamp(28px,4cqw,56px) 10px clamp(72px,7.5cqw,140px) !important;
+  gap: 14px !important;
+  padding: calc(var(--hero-band) * .78 + 10px) 12px clamp(84px, 9.8cqw, 152px) !important;
   position: static !important;
 }
 #digivated-root .dg-home-hero .rise-field { z-index: -1; }
+/* The brand mark sits in a small app-icon tile under the mosaic, like a signature. */
+#digivated-root .dg-home-hero .hero-mark {
+  display: grid; place-items: center; width: 46px; height: 46px; margin-bottom: 2px;
+  border: 1px solid #dcebf7 !important; border-radius: 14px !important; background: #fff !important;
+  box-shadow: 0 1px 2px rgba(20, 60, 110, .06), 0 10px 24px -14px rgba(38, 113, 195, .45) !important;
+}
+/* On the rounded desktop panel, let the sky reach the panel's top edge. */
+@media (min-width: 1120px) {
+  #digivated-root .home-refresh #main > .dg-home-hero { margin-top: -22px !important; }
+}
+#digivated-root .dg-home-hero .hero-mark img { display: block; width: 26px; height: 26px; }
 #digivated-root .dg-home-hero h1 {
-  margin: 0 !important; font-size: clamp(32px,6.4cqw,68px) !important; line-height: 1.08 !important;
-  letter-spacing: -.055em !important; font-weight: 760 !important; color: #272126 !important;
+  margin: 0 !important; font-size: clamp(32px,6.2cqw,66px) !important; line-height: 1.06 !important;
+  letter-spacing: -.052em !important; font-weight: 760 !important; color: #14171f !important;
 }
 #digivated-root .dg-home-hero .hero-phrase { display: inline-block; white-space: nowrap; }
 #digivated-root .dg-home-hero .dg-hero-line {
   max-width: 43ch !important; margin: 0 auto !important; text-wrap: balance;
-  color: #615960 !important; font-size: clamp(15px,2cqw,18px) !important; line-height: 1.5 !important;
+  color: #5b6472 !important; font-size: clamp(15px,2cqw,18px) !important; line-height: 1.5 !important;
 }
-#digivated-root .dg-home-hero .dg-hero-actions { margin: 6px 0 0 !important; }
+#digivated-root .dg-home-hero .dg-hero-actions { margin: 8px 0 0 !important; }
 @container (max-width: 519px) {
-  #digivated-root .dg-home-hero .launch-welcome { padding-bottom: 31cqw !important; }
+  #digivated-root .dg-home-hero .launch-welcome { padding-bottom: 26cqw !important; }
   #digivated-root .dg-home-hero h1 { font-size: clamp(36px,11cqw,48px) !important; }
   #digivated-root .dg-home-hero .hero-phrase { display: block; }
+  #digivated-root .dg-home-hero .hero-mark { width: 40px; height: 40px; border-radius: 12px !important; }
+  #digivated-root .dg-home-hero .hero-mark img { width: 22px; height: 22px; }
 }
 
 /* Keep the three columns stable as the real counts roll in. */
@@ -221,6 +238,7 @@
 }
 #digivated-root .dg-hero-stat .activity-icon {
   position: absolute; left: 5cqw; top: 50%; transform: translateY(-50%); width: 5cqw; height: auto;
+  color: #3a86d1;
 }
 #digivated-root .dg-hero-stat dd {
   display: flex !important; align-items: center !important; margin: 0 !important;
@@ -238,19 +256,25 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes home-arrive {
-    from { transform: translateY(-14px); opacity: .2; }
-    to { transform: translateY(0); opacity: 1; }
+    from { transform: translateY(12px); opacity: 0; filter: blur(6px); }
+    to { transform: translateY(0); opacity: 1; filter: blur(0); }
+  }
+  @keyframes home-mark-in {
+    from { transform: translateY(-10px) scale(.86); opacity: 0; }
+    to { transform: none; opacity: 1; }
   }
   #digivated-root .dg-home-hero :is(.hero-phrase,.dg-hero-line,.dg-hero-actions),
   #digivated-root .dg-hero-stat {
-    animation: home-arrive .52s cubic-bezier(.2,.75,.25,1) var(--arrival,0s) backwards !important;
+    animation: home-arrive .8s cubic-bezier(.16,1,.3,1) var(--arrival,0s) backwards !important;
   }
-  .hero-phrase + .hero-phrase { --arrival: .07s; }
-  .dg-hero-line { --arrival: .13s; }
-  .dg-hero-actions { --arrival: .19s; }
-  .dg-hero-stat { --arrival: .23s; }
-  .dg-hero-stat:nth-child(2) { --arrival: .27s; }
-  .dg-hero-stat:nth-child(3) { --arrival: .31s; }
+  #digivated-root .dg-home-hero .hero-mark { animation: home-mark-in .9s cubic-bezier(.16,1,.3,1) .1s backwards; }
+  .hero-phrase { --arrival: .18s; }
+  .hero-phrase + .hero-phrase { --arrival: .26s; }
+  .dg-hero-line { --arrival: .34s; }
+  .dg-hero-actions { --arrival: .42s; }
+  .dg-hero-stat { --arrival: .5s; }
+  .dg-hero-stat:nth-child(2) { --arrival: .55s; }
+  .dg-hero-stat:nth-child(3) { --arrival: .6s; }
 }
 #digivated-root .dg-hero-stats-source { display: none !important; }
 

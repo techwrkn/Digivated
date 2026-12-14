@@ -4,15 +4,15 @@ import NavigationIcon from './NavigationIcon.astro';
 
 const { path } = Astro.props;
 const icons: Record<string, string> = {
-  '/': 'home', '/discover': 'grid', '/dashboard': 'profile', '/pricing': 'layers', '/saved': 'bookmark', '/how-to-launch': 'book', '/faq': 'info',
-  '/news': 'book', '/threads': 'comment', '/community': 'people', '/tools': 'tool', '/points': 'sparkle',
+  '/': 'home', '/discover': 'directory', '/dashboard': 'dashboard', '/pricing': 'tag', '/saved': 'bookmark', '/how-to-launch': 'rocket', '/faq': 'question',
+  '/news': 'news', '/threads': 'comment', '/community': 'community', '/tools': 'tool', '/points': 'medal',
 };
 // Inside the maker dashboard, the Dashboard item opens into its sections.
 // Tab links carry data-account-link so the dashboard script can switch tabs in place.
 const inDashboard = ['/dashboard', '/launch', '/notifications'].includes(path);
 const dashboardSections = [
-  { href: '/dashboard', label: 'Overview', icon: 'grid', tab: 'projects' },
-  { href: '/dashboard?tab=analytics', label: 'Analytics', icon: 'chart', tab: 'analytics' },
+  { href: '/dashboard', label: 'Overview', icon: 'directory', tab: 'projects' },
+  { href: '/dashboard?tab=analytics', label: 'Analytics', icon: 'graph', tab: 'analytics' },
   { href: '/dashboard?tab=profile', label: 'Profile', icon: 'user', tab: 'profile' },
   { href: '/dashboard?tab=settings', label: 'Settings', icon: 'sliders', tab: 'settings', current: path === '/notifications' },
 ];

@@ -11,24 +11,28 @@ const { navigation = false, current = false } = Astro.props;
 </a>
 <style>
   @layer calm {
+    /* One primary style for the homepage button and the sidebar's New Launch: a calm
+       solid blue with a soft top light, white label, and the rocket retinted white. */
     :global(html#digivated-root body.platform) a.launch-action {
+      --rk-body:#ffffff; --rk-shade:#bcd8f2; --rk-fin:#9fd1fb; --rk-glass:#1d5d9f; --rk-flame:#ffc06e; --rk-core:#fff0bf;
       display:inline-flex !important; align-items:center; justify-content:center; gap:12px;
       padding:12px 20px 12px 24px !important; min-height:52px; max-width:100%;
-      border:1px solid transparent !important; border-radius:999px !important;
-      background:var(--sky-action) !important;
-      box-shadow:var(--sky-shadow) !important;
-      color:var(--sky-ink) !important; text-decoration:none !important;
+      border:1px solid #1f66b2 !important; border-radius:999px !important;
+      background:linear-gradient(180deg, #3080cf, #2169b6) !important;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.24), 0 1px 2px rgba(18,53,80,.2), 0 10px 22px -12px rgba(33,105,182,.75) !important;
+      color:#fff !important; text-decoration:none !important;
     }
     :global(html#digivated-root body.platform) a.launch-action .dg-launch-cta-label {
-      font:620 16px/1.25 Inter, sans-serif !important; letter-spacing:-.025em;
-      color:var(--sky-ink) !important; text-wrap:balance;
+      font:620 16px/1.25 Inter, sans-serif !important; letter-spacing:-.02em;
+      color:#fff !important; text-wrap:balance;
     }
     .dg-launch-cta-bay { display:flex; flex:none; }
     :global(html#digivated-root body.platform) a.launch-action:is(:hover,:focus-visible) {
-      background:var(--sky-hover) !important;
+      background:linear-gradient(180deg, #3a8ad8, #2672c0) !important;
     }
     :global(html#digivated-root body.platform) a.launch-action:active {
-      background:#add5f8 !important;
+      background:linear-gradient(180deg, #2470bd, #1d61aa) !important;
+      box-shadow:inset 0 1px 2px rgba(10,40,80,.25) !important;
     }
     :global(html#digivated-root body.platform) a.launch-action.navigation-launch {
       min-height:46px !important; padding:8px 16px !important; gap:9px !important; border-radius:14px !important;
@@ -37,13 +41,15 @@ const { navigation = false, current = false } = Astro.props;
     :global(html#digivated-root body.platform) a.navigation-launch .dg-launch-cta-label {
       font-size:15px !important;
     }
-    :global(html#digivated-root body.platform) a.navigation-launch:focus-visible {
-      outline:2px solid var(--sky-blue) !important; outline-offset:2px !important;
+    :global(html#digivated-root body.platform) a.launch-action:focus-visible {
+      outline:2px solid var(--sky-ink) !important; outline-offset:3px !important;
     }
     @media (prefers-reduced-motion:no-preference) {
-      .launch-action { transition:background-color .22s ease; }
+      .launch-action { transition:background-color .22s ease, box-shadow .22s ease; }
       .dg-launch-cta-bay :global(svg) { transition:transform .3s cubic-bezier(.2,.75,.25,1); }
       .launch-action:is(:hover,:focus-visible) :global(svg) { transform:translate(2px,-2px); }
+      .launch-action :global(.rk-flame) { transform-box:fill-box; transform-origin:50% 0; transition:transform .3s cubic-bezier(.2,.75,.25,1); }
+      .launch-action:is(:hover,:focus-visible) :global(.rk-flame) { transform:scaleY(1.25); }
     }
     @media (forced-colors:active) {
       .dg-launch-cta-bay { display:none; }

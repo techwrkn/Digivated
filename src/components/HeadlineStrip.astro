@@ -1,5 +1,8 @@
+---
+import { iconStrokes } from '../lib/card-icons.mjs';
+---
 <aside class="edition-wire" aria-label="News headlines">
-  <a href="/news" class="wire-label"><svg width="16" height="16" fill="none" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 4h12v13H4a2 2 0 0 1-2-2zM14 8h4v7a2 2 0 0 1-2 2h-2M5 8h6m-6 3h6m-6 3h3"/></svg>News</a>
+  <a href="/news" class="wire-label"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" set:html={iconStrokes.news}/>News</a>
   <div class="wire-current" aria-live="polite" aria-atomic="true"><a href="/news">Read the latest in indie building and tech →</a></div>
   <div class="wire-controls" hidden>
     {['Previous', 'Next'].map(label => <button type="button" aria-label={label + ' headline'}><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>)}

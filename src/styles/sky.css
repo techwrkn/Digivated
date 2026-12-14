@@ -14,6 +14,8 @@
     accent-color: var(--sky-blue);
   }
   .launch-rocket { color: var(--sky-ink) !important; }
+  /* On the solid blue launch buttons the rocket's outline turns white. */
+  a.launch-action .launch-rocket { color: #fff !important; }
   .brand-signature {
     width: 118px !important;
     height: auto !important;
@@ -59,6 +61,11 @@
     opacity: 1 !important;
     filter: none !important;
   }
+  /* Duotone navigation icons rest a step softer than their labels and take the
+     label colour on hover and when current. */
+  .navigation-tree :is(a:not([aria-current=page]), summary):not(:hover, :focus-visible) > svg.dg-icon { color: #9aa3b1 !important; }
+  /* The breadcrumb's duotone home sits a small step away from its label. */
+  .site-breadcrumbs .breadcrumb-home-icon { margin-inline-end: 5px !important; vertical-align: -2px; color: #8a96a6; }
   .dg-tabbar a, .dg-tabbar .dg-tabbar-label { color:#506377 !important; }
   .dg-tabbar a[aria-current=page] .dg-tabbar-label { color:var(--sky-link) !important; }
   .dg-tabbar a[aria-current=page] .dg-tabbar-icon,
