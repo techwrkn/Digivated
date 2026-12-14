@@ -215,13 +215,7 @@
   display: flex !important; align-items: center !important; gap: 8px !important; flex: 1 1 320px !important; min-width: 0 !important;
   margin: 0 !important; padding: 0 !important;
 }
-#digivated-root .board-categories {
-  display: flex !important; flex-wrap: nowrap !important; gap: 6px !important; min-width: 0 !important; overflow-x: auto !important;
-  scrollbar-width: none !important; padding: 2px !important; margin: -2px !important;
-  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
-          mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
-}
-#digivated-root .board-categories::-webkit-scrollbar { display: none; }
+#digivated-root .board-categories { gap: 6px !important; min-width: 0 !important; }
 #digivated-root .board-categories > button {
   flex: none !important; height: 32px !important; min-height: 32px !important; padding: 0 12px !important;
   border: 1px solid var(--calm-line) !important; border-radius: 999px !important; background: #fff !important;
@@ -270,11 +264,11 @@
 /* ---------- Launch rows (home, directory, categories) ---------- */
 #digivated-root .dg-row {
   position: relative !important;
-  grid-template-columns: 52px minmax(0, 1fr) auto auto 58px !important;
+  grid-template-columns: 44px minmax(0, 1fr) auto auto 58px !important;
   grid-template-areas: "logo main visit comments vote" !important;
   column-gap: 16px !important; row-gap: 0 !important; align-items: center !important;
   min-height: 0 !important; margin: 0 !important; padding: 16px 18px !important;
-  border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important;
+  border: 0 !important; border-radius: 0 !important; background: #fff !important; box-shadow: none !important;
   transition: background-color .18s var(--calm-ease) !important;
 }
 #digivated-root .dg-row:not(.is-loading) { padding-block: 16px !important; }
@@ -290,7 +284,7 @@
 }
 #digivated-root .dg-row .dg-logo-link { grid-area: logo !important; align-self: center !important; }
 #digivated-root .dg-row .dg-logo {
-  width: 52px !important; height: 52px !important; border-radius: 13px !important;
+  width: 44px !important; height: 44px !important; border-radius: 12px !important;
   box-shadow: 0 0 0 1px var(--calm-line) !important; background: #fff !important;
   transition: transform .28s var(--calm-ease), box-shadow .28s var(--calm-ease) !important;
 }
@@ -338,20 +332,20 @@
 #digivated-root .dg-row .dg-vote .dg-vote-caret { font-size: 11px !important; line-height: 1 !important; transition: transform .2s var(--calm-ease) !important; }
 #digivated-root .dg-row .dg-vote strong { font-size: 15px !important; font-weight: 700 !important; font-variant-numeric: tabular-nums !important; line-height: 1 !important; }
 @media (hover: hover) {
-  #digivated-root .dg-row .dg-vote:hover { border-color: var(--calm-accent) !important; color: var(--calm-accent-ink) !important; background: #fff !important; transform: translateY(-1px); box-shadow: 0 6px 14px -8px rgba(255,91,31,.55) !important; }
+  #digivated-root .dg-row .dg-vote:hover { border-color: var(--calm-ink) !important; transform: translateY(-1px); box-shadow: 0 6px 14px -8px rgba(16,16,24,.35) !important; }
   #digivated-root .dg-row .dg-vote:hover .dg-vote-caret { transform: translateY(-2px); }
 }
 #digivated-root .dg-row .dg-vote:active { transform: scale(.94) !important; }
 #digivated-root .dg-row .dg-vote[aria-pressed="true"] {
-  border-color: var(--calm-accent) !important; background: var(--calm-accent) !important; color: #fff !important;
-  box-shadow: 0 6px 16px -8px rgba(255,91,31,.7) !important;
+  border-color: #9fd9b8 !important; background: transparent !important; color: rgb(8, 116, 62) !important;
+  box-shadow: inset 0 0 0 1px #9fd9b8 !important;
 }
-#digivated-root .dg-row .dg-vote[aria-pressed="true"] :is(strong, .dg-vote-caret) { color: #fff !important; }
+#digivated-root .dg-row .dg-vote[aria-pressed="true"] :is(strong, .dg-vote-caret) { color: rgb(8, 116, 62) !important; }
 #digivated-root .dg-row .dg-vote[data-vote-changed][aria-pressed="true"] { animation: calm-pop .42s var(--calm-ease) !important; }
 #digivated-root .dg-row .dg-vote[aria-busy="true"] { opacity: .7 !important; }
 
 /* Upcoming rows: logo, copy and a single reminder button. */
-#digivated-root .dg-row.dg-row-upcoming { grid-template-columns: 52px minmax(0, 1fr) auto !important; grid-template-areas: "logo main vote" !important; }
+#digivated-root .dg-row.dg-row-upcoming { grid-template-columns: 44px minmax(0, 1fr) auto !important; grid-template-areas: "logo main vote" !important; }
 #digivated-root .dg-row .dg-watch {
   grid-area: vote !important; margin: 0 !important; height: 36px !important; min-height: 36px !important; padding: 0 14px !important;
   border: 1px solid var(--calm-line-2) !important; border-radius: 10px !important; background: #fff !important;
@@ -367,7 +361,7 @@
   background: linear-gradient(90deg, #f1f1f4 0%, #f8f8fa 40%, #f1f1f4 80%) 0 0 / 200% 100% !important;
   animation: calm-shimmer 1.4s linear infinite !important; border-radius: 12px !important;
 }
-#digivated-root .dg-row.is-loading .dg-logo { width: 52px !important; height: 52px !important; }
+#digivated-root .dg-row.is-loading .dg-logo { width: 44px !important; height: 44px !important; }
 #digivated-root .dg-row.is-loading .dg-main { height: 38px !important; width: 60% !important; }
 
 
@@ -444,8 +438,7 @@
   font-size: 15px !important; font-weight: 700 !important; box-shadow: none !important;
   transition: border-color .16s, background-color .16s, color .16s, transform .2s var(--calm-ease) !important;
 }
-#digivated-root .launch-actions .launch-vote:hover { border-color: var(--calm-accent) !important; color: var(--calm-accent-ink) !important; transform: translateY(-1px); }
-#digivated-root .launch-actions .launch-vote[aria-pressed="true"] { background: var(--calm-accent) !important; border-color: var(--calm-accent) !important; color: #fff !important; }
+#digivated-root .launch-actions .launch-vote:hover { border-color: var(--calm-ink) !important; transform: translateY(-1px); }
 #digivated-root .launch-share { grid-area: share !important; display: flex !important; flex-wrap: wrap !important; gap: 6px !important; margin: 10px 0 0 !important; }
 #digivated-root .launch-share > button {
   height: 32px !important; min-height: 32px !important; padding: 0 12px !important; border: 1px solid var(--calm-line) !important;
@@ -643,12 +636,11 @@
 /* ---------- Phones and narrow tablets ---------- */
 @media (max-width: 720px) {
   #digivated-root .dg-row {
-    grid-template-columns: 46px minmax(0, 1fr) 50px !important;
+    grid-template-columns: 44px minmax(0, 1fr) 50px !important;
     grid-template-areas: "logo main vote" !important;
     column-gap: 12px !important; padding: 14px !important;
   }
   #digivated-root .dg-row:not(.is-loading) { padding-block: 14px !important; }
-  #digivated-root .dg-row .dg-logo { width: 46px !important; height: 46px !important; border-radius: 12px !important; }
   #digivated-root .dg-row .dg-logo-link { align-self: start !important; margin-top: 2px !important; }
   #digivated-root .dg-row .dg-main h3 { font-size: 15px !important; }
   #digivated-root .dg-row .dg-tagline { font-size: 13.5px !important; -webkit-line-clamp: 2 !important; }
@@ -656,7 +648,7 @@
   /* The whole row opens the project, so Visit and comments live on its page. */
   #digivated-root .dg-row :is(.dg-visit, .dg-comments) { display: none !important; }
   #digivated-root .dg-row .dg-vote { width: 50px !important; min-width: 50px !important; height: 56px !important; min-height: 56px !important; border-radius: 12px !important; }
-  #digivated-root .dg-row.dg-row-upcoming { grid-template-columns: 46px minmax(0, 1fr) auto !important; }
+  #digivated-root .dg-row.dg-row-upcoming { grid-template-columns: 44px minmax(0, 1fr) auto !important; }
   #digivated-root .dg-row .dg-watch { padding: 0 11px !important; }
   #digivated-root .dg-row .dg-watch small { display: none !important; }
 
