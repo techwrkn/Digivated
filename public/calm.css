@@ -103,9 +103,11 @@
 
 /* ---------- Mobile header and tab bar ---------- */
 @media (max-width: 1000px) {
+  /* No blur on the header: a filter or backdrop-filter here becomes the containing
+     block for the fixed menu drawer inside it and squeezes the drawer into the bar. */
   #digivated-root .dg-shell-bar {
-    background: rgba(255,255,255,.86) !important;
-    -webkit-backdrop-filter: saturate(1.6) blur(14px) !important; backdrop-filter: saturate(1.6) blur(14px) !important;
+    background: rgba(255,255,255,.97) !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
     border-bottom: 1px solid rgba(16,16,24,.06) !important;
   }
   #digivated-root .dg-tabbar {
