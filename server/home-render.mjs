@@ -10,13 +10,14 @@ import { safeSearchHref } from '../src/lib/discovery-search.mjs';
 import { thumbSrc } from '../src/lib/project-thumb.mjs';
 import { cardIconMarkup } from '../src/lib/card-icons.mjs';
 import { projectMarks } from '../src/lib/project-marks.mjs';
+import { projectLinkAttrs, projectVisitHref } from '../src/lib/project-links.mjs';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LIMITS = { current: 10, previous: 5, archive: 5 };
 const MEDAL_FREE = 4;
 const SR_STYLE = 'position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important';
 const local = value => { const href = safeSearchHref(value); return href && href.startsWith('/') ? href : ''; };
-const outbound = value => { try { const url = new URL(safeSearchHref(value)); if (!/^https?:$/.test(url.protocol)) return ''; if (!url.searchParams.has('ref')) url.searchParams.set('ref', 'digivated'); return url.href; } catch { return ''; } };
+const outbound = projectVisitHref;
 const shortDate = value => new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 const weekLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const boardWeek = (stamp, now) => 'Week of ' + weekLabel.format(launchBounds('current', stamp).start).replace(`, ${new Date(now).getUTCFullYear()}`, '');
@@ -64,7 +65,7 @@ export function renderRow(p, key, { fair = false, now = Date.now(), eager = fals
   if (key === 'archive' && Number.isFinite(stamp)) meta.push(`<span>${esc(shortDate(stamp))}</span>`);
   else if (Number.isFinite(stamp) && timeAgo(stamp, now)) meta.push(`<span class="dg-meta-age">${esc(timeAgo(stamp, now))}</span>`);
   const visitUrl = outbound(p.url);
-  const visit = visitUrl ? `<a class="dg-visit" href="${esc(visitUrl)}" target="_blank" rel="noopener" data-visit-project="${esc(p.id)}" data-visit-name="${name}"${local(p.image) ? ` data-visit-image="${esc(local(p.image))}"` : ''} aria-label="Visit ${name} (opens in a new tab)"><span>Visit</span><span class="sr-only" style="${SR_STYLE}"> ${name}</span>${cardIconMarkup('external').replace('<svg ', '<svg class="dg-visit-arrow" ')}</a>` : '';
+  const visit = visitUrl ? `<a class="dg-visit" href="${esc(visitUrl)}"${projectLinkAttrs()} data-visit-project="${esc(p.id)}" data-visit-name="${name}"${local(p.image) ? ` data-visit-image="${esc(local(p.image))}"` : ''} aria-label="Visit ${name} (opens in a new tab)"><span>Visit</span><span class="sr-only" style="${SR_STYLE}"> ${name}</span>${cardIconMarkup('external').replace('<svg ', '<svg class="dg-visit-arrow" ')}</a>` : '';
   const count = Number(p.comments) || 0;
   const comments = `<a class="dg-comments" href="${esc(page)}#feedback" aria-label="Discussion for ${name}, ${count} comment${count === 1 ? '' : 's'}">${cardIconMarkup('comment')}<span>${count}</span></a>`;
   const voteLabel = fresh ? `Upvote ${name}. Counts are hidden during the first 24 hours` : `Upvote ${name}, ${votes} upvote${votes === 1 ? '' : 's'}${period === 'weekly' ? ' this week' : ''}`;

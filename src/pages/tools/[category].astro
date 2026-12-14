@@ -10,7 +10,7 @@ export function getStaticPaths() {
 const { group } = Astro.props;
 const nice = new Intl.NumberFormat('en-US');
 const parts = link => { const url = new URL(link.href); return { name: url.hostname.replace(/^www\./, ''), path: url.pathname === '/' ? '' : url.pathname.replace(/\/$/, '') }; };
-const description = `${nice.format(group.links.length)} handpicked ${group.title} tools and sites for makers, on Digivated.`;
+const description = `${nice.format(group.links.length)} handpicked ${group.title} tools and sites for designers, makers and founders on Digivated. Upvote the ones that helped you.`;
 ---
 <Platform title={`${group.title} tools`} description={description} canonicalPath={`/tools/${group.slug}`}>
 <div class="rl" data-link-directory data-link-locked>

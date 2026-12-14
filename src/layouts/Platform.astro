@@ -25,7 +25,7 @@ const breadcrumb = sectionNames[path] || title;
 const canonicalUrl = new URL(canonicalPath || path, 'https://digivated.com').href;
 const pageType = ['/categories','/discover','/news','/tools','/threads','/community'].includes(path) || path.startsWith('/categories/') || path.startsWith('/tools/') || path === '/category-template' ? 'CollectionPage' : path === '/about' ? 'AboutPage' : 'WebPage';
 const privatePage = ['/dashboard','/notifications','/login','/saved','/emails'].includes(path);
-const pageTitle = path === '/' ? 'Digivated | Indie Product Launch Site' : `${title} · Digivated`;
+const pageTitle = path === '/' ? `Digivated | ${title}` : `${title} · Digivated`;
 const socialTitle = `${title} · Digivated`;
 // Homepage share card.
 // Every page except the homepage uses a light share card: its own for threads, projects, news and creators, otherwise the default (public/share/, built by scripts/build-share-cards.mjs).

@@ -46,6 +46,8 @@ export function renderLlmsTxt() {
     '',
     `Plans: Free is $${PLANS.free.priceUSD} for ${PLANS.free.limit} project and needs a visible Digivated badge. Starter is $${PLANS.starter.priceUSD} once for up to ${PLANS.starter.limit} projects. Pro is $${PLANS.member.priceUSD} once for unlimited projects. Paid plans do not require a badge.`,
     '',
+    'Backlinks: every live launch page links to the maker’s site with a normal dofollow link, on every plan. Launch pages are plain HTML, so the link works without JavaScript.',
+    '',
     '## Main pages',
     '',
     ...pages.map(([path, name, summary]) => `- [${name}](${link(path)}): ${summary}`),

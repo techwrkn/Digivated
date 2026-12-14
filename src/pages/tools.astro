@@ -7,7 +7,7 @@ import '../styles/resource-links.css';
 const nice = new Intl.NumberFormat('en-US');
 const parts = link => { const url = new URL(link.href); return { name: url.hostname.replace(/^www\./,''), path: url.pathname === '/' ? '' : url.pathname.replace(/\/$/,'') }; };
 ---
-<Platform title="Tools for makers" description={`${nice.format(resourceLinkCount)} handpicked tools and sites for designers, makers, and founders. Upvote the ones that helped you.`} canonicalPath="/tools">
+<Platform title="Tools and resources for indie makers" description={`${nice.format(resourceLinkCount)} handpicked tools and sites for designers, makers and founders, sorted into ${resourceGroups.length} categories from AI to analytics. Upvote the ones that helped you.`} canonicalPath="/tools">
 <div class="rl" data-link-directory>
   <section class="dg-hero" aria-labelledby="links-title">
     <div class="dg-hero-copy">

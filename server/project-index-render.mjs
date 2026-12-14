@@ -41,9 +41,9 @@ export function renderProjectIndex(template, projects) {
   const total = groups.reduce((sum, [, list]) => sum + list.length, 0);
   const canonical = `${ORIGIN}/projects`;
   const description = total
-    ? `Browse ${total} independent products by category, with the maker and a short description of each.`
+    ? `Browse all ${total} product${total === 1 ? '' : 's'} launched on Digivated, grouped by category, with the maker and a short description. Open any launch page to visit the product.`
     : 'Browse independent products published on Digivated.';
-  const title = 'All projects · Digivated';
+  const title = 'All launched projects · Digivated';
   const items = groups.flatMap(([, list]) => list).slice(0, 500);
   let html = template
     .replace(/<title>[^<]*<\/title>/, () => `<title>${esc(title)}</title>`)

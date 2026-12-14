@@ -2,7 +2,7 @@ import { loadDirectoryProjects } from './directory-projects.js';
 import { requestCardInteraction } from './card-actions.js';
 import { observeProjectViews } from './project-views.js';
 import { cardIconMarkup } from '../lib/card-icons.mjs';
-import { projectFeedbackHref } from '../lib/project-links.mjs';
+import { projectFeedbackHref, projectVisitHref, setProjectLink } from '../lib/project-links.mjs';
 import { safeSearchHref } from '../lib/discovery-search.mjs';
 import { categoryFromLink } from '../lib/project-taxonomy.mjs';
 import { DIRECTORY_SORTS, sortKeys, filterProjects, sortProjects, sectionLabel, categoryCounts, directoryBoost } from '../lib/directory-sort.mjs';
@@ -34,7 +34,7 @@ const markBadge = key => {
 const appendMarks = (title, project) => { for (const key of projectMarks(project)) title.append(markBadge(key)); };
 const icon = name => { const t = document.createElement('template'); t.innerHTML = cardIconMarkup(name); return t.content.firstElementChild; };
 const local = value => { const href = safeSearchHref(value); return href && href.startsWith('/') ? href : ''; };
-const outbound = value => { try { const url = new URL(safeSearchHref(value)); if (!/^https?:$/.test(url.protocol)) return ''; if (!url.searchParams.has('ref')) url.searchParams.set('ref', 'digivated'); return url.href; } catch { return ''; } };
+const outbound = projectVisitHref;
 const pageOf = p => /^\/projects\/(?:listing\/)?[a-z0-9][a-z0-9-]*$/.test(p.pageUrl || '') ? p.pageUrl : '';
 const liked = p => { if (p.liked !== undefined) return p.liked; try { return localStorage.getItem('digivated:liked:project:' + p.id) === '1'; } catch { return false; } };
 const pad = n => String(n).padStart(2, '0');
@@ -43,7 +43,7 @@ function visitLink(p, className) {
   const href = outbound(p.url);
   if (!href) return null;
   const link = el('a', null, className);
-  link.href = href; link.target = '_blank'; link.rel = 'noopener';
+  setProjectLink(link, href);
   link.dataset.visitProject = p.id; link.dataset.visitName = p.name;
   if (local(p.image)) link.dataset.visitImage = local(p.image);
   return link;

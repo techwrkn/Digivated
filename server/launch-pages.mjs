@@ -5,7 +5,7 @@ import { projectDisplayLogo } from './project-display-logo.mjs';
 import { projectPricingOptions } from '../src/lib/project-pricing.mjs';
 import { projectMarks, PROJECT_MARK_LABEL } from '../src/lib/project-marks.mjs';
 import { projectCategory } from '../src/lib/project-taxonomy.mjs';
-import { categoryPath, clipText, creatorPath, projectPathFor } from '../src/lib/public-slug.mjs';
+import { categoryPath, clipPhrase, clipText, creatorPath, projectPathFor } from '../src/lib/public-slug.mjs';
 import { thumbSrc } from '../src/lib/project-thumb.mjs';
 import { readFile } from 'node:fs/promises';
 import { safeUrl } from '../src/data/community.mjs';
@@ -14,6 +14,7 @@ import { idForSlug, loadProjectSlugMap } from './slug-index.mjs';
 import { AdminError } from './admin-auth.mjs';
 import { redisClient, validateSubmission } from './submissions.mjs';
 import { launchSchemaScript } from './launch-schema.mjs';
+import { projectLinkAttrs } from '../src/lib/project-links.mjs';
 export const ctaLabels = ['Visit project', 'Try the app', 'Join the waitlist'];
 const clean = (value, max, required = false) => {
   if (typeof value !== 'string' || value.trim().length > max || (required && !value.trim())) throw new AdminError(400, 'Check the launch page fields.');
@@ -48,14 +49,24 @@ export function launchPublic(record, draft = false) {
   return { sponsored:record.promotion?.verified === true, featured:record.status === 'featured', id:record.id, slug:record.slug || pageSlug(record), name:record.name, description:record.description, creator:record.creator, category:projectCategory(record), website:safeUrl(record.url), pricing:record.pricing, date:record.date, publishedAt:record.publishedAt, bio:page.bio || '', logo:draft ? '' : projectDisplayLogo(record), ctaLabel:page.ctaLabel || 'Visit project', ctaUrl:safeUrl(page.ctaUrl || record.url), socialUrl:safeUrl(record.socialUrl), image:record.image ? (draft ? record.image : `/api/project-page?slug=${record.slug}&asset=primary`) : '', alt:page.alt || `${record.name} screenshot`, hasPrimaryScreenshot: Boolean(record.image && page.alt), gallery:(page.gallery || []).map((item,index)=>({alt:item.alt,image:draft?item.image:`/api/project-page?slug=${record.slug}&asset=${index}`})) };
 }
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// With " · Digivated" the whole title stays under 70 characters, so search results show it in full.
+const TITLE_MAX = 58;
 export function launchHeadline(item) {
-  const name = String(item?.name || '').trim();
+  const name = String(item?.name || '').replace(/\s+/g, ' ').trim();
   const source = String(item?.bio || item?.description || '').replace(/\s+/g, ' ').trim();
-  if (!name) return clipText(source, 70) || 'Project';
-  if (!source || source.toLowerCase() === name.toLowerCase()) return name;
-  const tagline = clipText(source, 60);
-  if (tagline.toLowerCase().startsWith(name.toLowerCase())) return clipText(tagline, 80);
-  return clipText(`${name}: ${tagline}`, 80);
+  if (!name) return clipPhrase(source, TITLE_MAX) || 'Project';
+  if (!source || source.toLowerCase() === name.toLowerCase()) return clipPhrase(name, TITLE_MAX);
+  if (source.toLowerCase().startsWith(name.toLowerCase())) return clipPhrase(source, TITLE_MAX);
+  const room = TITLE_MAX - name.length - 2;
+  return room < 20 ? clipPhrase(name, TITLE_MAX) : `${name}: ${clipPhrase(source, room)}`;
+}
+// The maker's description, with who made it and where it is listed when there is room.
+export function projectMetaDescription(item, categoryName = '') {
+  const base = clipPhrase(item?.description, 155);
+  if (!base || base.length >= 110) return base;
+  const creator = String(item?.maker?.name || item?.creator || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  const context = [creator ? `Made by ${creator}.` : '', categoryName ? `Listed in ${categoryName} on Digivated.` : 'Launched on Digivated.'].filter(Boolean).join(' ');
+  return clipPhrase(`${base}${/[.!?]$/.test(base) ? '' : '.'} ${context}`, 160);
 }
 function relatedSummary(value) {
   const summary = String(value || '').trim().replace(/\s+/g, ' ');
@@ -148,7 +159,7 @@ export async function renderLaunch(item, { draft = false, origin = 'https://digi
     <h2 id="launch-details-title">Project details</h2>
     <dl class="launch-facts">
       <div><dt>Category</dt><dd><a href="${e(categoryHref)}">${e(categoryName)}</a></dd></div>
-      ${website && website !== destination ? `<div><dt>Website</dt><dd><a href="${e(website)}" target="_blank" rel="noopener noreferrer"${visitAttrs}>${e(new URL(website).hostname)} ${cardIconMarkup('external')}</a></dd></div>` : ''}
+      ${website && website !== destination ? `<div><dt>Website</dt><dd><a href="${e(website)}"${projectLinkAttrs()}${visitAttrs}>${e(new URL(website).hostname)} ${cardIconMarkup('external')}</a></dd></div>` : ''}
       ${projectPricingOptions.includes(item.pricing) ? `<div><dt>Pricing</dt><dd>${e(item.pricing)}</dd></div>` : ''}
       ${listedDate ? `<div><dt>${item.publishedAt ? 'Published' : 'Submitted'}</dt><dd><time datetime="${listedDate.toISOString().slice(0,10)}">${e(listedDate.toLocaleDateString('en-US',{dateStyle:'medium',timeZone:'UTC'}))}</time></dd></div>` : ''}
     </dl>
@@ -187,7 +198,7 @@ export async function renderLaunch(item, { draft = false, origin = 'https://digi
           ${marks ? `<p class="launch-labels">${marks}</p>` : ''}
         </div>
         <div class="launch-actions">
-          ${destination ? `<a class="button primary" href="${e(destination)}" target="_blank" rel="noopener noreferrer"${visitAttrs}>${e(item.ctaLabel)} ${cardIconMarkup('external')}</a>` : '<p>Project link currently unavailable.</p>'}
+          ${destination ? `<a class="button primary" href="${e(destination)}"${projectLinkAttrs()}${visitAttrs}>${e(item.ctaLabel)} ${cardIconMarkup('external')}</a>` : '<p>Project link currently unavailable.</p>'}
           ${vote}
         </div>
         ${shareControls}
@@ -206,14 +217,17 @@ export async function renderLaunch(item, { draft = false, origin = 'https://digi
   if(draft) shell=shell.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
   const templateSchema=shell.match(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/i)?.[1]||'';
   shell=shell.replace(/<script\b[^>]*type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/i,'');
-  const schema=draft?'':launchSchemaScript({ item, canonical, description:metaDescription(item.description), templateSchema });
+  const shareImage = !draft && (item.image || item.logo) ? new URL(item.image || item.logo, origin).href : '';
+  const schema=draft?'':launchSchemaScript({ item, canonical, description:metaDescription(item.description), templateSchema,
+    category: { name: categoryName, url: new URL(categoryHref, origin).href }, image: shareImage,
+    author: maker ? { name: maker.name, url: new URL(makerHref, origin).href } : (String(item.creator || '').trim() ? { name: String(item.creator).trim() } : null) });
   const substitutions = {
-    LAUNCH_TITLE:e(launchHeadline(item)), LAUNCH_DESCRIPTION:e(metaDescription(item.description)),
+    LAUNCH_TITLE:e(launchHeadline(item)), LAUNCH_DESCRIPTION:e(projectMetaDescription(item, categoryName)),
     'launch-template':e(canonical),
     'digivated-tech-markets-banner.png':e((item.image || item.logo) && !draft ? new URL(item.image || item.logo,origin).href : `${origin}/digivated-tech-markets-banner.png`)
   };
   // Share the project's own artwork when it has one; otherwise keep the Digivated launch card.
-  const shareArt = !draft && (item.image || item.logo) ? new URL(item.image || item.logo, origin).href : '';
+  const shareArt = shareImage;
   if (shareArt) shell = shell
     .replace(/(<meta\b[^>]*(?:property|name)="(?:og:image|twitter:image)"[^>]*content=")https:\/\/digivated\.com\/share\/launch\.png(")/g, (_, start, end) => `${start}${e(shareArt)}${end}`)
     .replace(/<meta\b[^>]*property="og:image:(?:width|height|type)"[^>]*>/g, '');

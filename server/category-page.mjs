@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { projectCategories, legacyProjectCategories } from '../src/data/community.mjs';
 import { projectCategory } from '../src/lib/project-taxonomy.mjs';
-import { categoryPath, categorySlug, clipText } from '../src/lib/public-slug.mjs';
+import { categoryPath, categorySlug } from '../src/lib/public-slug.mjs';
 import { projectPublic } from './admin-store.mjs';
 import { loadProjectSlugMap } from './slug-index.mjs';
 import { redisClient } from './submissions.mjs';
@@ -46,15 +46,30 @@ export function renderCategoryIndex(template, projects) {
   return template.replace(/<!--CATEGORY_INDEX-->[\s\S]*?<!--\/CATEGORY_INDEX-->/, `<!--CATEGORY_INDEX-->${links}<!--/CATEGORY_INDEX-->`);
 }
 
+// "Browse 12 AI Agents products launched by indie makers on Digivated, including A, B and C."
+// Names are added only while the whole description stays within 160 characters.
+export function categoryDescription(name, names) {
+  const count = names.length;
+  const lead = `Browse ${count} ${name} product${count === 1 ? '' : 's'} launched by indie makers on Digivated`;
+  const tail = ' Each launch page links to the product.';
+  const list = items => items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
+  let shown = [];
+  for (const item of names.slice(0, 6)) {
+    const next = [...shown, item];
+    if (`${lead}, including ${list(next)}.${tail}`.length > 160) break;
+    shown = next;
+  }
+  const text = `${lead}${shown.length ? `, including ${list(shown)}` : ''}.`;
+  return `${text}${text.length + tail.length <= 160 ? tail : ''}`;
+}
+
 export function renderCategoryDetail(template, name, projects) {
   const path = categoryPath(name);
   const names = projects.map(project => project.name).filter(Boolean);
-  const description = names.length
-    ? clipText(`${name} products on Digivated, including ${names.slice(0, 8).join(', ')}.`)
-    : `No published products in ${name} yet. Browse the full directory on Digivated.`;
-  const title = `${name} products`;
+  const description = names.length ? categoryDescription(name, names) : `No published products in ${name} yet. Browse the full directory on Digivated.`;
+  const title = `${name} products by indie makers`;
   const list = names.length
-    ? `<ol class="dg-dir-list dg-list-rows dg-project-list">${directoryRows(projects, { limit: 60 })}</ol><p><a href="/projects">See every project</a></p>`
+    ? `<h2 class="sr-only">${esc(name)} products</h2><ol class="dg-dir-list dg-list-rows dg-project-list">${directoryRows(projects, { limit: 60 })}</ol><p><a href="/projects">See every project</a></p>`
     : `<p>No published products in this category yet. <a href="/projects">Browse all projects</a> or <a href="/categories">see every category</a>.</p>`;
   const schema = names.length ? `<script type="application/ld+json">${JSON.stringify({
     '@context': 'https://schema.org',

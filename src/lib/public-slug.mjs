@@ -83,6 +83,26 @@ export function categoryPath(name) {
 
 // Search snippets cut on a word boundary. No ellipsis character: a clipped
 // description should end on a whole word.
+// Words that read badly at the end of a cut title or description.
+const DANGLING = new Set('a an and as at about after before by can for from in into is are be it its of on or our over per so than that the their to under up via we with within without you your'.split(' '));
+
+// Like clipText, but keeps whole sentences when they fit and never ends on a dangling word,
+// so titles and descriptions read as finished phrases.
+export function clipPhrase(value, max = 155) {
+  const plain = String(value || '').replace(/\s+/g, ' ').trim();
+  if (plain.length <= max) return plain;
+  let whole = '';
+  for (const sentence of plain.match(/[^.!?]+[.!?]+(?=\s|$)/g) || []) {
+    const next = `${whole} ${sentence.trim()}`.trim();
+    if (next.length > max) break;
+    whole = next;
+  }
+  if (whole.length >= Math.min(40, Math.floor(max * 0.4))) return whole;
+  const words = clipText(plain, max).split(' ');
+  while (words.length > 2 && DANGLING.has(words.at(-1).toLowerCase().replace(/[^a-z]/g, ''))) words.pop();
+  return words.join(' ').replace(/[\s,;:.|/\\-]+$/g, '');
+}
+
 export function clipText(value, max = 155) {
   const plain = String(value || '').replace(/\s+/g, ' ').trim();
   if (plain.length <= max) return plain;
