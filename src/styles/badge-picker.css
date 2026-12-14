@@ -1,6 +1,5 @@
 @layer calm {
   #digivated-root #main .fl-badges.is-simple {
-    container: badges / inline-size;
     min-width: 0;
     grid-template-columns: minmax(0, 1fr) !important;
   }
@@ -38,7 +37,7 @@
     overflow-wrap: anywhere !important;
   }
   #digivated-root #main .fl-badge-code [hidden] { display: none !important; }
-  @container badges (max-width: 355px) {
+  @media (max-width: 520px) {
     #digivated-root #main .fl-badges .fl-badge-chooser { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
     #digivated-root #main .fl-badges .fl-badge-card :is(.fl-badge-bar, .fl-badge-actions) {
       display: grid !important;
