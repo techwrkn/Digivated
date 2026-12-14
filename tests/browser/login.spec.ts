@@ -363,15 +363,16 @@ for (const width of [390,1440]) test(`New Launch matches the homepage and opens 
   await expect(button).toHaveAccessibleName('New Launch');
   await expect(button).toHaveAttribute('href','/launch');
   await expect(button.locator('svg')).toBeVisible();
-  const gradient=await page.locator('.dg-launch-cta').evaluate(el=>getComputedStyle(el).backgroundImage);
+  const hero=page.locator('.dg-launch-cta');
   await expect(page.locator('.dg-workspace-content')).toHaveCSS('background-color','rgb(255, 255, 255)');
-  expect(gradient).toContain('linear-gradient');
-  expect(gradient).toContain('rgb(167, 216, 255)');
-  await expect(button).toHaveCSS('background-image',gradient);
+  for(const action of [hero,button]){
+    await expect(action).toHaveCSS('background-image','none');
+    await expect(action).toHaveCSS('background-color','rgb(203, 230, 255)');
+  }
   const label=button.locator('.dg-launch-cta-label');
   await expect(label).toHaveCSS('color','rgb(18, 53, 80)');
   await button.hover();
-  await expect(button).toHaveCSS('background-image',/rgb\(188, 226, 255\)/);
+  await expect(button).toHaveCSS('background-color','rgb(185, 220, 251)');
   await expect(label).toHaveCSS('color','rgb(18, 53, 80)');
   await page.keyboard.press('Tab');
   await button.focus();

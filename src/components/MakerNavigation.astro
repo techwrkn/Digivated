@@ -1,5 +1,5 @@
 ---
-import UiIcon from './UiIcon.astro';
+import NavigationIcon from './NavigationIcon.astro';
 import '../styles/maker-navigation.css';
 
 const { submitting = false } = Astro.props;
@@ -14,16 +14,16 @@ const sections = [
   {submitting ? (
     <div class="maker-navigation-sections">
       <span class="maker-nav-thumb" aria-hidden="true"></span>
-      {sections.map(({ label, href, icon }) => <a href={href}><UiIcon name={icon} size={16}/><span class="maker-nav-label">{label}</span></a>)}
+      {sections.map(({ label, href, icon }) => <a href={href}><NavigationIcon name={icon} size={16}/><span class="maker-nav-label">{label}</span></a>)}
     </div>
   ) : (
     <div class="maker-navigation-sections" role="tablist" aria-label="Dashboard sections">
       <span class="maker-nav-thumb" aria-hidden="true"></span>
       {sections.map(({ id, label, icon }, index) => (
-        <button type="button" role="tab" id={`account-tab-${id}`} aria-controls={`account-panel-${id}`} aria-selected={index === 0 ? 'true' : 'false'} tabindex={index === 0 ? 0 : -1} data-account-tab={id}><UiIcon name={icon} size={16}/><span class="maker-nav-label">{label}</span></button>
+        <button type="button" role="tab" id={`account-tab-${id}`} aria-controls={`account-panel-${id}`} aria-selected={index === 0 ? 'true' : 'false'} tabindex={index === 0 ? 0 : -1} data-account-tab={id}><NavigationIcon name={icon} size={16}/><span class="maker-nav-label">{label}</span></button>
       ))}
     </div>
   )}
-  <a class="maker-navigation-launch" id={submitting ? undefined : 'account-submit-cta'} href="/launch" aria-current={submitting ? 'page' : undefined}><UiIcon name="plus" size={15}/>New Launch</a>
+  <a class="maker-navigation-launch" id={submitting ? undefined : 'account-submit-cta'} href="/launch" aria-current={submitting ? 'page' : undefined}><NavigationIcon name="plus" size={15}/>New Launch</a>
 </nav>
 <script>import '../scripts/maker-navigation.js';</script>
