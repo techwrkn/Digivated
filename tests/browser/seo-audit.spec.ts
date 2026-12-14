@@ -90,7 +90,7 @@ test('project, category and profile pages stay search ready with real-length con
   const project = auditHtml('/projects/tldw', res.body);
   expectSearchReady(project);
   expect(project.title).toBe('TLDW: Watch a long video as a short brief you can skim · Digivated');
-  const visit = res.body.match(/<a class="button primary" href="https:\/\/tldw\.example\/"[^>]*>/)?.[0] ?? '';
+  const visit = res.body.match(/<a class="btn primary large launch-visit" href="https:\/\/tldw\.example\/"[^>]*>/)?.[0] ?? '';
   expect(visit).toContain('rel="noopener"');
   expect(visit).toContain('referrerpolicy="strict-origin-when-cross-origin"');
   expect(visit).not.toMatch(/nofollow|ugc|sponsored|noreferrer/);
