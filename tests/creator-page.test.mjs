@@ -29,7 +29,7 @@ test('creator HTML only exposes public name and bio and ignores auth and unrelat
  assert.equal(res.statusCode,301);assert.equal(res.headers.Location,'/creator/maker');
  assert.equal(commands[0][0],'GET');assert.equal(res.body,undefined);
  const page=response();await handler({method:'GET',url:res.headers.Location},page);
- assert.equal(page.statusCode,200);assert.ok(page.body.includes('<title>Maker · Digivated</title>'));assert.equal(page.body.includes('private@example.com'),false);
+ assert.equal(page.statusCode,200);assert.ok(page.body.includes('<title>Maker: profile and projects · Digivated</title>'));assert.equal(page.body.includes('private@example.com'),false);
  assert.equal(page.headers['Cache-Control'],'private, no-store');
 });
 test('every named profile is public; missing, unnamed and invalid profiles return noindex 404',async()=>{

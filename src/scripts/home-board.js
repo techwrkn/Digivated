@@ -6,6 +6,7 @@ import { boostVotes } from '../lib/feedback-score.mjs';
 import { safeSearchHref } from '../lib/discovery-search.mjs';
 import { cardIconMarkup } from '../lib/card-icons.mjs';
 import { projectMarks } from '../lib/project-marks.mjs';
+import { projectVisitHref, setProjectLink } from '../lib/project-links.mjs';
 import { projectLogo } from './project-logo.js';
 import { matchesQuery } from '../lib/directory-sort.mjs';
 import { showToast } from './motion.js';
@@ -27,7 +28,7 @@ const markBadge = key => {
 const appendMarks = (title, project) => { for (const key of projectMarks(project)) title.append(markBadge(key)); };
 const icon = name => { const t = document.createElement('template'); t.innerHTML = cardIconMarkup(name); return t.content.firstElementChild; };
 const local = value => { const href = safeSearchHref(value); return href && href.startsWith('/') ? href : ''; };
-const outbound = value => { try { const url = new URL(safeSearchHref(value)); if (!/^https?:$/.test(url.protocol)) return ''; if (!url.searchParams.has('ref')) url.searchParams.set('ref', 'digivated'); return url.href; } catch { return ''; } };
+const outbound = projectVisitHref;
 const liked = p => { if (p.liked !== undefined) return p.liked; try { return localStorage.getItem('digivated:liked:project:' + p.id) === '1'; } catch { return false; } };
 const shortDate = value => new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 // Compact age for row meta: "5h ago", "3d ago", "2w ago". Empty for future or invalid times.
@@ -44,7 +45,7 @@ const number = new Intl.NumberFormat('en-US');
 const canAnimate = () => !reduced.matches && document.documentElement.hasAttribute('data-motion-ready');
 
 function visitAttrs(link, p) {
-  link.href = outbound(p.url); link.target = '_blank'; link.rel = 'noopener';
+  setProjectLink(link, outbound(p.url));
   link.dataset.visitProject = p.id; link.dataset.visitName = p.name;
   if (local(p.image)) link.dataset.visitImage = local(p.image);
   return link;

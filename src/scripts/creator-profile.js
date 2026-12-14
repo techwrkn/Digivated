@@ -1,6 +1,6 @@
 import { humanError } from '../lib/human-error.mjs';
 import {accountSession} from './account-session.js';
-import {projectFeedbackHref} from '../lib/project-links.mjs';
+import {projectFeedbackHref,setProjectLink} from '../lib/project-links.mjs';
 import {projectMarks} from '../lib/project-marks.mjs';
 import {paintMakerBadges} from './maker-badges-view.js';
 import {brandFor,brandSvg} from '../lib/social-brands.mjs';
@@ -237,13 +237,13 @@ else (async()=>{
  const dayLabel=value=>{const time=Date.parse(value||'');return Number.isFinite(time)?new Date(time).toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'}):'';};
  for(const project of projects){const article=document.createElement('article'),link=document.createElement('a'),title=document.createElement('h3'),description=document.createElement('p'),meta=document.createElement('span'),feedback=document.createElement('a');
  article.className='creator-project';const page=/^\/[a-z0-9]/i.test(String(project.pageUrl||''))?project.pageUrl:'';const outside=safeUrl(project.url);
- link.className='creator-project-main';link.href=page||outside||'/discover';if(!page&&outside){link.target='_blank';link.rel='noopener noreferrer';}
+ link.className='creator-project-main';link.href=page||outside||'/discover';if(!page&&outside)setProjectLink(link,outside);
  const logo=document.createElement('span');logo.className='creator-project-logo';logo.setAttribute('aria-hidden','true');logo.textContent=String(project.name||'P').slice(0,1).toUpperCase();
  if(/^\/[a-z0-9]/i.test(String(project.image||''))||safeUrl(project.image)){const image=document.createElement('img');image.src=project.image;image.alt='';image.loading='lazy';image.decoding='async';image.addEventListener('error',()=>image.remove(),{once:true});logo.append(image);}
  const copy=document.createElement('span');copy.className='creator-project-copy';
  title.textContent=project.name;for(const key of projectMarks(project)){const badge=document.createElement('span');badge.className=key==='member'?'dg-badge dg-badge-member':'dg-badge';if(key==='member'){const mark=document.createElement('span');mark.className='dg-member-mark';mark.setAttribute('aria-hidden','true');badge.append(mark);}badge.append(key==='member'?'Pro':key==='spot'?'Spot':key==='fresh'?'New this week':'↗ Rising');title.append(badge);}description.textContent=project.description;meta.className='creator-activity-date';meta.textContent=[project.category,dayLabel(project.publishedAt||project.date)].filter(Boolean).join(' · ')||'Published project';copy.append(title,description,meta);link.append(logo,copy);
  const actions=document.createElement('div');actions.className='creator-project-actions';feedback.className='creator-feedback-link';feedback.href=projectFeedbackHref(project.id,project.pageUrl);feedback.textContent='Give feedback';actions.append(feedback);
- if(outside){const visit=document.createElement('a');visit.className='creator-project-visit';visit.href=outside;visit.target='_blank';visit.rel='noopener noreferrer';visit.textContent='Visit ↗';visit.setAttribute('aria-label',`Visit ${project.name} (opens a new tab)`);actions.append(visit);}
+ if(outside){const visit=document.createElement('a');visit.className='creator-project-visit';setProjectLink(visit,outside);visit.textContent='Visit ↗';visit.setAttribute('aria-label',`Visit ${project.name} (opens a new tab)`);actions.append(visit);}
  article.append(link,actions);list.append(article);}
  const tabs = [...document.querySelectorAll('[data-profile-tab]')];
  for (const tab of tabs) {

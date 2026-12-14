@@ -15,7 +15,7 @@ for(const width of [375,1440])test(`server-rendered creator metadata preserves t
  });
  const response=await page.goto('http://127.0.0.1:4321/creator?id='+id);
  const source=await response!.text();
- expect(source).toContain('<title>SEO Test Maker · Digivated</title>');
+ expect(source).toContain('<title>SEO Test Maker: profile and projects · Digivated</title>');
  expect(source).toContain('https://digivated.com'+creatorPath({id,name:profile.name}));
  await expect(page.locator('#creator-title')).toHaveText(profile.name);
  await expect(page.locator('#creator-bio')).toHaveText(profile.bio);

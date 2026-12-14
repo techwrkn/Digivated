@@ -1,5 +1,5 @@
 import { isPublicProfile } from './profile-visibility.mjs';
-import { creatorPath } from '../src/lib/public-slug.mjs';
+import { clipPhrase, creatorPath } from '../src/lib/public-slug.mjs';
 import { idForSlug, loadCreatorSlugMap } from './slug-index.mjs';
 import { readFile } from 'node:fs/promises';
 import { redisClient } from './submissions.mjs';
@@ -8,15 +8,23 @@ const origin = 'https://digivated.com';
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 
+// The bio, then a short pointer to the profile when there is room, kept within 160 characters.
+function creatorDescription(name, bio) {
+  const text = clipPhrase(bio, 150) || `${name} builds and shares projects on Digivated.`;
+  const ending = /[.!?]$/.test(text) ? text : `${text}.`;
+  const more = ` See ${name}'s projects and posts on Digivated.`;
+  return ending.length < 110 && ending.length + more.length <= 160 ? ending + more : ending;
+}
+
 // Render the existing built page so CSS, script hooks, and interactions stay identical.
 export function renderCreatorPage(template, { id, profile, path = '', status = 200 }) {
   const available = status === 200 && profile;
   const profilePath = available ? (path || creatorPath({ id, name: profile.name })) : '/creator';
   const canonical = `${origin}${profilePath}`;
   const name = available ? String(profile.name || 'Creator') : 'Creator profile';
-  const title = `${name} · Digivated`;
+  const title = available ? `${name}: profile and projects · Digivated` : `${name} · Digivated`;
   const bio = available ? String(profile.bio || 'Building and sharing on Digivated.') : '';
-  const description = available ? (bio || `Projects and posts by ${name} on Digivated.`).replace(/\s+/g, ' ').slice(0, 180) : 'Explore the builders on Digivated.';
+  const description = available ? creatorDescription(name, bio) : 'Explore the builders on Digivated.';
   let html = template.replace(/<title>[^<]*<\/title>/, () => `<title>${escape(title)}</title>`)
     .replace(/<link\b[^>]*rel="canonical"[^>]*>/, () => `<link rel="canonical" href="${escape(canonical)}">`)
     .replace(/<meta\b[^>]*(?:name|property)="(description|og:description|twitter:description|og:title|twitter:title|og:url)"[^>]*>/g,

@@ -55,7 +55,9 @@ test('category pages are unique documents with product links in the HTML', async
   const detail = response();
   await handler({ method: 'GET', url: '/categories/ai-agents' }, detail);
   assert.equal(detail.statusCode, 200);
-  assert.match(detail.body, /<title>AI Agents products · Digivated<\/title>/);
+  assert.match(detail.body, /<title>AI Agents products by indie makers · Digivated<\/title>/);
+  assert.match(detail.body, /name="description" content="Browse 1 AI Agents product launched by indie makers on Digivated, including TLDW\. Each launch page links to the product\."/);
+  assert.match(detail.body, /<h1>AI Agents<\/h1><h2 class="sr-only">|<h2 class="sr-only">AI Agents products<\/h2>/);
   assert.match(detail.body, /<h1>AI Agents<\/h1>/);
   assert.match(detail.body, /rel="canonical" href="https:\/\/digivated.com\/categories\/ai-agents"/);
   assert.match(detail.body, /href="\/projects\/tldw"/);

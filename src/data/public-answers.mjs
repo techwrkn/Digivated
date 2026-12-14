@@ -45,8 +45,8 @@ export const faq = [
   },
   {
     id: 'backlink',
-    question: 'Does a Digivated launch link to my new product?',
-    answer: `Yes. Your listing and the Visit button link to your site. We can’t guarantee traffic, search rankings or sales.`,
+    question: 'Do I get a dofollow backlink from Digivated?',
+    answer: `Yes. Every live launch page links to your site with a normal dofollow link, on every plan. Visit buttons on the board and in the directory link there too. We can’t guarantee traffic, search rankings or sales.`,
   },
   {
     id: 'price',
