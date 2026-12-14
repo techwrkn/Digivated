@@ -15,6 +15,9 @@ for(const width of [320,390,768,1440])test(`launch explanation and rolling pulse
  for(const [selector,value] of [['[data-stat-products]','79'],['[data-site-online]','9'],['[data-site-visits]','12,013']])await metric(page,selector,value);
  await expect(page.locator('[data-site-visits]')).toHaveAttribute('aria-label','12,013');
  await expect(page.locator('[data-home-metric] .dg-roll-track')).toHaveCount(3);
+ const phrases=page.locator('#dg-home-title .hero-phrase');
+ await expect(phrases).toHaveText(['Launch it.', 'Get seen.']);
+ await expect(phrases.first()).toHaveCSS('animation-name','home-arrive');
  const before=await page.locator('.dg-hero-panel').boundingBox();
  const actions=await page.locator('.dg-hero-actions').boundingBox();
  // Stats sit centered under the single New Launch button.
@@ -37,6 +40,8 @@ test('metrics settle on real values through repeated updates, digit boundaries a
 });
 test('reduced motion keeps real activity counts without animated strips',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});await setup(page);
+ await expect(page.locator('.hero-phrase').first()).toHaveCSS('animation-name','none');
+ await expect(page.locator('.dg-hero-stat').first()).toHaveCSS('animation-name','none');
  await metric(page,'[data-site-visits]','12,013');
  await expect(page.locator('[data-site-visits]')).toHaveAttribute('aria-label','12,013');
  await expect(page.locator('.dg-roll-strip.is-moving')).toHaveCount(0);

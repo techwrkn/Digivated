@@ -98,7 +98,7 @@ test('public and account layouts use a static background without decorative canv
  for (const path of ['/', '/discover', '/threads', '/news', '/tools', '/login', '/dashboard', '/start', '/launch']) {
   await page.goto(base + path);
   await expect(page.locator('[data-site-backdrop], [data-ascii-field], .ascii-ambient, .ascii-rule')).toHaveCount(0);
-  await expect(page.locator('body')).toHaveCSS('background-image', /^linear-gradient/);
+  await expect(page.locator('body')).toHaveCSS('background-image', 'none');
  }
 });
 
@@ -109,7 +109,7 @@ test('search stays usable in forced colors', async ({ page }) => {
  await expect(page.locator('#unified-search-input')).toBeFocused();
 });
 
-test('the centered homepage search sits directly on the page background', async ({ page }) => {
+test('the centered homepage leads into launch search below the activity counts', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(base + '/');
   const hero = page.locator('[data-discovery-hero]');
@@ -121,7 +121,10 @@ test('the centered homepage search sits directly on the page background', async 
   const title = (await hero.getByRole('heading').boundingBox())!;
   const frame = (await page.locator('#main').boundingBox())!;
   expect(title.x + title.width / 2).toBeCloseTo(frame.x + frame.width / 2, 0);
-  await expect(hero.getByRole('searchbox')).toBeVisible();
+  const search = page.locator('#dg-launch-search');
+  await expect(search).toBeVisible();
+  const panel = (await page.locator('.dg-hero-panel').boundingBox())!;
+  expect((await search.boundingBox())!.y).toBeGreaterThan(panel.y + panel.height);
 });
 
 test('sidebar and launch actions work with reduced motion and no hydrated visual effects', async ({page}) => {

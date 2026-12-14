@@ -42,6 +42,11 @@
 
   /* Phones and tablets: the site menu becomes a side drawer over a soft, blurred page. */
   @media (max-width: 1119px) {
+    /* Keep the native toggle reachable until the drawer close button is enhanced. */
+    #digivated-root .dg-shell-disclosure[open]:has([data-menu-close][hidden]) > .site-menu-trigger {
+      position: relative !important;
+      z-index: 3 !important;
+    }
     /* A view-transition name would clip the backdrop blur to the header, so drop it while open. */
     #digivated-root .dg-shell:has(.dg-shell-disclosure[open]) { view-transition-name: none !important; }
     #digivated-root .dg-shell-disclosure[open]::before {

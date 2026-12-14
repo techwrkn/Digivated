@@ -41,8 +41,11 @@ test('homepage stats fit at narrow sizes and between the desktop sidebars', asyn
   await expect(stats.locator('[data-home-metric]')).toHaveCount(3);
   await expect(stats.locator('time')).toHaveCount(0);
 
-  for (const width of [320, 390, 681, 1200, 1366, 1440]) {
+  for (const width of [320, 390, 520, 681, 1200, 1366, 1440]) {
     await page.setViewportSize({ width, height: 900 });
+    const launch = (await page.locator('.dg-launch-cta').boundingBox())!;
+    const skyline = (await page.locator('.rise-field').boundingBox())!;
+    if (skyline.width < 520) expect(skyline.y).toBeGreaterThan(launch.y + launch.height);
     if (width < 680) await expect(page.locator('#dg-launch-search')).toHaveCSS('font-size', '16px');
     for (const counts of [['72', '2', '8,701'], ['12,345', '987', '1,234,567']]) {
       const layout = await stats.evaluate((grid, values) => {

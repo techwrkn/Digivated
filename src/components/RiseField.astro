@@ -95,9 +95,9 @@ function build(cols: number, rows: number, seedStart: number, pads: number[], he
 }
 
 // Phones: one rocket pad, a short row of builds climbing to the right.
-const compact = build(34, 13, 7, [0.58], t => 1.5 + 5.5 * Math.pow(t, 1.3), -3400);
-// Desktop and tablet: three pads across a wide yard; one launches every few seconds.
-const wide = build(96, 13, 11, [0.16, 0.5, 0.83], t => 1.6 + 5 * Math.pow(t, 1.2) + 1.2 * Math.sin(t * 9), -3400);
+const compact = build(48, 13, 7, [0.09], t => 1 + 5 * Math.pow(Math.abs(t * 2 - 1), 2), -3400);
+// Desktop and tablet: two pads across a wide yard; one launches every few seconds.
+const wide = build(96, 13, 11, [0.1, 0.90], t => 1.2 + 6 * Math.pow(Math.abs(t * 2 - 1), 2), -3400);
 ---
 
 <div class="rise-field" aria-hidden="true">
@@ -140,53 +140,33 @@ const wide = build(96, 13, 11, [0.16, 0.5, 0.83], t => 1.6 + 5 * Math.pow(t, 1.2
   .rise-field {
     display: flex;
     justify-content: center;
-    width: min(100%, 420px);
-    margin: 0 auto 6px;
+    position: absolute;
+    inset: auto 0 0;
     pointer-events: none;
   }
-
-  .rise-svg {
-    display: block;
-    width: 100%;
-    height: auto;
-    overflow: hidden;
-  }
+  .rise-svg { display: block; width: 100%; height: auto; overflow: hidden; }
   .rise-svg.is-wide { display: none; }
-
-  /* Tablet and desktop: the wide band runs edge to edge at the very top of the page. */
-  @media (min-width: 700px) {
-    .rise-field {
-      width: calc(100% + 6vw);
-      max-width: none;
-      margin: -4vw -3vw 18px;
-    }
+  @container (min-width: 520px) {
     .rise-svg.is-compact { display: none; }
     .rise-svg.is-wide { display: block; }
   }
 
-  /* From 1120px the page sits in a rounded panel; reach its top and side edges. */
-  @media (min-width: 1120px) and (pointer: fine) {
-    .rise-field {
-      width: calc(100% + 2 * min(3vw, 38px));
-      margin: -64px calc(-1 * min(3vw, 38px)) 22px;
-    }
-  }
-
   .rise-cell { transform-box: fill-box; transform-origin: 50% 100%; }
-  .rise-cell.is-ground { fill: #d4d4da; animation: rise-build .4s ease-out both; animation-delay: var(--d); }
-  .rise-cell.is-block { fill: #141414; animation: rise-build .55s cubic-bezier(.2, .8, .2, 1) both; animation-delay: var(--d); }
+  .rise-cell.is-ground { fill: #e4d7cc; animation: rise-build .4s ease-out both; animation-delay: var(--d); }
+  .rise-cell.is-block { fill: #615660; animation: rise-build .55s cubic-bezier(.2, .8, .2, 1) both; animation-delay: var(--d); }
   /* Windows in the builds blink like work in progress. */
   .rise-cell.is-window {
-    fill: #c9c9cf;
+    fill: #ffbf73;
     animation: rise-build .55s cubic-bezier(.2, .8, .2, 1) both, rise-blink 9s ease-in-out infinite;
     animation-delay: 1s, calc(1.6s + var(--d));
   }
-  .rise-cell.is-dust { fill: #c9c9cf; opacity: 0; animation: rise-float 12s ease-in-out infinite; animation-delay: var(--d); }
+  .rise-cell.is-dust { fill: #ffbf73; opacity: 0; animation: rise-float 12s ease-in-out infinite; animation-delay: var(--d); }
 
   .rise-ship { shape-rendering: crispEdges; }
   .rise-light { fill:#ffab39; animation: pad-light 12.6s steps(1) calc(var(--launch) + var(--offset)) infinite; }
   .rise-satellite { transform: translateX(9%); animation: flyby 32s linear infinite; }
   .is-compact .rise-satellite { animation-duration: 23s; }
+  .is-wide .rise-satellite { opacity: .6; }
   @keyframes flyby {
     from { transform:translateX(9%); }
     85% { transform:translateX(108%); }
@@ -199,7 +179,7 @@ const wide = build(96, 13, 11, [0.16, 0.5, 0.83], t => 1.6 + 5 * Math.pow(t, 1.2
   }
   .rise-flame { fill: #ff912e; opacity: 0; }
   .rise-flame.is-tail { fill: #ffca63; }
-  .rise-smoke { fill: #d4d4da; opacity: 0; }
+  .rise-smoke { fill: #e4d7cc; opacity: 0; }
   .rise-rocket, .rise-smoke, .rise-flame { transform-box: fill-box; }
 
   /* Each rocket: sits on its pad, lifts off slowly, fades out up top, then a new one is built. */
@@ -208,15 +188,15 @@ const wide = build(96, 13, 11, [0.16, 0.5, 0.83], t => 1.6 + 5 * Math.pow(t, 1.2
   .rise-smoke.is-left { animation: rise-smoke-left 12.6s ease-out infinite; animation-delay: var(--launch); }
   .rise-smoke.is-right { animation: rise-smoke-right 12.6s ease-out infinite; animation-delay: var(--launch); }
 
-  .rise-upvote { fill: #141414; animation: rise-climb 10s ease-in-out 2.4s infinite both; }
+  .rise-upvote { fill: #615660; animation: rise-climb 10s ease-in-out 2.4s infinite both; }
 
   @keyframes rise-build {
     from { opacity: 0; transform: translateY(5px) scale(.35); }
     to { opacity: 1; transform: none; }
   }
   @keyframes rise-blink {
-    0%, 70%, 100% { fill: #c9c9cf; }
-    78%, 88% { fill: #141414; }
+    0%, 70%, 100% { fill: #ffbf73; }
+    78%, 88% { fill: #615660; }
   }
   @keyframes rise-float {
     0% { opacity: 0; transform: translateY(4px); }
