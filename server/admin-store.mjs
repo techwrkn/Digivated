@@ -65,6 +65,11 @@ export function validateEdit(kind, input, previous) {
       if (['approved','featured'].includes(record.status) && !verified) throw new AdminError(400,'Verify this Digivated promo purchase in Stripe before publishing. Match the checkout email and order reference; confirm the payment is valid and not refunded.');
     }
     if (!record.url || (socialUrl && !record.socialUrl) || record.description.length < 20) throw new AdminError(400, 'Check the project description and links.');
+    // Pricing changes only when the editor sends it (owner listing edits). Admin saves keep the stored value.
+    if (Object.prototype.hasOwnProperty.call(input, 'pricing')) {
+      if (input.pricing && !projectPricingOptions.includes(input.pricing)) throw new AdminError(400, 'Choose a listed pricing option.');
+      if (input.pricing) record.pricing = input.pricing; else delete record.pricing;
+    }
     if (input.image) record.image = imageValue(input.image);
     if (input.removeImage === true) record.image = '';
     Object.assign(record, launchFields(input, previous));

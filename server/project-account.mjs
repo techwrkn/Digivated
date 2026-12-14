@@ -200,10 +200,14 @@ export function makeProjectAccountHandler(deps={}) {
         const patch={};
         if(typeof body.description==='string')patch.description=body.description;
         if(Array.isArray(body.gallery))patch.gallery=body.gallery;
+        if(typeof body.category==='string')patch.category=body.category;
+        if(typeof body.pricing==='string')patch.pricing=body.pricing;
+        if(typeof body.socialUrl==='string')patch.socialUrl=body.socialUrl;
+        if(typeof body.logo==='string')patch.logo=body.logo;
         if(!Object.keys(patch).length)return send(400,{error:'Nothing to update.'});
         try {
           const saved=await editOwnedListing(redis,row,patch);
-          return send(200,{ok:true,description:saved.description,revision:saved.revision});
+          return send(200,{ok:true,description:saved.description,category:saved.category,pricing:saved.pricing||'',socialUrl:saved.socialUrl||'',revision:saved.revision});
         } catch(error) {
           if(error instanceof AdminError)return send(error.status,{error:error.message});
           return send(503,{error:'Could not save those changes. Try again.'});
@@ -230,7 +234,7 @@ export function makeProjectAccountHandler(deps={}) {
       if(!env.SUBMISSIONS_REDIS_REST_TOKEN)return send(503,{error:'Your submissions could not be loaded. Try again shortly.'});
       const redis=deps.redis||redisClient(env);
       const rows = await ownedSubmissions(redis, account, env.SUBMISSIONS_REDIS_REST_TOKEN);
-      const submissions = rows.map(row=>({id:row.id,name:row.name,url:row.url,date:row.date,status:row.status,...(canEditScheduledDescription(row,account.id)?{scheduledDescription:row.description||''}:{}),...(projectPublic(row)?{pageUrl:projectPublic(row).pageUrl}:{}),...(row.launch?.kind==='free'&&(row.accountId===account.id||row.badgeHold&&!row.accountId&&account.mailboxVerified!==false)?{launch:{...row.launch,...freeLaunchSchedule(row),badge:badgeSnippet(row.id)}}:{}),...(row.badgeHold&&row.status==='pending'?{awaitingBadgeRestore:true}:{}),feedback:row.reviewFeedback||'',reviewedAt:row.reviewedAt||null,...(row.accountId===account.id && row.status==='pending' && row.promotion?.included==='instant-launch' && !row.promotion.verified ? { awaitingInstantPayment:true } : {})}));
+      const submissions = rows.map(row=>({id:row.id,name:row.name,url:row.url,date:row.date,status:row.status,...(canEditScheduledDescription(row,account.id)?{scheduledDescription:row.description||''}:{}),...(projectPublic(row)?{pageUrl:projectPublic(row).pageUrl,listing:{description:row.description||'',category:row.category||'',pricing:row.pricing||'',socialUrl:row.socialUrl||''}}:{}),...(row.launch?.kind==='free'&&(row.accountId===account.id||row.badgeHold&&!row.accountId&&account.mailboxVerified!==false)?{launch:{...row.launch,...freeLaunchSchedule(row),badge:badgeSnippet(row.id)}}:{}),...(row.badgeHold&&row.status==='pending'?{awaitingBadgeRestore:true}:{}),feedback:row.reviewFeedback||'',reviewedAt:row.reviewedAt||null,...(row.accountId===account.id && row.status==='pending' && row.promotion?.included==='instant-launch' && !row.promotion.verified ? { awaitingInstantPayment:true } : {})}));
       return send(200,{email:account.email,submissions,mailboxVerified:account.mailboxVerified!==false});
     } catch {return send(503,{error:'Your submissions could not be loaded. Try again shortly.'});}
   };
