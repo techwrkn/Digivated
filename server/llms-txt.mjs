@@ -6,13 +6,13 @@ const ORIGIN = 'https://digivated.com';
 const link = path => path === '/' ? `${ORIGIN}/` : `${ORIGIN}${path}`;
 
 const pages = [
-  ['/', 'Home', 'This week’s launches, rising products, and last week’s ranked launches. Free launches go live daily at 9 AM Eastern.'],
+  ['/', 'Home', 'This week’s launches, rising products, and last week’s ranked launches. Scheduled launches go live daily at 9 AM Eastern.'],
   ['/discover', 'Directory', 'Search and filter launched products by name, maker, or category. Search uses /discover?q=.'],
   ['/projects', 'All projects', 'Every published product as HTML, grouped by category, with the maker and a short description. This list does not need JavaScript.'],
   ['/categories', 'Categories', 'Product categories, with a link to the directory for each one. The full names and descriptions are on All projects.'],
-  ['/launch', 'New Launch', 'Submit a product. Free launches go live on a chosen date at 9 AM Eastern after badge verification. Starter and Pro can publish immediately or schedule a date.'],
+  ['/launch', 'New Launch', 'Submit a product. All plans can launch instantly or schedule for 9 AM Eastern. Free requires a verified badge.'],
   ['/how-to-launch', 'How to launch', 'The steps to create an account, submit a product, add a badge, and go live.'],
-  ['/pricing', 'Pricing', `Free is $${PLANS.free.priceUSD} for ${PLANS.free.limit} project and needs a verified badge to launch. Starter is a one-time $${PLANS.starter.priceUSD} payment for up to ${PLANS.starter.limit} projects. Pro is a one-time $${PLANS.member.priceUSD} payment for unlimited projects, a promotional post on X, and product testing and feedback for one project. Paid plans publish instantly and do not require a badge. Stripe handles checkout.`],
+  ['/pricing', 'Pricing', `Free is $${PLANS.free.priceUSD} for ${PLANS.free.limit} project and needs a verified badge to launch. Starter is a one-time $${PLANS.starter.priceUSD} payment for up to ${PLANS.starter.limit} projects. Pro is a one-time $${PLANS.member.priceUSD} payment for unlimited projects and 1on1 Verified Direct Product Feedback for one project. Both paid plans include a promotional post on X and do not require a badge. Stripe handles checkout.`],
   ['/badges', 'Embed badges', 'Featured on Digivated badge styles. Any visible style qualifies a free launch. The badge links to the maker’s listing.'],
   ['/points', 'Feedback Points', 'Earn points by leaving specific feedback after visiting someone else’s project. Points from the past seven days can add a boost to your own projects in the Top directory.'],
   ['/community', 'Community', 'Find and follow makers and browsers by name or what they build.'],
@@ -40,7 +40,7 @@ export function renderLlmsTxt() {
   const lines = [
     '# Digivated',
     '',
-    '> Digivated is a free launch platform for independent builders. Makers publish a product, visitors try it and leave feedback, and makers can earn Feedback Points. Verified free launches go live daily at 9 AM Eastern. Starter and Pro are one-time payments that publish immediately.',
+    '> Digivated is a free launch platform for independent builders. Makers publish a product, visitors try it and leave feedback, and makers can earn Feedback Points. Every plan supports instant publishing. Scheduled launches go live daily at 9 AM Eastern.',
     '',
     'Digivated (https://digivated.com) publishes this site. Launch pages are written by the makers who submit them. News items summarize and link to their original publishers. Digivated does not promise traffic, rankings, or sales.',
     '',

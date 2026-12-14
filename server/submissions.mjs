@@ -1,7 +1,7 @@
 import { freeLaunchAtDate } from '../src/lib/launch-calendar.mjs';
 import { defaultNotificationPreferences, notificationPreferencesKey, notifyProjectApproval, notifyLaunchScheduled } from './notifications.mjs';
 import { sendProjectUpdate } from './account-mail.mjs';
-import { badgeSnippet, nextFreeLaunch, freeLaunchOptions, verifyProjectBadge } from './launch-queue.mjs';
+import { badgeSnippet, nextFreeLaunch, freeLaunchOptions, publishQueued, verifyProjectBadge } from './launch-queue.mjs';
 import { readProjectSite, siteDetails, siteExtras, readPublicImage, hasProjectBadge } from './project-site.mjs';
 import { guessCategory } from '../src/lib/project-taxonomy.mjs';
 // Isolated from purchase handlers, sessions, rate-limit rules, and environment names.
@@ -208,7 +208,7 @@ export function makeSubmissionHandler(deps={}) {
       const paid=isPaidPlan(plan);
       // Paid plans publish instantly; the old per-project paid types now mean "use my plan".
       if (['instant-launch','founding-membership'].includes(record.promotion?.included)) {
-        if (!paid) throw new SubmissionError(403, checkFailed ? PLAN_CHECK_FAILED : 'Instant publishing comes with Starter ($3) or Pro ($5). Choose a plan, then publish.');
+        if (!paid) throw new SubmissionError(403, checkFailed ? PLAN_CHECK_FAILED : 'Choose Starter ($3) or Pro ($5) to publish without a badge, or use Free with a verified badge.');
         const { promotion, ...rest } = record; record = rest;
       }
       const ip=req.headers['x-real-ip'];
@@ -237,16 +237,19 @@ export function makeSubmissionHandler(deps={}) {
       }
       // Old clients include a hidden free date even on instant submissions.
       const schedule = !record.promotion && (!paid || body.scheduleLaunch === true);
+      // Free instant launches still need a verified badge. Store them as due now
+      // so later verification uses the same atomic publisher as scheduled launches.
+      const instantFree = schedule && !paid && body.launchNow === true && body.scheduleLaunch !== true && !body.launchAt;
       const requested = body.launchAt;
-      const scheduledAt = typeof requested === 'string' && requested
+      const scheduledAt = instantFree ? now.toISOString() : typeof requested === 'string' && requested
         ? freeLaunchAtDate(requested.slice(0, 10)) : nextFreeLaunch(now.getTime());
-      if (schedule && (!scheduledAt || Date.parse(scheduledAt) <= now.getTime() ||
+      if (schedule && !instantFree && (!scheduledAt || Date.parse(scheduledAt) <= now.getTime() ||
           (requested !== undefined && requested !== '' && requested !== scheduledAt) ||
           (body.scheduleLaunch === true && !requested))) {
         throw new SubmissionError(400, 'That launch date is no longer available. Pick another date.');
       }
       const approval = paid ? { planApprovedAt: now.toISOString() } : badgeVerifiedAt ? { badgeVerifiedAt } : {};
-      const launch = { kind: 'free', version: 1, scheduledAt, scheduledTimestamp: Date.parse(scheduledAt), ...approval };
+      const launch = { kind: 'free', version: 1, ...(instantFree ? { instant: true } : {}), scheduledAt, scheduledTimestamp: Date.parse(scheduledAt), ...approval };
       const stored={...record,plan,...(schedule?{launch}:{}),...(account?{accountId:account.id}:{}),id,date:now.toISOString(),consentedAt:now.toISOString(),...(record.emailOutreachConsent?{emailOutreachConsentedAt:now.toISOString(),emailOutreachConsentVersion:2}:{})};
       const accountKey=accountIndex(record.email,env.SUBMISSIONS_REDIS_REST_TOKEN||'test-only');
       const activityNotifications = body.activityNotifications;
@@ -260,7 +263,13 @@ export function makeSubmissionHandler(deps={}) {
       const saved = await redis(['EVAL', SAVE, keys.length, ...keys, ...args]);
       if(saved===-2)throw new SubmissionError(409,checkFailed?PLAN_CHECK_FAILED:limitMessage(plan));
       if(saved!==1){res.setHeader('Retry-After','3600');throw new SubmissionError(429,'You’ve reached the submission limit. Please try again in an hour.');}
-      if(badgeVerifiedAt&&!paid){try{await notifyLaunchScheduled(redis,stored);}catch{/* Saved and verified; the notice is a courtesy. */}}
+      if (instantFree && badgeVerifiedAt) {
+        // Already saved in the queue. A transient failure can be retried safely.
+        const published = await publishQueued(redis, stored, now.getTime()).catch(() => null);
+        if (published) return send(201, { ok: true, id, status: 'approved', plan, pageUrl: published.pageUrl,
+          ...(typeof activityNotifications === 'boolean' ? { activityNotifications } : {}) });
+      }
+      if(badgeVerifiedAt&&!paid&&!instantFree){try{await notifyLaunchScheduled(redis,stored);}catch{/* Saved and verified; the notice is a courtesy. */}}
       if(paid && !schedule){
         const published=await publishPlanProject(redis,stored,now);
         if(published)return send(201,{ok:true,id,status:'approved',plan,pageUrl:published.pageUrl,...(typeof activityNotifications === 'boolean' ? {activityNotifications} : {})});

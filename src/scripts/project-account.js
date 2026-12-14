@@ -141,7 +141,7 @@ if(state){
     const used=Number(plan.used)||0;
     const slots=plan.limit?`${Math.min(used,plan.limit)} of ${plan.limit} project${plan.limit===1?'':'s'} used.`:`${used} project${used===1?'':'s'}, no limit.`;
     note.querySelector('[data-plan-tag]').textContent=plan.name;
-    copy.replaceChildren(`${slots} `,plan.instant?'Publish instantly or choose your launch date.':'Free launches go live on your chosen date at 9 AM Eastern once the Digivated badge is on your site.');
+    copy.replaceChildren(`${slots} `,plan.instant?'Publish instantly or choose your launch date.':'Launch instantly after badge verification or choose a date.');
     if(plan.plan!=='member'){const more=document.createElement('a');more.href='/pricing';more.textContent=plan.plan==='free'?'Get more projects →':'Go unlimited →';copy.append(' ',more);}
    }catch{copy.textContent='Plan details are temporarily unavailable.';}
   }
@@ -166,7 +166,7 @@ if(state){
     // A short path for a first launch, so an empty dashboard says what to do next.
     const steps = document.createElement('ol');
     steps.className = 'maker-empty-steps';
-    for (const [label, hint] of [['Paste your link', 'We fill in your listing.'], ['Add your badge', 'Or publish instantly with a plan.'], ['Go live', 'Free launches publish daily.']]) {
+    for (const [label, hint] of [['Paste your link', 'We fill in your listing.'], ['Add your badge', 'Optional on Starter and Pro.'], ['Go live', 'Publish now or pick a date.']]) {
      const step = document.createElement('li');
      step.append(Object.assign(document.createElement('b'), { textContent: label }), Object.assign(document.createElement('small'), { textContent: hint }));
      steps.append(step);

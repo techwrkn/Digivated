@@ -110,3 +110,28 @@ test('upcoming logos are served only for public, badge-verified projects in the 
   queue.delete('queued');
   assert.equal((await get('image=queued')).status, 404);
 });
+
+test('free instant launch publishes only after badge verification', { skip: !process.env.DIGIVATED_TEST_REDIS_PORT }, async () => {
+  const { testRedis } = await import('./helpers/redis.mjs');
+  const redis = testRedis(13);
+  for (const installed of [false, true]) {
+    await redis(['FLUSHDB']);
+    let html = '';
+    const handler = makeSubmissionHandler({ env: { SUBMISSIONS_ORIGIN: origin }, redis,
+      verifyAccount: async () => ({ id: '123e4567-e89b-42d3-a456-426614174099', email: input.email }),
+      readSite: async () => ({ html }) });
+    const { body: { id, token } } = await call(handler, { action: 'reserve-badge' });
+    if (installed) html = badgeSnippet(id);
+    const result = await call(handler, { ...input, reservedId: id, reservedToken: token, verifyBadge: true, launchNow: true });
+    assert.equal(result.status, 201);
+    assert.equal(result.body.status, installed ? 'approved' : 'pending');
+    if (!installed) {
+      assert.equal(await redis(['GET', 'digivated:public:submission:' + id]), null);
+      html = badgeSnippet(id);
+      const verified = await call(handler, { action: 'verify-badge', id });
+      assert.ok(verified.body.pageUrl);
+    }
+    assert.ok(await redis(['GET', 'digivated:public:submission:' + id]));
+    assert.equal(await redis(['ZSCORE', QUEUE, id]), null);
+  }
+});

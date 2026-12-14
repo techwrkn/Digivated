@@ -11,12 +11,12 @@ export const faq = [
   {
     id: 'what-is',
     question: 'What is Digivated?',
-    answer: 'Digivated is a free launch platform for independent builders. You publish a product, visitors try it and leave feedback, and you can earn Feedback Points. A free launch goes live on your chosen date at 9 AM Eastern after the Digivated badge on your site is verified.',
+    answer: 'Digivated is a free launch platform for independent builders. You publish a product, visitors try it and leave feedback, and you can earn Feedback Points. A free launch goes live instantly or on your chosen date at 9 AM Eastern after the Digivated badge on your site is verified.',
   },
   {
     id: 'free-place',
     question: 'Where can I launch a startup, side project, or AI tool for free?',
-    answer: `On Digivated. The Free plan includes ${free.limit} project. Create an account, submit the product, and add a Digivated badge to the page you submitted. After the badge is verified, it goes live on your chosen date, at 9 AM Eastern. The same listing rules apply to a startup, a side project, and an AI tool.`,
+    answer: `On Digivated. The Free plan includes ${free.limit} project. Create an account, submit the product, and add a Digivated badge to the page you submitted. After the badge is verified, it goes live instantly or on your chosen date at 9 AM Eastern. The same listing rules apply to a startup, a side project, and an AI tool.`,
   },
   {
     id: 'indie-platform',
@@ -51,12 +51,12 @@ export const faq = [
   {
     id: 'price',
     question: 'How much does it cost to launch on Digivated?',
-    answer: `Free is $${free.priceUSD} and includes ${free.limit} project, with daily launches after a badge check. Starter is a one-time $${starter.priceUSD} payment for up to ${starter.limit} projects. Pro is a one-time $${pro.priceUSD} payment for unlimited projects. Starter and Pro publish right away and do not need a badge. Pro also includes a promotional post on X and product testing and feedback for one project. Stripe handles checkout. Live and pending projects both count toward a limit. Archive or delete one to free a slot.`,
+    answer: `Free is $${free.priceUSD} and includes ${free.limit} project, with instant or scheduled publishing after a badge check. Starter is a one-time $${starter.priceUSD} payment for up to ${starter.limit} projects. Pro is a one-time $${pro.priceUSD} payment for unlimited projects. Starter and Pro include a promotional post on X and do not require a badge. Pro adds 1on1 Verified Direct Product Feedback for one project. Stripe handles checkout. Live and pending projects both count toward a limit. Archive or delete one to free a slot.`,
   },
   {
     id: 'when',
     question: 'When does a launch go live?',
-    answer: 'A verified free launch goes live on its own on your chosen date, at 9 AM Eastern. Your dashboard shows that date. Starter and Pro can publish instantly or schedule a date. For the first 24 hours after the weekly reset, launch order rotates hourly and upvote counts stay hidden.',
+    answer: 'Every plan lets you launch instantly or schedule for 9 AM Eastern. Free projects require a verified badge. Your dashboard shows your launch status. For the first 24 hours after the weekly reset, launch order rotates hourly and upvote counts stay hidden.',
   },
 ];
 
@@ -74,7 +74,7 @@ export const launchSteps = [
   {
     id: 'plan',
     title: 'Choose Free, Starter, or Pro',
-    body: `Free includes ${free.limit} project and goes live on your chosen date, at 9 AM Eastern, after the badge check. Starter is $${starter.priceUSD} once for up to ${starter.limit} projects. Pro is $${pro.priceUSD} once for unlimited projects. Starter and Pro publish immediately and do not need a badge. Checkout is handled by Stripe.`,
+    body: `Free includes ${free.limit} project and can launch instantly or on your chosen date after the badge check. Starter is $${starter.priceUSD} once for up to ${starter.limit} projects. Pro is $${pro.priceUSD} once for unlimited projects. Starter and Pro include an X post and do not need a badge. Pro adds 1on1 Verified Direct Product Feedback. Checkout is handled by Stripe.`,
   },
   {
     id: 'badge',
@@ -84,7 +84,7 @@ export const launchSteps = [
   {
     id: 'live',
     title: 'Schedule a date, or publish now',
-    body: 'A verified free launch publishes by itself at 9 AM Eastern on that date. Paid plans can also publish instantly. The dashboard shows the date. During the first 24 hours, this week’s board rotates hourly and upvote counts stay hidden.',
+    body: 'Choose instant publishing or schedule for 9 AM Eastern on any plan. The dashboard shows the date. During the first 24 hours, this week’s board rotates hourly and upvote counts stay hidden.',
   },
   {
     id: 'feedback',
