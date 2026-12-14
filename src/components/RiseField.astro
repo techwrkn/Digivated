@@ -16,8 +16,8 @@ type Rocket = { x: number; y: number; delay: number };
 // Draw the ship on a finer grid than the skyline. Each scanline is 15 pixels.
 const PAD_HEIGHT = 7;
 const paint = {
-  k: '#16171c', s: '#939dab', w: '#ffffff', g: '#d9dfe6',
-  a: '#ffad32', r: '#ea641d', b: '#7bd5ff', d: '#357bad',
+  k: '#172f45', s: '#939dab', w: '#ffffff', g: '#d9dfe6',
+  a: '#9ed8ff', r: '#4794ce', b: '#7bd5ff', d: '#357bad',
 };
 const sprite = [
   '.......k.......',
@@ -108,7 +108,7 @@ const wide = build(96, 13, 11, [0.1, 0.90], t => 1.2 + 6 * Math.pow(Math.abs(t *
         <g transform="translate(0 13) rotate(-18)">
           <path fill="#a6a6b0" d="M-18-4h10v8h-10zM8-4h10v8H8z"/>
           <path fill="#19191d" d="M-5-5H5V5H-5zM-9-1h18v2H-9zM-2-9h3v5h-3z"/>
-          <path fill="#ffab39" d="M-2-2h4v4h-4z"/>
+          <path fill="#5babe8" d="M-2-2h4v4h-4z"/>
         </g>
       </g>
       {field.cells.map((cell: Cell) => (
@@ -152,18 +152,18 @@ const wide = build(96, 13, 11, [0.1, 0.90], t => 1.2 + 6 * Math.pow(Math.abs(t *
   }
 
   .rise-cell { transform-box: fill-box; transform-origin: 50% 100%; }
-  .rise-cell.is-ground { fill: #e4d7cc; animation: rise-build .4s ease-out both; animation-delay: var(--d); }
-  .rise-cell.is-block { fill: #615660; animation: rise-build .55s cubic-bezier(.2, .8, .2, 1) both; animation-delay: var(--d); }
+  .rise-cell.is-ground { fill: #d6e7f4; animation: rise-build .4s ease-out both; animation-delay: var(--d); }
+  .rise-cell.is-block { fill: #506c85; animation: rise-build .55s cubic-bezier(.2, .8, .2, 1) both; animation-delay: var(--d); }
   /* Windows in the builds blink like work in progress. */
   .rise-cell.is-window {
-    fill: #ffbf73;
+    fill: #9ed4fc;
     animation: rise-build .55s cubic-bezier(.2, .8, .2, 1) both, rise-blink 9s ease-in-out infinite;
     animation-delay: 1s, calc(1.6s + var(--d));
   }
-  .rise-cell.is-dust { fill: #ffbf73; opacity: 0; animation: rise-float 12s ease-in-out infinite; animation-delay: var(--d); }
+  .rise-cell.is-dust { fill: #9ed4fc; opacity: 0; animation: rise-float 12s ease-in-out infinite; animation-delay: var(--d); }
 
   .rise-ship { shape-rendering: crispEdges; }
-  .rise-light { fill:#ffab39; animation: pad-light 12.6s steps(1) calc(var(--launch) + var(--offset)) infinite; }
+  .rise-light { fill:#5babe8; animation: pad-light 12.6s steps(1) calc(var(--launch) + var(--offset)) infinite; }
   .rise-satellite { transform: translateX(9%); animation: flyby 32s linear infinite; }
   .is-compact .rise-satellite { animation-duration: 23s; }
   .is-wide .rise-satellite { opacity: .6; }
@@ -175,11 +175,11 @@ const wide = build(96, 13, 11, [0.1, 0.90], t => 1.2 + 6 * Math.pow(Math.abs(t *
   }
   @keyframes pad-light {
     0%, 48% { fill:#74747d; }
-    33% { fill:#ffab39; }
+    33% { fill:#5babe8; }
   }
-  .rise-flame { fill: #ff912e; opacity: 0; }
-  .rise-flame.is-tail { fill: #ffca63; }
-  .rise-smoke { fill: #e4d7cc; opacity: 0; }
+  .rise-flame { fill: #4e9dd7; opacity: 0; }
+  .rise-flame.is-tail { fill: #aadaff; }
+  .rise-smoke { fill: #d6e7f4; opacity: 0; }
   .rise-rocket, .rise-smoke, .rise-flame { transform-box: fill-box; }
 
   /* Each rocket: sits on its pad, lifts off slowly, fades out up top, then a new one is built. */
@@ -188,15 +188,15 @@ const wide = build(96, 13, 11, [0.1, 0.90], t => 1.2 + 6 * Math.pow(Math.abs(t *
   .rise-smoke.is-left { animation: rise-smoke-left 12.6s ease-out infinite; animation-delay: var(--launch); }
   .rise-smoke.is-right { animation: rise-smoke-right 12.6s ease-out infinite; animation-delay: var(--launch); }
 
-  .rise-upvote { fill: #615660; animation: rise-climb 10s ease-in-out 2.4s infinite both; }
+  .rise-upvote { fill: #506c85; animation: rise-climb 10s ease-in-out 2.4s infinite both; }
 
   @keyframes rise-build {
     from { opacity: 0; transform: translateY(5px) scale(.35); }
     to { opacity: 1; transform: none; }
   }
   @keyframes rise-blink {
-    0%, 70%, 100% { fill: #ffbf73; }
-    78%, 88% { fill: #615660; }
+    0%, 70%, 100% { fill: #9ed4fc; }
+    78%, 88% { fill: #506c85; }
   }
   @keyframes rise-float {
     0% { opacity: 0; transform: translateY(4px); }

@@ -22,9 +22,9 @@
   --calm-canvas: #f6f6f8;
   --calm-surface: #ffffff;
   --calm-hover: #f7f7f9;
-  --calm-accent: #ff5b1f;
-  --calm-accent-ink: #d9420b;
-  --calm-accent-soft: #fff2eb;
+  --calm-accent: var(--sky-blue);
+  --calm-accent-ink: var(--sky-link);
+  --calm-accent-soft: var(--sky-wash);
   --calm-r-card: 16px;
   --calm-r-ctl: 10px;
   --calm-shadow-sm: 0 1px 2px rgba(16, 16, 24, .05);
@@ -38,7 +38,7 @@
   -moz-osx-font-smoothing: grayscale !important;
   text-rendering: optimizeLegibility;
 }
-#digivated-root ::selection { background: #ffe1d2; color: var(--calm-ink); }
+#digivated-root ::selection { background: #c7e8ff; color: var(--calm-ink); }
 
 /* One focus ring everywhere, visible only for keyboard users. */
 #digivated-root body.platform :is(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
@@ -169,8 +169,8 @@
   position: relative; isolation: isolate; container-type: inline-size;
   width: 100% !important; max-width: none !important;
   margin: 0 auto !important; padding: 0 !important;
-  background: radial-gradient(ellipse at 50% 110%, #ffdfab 0%, #fff2df 38%, transparent 74%),
-              linear-gradient(#fff, #fffaf6 45%, #ffe6d9) !important;
+  background: radial-gradient(ellipse at 50% 110%, #c6e8ff 0%, #ecf8ff 38%, transparent 74%),
+              linear-gradient(#fff, #ffffff 45%, #e7f5ff) !important;
   border-radius: 20px !important; overflow: hidden;
 }
 #digivated-root .dg-home-hero .launch-welcome {
@@ -579,13 +579,13 @@
 #digivated-root .launch-owner-bar {
   display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: space-between !important; gap: 12px 16px !important;
   margin: 0 !important; padding: 12px 12px 12px 18px !important; border-radius: 16px !important;
-  background: linear-gradient(180deg, #fff 0%, #fffaf7 100%) !important;
-  box-shadow: 0 0 0 1px #f6dccd, 0 8px 22px -16px rgba(217,66,11,.45) !important;
+  background: linear-gradient(180deg, #fff 0%, var(--sky-wash) 100%) !important;
+  box-shadow: 0 0 0 1px var(--sky-line), 0 8px 22px -16px rgba(36,100,149,.45) !important;
   animation: calm-rise .45s var(--calm-ease) both;
 }
 #digivated-root .launch-owner-status { display: flex !important; align-items: center !important; flex-wrap: wrap !important; gap: 4px 8px !important; margin: 0 !important; color: var(--calm-muted) !important; font-size: 13.5px !important; line-height: 1.45 !important; flex: 1 1 320px !important; }
 #digivated-root .launch-owner-status strong { color: var(--calm-ink) !important; font-weight: 650 !important; }
-#digivated-root .launch-owner-dot { display: inline-block !important; width: 8px; height: 8px; border-radius: 50%; background: var(--calm-accent); box-shadow: 0 0 0 3px rgba(255,91,31,.2); flex: none; animation: calm-pulse 2.4s ease-in-out infinite; }
+#digivated-root .launch-owner-dot { display: inline-block !important; width: 8px; height: 8px; border-radius: 50%; background: var(--calm-accent); box-shadow: 0 0 0 3px rgba(36,100,149,.2); flex: none; animation: calm-pulse 2.4s ease-in-out infinite; }
 #digivated-root .launch-owner-actions { display: flex !important; gap: 8px !important; flex: none !important; }
 #digivated-root :is(.launch-owner-edit, .launch-owner-link) {
   display: inline-flex !important; align-items: center !important; gap: 7px !important; height: 38px !important; min-height: 38px !important; padding: 0 14px !important;
@@ -777,6 +777,6 @@
 @keyframes calm-sheet { from { transform: translateY(40px); opacity: 0; } }
 @keyframes calm-sheet-out { to { transform: translateY(40px); opacity: 0; } }
 @keyframes calm-shimmer { to { background-position: -200% 0; } }
-@keyframes calm-pulse { 0%, 100% { box-shadow: 0 0 0 3px rgba(255,91,31,.25); } 50% { box-shadow: 0 0 0 6px rgba(255,91,31,0); } }
+@keyframes calm-pulse { 0%, 100% { box-shadow: 0 0 0 3px rgba(36,100,149,.25); } 50% { box-shadow: 0 0 0 6px rgba(36,100,149,0); } }
 
 }

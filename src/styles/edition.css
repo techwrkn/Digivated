@@ -10,13 +10,13 @@
     font:500 14px/1.35 Inter,system-ui,sans-serif!important;
     & a {color:#24252a!important;text-decoration:none!important}
     & a:hover {text-decoration:underline!important;text-underline-offset:3px}
-    & .wire-label {display:flex!important;align-items:center;gap:7px;color:#a43d20!important;font-size:12px!important;font-weight:750!important;text-transform:uppercase;letter-spacing:.06em}
+    & .wire-label {display:flex!important;align-items:center;gap:7px;color:var(--sky-link)!important;font-size:12px!important;font-weight:750!important;text-transform:uppercase;letter-spacing:.06em}
     & .wire-current {min-width:0;flex:1;overflow:hidden;padding:3px}
     & .wire-current a {display:block!important;white-space:nowrap!important;text-overflow:ellipsis;overflow:hidden;font:inherit!important}
     & .wire-controls:not([hidden]) {display:flex!important;gap:4px}
     & button {display:grid!important;place-items:center;min-width:36px!important;width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;border-radius:50%!important;border:1px solid #dedee3!important;background:#fff!important;color:#222!important;cursor:pointer}
     & button:first-child svg {transform:rotate(180deg)}
-    & button:is(:hover,:focus-visible) {background:#ffeadc!important;border-color:#d78563!important}
+    & button:is(:hover,:focus-visible) {background:var(--sky-wash)!important;border-color:var(--sky-edge)!important}
     & :is(a,button):focus-visible {outline:2px solid #4266b6!important;outline-offset:1px}
   }
 
@@ -71,10 +71,8 @@
 
 @layer clean-first {
 #digivated-root body #main {
-  & .dg-starter:has([data-topic="feedback"]) {background:linear-gradient(130deg,#eaf2fd,#fff)!important}
-  & .dg-starter:has([data-topic="show"]) {background:linear-gradient(130deg,#fff1da,#fff)!important}
-  & .dg-starter:has([data-topic="introductions"]) {background:linear-gradient(130deg,#ddf5ed,#fff)!important}
-  & .news-article-head {border-top:3px solid var(--desk,#bfacdd)!important;padding-top:20px!important}
+  & .dg-starter {background:linear-gradient(130deg,var(--sky-wash),#fff)!important}
+  & .news-article-head {border-top:3px solid var(--sky-line)!important;padding-top:20px!important}
   & :is(.dg-project-tile,.rl-grid > li,.dg-thread-row,.news-story,.news-read-card,.people-card):focus-within {
     box-shadow:inset 3px 0 #688ab3!important;
   }
