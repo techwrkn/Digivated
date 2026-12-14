@@ -65,6 +65,7 @@ import SettingsMasthead from '../components/SettingsMasthead.astro';
         <div class="dash-link-grid">
         <a class="dash-link-card" href="/badges"><span class="dash-link-icon"><UiIcon name="chart" size={18}/></span><span><strong>Embed badges</strong><small>Show your launch on your own site.</small></span></a>
         <a class="dash-link-card" href="/points"><span class="dash-link-icon" data-status-icon><UiIcon name="sparkle" size={18}/></span><span><strong>Feedback Points</strong><small data-dashboard-reputation>See your points and directory boost.</small></span></a>
+        <a class="dash-link-card" href="/how-to-launch"><span class="dash-link-icon"><UiIcon name="book" size={18}/></span><span><strong>Launch guide</strong><small>How launches work, step by step.</small></span></a>
         </div>
       </section>
       <section id="account-panel-analytics" role="tabpanel" aria-labelledby="account-tab-analytics" class="fl-tabpanel" hidden>
@@ -164,9 +165,9 @@ import SettingsMasthead from '../components/SettingsMasthead.astro';
         <SettingsMasthead title="Account settings"/>
         <div class="account-settings-grid">
           <section class="account-setting-group" aria-labelledby="account-email-title">
-            <header><h3 id="account-email-title">Email and alerts</h3></header>
+            <header><h3 id="account-email-title"><span class="account-setting-icon" aria-hidden="true"><UiIcon name="bell" size={16}/></span>Email and alerts</h3></header>
             <div class="account-setting-row" role="group" aria-labelledby="account-notifications-title">
-              <div class="account-setting-copy"><h4 id="account-notifications-title">Notifications</h4></div>
+              <div class="account-setting-copy"><h4 id="account-notifications-title">Notifications</h4><p>Choose what we email you about.</p></div>
               <div class="account-setting-actions">
                 <a class="button primary" href="/notifications#notification-preferences">Manage notifications <UiIcon name="arrow" size={16}/></a>
                 <a class="account-setting-link" href="/notifications#notification-activity">View recent activity</a>
@@ -189,7 +190,7 @@ import SettingsMasthead from '../components/SettingsMasthead.astro';
           </section>
           <section class="account-setting-group" aria-labelledby="account-password-title">
             <div class="account-setting-row">
-              <div class="account-setting-copy"><h3 id="account-password-title">Password</h3></div>
+              <div class="account-setting-copy"><h3 id="account-password-title"><span class="account-setting-icon" aria-hidden="true"><UiIcon name="lock" size={16}/></span>Password</h3><p>We email you a secure link to set a new one.</p></div>
               <div class="account-setting-actions">
                 <button class="fl-btn" id="account-reset-link" type="button">Email me a reset link</button>
                 <p id="account-reset-status" class="fl-status" role="status" aria-live="polite"></p>
@@ -198,7 +199,7 @@ import SettingsMasthead from '../components/SettingsMasthead.astro';
           </section>
           <section class="account-setting-group account-delete" aria-labelledby="account-delete-title">
             <div class="account-setting-copy">
-              <h3 id="account-delete-title">Delete your account</h3>
+              <h3 id="account-delete-title"><span class="account-setting-icon" aria-hidden="true"><UiIcon name="shield" size={16}/></span>Delete your account</h3>
               <p>Removes your sign-in, maker profile and photo, notifications and alert settings, weekly email, return reminders, Notify me sign-ups, follows and feedback points, and unlinks Google. Your launches are taken off the site. Your comments and threads stay in their conversations but show as “Deleted account”. Payment records stay, as tax law requires. This can’t be undone. See the <a href="/privacy">privacy policy</a> for what we keep and why.</p>
             </div>
             <button class="account-delete-open" id="account-delete-open" type="button"><UiIcon name="close" size={15}/>Delete my account</button>

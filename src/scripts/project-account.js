@@ -145,9 +145,9 @@ if(state){
     if(plan.plan!=='member'){const more=document.createElement('a');more.href='/pricing';more.textContent=plan.plan==='free'?'Get more projects →':'Go unlimited →';copy.append(' ',more);}
    }catch{copy.textContent='Plan details are temporarily unavailable.';}
   }
-  function emptyLaunchState(title, description) {
+  function emptyLaunchState(title, description, { guide = false } = {}) {
    const card = document.createElement('div');
-   card.className = 'maker-empty-state';
+   card.className = 'maker-empty-state' + (guide ? ' maker-empty-guide' : '');
    const mark = document.createElement('img');
    mark.src = '/digivated-daylight-mark.png';
    mark.width = 34;
@@ -162,6 +162,18 @@ if(state){
    action.href = '/launch';
    action.textContent = 'New Launch';
    card.append(mark, heading, copy, action);
+   if (guide) {
+    // A short path for a first launch, so an empty dashboard says what to do next.
+    const steps = document.createElement('ol');
+    steps.className = 'maker-empty-steps';
+    for (const [label, hint] of [['Paste your link', 'We fill in your listing.'], ['Add your badge', 'Or publish instantly with a plan.'], ['Go live', 'Free launches publish on Mondays.']]) {
+     const step = document.createElement('li');
+     step.append(Object.assign(document.createElement('b'), { textContent: label }), Object.assign(document.createElement('small'), { textContent: hint }));
+     steps.append(step);
+    }
+    const more = Object.assign(document.createElement('a'), { className: 'maker-empty-more', href: '/how-to-launch', textContent: 'See how a launch works' });
+    card.append(steps, more);
+   }
    return card;
   }
   function renderSubmissions(submissions){
@@ -170,7 +182,7 @@ if(state){
    updateOverview();
    list.replaceChildren();
    if(!submissions.length){
-    list.append(emptyLaunchState('No launches yet', 'Your drafts, scheduled launches, and live projects will appear here.'));
+    list.append(emptyLaunchState('No launches yet', 'Your drafts, scheduled launches, and live projects will appear here. Start with your product link.', { guide: true }));
     return;
    }
    for(const item of submissions)list.append(projectCard(item));
