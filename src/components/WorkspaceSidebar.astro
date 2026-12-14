@@ -1,7 +1,7 @@
 ---
+import LaunchCta from './LaunchCta.astro';
 import { isNavigationCurrent } from '../data/site-navigation.mjs';
 import NavigationTree from './NavigationTree.astro';
-import UiIcon from './UiIcon.astro';
 import LaunchPrompt from './LaunchPrompt.astro';
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
@@ -14,7 +14,7 @@ const current = (href: string) => isNavigationCurrent(path, href);
   </a>
   <slot/>
   <nav class="dg-rail-navigation" aria-label="Workspace navigation">
-    <a class="navigation-launch" href="/launch" aria-current={current('/launch') ? 'page' : undefined}><UiIcon name="upload" size={16}/>New Launch</a>
+    <LaunchCta navigation current={current('/launch')}/>
     <NavigationTree path={path}/>
   </nav>
   {path !== '/launch' && <LaunchPrompt/>}

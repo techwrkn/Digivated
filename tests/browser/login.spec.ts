@@ -353,3 +353,56 @@ for (const width of [390, 1440]) test(`a maker can polish a scheduled launch wit
   await expect(card.getByText('Description saved. Your launch is still scheduled.')).toBeVisible();
   await expect(card.locator('[data-submission-state]')).toHaveText('Scheduled');
 });
+
+for (const width of [390,1440]) test(`New Launch matches the homepage and opens the launch form at ${width}px`,async({page})=>{
+  await page.setViewportSize({width,height:900});
+  await page.goto('http://127.0.0.1:4321/');
+  const mobile=width<500;
+  if(mobile) await page.locator('.site-menu-trigger').click();
+  const button=page.locator(mobile?'#explore-navigation .navigation-launch':'.dg-rail-navigation .navigation-launch');
+  await expect(button).toHaveAccessibleName('New Launch');
+  await expect(button).toHaveAttribute('href','/launch');
+  await expect(button.locator('svg')).toBeVisible();
+  const gradient=await page.locator('.dg-launch-cta').evaluate(el=>getComputedStyle(el).backgroundImage);
+  expect(gradient).toContain('linear-gradient');
+  await expect(button).toHaveCSS('background-image',gradient);
+  await page.keyboard.press('Tab');
+  await button.focus();
+  await expect(button).toHaveCSS('outline-style','solid');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL('http://127.0.0.1:4321/launch');
+});
+
+test('email login can recover from an incorrect password and return to a launch',async({page})=>{
+  const email='maker@example.invalid';
+  await page.route('**/api/project-account?action=config',route=>route.fulfill({json:{ready:true,url:'https://fixture.supabase.co',key:'sb_publishable_fixture',google:true}}));
+  await page.route('https://fixture.supabase.co/auth/v1/token?grant_type=password',route=>{
+    const body=route.request().postDataJSON();
+    if(body.password==='incorrect')return route.fulfill({status:400,json:{error_code:'invalid_credentials',message:'Invalid login credentials'}});
+    expect(body.email).toBe(email);
+    return route.fulfill({json:{access_token:'fixture',refresh_token:'fixture',token_type:'bearer',expires_in:3600,user:{id:'test',email}}});
+  });
+  await page.route('**/launch',r=>r.fulfill({body:'Submitted destination'}));
+  await page.goto('http://127.0.0.1:4321/login?next=%2Flaunch');
+  await expect(page.locator('#login-google')).toBeVisible();
+  await page.locator('#login-email').fill(email);
+  await page.locator('#login-password').fill('incorrect');
+  await page.locator('#login-submit').click();
+  await expect(page.locator('#login-status')).toContainText('don’t match');
+  await page.locator('#login-password').fill('ExamplePassword123!');
+  await page.locator('#login-submit').click();
+  await expect(page).toHaveURL('http://127.0.0.1:4321/launch');
+});
+
+test('Google login can restart after a cancelled callback and preserves the requested destination',async({page})=>{
+  const base='http://127.0.0.1:4321';
+  await page.route('**/api/project-account?action=config',route=>route.fulfill({json:{ready:true,url:'https://fixture.supabase.co',key:'sb_publishable_fixture',google:true}}));
+  await page.route('https://fixture.supabase.co/auth/v1/authorize**',route=>route.fulfill({body:'Google handoff'}));
+  await page.goto(base+'/login?next=%2Flaunch#error=access_denied&error_description=cancelled');
+  await expect(page.locator('#login-status')).toContainText('Google sign-in didn’t finish');
+  await page.locator('#login-google').click();
+  await page.waitForURL('https://fixture.supabase.co/auth/v1/authorize**');
+  const query=new URL(page.url()).searchParams;
+  expect(query.get('provider')).toBe('google');
+  expect(query.get('redirect_to')).toBe(base+'/login?next=%2Flaunch');
+});
