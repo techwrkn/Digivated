@@ -359,13 +359,14 @@ for (const width of [390,1440]) test(`New Launch matches the homepage and opens 
   await page.goto('http://127.0.0.1:4321/');
   const mobile=width<500;
   if(mobile) await page.locator('.site-menu-trigger').click();
-  const button=page.locator(mobile?'#explore-navigation .navigation-launch':'.dg-workspace-rail .navigation-launch');
+  const button=page.locator(mobile?'#explore-navigation .navigation-launch':'.dg-rail-navigation .navigation-launch');
   await expect(button).toHaveAccessibleName('New Launch');
   await expect(button).toHaveAttribute('href','/launch');
   await expect(button.locator('svg')).toBeVisible();
   const gradient=await page.locator('.dg-launch-cta').evaluate(el=>getComputedStyle(el).backgroundImage);
   expect(gradient).toContain('linear-gradient');
   await expect(button).toHaveCSS('background-image',gradient);
+  await page.keyboard.press('Tab');
   await button.focus();
   await expect(button).toHaveCSS('outline-style','solid');
   await page.keyboard.press('Enter');
@@ -377,7 +378,7 @@ test('email login can recover from an incorrect password and return to a launch'
   await page.route('**/api/project-account?action=config',route=>route.fulfill({json:{ready:true,url:'https://fixture.supabase.co',key:'sb_publishable_fixture',google:true}}));
   await page.route('https://fixture.supabase.co/auth/v1/token?grant_type=password',route=>{
     const body=route.request().postDataJSON();
-    if(body.password==='incorrect')return route.fulfill({status:400,json:{code:'invalid_credentials',message:'Invalid login credentials'}});
+    if(body.password==='incorrect')return route.fulfill({status:400,json:{error_code:'invalid_credentials',message:'Invalid login credentials'}});
     expect(body.email).toBe(email);
     return route.fulfill({json:{access_token:'fixture',refresh_token:'fixture',token_type:'bearer',expires_in:3600,user:{id:'test',email}}});
   });
