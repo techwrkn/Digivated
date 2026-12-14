@@ -36,7 +36,7 @@ export function projectStage(item, now = Date.now()) {
     const steps = [
       saved,
       { label: launch.planApprovedAt ? 'Plan verified' : launch.ownerApprovedAt ? 'Owner approved' : 'Badge verified', state: verified || live ? 'done' : 'current', detail: verified ? formatDate(launch.badgeVerifiedAt || launch.ownerApprovedAt || launch.planApprovedAt) : live ? '' : 'Action needed' },
-      { label: 'Launch day', state: live ? 'done' : verified ? 'current' : 'todo', detail: when ? `${when}${!live && days !== null && days > 0 ? ` · ${relativeDays(days)}` : ''}` : '' },
+      { label: 'Launch day', state: live ? 'done' : verified ? 'current' : 'todo', detail: launch.instant ? 'Instant' : when ? `${when}${!live && days !== null && days > 0 ? ` · ${relativeDays(days)}` : ''}` : '' },
       { label: 'Live', state: live ? 'done' : 'todo', detail: live ? 'On Digivated' : '' },
     ];
     if (live) return { key: 'live', label: item.status === 'featured' ? 'Pro' : 'Live', tone: 'ok', steps };
@@ -102,7 +102,7 @@ export function badgeSteps(item, { onVerify } = {}) {
     picker,
     el('div', { className: 'fl-actions' }, verify),
     status,
-    el('p', { className: 'fl-hint', textContent: item.awaitingBadgeRestore ? 'Your original listing, votes, and feedback are saved.' : days !== null && days > 0 ? `Your launch day is ${formatDate(item.launch.scheduledAt)} (${relativeDays(days)}). Publish your badge before then; we verify it automatically.` : 'Your launch date has arrived. Once we find your published badge, your project goes live automatically.' }),
+    el('p', { className: 'fl-hint', textContent: item.awaitingBadgeRestore ? 'Your original listing, votes, and feedback are saved.' : item.launch.instant ? 'Your project goes live as soon as we verify your badge.' : days !== null && days > 0 ? `Your launch day is ${formatDate(item.launch.scheduledAt)} (${relativeDays(days)}). Publish your badge before then; we verify it automatically.` : 'Your launch date has arrived. Once we find your published badge, your project goes live automatically.' }),
     el('details', { className: 'fl-help' }, el('summary', { textContent: 'Badge not found? Common fixes' }),
       el('ul', {},
         el('li', { textContent: `Add it to the exact page you submitted (${item.url}), not a different page or subdomain.` }),
@@ -134,6 +134,7 @@ export function badgeLater(item, stage) {
 
 export function nextStepCopy(stage, item) {
   if (stage.key === 'scheduled') {
+    if (item.launch.instant) return 'Badge verified. Your project is queued for publication.';
     const days = daysUntil(item.launch.scheduledAt);
     return `You’re all set. ${item.name} goes live automatically on ${formatDate(item.launch.scheduledAt)}${days > 0 ? ` (${relativeDays(days)})` : ''} at 9:00 AM Eastern, which is ${localLaunchTime(item.launch.scheduledAt)} your time. ${item.launch.planApprovedAt ? 'No badge needed.' : item.launch.ownerApprovedAt ? 'Digivated approved your launch.' : 'Keep the badge on your site.'} No admin approval needed.`;
   }

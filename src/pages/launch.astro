@@ -15,16 +15,16 @@ const pricingBlurbs = {
 };
 
 ---
-<Platform title="Launch your product" description="Submit your product to Digivated. Launch free any day with a verified badge, or go live instantly with Starter or Pro.">
+<Platform title="Launch your product" description="Submit your product to Digivated. Launch instantly or schedule any day. Free projects need a verified badge.">
   <div class="submission-maker-navigation" id="submission-maker-navigation" hidden><MakerNavigation submitting/></div>
   <header class="page-intro submission-intro">
-    <p class="launch-kicker"><span class="launch-kicker-dot" aria-hidden="true"></span>Free launches go live every day at 9 AM ET</p>
+    <p class="launch-kicker"><span class="launch-kicker-dot" aria-hidden="true"></span>Launch instantly or choose your date</p>
     <h1>New launch</h1>
     <p class="lede">Paste your product link and we’ll draft the listing for you. Review it, pick how you launch, and get in front of builders. <a href="/how-to-launch">See how a launch works</a> or <a href="/how-to-launch#ai-assisted-launch">launch with AI help</a>.</p>
     <ol class="launch-howto" aria-label="What happens next">
       <li><span class="launch-howto-num" aria-hidden="true">1</span><span class="launch-howto-copy"><b>Paste your link</b><small>We fill in your listing for you.</small></span></li>
-      <li><span class="launch-howto-num" aria-hidden="true">2</span><span class="launch-howto-copy"><b>Review and choose</b><small>Free with a badge, or instant from $3.</small></span></li>
-      <li><span class="launch-howto-num" aria-hidden="true">3</span><span class="launch-howto-copy"><b>Go live</b><small>Free launches publish daily, 9 AM ET.</small></span></li>
+      <li><span class="launch-howto-num" aria-hidden="true">2</span><span class="launch-howto-copy"><b>Review and choose</b><small>Free with a badge. Paid plans start at $3.</small></span></li>
+      <li><span class="launch-howto-num" aria-hidden="true">3</span><span class="launch-howto-copy"><b>Go live</b><small>Launch now or schedule for 9 AM ET.</small></span></li>
     </ol>
   </header>
 
@@ -131,13 +131,13 @@ const pricingBlurbs = {
 
         <fieldset class="submission-intent" id="sub-step-launch">
           <legend>Launch options</legend>
-          <p class="submission-section-help">Pick a date for 9 AM Eastern. Starter and Pro can also publish instantly.</p>
+          <p class="submission-section-help">Every plan can launch instantly or schedule for 9 AM Eastern. Free launches go live after badge verification.</p>
           <!-- The tier cards drive the select used by submission and checkout. -->
           <p id="plan-status" class="dg-plan-status" role="status" hidden></p>
           <div class="dg-tiers" role="radiogroup" aria-label="Launch option" data-tiers>
-            <label class="dg-tier" data-tier="directory"><input type="radio" name="dg-tier" value="directory" checked/><span class="dg-tier-head"><strong>Free</strong><b>$0</b></span><span class="dg-tier-sub">1 project with a badge. Pick a date.</span><span class="dg-tier-own" data-tier-own hidden>Your plan</span></label>
-            <label class="dg-tier dg-tier-instant" data-tier="instant" hidden><input type="radio" name="dg-tier" value="instant" disabled/><span class="dg-tier-head"><strong>Starter</strong><b data-tier-price>$3</b></span><span class="dg-tier-sub" id="instant-launch-help">Up to 3 projects. Publish instantly.</span><span class="dg-tier-own" data-tier-own hidden>Your plan</span></label>
-            <label class="dg-tier" data-tier="founding-feature"><input type="radio" name="dg-tier" value="founding-feature"/><span class="dg-tier-head"><strong>Pro</strong><b>$5</b></span><span class="dg-tier-sub">Unlimited instant launches and full site access.</span><span class="dg-tier-own" data-tier-own hidden>Your plan</span></label>
+            <label class="dg-tier" data-tier="directory"><input type="radio" name="dg-tier" value="directory" checked/><span class="dg-tier-head"><strong>Free</strong><b>$0</b></span><span class="dg-tier-sub">1 project with a verified badge.</span><span class="dg-tier-own" data-tier-own hidden>Your plan</span></label>
+            <label class="dg-tier dg-tier-instant" data-tier="instant" hidden><input type="radio" name="dg-tier" value="instant" disabled/><span class="dg-tier-head"><strong>Starter</strong><b data-tier-price>$3</b></span><span class="dg-tier-sub" id="instant-launch-help">Up to 3 projects and a promotional post on X.</span><span class="dg-tier-own" data-tier-own hidden>Your plan</span></label>
+            <label class="dg-tier" data-tier="founding-feature"><input type="radio" name="dg-tier" value="founding-feature"/><span class="dg-tier-head"><strong>Pro</strong><b>$5</b></span><span class="dg-tier-sub">Unlimited projects, an X post and 1on1 Verified Direct Product Feedback.</span><span class="dg-tier-own" data-tier-own hidden>Your plan</span></label>
           </div>
           <label class="sr-only" aria-hidden="true">Launch option
             <select name="submissionType" id="submission-type" aria-describedby="free-launch-help" tabindex="-1">
@@ -215,7 +215,7 @@ const pricingBlurbs = {
         <li><span class="launch-pitch-icon" aria-hidden="true"><UiIcon name="chart" size={15}/></span><span><b>Launch analytics</b> for views, visits and votes</span></li>
         <li><span class="launch-pitch-icon" aria-hidden="true"><UiIcon name="bookmark" size={15}/></span><span><b>Stays listed</b> in the directory afterwards</span></li>
       </ul>
-      <p class="launch-pitch-price"><span><b>Free</b> with a badge</span><span><b>Instant</b> from $3</span></p>
+      <p class="launch-pitch-price"><span><b>Free</b> with a badge</span><span><b>X promotion</b> from $3</span></p>
     </section>
     <details hidden class="submission-preview-panel submission-disclosure">
       <summary><span>Preview your public listing</span><UiIcon name="chevron" size={16}/></summary>

@@ -199,6 +199,14 @@ test('creating a Checkout Session sends the server-chosen price and ties the sal
   assert.equal(body.get('success_url'), 'https://digivated.com/checkout/success?plan=starter');
   assert.equal(body.get('cancel_url'), 'https://digivated.com/checkout/canceled');
   assert.equal(body.get('invoice_creation[enabled]'), 'true');
+  await createCheckoutSession({ cfg, account, plan: 'member', fetcher });
+  assert.equal(call.body.get('line_items[0][price]'), env.STRIPE_PRICE_PRO);
+  for (const key of ['custom_text[submit][message]', 'invoice_creation[invoice_data][description]', 'payment_intent_data[description]']) {
+    assert.match(body.get(key), /promotional post on X/);
+    assert.doesNotMatch(body.get(key), /instant|feedback/i);
+    assert.match(call.body.get(key), /1on1 Verified Direct Product Feedback/);
+    assert.doesNotMatch(call.body.get(key), /instant/i);
+  }
   await assert.rejects(createCheckoutSession({ cfg, account, plan: 'free', fetcher }), /Starter or Pro/);
   await assert.rejects(createCheckoutSession({ cfg: { enabled: false }, account, plan: 'member', fetcher }), /unavailable/);
   // Never send a buyer anywhere but Stripe.

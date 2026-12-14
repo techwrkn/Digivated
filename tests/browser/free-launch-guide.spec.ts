@@ -41,7 +41,7 @@ for(const width of [390,1440])test(`free launch instructions, saved badge and ve
  await expect(page.locator('.free-launch-guide')).toBeHidden();
  await guide.click();
  await expect(page.locator('.free-launch-guide')).toBeVisible();
- await expect(page.locator('.free-launch-guide')).toContainText('daily at 9:00 AM Eastern');
+ await expect(page.locator('.free-launch-guide')).toContainText('schedule for 9:00 AM Eastern');
  await expect(page.locator('.free-launch-guide li')).toHaveCount(3);
  await expect(page.locator('.free-launch-guide a')).toHaveAttribute('href', '/dashboard#account-submissions');
  await guide.click();
@@ -60,6 +60,8 @@ for(const width of [390,1440])test(`free launch instructions, saved badge and ve
  const image=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=c.height=64;c.getContext('2d')!.fillRect(0,0,64,64);return c.toDataURL('image/png').split(',')[1];});
  await page.locator('#project-image').setInputFiles({name:'logo.png',mimeType:'image/png',buffer:Buffer.from(image,'base64')});
  await page.locator('#project-form [name=consent]').check();
+ await expect(page.locator('#launch-mode')).toHaveValue('now');
+ await page.locator('#launch-mode').selectOption('date');
  await page.locator("#launch-date").fill("2032-07-04");
  await expect(page.locator("#free-launch-date")).toContainText("Sunday, July 4, 2032 at 9:00 AM Eastern");
  await expect(page.locator("#launch-remaining")).toHaveText(/\d+d \d\d:\d\d:\d\d/);
@@ -115,6 +117,8 @@ test('saved screen verifies the badge without leaving the page',async({page})=>{
  const image=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=c.height=64;c.getContext('2d')!.fillRect(0,0,64,64);return c.toDataURL('image/png').split(',')[1];});
  await page.locator('#project-image').setInputFiles({name:'logo.png',mimeType:'image/png',buffer:Buffer.from(image,'base64')});
  await page.locator('#project-form [name=consent]').check();
+ await expect(page.locator('#launch-mode')).toHaveValue('now');
+ await page.locator('#launch-mode').selectOption('date');
  await page.locator("#launch-date").fill("2032-07-04");
  await expect(page.locator("#free-launch-date")).toContainText("Sunday, July 4, 2032 at 9:00 AM Eastern");
  await expect(page.locator("#launch-remaining")).toHaveText(/\d+d \d\d:\d\d:\d\d/);

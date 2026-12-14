@@ -40,7 +40,7 @@ export const novemberBatchTime = easternLaunchTime(Date.UTC(2026, 10, 23));
 
 export function freeLaunchTime(record) {
   const date = Date.parse(record.launch?.scheduledAt);
-  if (!Number.isFinite(date) || record.launch?.kind !== 'free') return date;
+  if (!Number.isFinite(date) || record.launch?.kind !== 'free' || record.launch.instant) return date;
   if (date === skippedNovemberBatch) {
     const saved = Date.parse(record.date);
     // The previous booking rule put the Nov 16–22 cohort a week too late.

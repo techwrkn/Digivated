@@ -548,8 +548,10 @@ if (form) {
     const help = {directory:'free-launch-help',instant:'instant-launch-help','founding-feature':'membership-fields'};
     intent.setAttribute('aria-describedby', help[intent.value] || help.directory);
     const paidTier = ['instant', 'founding-feature'].includes(intent.value);
-    document.getElementById('launch-timing').hidden = !paidTier;
-    const scheduling = intent.value === 'directory' || (paidTier && mode.value === 'date');
+    const hasTiming = paidTier || intent.value === 'directory';
+    document.getElementById('launch-timing').hidden = !hasTiming;
+    mode.options[0].textContent = paidTier ? 'Instant · Publish now' : 'Instant · After badge check';
+    const scheduling = hasTiming && mode.value === 'date';
     document.getElementById('free-launch-help').hidden = !scheduling;
     launchDate.disabled = !scheduling;
     refreshClock();
@@ -575,7 +577,7 @@ if (form) {
       const input = card.querySelector('input');
       const own = card.querySelector('[data-tier-own]');
       if (own) own.hidden = !planInfo || PLAN_TIER[planInfo.plan] !== card.dataset.tier;
-      // Paid plans always publish instantly, so the free option steps aside.
+      // Paid accounts do not need the free badge workflow.
       if (card.dataset.tier === 'directory') card.hidden = Boolean(planInfo?.instant);
       input.checked = card.dataset.tier === intent.value;
       card.classList.toggle('is-selected', input.checked);
@@ -694,6 +696,7 @@ if (form) {
     try {
       const values = new FormData(form);
       const payload = Object.fromEntries([...values].filter(([key])=>key!=='image'));
+      if (intent.value === 'directory' && mode.value === 'now') payload.launchNow = true;
       if (!launchDate.disabled) {
         payload.scheduleLaunch = true;
         payload.launchAt = freeLaunchAtDate(launchDate.value);
@@ -730,6 +733,11 @@ if (form) {
         status.focus();
         return;
       }
+      if (data.launch?.instant && data.launch.badgeVerifiedAt) {
+        status.textContent = 'Badge verified. Your project is queued for publication. Check your dashboard for updates.';
+        status.focus();
+        return;
+      }
       if (data.launch?.badgeVerifiedAt) {
         // Verified at submit: no badge steps left, just the locked-in launch.
         const scheduledDate = new Date(data.launch.scheduledAt);
@@ -751,10 +759,12 @@ if (form) {
       }
       if (data.launch) {
         if (data.launch.badge) {
-          status.textContent = 'Project saved. Add and verify your website badge to join the launch cycle.';
+          status.textContent = 'Project saved. Add and verify your website badge to launch.';
           badgePickerSlot.replaceChildren(badgePicker(data.id, { label: `Badge styles for ${payload.name}`, aiPrompt: true }));
           const scheduledDate = new Date(data.launch.scheduledAt);
-          document.getElementById('submission-badge-launch').textContent = Number.isFinite(scheduledDate.getTime())
+          document.getElementById('submission-badge-launch').textContent = data.launch.instant
+            ? 'Your project goes live as soon as we verify your badge.'
+            : Number.isFinite(scheduledDate.getTime())
             ? `Launch date: ${scheduledDate.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'})}. Projects publish every day at 9:00 AM Eastern.`
             : 'Your scheduled launch date is shown in Your Projects.';
           badgePanel.hidden = false;

@@ -23,6 +23,7 @@ function launchDetails(record) {
   if (record.promotion?.included === 'instant-launch') return record.promotion.verified ? 'Instant. Payment in.' : 'Instant. Waiting for payment.';
   if (record.promotion?.included === 'founding-membership') return 'Pro launch. Spotlight review.';
   if (record.launch?.kind !== 'free') return '';
+  if (record.launch.instant) return record.status !== 'pending' ? 'Instant launch.' : record.launch.badgeVerifiedAt ? 'Badge verified. Publishing now.' : 'Instant launch after badge verification.';
   if (record.status !== 'pending') return 'Free launch. Live on its date.';
   const time = freeLaunchTime(record);
   const date = Number.isFinite(time) ? freeLaunchDay(time) + ' at 9:00 AM Eastern' : 'No launch date';
@@ -405,7 +406,7 @@ function renderEditor(record) {
       $('owner-fields').append(element('p','In Stripe, match this submission email and order reference to a completed Digivated promo purchase. Confirm it is not refunded or disputed and has not been used for another promotion. This checkbox records your manual verification; it does not contact Stripe.','quiet'));
       field('promotionVerified','I verified the Digivated promo purchase in Stripe',record.promotion.verified,{type:'checkbox'});
     }
-    if(record.launch?.kind==='free'&&record.status==='pending'&&Number.isFinite(freeLaunchTime(record)))field('launchAt','Launch date (daily, 9:00 AM Eastern)',freeLaunchDateInput(freeLaunchTime(record)),{type:'date',help:'Pick a date. The launch queue publishes it on that morning once the badge is verified.'});
+    if(record.launch?.kind==='free'&&!record.launch.instant&&record.status==='pending'&&Number.isFinite(freeLaunchTime(record)))field('launchAt','Launch date (daily, 9:00 AM Eastern)',freeLaunchDateInput(freeLaunchTime(record)),{type:'date',help:'Pick a date. The launch queue publishes it on that morning once the badge is verified.'});
     field('pick','Digivated Pick',record.pick,{type:'checkbox'});
     $('owner-fields').append(element('h2','Launch page'));
     $('owner-fields').append(element('p',record.pagePublished?'Launch page is published. Saving page edits creates a private draft and unpublishes the current page.':'Launch page is private. Directory approval alone does not publish a page.','quiet'));

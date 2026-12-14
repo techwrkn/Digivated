@@ -81,3 +81,15 @@ test('free stays the default and keeps the badge flow when no purchase is found'
  await expect(page.locator('#project-form button[type=submit]')).toContainText('Verify badge & submit');
  expect(calls.submit).toBe(0);
 });
+
+test('Free sends an instant launch with a badge and never opens checkout', async ({page}) => {
+ const calls = await signedIn(page, {paidOnCheckout:false});
+ await fill(page);
+ await expect(page.locator('#launch-mode')).toHaveValue('now');
+ await expect(page.locator('#launch-date')).toBeDisabled();
+ await page.getByRole('button', {name:'Verify badge & submit'}).click();
+ await expect.poll(() => calls.submit).toBe(1);
+ expect(calls.payload).toMatchObject({submissionType:'directory', launchNow:true, verifyBadge:true});
+ expect(calls.payload).not.toHaveProperty('launchAt');
+ expect(calls.checkouts).toBe(0);
+});

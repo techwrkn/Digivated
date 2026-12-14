@@ -6,7 +6,7 @@ import '../styles/membership.css';
 
 const no = 'Not included';
 ---
-<Platform canonicalPath="/pricing" title="Pricing: free and one-time launch plans" description="Launch one project free on Digivated. Starter is $3 once for up to three projects, and Pro is $5 once for unlimited projects. Paid launches go live instantly.">
+<Platform canonicalPath="/pricing" title="Pricing: free and one-time launch plans" description="Launch one project free on Digivated. Starter is $3 once for up to three projects, and Pro is $5 once for unlimited projects. Launch instantly or schedule on any plan.">
 <div class="shop">
   <section class="dg-hero shop-hero" aria-labelledby="shop-title">
     <div class="dg-hero-copy">
@@ -16,7 +16,7 @@ const no = 'Not included';
     <ul class="shop-assurances" aria-label="How paying works">
       <li><UiIcon name="check" size={16}/>Pay once, no subscription</li>
       <li><UiIcon name="check" size={16}/>Secure checkout with Stripe</li>
-      <li><UiIcon name="check" size={16}/>Paid launches go live instantly</li>
+      <li><UiIcon name="check" size={16}/>Launch instantly or schedule on any plan</li>
     </ul>
   </section>
 
@@ -30,7 +30,7 @@ const no = 'Not included';
       <p class="shop-list-title">Includes</p>
       <ul class="shop-list">
         <li><UiIcon name="check" size={16}/><span>{PLANS.free.limit} project at a time</span></li>
-        <li><UiIcon name="check" size={16}/><span>Daily launches at 9&nbsp;AM&nbsp;ET</span></li>
+        <li><UiIcon name="check" size={16}/><span>Instant or scheduled launch</span></li>
         <li><UiIcon name="check" size={16}/><span>Badge required</span></li>
       </ul>
     </article>
@@ -45,7 +45,7 @@ const no = 'Not included';
       <p class="shop-list-title">Includes</p>
       <ul class="shop-list">
         <li><UiIcon name="check" size={16}/><span>{PLANS.starter.limit} projects at a time</span></li>
-        <li><UiIcon name="check" size={16}/><span>Instant launches</span></li>
+        <li><UiIcon name="check" size={16}/><span>Promotional post on X</span></li>
         <li><UiIcon name="check" size={16}/><span>No badge required</span></li>
       </ul>
     </article>
@@ -61,7 +61,7 @@ const no = 'Not included';
       <ul class="shop-list membership-benefits">
         <li><UiIcon name="check" size={16}/><span>Unlimited projects</span></li>
         <li><UiIcon name="check" size={16}/><span>Promotional post on X</span></li>
-        <li><UiIcon name="check" size={16}/><span>Product testing and feedback for one project</span></li>
+        <li><UiIcon name="check" size={16}/><span>1on1 Verified Direct Product Feedback</span></li>
       </ul>
     </article>
   </div>
@@ -81,13 +81,13 @@ const no = 'Not included';
         <tbody>
           <tr class="shop-compare-group"><th scope="rowgroup">Launching</th><td></td><td></td><td class="is-pro"></td></tr>
           <tr><th scope="row">Projects at a time</th><td>{PLANS.free.limit}</td><td>{PLANS.starter.limit}</td><td class="is-pro">Unlimited</td></tr>
-          <tr><th scope="row">When it goes live</th><td>Daily, 9&nbsp;AM&nbsp;ET</td><td>Instant or scheduled</td><td class="is-pro">Instant or scheduled</td></tr>
+          <tr><th scope="row">When it goes live</th><td>Instant or scheduled</td><td>Instant or scheduled</td><td class="is-pro">Instant or scheduled</td></tr>
           <tr><th scope="row">Digivated badge on your site</th><td>Required</td><td>Not needed</td><td class="is-pro">Not needed</td></tr>
         </tbody>
         <tbody>
           <tr class="shop-compare-group"><th scope="rowgroup">Promotion</th><td></td><td></td><td class="is-pro"></td></tr>
-          <tr><th scope="row">Promotional post on X</th><td class="is-no"><span aria-hidden="true">–</span><span class="sr-only">{no}</span></td><td class="is-no"><span aria-hidden="true">–</span><span class="sr-only">{no}</span></td><td class="is-pro is-yes"><UiIcon name="check" size={18}/><span class="sr-only">Included</span></td></tr>
-          <tr><th scope="row">Product testing and feedback</th><td class="is-no"><span aria-hidden="true">–</span><span class="sr-only">{no}</span></td><td class="is-no"><span aria-hidden="true">–</span><span class="sr-only">{no}</span></td><td class="is-pro">One project</td></tr>
+          <tr><th scope="row">Promotional post on X</th><td class="is-no"><span aria-hidden="true">–</span><span class="sr-only">{no}</span></td><td class="is-yes"><UiIcon name="check" size={18}/><span class="sr-only">Included</span></td><td class="is-pro is-yes"><UiIcon name="check" size={18}/><span class="sr-only">Included</span></td></tr>
+          <tr><th scope="row">1on1 Verified Direct Product Feedback</th><td class="is-no"><span aria-hidden="true">–</span><span class="sr-only">{no}</span></td><td class="is-no"><span aria-hidden="true">–</span><span class="sr-only">{no}</span></td><td class="is-pro">One project</td></tr>
         </tbody>
         <tbody>
           <tr class="shop-compare-group"><th scope="rowgroup">Payment</th><td></td><td></td><td class="is-pro"></td></tr>

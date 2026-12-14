@@ -65,6 +65,9 @@ export async function createCheckoutSession({ cfg, account, plan, fetcher = fetc
   if (!cfg?.enabled) throw new BillingError(503, 'Checkout is temporarily unavailable. Please try again shortly.');
   if (!PAID_PLANS.includes(plan)) throw new BillingError(400, 'Choose Starter or Pro.');
   const name = planOf(plan).name;
+  const benefits = plan === 'starter'
+    ? 'Up to 3 projects and a promotional post on X.'
+    : 'Unlimited projects, a promotional post on X and 1on1 Verified Direct Product Feedback for one project.';
   const body = form({
     mode: 'payment',
     'line_items[0][price]': cfg.prices[plan],
@@ -76,12 +79,12 @@ export async function createCheckoutSession({ cfg, account, plan, fetcher = fetc
     'metadata[account_id]': account.id,
     'payment_intent_data[metadata][plan]': plan,
     'payment_intent_data[metadata][account_id]': account.id,
-    'payment_intent_data[description]': `Digivated ${name} plan (one-time)`,
+    'payment_intent_data[description]': `Digivated ${name} plan (one-time). ${benefits}`,
     customer_creation: 'always',
     'invoice_creation[enabled]': 'true',
-    'invoice_creation[invoice_data][description]': `Digivated ${name} plan (one-time purchase)`,
+    'invoice_creation[invoice_data][description]': `Digivated ${name} plan (one-time purchase). ${benefits}`,
     'invoice_creation[invoice_data][metadata][plan]': plan,
-    'custom_text[submit][message]': 'One-time purchase. No subscription and no recurring charges.',
+    'custom_text[submit][message]': `${benefits} No badge required. One-time purchase. No subscription and no recurring charges.`,
     allow_promotion_codes: 'true',
     billing_address_collection: 'auto',
     success_url: `${cfg.origin}/checkout/success?plan=${plan}`,
