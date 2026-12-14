@@ -829,3 +829,53 @@
   #digivated-root#digivated-root .dg-forum .dg-thread-forum:hover { background: #ececf0 !important; }
   #digivated-root#digivated-root .dg-forum .dg-thread-forum .dg-topic-mark { background: transparent !important; color: #52525b !important; }
 }
+
+/* Keep reading and writing first, then show today's related stories. */
+@layer ui-refresh {
+  #digivated-root body #main .dg-forum[data-threads-page=list] {
+    & .dg-forum-sort button { min-height: 44px !important; height: auto !important; }
+    & .dg-forum-main { gap: 20px !important; grid-template-columns: minmax(0,1fr); }
+    & .dg-thread-main { padding: clamp(16px,2vw,26px) !important; gap: 11px !important; }
+    & .dg-starters { gap: 16px !important; }
+    & .dg-starter-intro {
+      background: url('/edition/first-thread.svg') right 6% center / 132px auto no-repeat,
+        radial-gradient(#dedff1 .8px, transparent 1px) 0 0 / 12px 12px, #f6f6fe !important;
+      border-radius: 18px !important;
+      padding: 32px 168px 32px 26px;
+    }
+    & .dg-starter-intro h2 {
+      font: 680 clamp(22px,2vw,29px)/1.18 Inter,system-ui,sans-serif !important;
+      letter-spacing: -.04em !important; margin: 0 !important; color: #18181b !important;
+    }
+    & .dg-starter-intro p { color: #505064 !important; font-size: 15px !important; margin: 9px 0 0 !important; }
+    & .dg-starter-list { grid-template-columns: minmax(0,1fr) !important; gap: 12px !important; }
+    & .dg-starter {
+      padding: 18px 20px !important; gap: 16px !important;
+      grid-template-columns: auto minmax(0,1fr) auto !important;
+    }
+    & .dg-starter .dg-topic-mark { width: 44px !important; height: 44px !important; border-radius: 14px !important; }
+    & .dg-starter-text { font-size: 16px !important; line-height: 1.35 !important; gap: 5px !important; }
+    & .dg-starter small { font-size: 14px !important; color: #555560 !important; }
+    & .dg-starter-go { color: #43434e !important; }
+    & .dg-today ol {
+      grid-auto-flow: row !important; grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr)) !important;
+      overflow: visible !important;
+    }
+    & .dg-today a { height: 100% !important; padding: 16px !important; }
+    & .dg-today-title { white-space: normal !important; overflow-wrap: anywhere; font-size: 15px !important; line-height: 1.45 !important; }
+    & .dg-today-go { opacity: 1 !important; transform: none !important; }
+    & .dg-forum-main:has(.dg-starters:not([hidden]) .dg-starter-list) :is(.dg-forum-toolbar,.dg-thread-list:empty) { display: none !important; }
+    @media (max-width: 600px) {
+      & .dg-starter-intro { padding: 96px 18px 22px; background-position: 16px 12px, 0 0 !important; background-size: 106px auto, 12px 12px !important; }
+      & .dg-starter { gap: 10px !important; padding: 16px 12px !important; }
+      & .dg-starter .dg-topic-mark { width: 34px !important; height: 34px !important; }
+    }
+  }
+}
+
+@layer ui-refresh {
+  #digivated-root body #main .dg-forum :is(.dg-d-composer, .dg-new-thread) :is(textarea, input[type=text], input:not([type])) {
+    font-size: 16px !important;
+    line-height: 1.55 !important;
+  }
+}

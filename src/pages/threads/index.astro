@@ -24,7 +24,6 @@ import UiIcon from '../../components/UiIcon.astro';
     </header>
     <ThreadsSidebar showSearch={false}/>
     <section class="dg-forum-main" aria-labelledby="dg-forum-title">
-      <section class="dg-today" data-today hidden aria-label="Today on Digivated"></section>
       <div class="dg-forum-toolbar" data-forum-toolbar>
         <p class="dg-forum-total" data-forum-total></p>
         <div class="dg-forum-sort" role="group" aria-label="Sort threads">
@@ -41,6 +40,7 @@ import UiIcon from '../../components/UiIcon.astro';
       <div class="dg-starters" data-forum-empty hidden></div>
       <ol class="dg-thread-list" data-thread-list></ol>
       <button type="button" class="dg-more" data-forum-more hidden>Load more</button>
+      <section class="dg-today" data-today hidden aria-label="Today on Digivated"></section>
     </section>
   </div>
   <script>import '../../scripts/lattice-loader.js'; import '../../scripts/threads.js';</script>

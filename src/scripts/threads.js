@@ -164,15 +164,18 @@ async function listPage() {
   function showStarters() {
     if (!empty) return;
     empty.hidden = false;
-    empty.replaceChildren(emptyState({ kind: 'threads', title: 'Start the first conversation', description: 'Choose a prompt and make it your own.' }), el('p', 'Starter prompts', 'dg-starters-label'), el('p', 'You can edit your draft before posting.', 'dg-starters-note'));
+    const intro = el('div', null, 'dg-starter-intro');
+    intro.append(el('h2', 'Start the first conversation'), el('p', 'Pick a prompt to open an editable draft.'));
+    empty.replaceChildren(intro);
     const choices = el('div', null, 'dg-starter-list');
     for (const starter of starters) {
       const link = el('a', null, 'dg-starter');
+      link.title = starter.detail;
       link.href = starterPath(starter.id);
       const mark = icon(forumBySlug[starter.forum]?.icon || 'comment', 'dg-topic-mark');
       mark.dataset.topic = starter.forum;
       const text = el('span', null, 'dg-starter-text');
-      text.append(el('span', starter.label), el('small', starter.detail));
+      text.append(el('span', starter.label), el('small', '“' + starter.title.trim() + '…”'));
       link.append(mark, text, icon('arrow', 'dg-starter-go'));
       choices.append(link);
     }

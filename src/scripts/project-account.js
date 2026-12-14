@@ -227,19 +227,59 @@ if(state){
   function scheduledEditor(item) {
    const details = Object.assign(document.createElement('details'), { className: 'fl-badge-later fl-scheduled-editor' });
    const summary = Object.assign(document.createElement('summary'), { textContent: 'Edit launch description' });
-   const edit = Object.assign(document.createElement('form'), { className: 'fl-form' });
-   const field = Object.assign(document.createElement('textarea'), { id: 'launch-copy-'+item.id, rows: 3, maxLength: 600, minLength: 20, required: true, value: item.scheduledDescription });
+   const edit = Object.assign(document.createElement('form'), { className: 'launch-editor-form' });
+   const field = Object.assign(document.createElement('textarea'), { id: 'launch-copy-'+item.id, rows: 6, maxLength: 600, minLength: 20, required: true, value: item.scheduledDescription });
    const label = Object.assign(document.createElement('label'), { htmlFor: field.id, textContent: 'Launch description' });
    const help = Object.assign(document.createElement('p'), { className: 'fl-hint', textContent: 'Your launch date and badge stay the same.' });
    const save = Object.assign(document.createElement('button'), { type: 'submit', className: 'fl-btn', textContent: 'Save description' });
    const status = Object.assign(document.createElement('p'), { className: 'fl-status' });
    status.setAttribute('role','status');
-   edit.append(label,field,help,save,status);
+   const count = document.createElement('span');
+   const heading = document.createElement('div');
+   heading.className = 'launch-editor-heading';
+   heading.append(label, count);
+   help.id = field.id + '-help';
+   field.setAttribute('aria-describedby', help.id);
+   const reset = Object.assign(document.createElement('button'), { type: 'button', className: 'fl-btn', textContent: 'Revert changes' });
+   const actions = document.createElement('div');
+   actions.className = 'launch-editor-actions';
+   actions.append(reset, save);
+   edit.append(heading,field,help,actions,status);
+
+   function fit() {
+    if (!details.open || !field.clientWidth) return;
+    field.style.height = 'auto';
+    field.style.height = (field.scrollHeight + field.offsetHeight - field.clientHeight) + 'px';
+   }
+   function refresh() {
+    const length = field.value.trim().length;
+    const changed = field.value !== item.scheduledDescription;
+    count.textContent = field.value.length + ' / 600';
+    help.textContent = length < 20 ? 'Add at least ' + (20 - length) + ' more characters.'
+      : item.launch.planApprovedAt ? 'Your launch date stays the same.' : 'Your launch date and badge stay the same.';
+    save.disabled = !changed || length < 20 || field.readOnly;
+    reset.disabled = !changed || field.readOnly;
+    fit();
+   }
+   field.oninput = () => { status.textContent = ''; refresh(); };
+   reset.onclick = () => {
+    field.value = item.scheduledDescription;
+    status.textContent = '';
+    refresh();
+    field.focus();
+   };
+   const observer = new ResizeObserver(fit);
+   details.ontoggle = () => {
+    if (details.open) { refresh(); observer.observe(heading); }
+    else observer.disconnect();
+   };
+   refresh();
    details.append(summary,edit);
    edit.onsubmit = async event => {
     event.preventDefault();
-    save.disabled = true;
+    if (save.disabled) return;
     field.readOnly = true;
+    refresh();
     status.textContent = 'Saving…';
     try {
      const { data: { session: current } } = await client.auth.getSession();
@@ -250,7 +290,7 @@ if(state){
      field.value = item.scheduledDescription = data.description;
      status.textContent = 'Description saved. Your launch is still scheduled.';
     } catch(error) { status.textContent = error instanceof DOMException ? 'Could not save the description. Try again.' : humanError(error); }
-    finally { save.disabled = false; field.readOnly = false; }
+    finally { field.readOnly = false; refresh(); }
    };
    return details;
   }

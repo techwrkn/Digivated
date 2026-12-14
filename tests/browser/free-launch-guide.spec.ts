@@ -278,3 +278,42 @@ test('signed-in makers can paste a link to draft right away, and manual entry st
  await expect(page.locator('#project-form [name=creator]')).toHaveValue('');
  expect(reads).toEqual(['https://orbit.dev']);
 });
+
+test('Starter can switch between instant and a scheduled weekend launch', async ({ page }) => {
+  await signedIn(page);
+  let submitted;
+  await page.route('**/api/submissions', async route => {
+    const body = route.request().postDataJSON();
+    if (body.action === 'plan') return route.fulfill({ json: {
+      plan: 'starter', name: 'Starter', instant: true, used: 0, limit: 3, remaining: 3,
+    } });
+    if (body.action) return route.fallback();
+    submitted = body;
+    return route.fulfill({ status: 201, json: { status: 'pending', launch: {
+      scheduledAt: body.launchAt, planApprovedAt: new Date().toISOString(),
+    } } });
+  });
+  await page.goto(base + '/launch');
+  await page.getByRole('button', { name: 'Enter details manually' }).click();
+  const form = page.locator('#project-form');
+  await expect(form.locator('#launch-mode')).toHaveValue('now');
+  await expect(form.locator('#launch-date')).toBeDisabled();
+  await form.locator('#launch-mode').selectOption('date');
+  await form.locator('#launch-date').fill('2032-07-04');
+  await expect(form.locator('#badge-first')).toBeHidden();
+  for (const [name, value] of Object.entries({ name:'Orbit', url:'https://example.com', description:'A useful workspace for independent builders to organize projects.', creator:'Builder' })) {
+    await form.locator('[name=' + name + ']').fill(value);
+  }
+  await form.locator('[name=category]').selectOption('Developer Tools');
+  const image = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 64;
+    canvas.getContext('2d')!.fillRect(0, 0, 64, 64);
+    return canvas.toDataURL('image/png').split(',')[1];
+  });
+  await form.locator('#project-image').setInputFiles({name:'logo.png',mimeType:'image/png',buffer:Buffer.from(image,'base64')});
+  await form.locator('[name=consent]').check();
+  await form.getByRole('button', {name:'Schedule launch'}).click();
+  await expect(page.getByText(/Launch scheduled. Goes live Sunday, July 4/)).toBeVisible();
+  expect(submitted).toMatchObject({scheduleLaunch:true, launchAt:'2032-07-04T13:00:00.000Z'});
+});
