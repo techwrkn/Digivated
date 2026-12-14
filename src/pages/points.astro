@@ -36,7 +36,7 @@ const sections = [
         <div class="reputation-hero-copy">
           <span class="studio-label"><UiIcon name="sparkle" size={16}/> Community rewards</span>
           <h1>Feedback <span>Points</span></h1>
-          <p>Help a maker improve their project. Earn points for useful feedback and unlock new community badges as you go.</p>
+          <p>Help a maker improve their project. Earn points and unlock badges.</p>
           <p class="reputation-next-goal" data-next-goal>{firstGoal.minimum} points to {firstGoal.name}</p>
           <div class="points-actions">
             <a class="button primary" href="/discover?sort=needs">Find projects to review <span class="reputation-cta-arrow"><UiIcon name="arrow" size={17}/></span></a>
@@ -146,7 +146,7 @@ const sections = [
       <section class="reputation-section" aria-labelledby="reputation-earning">
         <div class="reputation-heading"><span class="reputation-icon"><FeedbackIcon name="meaningful" size={22}/></span><div>
           <h2 id="reputation-earning">Ways to earn</h2>
-          <p>Open a reward for tips and examples. Earn up to {DAILY_POINT_CAP} points per day. The first time you earn points, a one-time bonus fills the gap to {firstGoal.name}.</p>
+          <p>Open a reward for examples. Earn up to {DAILY_POINT_CAP} points a day. Your first bonus brings you to {firstGoal.name}.</p>
         </div></div>
         <div class="earning-guide">
           {Object.entries(REPUTATION_AWARDS).map(([id, award]) => <details data-reputation-award={award.label}>
@@ -154,7 +154,7 @@ const sections = [
             <p>{tips[id]}</p>
           </details>)}
         </div>
-        <p class="points-fine reputation-note"><ReputationMark tier={2} size={16}/><span>An owner verifies higher-value contributions. The weekly challenge requires qualifying feedback on three different projects in the same week.</span></p>
+        <p class="points-fine reputation-note"><ReputationMark tier={2} size={16}/><span>We verify higher-value contributions. For the weekly challenge, review three different projects this week.</span></p>
       </section>
       <section class="reputation-section" aria-labelledby="reputation-statuses">
         <div class="reputation-heading"><span class="reputation-icon"><FeedbackIcon name="launch" size={25}/></span><div>
@@ -237,7 +237,7 @@ const sections = [
         <li><span class="points-icon"><UiIcon name="comment" size={18}/></span><h3>Share something useful</h3><p>Return and leave specific feedback for 5 points. A detailed review can earn 10.</p></li>
         <li><span class="points-icon"><UiIcon name="sparkle" size={18}/></span><h3>Move up in Top</h3><p>Every {BOOST_POINTS_PER_VOTE} points earned in the past seven days adds 1 to your published projects’ directory score.</p></li>
       </ol>
-      <p class="points-fine">Earn points once per project, up to {DAILY_POINT_CAP} per day. Your first useful comment includes a one-time bonus that fills the gap to {firstGoal.name} ({firstGoal.minimum} points). Reviews of your own projects, spam, and short comments earn no points.</p>
+      <p class="points-fine">Earn points once per project, up to {DAILY_POINT_CAP} a day. Your first bonus brings you to {firstGoal.name} ({firstGoal.minimum} points). Spam, short comments and self-reviews don’t count.</p>
       <h2>Community statuses</h2>
       <ol class="points-statuses">
         {COMMUNITY_STATUSES.filter(tier => tier.minimum > 0).map((tier, index) => <li>
@@ -251,7 +251,7 @@ const sections = [
     <section class="points-example" aria-labelledby="points-example-title" data-points-example>
       <div>
         <h2 id="points-example-title">See a boost in action</h2>
-        <p>Top combines upvotes and feedback boosts. In this example, 20 feedback points add 2 to the project with 10 upvotes, moving it above the project with 11.</p>
+        <p>Here, 20 points add 2 to a score of 10. That puts it ahead of a project with 11 upvotes.</p>
         <a href="/discover?sort=top">See the Top directory <UiIcon name="arrow" size={14}/></a>
       </div>
       <div class="points-example-board">
@@ -264,7 +264,7 @@ const sections = [
       </div>
     </section>
 
-    <p class="points-fine">Boosts affect rank and are shown separately from upvotes. They expire as points age out of the seven-day window. For new launches, boosts start after the weekly fair-start window.</p>
+    <p class="points-fine">Boosts count for seven days and appear separately from votes. New launches get boosts after the weekly fair start.</p>
     </>}
   </article>
 </Platform>

@@ -123,7 +123,7 @@ async function listPage() {
   const info = forum ? forumBySlug[forum] : null;
   $('[data-forum-title]').textContent = view === 'recent' ? 'Recent comments' : query ? `Search: “${query}”` : info ? info.name : 'Threads';
   const description = $('[data-forum-description]');
-  description.textContent = view === 'recent' ? 'The latest replies on threads and product pages.' : info?.description || 'Talk shop with other builders. Share, ask, get feedback.';
+  description.textContent = view === 'recent' ? 'The latest replies on threads and product pages.' : info?.description || 'Share what you’re building or ask for a second opinion.';
   description.hidden = false;
   if (info) $('[data-forum-new]').href = `/threads/new?forum=${forum}`;
   const mark = $('[data-forum-mark]');

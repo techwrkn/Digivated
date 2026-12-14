@@ -20,7 +20,7 @@ const pricingBlurbs = {
   <header class="page-intro submission-intro">
     <p class="launch-kicker"><span class="launch-kicker-dot" aria-hidden="true"></span>Launch instantly or choose your date</p>
     <h1>New launch</h1>
-    <p class="lede">Paste your product link and we’ll draft the listing for you. Review it, pick how you launch, and get in front of builders. <a href="/how-to-launch">See how a launch works</a> or <a href="/how-to-launch#ai-assisted-launch">launch with AI help</a>.</p>
+    <p class="lede">Paste your link for a draft you can edit. <a href="/how-to-launch">See how a launch works</a> or <a href="/how-to-launch#ai-assisted-launch">launch with AI help</a>.</p>
     <ol class="launch-howto" aria-label="What happens next">
       <li><span class="launch-howto-num" aria-hidden="true">1</span><span class="launch-howto-copy"><b>Paste your link</b><small>We fill in your listing for you.</small></span></li>
       <li><span class="launch-howto-num" aria-hidden="true">2</span><span class="launch-howto-copy"><b>Review and choose</b><small>Free with a badge. Paid plans start at $3.</small></span></li>
@@ -32,7 +32,7 @@ const pricingBlurbs = {
     <form class="submission-form" id="project-form" action="/api/submissions" method="post">
       <p id="submission-account-status" class="submission-account-status" role="status" aria-live="polite" hidden></p>
 
-      <div id="instant-launch-resume" class="submission-review" hidden><h2 id="instant-launch-title">Complete your payment</h2><p id="instant-launch-copy">Your project is saved. Pay in the checkout tab using <strong id="instant-launch-email">your account email</strong>. This page publishes it automatically as soon as payment goes through.</p><div class="submission-account-actions"><a id="instant-launch-checkout" class="button primary" target="_blank" rel="noopener">Open checkout ↗</a><button id="instant-launch-verify" class="button" type="button">I’ve paid — check now</button></div><p id="instant-launch-cancel-note" class="field-help">Changed your mind? You’re only charged if you finish checkout. <button id="instant-launch-cancel" class="dg-link-button" type="button">← Cancel and change launch option</button></p><p id="instant-launch-status" role="status" aria-live="polite"></p><a id="instant-launch-listing" hidden>View your live project →</a></div>
+      <div id="instant-launch-resume" class="submission-review" hidden><h2 id="instant-launch-title">Complete your payment</h2><p id="instant-launch-copy">Project saved. Finish checkout with <strong id="instant-launch-email">your account email</strong>. We’ll publish after payment.</p><div class="submission-account-actions"><a id="instant-launch-checkout" class="button primary" target="_blank" rel="noopener">Open checkout ↗</a><button id="instant-launch-verify" class="button" type="button">I’ve paid — check now</button></div><p id="instant-launch-cancel-note" class="field-help">Changed your mind? You’re only charged if you finish checkout. <button id="instant-launch-cancel" class="dg-link-button" type="button">← Cancel and change launch option</button></p><p id="instant-launch-status" role="status" aria-live="polite"></p><a id="instant-launch-listing" hidden>View your live project →</a></div>
       <div id="submission-details">
         <fieldset class="launch-start" aria-label="Draft your launch">
           <div class="submission-url-row">
@@ -56,7 +56,6 @@ const pricingBlurbs = {
         <div class="submission-project-fields">
           <fieldset id="sub-step-details">
             <legend>Project details</legend>
-            <p class="submission-section-help">Name, category, and what the product does.</p>
             <div class="form-row">
               <label>Project name<input name="name" placeholder="Your product name" maxlength="120" required/></label>
               <label>
@@ -92,7 +91,6 @@ const pricingBlurbs = {
 
           <fieldset id="sub-step-logo">
             <legend>Project logo</legend>
-            <p class="submission-section-help">A square mark for the public listing.</p>
             <div class="submission-dropzone">
               <label class="submission-dropzone-empty" id="project-image-empty">
                 <UiIcon name="upload" size={20}/>
@@ -118,7 +116,7 @@ const pricingBlurbs = {
 
           <fieldset id="sub-step-you">
             <legend>About you</legend>
-            <p class="submission-section-help">Who is launching it. The email stays private.</p>
+            <p class="submission-section-help">Your email stays private.</p>
             <div class="form-row"><label>Creator name<input name="creator" placeholder="Your name" autocomplete="name" maxlength="100" required/></label><label>Email<input name="email" placeholder="you@example.com" type="email" autocomplete="email" maxlength="254" required/><span class="field-help">Use your account email. It stays private.</span></label></div>
             <details class="submission-disclosure">
               <summary><span>Social handle and review notes (optional)</span><UiIcon name="chevron" size={16}/></summary>
@@ -132,7 +130,7 @@ const pricingBlurbs = {
 
         <fieldset class="submission-intent" id="sub-step-launch">
           <legend>Launch options</legend>
-          <p class="submission-section-help">Every plan can launch instantly or schedule for 9 AM Eastern. Free launches go live after badge verification.</p>
+          <p class="submission-section-help">Instant works any time. Free launches go live as soon as we verify your badge.</p>
           <!-- The tier cards drive the select used by submission and checkout. -->
           <p id="plan-status" class="dg-plan-status" role="status" hidden></p>
           <div class="dg-tiers" role="radiogroup" aria-label="Launch option" data-tiers>
@@ -162,17 +160,17 @@ const pricingBlurbs = {
             <ol class="dg-badge-first-steps">
               <li><span aria-hidden="true">1</span><p><strong>Copy your project badge.</strong></p></li>
               <li><span aria-hidden="true">2</span><p><strong>Add it to <b data-badge-host>your site</b></strong> and publish.</p></li>
-              <li><span aria-hidden="true">3</span><p><strong>Press Verify badge &amp; submit.</strong> You can also add the badge after submitting.</p></li>
+              <li><span aria-hidden="true">3</span><p><strong>Press Verify badge &amp; submit.</strong> You can add it later, too.</p></li>
             </ol>
             <div id="badge-first-picker"></div>
           </div>
-          <div id="membership-fields" class="submission-option-detail dg-plan-buy" hidden><p id="plan-buy-copy">Pay securely with Stripe, signed in as <strong data-plan-email>your account email</strong>. Checkout opens in a new tab, and your plan unlocks here automatically once the payment goes through.</p><div class="submission-account-actions"><a id="plan-buy" class="button primary" target="_blank" rel="noopener" hidden>Buy ↗</a><button id="plan-recheck" class="button" type="button">I’ve paid, check again</button></div><p id="plan-buy-status" class="field-help" role="status" aria-live="polite"></p></div>
+          <div id="membership-fields" class="submission-option-detail dg-plan-buy" hidden><p id="plan-buy-copy">Check out with Stripe using <strong data-plan-email>your account email</strong>. Your plan unlocks here after payment.</p><div class="submission-account-actions"><a id="plan-buy" class="button primary" target="_blank" rel="noopener" hidden>Buy ↗</a><button id="plan-recheck" class="button" type="button">I’ve paid, check again</button></div><p id="plan-buy-status" class="field-help" role="status" aria-live="polite"></p></div>
         </fieldset>
 
         <div class="submission-review">
           <h2 class="sr-only">Confirm and submit</h2>
           <label class="honeypot" aria-hidden="true">Leave this empty<input name="company" tabindex="-1" autocomplete="off"/></label>
-          <label class="consent"><input name="consent" type="checkbox" required checked/><span>I confirm that I own or am authorized to submit this project and allow Digivated to display the submitted information and project logo.</span></label>
+          <label class="consent"><input name="consent" type="checkbox" required checked/><span>I have permission to submit this project and let Digivated display its details and logo.</span></label>
           <label class="consent"><input name="emailOutreachConsent" type="checkbox" checked/><span>Send me one follow-up email about my launch. No newsletter unless I opt in.</span></label>
           <label class="consent"><input name="activityNotifications" type="checkbox" aria-describedby="submission-notification-help" checked/><span><strong>Turn on all activity notifications</strong></span></label>
           <p id="submission-notification-help" class="field-help">Manage alerts in <a href="/notifications#notification-preferences">Notifications</a>.</p>

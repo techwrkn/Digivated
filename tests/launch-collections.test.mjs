@@ -108,3 +108,19 @@ test('project meta descriptions are trimmed to a search-friendly length', async 
   const trimmed = metaDescription('word '.repeat(200));
   assert.ok(trimmed.length <= 155 && trimmed.endsWith('word') && !trimmed.includes('…'));
 });
+
+test('a warm listing server sees an instant publication from another worker immediately', {skip:!process.env.DIGIVATED_TEST_REDIS_PORT},async()=>{
+ const redis=testRedis(11);
+ await redis(['FLUSHDB']);
+ try {
+  const reader=makeLaunchHandler({redis:command=>redis(command),template});
+  const project={...record('instant-project'),name:'New Arrival',revision:0};
+  await redis(['SET','digivated:submission:'+project.id,JSON.stringify(project)]);
+  assert.equal((await call(reader,'/projects/new-arrival')).status,404);
+  await saveRecord(redis,'submission',{...project,status:'approved'});
+  const live=await call(reader,'/projects/new-arrival');
+  assert.equal(live.status,200);
+  assert.match(live.body,/New Arrival/);
+  assert.doesNotMatch(live.body,/SECRET_EMAIL|SECRET_NOTES/);
+ } finally { await redis(['FLUSHDB']); }
+});

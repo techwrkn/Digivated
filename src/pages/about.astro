@@ -9,7 +9,7 @@ import '../styles/about.css';
   <article class="about-page" aria-labelledby="about-title">
     <header class="about-intro">
       <h1 id="about-title">About Digivated</h1>
-      <p>Digivated is a free launch platform for independent builders. Publish a product, hear from people who try it, and earn Feedback Points that can lift your own listing.</p>
+      <p>Digivated is a free launch platform for independent builders. Share what you made and hear from people who try it.</p>
     </header>
 
     <dl data-loading class="about-facts" data-about-totals aria-label="Launch board at a glance">
@@ -21,32 +21,32 @@ import '../styles/about.css';
     <div class="about-sections">
       <section aria-labelledby="about-what">
         <h2 id="about-what"><span class="about-icon"><UiIcon name="layers" size={16}/></span>What Digivated is</h2>
-        <p>It is a launch board and a product directory. Free includes {PLANS.free.limit} project and can launch instantly or on a chosen date after the <a href="/badges">Digivated badge</a> on your site is verified. <a href="/pricing">Starter</a> is ${PLANS.starter.priceUSD} once for up to {PLANS.starter.limit} projects. <a href="/pricing">Pro</a> is ${PLANS.member.priceUSD} once for unlimited projects. Both paid plans include a promotional post on X and require no badge. Pro adds 1on1 Verified Direct Product Feedback.</p>
-        <p>Visitors browse <a href="/">this week’s launches</a>, search the <a href="/discover">directory</a>, and talk on each product’s launch page. <a href="/threads">Threads</a> is the forum. <a href="/news">News</a> is a separate set of short summaries that link to the original publisher. The plain list of every product is on <a href="/projects">All projects</a>.</p>
-        <p>The <a href="/faq">FAQ</a> answers common questions, including where to get feedback and what a launch includes. <a href="/how-to-launch">How to launch</a> is the step-by-step version.</p>
+        <p>Browse <a href="/">this week’s launches</a> or search the <a href="/discover">directory</a>. Each product has a page where you can ask questions and leave feedback.</p>
+        <p>Join a conversation in <a href="/threads">Threads</a>, catch up on <a href="/news">News</a> or browse <a href="/projects">All projects</a>.</p>
+        <p>New here? Start with <a href="/how-to-launch">How to launch</a> or check the <a href="/faq">FAQ</a>.</p>
       </section>
 
       <section aria-labelledby="about-why">
         <h2 id="about-why"><span class="about-icon"><UiIcon name="sparkle" size={16}/></span>Why Digivated exists</h2>
-        <p>Getting a first set of eyes on something you’ve built can be hard. Digivated gives independent makers a place to share their work and hear from the people who try it. <a href="/discover">Browse the directory</a> to find a product worth trying.</p>
+        <p>It’s hard to find your first users. We built Digivated so makers can share early work and help each other improve.</p>
       </section>
 
       <section aria-labelledby="about-how">
         <h2 id="about-how"><span class="about-icon"><UiIcon name="layers" size={16}/></span>How launches work</h2>
-        <p><a href="/launch">Submit your product</a> and add its <a href="/badges">Digivated badge</a> to your site. Once verified, go live instantly or schedule for 9 AM Eastern. Your <a href="/dashboard">dashboard</a> shows your date. <a href="/pricing">Paid plans</a> make the badge optional.</p>
-        <p>The <a href="/">launch board</a> groups products by week. Top voted ranks by all-time votes once the weekly fair-start window ends.</p>
+        <p><a href="/launch">Launch {PLANS.free.limit} project free</a> with a verified <a href="/badges">badge</a>. Go live right away or pick a date for 9 AM Eastern. Track it in your <a href="/dashboard">dashboard</a>.</p>
+        <p>Prefer to skip the badge? <a href="/pricing">Starter</a> covers {PLANS.starter.limit} projects for ${PLANS.starter.priceUSD} once. <a href="/pricing">Pro</a> covers unlimited projects for ${PLANS.member.priceUSD} once.</p>
       </section>
 
       <section aria-labelledby="about-contact">
         <h2 id="about-contact"><span class="about-icon"><UiIcon name="message" size={16}/></span>Who’s behind it</h2>
-        <p>Digivated is independently run. For help with a launch or feedback about the site, <a href="https://x.com/digivatedx">reach Digivated on X</a> or email <a href={contactEmailHref}>{contactEmail}</a>.</p>
+        <p>Digivated is independently run. Need a hand? <a href="https://x.com/digivatedx">Message us on X</a> or email <a href={contactEmailHref}>{contactEmail}</a>.</p>
       </section>
 
       <section aria-labelledby="editorial-policy">
         <h2 id="editorial-policy"><span class="about-icon"><UiIcon name="layers" size={16}/></span>Editorial policy</h2>
-        <p>Launch pages are written by the makers who submit them, so the claims on them are the maker’s own. Try a product before you rely on it.</p>
-        <p>Pro launches carry a Pro label, and sponsored placements carry a Spot label. For the first 24 hours after the weekly reset, this week’s order rotates hourly and upvote counts stay hidden.</p>
-        <p><a href="/news">News</a> items are short summaries. Each one links to its original publisher, which is the source for the facts in it.</p>
+        <p>Makers write their own listings. Try a product before you rely on its claims.</p>
+        <p>We label Pro launches and sponsored Spots. For 24 hours after the weekly reset, listings rotate hourly and vote counts stay hidden.</p>
+        <p>Each <a href="/news">news summary</a> links to the original publisher.</p>
         <p>To report a mistake or a listing that breaks the <a href="/terms">Terms</a>, email <a href={contactEmailHref}>{contactEmail}</a>.</p>
       </section>
     </div>
