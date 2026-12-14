@@ -45,6 +45,11 @@ test('the rocket lifts on hover and keyboard focus, without shifting the button'
   await page.goto(base + '/');
   const link = page.locator(heroLink);
   const rocket = link.locator('svg');
+  // Measure hover movement only after the hero has finished sliding into place.
+  await page.locator('.dg-home-hero .dg-hero-actions').evaluate(async actions => {
+    await document.fonts.ready;
+    await Promise.all(actions.getAnimations().map(animation => animation.finished));
+  });
   const original = await link.boundingBox();
   await expect(link).toHaveCSS('background-image', /linear-gradient/);
   await expect(link).toHaveCSS('color', 'rgb(60, 36, 28)');
