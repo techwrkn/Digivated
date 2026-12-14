@@ -1,5 +1,6 @@
 ---
 import { resourceArticlesVisible } from '../../data/resource-publication.mjs';
 import Platform from '../../layouts/Platform.astro';
+import '../../styles/pages/content.css';
 ---
 <Platform noindex={!resourceArticlesVisible} title="Read a resource" description="Read a published Digivated guide, including its topic, reading time, and related resources."><header class="page-intro"><a href="/resources/guides">← All guides</a><p class="eyebrow" id="article-category">Digivated resources</p><h1 id="article-title">A useful read.</h1><p class="lede" id="article-description"></p><div id="article-meta"></div></header><p id="article-status" role="status">Loading article…</p><div id="live-article" hidden><article id="article-body" class="article-body"></article><section id="article-related" class="platform-section" hidden><h2>Keep exploring</h2><div class="resource-grid"></div></section></div><noscript><p>Enable JavaScript to read this article.</p></noscript><script>import '../../scripts/live-content.js';</script></Platform>

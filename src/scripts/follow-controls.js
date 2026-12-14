@@ -2,7 +2,6 @@
 // One shared module: every button for the same person stays in sync, and follow state for all
 // visible authors is fetched in a single request. The server still decides everything; this only
 // reads state and calls the same follow action the profile page uses.
-import '../styles/follow-controls.css';
 
 const PROFILE = /^\/creator\?id=([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const buttons = new Map();   // person id -> Set of buttons

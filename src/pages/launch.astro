@@ -1,13 +1,12 @@
 ---
 import { PLANS } from '../lib/plans.mjs';
 import Platform from '../layouts/Platform.astro';
-import '../styles/badge-picker.css';
+import '../styles/pages/submit.css';
 import MakerNavigation from '../components/MakerNavigation.astro';
 import FreeLaunchGuide from '../components/FreeLaunchGuide.astro';
 import UiIcon from '../components/UiIcon.astro';
 import { projectPricingOptions } from '../lib/project-pricing.mjs';
 import { projectCategoryGroups } from '../data/community.mjs';
-import '../styles/submission-flow.css';
 
 const pricingBlurbs = {
   Free: 'No charge to use it',
@@ -17,18 +16,17 @@ const pricingBlurbs = {
 };
 
 ---
-<Platform title="Submit your startup or AI tool for free" description="Submit your startup, side project or AI tool to Digivated. Launch instantly or pick a day, get a dofollow backlink and feedback. Free with a verified badge.">
+<Platform width="wide" title="Submit your startup or AI tool for free" description="Submit your startup, side project or AI tool to Digivated. Launch instantly or pick a day, get a dofollow backlink and feedback. Free with a verified badge.">
   <div class="submission-maker-navigation" id="submission-maker-navigation" hidden><MakerNavigation submitting/></div>
-  <header class="page-intro submission-intro">
-    <p class="launch-kicker"><span class="launch-kicker-dot" aria-hidden="true"></span>Launch instantly or choose your date</p>
-    <h1>New launch</h1>
-    <p class="lede">Paste your link for a draft you can edit.</p>
-    <p class="launch-resources"><a href="/how-to-launch">See how a launch works</a><a href="/how-to-launch#ai-assisted-launch">Launch with AI help</a></p>
-    <ol class="launch-howto" aria-label="What happens next">
-      <li><span class="launch-howto-num" aria-hidden="true">1</span><span class="launch-howto-copy"><b>Paste your link</b><small>We fill in your listing for you.</small></span></li>
-      <li><span class="launch-howto-num" aria-hidden="true">2</span><span class="launch-howto-copy"><b>Review and choose</b><small>Free with a badge. Paid plans start at $3.</small></span></li>
-      <li><span class="launch-howto-num" aria-hidden="true">3</span><span class="launch-howto-copy"><b>Go live</b><small>Launch now or schedule for 9 AM ET.</small></span></li>
+  <header class="submit-head submission-intro">
+    <h1>Submit your product</h1>
+    <p class="lede">Put your startup, SaaS, AI tool or side project on the weekly board. It gets upvotes, feedback and a page of its own with a dofollow backlink.</p>
+    <ol class="submit-steps" aria-label="What happens next">
+      <li><span class="submit-step-num" aria-hidden="true">1</span><span><b>Paste the link.</b> We read the site and draft the listing for you.</span></li>
+      <li><span class="submit-step-num" aria-hidden="true">2</span><span><b>Review it.</b> Made it yourself, or sharing something you love? Both work.</span></li>
+      <li><span class="submit-step-num" aria-hidden="true">3</span><span><b>Launch.</b> Free with a badge, or Starter and Pro go live right away with a gold verified listing.</span></li>
     </ol>
+    <p class="launch-resources"><a href="/how-to-launch">How a launch works</a><a href="/how-to-launch#ai-assisted-launch">Launch with AI help</a><a href="/pricing">See pricing</a></p>
   </header>
 
   <div class="submission-layout submission-workspace">
@@ -57,6 +55,13 @@ const pricingBlurbs = {
           <li><button type="button" data-progress-for="sub-step-launch"><span class="launch-progress-dot" aria-hidden="true"></span>Launch</button></li>
         </ol>
         <div class="submission-project-fields">
+          <fieldset class="submitter-role" data-submitter-role>
+            <legend>Who made this product?</legend>
+            <div class="role-options">
+              <label class="role-option"><input type="radio" name="submitterRole" value="maker" checked/><span class="role-copy"><b>I made it</b><small>You’re the maker or on the team.</small></span></label>
+              <label class="role-option"><input type="radio" name="submitterRole" value="hunter"/><span class="role-copy"><b>Someone else made it</b><small>Share a product you love. It shows as “Submitted by” you, with no maker credited.</small></span></label>
+            </div>
+          </fieldset>
           <fieldset id="sub-step-details">
             <legend>Project details</legend>
             <div class="form-row">
@@ -119,8 +124,8 @@ const pricingBlurbs = {
 
           <fieldset id="sub-step-you">
             <legend>About you</legend>
-            <div class="form-row"><label>Creator name<input name="creator" placeholder="Your name" autocomplete="name" maxlength="100" required/></label><label>Email<input name="email" placeholder="you@example.com" type="email" autocomplete="email" maxlength="254" required/><span class="field-help">Use your account email. It stays private.</span></label></div>
-            <details class="submission-disclosure">
+            <div class="form-row"><label><span data-creator-label>Maker name</span><input name="creator" placeholder="Your name" autocomplete="name" maxlength="100" required/><span class="field-help" data-creator-help>Shown as the maker on your launch.</span></label><label>Email<input name="email" placeholder="you@example.com" type="email" autocomplete="email" maxlength="254" required/><span class="field-help">Use your account email. It stays private.</span></label></div>
+            <details class="submission-disclosure" data-maker-only>
               <summary><span>Social handle and review notes (optional)</span><UiIcon name="chevron" size={16}/></summary>
               <div class="submission-optional-fields">
                 <label>Social handle<input name="social" maxlength="200" placeholder="@yourhandle and platform"/></label>
@@ -132,7 +137,7 @@ const pricingBlurbs = {
 
         <fieldset class="submission-intent" id="sub-step-launch">
           <legend>Launch options</legend>
-          <p class="submission-section-help">Instant works any time. Free launches go live as soon as we verify your badge.</p>
+          <p class="submission-section-help" data-launch-help>Instant works any time. Free launches go live as soon as we verify your badge.</p>
           <!-- The tier cards drive the select used by submission and checkout. -->
           <p id="plan-status" class="dg-plan-status" role="status" hidden></p>
           <div class="dg-tiers" role="radiogroup" aria-label="Launch option" data-tiers>
@@ -172,7 +177,7 @@ const pricingBlurbs = {
           <h2 class="review-heading">Confirm and submit</h2>
           <p class="field-help" id="submission-review-date" role="status" hidden></p>
           <label class="honeypot" aria-hidden="true">Leave this empty<input name="company" tabindex="-1" autocomplete="off"/></label>
-          <label class="consent"><input name="consent" type="checkbox" required checked/><span>I have permission to submit this project and let Digivated display its details and logo.</span></label>
+          <label class="consent"><input name="consent" type="checkbox" required checked/><span data-consent-copy>I have permission to submit this project and let Digivated display its details and logo.</span></label>
           <label class="consent"><input name="emailOutreachConsent" type="checkbox" checked/><span>Send me one follow-up email about my launch. No newsletter unless I opt in.</span></label>
           <label class="consent"><input name="activityNotifications" type="checkbox" aria-describedby="submission-notification-help" checked/><span><strong>Turn on all activity notifications</strong></span></label>
           <p id="submission-notification-help" class="field-help">Manage alerts in <a href="/notifications#notification-preferences">Notifications</a>.</p>
@@ -180,7 +185,7 @@ const pricingBlurbs = {
             <p>No project slots left on this plan.</p>
             <div class="submission-account-actions">
               <button type="button" class="button primary" id="submission-upgrade">Upgrade to submit</button>
-              <a href="/dashboard#account-submissions">Your Projects</a>
+              <a href="/dashboard#account-submissions">My launches</a>
             </div>
           </div>
           <button class="button primary" type="submit" disabled>Sign in to submit your project</button>

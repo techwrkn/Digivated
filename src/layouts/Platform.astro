@@ -1,25 +1,11 @@
 ---
 import SiteCanvas from './SiteCanvas.astro';
-import { iconStrokes } from '../lib/card-icons.mjs';
-import '../styles/global.css';
-import '../styles/sky.css';
-import '../styles/readability-refresh.css';
-import '../styles/platform.css';
-import '../styles/platform-flow.css';
-import '../styles/launch-collections.css';
-import '../styles/community-refresh.css';
-import '../styles/experience-polish.css';
-import '../styles/clean-ui.css';
-import '../styles/brand-relaunch.css';
-import '../styles/signal-theme.css';
-import '../styles/cards.css';
-import '../styles/products.css';
-import '../styles/workspace-preview.css';
+import Icon from '../components/Icon.astro';
 import DiscoveryTools from '../components/DiscoveryTools.astro';
 import CookieConsent from '../components/CookieConsent.astro';
 import { socialProfiles } from '../data/site-navigation.mjs';
 import { sectionNames, siteSchema } from '../lib/site-schema.mjs';
-const { title = 'Tech. AI. Markets. What’s next.', description = 'Discover independent projects, useful tools, and the people building them on Digivated.', canonicalPath, noindex = false, showBreadcrumb = true, faq = [] } = Astro.props;
+const { title = 'Tech. AI. Markets. What’s next.', description = 'Discover independent projects, useful tools, and the people building them on Digivated.', canonicalPath, noindex = false, showBreadcrumb = true, faq = [], rail, width = 'content' } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const breadcrumb = sectionNames[path] || title;
 const canonicalUrl = new URL(canonicalPath || path, 'https://digivated.com').href;
@@ -39,30 +25,21 @@ const structuredData = siteSchema({
   showBreadcrumb: showBreadcrumb && path !== '/',
   socialProfiles, accessible: !privatePage,
 });
-import '../styles/monochrome.css';
-import '../styles/projects-refined.css';
-import '../styles/resources-refined.css';
-import '../styles/light-theme.css';
-import '../styles/motion.css';
-import '../styles/public-polish.css';
-import '../styles/studio.css';
-import '../styles/discovery.css';
-import '../styles/resource-expansion.css';
-import '../styles/readability.css';
-import '../styles/feedback-dialog.css';
-import '../styles/notebook.css';
-import '../styles/page-alignment.css';
-import '../styles/search-and-alignment.css';
-import '../styles/icon-polish.css';
-import '../styles/ui-refresh.css';
-import '../styles/ux-polish.css';
-import '../styles/edition.css';
+// Design system: one stylesheet set for every page (light and dark).
+import '../styles/ds/tokens.css';
+import '../styles/ds/base.css';
+import '../styles/ds/shell.css';
+import '../styles/ds/components.css';
+import '../styles/ds/extras.css';
+// The right rail shows on public pages; account, form and admin-style pages use the full width.
+const railless = privatePage || ['/launch', '/dashboard', '/admin', '/points', '/community', '/checkout/success', '/checkout/canceled', '/emails'].includes(path) || path.startsWith('/community/');
+const showRail = rail ?? !railless;
 ---
 <!doctype html>
-<html id="digivated-root" data-ascii lang="en" data-theme="daylight" style="background:#ffffff;color-scheme:light"><head><meta charset="utf-8"/><style is:inline>@layer sky, legible, calm, icon-polish, ui-refresh, clean-first, workspace-preview, daylight, flow, ascii;</style><style is:inline media="(prefers-reduced-motion: no-preference)">@view-transition { navigation: auto; }</style><script is:inline src="/vt-origin.js"></script><script is:inline src="/page-loader.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/><title>{pageTitle}</title><meta name="description" content={description}/><meta name="author" content="Digivated"/>{(privatePage || noindex) && <meta name="robots" content="noindex,follow"/>}<meta name="theme-color" content="#ffffff"/><link rel="icon" href="/digivated-daylight-mark.png" type="image/png" sizes="96x96"/><link rel="apple-touch-icon" href="/apple-touch-icon.png"/><link rel="canonical" href={canonicalUrl}/><link rel="alternate" type="application/rss+xml" title="Digivated News" href="https://digivated.com/news/feed.xml"/><link rel="alternate" type="text/plain" title="llms.txt" href="https://digivated.com/llms.txt"/><link rel="alternate" type="text/plain" title="llms-full.txt" href="https://digivated.com/llms-full.txt"/><script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g,'\\u003c')}/><meta property="og:url" content={canonicalUrl}/><meta property="og:site_name" content="Digivated"/><meta property="og:type" content="website"/><meta property="og:title" content={socialTitle}/><meta property="og:description" content={description}/><meta property="og:image" content={socialImage}/>{(path==='/'||shareCard)&&<><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:type" content="image/png"/><meta property="og:image:alt" content={usesBrandedSocialCard?socialImageAlt:`${title} on Digivated`}/></>}<meta name="twitter:card" content="summary_large_image"/><meta name="twitter:site" content="@digivatedx"/><meta name="twitter:title" content={socialTitle}/><meta name="twitter:description" content={path==='/'?'Get your product discovered. Free launches every day at Digivated.':description}/><meta name="twitter:image" content={socialImage}/>{(path==='/'||shareCard)&&<meta name="twitter:image:alt" content={usesBrandedSocialCard?socialImageAlt:`${title} on Digivated`}/>}{path === '/' && <script is:inline src="/account-callback.js"></script>}<link rel="preload" href="/fonts/inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin="anonymous"/><link rel="stylesheet" href="/ascii-flow.css?v=5"/><link rel="stylesheet" href="/dg-board.css?v=6"/><link rel="stylesheet" href="/ascii-silver.css?v=6"/><link rel="stylesheet" href="/dg-theme.css?v=2"/><link rel="stylesheet" href="/daylight.css?v=22"/><link rel="stylesheet" href="/clean.css?v=41"/><link rel="stylesheet" href="/ux-surfaces.css?v=1"/><link rel="stylesheet" href="/calm.css?v=7"/>{(path==='/launch'||path==='/dashboard')&&<link rel="stylesheet" href="/calm-workspace.css?v=3"/>}</head>
-<body class:list={['platform', 'light-theme', 'moments-theme', { 'home-refresh': path === '/', 'wall-experience': path === '/' || path === '/discover', 'projects-dashboard': path === '/discover', 'resources-dashboard': path === '/resources/guides', 'community-page': path.startsWith('/community/') }]}>
-<SiteCanvas>
-{showBreadcrumb && path !== '/' && <nav class="site-breadcrumbs" aria-label="Breadcrumb"><a href="/" aria-label="Digivated home"><svg class="breadcrumb-home-icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" set:html={iconStrokes.home}/><span>Home</span></a><span class="breadcrumb-separator" aria-hidden="true">›</span>{(path.startsWith('/projects/') || path === '/launch-template') && <><a href="/discover">Projects</a><span class="breadcrumb-separator" aria-hidden="true">›</span></>}{(path.startsWith('/categories/') || path === '/category-template') && <><a href="/categories">Categories</a><span class="breadcrumb-separator" aria-hidden="true">›</span></>}{(path.startsWith('/tools/') && path !== '/tools') && <><a href="/tools">Tools</a><span class="breadcrumb-separator" aria-hidden="true">›</span></>}{path.startsWith('/resources/') && <><a href="/tools">Tools</a><span class="breadcrumb-separator" aria-hidden="true">›</span></>}{path.startsWith('/threads/') && <><a href="/threads">Threads</a><span class="breadcrumb-separator" aria-hidden="true">›</span></>}<span aria-current="page">{breadcrumb}</span></nav>}<slot/>
+<html id="digivated-root" lang="en" data-theme="light"><head><meta charset="utf-8"/><script is:inline src="/theme.js?v=1"></script><style is:inline media="(prefers-reduced-motion: no-preference)">@view-transition { navigation: auto; }</style><script is:inline src="/vt-origin.js"></script><script is:inline src="/page-loader.js?v=2"></script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/><title>{pageTitle}</title><meta name="description" content={description}/><meta name="author" content="Digivated"/>{(privatePage || noindex) && <meta name="robots" content="noindex,follow"/>}<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"/><meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)"/><link rel="icon" href="/digivated-daylight-mark.png" type="image/png" sizes="96x96"/><link rel="apple-touch-icon" href="/apple-touch-icon.png"/><link rel="canonical" href={canonicalUrl}/><link rel="alternate" type="application/rss+xml" title="Digivated News" href="https://digivated.com/news/feed.xml"/><link rel="alternate" type="text/plain" title="llms.txt" href="https://digivated.com/llms.txt"/><link rel="alternate" type="text/plain" title="llms-full.txt" href="https://digivated.com/llms-full.txt"/><script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g,'\\u003c')}/><meta property="og:url" content={canonicalUrl}/><meta property="og:site_name" content="Digivated"/><meta property="og:type" content="website"/><meta property="og:title" content={socialTitle}/><meta property="og:description" content={description}/><meta property="og:image" content={socialImage}/>{(path==='/'||shareCard)&&<><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:type" content="image/png"/><meta property="og:image:alt" content={usesBrandedSocialCard?socialImageAlt:`${title} on Digivated`}/></>}<meta name="twitter:card" content="summary_large_image"/><meta name="twitter:site" content="@digivatedx"/><meta name="twitter:title" content={socialTitle}/><meta name="twitter:description" content={path==='/'?'Get your product discovered. Free launches every day at Digivated.':description}/><meta name="twitter:image" content={socialImage}/>{(path==='/'||shareCard)&&<meta name="twitter:image:alt" content={usesBrandedSocialCard?socialImageAlt:`${title} on Digivated`}/>}{path === '/' && <script is:inline src="/account-callback.js"></script>}<link rel="preload" href="/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin="anonymous"/></head>
+<body class:list={['dg', { 'is-home': path === '/' }]} data-path={path}>
+<SiteCanvas rail={showRail} width={width}>
+{showBreadcrumb && path !== '/' && <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><Icon name="chevron-right" size={14}/>{(path.startsWith('/projects/') || path === '/launch-template') && <><a href="/discover">Directory</a><Icon name="chevron-right" size={14}/></>}{(path.startsWith('/categories/') || path === '/category-template') && <><a href="/categories">Categories</a><Icon name="chevron-right" size={14}/></>}{(path.startsWith('/tools/') && path !== '/tools') && <><a href="/tools">Tools</a><Icon name="chevron-right" size={14}/></>}{path.startsWith('/resources/') && <><a href="/tools">Tools</a><Icon name="chevron-right" size={14}/></>}{path.startsWith('/threads/') && <><a href="/threads">Threads</a><Icon name="chevron-right" size={14}/></>}<span aria-current="page">{breadcrumb}</span></nav>}<slot/>
 </SiteCanvas>
 <DiscoveryTools/>
 {!privatePage && <CookieConsent/>}
@@ -70,16 +47,13 @@ import '../styles/edition.css';
 <script is:inline defer src="/site-activity.js"></script>
 <script is:inline defer src="/_vercel/insights/script.js"></script><script>
 import '../scripts/lattice-loader.js';
-import '../scripts/experience-motion.js';
-import '../scripts/gentle-motion.js';
 import '../scripts/monitoring.js';
 import '../scripts/platform-ui.js';
+import '../scripts/theme-switch.js';
 import '../scripts/collections.js';
 import '../scripts/motion.js';
 import '../scripts/card-actions.js';
 import '../scripts/resource-views.js';
 import '../scripts/count-motion.js';
 </script>
-
-
 </body></html>

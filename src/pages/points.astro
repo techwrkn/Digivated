@@ -1,12 +1,10 @@
 ---
 import Platform from '../layouts/Platform.astro';
+import '../styles/pages/points.css';
 import UiIcon from '../components/UiIcon.astro';
 import ReputationMark from '../components/ReputationMark.astro';
 import FeedbackIcon from '../components/FeedbackIcon.astro';
 import { BOOST_POINTS_PER_VOTE, DAILY_POINT_CAP, REVIEW_MIN_SECONDS } from '../lib/feedback-score.mjs';
-import '../styles/feedback-points.css';
-import '../styles/reputation.css';
-import '../styles/points-studio.css';
 const tips: Record<string, string> = {
   meaningful: 'Name the task and what happened. “I imported my contacts in one step, but couldn’t tell which rows were skipped.”',
   helpful: 'Make it easy for the maker to act. They can mark feedback helpful when it answers a question or clears up a problem.',
@@ -29,7 +27,7 @@ const sections = [
   ['reputation-achievements', 'Achievements', 'implemented'], ['reputation-activity', 'Activity', 'streak'], ['reputation-contributors', 'Leaderboard', 'challenge'],
 ];
 ---
-<Platform title="Feedback Points for makers" description="Give makers useful feedback, earn Feedback Points, and give your own product a boost in the Digivated directory.">
+<Platform rail={false} width="wide" title="Feedback Points for makers" description="Give makers useful feedback, earn Feedback Points, and give your own product a boost in the Digivated directory.">
   <article class="points-page" data-feedback-points data-reputation={reputation ? "enabled" : undefined} data-discovery={discovery ? "on" : undefined}>
     {reputation ? <>
       <header class="reputation-hero">

@@ -1,16 +1,21 @@
 ---
+// App shell: sidebar | main column (top bar, page, footer) | right rail.
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import WorkspaceSidebar from '../components/WorkspaceSidebar.astro';
+import SiteRail from '../components/SiteRail.astro';
 import MobileTabBar from '../components/MobileTabBar.astro';
-import '../styles/workspace-navigation.css';
+interface Props { rail?: boolean; width?: 'content' | 'wide' | 'full' }
+const { rail = true, width = 'content' } = Astro.props;
 ---
 <a class="skip" href="#main">Skip to content</a>
-<div class="dg-workspace">
-  <WorkspaceSidebar><SiteHeader/></WorkspaceSidebar>
-  <div class="dg-workspace-content">
-    <main id="main" tabindex="-1"><slot/></main>
+<div class:list={['app', { 'has-rail': rail }]} data-width={width}>
+  <WorkspaceSidebar/>
+  <div class="app-main dg-workspace-content">
+    <SiteHeader/>
+    <main id="main" class="page" tabindex="-1"><slot/></main>
     <SiteFooter/>
   </div>
+  {rail && <SiteRail/>}
 </div>
 <MobileTabBar/>

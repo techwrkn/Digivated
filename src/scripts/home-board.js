@@ -4,8 +4,9 @@ import { fairOrder, freeLaunchDay, launchBounds, launchTimestamp } from '../lib/
 import { api, session } from './discussion.js';
 import { boostVotes } from '../lib/feedback-score.mjs';
 import { safeSearchHref } from '../lib/discovery-search.mjs';
-import { cardIconMarkup } from '../lib/card-icons.mjs';
-import { projectMarks } from '../lib/project-marks.mjs';
+import { isGoldListing, isHunted } from '../lib/project-marks.mjs';
+import { appendMarks, svg, domainOf } from './launch-row-parts.js';
+import { categoryPath } from '../lib/public-slug.mjs';
 import { projectVisitHref, setProjectLink } from '../lib/project-links.mjs';
 import { projectLogo } from './project-logo.js';
 import { matchesQuery } from '../lib/directory-sort.mjs';
@@ -18,15 +19,6 @@ const defaultLimits = { current: PAGE, upcoming: 5, previous: 5, archive: 5, top
 
 const el = (tag, text, className) => { const node = document.createElement(tag); if (text != null) node.textContent = text; if (className) node.className = className; return node; };
 
-// Membership projects show the Digivated member mark (not a generic "featured").
-const memberBadge = () => { const badge = el('span', null, 'dg-badge dg-badge-member'); badge.title = 'Digivated Pro'; badge.append(el('span', null, 'dg-member-mark'), 'Pro'); return badge; };
-const markBadge = key => {
-  if (key === 'member') return memberBadge();
-  const rising = key === 'rising';
-  return el('span', rising ? '↗ Rising' : key === 'fresh' ? 'New this week' : 'Spot', rising ? 'dg-badge dg-badge-boost' : 'dg-badge');
-};
-const appendMarks = (title, project) => { for (const key of projectMarks(project)) title.append(markBadge(key)); };
-const icon = name => { const t = document.createElement('template'); t.innerHTML = cardIconMarkup(name); return t.content.firstElementChild; };
 const local = value => { const href = safeSearchHref(value); return href && href.startsWith('/') ? href : ''; };
 const outbound = projectVisitHref;
 const liked = p => { if (p.liked !== undefined) return p.liked; try { return localStorage.getItem('digivated:liked:project:' + p.id) === '1'; } catch { return false; } };
@@ -92,7 +84,7 @@ const hiddenName = name => { const span = document.createElement('span'); span.c
 function row(p, key, pool) {
   const period = key === 'current' ? 'weekly' : 'all';
   const fresh = key === 'current' && (p.fresh || state.fair.active);
-  const li = el('li', null, 'dg-row dg-project-tile');
+  const li = el('li', null, 'dg-row dg-project-tile' + (isGoldListing(p) ? ' is-gold' : ''));
   li.dataset.launchId = p.id; li.dataset.project = ''; li.dataset.projectName = p.name;
   const page = local(p.pageUrl) || '/discover';
   const art = el('a', null, 'dg-logo-link'); art.href = page; art.tabIndex = -1; art.setAttribute('aria-hidden', 'true'); art.append(projectLogo(p, 'dg-logo', { reuseFrom: pool }));
@@ -106,33 +98,42 @@ function row(p, key, pool) {
   if (lift) { const b = el('span', '⚡ Boosted', 'dg-badge dg-badge-boost'); b.title = `+${lift} from ${p.boost} feedback points this week`; title.append(b); }
   main.append(title, el('p', launchExcerpt(p.description), 'dg-tagline'));
   const meta = el('p', null, 'dg-meta');
-  meta.append(el('span', p.category || 'Project'));
-  if (p.creator) meta.append(el('span', 'By ' + p.creator));
-  if (key === 'archive' && Number.isFinite(launchTimestamp(p))) meta.append(el('span', shortDate(launchTimestamp(p))));
+  const category = p.category || 'Project';
+  const chip = el('a', null, 'dg-chip'); chip.href = categoryPath(category); chip.append(svg('tag', 12), category);
+  meta.append(chip);
+  const domain = domainOf(p.url);
+  if (domain) { const site = el('span', null, 'dg-meta-site'); site.append(svg('globe', 13), domain); meta.append(site); }
+  if (p.creator) {
+    const hunted = isHunted(p);
+    const by = el('span', null, 'dg-meta-by' + (hunted ? ' is-hunted' : ''));
+    const mini = el('span', String(p.creator).trim().slice(0, 1).toUpperCase(), 'mini-avatar'); mini.setAttribute('aria-hidden', 'true');
+    by.append(mini, `${hunted ? 'Submitted by' : 'By'} ${p.creator}`);
+    meta.append(by);
+  }
+  const count = Number(p.comments) || 0;
+  if (count) {
+    const talk = el('a', null, 'dg-meta-comments'); talk.href = `${page}#feedback`;
+    talk.setAttribute('aria-label', `Discussion for ${p.name}, ${count} comment${count === 1 ? '' : 's'}`);
+    talk.append(svg('comment', 13), String(count)); meta.append(talk);
+  }
+  if (key === 'archive' && Number.isFinite(launchTimestamp(p))) meta.append(el('span', shortDate(launchTimestamp(p)), 'dg-meta-age'));
   else if (Number.isFinite(launchTimestamp(p)) && timeAgo(launchTimestamp(p))) meta.append(el('span', timeAgo(launchTimestamp(p)), 'dg-meta-age'));
   main.append(meta);
   const actions = el('div', null, 'dg-actions');
   if (outbound(p.url)) {
     const visit = visitAttrs(el('a', null, 'dg-visit'), p);
-    const arrow = icon('external');
-    arrow.classList.add('dg-visit-arrow');
-    visit.append(el('span', 'Visit'), hiddenName(p.name || 'project'), arrow);
+    visit.append(el('span', 'Visit', 'dg-visit-label'), hiddenName(p.name || 'project'), svg('external', 17, 'ic dg-visit-arrow'));
     visit.setAttribute('aria-label', `Visit ${p.name} (opens in a new tab)`);
+    visit.title = `Visit ${domain || p.name}`;
     actions.append(visit);
   }
-  // Comments open the project's discussion, like Product Hunt.
-  const comments = el('a', null, 'dg-comments'); comments.href = `${page}#feedback`;
-  const count = Number(p.comments) || 0;
-  comments.setAttribute('aria-label', `Discussion for ${p.name}, ${count} comment${count === 1 ? '' : 's'}`);
-  comments.append(icon('comment'), el('span', String(count)));
-  actions.append(comments);
   const vote = el('button', null, 'dg-vote' + (fresh ? ' is-hidden-count' : '')); vote.type = 'button';
   vote.setAttribute('aria-pressed', String(liked(p)));
   vote.setAttribute('aria-label', fresh
     ? `${liked(p) ? 'Remove upvote for' : 'Upvote'} ${p.name}. Counts are hidden until ${localTime(state.fair.endsAt)}`
     : `${liked(p) ? 'Remove upvote for' : 'Upvote'} ${p.name}, ${votes} upvote${votes === 1 ? '' : 's'}${period === 'weekly' ? ' this week' : ''}`);
   if (pendingVotes.has(p.id)) vote.setAttribute('aria-busy', 'true');
-  vote.append(el('span', '▲', 'dg-vote-caret'), el('strong', fresh ? '·' : String(votes)));
+  vote.append(svg('caret', 16, 'ic dg-vote-caret'), el('strong', fresh ? '·' : String(votes)));
   vote.addEventListener('click', () => toggleVote(p, vote, li));
   actions.append(vote);
   li.append(art, main, actions);
@@ -150,15 +151,19 @@ function upcomingRow(item) {
   if (Number.isFinite(Date.parse(item.launchAt))) title.append(el('span', freeLaunchDay(item.launchAt), 'dg-badge dg-badge-date'));
   main.append(title, el('p', launchExcerpt(item.description), 'dg-tagline'));
   const meta = el('p', null, 'dg-meta');
-  meta.append(el('span', item.category || 'Project'));
-  if (item.creator) meta.append(el('span', 'By ' + item.creator));
+  const chip = el('span', null, 'dg-chip'); chip.append(svg('tag', 12), item.category || 'Project'); meta.append(chip);
+  if (item.creator) {
+    const by = el('span', null, 'dg-meta-by' + (isHunted(item) ? ' is-hunted' : ''));
+    const mini = el('span', String(item.creator).trim().slice(0, 1).toUpperCase(), 'mini-avatar'); mini.setAttribute('aria-hidden', 'true');
+    by.append(mini, `${isHunted(item) ? 'Submitted by' : 'By'} ${item.creator}`); meta.append(by);
+  }
   main.append(meta);
   const actions = el('div', null, 'dg-actions');
   const watch = el('button', null, 'dg-watch'); watch.type = 'button';
   watch.setAttribute('aria-pressed', String(!!item.watching));
   watch.setAttribute('aria-label', item.watching ? `Stop notifications for ${item.name}` : `Notify me when ${item.name} launches`);
   if (pendingWatch.has(item.id)) watch.setAttribute('aria-busy', 'true');
-  watch.append(el('span', item.watching ? '✓' : '◷', 'dg-watch-icon'), el('span', item.watching ? 'Notifying' : 'Notify me'), el('small', String(item.watchers || 0)));
+  watch.append(svg(item.watching ? 'check' : 'bell', 15, 'ic dg-watch-icon'), el('span', item.watching ? 'Notifying' : 'Notify me'), el('small', String(item.watchers || 0)));
   watch.addEventListener('click', () => toggleWatch(item, watch));
   actions.append(watch);
   li.append(art, main, actions);
@@ -392,6 +397,7 @@ function render({ animateSearch = false, only = null } = {}) {
     }
     const more = section.querySelector('[data-section-more]');
     more.hidden = items.length <= limit;
+    const rest = items.length - limit;
     more.onclick = event => {
       state.limits[key] += PAGE;
       render();
@@ -399,7 +405,7 @@ function render({ animateSearch = false, only = null } = {}) {
       if (event.detail === 0) revealed[0]?.querySelector('h3 a, button')?.focus();
       revealRows(revealed);
     };
-    more.textContent = `View ${Math.min(PAGE, items.length - limit)} more`;
+    if (rest > 0) more.textContent = `View ${Math.min(PAGE, rest)} more`;
   }
   const results = document.querySelector('[data-board-results]');
   if (results) results.textContent = `${number.format(matches)} ${matches === 1 ? 'launch' : 'launches'}`;

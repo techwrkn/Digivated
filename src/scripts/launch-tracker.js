@@ -32,15 +32,18 @@ export function projectStage(item, now = Date.now()) {
   if (item.awaitingInstantPayment) return { key: 'payment', label: 'Payment needed', tone: 'warn', steps: [saved, { label: 'Payment', state: 'current', detail: 'Finish checkout' }, { label: 'Live', state: 'todo' }] };
   if (launch) {
     const verified = !!(launch.badgeVerifiedAt || launch.ownerApprovedAt || launch.planApprovedAt);
+    // A product shared by someone who didn't make it has no badge step: Digivated reviews it instead.
+    const shared = item.shared === true && !launch.planApprovedAt;
     const when = launch.scheduledAt ? formatDate(launch.scheduledAt) : '';
     const days = daysUntil(launch.scheduledAt, now);
     const steps = [
       saved,
-      { label: launch.planApprovedAt ? 'Plan verified' : launch.ownerApprovedAt ? 'Owner approved' : 'Badge verified', state: verified || live ? 'done' : 'current', detail: verified ? formatDate(launch.badgeVerifiedAt || launch.ownerApprovedAt || launch.planApprovedAt) : live ? '' : 'Action needed' },
+      { label: launch.planApprovedAt ? 'Plan verified' : launch.ownerApprovedAt ? (shared ? 'Reviewed' : 'Owner approved') : shared ? 'In review' : 'Badge verified', state: verified || live ? 'done' : 'current', detail: verified ? formatDate(launch.badgeVerifiedAt || launch.ownerApprovedAt || launch.planApprovedAt) : live ? '' : shared ? 'Quick check by Digivated' : 'Action needed' },
       { label: launch.instant ? 'Publishing' : 'Launch day', state: live ? 'done' : verified ? 'current' : 'todo', detail: launch.instant ? 'Instant' : when ? `${when} at 9:00 AM Eastern${!live && days > 0 ? ` · ${relativeDays(days)}` : ''}` : '' },
       { label: 'Live', state: live ? 'done' : 'todo', detail: live ? 'On Digivated' : '' },
     ];
     if (live) return { key: 'live', label: item.status === 'featured' ? 'Pro' : 'Live', tone: 'ok', steps };
+    if (!verified && shared) return { key: 'review', label: 'In review', tone: 'info', steps };
     return verified ? { key: 'scheduled', label: launch.instant ? 'Publishing' : 'Scheduled', tone: 'info', steps } : { key: 'badge', label: 'Action needed', tone: 'warn', steps };
   }
   const steps = [{ ...saved, label: 'Submitted' }, { label: 'In review', state: live ? 'done' : 'current' }, { label: 'Live', state: live ? 'done' : 'todo' }];
@@ -120,6 +123,7 @@ export function badgeSteps(item, { onVerify } = {}) {
 // after a redesign, or add one to a paid launch). Cards render on first open.
 export function badgeLater(item, stage) {
   if (!['scheduled', 'live', 'review'].includes(stage.key)) return null;
+  if (item.shared) return null; // badges are for makers, not for products someone shared
   const copy = stage.key === 'scheduled' && !item.launch?.planApprovedAt
     ? 'Keep your badge on your site.'
     : stage.key === 'live' ? 'Your badge links to your listing. Change the color anytime.'
@@ -137,10 +141,10 @@ export function nextStepCopy(stage, item) {
   if (stage.key === 'scheduled') {
     if (item.launch.instant) return 'Badge verified. We’re publishing your project.';
     const date = item.launch.scheduledAt;
-    const hint = item.launch.planApprovedAt || item.launch.ownerApprovedAt ? '' : ' Keep your badge on your site.';
+    const hint = item.launch.planApprovedAt || item.launch.ownerApprovedAt || item.shared ? '' : ' Keep your badge on your site.';
     return `Goes live ${formatDate(date)} at 9:00 AM Eastern (${localLaunchTime(date)} your time).${hint}`;
   }
-  if (stage.key === 'review') return 'Your submission is waiting for review. We’ll notify you when it’s published.';
+  if (stage.key === 'review') return item.shared ? 'Thanks for sharing it. We take a quick look at shared products before they go live, and we’ll let you know.' : 'Your submission is waiting for review. We’ll notify you when it’s published.';
   if (stage.key === 'rejected') return 'This project wasn’t selected. Review the feedback below. You can submit an improved version later.';
   if (stage.key === 'archived') return 'This project is archived and no longer listed.';
   return '';

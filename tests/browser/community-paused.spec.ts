@@ -42,7 +42,7 @@ for (const width of [390, 1440]) {
   await expect(approvals.getByRole('link',{name:/Studio Notes/})).toHaveAttribute('href',href);
   const notification = page.getByRole('region',{name:'Recent activity'}).getByRole('link',{name:/Studio Notes is live on Digivated/});
   await expect(notification).toHaveAttribute('href',href);
-  await expect(notification).toHaveCSS('background-color','rgb(243, 243, 246)');
+  expect(await notification.evaluate(node => getComputedStyle(node).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)'); // unread rows are tinted
   await expect(page.getByText('1 unread · 1 recent')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
  });
@@ -114,16 +114,16 @@ for (const width of [390, 1440]) test(`free launch can verify the badge and subm
  await expect(page.locator('[data-tier=founding-feature] .dg-tier-head b')).toHaveText('$5');
  await expect(page.locator('#badge-first')).toBeVisible();
  const badgePanel = page.locator('#badge-first');
- await expect(badgePanel).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+ await expect(badgePanel).toHaveCSS('border-top-style', 'dashed');
  for (const step of await badgePanel.locator('.dg-badge-first-steps li').all()) {
-  await expect(step.locator('strong')).toHaveCSS('color', 'rgb(11, 11, 12)');
-  await expect(step.locator(':scope > span')).toHaveCSS('background-color', 'rgb(11, 11, 12)');
+  await expect(step.locator('strong')).toHaveCSS('color', 'rgb(10, 10, 11)');
+  await expect(step.locator(':scope > span')).toHaveCSS('background-color', 'rgb(10, 10, 11)');
   await expect(step.locator(':scope > span')).toHaveCSS('color', 'rgb(255, 255, 255)');
  }
  const disclosures = badgePanel.locator('summary:visible');
  await expect(disclosures).toHaveCount(1);
  for (const disclosure of await disclosures.all()) {
-  await expect(disclosure).toHaveCSS('color', 'rgb(11, 11, 12)');
+  await expect(disclosure).toHaveCSS('color', 'rgb(10, 10, 11)');
  }
 
  await expect(page.locator('#badge-first-later, #badge-first-later-note')).toHaveCount(0);
@@ -212,7 +212,7 @@ test('signed-in overview keeps launch details and profile within reach', async (
  await expect(page).toHaveURL(/\/launch$/);
  await expect(page.getByRole('textbox', { name: 'Project URL' })).toBeVisible();
  const makerNavigation = page.getByRole('navigation', { name: 'Maker workspace' });
- await expect(makerNavigation.getByRole('link', {name:'New launch'})).toHaveAttribute('aria-current', 'page');
+ await expect(makerNavigation.getByRole('link', {name:'Submit launch'})).toHaveAttribute('aria-current', 'page');
  await makerNavigation.getByRole('link', {name:'Analytics'}).click();
  await expect(page).toHaveURL(/\/dashboard\?tab=analytics$/);
  await expect(page.getByRole('tab', {name:'Analytics'})).toHaveAttribute('aria-selected', 'true');

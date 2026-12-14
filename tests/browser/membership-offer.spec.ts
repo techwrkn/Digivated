@@ -77,10 +77,10 @@ for (const width of [390, 1440]) test(`shop plans lead to the correct launch pat
  await expect(membership).toContainText('1on1 Verified Direct Product Feedback');
  for (const card of [starter, membership]) await expect(card).not.toContainText(/instant/i);
  await expect(free.getByRole('link', { name: 'Start free' })).toHaveAttribute('href', '/launch#project-form');
- await expect(free.getByRole('link', { name: 'Start free' })).toHaveCSS('color', 'rgb(11, 11, 12)');
+ await expect(free.getByRole('link', { name: 'Start free' })).toHaveCSS('color', 'rgb(10, 10, 11)');
  await expect(starter.getByRole('button', { name: 'Get Starter' })).toBeEnabled();
  await expect(membership.getByRole('button', { name: 'Get Pro' })).toBeEnabled();
- await expect(membership.locator('.shop-list')).toHaveCSS('row-gap', '9px');
+ await expect(membership.locator('.shop-list')).toHaveCSS('row-gap', '10px');
 
  const bounds = await Promise.all([free.boundingBox(), starter.boundingBox(), membership.boundingBox()]);
  const [freeBox, starterBox, memberBox] = bounds;

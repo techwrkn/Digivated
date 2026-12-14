@@ -141,7 +141,7 @@ function renderList() {
     }
     const mark=element('span',(record.name||record.title||'?').slice(0,2).toUpperCase(),'owner-row-mark');mark.setAttribute('aria-hidden','true');row.append(mark);
     copy.append(element('span', statusLabel(record), 'tag')); if (record.promotion?.requested && record.promotion.included !== 'instant-launch') { const member=record.promotion.included==='founding-membership'; copy.append(element('span', record.promotion.verified ? (member ? 'Pro feature reviewed' : 'Promo purchase verified') : (member ? 'Pro spotlight, review required' : 'Promo, verify the purchase'), 'tag')); } if (record.pick) copy.append(element('span','Digivated Pick','tag'));
-    copy.append(element('h2', record.title || record.name)); copy.append(element('p', [record.creator,record.category,record.date?.slice(0,10)].filter(Boolean).join(' · '),'quiet'));
+    copy.append(element('h2', record.title || record.name)); copy.append(element('p', [record.submitterRole==='hunter'?`Submitted by ${record.creator} (not the maker)`:record.creator,record.category,record.date?.slice(0,10)].filter(Boolean).join(' · '),'quiet'));
     if (record.followUpOpen) copy.append(element('span', 'Needs follow-up', 'tag'));
     const launch = isProject() ? launchDetails(record) : '';
     if (launch) copy.append(element('p', launch, 'quiet'));
@@ -359,7 +359,7 @@ function renderEditor(record) {
   if(isProject()){
     const summary=element('section',undefined,'owner-review-summary');
     if(record.image){const preview=element('img',undefined,'owner-review-image');preview.src=record.image;preview.alt=`Submitted image for ${record.name}`;summary.append(preview);}
-    const summaryCopy=element('div');summaryCopy.append(element('span',statusLabel(record),'tag'),element('h3',record.name),element('p',record.description),element('p',`${record.creator} · ${record.category}`,'quiet'));
+    const summaryCopy=element('div');summaryCopy.append(element('span',statusLabel(record),'tag'),element('h3',record.name),element('p',record.description),element('p',`${record.submitterRole==='hunter'?`Submitted by ${record.creator} (not the maker)`:record.creator} · ${record.category}`,'quiet'));
     const launch = launchDetails(record);
     if (launch) summaryCopy.append(element('p', launch, 'quiet'));
     if (record.status === 'pending' && record.launch?.kind === 'free' && !record.launch.badgeVerifiedAt && !record.launch.ownerApprovedAt && !record.launch.planApprovedAt) {

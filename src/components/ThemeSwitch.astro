@@ -1,0 +1,10 @@
+---
+// Light / system / dark, like the rest of the shell. public/theme.js applies the choice before paint.
+import Icon from './Icon.astro';
+const options = [['light', 'Light theme', 'sun'], ['system', 'Match your device', 'monitor'], ['dark', 'Dark theme', 'moon']];
+---
+<div class="theme-switch" role="radiogroup" aria-label="Color theme" data-theme-switch>
+  {options.map(([value, label, icon]) => (
+    <button type="button" role="radio" aria-checked={value === 'system' ? 'true' : 'false'} data-theme-value={value} aria-label={label} title={label}><Icon name={icon} size={16}/></button>
+  ))}
+</div>

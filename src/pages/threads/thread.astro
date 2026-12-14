@@ -1,9 +1,10 @@
 ---
 import Platform from '../../layouts/Platform.astro';
+import '../../styles/pages/threads.css';
 import ThreadsSidebar from '../../components/ThreadsSidebar.astro';
 // Served for /threads/<slug> through a rewrite; the thread loads from its URL.
 ---
-<Platform showBreadcrumb={false} title="Thread" description="A discussion on Digivated Threads." noindex={false}>
+<Platform rail={false} width="wide" showBreadcrumb={false} title="Thread" description="A discussion on Digivated Threads." noindex={false}>
   <div class="dg-forum dg-forum-secondary" data-threads-page="thread">
     <article class="dg-forum-main dg-thread-page" aria-live="polite">
       <p class="dg-forum-status" data-thread-status role="status">Loading thread…</p>

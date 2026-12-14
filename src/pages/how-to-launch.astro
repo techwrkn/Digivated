@@ -1,8 +1,8 @@
 ---
 import Platform from '../layouts/Platform.astro';
+import '../styles/pages/content.css';
 import UiIcon from '../components/UiIcon.astro';
 import { badgeAssistantPrompt, launchAssistantBadgeSteps, launchAssistantPrompt, launchAssistantSteps, launchSteps, launchStepLinks } from '../data/public-answers.mjs';
-import '../styles/about.css';
 ---
 <Platform title="How to launch an indie product for free" description="Launch your startup, side project or AI tool on Digivated. Submit one project free, verify your badge, and go live instantly or on a date you choose.">
   <article class="about-page launch-guide" aria-labelledby="launch-guide-title">
@@ -61,7 +61,7 @@ import '../styles/about.css';
             </details>
           </div>
         </div>
-        <nav class="guide-shortcuts" aria-label="Launch tools"><a href="/launch">Open New Launch →</a><a href="/badges">Badge styles</a><a href="/pricing">Compare plans</a></nav>
+        <nav class="guide-shortcuts" aria-label="Launch tools"><a href="/launch">Submit a launch →</a><a href="/badges">Badge styles</a><a href="/pricing">Compare plans</a></nav>
       </section>
       <section aria-labelledby="launch-guide-after">
         <h2 id="launch-guide-after"><span class="about-icon"><UiIcon name="sparkle" size={16}/></span>What you get</h2>
@@ -93,23 +93,3 @@ import '../styles/about.css';
     };
   }
 </script>
-<style>
-  #ai-assisted-launch, #ai-assisted-badge { scroll-margin-block-start: 84px; }
-  .assistant-tasks { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:16px; align-items:start; margin:18px 0; }
-  .assistant-task { padding:18px; }
-
-  .assistant-task h3 { margin:0; font-size:17px; }
-  .launch-ai-prompt { margin-top:14px; }
-  .launch-ai-prompt p { overflow-wrap:anywhere; margin-bottom:12px; }
-  .launch-ai-prompt [role=status] { font-size:13px; margin-left:6px; }
-  @layer calm {
-    .launch-ai-prompt [data-copy-task][hidden] { display:none !important; }
-    .assistant-task { border:1px solid var(--sky-line) !important; border-radius:16px !important; background:linear-gradient(var(--sky-wash),#fff 125px) !important; }
-    .assistant-task h3 { font-weight:650 !important; }
-    .launch-ai-prompt { border-top:1px solid #e8e5e1 !important; }
-    :global(#digivated-root #main) .assistant-task h3 + p { font-size:13px !important; margin-top:5px !important; }
-    :global(#digivated-root #main) .launch-ai-prompt > summary {
-      color:#312c30 !important; font-weight:650; cursor:pointer; padding:14px 0; min-height:44px;
-    }
-  }
-</style>

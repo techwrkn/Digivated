@@ -1,47 +1,28 @@
 ---
-import LaunchSky from './LaunchSky.astro';
-import LaunchCta from './LaunchCta.astro';
-import RiseField from './RiseField.astro';
+// Homepage hero: one line of copy, a paste-your-link launch form and live site counts.
+import Icon from './Icon.astro';
+const { asOfIso, asOfLabel } = Astro.props;
 ---
-
-<section class="dg-home-hero" aria-labelledby="dg-home-title" data-discovery-hero>
-  <div class="launch-welcome">
-    <LaunchSky/>
-    <RiseField/>
-    <span class="hero-mark" aria-hidden="true"><img src="/digivated-new-mark.svg" width="26" height="26" alt="" decoding="async"/></span>
-    <h1 id="dg-home-title"><span class="sr-only" style="position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important">Digivated: </span><span class="hero-phrase">Launch it.</span> <span class="hero-phrase">Get <span class="dg-title-accent">seen</span>.</span></h1>
-    <p class="board-introduction dg-hero-line">A daily launch site for indie startups, side projects, and AI tools.</p>
-    <div class="dg-hero-actions is-single">
-      <LaunchCta/>
+<section class="home-hero" aria-labelledby="dg-home-title" data-discovery-hero>
+  <div class="home-hero-head">
+    <div>
+      <h1 id="dg-home-title"><span class="sr-only">Digivated: </span>Launch it. Get seen.</h1>
+      <p class="home-hero-line board-introduction">A weekly launch board for indie startups, side projects and AI tools. Launch free and get a dofollow backlink.</p>
     </div>
+    <span class="home-hero-mark" aria-hidden="true"><img src="/digivated-new-mark.svg" width="22" height="22" alt="" decoding="async"/></span>
+  </div>
+  <form class="home-launch" action="/launch" method="get" data-home-launch>
+    <label class="sr-only" for="home-launch-url">Your product’s website</label>
+    <Icon name="link" size={17}/>
+    <input id="home-launch-url" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="yourproduct.com" maxlength="500"/>
+    <button class="btn primary" type="submit"><span>Launch it free</span><Icon name="arrow-right" size={16}/></button>
+  </form>
+  <div class="home-hero-foot" aria-label="Site activity">
+    <dl class="home-stats">
+      <div><dt class="sr-only">Products</dt><dd><b data-stat-products data-home-metric data-loading role="img" aria-label="Products loading">—</b> products</dd></div>
+      <div><dt class="sr-only">Browsing now</dt><dd><span class="live-dot" aria-hidden="true"></span><b data-site-online data-home-metric data-loading role="img" aria-label="Browsing count loading">—</b> browsing now</dd></div>
+      <div><dt class="sr-only">Site visits</dt><dd><b data-site-visits data-home-metric data-loading role="img" aria-label="Site visits loading">—</b> visits</dd></div>
+    </dl>
+    <p class="home-stats-source">Live · <time datetime={asOfIso} data-stats-asof>{asOfLabel}</time> · <a href="/privacy#privacy-analytics">How we count</a></p>
   </div>
 </section>
-
-<style>
-  /* Same first layer as the clean theme so these win over its broad !important text rules. */
-  @layer clean-first {
-    :global(#digivated-root .dg-home-hero h1 .dg-title-accent) {
-      position: relative; color: #2b78c2 !important; text-decoration: none !important;
-    }
-    .dg-title-accent::after {
-      content: '';
-      position: absolute; pointer-events: none;
-      inset: auto .02em -.02em; height: .07em; border-radius: 50%;
-      background: linear-gradient(100deg, #d7ecff, #a6d2f7) !important;
-      transform-origin: left;
-    }
-    /* One line under the headline and one button. Search lives with the launch board. */
-    :global(#digivated-root .home-refresh .launch-welcome .board-introduction.dg-hero-line) {
-      max-width: none !important; font-size: 16px !important; line-height: 1.45 !important; text-wrap: balance;
-    }
-    :global(#digivated-root .home-refresh .launch-welcome .dg-hero-actions.is-single) {
-      display: flex !important; justify-content: center; width: auto !important; margin-block: 8px 0 !important;
-    }
-
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .dg-title-accent::after { animation: dg-accent-in .7s cubic-bezier(.16,1,.3,1) .45s backwards; }
-    @keyframes dg-accent-in { from { transform: scaleX(0); } }
-  }
-</style>

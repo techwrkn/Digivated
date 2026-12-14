@@ -1,55 +1,65 @@
 ---
-import LaunchCta from './LaunchCta.astro';
+// Top bar of the main column: brand and launch week on the left, account and Submit on the right.
+// The ids and data attributes are hooks for header-session.js, account-header.js and notification-bell.js.
 import { isNavigationCurrent } from '../data/site-navigation.mjs';
 import NavigationTree from './NavigationTree.astro';
-import UiIcon from './UiIcon.astro';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
 import LanguagePicker from './LanguagePicker.astro';
-import '../styles/site-header.css';
+import ThemeSwitch from './ThemeSwitch.astro';
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const active = (href: string) => isNavigationCurrent(path, href);
 ---
-<header class="dg-shell" data-site-header data-account="signed-out">
-  <div class="dg-shell-bar">
-    <div class="dg-shell-material" aria-hidden="true"></div>
-    <a class="dg-shell-brand" href="/" aria-label="Digivated home"><img class="brand-signature" src="/digivated-horizontal.svg" width="128" height="33" alt="Digivated"/></a>
-    <div class="dg-shell-tools">
-      <LanguagePicker variant="icon"/>
-      <a class="dg-shell-icon dg-shell-notifications" id="header-notifications-link" href="/notifications" aria-label="Notifications" aria-current={active('/notifications')?'page':undefined}><UiIcon name="bell" size={20}/><span id="header-notifications-badge" class="dg-shell-badge" hidden></span></a>
-      <a class="dg-shell-login" id="header-account-link" href="/login" aria-current={active('/login')?'page':undefined}>Log In</a>
-      <div class="dg-shell-account" id="header-account-menu" hidden>
-        <button type="button" class="dg-shell-avatar-trigger" id="header-account-trigger" aria-labelledby="header-account-label" aria-haspopup="menu" aria-expanded="false" aria-controls="header-account-panel"><span class="dg-shell-avatar" id="header-account-avatar" aria-hidden="true">D</span><span class="fl-menu-name sr-only" id="header-account-label">Account menu</span><span class="dg-shell-account-caption" aria-hidden="true">Account</span><span class="dg-shell-account-caret" aria-hidden="true"><UiIcon name="chevron" size={15}/></span><span id="header-account-dot" class="dg-shell-badge" hidden></span></button>
-        <div class="dg-shell-account-panel" id="header-account-panel" role="menu" aria-labelledby="header-account-trigger" hidden>
-          <span class="dg-shell-account-who" role="presentation"><span id="header-account-email"></span><span class="fl-menu-points"><UiIcon name="sparkle" size={13}/><b id="header-menu-points" hidden>0</b> feedback points</span></span>
-          <div class="dg-shell-account-links" role="presentation">
-            <a role="menuitem" href="/dashboard?tab=profile" id="header-profile-link"><UiIcon name="profile" size={17}/>Your profile</a>
-            <a role="menuitem" href="/dashboard"><UiIcon name="grid" size={17}/>Your projects</a>
-            <a role="menuitem" href="/saved" aria-current={active('/saved') ? 'page' : undefined}><UiIcon name="save" size={17}/>Saved items</a>
-            <a role="menuitem" href="/dashboard?tab=settings"><UiIcon name="sliders" size={17}/>Settings</a>
-          </div>
-          <button role="menuitem" type="button" id="header-sign-out"><UiIcon name="arrow-left" size={17}/>Sign out</button>
-        </div>
+<header class="topbar" data-site-header data-account="signed-out">
+  <details class="drawer" data-navigation>
+    <summary class="icon-btn drawer-toggle" aria-controls="explore-navigation" aria-label="Menu">
+      <span class="drawer-open" aria-hidden="true"><Icon name="menu" size={20}/></span>
+      <span class="drawer-close" aria-hidden="true"><Icon name="close" size={20}/></span>
+    </summary>
+    <nav id="explore-navigation" class="drawer-panel" aria-label="Site menu">
+      <div class="drawer-head">
+        <a class="brand" href="/" aria-label="Digivated home"><Logo width={112}/></a>
+        <button type="button" class="icon-btn" data-menu-close aria-label="Close menu" hidden><Icon name="close" size={18}/></button>
       </div>
-      <details class="dg-shell-disclosure" data-navigation>
-        <summary class="site-menu-trigger" aria-controls="explore-navigation">
-          <span class="dg-shell-menu-label">Menu</span>
-          <span class="dg-shell-menu-open" aria-hidden="true"><UiIcon name="menu" size={18}/></span>
-          <span class="dg-shell-menu-close" aria-hidden="true"><UiIcon name="close" size={18}/></span>
-        </summary>
-        <nav id="explore-navigation" class="site-menu-panel" aria-label="Site menu">
-          <div class="drawer-heading">
-            <span><img class="brand-signature" src="/digivated-horizontal.svg" width="128" height="33" alt="Digivated"/></span>
-            <button type="button" data-menu-close aria-label="Close menu" hidden><UiIcon name="close" size={18}/></button>
-          </div>
-          <LaunchCta navigation current={active('/launch')}/>
-          <NavigationTree path={path}/>
-        </nav>
-      </details>
+      <button type="button" class="side-search" data-open-search><Icon name="search" size={16}/><span>Search Digivated</span></button>
+      <NavigationTree path={path}/>
+      <div class="drawer-foot"><ThemeSwitch/></div>
+    </nav>
+  </details>
+  <a class="brand topbar-brand" href="/" aria-label="Digivated home"><Logo width={118}/></a>
+  <a class="week-pill" href="/#this-week" data-week-pill aria-label="This week’s launches">
+    <span class="week-dot" aria-hidden="true"></span><span data-week-label>This week</span><span class="week-left" data-week-left></span>
+  </a>
+  <div class="topbar-tools">
+    <button type="button" class="icon-btn topbar-search" data-open-search aria-label="Search Digivated"><Icon name="search" size={19}/></button>
+    <LanguagePicker variant="icon"/>
+    <a class="icon-btn topbar-bell" id="header-notifications-link" href="/notifications" aria-label="Notifications" aria-current={active('/notifications') ? 'page' : undefined}><Icon name="bell" size={19}/><span id="header-notifications-badge" class="dot-badge" hidden></span></a>
+    <a class="topbar-login" id="header-account-link" href="/login" aria-current={active('/login') ? 'page' : undefined}>Sign in</a>
+    <div class="account-menu" id="header-account-menu" hidden>
+      <button type="button" class="account-trigger" id="header-account-trigger" aria-labelledby="header-account-label" aria-haspopup="menu" aria-expanded="false" aria-controls="header-account-panel">
+        <span class="avatar" id="header-account-avatar" aria-hidden="true">D</span>
+        <span class="sr-only" id="header-account-label">Account menu</span>
+        <Icon name="chevron" size={15} class="account-caret"/>
+        <span id="header-account-dot" class="dot-badge" hidden></span>
+      </button>
+      <div class="menu-panel account-panel" id="header-account-panel" role="menu" aria-labelledby="header-account-trigger" hidden>
+        <span class="account-who" role="presentation"><span id="header-account-email"></span><span class="account-points"><Icon name="award" size={14}/><b id="header-menu-points" hidden>0</b> Feedback Points</span></span>
+        <div class="menu-links" role="presentation">
+          <a role="menuitem" href="/dashboard" id="header-projects-link"><Icon name="folder" size={16}/>My launches</a>
+          <a role="menuitem" href="/dashboard?tab=profile" id="header-profile-link"><Icon name="user" size={16}/>Profile</a>
+          <a role="menuitem" href="/saved" aria-current={active('/saved') ? 'page' : undefined}><Icon name="bookmark" size={16}/>Saved</a>
+          <a role="menuitem" href="/dashboard?tab=settings"><Icon name="settings" size={16}/>Settings</a>
+        </div>
+        <button role="menuitem" type="button" id="header-sign-out"><Icon name="logout" size={16}/>Sign out</button>
+      </div>
     </div>
+    <a class="btn primary topbar-submit" href="/launch" aria-label="Submit launch" aria-current={active("/launch") ? "page" : undefined}><Icon name="plus" size={16}/><span aria-hidden="true">Submit launch</span></a>
   </div>
 </header>
 <script is:inline src="/header-session.js?v=2"></script>
 <script>
 import '../scripts/account-header.js';
 import '../scripts/notification-bell.js';
+import '../scripts/week-pill.js';
 </script>

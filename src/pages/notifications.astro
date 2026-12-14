@@ -2,7 +2,7 @@
 import Platform from '../layouts/Platform.astro';
 import UiIcon from '../components/UiIcon.astro';
 import SettingsMasthead from '../components/SettingsMasthead.astro';
-import '../styles/notifications.css';
+import '../styles/pages/account.css';
 
 const activityChoices = [
   ['feedback', 'Project comments', 'New comments on your projects.'],
@@ -13,9 +13,9 @@ const activityChoices = [
   ['follow', 'New followers', 'When someone follows your public profile.'],
 ];
 ---
-<Platform title="Notifications" description="See your Digivated activity and manage your notification settings.">
+<Platform rail={false} width="wide" title="Notifications" description="See your Digivated activity and manage your notification settings.">
   <section class="notifications-page" aria-labelledby="notifications-title">
-    <SettingsMasthead title="Notifications" id="notifications-title" level="h1" description="Launch updates and activity.">
+    <SettingsMasthead title="Notifications" id="notifications-title" level="h1" description="What’s new on your launches, comments and follows.">
       <a href="/dashboard?tab=settings"><UiIcon name="arrow-left" size={16}/> Account settings</a>
     </SettingsMasthead>
 
@@ -49,7 +49,7 @@ const activityChoices = [
         <section class="notifications-approvals notifications-card" aria-labelledby="notifications-approvals-title">
           <header class="notifications-section-head">
             <div><h2 id="notifications-approvals-title">Your live projects</h2><p id="notifications-approval-status">Checking your live projects…</p></div>
-            <a class="fl-link" href="/dashboard">Your Projects <UiIcon name="arrow" size={15}/></a>
+            <a class="fl-link" href="/dashboard">My launches <UiIcon name="arrow" size={15}/></a>
           </header>
           <div id="notifications-approvals" class="notifications-items"></div>
         </section>

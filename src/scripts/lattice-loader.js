@@ -6,7 +6,7 @@ const ORBIT = [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2], [2, 1], [2, 0], [1, 0]];
 export function mountLattice(root, options = {}) {
   if (!root || root.dataset.latticeReady) return;
   root.dataset.latticeReady = '1';
-  const o = { grid: 3, cellSize: 6, gap: 2, step: 90, idleOpacity: 0.15, fontSize: 14, label: 'Loading', color: 'var(--fl-ink, #171717)', ...options };
+  const o = { grid: 3, cellSize: 6, gap: 2, step: 90, idleOpacity: 0.15, fontSize: 14, label: 'Loading', color: 'var(--ink, #171717)', ...options };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!o.label) root.setAttribute('aria-hidden', 'true');
   Object.assign(root.style, { display: 'inline-flex', alignItems: 'center', gap: '10px', verticalAlign: 'middle', color: o.color, fontSize: `${o.fontSize}px`, lineHeight: '1' });

@@ -105,7 +105,7 @@ export function projectPublic(record, slugs) {
   const destination = safeUrl(record.url);
   if (!record.image || !destination) return null;
   // Readable path from the name. A directory map keeps one bare name; without it the id suffix stays unique.
-  return { ...(record.promotion?.verified ? {sponsored:true} : {}), ...(record.plan === 'member' ? {member:true} : {}), pageUrl: projectPathFor(record, slugs), id: record.id, name: record.name, creator: record.creator, description: record.description, category: projectCategory(record), ...(isAiListing(record) ? { ai: true } : {}), url: destination, socialUrl: safeUrl(record.socialUrl), date: record.date, ...(record.publishedAt ? { publishedAt: record.publishedAt } : {}), ...(projectPricingOptions.includes(record.pricing) ? { pricing: record.pricing } : {}), status: record.status, pick: isDigivatedPick(record), image: projectDisplayLogo(record) };
+  return { ...(record.promotion?.verified ? {sponsored:true} : {}), ...(record.plan === 'member' ? {member:true} : record.plan === 'starter' ? {starter:true} : {}), ...(record.submitterRole === 'hunter' ? {hunted:true} : {}), pageUrl: projectPathFor(record, slugs), id: record.id, name: record.name, creator: record.creator, description: record.description, category: projectCategory(record), ...(isAiListing(record) ? { ai: true } : {}), url: destination, socialUrl: safeUrl(record.socialUrl), date: record.date, ...(record.publishedAt ? { publishedAt: record.publishedAt } : {}), ...(projectPricingOptions.includes(record.pricing) ? { pricing: record.pricing } : {}), status: record.status, pick: isDigivatedPick(record), image: projectDisplayLogo(record) };
 }
 export function contentPublic(kind, record) {
   if (record.status !== 'published') return null;

@@ -1,9 +1,11 @@
 import { isPublicProfile } from './profile-visibility.mjs';
 import { guestMakerFor } from './guest-makers.mjs';
-import { cardIconMarkup } from '../src/lib/card-icons.mjs';
+import { lineIconMarkup } from '../src/lib/line-icons.mjs';
+import { brandSvg } from '../src/lib/social-brands.mjs';
+import { contactEmail as CONTACT_EMAIL } from '../src/lib/contact.mjs';
 import { projectDisplayLogo } from './project-display-logo.mjs';
 import { projectPricingOptions } from '../src/lib/project-pricing.mjs';
-import { projectMarks, PROJECT_MARK_LABEL } from '../src/lib/project-marks.mjs';
+import { projectMarks, PROJECT_MARK_LABEL, isGoldListing } from '../src/lib/project-marks.mjs';
 import { projectCategory } from '../src/lib/project-taxonomy.mjs';
 import { categoryPath, clipPhrase, clipText, creatorPath, projectPathFor } from '../src/lib/public-slug.mjs';
 import { thumbSrc } from '../src/lib/project-thumb.mjs';
@@ -46,7 +48,7 @@ export function pageSlug(record) {
 export function launchPublic(record, draft = false) {
   if (!record || (!draft && ((record.promotion?.requested && !record.promotion.verified) || !record.pagePublished || !record.page?.consent || !record.consent || !['approved','featured'].includes(record.status)))) return null;
   const page = record.page || {};
-  return { sponsored:record.promotion?.verified === true, featured:record.status === 'featured', id:record.id, slug:record.slug || pageSlug(record), name:record.name, description:record.description, creator:record.creator, category:projectCategory(record), website:safeUrl(record.url), pricing:record.pricing, date:record.date, publishedAt:record.publishedAt, bio:page.bio || '', logo:draft ? '' : projectDisplayLogo(record), ctaLabel:page.ctaLabel || 'Visit project', ctaUrl:safeUrl(page.ctaUrl || record.url), socialUrl:safeUrl(record.socialUrl), image:record.image ? (draft ? record.image : `/api/project-page?slug=${record.slug}&asset=primary`) : '', alt:page.alt || `${record.name} screenshot`, hasPrimaryScreenshot: Boolean(record.image && page.alt), gallery:(page.gallery || []).map((item,index)=>({alt:item.alt,image:draft?item.image:`/api/project-page?slug=${record.slug}&asset=${index}`})) };
+  return { sponsored:record.promotion?.verified === true, featured:record.status === 'featured', ...(record.plan === 'member' ? { member:true } : record.plan === 'starter' ? { starter:true } : {}), ...(record.submitterRole === 'hunter' ? { hunted:true } : {}), id:record.id, slug:record.slug || pageSlug(record), name:record.name, description:record.description, creator:record.creator, category:projectCategory(record), website:safeUrl(record.url), pricing:record.pricing, date:record.date, publishedAt:record.publishedAt, bio:page.bio || '', logo:draft ? '' : projectDisplayLogo(record), ctaLabel:page.ctaLabel || 'Visit project', ctaUrl:safeUrl(page.ctaUrl || record.url), socialUrl:safeUrl(record.socialUrl), image:record.image ? (draft ? record.image : `/api/project-page?slug=${record.slug}&asset=primary`) : '', alt:page.alt || `${record.name} screenshot`, hasPrimaryScreenshot: Boolean(record.image && page.alt), gallery:(page.gallery || []).map((item,index)=>({alt:item.alt,image:draft?item.image:`/api/project-page?slug=${record.slug}&asset=${index}`})) };
 }
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // With " · Digivated" the whole title stays under 70 characters, so search results show it in full.
@@ -65,7 +67,7 @@ export function projectMetaDescription(item, categoryName = '') {
   const base = clipPhrase(item?.description, 155);
   if (!base || base.length >= 110) return base;
   const creator = String(item?.maker?.name || item?.creator || '').replace(/\s+/g, ' ').trim().slice(0, 60);
-  const context = [creator ? `Made by ${creator}.` : '', categoryName ? `Listed in ${categoryName} on Digivated.` : 'Launched on Digivated.'].filter(Boolean).join(' ');
+  const context = [creator && !item?.hunted ? `Made by ${creator}.` : '', categoryName ? `Listed in ${categoryName} on Digivated.` : 'Launched on Digivated.'].filter(Boolean).join(' ');
   return clipPhrase(`${base}${/[.!?]$/.test(base) ? '' : '.'} ${context}`, 160);
 }
 function relatedSummary(value) {
@@ -107,39 +109,49 @@ export async function renderLaunch(item, { draft = false, origin = 'https://digi
     ['details', 'Details'],
     ...(draft ? [] : [['feedback', 'Discussion'], ['similar', 'Similar']]),
   ];
-  const marks = projectMarks(item).map(key => key === 'member'
-    ? '<span class="launch-mark"><span class="dg-member-mark" aria-hidden="true"></span>Pro</span>'
-    : `<span class="launch-mark">${e(PROJECT_MARK_LABEL[key])}</span>`).join('');
+  const gold = isGoldListing(item);
+  const hunted = item.hunted === true;
+  const marks = projectMarks(item).map(key => `<span class="launch-mark${key === 'member' || key === 'starter' ? ' is-gold' : ''}">${e(PROJECT_MARK_LABEL[key])}</span>`).join('');
   const draftNotice = draft
     ? '<p class="launch-draft" role="status">Private draft preview · Only an explicit Publish launch page action makes this public.</p>'
     : '';
-  const vote = draft ? '' : `<button type="button" class="launch-vote" data-like-type="project" data-like-id="${e(item.id)}" data-show-zero aria-pressed="false" aria-label="Upvote this project"><span aria-hidden="true">↑</span><span data-like-count>–</span></button>`;
+  const vote = draft ? '' : `<button type="button" class="launch-vote" data-like-type="project" data-like-id="${e(item.id)}" data-show-zero aria-pressed="false" aria-label="Upvote this project">${lineIconMarkup('caret', 18)}<span data-like-count>–</span></button>`;
+  const shareTitle = encodeURIComponent(`${item.name}: ${clipPhrase(item.description, 120)}. Upvote it on Digivated`);
+  const shareUrl = encodeURIComponent(canonical);
   const shareControls = draft ? '' : `<div class="launch-share">
-    <button type="button" data-save-type="project" data-save-id="${e(item.id)}">Save</button>
-    <button type="button" data-copy-link>Copy link</button>
-    <button type="button" data-copy-badge>Copy embed badge</button>
-    <button type="button" data-share-sheet>Share</button>
-    <button type="button" data-native-share hidden>Share</button>
-    <p role="status" data-share-status></p>
+    <a class="launch-share-btn" href="https://x.com/intent/post?text=${shareTitle}&amp;url=${shareUrl}" target="_blank" rel="noopener noreferrer" aria-label="Share on X">${brandSvg('x', 14)}<span>X</span></a>
+    <a class="launch-share-btn" href="https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}" target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn"><span>LinkedIn</span></a>
+    <button type="button" class="launch-share-btn" data-save-type="project" data-save-id="${e(item.id)}">${lineIconMarkup('bookmark', 15)}<span>Save</span></button>
+    <button type="button" class="launch-share-btn" data-copy-link>${lineIconMarkup('link', 15)}<span>Copy link</span></button>
+    <button type="button" class="launch-share-btn" data-share-sheet>${lineIconMarkup('share', 15)}<span>Share</span></button>
+    <button type="button" class="launch-share-btn" data-native-share hidden>Share</button>
+    <p class="launch-share-status" role="status" data-share-status></p>
   </div>`;
-  const maker = !draft && item.maker && /^[0-9a-f-]{36}$/i.test(item.maker.id) ? item.maker : null;
+  const maker = !draft && !hunted && item.maker && /^[0-9a-f-]{36}$/i.test(item.maker.id) ? item.maker : null;
+  const submitter = !draft && hunted && item.submitter && /^[0-9a-f-]{36}$/i.test(item.submitter.id) ? item.submitter : null;
   const makerHref = maker ? creatorPath(maker) : '';
+  const submitterHref = submitter ? creatorPath(submitter) : '';
   const socialHref = (() => { try { const u = new URL(item.socialUrl || ''); return ['https:', 'http:'].includes(u.protocol) ? u : null; } catch { return null; } })();
-  const guestMaker = !draft && !maker && String(item.creator || '').trim() ? String(item.creator).trim().slice(0, 60) : '';
-  const guestCard = guestMaker ? `<div class="launch-maker launch-maker--guest">
-        <div class="launch-maker-profile">
-          <span class="launch-maker-avatar" aria-hidden="true"><span>${e(guestMaker.slice(0, 1).toUpperCase())}</span></span>
+  const creatorName = String(item.creator || '').trim().slice(0, 60);
+  const avatar = (name, logoId, hasLogo, cls = 'launch-maker-avatar') => `<span class="${cls}" aria-hidden="true"><span>${e(String(name || '?').slice(0, 1).toUpperCase())}</span>${hasLogo ? `<img src="/api/creator-profile?logo=${e(logoId)}" alt="" width="48" height="48" loading="lazy" decoding="async">` : ''}</span>`;
+  const claimHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Claim ${item.name} on Digivated`)}&body=${encodeURIComponent(`Hi, I made ${item.name} (${canonical}) and would like to claim the listing.`)}`;
+  let personCard = '';
+  if (hunted && !draft) {
+    personCard = `<div class="launch-maker launch-maker--hunted">
+        ${submitter ? `<a class="launch-maker-profile" href="${e(submitterHref)}">` : '<div class="launch-maker-profile">'}
+          ${avatar(submitter?.name || creatorName, submitter?.id, submitter?.hasLogo)}
           <span class="launch-maker-copy">
-            <span class="launch-maker-kicker">Made by</span>
-            <span class="launch-maker-name"><strong>${e(guestMaker)}</strong></span>
-            <span class="launch-maker-meta">${socialHref ? e(socialHref.hostname.replace(/^www\./, '')) : 'Not on Digivated yet'}</span>
+            <span class="launch-maker-kicker">Submitted by</span>
+            <span class="launch-maker-name"><strong>${e(submitter?.name || creatorName || 'A Digivated member')}</strong></span>
+            <span class="launch-maker-meta">Shared this product. The maker isn’t on Digivated yet.</span>
           </span>
-        </div>
-        ${socialHref ? `<div class="launch-maker-actions"><a class="launch-maker-view" href="${e(socialHref.href)}" target="_blank" rel="noopener noreferrer">Their profile ${cardIconMarkup('external')}</a></div>` : ''}
-      </div>` : '';
-  const makerCard = maker ? `<div class="launch-maker" data-launch-maker="${e(maker.id)}">
+        ${submitter ? '</a>' : '</div>'}
+        <div class="launch-maker-actions"><a class="launch-maker-view" href="${e(claimHref)}">Is this yours? Claim it</a></div>
+      </div>`;
+  } else if (maker) {
+    personCard = `<div class="launch-maker" data-launch-maker="${e(maker.id)}">
         <a class="launch-maker-profile" href="${e(makerHref)}">
-          <span class="launch-maker-avatar" aria-hidden="true"><span>${e(maker.name.slice(0, 1).toUpperCase())}</span>${maker.hasLogo ? `<img src="/api/creator-profile?logo=${e(maker.id)}" alt="" width="48" height="48" loading="lazy" decoding="async">` : ''}</span>
+          ${avatar(maker.name, maker.id, maker.hasLogo)}
           <span class="launch-maker-copy">
             <span class="launch-maker-kicker">Made by</span>
             <span class="launch-maker-name"><strong>${e(maker.name)}</strong><span class="launch-maker-role" data-maker-role hidden></span></span>
@@ -147,7 +159,20 @@ export async function renderLaunch(item, { draft = false, origin = 'https://digi
           </span>
         </a>
         <div class="launch-maker-actions" data-maker-actions><a class="launch-maker-view" href="${e(makerHref)}">Profile</a></div>
-      </div>` : guestCard;
+      </div>`;
+  } else if (!draft && creatorName) {
+    personCard = `<div class="launch-maker launch-maker--guest">
+        <div class="launch-maker-profile">
+          ${avatar(creatorName)}
+          <span class="launch-maker-copy">
+            <span class="launch-maker-kicker">Made by</span>
+            <span class="launch-maker-name"><strong>${e(creatorName)}</strong></span>
+            <span class="launch-maker-meta">${socialHref ? e(socialHref.hostname.replace(/^www\./, '')) : 'Not on Digivated yet'}</span>
+          </span>
+        </div>
+        ${socialHref ? `<div class="launch-maker-actions"><a class="launch-maker-view" href="${e(socialHref.href)}" target="_blank" rel="noopener noreferrer">Their profile ${lineIconMarkup('external', 14)}</a></div>` : ''}
+      </div>`;
+  }
   const gallery = screenshots.length ? `<section id="gallery" class="launch-panel launch-media" aria-labelledby="launch-gallery-title">
     <h2 id="launch-gallery-title">Gallery</h2>
     <div class="launch-reel" data-launch-reel tabindex="0" role="region" aria-roledescription="carousel" aria-label="Screenshots">
@@ -155,26 +180,22 @@ export async function renderLaunch(item, { draft = false, origin = 'https://digi
     </div>
     ${screenshots.length > 1 ? `<div class="launch-dots" data-launch-dots>${screenshots.map((_, index) => `<button type="button" aria-label="Screenshot ${index + 1}"${index === 0 ? ' aria-current="true"' : ''}></button>`).join('')}</div>` : ''}
   </section>` : '';
+  const personFact = hunted
+    ? `<div><dt>Submitted by</dt><dd>${submitter ? `<a href="${e(submitterHref)}">${e(submitter.name)}</a>` : e(creatorName || 'A Digivated member')}</dd></div>`
+    : creatorName || maker ? `<div><dt>Maker</dt><dd>${maker ? `<a href="${e(makerHref)}">${e(maker.name)}</a>` : e(creatorName)}</dd></div>` : '';
   const details = `<section id="details" class="launch-panel" aria-labelledby="launch-details-title">
     <h2 id="launch-details-title">Project details</h2>
     <dl class="launch-facts">
       <div><dt>Category</dt><dd><a href="${e(categoryHref)}">${e(categoryName)}</a></dd></div>
-      ${website && website !== destination ? `<div><dt>Website</dt><dd><a href="${e(website)}"${projectLinkAttrs()}${visitAttrs}>${e(new URL(website).hostname)} ${cardIconMarkup('external')}</a></dd></div>` : ''}
+      ${website && website !== destination ? `<div><dt>Website</dt><dd><a href="${e(website)}"${projectLinkAttrs()}${visitAttrs}>${e(new URL(website).hostname)} ${lineIconMarkup('external', 13)}</a></dd></div>` : ''}
       ${projectPricingOptions.includes(item.pricing) ? `<div><dt>Pricing</dt><dd>${e(item.pricing)}</dd></div>` : ''}
-      ${listedDate ? `<div><dt>${item.publishedAt ? 'Published' : 'Submitted'}</dt><dd><time datetime="${listedDate.toISOString().slice(0,10)}">${e(listedDate.toLocaleDateString('en-US',{dateStyle:'medium',timeZone:'UTC'}))}</time></dd></div>` : ''}
+      ${listedDate ? `<div><dt>${item.publishedAt ? 'Launched' : 'Submitted'}</dt><dd><time datetime="${listedDate.toISOString().slice(0,10)}">${e(listedDate.toLocaleDateString('en-US',{dateStyle:'medium',timeZone:'UTC'}))}</time></dd></div>` : ''}
+      ${personFact}
     </dl>
-    <div class="launch-creator">
-      <h3>Meet the creator</h3>
-      <div class="launch-creator-card">
-        <span class="launch-creator-avatar" aria-hidden="true"><span>${e(String(item.creator || maker?.name || 'M').trim().slice(0, 1).toUpperCase())}</span>${maker?.hasLogo ? `<img src="/api/creator-profile?logo=${e(maker.id)}" alt="" width="44" height="44" loading="lazy" decoding="async">` : ''}</span>
-        <div class="launch-creator-copy">
-          <p class="creator-name">${maker ? `<a href="${e(makerHref)}">${e(item.creator)}</a>` : e(item.creator)}</p>
-          ${maker?.headline ? `<p class="launch-creator-headline">${e(maker.headline)}</p>` : ''}
-        </div>
-      </div>
-      ${item.bio ? `<p class="launch-creator-bio">${e(item.bio)}</p>` : ''}
-      ${maker || item.socialUrl ? `<div class="launch-creator-links">${maker ? `<a href="${e(makerHref)}">View profile <span aria-hidden="true">→</span></a>` : ''}${item.socialUrl ? `<a href="${e(item.socialUrl)}" target="_blank" rel="noopener noreferrer">Creator profile ${cardIconMarkup('external')}</a>` : ''}</div>` : ''}
-    </div>
+    ${item.bio && !hunted ? `<div class="launch-creator"><h3>From the maker</h3><p class="launch-creator-bio">${e(item.bio)}</p></div>` : ''}
+    ${item.bio && hunted ? `<div class="launch-creator"><h3>Why it was shared</h3><p class="launch-creator-bio">${e(item.bio)}</p></div>` : ''}
+    ${draft ? '' : `<div class="launch-badge"><div><h3>Embed a badge</h3><p>${hunted ? 'Made this? Claim the listing first, then add the badge to your site.' : 'Add it to your site so visitors can find and upvote this launch.'}</p></div><button type="button" class="btn small" data-copy-badge>${lineIconMarkup('award', 15)}Copy embed code</button></div>`}
+    ${!hunted && (maker || item.socialUrl) ? `<div class="launch-creator-links">${maker ? `<a href="${e(makerHref)}">Maker profile ${lineIconMarkup('arrow-right', 14)}</a>` : ''}${item.socialUrl ? `<a href="${e(item.socialUrl)}" target="_blank" rel="noopener noreferrer">Creator profile ${lineIconMarkup('external', 13)}</a>` : ''}</div>` : ''}
   </section>`;
   const community = draft ? '' : `<section id="feedback" class="launch-panel launch-comments" data-project-comments="${e(item.id)}" aria-labelledby="launch-comments-title" tabindex="-1">
     <h2 id="launch-comments-title">Discussion</h2>
@@ -184,30 +205,33 @@ export async function renderLaunch(item, { draft = false, origin = 'https://digi
   <section id="similar" class="launch-panel" data-launch-related="${e(item.id)}" data-category="${e(item.category)}" aria-labelledby="launch-related-title">
     <h2 id="launch-related-title">More in ${e(categoryName)}</h2>
     ${relatedMarkup(item.related)}
-    <a class="launch-category-link" href="${e(categoryHref)}">Browse category <span aria-hidden="true">→</span></a>
+    <a class="launch-category-link" href="${e(categoryHref)}">Browse category ${lineIconMarkup('arrow-right', 14)}</a>
   </section>`;
-  const body = `${draftNotice}<article class="launch-page">
-    <nav class="launch-breadcrumb" aria-label="Breadcrumb"><a href="/discover">Projects</a><span aria-hidden="true">/</span><a href="${e(categoryHref)}">${e(categoryName)}</a></nav>
+  const tagline = clipPhrase(item.description, 140);
+  const domain = (() => { try { return new URL(destination || website).hostname.replace(/^www\./, ''); } catch { return ''; } })();
+  const body = `${draftNotice}<article class="launch-page${gold ? ' is-gold' : ''}${hunted ? ' is-hunted' : ''}">
+    <nav class="launch-breadcrumb" aria-label="Breadcrumb"><a href="/discover">Directory</a>${lineIconMarkup('chevron-right', 14)}<a href="${e(categoryHref)}">${e(categoryName)}</a></nav>
     <header class="launch-panel launch-intro">
       ${cover ? `<div class="launch-cover" aria-hidden="true"><img src="${e(cover.image)}" alt="" width="1200" height="750" fetchpriority="high" decoding="async"></div>` : ''}
       <div class="launch-hero">
         <div class="launch-identity dg-project-art"><span class="dg-monogram" aria-hidden="true"${item.logo ? ' hidden' : ''}>${e(item.name.slice(0,2).toUpperCase())}</span>${item.logo ? `<img src="${e(thumbSrc(item.logo))}" alt="${e(item.name)}" width="96" height="96" decoding="async">` : ''}</div>
         <div class="launch-hero-copy">
-          <h1>${e(item.name)}</h1>
-          <p class="launch-byline">By ${maker ? `<a href="${e(makerHref)}">${e(maker.name)}</a>` : e(item.creator)}</p>
-          ${marks ? `<p class="launch-labels">${marks}</p>` : ''}
+          <h1>${e(item.name)}${gold ? `<span class="dg-verified" title="Verified paid launch">${lineIconMarkup('check-seal', 22)}<span class="sr-only">Verified paid launch</span></span>` : ''}</h1>
+          <p class="launch-tagline">${e(tagline)}</p>
+          <p class="launch-byline">${hunted ? `Submitted by ${submitter ? `<a href="${e(submitterHref)}">${e(submitter.name)}</a>` : e(creatorName || 'a Digivated member')}` : `By ${maker ? `<a href="${e(makerHref)}">${e(maker.name)}</a>` : e(creatorName)}`}${domain ? `<span aria-hidden="true">·</span><span class="launch-domain">${lineIconMarkup('globe', 14)}${e(domain)}</span>` : ''}</p>
+          <p class="launch-labels"><a class="dg-chip" href="${e(categoryHref)}">${lineIconMarkup('tag', 12)}${e(categoryName)}</a>${projectPricingOptions.includes(item.pricing) ? `<span class="dg-chip">${e(item.pricing)}</span>` : ''}${marks}</p>
         </div>
-        <div class="launch-actions">
-          ${destination ? `<a class="button primary" href="${e(destination)}"${projectLinkAttrs()}${visitAttrs}>${e(item.ctaLabel)} ${cardIconMarkup('external')}</a>` : '<p>Project link currently unavailable.</p>'}
-          ${vote}
-        </div>
+        ${vote}
+      </div>
+      <div class="launch-actions">
+        ${destination ? `<a class="btn primary large launch-visit" href="${e(destination)}"${projectLinkAttrs()}${visitAttrs}>${e(item.ctaLabel)} ${lineIconMarkup('external', 16)}</a>` : '<p>Project link currently unavailable.</p>'}
         ${shareControls}
       </div>
-      ${makerCard}
+      ${personCard}
     </header>
     <nav class="launch-section-nav" aria-label="On this page">${sections.map(([id, label]) => `<a href="#${id}">${label}</a>`).join('')}</nav>
     <section id="overview" class="launch-panel launch-overview" aria-labelledby="launch-about">
-      <h2 id="launch-about">Overview</h2><p data-launch-description>${e(item.description)}</p>
+      <h2 id="launch-about">What is ${e(item.name)}?</h2><p data-launch-description>${e(item.description)}</p>
     </section>
     ${gallery}
     ${details}
@@ -220,7 +244,7 @@ export async function renderLaunch(item, { draft = false, origin = 'https://digi
   const shareImage = !draft && (item.image || item.logo) ? new URL(item.image || item.logo, origin).href : '';
   const schema=draft?'':launchSchemaScript({ item, canonical, description:metaDescription(item.description), templateSchema,
     category: { name: categoryName, url: new URL(categoryHref, origin).href }, image: shareImage,
-    author: maker ? { name: maker.name, url: new URL(makerHref, origin).href } : (String(item.creator || '').trim() ? { name: String(item.creator).trim() } : null) });
+    author: hunted ? null : maker ? { name: maker.name, url: new URL(makerHref, origin).href } : (String(item.creator || '').trim() ? { name: String(item.creator).trim() } : null) });
   const substitutions = {
     LAUNCH_TITLE:e(launchHeadline(item)), LAUNCH_DESCRIPTION:e(projectMetaDescription(item, categoryName)),
     'launch-template':e(canonical),
@@ -302,7 +326,7 @@ export function makeLaunchHandler(deps = {}) {
         description: project.description, category: project.category, ctaLabel: 'Visit project',
         ctaUrl: project.url, socialUrl: project.socialUrl, logo: project.image,
         website: project.url, pricing: project.pricing, date: project.date, publishedAt: project.publishedAt,
-        sponsored: project.sponsored, featured: project.status === 'featured', gallery: [], related,
+        sponsored: project.sponsored, featured: project.status === 'featured', member: project.member, starter: project.starter, hunted: project.hunted, gallery: [], related,
       };
       res.setHeader('Content-Type','text/html; charset=utf-8');
       // Not cached at the CDN (as before PR 437): an edited, unpublished or removed launch must
@@ -313,6 +337,17 @@ export function makeLaunchHandler(deps = {}) {
       if (req.method === 'HEAD') return res.end();
       const origin=env.VERCEL_ENV==='preview' && env.VERCEL_URL?`https://${env.VERCEL_URL}`:'https://digivated.com';
       let maker=null;
+      const hunted=record?.submitterRole==='hunter';
+      if(hunted){
+        // Shared by someone who did not make it: credit the submitter, never invent a maker profile.
+        let submitter=null;
+        const submitterId=String(record.accountId||'');
+        if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(submitterId)){
+          try{const profile=JSON.parse(await redis(['GET',`digivated:creator:profile:${submitterId}`])||'null');
+            if(isPublicProfile(profile))submitter={id:submitterId,name:String(profile.name).slice(0,60),hasLogo:!!profile.hasLogo};}catch{}
+        }
+        return res.end(await renderLaunch(submitter?{...item,hunted:true,submitter}:{...item,hunted:true},{origin,template:deps.template}));
+      }
       let makerId=String(record?.accountId||'');
       if(!makerId&&record?.id){try{makerId=String(await redis(['GET',`digivated:submission:maker:${record.id}`])||'');}catch{}}
       if(!makerId&&record){try{makerId=await guestMakerFor(redis,record,env.SUBMISSIONS_REDIS_REST_TOKEN);}catch{makerId='';}}

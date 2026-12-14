@@ -1,11 +1,12 @@
 ---
 import Platform from '../../layouts/Platform.astro';
+import '../../styles/pages/threads.css';
 import ThreadsSidebar from '../../components/ThreadsSidebar.astro';
 import UiIcon from '../../components/UiIcon.astro';
 import { forums, postKinds, THREAD_BODY_MAX, THREAD_TITLE_MAX } from '../../data/forums.mjs';
 const kindIcon = { '': 'comment', ask: 'sparkle', show: 'upload' };
 ---
-<Platform showBreadcrumb={false} title="Start a thread" description="Start a new discussion on Digivated Threads." noindex>
+<Platform rail={false} width="wide" showBreadcrumb={false} title="Start a thread" description="Start a new discussion on Digivated Threads." noindex>
   <div class="dg-forum dg-forum-secondary" data-threads-page="new">
     <section class="dg-forum-main" aria-labelledby="dg-new-title">
       <header class="dg-forum-header">

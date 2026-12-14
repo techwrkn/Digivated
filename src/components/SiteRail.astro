@@ -1,0 +1,28 @@
+---
+// Right rail (wide screens): last week's winners, the latest news and the site links.
+// Filled in the browser by site-rail.js; it stays tidy (just the links) when data is slow.
+import Icon from './Icon.astro';
+const year = new Date().getFullYear();
+const links = [['/about', 'About'], ['/pricing', 'Pricing'], ['/how-to-launch', 'How to launch'], ['/faq', 'FAQ'], ['/badges', 'Badges'], ['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/about#about-contact', 'Contact']];
+---
+<aside class="rail" aria-label="Highlights">
+  <div class="rail-inner">
+    <section class="rail-block" data-rail-podium hidden aria-labelledby="rail-podium-title">
+      <header class="rail-head"><h2 id="rail-podium-title"><Icon name="crown" size={16} class="rail-crown"/>Last week’s best</h2><a href="/#last-week" data-rail-week>See all <Icon name="chevron-right" size={14}/></a></header>
+      <div class="podium" data-rail-podium-list></div>
+    </section>
+    <section class="rail-block" data-rail-news hidden aria-labelledby="rail-news-title">
+      <header class="rail-head"><h2 id="rail-news-title"><Icon name="news" size={16}/>Latest news</h2><a href="/news">All news <Icon name="chevron-right" size={14}/></a></header>
+      <ol class="rail-news" data-rail-news-list></ol>
+    </section>
+    <section class="rail-block rail-cta" aria-labelledby="rail-cta-title">
+      <h2 id="rail-cta-title">Made something?</h2>
+      <p>Launch it free with a dofollow backlink. Starter and Pro go live right away, no badge needed.</p>
+      <a class="btn primary block" href="/launch"><Icon name="plus" size={16}/>Submit launch</a>
+    </section>
+    <nav class="rail-links" aria-label="About Digivated">
+      <span>© {year} Digivated</span>{links.map(([href, label]) => <a href={href}>{label}</a>)}
+    </nav>
+  </div>
+</aside>
+<script>import '../scripts/site-rail.js';</script>

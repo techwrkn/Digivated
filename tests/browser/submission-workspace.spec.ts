@@ -32,7 +32,7 @@ for (const width of [390, 820, 1440]) test(`submission preserves a draft through
   });
   await page.goto(base + '/launch');
   await page.getByRole('button', { name: 'Enter details manually' }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'daylight');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await expect(page.locator('#sub-step-details')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   const form = page.locator('#project-form');
   for (const [name, value] of Object.entries({

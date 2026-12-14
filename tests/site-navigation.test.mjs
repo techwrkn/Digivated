@@ -2,13 +2,15 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {primaryLinks,workspaceLinks,moreLinks,footerGroups} from '../src/data/site-navigation.mjs';
+import {lineIcons} from '../src/lib/line-icons.mjs';
 test('shared public destinations use canonical current routes without repeated footer links',async()=>{
  const header=[...primaryLinks,...workspaceLinks,...moreLinks];
  const footer=footerGroups.flatMap(group=>group.links);
  assert.equal(new Set(header.map(([href])=>href)).size,header.length);
- assert.deepEqual(primaryLinks.map(([href])=>href),['/','/discover','/news','/threads','/community']);
- assert.deepEqual(workspaceLinks.map(([href])=>href),['/dashboard','/saved','/points']);
- assert.deepEqual(moreLinks.map(([href])=>href),['/tools','/how-to-launch','/pricing','/faq']);
+ assert.deepEqual(primaryLinks.map(([href])=>href),['/','/discover','/categories','/news','/threads','/community','/tools']);
+ assert.deepEqual(workspaceLinks.map(([href])=>href),['/launch','/dashboard','/saved','/points']);
+ assert.deepEqual(moreLinks.map(([href])=>href),['/how-to-launch','/pricing','/faq','/about']);
+ for(const [href,label,icon] of [...primaryLinks,...workspaceLinks,...moreLinks])assert.ok(lineIcons[icon],`${label} (${href}) has a line icon`);
  assert.equal(new Set(footer.map(([href])=>href)).size,footer.length);
  for(const [link] of [...header,...footer]){
   if(!link.startsWith('/'))continue;

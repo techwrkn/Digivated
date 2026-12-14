@@ -3,7 +3,6 @@
 import { humanError } from '../lib/human-error.mjs';
 import { COMMENT_MAX } from '../data/forums.mjs';
 import { followButton } from './follow-controls.js';
-import '../styles/discussion.css';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 // Line icons for comment actions, drawn in the text color like Threads, X and Product Hunt.

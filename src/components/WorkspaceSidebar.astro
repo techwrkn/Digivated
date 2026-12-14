@@ -1,20 +1,34 @@
 ---
-import LaunchCta from './LaunchCta.astro';
-import { isNavigationCurrent } from '../data/site-navigation.mjs';
+// Left sidebar (desktop): search, the site menu, the plan card and the theme switch.
 import NavigationTree from './NavigationTree.astro';
-import LaunchPrompt from './LaunchPrompt.astro';
+import ThemeSwitch from './ThemeSwitch.astro';
+import Icon from './Icon.astro';
+import { PLANS } from '../lib/plans.mjs';
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const current = (href: string) => isNavigationCurrent(path, href);
+const showPlan = !['/pricing', '/checkout/success'].includes(path);
 ---
-<aside class="dg-workspace-rail" aria-label="Digivated sidebar">
-  <a class="dg-rail-brand" href="/" aria-label="Digivated home">
-    <img class="brand-signature" src="/digivated-horizontal.svg" width="128" height="33" alt="Digivated"/>
-  </a>
-  <slot/>
-  <nav class="dg-rail-navigation" aria-label="Workspace navigation">
-    <LaunchCta navigation current={current('/launch')}/>
-    <NavigationTree path={path}/>
-  </nav>
-  {path !== '/launch' && <LaunchPrompt/>}
+<aside class="side" aria-label="Sidebar">
+  <div class="side-inner">
+    <button type="button" class="side-search" data-open-search aria-keyshortcuts="Control+K Meta+K">
+      <Icon name="search" size={16}/><span>Search…</span><kbd class="side-kbd" data-search-kbd>Ctrl K</kbd>
+    </button>
+    <nav class="side-nav" aria-label="Site">
+      <NavigationTree path={path}/>
+    </nav>
+    <div class="side-foot">
+      {showPlan && (
+        <a class="plan-card" href="/pricing" data-plan-card>
+          <span class="plan-card-head">
+            <span class="plan-card-icon" aria-hidden="true"><Icon name="bolt" size={16}/></span>
+            <span><strong>Boost your launch</strong><small>One-time · no subscription</small></span>
+          </span>
+          <span class="plan-card-copy">A gold verified listing, instant launch with no badge, and a post on X.</span>
+          <span class="plan-card-price"><b>${PLANS.starter.priceUSD}</b><span>or ${PLANS.member.priceUSD} for unlimited</span></span>
+          <span class="btn primary block plan-card-cta">See plans</span>
+        </a>
+      )}
+      <ThemeSwitch/>
+    </div>
+  </div>
 </aside>

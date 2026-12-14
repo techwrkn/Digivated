@@ -8,8 +8,9 @@ import { fairOrder, launchBounds, launchTimestamp } from '../src/lib/launch-cale
 import { boostVotes } from '../src/lib/feedback-score.mjs';
 import { safeSearchHref } from '../src/lib/discovery-search.mjs';
 import { thumbSrc } from '../src/lib/project-thumb.mjs';
-import { cardIconMarkup } from '../src/lib/card-icons.mjs';
-import { projectMarks } from '../src/lib/project-marks.mjs';
+import { projectMarks, isGoldListing, isHunted } from '../src/lib/project-marks.mjs';
+import { lineIconMarkup } from '../src/lib/line-icons.mjs';
+import { categoryPath } from '../src/lib/public-slug.mjs';
 import { projectLinkAttrs, projectVisitHref } from '../src/lib/project-links.mjs';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -39,11 +40,20 @@ function excerpt(description) {
   return (wordEnd > 54 ? cut.slice(0, wordEnd) : cut).trimEnd() + '…';
 }
 const MARK = {
-  member: '<span class="dg-badge dg-badge-member" title="Digivated Pro"><span class="dg-member-mark"></span>Pro</span>',
+  member: '<span class="dg-badge dg-badge-member" title="Digivated Pro">Pro</span>',
+  starter: '<span class="dg-badge dg-badge-starter" title="Digivated Starter">Starter</span>',
   rising: '<span class="dg-badge dg-badge-boost">↗ Rising</span>',
   fresh: '<span class="dg-badge">New this week</span>',
   spot: '<span class="dg-badge">Spot</span>',
 };
+const VERIFIED = `<span class="dg-verified" title="Verified paid launch">${lineIconMarkup('check-seal', 18)}<span class="sr-only" style="${'position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important'}">Verified paid launch</span></span>`;
+const domainOf = value => { try { return new URL(value).hostname.replace(/^www\./, ''); } catch { return ''; } };
+export function byline(p) {
+  const name = String(p.creator || '').trim();
+  if (!name) return '';
+  const hunted = isHunted(p);
+  return `<span class="dg-meta-by${hunted ? ' is-hunted' : ''}"><span class="mini-avatar" aria-hidden="true">${esc(name.slice(0, 1).toUpperCase())}</span>${hunted ? 'Submitted by' : 'By'} ${esc(name)}</span>`;
+}
 
 function logo(p, eager) {
   let tone = 0; for (const c of String(p.name || '?')) tone = (tone * 31 + c.codePointAt(0)) >>> 0;
@@ -60,18 +70,23 @@ export function renderRow(p, key, { fair = false, now = Date.now(), eager = fals
   const votes = Number(p.votes?.[period]) || 0;
   const lift = key === 'current' && !fresh ? boostVotes(p.boost) : 0;
   const stamp = launchTimestamp(p);
-  const meta = [`<span>${esc(p.category || 'Project')}</span>`];
-  if (p.creator) meta.push(`<span>By ${esc(p.creator)}</span>`);
-  if (key === 'archive' && Number.isFinite(stamp)) meta.push(`<span>${esc(shortDate(stamp))}</span>`);
+  const gold = isGoldListing(p);
+  const category = p.category || 'Project';
+  const meta = [`<a class="dg-chip" href="${esc(categoryPath(category))}">${lineIconMarkup('tag', 12)}${esc(category)}</a>`];
+  const domain = domainOf(p.url);
+  if (domain) meta.push(`<span class="dg-meta-site">${lineIconMarkup('globe', 13)}${esc(domain)}</span>`);
+  const by = byline(p);
+  if (by) meta.push(by);
+  const count = Number(p.comments) || 0;
+  if (count) meta.push(`<a class="dg-meta-comments" href="${esc(page)}#feedback" aria-label="Discussion for ${name}, ${count} comment${count === 1 ? '' : 's'}">${lineIconMarkup('comment', 13)}${count}</a>`);
+  if (key === 'archive' && Number.isFinite(stamp)) meta.push(`<span class="dg-meta-age">${esc(shortDate(stamp))}</span>`);
   else if (Number.isFinite(stamp) && timeAgo(stamp, now)) meta.push(`<span class="dg-meta-age">${esc(timeAgo(stamp, now))}</span>`);
   const visitUrl = outbound(p.url);
-  const visit = visitUrl ? `<a class="dg-visit" href="${esc(visitUrl)}"${projectLinkAttrs()} data-visit-project="${esc(p.id)}" data-visit-name="${name}"${local(p.image) ? ` data-visit-image="${esc(local(p.image))}"` : ''} aria-label="Visit ${name} (opens in a new tab)"><span>Visit</span><span class="sr-only" style="${SR_STYLE}"> ${name}</span>${cardIconMarkup('external').replace('<svg ', '<svg class="dg-visit-arrow" ')}</a>` : '';
-  const count = Number(p.comments) || 0;
-  const comments = `<a class="dg-comments" href="${esc(page)}#feedback" aria-label="Discussion for ${name}, ${count} comment${count === 1 ? '' : 's'}">${cardIconMarkup('comment')}<span>${count}</span></a>`;
+  const visit = visitUrl ? `<a class="dg-visit" href="${esc(visitUrl)}"${projectLinkAttrs()} data-visit-project="${esc(p.id)}" data-visit-name="${name}"${local(p.image) ? ` data-visit-image="${esc(local(p.image))}"` : ''} aria-label="Visit ${name} (opens in a new tab)" title="Visit ${domain ? esc(domain) : name}"><span class="dg-visit-label">Visit</span><span class="sr-only" style="${SR_STYLE}"> ${name}</span>${lineIconMarkup('external', 17, 'ic dg-visit-arrow')}</a>` : '';
   const voteLabel = fresh ? `Upvote ${name}. Counts are hidden during the first 24 hours` : `Upvote ${name}, ${votes} upvote${votes === 1 ? '' : 's'}${period === 'weekly' ? ' this week' : ''}`;
-  const vote = `<button type="button" class="dg-vote${fresh ? ' is-hidden-count' : ''}" aria-pressed="false" aria-label="${voteLabel}"><span class="dg-vote-caret">▲</span><strong>${fresh ? '·' : votes}</strong></button>`;
-  const title = `<h3><a href="${esc(page)}">${name}</a>${projectMarks(p).map(mark => MARK[mark] || '').join('')}${lift ? `<span class="dg-badge dg-badge-boost" title="+${lift} from ${esc(p.boost)} feedback points this week">⚡ Boosted</span>` : ''}</h3>`;
-  return `<li class="dg-row dg-project-tile" data-launch-id="${esc(p.id)}" data-project data-project-name="${name}"><a class="dg-logo-link" href="${esc(page)}" tabindex="-1" aria-hidden="true">${logo(p, eager)}</a><div class="dg-main">${title}<p class="dg-tagline">${esc(excerpt(p.description))}</p><p class="dg-meta">${meta.join('')}</p></div><div class="dg-actions">${visit}${comments}${vote}</div></li>`;
+  const vote = `<button type="button" class="dg-vote${fresh ? ' is-hidden-count' : ''}" aria-pressed="false" aria-label="${voteLabel}">${lineIconMarkup('caret', 16, 'ic dg-vote-caret')}<strong>${fresh ? '·' : votes}</strong></button>`;
+  const title = `<h3><a href="${esc(page)}">${name}</a>${gold ? VERIFIED : ''}${projectMarks(p).map(mark => MARK[mark] || '').join('')}${lift ? `<span class="dg-badge dg-badge-boost" title="+${lift} from ${esc(p.boost)} feedback points this week">⚡ Boosted</span>` : ''}</h3>`;
+  return `<li class="dg-row dg-project-tile${gold ? ' is-gold' : ''}" data-launch-id="${esc(p.id)}" data-project data-project-name="${name}"><a class="dg-logo-link" href="${esc(page)}" tabindex="-1" aria-hidden="true">${logo(p, eager)}</a><div class="dg-main">${title}<p class="dg-tagline">${esc(excerpt(p.description))}</p><p class="dg-meta">${meta.join('')}</p></div><div class="dg-actions">${visit}${vote}</div></li>`;
 }
 
 // Same grouping and "Most recent" order as home-board.js before last week's podium arrives.

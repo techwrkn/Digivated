@@ -1,7 +1,6 @@
 ---
 import LaunchRocket from './LaunchRocket.astro';
 import NavigationIcon from './NavigationIcon.astro';
-import '../styles/maker-navigation.css';
 
 const { submitting = false } = Astro.props;
 const sections = [
@@ -25,6 +24,6 @@ const sections = [
       ))}
     </div>
   )}
-  <a class="maker-navigation-launch" id={submitting ? undefined : 'account-submit-cta'} href="/launch" aria-current={submitting ? 'page' : undefined}><LaunchRocket size={20}/>New Launch</a>
+  <a class="maker-navigation-launch" id={submitting ? undefined : 'account-submit-cta'} href="/launch" aria-current={submitting ? 'page' : undefined}><LaunchRocket size={20}/>Submit launch</a>
 </nav>
 <script>import '../scripts/maker-navigation.js';</script>

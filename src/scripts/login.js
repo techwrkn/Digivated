@@ -25,8 +25,8 @@ if(form){
   pending=null;code.value='';codeForm.hidden=true;form.hidden=false;explanation.hidden=false;
  };
  const copy={
-  signin:{title:'Welcome back.',subtitle:'Sign in to track your launches and read feedback.',explain:'Sign in with your email and password.',submit:'Sign in',switchText:'New to Digivated? ',switchAction:'Create an account'},
-  signup:{title:'Join Digivated.',subtitle:'Launch your project for free and get real feedback from builders.',explain:'Create your account with an email and password.',submit:'Create account',switchText:'Already have an account? ',switchAction:'Sign in'}
+  signin:{title:'Welcome back',subtitle:'Sign in to track your launches and read feedback.',explain:'Sign in with your email and password.',submit:'Sign in',switchText:'New to Digivated? ',switchAction:'Create an account'},
+  signup:{title:'Create your account',subtitle:'Launch for free, upvote what you like and get feedback from other builders.',explain:'Create your account with an email and password.',submit:'Create account',switchText:'Already have an account? ',switchAction:'Sign in'}
  };
  // Someone who pasted their link on /launch before signing up sees their product named here.
  let launchHost='';
@@ -36,6 +36,7 @@ if(form){
   const c=copy[mode];
   tabs.forEach((tab,index)=>{const selected=(index===0?'signin':'signup')===mode;tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1;});
   $('login-form-panel').setAttribute('aria-labelledby',mode==='signin'?'login-tab-signin':'login-tab-signup');
+  $('login-title').closest('.login-page').dataset.mode=mode;
   $('login-title').textContent=c.title;$('login-subtitle').textContent=launchHost?(mode==='signup'?`Create your free account to launch ${launchHost}.`:`Sign in to launch ${launchHost}.`):c.subtitle;
   explanation.textContent=c.explain;submit.textContent=c.submit;
   $('login-reset').hidden=mode!=='signin';

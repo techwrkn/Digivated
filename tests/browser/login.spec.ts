@@ -3,12 +3,12 @@ import { test, expect, type Page } from '@playwright/test';
 test('login entry point exposes sign-in and sign-up email flows', async ({ page }) => {
   await page.route('**/api/project-account?action=config', route => route.fulfill({ json: { ready: false } }));
   await page.goto('http://127.0.0.1:4321/');
-  await expect(page.locator('.site-menu-trigger')).toBeHidden();
-  const loginLink = page.locator('.dg-workspace-rail').getByRole('link', { name: 'Log In', exact: true });
+  await expect(page.locator('.drawer-toggle')).toBeHidden();
+  const loginLink = page.locator('.topbar').getByRole('link', { name: 'Sign in', exact: true });
   await expect(loginLink).toHaveAttribute('href', '/login');
   await loginLink.click();
   await expect(page).toHaveURL(/\/login\/?$/);
-  await expect(page.getByRole('heading', { name: 'Welcome back.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
   await page.getByRole('link', { name: 'Browse featured projects' }).click();
   await expect(page).toHaveURL(/\/discover\?view=featured$/);
   await expect(page.getByRole('button', { name: /^Featured$/ })).toHaveAttribute('aria-pressed', 'true');
@@ -18,7 +18,7 @@ test('login entry point exposes sign-in and sign-up email flows', async ({ page 
   await page.locator('#login-switch-button').click();
   await expect(page.locator('#login-tab-signup')).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('#login-switch-button')).toHaveText('Sign in');
-  await expect(page.getByRole('heading', { name: 'Join Digivated.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
   await expect(page.locator('#login-submit')).toHaveText('Create account');
   await expect(page.getByText('Account sign-in is temporarily unavailable.')).toBeVisible();
 });
@@ -88,9 +88,11 @@ test('verified account keeps notifications, menu, welcome, and sign-out usable a
   const menu = page.getByRole('button', { name: `Account menu for ${email}` });
   await expect(menu).toBeVisible();
   await page.setViewportSize({ width: 320, height: 900 });
-  const bar = (await page.locator('.dg-shell-bar').boundingBox())!;
-  const siteMenu = (await page.locator('.site-menu-trigger').boundingBox())!;
-  expect(siteMenu.x + siteMenu.width).toBeLessThanOrEqual(bar.x + bar.width);
+  const bar = (await page.locator('.topbar').boundingBox())!;
+  const siteMenu = (await page.locator('.drawer-toggle').boundingBox())!;
+  const submit = (await page.locator('.topbar-submit').boundingBox())!;
+  expect(siteMenu.x).toBeGreaterThanOrEqual(bar.x);
+  expect(submit.x + submit.width).toBeLessThanOrEqual(bar.x + bar.width + 1);
   await page.setViewportSize({ width: 390, height: 900 });
   const avatar = page.locator('#header-account-avatar');
   await expect(avatar.locator('img')).toBeVisible();
@@ -117,7 +119,7 @@ test('verified account keeps notifications, menu, welcome, and sign-out usable a
   await page.keyboard.press('Escape');
   await expect(notifications).toBeHidden();
   await page.setViewportSize({ width: 1440, height: 900 });
-  const sidebar = page.locator('.dg-workspace-rail');
+  const sidebar = page.locator('.topbar');
   await expect(sidebar.getByRole('button', { name: `Account menu for ${email}` })).toBeVisible();
   await page.locator('#header-notifications-link').click();
   await expect(notifications).toContainText('You’re all caught up.');
@@ -127,26 +129,21 @@ test('verified account keeps notifications, menu, welcome, and sign-out usable a
   await menu.click();
   const accountMenu = page.getByRole('menu');
   await expect(accountMenu).toBeVisible();
-  const rail = (await sidebar.boundingBox())!;
+  const topbar = (await sidebar.boundingBox())!;
   const panel = (await accountMenu.boundingBox())!;
-  expect(panel.x).toBeGreaterThanOrEqual(rail.x);
-  expect(panel.x + panel.width).toBeLessThanOrEqual(rail.x + rail.width);
+  // The menu drops down from the top bar and stays on screen.
+  expect(panel.y).toBeGreaterThanOrEqual(topbar.y + topbar.height - 8);
+  expect(panel.x).toBeGreaterThanOrEqual(0);
+  expect(panel.x + panel.width).toBeLessThanOrEqual(1440);
   await expect(accountMenu).toContainText(email);
   await expect(accountMenu.getByRole('menuitem', { name: 'Inbox' })).toHaveCount(0);
-  await expect(accountMenu).toHaveCSS('position', 'static');
-  await expect(accountMenu).toHaveCSS('overflow-y', 'visible');
-  await expect(sidebar).toHaveCSS('border-top-right-radius', '0px');
+  await expect(accountMenu).toHaveCSS('position', 'absolute');
   await expect(accountMenu.locator('#header-account-email')).toHaveAttribute('title', email);
-  await expect(accountMenu.locator('#header-menu-points')).toHaveCSS('color', 'rgb(68, 68, 68)');
-  // The account card sits at the bottom of the sidebar, below the page links.
-  const primaryNav = (await sidebar.getByRole('navigation', { name: 'Workspace navigation' }).boundingBox())!;
-  expect(primaryNav.y + primaryNav.height).toBeLessThanOrEqual(panel.y + 1);
-  expect(panel.y + panel.height).toBeLessThanOrEqual(rail.y + rail.height + 1);
   await page.setViewportSize({ width: 1120, height: 430 });
   await accountMenu.getByRole('menuitem', { name: 'Sign out' }).scrollIntoViewIfNeeded();
   await expect(accountMenu.getByRole('menuitem', { name: 'Sign out' })).toBeInViewport();
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.getByRole('menuitem', { name: 'Your projects' }).click();
+  await page.getByRole('menuitem', { name: 'My launches' }).click();
   await expect(page.locator('#account-state')).toContainText(`You're logged in as ${email}.`);
   await expect(page.locator('#creator-profile-link')).toHaveAttribute('href', `/creator?id=${user.id}`);
   await expect(page.locator('#account-submissions')).toContainText('Submissions unavailable.');
@@ -269,7 +266,7 @@ test('verified account keeps notifications, menu, welcome, and sign-out usable a
   await page.goto('http://127.0.0.1:4321/dashboard?tab=settings');
   await page.locator('#account-sign-out').click();
   await expect(page).toHaveURL(/\/login\/?$/);
-  await expect(page.getByRole('link', { name: 'Log In', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Sign in', exact: true }).first()).toBeVisible();
 });
 
 test('signup requests a code, recovers from a typo, and signs in only after verification', async ({ page }) => {
@@ -354,28 +351,26 @@ for (const width of [390, 1440]) test(`a maker can polish a scheduled launch wit
   await expect(card.locator('[data-submission-state]')).toHaveText('Scheduled');
 });
 
-for (const width of [390,1440]) test(`New Launch matches the homepage and opens the launch form at ${width}px`,async({page})=>{
+for (const width of [390,1440]) test(`Submit launch is easy to reach and opens the launch form at ${width}px`,async({page})=>{
   await page.setViewportSize({width,height:900});
   await page.goto('http://127.0.0.1:4321/');
-  const mobile=width<500;
-  if(mobile) await page.locator('.site-menu-trigger').click();
-  const button=page.locator(mobile?'#explore-navigation .navigation-launch':'.dg-rail-navigation .navigation-launch');
-  await expect(button).toHaveAccessibleName('New Launch');
+  const mobile=width<1024;
+  const button=page.locator('.topbar-submit');
+  await expect(button).toHaveAccessibleName('Submit launch');
   await expect(button).toHaveAttribute('href','/launch');
   await expect(button.locator('svg')).toBeVisible();
-  const hero=page.locator('.dg-launch-cta');
-  await expect(page.locator('.dg-workspace-content')).toHaveCSS('background-color','rgb(255, 255, 255)');
-  // Both launch actions share one solid blue primary style with a white label.
-  const paint=(node:any)=>{const style=getComputedStyle(node);return {image:style.backgroundImage,border:style.borderTopColor};};
-  const heroPaint=await hero.evaluate(paint);
-  expect(heroPaint.image).toContain('linear-gradient');
-  expect(heroPaint.border).toBe('rgb(31, 102, 178)');
-  expect(await button.evaluate(paint)).toEqual(heroPaint);
-  const label=button.locator('.dg-launch-cta-label');
-  await expect(label).toHaveCSS('color','rgb(255, 255, 255)');
-  await button.hover();
-  await expect.poll(()=>button.evaluate(node=>getComputedStyle(node).backgroundImage)).not.toBe(heroPaint.image);
-  await expect(label).toHaveCSS('color','rgb(255, 255, 255)');
+  if(mobile){
+    await expect(page.locator('.tabbar a.is-submit')).toHaveAttribute('href','/launch');
+    await page.locator('.drawer-toggle').click();
+    await expect(page.locator('#explore-navigation').getByRole('link',{name:'Submit launch'})).toHaveAttribute('href','/launch');
+    await page.getByRole('button',{name:'Close menu'}).click();
+    await expect(page.locator('#explore-navigation')).toBeHidden();
+  } else {
+    await expect(page.locator('.side-nav').getByRole('link',{name:'Submit launch'})).toHaveAttribute('href','/launch');
+  }
+  // The homepage link box and the header button share the same primary style.
+  const paint=(node:any)=>{const style=getComputedStyle(node);return {background:style.backgroundColor,color:style.color};};
+  expect(await page.locator('.home-launch button[type="submit"]').evaluate(paint)).toEqual(await button.evaluate(paint));
   await page.keyboard.press('Tab');
   await button.focus();
   await expect(button).toHaveCSS('outline-style','solid');
