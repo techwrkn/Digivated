@@ -168,3 +168,25 @@ test('mobile theme persists and zero unread badges stay empty',async ({page})=>{
   await page.getByRole('button',{name:'Switch to light mode'}).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme','light');
 });
+
+test('smoke leaves the original launch heading readable and respects reduced motion', async ({page})=>{
+  await page.setViewportSize({width:320,height:812});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.route('**/api/**',route=>route.fulfill({json:{items:[],next:null}}));
+  await page.goto(base);
+  const heading = page.getByRole('heading',{level:1,name:'Digivated: Launch it. Get seen.',exact:true});
+  await expect(heading).toBeVisible();
+  const smoke = heading.locator('canvas');
+  await heading.hover();
+  await expect(smoke).toHaveCount(0);
+  const box = await heading.boundingBox();
+  await page.mouse.move(0,0);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await heading.hover();
+  await expect(smoke).toHaveCount(2);
+  expect(await heading.boundingBox()).toEqual(box);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+  await expect(smoke).toHaveCount(0);
+  await expect(heading).toBeVisible();
+  await expect(page.locator('[data-home-launch]')).toHaveAttribute('action','/launch');
+});
