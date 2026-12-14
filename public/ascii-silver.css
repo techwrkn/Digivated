@@ -13,7 +13,7 @@
  html[data-ascii] body :is(.eyebrow,.tiny,.quiet,.lede,small,.home-featured-summary,.project-reel-copy>span){color:#a9a9a9!important}
  html[data-ascii] body :is(button,.button,summary,.header-login,.header-membership,.header-primary a){border:0!important;border-radius:0!important;background:transparent!important;color:#ccc!important;min-height:40px;text-decoration:none;transition:color .18s ease!important;}
  html[data-ascii] body :is(button,.button,.header-login,.header-membership)::before,html[data-ascii] body :is(button,.button,.header-login,.header-membership)::after{background:none!important;box-shadow:none!important;}
- html[data-ascii] body :is(button,.button,a,summary):hover{color:#fff!important;text-underline-offset:5px;text-decoration:underline!important;}
+ html[data-ascii] body :is(button,.button,a,summary):hover{text-underline-offset:5px;text-decoration:underline!important;}
  html[data-ascii] body :is([aria-current=page],[aria-pressed=true],.button.primary){color:#fff!important;text-decoration:underline!important;text-underline-offset:6px;}
  html[data-ascii] body :is(button,.button):disabled{opacity:.45;cursor:not-allowed}
  html[data-ascii] body :is(a,button,input,textarea,select,summary,[tabindex]):focus-visible{outline:2px solid #ddd!important;outline-offset:5px!important}

@@ -5,7 +5,7 @@ import { badgeAssistantPrompt, launchAssistantBadgeSteps, launchAssistantPrompt,
 import '../styles/about.css';
 ---
 <Platform title="How to launch an indie product for free" description="Launch your startup, side project, or AI tool on Digivated. Submit one project for free, verify your badge, and go live instantly or on your chosen date at 9 AM Eastern.">
-  <article class="about-page" aria-labelledby="launch-guide-title">
+  <article class="about-page launch-guide" aria-labelledby="launch-guide-title">
     <header class="about-intro">
       <h1 id="launch-guide-title">How to launch an indie product on Digivated</h1>
       <p>Launch one project free. Choose Instant to go live as soon as your badge is verified, any time of day. Scheduled launches run at 9 AM Eastern.</p>
@@ -14,7 +14,7 @@ import '../styles/about.css';
     <div class="about-sections">
       <section aria-labelledby="launch-guide-steps">
         <h2 id="launch-guide-steps"><span class="about-icon"><UiIcon name="layers" size={16}/></span>Steps</h2>
-        <ol class="about-steps">
+        <ol class="about-steps guide-steps">
           {launchSteps.map(step => (
             <li id={step.id}>
               <strong>{step.title}</strong>
@@ -24,7 +24,7 @@ import '../styles/about.css';
         </ol>
       </section>
       <section aria-labelledby="launch-guide-links">
-        <h2 id="launch-guide-links"><span class="about-icon"><UiIcon name="arrow" size={16}/></span>Pages you will use</h2>
+        <h2 id="launch-guide-links"><span class="about-icon"><UiIcon name="arrow" size={16}/></span>Quick links</h2>
         <ul class="about-links">
           {launchStepLinks.map(([href, label]) => <li><a href={href}>{label}</a></li>)}
         </ul>
@@ -42,7 +42,7 @@ import '../styles/about.css';
             <details class="launch-ai-prompt">
               <summary>Listing prompt</summary>
               <p id="launch-assistant-prompt">{launchAssistantPrompt}</p>
-              <button type="button" hidden class="button" data-copy-task>Copy listing prompt</button>
+              <button type="button" hidden class="guide-copy" data-copy-task>Copy listing prompt</button>
               <span role="status"></span>
             </details>
           </div>
@@ -56,12 +56,12 @@ import '../styles/about.css';
               <summary>Badge prompt</summary>
               <p>Paste this into your assistant, then add your page URL and badge code.</p>
               <p id="badge-assistant-prompt">{badgeAssistantPrompt}</p>
-              <button type="button" hidden class="button" data-copy-task>Copy badge prompt</button>
+              <button type="button" hidden class="guide-copy" data-copy-task>Copy badge prompt</button>
               <span role="status"></span>
             </details>
           </div>
         </div>
-        <p><a href="/launch">Open New Launch</a> · <a href="/badges">See badge styles</a> · <a href="/pricing">Compare plans</a></p>
+        <nav class="guide-shortcuts" aria-label="Launch tools"><a href="/launch">Open New Launch →</a><a href="/badges">Badge styles</a><a href="/pricing">Compare plans</a></nav>
       </section>
       <section aria-labelledby="launch-guide-after">
         <h2 id="launch-guide-after"><span class="about-icon"><UiIcon name="sparkle" size={16}/></span>What you get</h2>
