@@ -41,7 +41,7 @@ for(const width of [390,1440])test(`free launch instructions, saved badge and ve
  await expect(page.locator('.free-launch-guide')).toBeHidden();
  await guide.click();
  await expect(page.locator('.free-launch-guide')).toBeVisible();
- await expect(page.locator('.free-launch-guide')).toContainText('Mondays at 9:00 AM Eastern');
+ await expect(page.locator('.free-launch-guide')).toContainText('daily at 9:00 AM Eastern');
  await expect(page.locator('.free-launch-guide li')).toHaveCount(3);
  await expect(page.locator('.free-launch-guide a')).toHaveAttribute('href', '/dashboard#account-submissions');
  await guide.click();
@@ -60,6 +60,9 @@ for(const width of [390,1440])test(`free launch instructions, saved badge and ve
  const image=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=c.height=64;c.getContext('2d')!.fillRect(0,0,64,64);return c.toDataURL('image/png').split(',')[1];});
  await page.locator('#project-image').setInputFiles({name:'logo.png',mimeType:'image/png',buffer:Buffer.from(image,'base64')});
  await page.locator('#project-form [name=consent]').check();
+ await page.locator("#launch-date").fill("2032-07-04");
+ await expect(page.locator("#free-launch-date")).toContainText("Sunday, July 4, 2032 at 9:00 AM Eastern");
+ await expect(page.locator("#launch-remaining")).toHaveText(/\d+d \d\d:\d\d:\d\d/);
  await page.locator('#project-form button[type=submit]').click();
  await expect(page.locator('#submission-badge')).toBeVisible();
  const picker=page.locator('#submission-badge [data-badge-picker]');
@@ -72,7 +75,7 @@ for(const width of [390,1440])test(`free launch instructions, saved badge and ve
  await picker.locator('[data-copy-badge=light]').click();
  await expect(picker.locator('[data-copy-badge=light]')).toHaveText('Copied ✓');
  await expect(page.locator('#submission-badge-launch')).toContainText('November 23, 2026');
- await expect(page.locator('#submission-badge-launch')).toContainText('Projects publish every Monday at 9:00 AM Eastern.');
+ await expect(page.locator('#submission-badge-launch')).toContainText('Projects publish every day at 9:00 AM Eastern.');
  await expect(page.locator('#sub-step-details')).toBeHidden();
  await expect(page.locator('#submission-badge .fl-tracker [aria-current=step]')).toContainText('Badge verified');
  await page.goto(base+'/dashboard?tab=profile#project-badge-fixture');
@@ -88,7 +91,7 @@ for(const width of [390,1440])test(`free launch instructions, saved badge and ve
  await expect(page.locator('.account-launch [data-badge-style]')).toHaveCount(4);
  await page.locator('[data-verify-badge]').click();
  await expect(page.locator('[data-submission-state]')).toHaveText('Scheduled');
- await expect(page.locator('.account-launch')).toContainText('Monday 9:00 AM Eastern publish');
+ await expect(page.locator('.account-launch')).toContainText('at 9:00 AM Eastern');
  await expect(page.locator('.account-launch')).toContainText('No admin approval needed.');
  await expect(page.locator('[data-copy-badge]')).toHaveCount(0);
  await expect(page.locator('.fl-tracker [aria-current=step]')).toContainText('Launch day');
@@ -112,6 +115,9 @@ test('saved screen verifies the badge without leaving the page',async({page})=>{
  const image=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=c.height=64;c.getContext('2d')!.fillRect(0,0,64,64);return c.toDataURL('image/png').split(',')[1];});
  await page.locator('#project-image').setInputFiles({name:'logo.png',mimeType:'image/png',buffer:Buffer.from(image,'base64')});
  await page.locator('#project-form [name=consent]').check();
+ await page.locator("#launch-date").fill("2032-07-04");
+ await expect(page.locator("#free-launch-date")).toContainText("Sunday, July 4, 2032 at 9:00 AM Eastern");
+ await expect(page.locator("#launch-remaining")).toHaveText(/\d+d \d\d:\d\d:\d\d/);
  await page.locator('#project-form button[type=submit]').click();
  const verify=page.locator('#submission-badge-verify');
  await expect(verify).toBeVisible();

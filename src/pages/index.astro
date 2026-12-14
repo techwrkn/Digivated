@@ -12,11 +12,11 @@ const asOf = new Date();
 const asOfIso = asOf.toISOString().slice(0, 10);
 const asOfLabel = asOf.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' });
 ---
-<Platform title="Indie Product Launch Site" description="Digivated is a launch site for indie startups, side projects, and AI tools. Launch one project free on a Monday after badge verification, or browse new products and give feedback.">
+<Platform title="Indie Product Launch Site" description="Digivated is a launch site for indie startups, side projects, and AI tools. Launch one project free on your chosen date after badge verification, or browse new products and give feedback.">
   <DiscoveryHero/>
   <section class="dg-hero-panel" aria-label="Launch schedule and site activity">
     <dl class="dg-hero-stats">
-      <div class="dg-hero-stat is-countdown"><dt>Next free launch</dt><dd><span data-countdown-fallback>Mondays, 9 AM ET</span><time id="queue-countdown" role="timer" aria-live="off" hidden></time></dd></div>
+      <div class="dg-hero-stat is-countdown"><dt>Next free launch</dt><dd><span data-countdown-fallback>Daily, 9 AM ET</span><time id="queue-countdown" role="timer" aria-live="off" hidden></time></dd></div>
       <div class="dg-hero-stat"><dt>Products</dt><dd><span data-stat-products data-home-metric data-loading role="img" aria-label="Products loading">—</span></dd></div>
       <div class="dg-hero-stat"><dt>Browsing now</dt><dd><span data-site-online data-home-metric data-loading role="img" aria-label="Browsing count loading">—</span></dd></div>
       <div class="dg-hero-stat"><dt>Site visits</dt><dd><span data-site-visits data-home-metric data-loading role="img" aria-label="Site visits loading">—</span></dd></div>

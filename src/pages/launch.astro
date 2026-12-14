@@ -15,16 +15,16 @@ const pricingBlurbs = {
 };
 
 ---
-<Platform title="Launch your product" description="Submit your product to Digivated. Launch free on Monday with a verified badge, or go live instantly with Starter or Pro.">
+<Platform title="Launch your product" description="Submit your product to Digivated. Launch free any day with a verified badge, or go live instantly with Starter or Pro.">
   <div class="submission-maker-navigation" id="submission-maker-navigation" hidden><MakerNavigation submitting/></div>
   <header class="page-intro submission-intro">
-    <p class="launch-kicker"><span class="launch-kicker-dot" aria-hidden="true"></span>Free launches go live every Monday at 9 AM ET</p>
+    <p class="launch-kicker"><span class="launch-kicker-dot" aria-hidden="true"></span>Free launches go live every day at 9 AM ET</p>
     <h1>New launch</h1>
     <p class="lede">Paste your product link and we’ll draft the listing for you. Review it, pick how you launch, and get in front of builders. <a href="/how-to-launch">See how a launch works</a> or <a href="/how-to-launch#ai-assisted-launch">launch with AI help</a>.</p>
     <ol class="launch-howto" aria-label="What happens next">
       <li><span class="launch-howto-num" aria-hidden="true">1</span><span class="launch-howto-copy"><b>Paste your link</b><small>We fill in your listing for you.</small></span></li>
       <li><span class="launch-howto-num" aria-hidden="true">2</span><span class="launch-howto-copy"><b>Review and choose</b><small>Free with a badge, or instant from $3.</small></span></li>
-      <li><span class="launch-howto-num" aria-hidden="true">3</span><span class="launch-howto-copy"><b>Go live</b><small>Free launches publish Monday, 9 AM ET.</small></span></li>
+      <li><span class="launch-howto-num" aria-hidden="true">3</span><span class="launch-howto-copy"><b>Go live</b><small>Free launches publish daily, 9 AM ET.</small></span></li>
     </ol>
   </header>
 
@@ -131,11 +131,11 @@ const pricingBlurbs = {
 
         <fieldset class="submission-intent" id="sub-step-launch">
           <legend>Launch options</legend>
-          <p class="submission-section-help">Free goes live Monday after the badge check. Starter and Pro publish right away.</p>
+          <p class="submission-section-help">Pick a date for 9 AM Eastern. Starter and Pro can also publish instantly.</p>
           <!-- The tier cards drive the select used by submission and checkout. -->
           <p id="plan-status" class="dg-plan-status" role="status" hidden></p>
           <div class="dg-tiers" role="radiogroup" aria-label="Launch option" data-tiers>
-            <label class="dg-tier" data-tier="directory"><input type="radio" name="dg-tier" value="directory" checked/><span class="dg-tier-head"><strong>Free</strong><b>$0</b></span><span class="dg-tier-sub">1 project with a badge. Launch Monday.</span><span class="dg-tier-own" data-tier-own hidden>Your plan</span></label>
+            <label class="dg-tier" data-tier="directory"><input type="radio" name="dg-tier" value="directory" checked/><span class="dg-tier-head"><strong>Free</strong><b>$0</b></span><span class="dg-tier-sub">1 project with a badge. Pick a date.</span><span class="dg-tier-own" data-tier-own hidden>Your plan</span></label>
             <label class="dg-tier dg-tier-instant" data-tier="instant" hidden><input type="radio" name="dg-tier" value="instant" disabled/><span class="dg-tier-head"><strong>Starter</strong><b data-tier-price>$3</b></span><span class="dg-tier-sub" id="instant-launch-help">Up to 3 projects. Publish instantly.</span><span class="dg-tier-own" data-tier-own hidden>Your plan</span></label>
             <label class="dg-tier" data-tier="founding-feature"><input type="radio" name="dg-tier" value="founding-feature"/><span class="dg-tier-head"><strong>Pro</strong><b>$5</b></span><span class="dg-tier-sub">Unlimited instant launches and full site access.</span><span class="dg-tier-own" data-tier-own hidden>Your plan</span></label>
           </div>
@@ -146,10 +146,16 @@ const pricingBlurbs = {
               <option value="founding-feature">Pro</option>
             </select>
           </label>
+          <label id="launch-timing" hidden>When to launch
+            <select id="launch-mode"><option value="now">Instant · Publish now</option><option value="date">Schedule · Pick a date</option></select>
+          </label>
           <div id="free-launch-help" class="dgm-launch">
-            <span class="dgm-launch-label" id="launch-day-label">Launch Monday</span>
-            <div class="dgm-launch-days" id="launch-days" role="radiogroup" aria-labelledby="launch-day-label"></div>
-            <p class="field-help"><span id="free-launch-date"></span></p>
+            <label class="dgm-launch-label" for="launch-date">Pick a launch date</label>
+            <div class="launch-clock">
+              <input type="date" id="launch-date" max="9999-12-31" required aria-describedby="free-launch-date"/>
+              <div><small>Launch in</small><strong id="launch-remaining" role="timer"></strong></div>
+            </div>
+            <p class="field-help" id="free-launch-date"></p>
           </div>
           <div id="badge-first" class="dg-badge-first" hidden>
             <ol class="dg-badge-first-steps">
@@ -200,7 +206,7 @@ const pricingBlurbs = {
       <p class="launch-pitch-kicker" id="launch-pitch-title">What your launch gets</p>
       <div class="launch-pitch-card" aria-hidden="true">
         <span class="launch-pitch-logo">Y</span>
-        <span class="launch-pitch-copy"><b>Your product</b><small>Your one-line pitch.</small><span class="launch-pitch-tags"><i>Launching Monday</i></span></span>
+        <span class="launch-pitch-copy"><b>Your product</b><small>Your one-line pitch.</small><span class="launch-pitch-tags"><i>Scheduled</i></span></span>
         <span class="launch-pitch-vote">▲<b>0</b></span>
       </div>
       <ul class="launch-pitch-list">

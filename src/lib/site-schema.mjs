@@ -73,7 +73,7 @@ export function siteSchema({
       alternateName: ['Digivated.com', 'digivated'],
       url: `${SITE}/`,
       logo: brandImage,
-      description: 'Digivated is a launch site and directory for products from independent makers, with free launches every Monday at 9 AM Eastern.',
+      description: 'Digivated is a launch site and directory for products from independent makers, with free launches every day at 9 AM Eastern.',
       email: contactEmail,
       sameAs: [...socialProfiles, 'https://www.producthunt.com/products/digivated'],
       contactPoint: [{

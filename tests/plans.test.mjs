@@ -85,3 +85,24 @@ test('a live-project check counts the account plan when an admin publishes', { s
   assert.equal(await save({ ...base, id: 'four' }), -2); // starter: 3 live
   assert.equal(await save({ ...base, id: 'four', plan: 'member' }), 1); // member: unlimited
 });
+
+test('a paid schedule waits for the selected Eastern date without a badge', { skip: !live }, async () => {
+  const { publishQueued } = await import('../server/launch-queue.mjs');
+  const redis = testRedis(12); await flush(redis);
+  const account = { id: 'scheduled-account', email: 'schedule@example.com' };
+  const buyers = new Set([account.id]);
+  const body = { ...project(account.email, 1), submissionType: 'instant', scheduleLaunch: true };
+  for (const launchAt of ['2020-07-04T13:00:00.000Z', '2032-07-04T14:00:00.000Z']) {
+    assert.equal((await send(redis, buyers, account, { ...body, launchAt })).status, 400);
+  }
+  const launchAt = '2032-07-04T13:00:00.000Z';
+  const { data } = await send(redis, buyers, account, { ...body, launchAt });
+  assert.equal(data.status, 'pending');
+  assert.ok(data.launch.planApprovedAt);
+  assert.equal(data.launch.badgeVerifiedAt, undefined);
+  const time = Date.parse(launchAt);
+  assert.equal(Number(await redis(['ZSCORE', 'digivated:launch:free', data.id])), time);
+  const record = JSON.parse(await redis(['GET', 'digivated:submission:' + data.id]));
+  assert.equal(await publishQueued(redis, record, time - 1, { quiet: true }), null);
+  assert.ok(await publishQueued(redis, record, time, { quiet: true }));
+});

@@ -28,7 +28,7 @@ test('llms files state live plan prices and public pages only', () => {
   const full = renderLlmsFullTxt();
   assert.match(brief, new RegExp(`Starter is \\$${PLANS.starter.priceUSD} once`));
   assert.match(brief, new RegExp(`Pro is \\$${PLANS.member.priceUSD} once`));
-  assert.match(brief, /Mondays at 9 AM Eastern/);
+  assert.match(brief, /daily at 9 AM Eastern/);
   for (const path of publicPagePaths) {
     if (path.endsWith('.txt')) continue;
     assert.ok(brief.includes(`https://digivated.com${path === '/' ? '/' : path}`), path);

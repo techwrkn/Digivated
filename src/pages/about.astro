@@ -5,7 +5,7 @@ import { PLANS } from '../lib/plans.mjs';
 import { contactEmail, contactEmailHref } from '../lib/contact.mjs';
 import '../styles/about.css';
 ---
-<Platform title="About Digivated and Free Indie Product Launches" description="Digivated is a free launch platform for independent builders. Publish a product, get feedback, and launch on Mondays at 9 AM Eastern.">
+<Platform title="About Digivated and Free Indie Product Launches" description="Digivated is a free launch platform for independent builders. Publish a product, get feedback, and launch daily at 9 AM Eastern.">
   <article class="about-page" aria-labelledby="about-title">
     <header class="about-intro">
       <h1 id="about-title">About Digivated</h1>
@@ -21,7 +21,7 @@ import '../styles/about.css';
     <div class="about-sections">
       <section aria-labelledby="about-what">
         <h2 id="about-what"><span class="about-icon"><UiIcon name="layers" size={16}/></span>What Digivated is</h2>
-        <p>It is a launch board and a product directory. Free includes {PLANS.free.limit} project and goes live on Mondays at 9 AM Eastern after the <a href="/badges">Digivated badge</a> on your site is verified. <a href="/pricing">Starter</a> is ${PLANS.starter.priceUSD} once for up to {PLANS.starter.limit} projects. <a href="/pricing">Pro</a> is ${PLANS.member.priceUSD} once for unlimited projects. Paid plans publish right away and do not need a badge.</p>
+        <p>It is a launch board and a product directory. Free includes {PLANS.free.limit} project and goes live daily at 9 AM Eastern after the <a href="/badges">Digivated badge</a> on your site is verified. <a href="/pricing">Starter</a> is ${PLANS.starter.priceUSD} once for up to {PLANS.starter.limit} projects. <a href="/pricing">Pro</a> is ${PLANS.member.priceUSD} once for unlimited projects. Paid plans publish right away and do not need a badge.</p>
         <p>Visitors browse <a href="/">this week’s launches</a>, search the <a href="/discover">directory</a>, and talk on each product’s launch page. <a href="/threads">Threads</a> is the forum. <a href="/news">News</a> is a separate set of short summaries that link to the original publisher. The plain list of every product is on <a href="/projects">All projects</a>.</p>
         <p>The <a href="/faq">FAQ</a> answers common questions, including where to get feedback and what a launch includes. <a href="/how-to-launch">How to launch</a> is the step-by-step version.</p>
       </section>
@@ -33,7 +33,7 @@ import '../styles/about.css';
 
       <section aria-labelledby="about-how">
         <h2 id="about-how"><span class="about-icon"><UiIcon name="layers" size={16}/></span>How launches work</h2>
-        <p><a href="/launch">Submit your product</a> and add its <a href="/badges">Digivated badge</a> to your site. Free launches go live Mondays at 9 AM Eastern after badge verification. Your <a href="/dashboard">dashboard</a> shows your date. <a href="/pricing">Paid plans</a> offer instant publishing.</p>
+        <p><a href="/launch">Submit your product</a> and add its <a href="/badges">Digivated badge</a> to your site. Free launches go live daily at 9 AM Eastern after badge verification. Your <a href="/dashboard">dashboard</a> shows your date. <a href="/pricing">Paid plans</a> offer instant publishing.</p>
         <p>The <a href="/">launch board</a> groups products by week. Top voted ranks by all-time votes once the weekly fair-start window ends.</p>
       </section>
 
@@ -45,7 +45,7 @@ import '../styles/about.css';
       <section aria-labelledby="editorial-policy">
         <h2 id="editorial-policy"><span class="about-icon"><UiIcon name="layers" size={16}/></span>Editorial policy</h2>
         <p>Launch pages are written by the makers who submit them, so the claims on them are the maker’s own. Try a product before you rely on it.</p>
-        <p>Pro launches carry a Pro label, and sponsored placements carry a Spot label. For the first 24 hours after a Monday launch, this week’s order rotates hourly and upvote counts stay hidden.</p>
+        <p>Pro launches carry a Pro label, and sponsored placements carry a Spot label. For the first 24 hours after the weekly reset, this week’s order rotates hourly and upvote counts stay hidden.</p>
         <p><a href="/news">News</a> items are short summaries. Each one links to its original publisher, which is the source for the facts in it.</p>
         <p>To report a mistake or a listing that breaks the <a href="/terms">Terms</a>, email <a href={contactEmailHref}>{contactEmail}</a>.</p>
       </section>
