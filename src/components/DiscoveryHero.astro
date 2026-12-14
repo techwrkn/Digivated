@@ -17,7 +17,16 @@ import RiseField from './RiseField.astro';
 <style>
   /* Same first layer as the clean theme so these win over its broad !important text rules. */
   @layer clean-first {
-    :global(#digivated-root .dg-home-hero h1 .dg-title-accent) { color: inherit !important; text-decoration: underline; text-decoration-thickness: .08em; text-underline-offset: .12em; text-decoration-color: #c9c9cf; }
+    :global(#digivated-root .dg-home-hero h1 .dg-title-accent) {
+      position: relative; color: inherit !important; text-decoration: none !important;
+    }
+    .dg-title-accent::after {
+      content: '';
+      position: absolute; pointer-events: none;
+      inset: auto 0 .015em; height: .095em; border-radius: 50%;
+      background: linear-gradient(100deg, #ffba78, #ff865b) !important;
+      transform-origin: left;
+    }
     /* One line under the headline and one button. Search lives with the launch board. */
     :global(#digivated-root .home-refresh .launch-welcome .board-introduction.dg-hero-line) {
       max-width: none !important; font-size: 16px !important; line-height: 1.45 !important; text-wrap: balance;
@@ -29,7 +38,7 @@ import RiseField from './RiseField.astro';
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    :global(html[data-motion-ready] .dg-home-hero h1 .dg-title-accent) { animation: dg-accent-in .9s ease-out .5s both; }
-    @keyframes dg-accent-in { from { text-decoration-color: transparent; } to { text-decoration-color: #c9c9cf; } }
+    .dg-title-accent::after { animation: dg-accent-in .65s cubic-bezier(.22,.8,.24,1) .12s backwards; }
+    @keyframes dg-accent-in { from { transform: scaleX(0); } }
   }
 </style>

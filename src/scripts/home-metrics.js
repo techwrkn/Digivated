@@ -24,5 +24,7 @@ for (const node of document.querySelectorAll('[data-home-metric]')) {
   });
   if (/^\d[\d,]*$/.test(node.textContent.trim())) show(node.textContent.trim());
   // Never leave a placeholder shimmering if a count does not arrive.
-  setTimeout(() => node.removeAttribute('data-loading'), 10000);
+  setTimeout(() => {
+    if (node.hasAttribute('data-loading')) show('—');
+  }, 10000);
 }

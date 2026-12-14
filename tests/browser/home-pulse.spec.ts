@@ -3,7 +3,7 @@ const base='http://127.0.0.1:4321';
 async function setup(page){
  await page.route('**/api/**',route=>route.fulfill({json:{items:[],next:null,ready:false,counts:{},views:{}}}));
  await page.goto(base+'/');
- await expect(page.locator('#queue-countdown')).toBeVisible();
+ await expect(page.locator('.dg-hero-stats dt')).toHaveText(['Products','Browsing now','Site visits']);
  await expect(page.locator('[data-stat-products]')).toHaveAttribute('aria-label','0');
 }
 async function metric(page,selector,value){await page.locator(selector).evaluate((node,value)=>node.dispatchEvent(new CustomEvent('digivated:metric',{detail:value,cancelable:true})),value);}
@@ -25,7 +25,7 @@ for(const width of [320,390,768,1440])test(`launch explanation and rolling pulse
  await expect(page.locator('.dg-roll-strip.is-moving')).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  const clipped=await page.locator('.dg-hero-stat').evaluateAll(nodes=>nodes.some(node=>{const n=node.querySelector('dd')!.getBoundingClientRect(),r=node.getBoundingClientRect();return n.right>r.right+1;}));expect(clipped).toBe(false);
- expect(await page.locator('#queue-countdown').getAttribute('datetime')).toBeTruthy();
+ await expect(page.locator('.dg-hero-panel [role=timer]')).toHaveCount(0);
  expect(errors).toEqual([]);
 });
 test('metrics settle on real values through repeated updates, digit boundaries and temporary failures',async({page})=>{
@@ -35,7 +35,7 @@ test('metrics settle on real values through repeated updates, digit boundaries a
  const digits=await count.locator('.dg-roll-strip').evaluateAll(nodes=>nodes.map(node=>{const y=new DOMMatrix(getComputedStyle(node).transform).m42;return Math.round(-y/(parseFloat(getComputedStyle(node).fontSize)*1.25))%10;}).join(''));
  expect(digits).toBe('12015');
 });
-test('reduced motion keeps real values and the existing countdown without animated strips',async({page})=>{
+test('reduced motion keeps real activity counts without animated strips',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});await setup(page);
  await metric(page,'[data-site-visits]','12,013');
  await expect(page.locator('[data-site-visits]')).toHaveAttribute('aria-label','12,013');

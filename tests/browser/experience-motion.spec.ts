@@ -23,7 +23,7 @@ test('reduced motion keeps all content visible and native search focus working',
  await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:390,height:900});await page.goto(base+'/');
  await expect(page.locator('#dg-home-title')).toBeVisible();
  await expect(page.locator('[data-site-backdrop]')).toHaveCount(0);
- await expect(page.locator('.dg-activity-dot').first()).toHaveCSS('animation-name', 'none');
+ expect(await page.locator('.dg-title-accent').evaluate(node => getComputedStyle(node, '::after').animationName)).toBe('none');
  const [hero, title, actions] = await Promise.all(['[data-discovery-hero]', '#dg-home-title', '.dg-hero-actions'].map(selector => page.locator(selector).boundingBox()));
  for (const bounds of [title, actions]) {
   expect(bounds!.x).toBeGreaterThanOrEqual(hero!.x);
@@ -68,28 +68,24 @@ test('resources search and home hero actions stay usable',async({page})=>{
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.goto(base+'/');
  await expect(page.locator('[data-ascii-field],.ascii-ambient')).toHaveCount(0);
- await expect(page.locator('.dg-hero-panel [role=timer]')).toBeVisible();
+ await expect(page.locator('.dg-hero-panel [role=timer]')).toHaveCount(0);
  await page.locator('.dg-home-hero').getByRole('link',{name:'Launch My Product',exact:true}).click();
  await expect(page).toHaveURL(base + '/launch');
 });
 
-test('activity indicators follow system motion preferences and launch links stay usable', async ({ page }) => {
+test('the homepage accent follows system motion preferences and launch links stay usable', async ({ page }) => {
  await page.setViewportSize({ width: 1440, height: 900 });
  await page.goto(base + '/');
- const orbit = page.locator('.dg-activity-mark-orbit .dg-activity-dot').first();
- const ribbon = page.locator('.dg-activity-mark-ribbon .dg-activity-dot').first();
- await expect(orbit).toHaveCSS('background-color', 'rgb(68, 68, 68)');
- await expect(ribbon).toHaveCSS('background-color', 'rgb(65, 65, 65)');
- await expect(orbit).toHaveCSS('animation-name', 'dg-orbit-signal');
- await expect(ribbon).toHaveCSS('animation-name', 'dg-ribbon-signal');
+ const accent = page.locator('.dg-title-accent');
+ const animation = () => accent.evaluate(node => getComputedStyle(node, '::after').animationName);
+ expect(await accent.evaluate(node => getComputedStyle(node, '::after').backgroundImage)).toContain('linear-gradient');
+ await expect.poll(animation).toContain('dg-accent-in');
  await expect(page.locator('[data-scene-toggle]')).toHaveCount(0);
  await page.emulateMedia({ reducedMotion: 'reduce' });
  await expect(page.locator('[data-site-backdrop]')).toHaveCount(0);
- await expect(orbit).toHaveCSS('animation-name', 'none');
- await expect(ribbon).toHaveCSS('animation-name', 'none');
-
+ await expect.poll(animation).toBe('none');
  await page.emulateMedia({ reducedMotion: 'no-preference' });
- await expect(ribbon).toHaveCSS('animation-name', 'dg-ribbon-signal');
+ await expect.poll(animation).toContain('dg-accent-in');
 
  await page.locator('.dg-home-hero').getByRole('link', { name: 'Launch My Product', exact: true }).focus();
  await page.keyboard.press('Enter');
