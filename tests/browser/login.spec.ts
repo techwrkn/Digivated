@@ -320,8 +320,8 @@ test('signup requests a code, recovers from a typo, and signs in only after veri
   expect(attempts).toEqual(['654321', '123456']);
 });
 
-test('a maker can polish a scheduled launch without changing its date or badge', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 900 });
+for (const width of [390, 1440]) test(`a maker can polish a scheduled launch without changing its date or badge at ${width}px`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 900 });
   const { email, user } = await seedMember(page);
   const id = 'scheduled-fixture';
   await page.route('https://fixture.supabase.co/auth/v1/**', route => route.fulfill({ json: user }));
@@ -341,6 +341,12 @@ test('a maker can polish a scheduled launch without changing its date or badge',
   await expect(card.locator('[data-submission-state]')).toHaveText('Scheduled');
   await card.getByText('Edit launch description', { exact: true }).click();
   const field = card.getByRole('textbox', { name: 'Launch description' });
+  await expect(field).toHaveValue('A plain initial project description.');
+  await field.fill('A longer description for the launch. '.repeat(16));
+  await expect(card.getByText('592 / 600')).toBeVisible();
+  await expect.poll(() => field.evaluate(node => node.scrollHeight <= node.clientHeight + 1 &&
+    node.clientWidth >= node.closest('details')!.clientWidth * .8)).toBe(true);
+  await card.getByRole('button', {name:'Revert changes'}).click();
   await expect(field).toHaveValue('A plain initial project description.');
   await field.fill(description);
   await card.getByRole('button', {name:'Save description'}).click();

@@ -1,3 +1,5 @@
+import { resolvePlan } from './plans.mjs';
+import { isPaidPlan } from '../src/lib/plans.mjs';
 import { notifyLaunchScheduled, notifyProjectApproval } from './notifications.mjs';
 import { timingSafeEqual } from 'node:crypto';
 import { projectPublic, SAVE_EDIT, validId } from './admin-store.mjs';
@@ -12,9 +14,25 @@ export const QUEUE='digivated:launch:free';
 const LEGACY_BADGE_PAGE_BYTES = 2_000_000;
 export { nextFreeLaunch, freeLaunchOptions } from '../src/lib/launch-calendar.mjs';
 export { badgeSnippet, badgeSnippets } from './badge-snippets.mjs';
-export async function publishQueued(redis,record,now=Date.now(),{quiet=false}={}){
+export async function publishQueued(redis,record,now=Date.now(),{quiet=false,env=process.env,onRevoked}={}){
  const scheduled = freeLaunchSchedule(record);
  if(record.status!=='pending'||!freeLaunchApproved(record)||!scheduled.scheduledAt||scheduled.scheduledTimestamp>now)return null;
+ if (record.launch.planApprovedAt) {
+  const { plan } = await resolvePlan({ account: { id: record.accountId }, redis, env, requireCurrent: true });
+  record = { ...record, plan };
+  if (!isPaidPlan(plan)) {
+   // Preserve the listing and its date. Return it to normal badge verification.
+   const launch = { ...record.launch };
+   delete launch.planApprovedAt;
+   const pending = { ...record, launch, revision: (record.revision || 0) + 1 };
+   const saved = await redis(['EVAL', SAVE_EDIT, 4, `digivated:submission:${record.id}`, 'digivated:submissions',
+    `digivated:public:submission:${record.id}`, 'digivated:public:submissions', record.revision || 0,
+    JSON.stringify(pending), '', Date.parse(record.date), 'submission']);
+   if (saved !== 1) throw Error('Launch changed during plan verification.');
+   onRevoked?.();
+   return null;
+  }
+ }
  const hold = record.badgeHold;
  const status = hold?.previousStatus === 'featured' ? 'featured' : 'approved';
  const updated={...record,launch:{...record.launch,...scheduled},status,publishedAt:hold?.publishedAt || new Date(now).toISOString(),revision:(record.revision||0)+1};
@@ -43,7 +61,9 @@ export async function verifyProjectBadge(redis,account,id,readSite=readProjectSi
  if(record.status!=='pending')throw Error('This project is not awaiting badge verification.');
  if(!scheduledAt)throw Error('This project has no valid launch date. Contact Digivated for help.');
  if(ready){
-  const project=await publishQueued(redis,record);
+  const project=await publishQueued(redis,record,Date.now(),{onRevoked:()=>{
+   throw Error('Your plan is no longer active. Refresh and verify your badge to launch.');
+  }});
   return {verified:true,scheduledAt,...(project?{pageUrl:project.pageUrl}:{})};
  }
  const {html}=await readSite(record.url, record.badgeHold ? { maxBytes: LEGACY_BADGE_PAGE_BYTES } : undefined);
@@ -260,8 +280,9 @@ export function makeLaunchQueueHandler(deps={}){
       continue;
      }
      if (freeLaunchTime(record) > now) continue;
-     if (await publishQueued(redis, record, now)) published++;
-     else failed++;
+     let revoked = false;
+     if (await publishQueued(redis, record, now, { env, onRevoked: () => { revoked = true; } })) published++;
+     else if (!revoked) failed++;
     } catch {
      failed++;
     }

@@ -130,7 +130,7 @@ test('finish notes reach projects past the first batch before a same-day second 
   assert.deepEqual(mails, [['soon', 'finish'], ['later', 'finish']]);
 });
 
-test('badge check runs every 15 minutes, including before Monday publication', async () => {
+test('badge check runs every 15 minutes, including before daily publication', async () => {
   const config = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
   const cron = config.crons.find(item => item.path === '/api/badge-check');
   assert.equal(cron.schedule, '*/15 * * * *');
