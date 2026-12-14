@@ -6,7 +6,7 @@ import RiseField from './RiseField.astro';
 <section class="dg-home-hero" aria-labelledby="dg-home-title" data-discovery-hero>
   <div class="launch-welcome">
     <RiseField/>
-    <h1 id="dg-home-title"><span class="sr-only" style="position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important">Digivated: </span>Launch it. Get <span class="dg-title-accent">seen</span>.</h1>
+    <h1 id="dg-home-title"><span class="sr-only" style="position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important">Digivated: </span><span class="hero-phrase">Launch it.</span> <span class="hero-phrase">Get <span class="dg-title-accent">seen</span>.</span></h1>
     <p class="board-introduction dg-hero-line">A daily launch site for indie startups, side projects, and AI tools.</p>
     <div class="dg-hero-actions is-single">
       <LaunchCta/>
@@ -38,7 +38,7 @@ import RiseField from './RiseField.astro';
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .dg-title-accent::after { animation: dg-accent-in .65s cubic-bezier(.22,.8,.24,1) .12s backwards; }
+    .dg-title-accent::after { animation: dg-accent-in .65s cubic-bezier(.22,.8,.24,1) .34s backwards; }
     @keyframes dg-accent-in { from { transform: scaleX(0); } }
   }
 </style>
