@@ -123,10 +123,11 @@ if(form){
  };
  $('login-change-email').onclick=()=>{if(!busy){setMode('signup');email.focus();}};
  $('login-reset').onclick=event=>action(event.currentTarget,async address=>{const {error}=await client.auth.resetPasswordForEmail(address,{redirectTo:`${location.origin}/account`});if(error)throw error;say(`If ${address} has an account, a password reset link is on its way. Check your inbox.`,'ok');});
- $('login-google').onclick=async event=>{
-  if(busy||!client)return;busy=true;event.currentTarget.disabled=true;say('Opening Google…');
+ const googleButton=$('login-google');
+ googleButton.onclick=async()=>{
+  if(busy||!client)return;busy=true;googleButton.disabled=true;say('Opening Google…');
   try{const redirectTo=`${location.origin}/login${safeNext?'?next='+encodeURIComponent(next):''}`;const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo}});if(error)throw error;}
-  catch(error){say(friendly(error),'error');busy=false;event.currentTarget.disabled=false;}
+  catch(error){say(friendly(error),'error');busy=false;googleButton.disabled=false;}
  };
 
  async function boot(){
