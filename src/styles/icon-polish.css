@@ -1,45 +1,12 @@
-/* Icon polish (Nov 30, 2026)
-   Every UI icon sits on the page with no tile, box or chip behind it, and object icons
-   pick up the same quiet enamel tones as the Feedback Points badges. Functional glyphs
-   (arrows, close, search, menu, chevrons) stay in the text color.
-   Declared as the first cascade layer, so these !important rules win over every
-   older theme layer without touching selectors, scripts or state attributes. */
+/* Object icons share one accent. Functional icons inherit their control color. */
 @layer icon-polish {
-  svg.dg-icon[data-icon="profile"] { --dg-tone: #526c89; }
-  svg.dg-icon[data-icon="user"] { --dg-tone: #526c89; }
-  svg.dg-icon[data-icon="people"] { --dg-tone: #4f6f8c; }
-  svg.dg-icon[data-icon="calendar"] { --dg-tone: #a06936; }
-  svg.dg-icon[data-icon="bell"] { --dg-tone: #a87a24; }
-  svg.dg-icon[data-icon="mail"] { --dg-tone: #386981; }
-  svg.dg-icon[data-icon="lock"] { --dg-tone: #715a92; }
-  svg.dg-icon[data-icon="shield"] { --dg-tone: #386981; }
-  svg.dg-icon[data-icon="sliders"] { --dg-tone: #666489; }
-  svg.dg-icon[data-icon="clock"] { --dg-tone: #a06936; }
-  svg.dg-icon[data-icon="eye"] { --dg-tone: #416585; }
-  svg.dg-icon[data-icon="book"] { --dg-tone: #625481; }
-  svg.dg-icon[data-icon="cpu"] { --dg-tone: #5459a7; }
-  svg.dg-icon[data-icon="chart"] { --dg-tone: #2f765c; }
-  svg.dg-icon[data-icon="tool"] { --dg-tone: #895a3f; }
-  svg.dg-icon[data-icon="layers"] { --dg-tone: #775587; }
-  svg.dg-icon[data-icon="sparkle"] { --dg-tone: #7a5fa0; }
-  svg.dg-icon[data-icon="save"] { --dg-tone: #a05266; }
-  svg.dg-icon[data-icon="bookmark"] { --dg-tone: #a05266; }
-  svg.dg-icon[data-icon="comment"] { --dg-tone: #397373; }
-  svg.dg-icon[data-icon="message"] { --dg-tone: #397373; }
-  svg.dg-icon[data-icon="share"] { --dg-tone: #396856; }
-  svg.dg-icon[data-icon="upload"] { --dg-tone: #526984; }
-  svg.dg-icon[data-icon="grid"] { --dg-tone: #526c89; }
-  svg.dg-icon[data-icon="more"] { --dg-tone: #5f6675; }
-  svg.dg-icon[data-icon="info"] { --dg-tone: #526c89; }
-  svg.dg-icon[data-icon="flame"] { --dg-tone: #b0562f; }
-
   /* Object icons: enamel tone + a hairline lift, like the reputation marks. */
   svg.dg-icon:is([data-icon="profile"],[data-icon="user"],[data-icon="calendar"],[data-icon="bell"],[data-icon="mail"],[data-icon="lock"],[data-icon="shield"],[data-icon="sliders"],[data-icon="clock"],[data-icon="eye"],[data-icon="book"],[data-icon="cpu"],[data-icon="chart"],[data-icon="tool"],[data-icon="layers"],[data-icon="sparkle"],[data-icon="save"],[data-icon="bookmark"],[data-icon="comment"],[data-icon="message"],[data-icon="share"],[data-icon="upload"],[data-icon="grid"],[data-icon="more"],[data-icon="info"],[data-icon="flame"],[data-icon="people"]):not(:is(
       .navigation-launch, .card-icon, [aria-pressed="true"], .is-saved, .lq-button,
       [class*="primary"], [class*="cta"], .button-dark, .news-filters,
       [data-news-cat], .dg-forum-nav [aria-current="page"], .site-footer, footer
     ) svg) {
-    color: var(--dg-tone) !important;
+    color: var(--sky-link) !important;
     overflow: visible;
     filter: drop-shadow(0 1px 1px #22242b24);
   }
@@ -124,9 +91,9 @@
   /* Card actions keep their pressed / saved state, shown by colour instead of a dark chip. */
   #digivated-root .card-icon { color: #5d5d66 !important; }
   #digivated-root .card-icon:hover { color: #111114 !important; }
-  #digivated-root .card-icon:is([aria-pressed="true"], .is-saved) { color: #a05266 !important; }
-  #digivated-root [data-like-type].card-icon[aria-pressed="true"] { color: #6b4fa8 !important; }
-  #digivated-root .card-icon:focus-visible { outline: 2px solid #6b4fa8 !important; outline-offset: 2px; border-radius: 8px; }
+  #digivated-root .card-icon:is([aria-pressed="true"], .is-saved) { color: var(--sky-link) !important; }
+  #digivated-root [data-like-type].card-icon[aria-pressed="true"] { color: var(--sky-link) !important; }
+  #digivated-root .card-icon:focus-visible { outline: 2px solid var(--sky-link) !important; outline-offset: 2px; border-radius: 8px; }
 
   /* Notification bell and other header icon links: plain icon, soft hover. */
   #digivated-root .dg-shell-icon { color: #52525b !important; }
