@@ -58,8 +58,8 @@ function build(cols: number, rows: number, seedStart: number, pads: number[], he
   const cells: Cell[] = [];
   const rockets: Rocket[] = [];
   const ground = rows - 1;
-  // The workbench: one full row along the bottom, drawn left to right.
-  for (let c = 0; c < cols; c++) cells.push({ x: c * STEP, y: ground * STEP, d: c * 14, kind: 'ground' });
+  // The workbench: one full row along the bottom, growing outward from the centre.
+  for (let c = 0; c < cols; c++) cells.push({ x: c * STEP, y: ground * STEP, d: Math.abs(c - cols / 2) * 8, kind: 'ground' });
 
   // Rocket pads (5 columns each, a free column either side), placed at fractions of the width.
   const padStarts = pads.map(f => Math.round(f * (cols - 5)));
@@ -78,7 +78,7 @@ function build(cols: number, rows: number, seedStart: number, pads: number[], he
       for (let r = 1; r <= h; r++) {
         const inside = w >= 3 && i > 0 && i < w - 1 && r > 1 && r < h;
         const lit = inside && rand() < 0.35;
-        cells.push({ x: (c + i) * STEP, y: (ground - r) * STEP, d: lit ? Math.round(rand() * 9000) : 300 + (c + i) * 22 + r * 45, kind: lit ? 'window' : 'block' });
+        cells.push({ x: (c + i) * STEP, y: (ground - r) * STEP, d: lit ? Math.round(rand() * 9000) : 90 + Math.abs(c + i - cols / 2) * 10 + r * 37, kind: lit ? 'window' : 'block' });
       }
     }
     if (h > peak.h) peak = { h, x: c + Math.floor(w / 2) };
@@ -87,7 +87,9 @@ function build(cols: number, rows: number, seedStart: number, pads: number[], he
     c += w + 1;
   }
   return {
-    cells, rockets,
+    // Leave the centre clear when the wide SVG reaches into the headline.
+    cells: cells.filter(cell => cell.kind !== 'dust' || Math.abs(cell.x / STEP / cols - .5) > .18),
+    rockets,
     upvote: { x: peak.x * STEP, y: (ground - peak.h - 2) * STEP },
     width: cols * STEP - (STEP - SIZE),
     height: rows * STEP - (STEP - SIZE),
@@ -158,7 +160,7 @@ const wide = build(96, 13, 11, [0.1, 0.90], t => 1.2 + 6 * Math.pow(Math.abs(t *
   .rise-cell.is-window {
     fill: #9ed4fc;
     animation: rise-build .55s cubic-bezier(.2, .8, .2, 1) both, rise-blink 9s ease-in-out infinite;
-    animation-delay: 1s, calc(1.6s + var(--d));
+    animation-delay: .65s, calc(1.6s + var(--d));
   }
   .rise-cell.is-dust { fill: #9ed4fc; opacity: 0; animation: rise-float 12s ease-in-out infinite; animation-delay: var(--d); }
 
@@ -166,9 +168,11 @@ const wide = build(96, 13, 11, [0.1, 0.90], t => 1.2 + 6 * Math.pow(Math.abs(t *
   .rise-light { fill:#5babe8; animation: pad-light 12.6s steps(1) calc(var(--launch) + var(--offset)) infinite; }
   .rise-satellite { transform: translateX(9%); animation: flyby 32s linear infinite; }
   .is-compact .rise-satellite { animation-duration: 23s; }
-  .is-wide .rise-satellite { opacity: .6; }
+  .is-wide .rise-satellite { opacity: .6; --pass-height: 46%; }
   @keyframes flyby {
     from { transform:translateX(9%); }
+    23% { transform:translate(36%, var(--pass-height,0%)); }
+    47% { transform:translate(64%, var(--pass-height,0%)); }
     85% { transform:translateX(108%); }
     85.01% { transform:translateX(-8%); }
     to { transform:translateX(9%); }

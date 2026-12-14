@@ -165,17 +165,19 @@
 }
 
 /* ---------- Homepage: hero ---------- */
+/* Measure the sky against the space beside the rail, independent of the feed width. */
+#digivated-root .home-refresh .dg-workspace-content { container-type: inline-size; }
 #digivated-root .home-refresh #main > .dg-home-hero {
   position: relative; isolation: isolate; container-type: inline-size;
-  width: 100% !important; max-width: none !important;
-  margin: 0 auto !important; padding: 0 !important;
-  background: radial-gradient(ellipse at 50% 110%, #c6e8ff 0%, #ecf8ff 38%, transparent 74%),
-              linear-gradient(#fff, #ffffff 45%, #e7f5ff) !important;
-  border-radius: 20px !important; overflow: hidden;
+  width: 100cqw !important; max-width: none !important;
+  margin: 0 calc(50% - 50cqw) !important; padding: 0 !important;
+  background: radial-gradient(ellipse at 50% 22%, #fff 8%, #ffffffad 35%, transparent 72%),
+              linear-gradient(#fff, #e6f5ff 56%, #b6dfff) !important;
+  border-radius: 0 !important; overflow: hidden;
 }
 #digivated-root .dg-home-hero .launch-welcome {
   display: grid !important; justify-items: center; text-align: center;
-  gap: 14px !important; padding: clamp(28px,4cqw,56px) 10px clamp(58px,6cqw,96px) !important;
+  gap: 14px !important; padding: clamp(28px,4cqw,56px) 10px clamp(72px,7.5cqw,140px) !important;
   position: static !important;
 }
 #digivated-root .dg-home-hero .rise-field { z-index: -1; }
@@ -190,15 +192,15 @@
 }
 #digivated-root .dg-home-hero .dg-hero-actions { margin: 6px 0 0 !important; }
 @container (max-width: 519px) {
-  #digivated-root .dg-home-hero .launch-welcome { padding-bottom: 30cqw !important; }
+  #digivated-root .dg-home-hero .launch-welcome { padding-bottom: 31cqw !important; }
   #digivated-root .dg-home-hero h1 { font-size: clamp(36px,11cqw,48px) !important; }
   #digivated-root .dg-home-hero .hero-phrase { display: block; }
 }
 
 /* Keep the three columns stable as the real counts roll in. */
 #digivated-root .dg-hero-panel {
-  width: min(100%, 660px) !important; margin: 0 auto !important;
-  padding: 24px 0 10px !important; border: 0 !important; background: none !important;
+  width: min(100%, 580px) !important; margin: 0 auto !important;
+  padding: 16px 0 6px !important; border: 0 !important; background: none !important;
   box-shadow: none !important; container-type: inline-size;
 }
 #digivated-root .dg-hero-stats {
@@ -209,34 +211,34 @@
 #digivated-root .dg-hero-stat {
   display: flex !important; flex-direction: column-reverse !important; position: relative;
   align-items: flex-start !important; justify-content: flex-end !important;
-  min-width: 0 !important; gap: 2px !important; padding: 0 0 0 13cqw !important;
+  min-width: 0 !important; gap: 2px !important; padding: 0 0 0 12cqw !important;
   border: 0 !important; text-align: left !important;
 }
-#digivated-root .dg-hero-stat + .dg-hero-stat { border-inline-start: 1px solid #ebe5df !important; }
+#digivated-root .dg-hero-stat + .dg-hero-stat { border-inline-start: 1px solid #e0ebf5 !important; }
 #digivated-root .dg-hero-stat dt {
-  margin: 0 !important; color: #645e64 !important; font-size: 13px !important;
+  margin: 0 !important; color: #526278 !important; font-size: 13px !important;
   font-weight: 500 !important; line-height: 1.4 !important; letter-spacing: 0 !important;
 }
 #digivated-root .dg-hero-stat .activity-icon {
-  position: absolute; left: 5cqw; top: 50%; transform: translateY(-50%); width: 6cqw; height: auto;
+  position: absolute; left: 5cqw; top: 50%; transform: translateY(-50%); width: 5cqw; height: auto;
 }
 #digivated-root .dg-hero-stat dd {
   display: flex !important; align-items: center !important; margin: 0 !important;
   min-height: 1.25em; color: #272126 !important;
-  font-size: clamp(15px,3.7cqw,24px) !important; font-weight: 700 !important;
+  font-size: clamp(15px,3.5cqw,20px) !important; font-weight: 700 !important;
   font-variant-numeric: tabular-nums !important; line-height: 1.25 !important;
 }
 @container (max-width: 559px) {
   #digivated-root .dg-hero-stat {
-    padding: 34px 0 0 !important; align-items: center !important; text-align: center !important;
+    padding: 26px 0 0 !important; align-items: center !important; text-align: center !important;
   }
-  #digivated-root .dg-hero-stat .activity-icon { top: 0; left: 50%; transform: translateX(-50%); width: 28px; }
-  #digivated-root .dg-hero-stat dt { font-size: clamp(11px,3.6cqw,13px) !important; }
-  #digivated-root .dg-hero-stat dd { font-size: clamp(14px,5.2cqw,22px) !important; }
+  #digivated-root .dg-hero-stat .activity-icon { top: 0; left: 50%; transform: translateX(-50%); width: 22px; }
+  #digivated-root .dg-hero-stat dt { font-size: clamp(11px,3.4cqw,12px) !important; }
+  #digivated-root .dg-hero-stat dd { font-size: clamp(14px,4.6cqw,18px) !important; }
 }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes home-arrive {
-    from { transform: translateY(-10px); opacity: .25; }
+    from { transform: translateY(-14px); opacity: .2; }
     to { transform: translateY(0); opacity: 1; }
   }
   #digivated-root .dg-home-hero :is(.hero-phrase,.dg-hero-line,.dg-hero-actions),

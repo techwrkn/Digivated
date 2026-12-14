@@ -41,10 +41,17 @@ test('homepage stats fit at narrow sizes and between the desktop sidebars', asyn
   await expect(stats.locator('[data-home-metric]')).toHaveCount(3);
   await expect(stats.locator('time')).toHaveCount(0);
 
-  for (const width of [320, 390, 520, 681, 1200, 1366, 1440]) {
+  for (const width of [320, 390, 520, 681, 1200, 1366, 1440, 1920, 2560]) {
     await page.setViewportSize({ width, height: 900 });
     const launch = (await page.locator('.dg-launch-cta').boundingBox())!;
     const skyline = (await page.locator('.rise-field').boundingBox())!;
+    const content = (await page.locator('.dg-workspace-content').boundingBox())!;
+    expect(Math.abs(skyline.x - content.x)).toBeLessThan(2);
+    expect(Math.abs(skyline.x + skyline.width - content.x - content.width)).toBeLessThan(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    expect((await stats.boundingBox())!.width).toBeLessThanOrEqual(580);
+    await expect(page.locator('.sky-horizon')).toHaveCSS('animation-name', 'none');
+    await expect(page.locator('.dg-launch-cta .dg-launch-cta-rocket')).toBeVisible();
     if (skyline.width < 520) expect(skyline.y).toBeGreaterThan(launch.y + launch.height);
     if (width < 680) await expect(page.locator('#dg-launch-search')).toHaveCSS('font-size', '16px');
     for (const counts of [['72', '2', '8,701'], ['12,345', '987', '1,234,567']]) {
@@ -122,6 +129,7 @@ for (const width of [320, 390, 1440]) test(`Community stays readable when select
   if (mobile) {
     const launch = page.locator('.dg-tabbar .is-launch .dg-tabbar-icon');
     await expect(launch).toHaveCSS('background-color', 'rgb(203, 230, 255)');
+    await expect(launch.locator('.dg-launch-cta-rocket')).toHaveCSS('stroke', 'rgb(18, 53, 80)');
     await expect(launch.locator('svg')).toHaveCSS('color', 'rgb(18, 53, 80)');
     await page.locator('.site-menu-trigger').click();
   }
