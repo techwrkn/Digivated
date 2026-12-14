@@ -1,6 +1,6 @@
 const DAY = 86_400_000;
 // Owner exceptions are recorded separately from a badge actually found on a site.
-export const freeLaunchApproved = record => record?.launch?.kind === 'free' && !!(record.launch.badgeVerifiedAt || record.launch.ownerApprovedAt);
+export const freeLaunchApproved = record => record?.launch?.kind === 'free' && !!(record.launch.badgeVerifiedAt || record.launch.ownerApprovedAt || record.launch.planApprovedAt);
 const easternDate = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: 'numeric', day: 'numeric' });
 const easternHour = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' });
 
@@ -13,28 +13,24 @@ function easternLaunchTime(utcDay) {
 export function nextFreeLaunch(now = Date.now()) {
   const parts = Object.fromEntries(easternDate.formatToParts(now).map(({ type, value }) => [type, Number(value)]));
   const today = Date.UTC(parts.year, parts.month - 1, parts.day);
-  const monday = today + ((8 - new Date(today).getUTCDay()) % 7) * DAY;
-  const first = easternLaunchTime(monday);
-  return new Date(first > now ? first : easternLaunchTime(monday + 7 * DAY)).toISOString();
+  const first = easternLaunchTime(today);
+  return new Date(first > now ? first : easternLaunchTime(today + DAY)).toISOString();
 }
 
-// The Mondays a creator may pick for a free launch: the next one, then the following weeks.
+// Keep a short list for older clients. The calendar accepts any future day.
 export const FREE_LAUNCH_CHOICES = 8;
 export function freeLaunchOptions(now = Date.now(), count = FREE_LAUNCH_CHOICES) {
-  const first = Date.parse(nextFreeLaunch(now));
-  const parts = Object.fromEntries(easternDate.formatToParts(first).map(({ type, value }) => [type, Number(value)]));
-  const monday = Date.UTC(parts.year, parts.month - 1, parts.day);
-  // Step by calendar Mondays, not 7 x 24h, so the 9 AM Eastern hour survives daylight-saving changes.
-  return Array.from({ length: count }, (_, week) => new Date(easternLaunchTime(monday + week * 7 * DAY)).toISOString());
+  const first = Date.parse(nextFreeLaunch(now).slice(0, 10));
+  return Array.from({ length: count }, (_, index) =>
+    new Date(easternLaunchTime(first + index * DAY)).toISOString());
 }
 
-// Admin override: a YYYY-MM-DD Monday (Eastern) becomes that day's 9 AM Eastern launch, or null if invalid.
 export function freeLaunchAtDate(value) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ''));
   if (!match) return null;
   const day = Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
   const check = new Date(day);
-  if (check.toISOString().slice(0, 10) !== value || check.getUTCDay() !== 1) return null;
+  if (check.toISOString().slice(0, 10) !== value) return null;
   return new Date(easternLaunchTime(day)).toISOString();
 }
 export const freeLaunchDateInput = time => new Date(time).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });

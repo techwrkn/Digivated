@@ -143,7 +143,7 @@ if not raw then return 0 end
 local record = cjson.decode(raw)
 local launch = record.launch
 if record.status ~= 'pending' or type(launch) ~= 'table' or launch.kind ~= 'free'
- or (type(launch.badgeVerifiedAt) ~= 'string' and type(launch.ownerApprovedAt) ~= 'string') or type(launch.scheduledTimestamp) ~= 'number' then return 0 end
+ or (type(launch.badgeVerifiedAt) ~= 'string' and type(launch.ownerApprovedAt) ~= 'string' and type(launch.planApprovedAt) ~= 'string') or type(launch.scheduledTimestamp) ~= 'number' then return 0 end
 return redis.call('ZADD', KEYS[2], 'NX', launch.scheduledTimestamp, record.id)
 `;
 export async function checkPendingBadges(redis,{now=Date.now(),readSite=readProjectSite,mail=sendBadgeEmail,maxChecks=40,budgetMs=75_000,silent=false}={}){

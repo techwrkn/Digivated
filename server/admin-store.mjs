@@ -41,9 +41,9 @@ export function validateEdit(kind, input, previous) {
     record = { ...previous, name: text(input.name, 'project name', 120), creator: text(input.creator, 'creator', 100), description: text(input.description, 'description', 600), category: input.category, status: input.status, reviewFeedback: text(input.reviewFeedback ?? previous.reviewFeedback ?? '', 'private review feedback', 1500, false), pickOverride: input.pick === true, pick: input.pick === true && ['approved', 'featured'].includes(input.status), socialUrl: socialUrl ? safeUrl(socialUrl) : '', url: safeUrl(text(input.url, 'project URL', 500)) };
     if (input.launchAt !== undefined && input.launchAt !== '' && record.launch?.kind === 'free' && previous.status === 'pending' && record.status === 'pending') {
       const scheduledAt = freeLaunchAtDate(input.launchAt);
-      if (!scheduledAt) throw new AdminError(400, 'Choose a Monday for the launch date.');
+      if (!scheduledAt) throw new AdminError(400, 'Choose a date for the launch date.');
       if (Date.parse(scheduledAt) !== freeLaunchTime(previous)) {
-        if (Date.parse(scheduledAt) <= Date.now()) throw new AdminError(400, 'Choose a launch Monday in the future.');
+        if (Date.parse(scheduledAt) <= Date.now()) throw new AdminError(400, 'Choose a launch date in the future.');
         record.launch = { ...record.launch, scheduledAt, scheduledTimestamp: Date.parse(scheduledAt) };
       }
     }
@@ -157,7 +157,7 @@ redis.call('SET',KEYS[1],ARGV[2]); redis.call('ZADD',KEYS[2],ARGV[4],id)
 if ARGV[3]~='' then redis.call('SET',KEYS[3],ARGV[3]); redis.call('ZADD',KEYS[4],ARGV[4],id)
 else redis.call('DEL',KEYS[3]); redis.call('ZREM',KEYS[4],id) end
 if ARGV[5]=='submission' and record.launch and record.launch.kind=='free' then
- if record.status=='pending' and (record.launch.badgeVerifiedAt or record.launch.ownerApprovedAt) and record.launch.scheduledTimestamp then redis.call('ZADD','digivated:launch:free',record.launch.scheduledTimestamp,id)
+ if record.status=='pending' and (record.launch.badgeVerifiedAt or record.launch.ownerApprovedAt or record.launch.planApprovedAt) and record.launch.scheduledTimestamp then redis.call('ZADD','digivated:launch:free',record.launch.scheduledTimestamp,id)
  else redis.call('ZREM','digivated:launch:free',id) end
 end
 return 1`;
@@ -209,7 +209,7 @@ local function launchStage(r)
   if promotion.included == 'founding-membership' then return 'spotlight' end
   local launch = type(r.launch) == 'table' and r.launch or {}
   if launch.kind == 'free' then
-    if (type(launch.badgeVerifiedAt) == 'string' and launch.badgeVerifiedAt ~= '') or (type(launch.ownerApprovedAt) == 'string' and launch.ownerApprovedAt ~= '') then return 'scheduled' end
+    if (type(launch.badgeVerifiedAt) == 'string' and launch.badgeVerifiedAt ~= '') or (type(launch.ownerApprovedAt) == 'string' and launch.ownerApprovedAt ~= '') or type(launch.planApprovedAt) == 'string' then return 'scheduled' end
     return 'badge'
   end
   return 'review'

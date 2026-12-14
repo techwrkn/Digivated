@@ -53,7 +53,7 @@ const cards = {
   'projects': { kicker: 'Projects', h: ['Discover what', 'makers are building.'], sub: 'Independent products and the makers behind them.', cta: 'Browse projects' },
   'news': { kicker: 'News', h: ['Tech. AI. Markets.', 'What’s next.'], sub: 'Stories on what is moving tech, AI and markets.', cta: 'Read the news' },
   'launch': { kicker: 'Project', h: ['A project worth', 'a look.'], sub: 'See it, upvote it and give the maker feedback.', cta: 'View project', mock: 'projects' },
-  'default': { kicker: 'Digivated', h: ['Get your product', 'discovered.'], sub: 'Free launches every Monday. Real upvotes and feedback.', cta: 'Launch free', mock: 'projects' },
+  'default': { kicker: 'Digivated', h: ['Get your product', 'discovered.'], sub: 'Free launches every day. Real upvotes and feedback.', cta: 'Launch free', mock: 'projects' },
   'creator': { kicker: 'Creator', h: ['Meet the builders', 'behind the work.'], sub: 'Profiles and projects from independent makers.', cta: 'View profile' }
 };
 

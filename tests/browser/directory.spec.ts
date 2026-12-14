@@ -444,7 +444,7 @@ test('last week pins ranked launches before newer entries and keeps them above e
 });
 
 test('the upcoming batch and countdown agree on Monday, November 23', async ({ page }) => {
-  await page.clock.setFixedTime(new Date('2026-11-22T04:00:00Z'));
+  await page.clock.setFixedTime(new Date('2026-11-22T15:00:00Z'));
   await page.route('**/api/projects*', route => route.fulfill({ json: { items: projects, next: null } }));
   await page.route('**/api/launches?view=upcoming', route => route.fulfill({ json: { items: [{
     id: 'upcoming-fixture', name: 'Scheduled fixture', image: '/digivated-daylight-mark.png', launchAt: '2026-11-23T14:00:00.000Z', watchers: 1,

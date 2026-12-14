@@ -3,19 +3,19 @@ import assert from 'node:assert/strict';
 import { freeLaunchOptions } from '../src/lib/launch-calendar.mjs';
 import { launchDateParts } from '../src/lib/launch-date-label.mjs';
 
-test('launch chip and go-live sentence name the same Eastern Monday', () => {
+test('launch chip and go-live sentence name the same Eastern date', () => {
   const options = freeLaunchOptions(Date.parse('2026-11-26T16:00:00Z'));
   const soonest = launchDateParts(options[0]);
   const later = launchDateParts(options[4]);
-  assert.equal(options[0], '2026-11-30T14:00:00.000Z');
-  assert.equal(soonest.day, '30');
+  assert.equal(options[0], '2026-11-27T14:00:00.000Z');
+  assert.equal(soonest.day, '27');
   assert.equal(soonest.month, 'November');
   assert.equal(soonest.monthShort, 'Nov');
-  assert.equal(soonest.weekday, 'Monday');
-  assert.equal(soonest.sentence, 'Goes live Monday, November 30, 2026 at 9:00 AM Eastern.');
+  assert.equal(soonest.weekday, 'Friday');
+  assert.equal(soonest.sentence, 'Goes live Friday, November 27, 2026 at 9:00 AM Eastern.');
   assert.doesNotMatch(soonest.sentence, /December/);
-  assert.match(later.sentence, /Monday, December 28, 2026/);
-  assert.equal(later.day, '28');
+  assert.match(later.sentence, /Tuesday, December 1, 2026/);
+  assert.equal(later.day, '1');
   assert.equal(later.monthShort, 'Dec');
   for (const iso of options) {
     const parts = launchDateParts(iso);

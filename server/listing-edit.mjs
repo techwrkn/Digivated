@@ -98,7 +98,7 @@ export async function editOwnedListing(redis, row, patch) {
 export function canEditScheduledDescription(row, accountId) {
   return !!accountId && row?.accountId === accountId && row.consent === true &&
     row.status === 'pending' && row.launch?.kind === 'free' &&
-    Boolean(row.launch.badgeVerifiedAt || row.launch.ownerApprovedAt);
+    Boolean(row.launch.badgeVerifiedAt || row.launch.ownerApprovedAt || row.launch.planApprovedAt);
 }
 
 export async function editScheduledDescription(redis, row, accountId, value) {

@@ -1,6 +1,6 @@
 // One Eastern calendar read for the launch chip and the go-live sentence.
 // Separate month-only and day-only formatters can disagree with a full date
-// formatter, so the highlighted Monday and the sentence must share these parts.
+// formatter, so the selected date and the sentence must share these parts.
 const easternLaunchDate = new Intl.DateTimeFormat('en-US', {
   timeZone: 'America/New_York',
   weekday: 'long',

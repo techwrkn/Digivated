@@ -313,26 +313,10 @@ html#digivated-root .submission-preview-panel .submission-listing-preview { marg
   }
 }
 
-/* Launch Monday picker */
+/* Launch date picker */
 .dgm-launch { display: grid; gap: 8px; margin: 2px 0 6px; }
 .dgm-launch[hidden] { display: none; }
 .dgm-launch-label { font-size: 13px; font-weight: 700; letter-spacing: .02em; color: var(--fl-ink, #111); }
-.dgm-launch-days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.dgm-launch-day {
-  position: relative; display: grid; justify-items: center; align-content: center; gap: 1px;
-  min-height: 64px; padding: 8px 4px; cursor: pointer; text-align: center;
-  border: 1px solid var(--fl-line, #dfdfda); border-radius: var(--fl-radius, 10px);
-  background: var(--fl-panel, #fff); color: var(--fl-ink, #111);
-  transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
-}
-.dgm-launch-day:hover { border-color: var(--fl-accent, #111); }
-.dgm-launch-day input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.dgm-launch-day:has(input:checked) { border-color: var(--fl-accent, #111); box-shadow: 0 0 0 1px var(--fl-accent, #111); }
-.dgm-launch-day:has(input:focus-visible) { outline: 2px solid var(--fl-accent, #111); outline-offset: 2px; }
-.dgm-launch-month { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; opacity: .65; }
-.dgm-launch-day strong { font-size: 20px; line-height: 1.1; }
-.dgm-launch-day em { font-size: 10px; font-style: normal; font-weight: 700; opacity: .65; }
-@media (max-width: 520px) { .dgm-launch-days { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } }
 
 /* Launch form polish. Daylight is the strongest important layer on this theme, so these overrides live there. */
 @layer daylight {
@@ -545,35 +529,6 @@ html#digivated-root .dgm-launch-label {
   letter-spacing: 0 !important;
   text-transform: none !important;
 }
-html#digivated-root .dgm-launch-day {
-  min-height: 76px;
-  padding: 8px 4px;
-  border: 1px solid #e4e4e9 !important;
-  border-radius: 12px !important;
-  background: #fff !important;
-  color: #0b0b0c !important;
-  box-shadow: none !important;
-}
-html#digivated-root .dgm-launch-month,
-html#digivated-root .dgm-launch-weekday {
-  color: #71717a;
-  font-size: 11px;
-  font-weight: 650;
-  letter-spacing: 0;
-  text-transform: none;
-  opacity: 1;
-}
-html#digivated-root .dgm-launch-day strong { font-size: 18px; line-height: 1; color: #0b0b0c; }
-html#digivated-root .dgm-launch-day em { color: #71717a; opacity: 1; font-size: 10px; }
-html#digivated-root .dgm-launch-day.is-selected,
-html#digivated-root .dgm-launch-day:has(input:checked) {
-  border-color: #0b0b0c !important;
-  background: #0b0b0c !important;
-  color: #fff !important;
-  box-shadow: none !important;
-}
-html#digivated-root .dgm-launch-day.is-selected :is(span, strong, em),
-html#digivated-root .dgm-launch-day:has(input:checked) :is(span, strong, em) { color: #fff !important; }
 html#digivated-root #free-launch-date:not(:empty) {
   display: block;
   color: #0b0b0c;
@@ -664,8 +619,6 @@ html#digivated-root .dg-badge-first .fl-badge-actions { display: flex; flex-wrap
 }
 @media (max-width: 640px) {
   html#digivated-root .dg-tiers { grid-template-columns: 1fr !important; }
-  html#digivated-root .dgm-launch-day { min-height: 64px; }
-  html#digivated-root .dgm-launch-day strong { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html#digivated-root .submission-workspace .submission-disclosure > summary svg { transition: none; }
@@ -888,4 +841,24 @@ html#digivated-root .dg-badge-first .fl-badge-actions { display: flex; flex-wrap
 /* Anything the scripts hide stays hidden, whatever the layout rules above say. */
 @layer clean-first {
   #digivated-root body #main :is(.fl-dash, .creator-public--v2, .submission-workspace) [hidden] { display: none !important; }
+}
+
+#launch-timing[hidden] { display: none !important; }
+.launch-clock {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #f7f7fa;
+  border: 1px solid #e4e4e9;
+}
+.launch-clock input { min-width: 0; width: 100%; cursor: pointer; }
+.launch-clock > div { padding: 0 6px; }
+.launch-clock small { color: #62626b; font-weight: 600; }
+.launch-clock strong { display: block; font: 600 16px/1.5 ui-monospace, monospace; color: #111; }
+@media (max-width: 480px) {
+  .launch-clock { grid-template-columns: minmax(0, 1fr); }
+  .launch-clock > div { display: flex; align-items: center; justify-content: space-between; }
 }

@@ -6,11 +6,11 @@ import { validateEdit } from '../server/admin-store.mjs';
 import { projectPathFor } from '../src/lib/public-slug.mjs';
 const record={id:'fixture-project',accountId:'owner',email:'owner@example.com',name:'Fixture',creator:'Builder',description:'A useful independent project.',category:'Other',url:'https://example.com',image:'data:image/png;base64,fixture',consent:true,status:'pending',date:'2026-11-13T00:00:00Z',launch:{kind:'free',scheduledAt:'2026-11-23T00:00:00Z',scheduledTimestamp:Date.parse('2026-11-23')}};
 test('free dates pick the next 9 AM Eastern batch across DST and year changes',()=>{
- assert.equal(nextFreeLaunch(Date.parse('2026-11-22T04:00:00Z')),'2026-11-23T14:00:00.000Z');
+ assert.equal(nextFreeLaunch(Date.parse('2026-11-22T04:00:00Z')),'2026-11-22T14:00:00.000Z');
  assert.equal(nextFreeLaunch(Date.parse('2026-11-23T13:59:59Z')),'2026-11-23T14:00:00.000Z');
- assert.equal(nextFreeLaunch(Date.parse('2026-11-23T14:00:00Z')),'2026-11-30T14:00:00.000Z');
- assert.equal(nextFreeLaunch(Date.parse('2026-12-28T14:00:00Z')),'2027-01-04T14:00:00.000Z');
- assert.equal(nextFreeLaunch(Date.parse('2027-03-14T12:00:00Z')),'2027-03-15T13:00:00.000Z');
+ assert.equal(nextFreeLaunch(Date.parse('2026-11-23T14:00:00Z')),'2026-11-24T14:00:00.000Z');
+ assert.equal(nextFreeLaunch(Date.parse('2026-12-31T14:00:00Z')),'2027-01-01T14:00:00.000Z');
+ assert.equal(nextFreeLaunch(Date.parse('2027-03-14T12:00:00Z')),'2027-03-14T13:00:00.000Z');
 });
 test('metadata import decodes text and caps form field lengths',()=>{
  assert.deepEqual(siteDetails('<title>A &amp; B</title><meta name="description" content="Useful &quot;tools&quot;">'),{name:'A & B',description:'Useful "tools"'});
@@ -137,7 +137,7 @@ test('verification runtime fits the website-check deadline and cycle has its own
  const config=JSON.parse(await readFile(new URL('../vercel.json',import.meta.url),'utf8'));
  assert.ok(config.functions['api/submissions.js'].maxDuration>=30);
  assert.ok(config.functions['api/[route].js'].maxDuration>=60);
- assert.ok(config.crons.some(c=>c.path==='/api/launch-queue'&&c.schedule==='0 13,14,15 * * 1'));
+ assert.ok(config.crons.some(c=>c.path==='/api/launch-queue'&&c.schedule==='0 13,14,15 * * *'));
 });
 
 test('website verification follows apex/www redirects but refuses unrelated domains',async()=>{
@@ -199,15 +199,15 @@ test('November catch-up reads, publishes and preserves unrelated scheduled launc
  assert.equal((await run(handler,'/api/launch-queue')).published,0);
 });
 
-test('free launch options are upcoming Mondays at 9 AM Eastern across daylight saving', async () => {
+test('free launch options are upcoming days at 9 AM Eastern across daylight saving', async () => {
   const { freeLaunchOptions, nextFreeLaunch } = await import('../src/lib/launch-calendar.mjs');
   const hour = iso => Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(Date.parse(iso)));
   for (const now of [Date.parse('2026-02-26T15:00:00Z'), Date.parse('2026-10-27T15:00:00Z'), Date.parse('2026-11-26T18:45:00Z')]) {
     const options = freeLaunchOptions(now);
     assert.equal(options.length, 8);
     assert.equal(options[0], nextFreeLaunch(now));
-    for (const iso of options) {
-      assert.equal(new Date(iso).getUTCDay(), 1);
+    for (const [index, iso] of options.entries()) {
+      assert.equal(new Date(iso).getUTCDay(), (new Date(options[0]).getUTCDay() + index) % 7);
       assert.equal(hour(iso), 9);
       assert.ok(Date.parse(iso) > now);
     }
@@ -215,11 +215,11 @@ test('free launch options are upcoming Mondays at 9 AM Eastern across daylight s
   }
 });
 
-test('admin launch date accepts only Mondays at 9 AM Eastern', async () => {
+test('admin launch date accepts all days at 9 AM Eastern', async () => {
   const { freeLaunchAtDate } = await import('../src/lib/launch-calendar.mjs');
   assert.equal(freeLaunchAtDate('2027-01-18'), '2027-01-18T14:00:00.000Z');
   assert.equal(freeLaunchAtDate('2027-03-15'), '2027-03-15T13:00:00.000Z');
-  assert.equal(freeLaunchAtDate('2027-01-19'), null);
+  assert.equal(freeLaunchAtDate('2027-01-19'), '2027-01-19T14:00:00.000Z');
   assert.equal(freeLaunchAtDate('2027-02-30'), null);
   assert.equal(freeLaunchAtDate(''), null);
 });

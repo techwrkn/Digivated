@@ -26,7 +26,7 @@ function launchDetails(record) {
   if (record.status !== 'pending') return 'Free launch. Live on its date.';
   const time = freeLaunchTime(record);
   const date = Number.isFinite(time) ? freeLaunchDay(time) + ' at 9:00 AM Eastern' : 'No launch date';
-  return record.launch.ownerApprovedAt ? `Free. Owner approved. Locked for ${date}.` : record.launch.badgeVerifiedAt ? `Free. Badge verified. Locked for ${date}.` : `Free. Badge not on the site yet. Target ${date}.`;
+  return record.launch.planApprovedAt ? `Plan verified. Scheduled for ${date}.` : record.launch.ownerApprovedAt ? `Free. Owner approved. Locked for ${date}.` : record.launch.badgeVerifiedAt ? `Free. Badge verified. Locked for ${date}.` : `Free. Badge not on the site yet. Target ${date}.`;
 }
 function updatedLabel(date = new Date()) {
   return 'Updated ' + date.toLocaleTimeString(undefined, {hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -361,7 +361,7 @@ function renderEditor(record) {
     const summaryCopy=element('div');summaryCopy.append(element('span',statusLabel(record),'tag'),element('h3',record.name),element('p',record.description),element('p',`${record.creator} · ${record.category}`,'quiet'));
     const launch = launchDetails(record);
     if (launch) summaryCopy.append(element('p', launch, 'quiet'));
-    if (record.status === 'pending' && record.launch?.kind === 'free' && !record.launch.badgeVerifiedAt && !record.launch.ownerApprovedAt) {
+    if (record.status === 'pending' && record.launch?.kind === 'free' && !record.launch.badgeVerifiedAt && !record.launch.ownerApprovedAt && !record.launch.planApprovedAt) {
       const check = element('button', 'Check saved website for badge', 'button');
       check.type = 'button';
       check.addEventListener('click', async () => {
@@ -405,7 +405,7 @@ function renderEditor(record) {
       $('owner-fields').append(element('p','In Stripe, match this submission email and order reference to a completed Digivated promo purchase. Confirm it is not refunded or disputed and has not been used for another promotion. This checkbox records your manual verification; it does not contact Stripe.','quiet'));
       field('promotionVerified','I verified the Digivated promo purchase in Stripe',record.promotion.verified,{type:'checkbox'});
     }
-    if(record.launch?.kind==='free'&&record.status==='pending'&&Number.isFinite(freeLaunchTime(record)))field('launchAt','Free launch date (Monday, 9:00 AM Eastern)',freeLaunchDateInput(freeLaunchTime(record)),{type:'date',help:'Pick a Monday. The launch queue publishes it on that morning once the badge is verified.'});
+    if(record.launch?.kind==='free'&&record.status==='pending'&&Number.isFinite(freeLaunchTime(record)))field('launchAt','Launch date (daily, 9:00 AM Eastern)',freeLaunchDateInput(freeLaunchTime(record)),{type:'date',help:'Pick a date. The launch queue publishes it on that morning once the badge is verified.'});
     field('pick','Digivated Pick',record.pick,{type:'checkbox'});
     $('owner-fields').append(element('h2','Launch page'));
     $('owner-fields').append(element('p',record.pagePublished?'Launch page is published. Saving page edits creates a private draft and unpublishes the current page.':'Launch page is private. Directory approval alone does not publish a page.','quiet'));

@@ -8,7 +8,7 @@ export const formatDate = value => {
   const date = new Date(value);
   return Number.isFinite(date.getTime()) ? date.toLocaleDateString('en-US', { weekday: 'short', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : '';
 };
-// The server supplies the scheduled Monday at 9:00 AM Eastern.
+// The server supplies the scheduled date at 9:00 AM Eastern.
 export const localLaunchTime = value => {
   const time = Date.parse(value);
   if (!Number.isFinite(time)) return '';
@@ -31,11 +31,11 @@ export function projectStage(item, now = Date.now()) {
   if (item.status === 'archived') return { key: 'archived', label: 'Archived', tone: 'muted', steps: [{ ...saved, label: 'Submitted' }, { label: 'Archived', state: 'stopped' }] };
   if (item.awaitingInstantPayment) return { key: 'payment', label: 'Payment needed', tone: 'warn', steps: [saved, { label: 'Payment', state: 'current', detail: 'Finish checkout' }, { label: 'Live', state: 'todo' }] };
   if (launch) {
-    const verified = !!(launch.badgeVerifiedAt || launch.ownerApprovedAt);
+    const verified = !!(launch.badgeVerifiedAt || launch.ownerApprovedAt || launch.planApprovedAt);
     const when = formatDate(launch.scheduledAt), days = daysUntil(launch.scheduledAt, now);
     const steps = [
       saved,
-      { label: launch.ownerApprovedAt ? 'Owner approved' : 'Badge verified', state: verified || live ? 'done' : 'current', detail: verified ? formatDate(launch.badgeVerifiedAt || launch.ownerApprovedAt) : live ? '' : 'Action needed' },
+      { label: launch.planApprovedAt ? 'Plan verified' : launch.ownerApprovedAt ? 'Owner approved' : 'Badge verified', state: verified || live ? 'done' : 'current', detail: verified ? formatDate(launch.badgeVerifiedAt || launch.ownerApprovedAt || launch.planApprovedAt) : live ? '' : 'Action needed' },
       { label: 'Launch day', state: live ? 'done' : verified ? 'current' : 'todo', detail: when ? `${when}${!live && days !== null && days > 0 ? ` · ${relativeDays(days)}` : ''}` : '' },
       { label: 'Live', state: live ? 'done' : 'todo', detail: live ? 'On Digivated' : '' },
     ];
@@ -119,7 +119,7 @@ export function badgeSteps(item, { onVerify } = {}) {
 // after a redesign, or add one to a paid launch). Cards render on first open.
 export function badgeLater(item, stage) {
   if (!['scheduled', 'live', 'review'].includes(stage.key)) return null;
-  const copy = stage.key === 'scheduled'
+  const copy = stage.key === 'scheduled' && !item.launch?.planApprovedAt
     ? 'Keep it on your site until launch day. You can switch styles any time.'
     : stage.key === 'live' ? 'Your badge shows live upvotes. Switch styles any time.'
     : 'Add a badge to your site to show off your listing and its upvotes.';
@@ -135,7 +135,7 @@ export function badgeLater(item, stage) {
 export function nextStepCopy(stage, item) {
   if (stage.key === 'scheduled') {
     const days = daysUntil(item.launch.scheduledAt);
-    return `You’re all set. ${item.name} goes live automatically on ${formatDate(item.launch.scheduledAt)}${days > 0 ? ` (${relativeDays(days)})` : ''} at 9:00 AM Eastern, which is ${localLaunchTime(item.launch.scheduledAt)} your time. ${item.launch.ownerApprovedAt ? 'Digivated approved your launch.' : 'Keep the badge on your site.'} The Monday 9:00 AM Eastern publish will publish your project. No admin approval needed.`;
+    return `You’re all set. ${item.name} goes live automatically on ${formatDate(item.launch.scheduledAt)}${days > 0 ? ` (${relativeDays(days)})` : ''} at 9:00 AM Eastern, which is ${localLaunchTime(item.launch.scheduledAt)} your time. ${item.launch.planApprovedAt ? 'No badge needed.' : item.launch.ownerApprovedAt ? 'Digivated approved your launch.' : 'Keep the badge on your site.'} No admin approval needed.`;
   }
   if (stage.key === 'review') return 'Your submission is waiting for review. We’ll notify you when it’s published.';
   if (stage.key === 'rejected') return 'This project wasn’t selected. Review the feedback below. You can submit an improved version later.';

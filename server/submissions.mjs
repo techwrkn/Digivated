@@ -1,3 +1,4 @@
+import { freeLaunchAtDate } from '../src/lib/launch-calendar.mjs';
 import { defaultNotificationPreferences, notificationPreferencesKey, notifyProjectApproval, notifyLaunchScheduled } from './notifications.mjs';
 import { sendProjectUpdate } from './account-mail.mjs';
 import { badgeSnippet, nextFreeLaunch, freeLaunchOptions, verifyProjectBadge } from './launch-queue.mjs';
@@ -106,7 +107,7 @@ if ARGV[4] then
 end
 return 1`;
 const SAVE = ONE_ACTIVE_SUBMISSION + `local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('EXPIRE',KEYS[1],3600) end; if n>5 then return 0 end; redis.call('SET',KEYS[2],ARGV[1]); redis.call('ZADD',KEYS[3],ARGV[2],ARGV[3]); redis.call('ZADD',KEYS[4],ARGV[2],ARGV[3]);
-if incoming.launch and incoming.launch.badgeVerifiedAt then
+if incoming.launch and (incoming.launch.badgeVerifiedAt or incoming.launch.planApprovedAt) then
  redis.call('ZADD','digivated:launch:free',incoming.launch.scheduledTimestamp,ARGV[3])
 end
 ` + SAVE_ACTIVITY_CHOICE;
@@ -234,13 +235,19 @@ export function makeSubmissionHandler(deps={}) {
           } catch { /* Save the submission so the maker can retry verification from their dashboard. */ }
         }
       }
-      const requestedLaunch=body.launchAt;
-      if(requestedLaunch!==undefined&&requestedLaunch!==''&&typeof requestedLaunch!=='string')throw new SubmissionError(400,'Choose a valid launch Monday.');
-      const launchChoices=freeLaunchOptions(now.getTime());
-      // Only a Monday from the current list is accepted; an old page that sends nothing keeps the next one.
-      if(requestedLaunch&&!launchChoices.includes(requestedLaunch))throw new SubmissionError(400,'That launch Monday is no longer available. Pick another date.');
-      const scheduledAt=requestedLaunch||launchChoices[0];
-      const stored={...record,plan,...(!record.promotion&&!paid?{launch:{kind:'free',version:1,scheduledAt,scheduledTimestamp:Date.parse(scheduledAt),...(badgeVerifiedAt?{badgeVerifiedAt}:{})}}:{}),...(account?{accountId:account.id}:{}),id,date:now.toISOString(),consentedAt:now.toISOString(),...(record.emailOutreachConsent?{emailOutreachConsentedAt:now.toISOString(),emailOutreachConsentVersion:2}:{})};
+      // Old clients include a hidden free date even on instant submissions.
+      const schedule = !record.promotion && (!paid || body.scheduleLaunch === true);
+      const requested = body.launchAt;
+      const scheduledAt = typeof requested === 'string' && requested
+        ? freeLaunchAtDate(requested.slice(0, 10)) : nextFreeLaunch(now.getTime());
+      if (schedule && (!scheduledAt || Date.parse(scheduledAt) <= now.getTime() ||
+          (requested !== undefined && requested !== '' && requested !== scheduledAt) ||
+          (body.scheduleLaunch === true && !requested))) {
+        throw new SubmissionError(400, 'That launch date is no longer available. Pick another date.');
+      }
+      const approval = paid ? { planApprovedAt: now.toISOString() } : badgeVerifiedAt ? { badgeVerifiedAt } : {};
+      const launch = { kind: 'free', version: 1, scheduledAt, scheduledTimestamp: Date.parse(scheduledAt), ...approval };
+      const stored={...record,plan,...(schedule?{launch}:{}),...(account?{accountId:account.id}:{}),id,date:now.toISOString(),consentedAt:now.toISOString(),...(record.emailOutreachConsent?{emailOutreachConsentedAt:now.toISOString(),emailOutreachConsentVersion:2}:{})};
       const accountKey=accountIndex(record.email,env.SUBMISSIONS_REDIS_REST_TOKEN||'test-only');
       const activityNotifications = body.activityNotifications;
       if (activityNotifications !== undefined && typeof activityNotifications !== 'boolean') throw new SubmissionError(400, 'Choose a valid activity notification setting.');
@@ -254,11 +261,11 @@ export function makeSubmissionHandler(deps={}) {
       if(saved===-2)throw new SubmissionError(409,checkFailed?PLAN_CHECK_FAILED:limitMessage(plan));
       if(saved!==1){res.setHeader('Retry-After','3600');throw new SubmissionError(429,'You’ve reached the submission limit. Please try again in an hour.');}
       if(badgeVerifiedAt&&!paid){try{await notifyLaunchScheduled(redis,stored);}catch{/* Saved and verified; the notice is a courtesy. */}}
-      if(paid){
+      if(paid && !schedule){
         const published=await publishPlanProject(redis,stored,now);
         if(published)return send(201,{ok:true,id,status:'approved',plan,pageUrl:published.pageUrl,...(typeof activityNotifications === 'boolean' ? {activityNotifications} : {})});
       }
-      send(201,{ok:true,id,status:'pending',plan,...(typeof activityNotifications === 'boolean' ? {activityNotifications} : {}),...(stored.launch?{launch:{...stored.launch,badge:badgeSnippet(id)}}:{})});
+      send(201,{ok:true,id,status:'pending',plan,...(typeof activityNotifications === 'boolean' ? {activityNotifications} : {}),...(stored.launch?{launch:{...stored.launch,...(!paid ? {badge:badgeSnippet(id)} : {})}}:{})});
     }catch(error){send(error instanceof SubmissionError?error.status:503,{error:error instanceof SubmissionError?error.message:'Submissions are temporarily unavailable. Your details have not been cleared; please try again later.'});}
   };
 }

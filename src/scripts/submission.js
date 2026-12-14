@@ -1,3 +1,4 @@
+import { nextFreeLaunch, freeLaunchAtDate } from '../lib/launch-calendar.mjs';
 import { prepareProjectImage } from './submission-image.js';
 import { celebrate } from './celebrate.js';
 import { rememberForm } from './form-draft.js';
@@ -479,7 +480,7 @@ if (form) {
     const tick = async () => {
       await loadPlan(false);
       if (planInfo && planInfo.plan !== before && planInfo.instant) {
-        if (planBuyStatus) planBuyStatus.textContent = `You’re on ${planInfo.name}. Publish below and you’re live.`;
+        if (planBuyStatus) planBuyStatus.textContent = `You’re on ${planInfo.name}. Choose when to publish below.`;
         return;
       }
       if (Date.now() < until && !document.hidden) planPollTimer = setTimeout(tick, 4000);
@@ -514,14 +515,44 @@ if (form) {
     await loadPlan(true);
     if (planBuyStatus) {
       delete planBuyStatus.dataset.busy;
-      planBuyStatus.textContent = planInfo && planInfo.plan !== before && planInfo.instant ? `You’re on ${planInfo.name}. Publish below and you’re live.` : planInfo?.checkFailed ? 'We couldn’t check your plan right now. Try again in a moment.' : 'No purchase found on your account yet. If you just paid, give it a minute.';
+      planBuyStatus.textContent = planInfo && planInfo.plan !== before && planInfo.instant ? `You’re on ${planInfo.name}. Choose when to publish below.` : planInfo?.checkFailed ? 'We couldn’t check your plan right now. Try again in a moment.' : 'No purchase found on your account yet. If you just paid, give it a minute.';
     }
     planRecheck.disabled = false;
   });
+  const mode = document.getElementById('launch-mode');
+  const launchDate = document.getElementById('launch-date');
+  const remaining = document.getElementById('launch-remaining');
+  const launchNote = document.getElementById('free-launch-date');
+  launchDate.defaultValue = nextFreeLaunch().slice(0, 10);
+  function refreshClock() {
+    if (launchDate.disabled || document.hidden) return;
+    const iso = freeLaunchAtDate(launchDate.value);
+    const seconds = Math.ceil((Date.parse(iso) - Date.now()) / 1000);
+    const expired = seconds <= 0;
+    if (!iso || expired || !launchDate.min) launchDate.min = nextFreeLaunch().slice(0, 10);
+    const note = !iso ? 'Select a date to see the countdown.' : expired
+      ? 'This launch has closed. Choose another date.' : launchDateParts(iso).sentence;
+    if (launchNote.textContent !== note) launchNote.textContent = note;
+    const clock = [Math.floor(seconds / 3600) % 24, Math.floor(seconds / 60) % 60, seconds % 60]
+      .map(n => String(n).padStart(2, '0')).join(':');
+    remaining.textContent = seconds > 0 ? Math.floor(seconds / 86400) + 'd ' + clock : '—';
+  }
+  launchDate.addEventListener('input', refreshClock);
+  launchDate.addEventListener('click', () => {
+    try { launchDate.showPicker?.(); } catch { /* Native keyboard input remains available. */ }
+  });
+  setInterval(refreshClock, 1000);
+  document.addEventListener('visibilitychange', refreshClock);
+  mode.addEventListener('change', () => { syncIntent(); updateButton(); });
   const syncIntent = () => {
     const help = {directory:'free-launch-help',instant:'instant-launch-help','founding-feature':'membership-fields'};
     intent.setAttribute('aria-describedby', help[intent.value] || help.directory);
-    document.getElementById('free-launch-help').hidden = intent.value !== 'directory';
+    const paidTier = ['instant', 'founding-feature'].includes(intent.value);
+    document.getElementById('launch-timing').hidden = !paidTier;
+    const scheduling = intent.value === 'directory' || (paidTier && mode.value === 'date');
+    document.getElementById('free-launch-help').hidden = !scheduling;
+    launchDate.disabled = !scheduling;
+    refreshClock();
     syncTiers();
     syncPlanBuy();
   };
@@ -559,52 +590,12 @@ if (form) {
   const instantChoice = document.getElementById('submission-instant-option');
   if (instantChoice) new MutationObserver(syncTiers).observe(instantChoice, { attributes: true, characterData: true, childList: true, subtree: true });
   syncTiers();
-  // Free launches go live on a Monday at 9:00 AM Eastern; creators pick which upcoming one.
-  const launchDays = document.getElementById('launch-days');
-  const launchNote = document.getElementById('free-launch-date');
-  const renderLaunchDays = options => {
-    if (!launchDays) return;
-    const chosen = launchDays.querySelector('input:checked')?.value;
-    const labels = [];
-    options.forEach((iso, index) => {
-      const parts = launchDateParts(iso);
-      if (!parts) return;
-      const label = document.createElement('label');
-      label.className = 'dgm-launch-day';
-      const input = document.createElement('input');
-      input.type = 'radio'; input.name = 'launchAt'; input.value = iso;
-      const month = document.createElement('span');
-      month.className = 'dgm-launch-month';
-      month.textContent = parts.monthShort;
-      const date = document.createElement('strong');
-      date.textContent = parts.day;
-      const weekday = document.createElement('span');
-      weekday.className = 'dgm-launch-weekday';
-      weekday.textContent = parts.weekdayShort;
-      label.append(input, month, date, weekday);
-      if (index === 0) { const tag = document.createElement('em'); tag.textContent = 'Soonest'; label.append(tag); }
-      labels.push(label);
-    });
-    launchDays.replaceChildren(...labels);
-    const inputs = [...launchDays.querySelectorAll('input')];
-    const pick = inputs.find(input => input.value === chosen) || inputs[0];
-    if (pick) pick.checked = true;
-    const update = () => {
-      const picked = launchDays.querySelector('input:checked');
-      for (const label of launchDays.querySelectorAll('.dgm-launch-day')) label.classList.toggle('is-selected', label.contains(picked));
-      if (!launchNote) return;
-      const parts = picked ? launchDateParts(picked.value) : null;
-      launchNote.textContent = parts ? parts.sentence : '';
-    };
-    launchDays.onchange = update;
-    update();
-  };
   const configureLaunch = async account => {
     try {
       const response = await fetch('/api/submissions?action=launch-options', { cache: 'no-store' });
       if (!response.ok) return;
-      const { instant, nextFreeLaunch, launchOptions } = await response.json();
-      renderLaunchDays(Array.isArray(launchOptions) && launchOptions.length ? launchOptions : nextFreeLaunch ? [nextFreeLaunch] : []);
+      const { instant } = await response.json();
+
       if (!instant) return;
       instantConfig = instant;
       syncTiers();
@@ -685,7 +676,7 @@ if (form) {
     button.textContent = !accountVerified ? 'Sign in to submit your project'
       : locked ? `Buy ${intent.value === 'instant' ? 'Starter' : 'Pro'} above to publish`
       : full ? 'No project slots left'
-      : paidTier ? 'Publish now'
+      : paidTier ? (mode.value === 'date' ? 'Schedule launch' : 'Publish now')
       : intent.value === 'directory' ? (reservedBadge ? 'Verify badge & submit' : 'Save and get your badge')
       : 'Submit for review';
   };
@@ -699,10 +690,14 @@ if (form) {
     // (browsers block tabs opened later). It's pointed at checkout once saved.
     let popup = null;
     button.disabled = true;
-    status.textContent = intent.value === 'directory' ? (reservedBadge ? 'Checking your site for the badge… this can take up to 30 seconds.' : 'Saving your project…') : intent.value === 'promotion' ? 'Submitting your project…' : 'Publishing your project…';
+    status.textContent = intent.value === 'directory' ? (reservedBadge ? 'Checking your site for the badge… this can take up to 30 seconds.' : 'Saving your project…') : !launchDate.disabled ? 'Scheduling your launch…' : intent.value === 'promotion' ? 'Submitting your project…' : 'Publishing your project…';
     try {
       const values = new FormData(form);
       const payload = Object.fromEntries([...values].filter(([key])=>key!=='image'));
+      if (!launchDate.disabled) {
+        payload.scheduleLaunch = true;
+        payload.launchAt = freeLaunchAtDate(launchDate.value);
+      }
       payload.consent = values.get('consent') === 'on';
       payload.activityNotifications = values.get('activityNotifications') === 'on';
       payload.emailOutreachConsent = values.get('emailOutreachConsent') === 'on';
@@ -715,7 +710,7 @@ if (form) {
       if(!session?.user?.email_confirmed_at)throw new Error('Your session expired. Sign in again before submitting.');
       const response = await fetch('/api/submissions', {method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json',...(session?.user?.email_confirmed_at?{Authorization:`Bearer ${session.access_token}`}:{})},body:JSON.stringify(payload),signal:AbortSignal.timeout(payload.verifyBadge?45000:20000)});
       const data = await response.json().catch(()=>({}));
-      if (!response.ok && /launch Monday is no longer available/.test(data.error || '')) configureLaunch();
+      if (!response.ok && /launch date is no longer available/.test(data.error || '')) refreshClock();
       if (!response.ok) throw new Error(data.error || 'Your project could not be submitted. Your details are still here; please try again.');
       document.dispatchEvent(new CustomEvent('digivated:notifications-updated'));
       window.digivatedTrack?.('project_submit', {project_category:payload.category});
@@ -730,6 +725,11 @@ if (form) {
         status.focus();
         return;
       }
+      if (data.launch?.planApprovedAt) {
+        status.textContent = 'Launch scheduled. ' + launchDateParts(data.launch.scheduledAt).sentence;
+        status.focus();
+        return;
+      }
       if (data.launch?.badgeVerifiedAt) {
         // Verified at submit: no badge steps left, just the locked-in launch.
         const scheduledDate = new Date(data.launch.scheduledAt);
@@ -738,7 +738,7 @@ if (form) {
         badgePickerSlot.replaceChildren();
         document.getElementById('submission-badge-title').textContent = 'Badge found. You’re in the launch.';
         badgePanel.querySelector('.badge-next-steps')?.setAttribute('hidden', '');
-        document.getElementById('submission-badge-launch').textContent = `Launch date: ${when}. Projects publish every Monday at 9:00 AM Eastern.`;
+        document.getElementById('submission-badge-launch').textContent = `Launch date: ${when}. Projects publish every day at 9:00 AM Eastern.`;
         document.getElementById('submission-badge-verify').hidden = true;
         badgePanel.hidden = false;
         form.classList.add('is-saved');
@@ -755,7 +755,7 @@ if (form) {
           badgePickerSlot.replaceChildren(badgePicker(data.id, { label: `Badge styles for ${payload.name}`, aiPrompt: true }));
           const scheduledDate = new Date(data.launch.scheduledAt);
           document.getElementById('submission-badge-launch').textContent = Number.isFinite(scheduledDate.getTime())
-            ? `Launch date: ${scheduledDate.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'})}. Projects publish every Monday at 9:00 AM Eastern.`
+            ? `Launch date: ${scheduledDate.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'})}. Projects publish every day at 9:00 AM Eastern.`
             : 'Your scheduled launch date is shown in Your Projects.';
           badgePanel.hidden = false;
           form.classList.add('is-saved');
