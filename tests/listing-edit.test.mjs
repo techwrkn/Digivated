@@ -59,3 +59,40 @@ test('scheduled owner copy edit updates only description and revision, not the b
   await assert.rejects(() => editScheduledDescription(redis, scheduled, 'maker-one', 'Too short'), {status:400});
   await assert.rejects(() => editScheduledDescription(async () => 0, scheduled, 'maker-one', description), {status:409});
 });
+
+test('an owner can change category, pricing, social link and logo, but not the name or link', () => {
+  const edit = buildOwnerEdit(row, { description: row.description, category: 'Productivity', pricing: 'Freemium', socialUrl: 'https://x.com/maker', logo: png, url: 'https://elsewhere.example', name: 'Renamed' });
+  const saved = validateEdit('submission', edit, row);
+  assert.equal(saved.category, 'Productivity');
+  assert.equal(saved.pricing, 'Freemium');
+  assert.equal(saved.socialUrl, 'https://x.com/maker');
+  assert.equal(saved.image, png);
+  assert.equal(saved.name, 'Same name');
+  assert.equal(new URL(saved.url).hostname, 'example.com');
+  assert.equal(saved.status, 'approved');
+  assert.equal(saved.pagePublished, true);
+});
+
+test('owner edits reject unknown categories, pricing, bad links and non-image logos', () => {
+  assert.throws(() => buildOwnerEdit(row, { category: 'Apps' }), { status: 400 });
+  assert.throws(() => buildOwnerEdit(row, { category: 'Made up' }), { status: 400 });
+  assert.throws(() => buildOwnerEdit(row, { pricing: 'Expensive' }), { status: 400 });
+  assert.throws(() => buildOwnerEdit(row, { socialUrl: 'javascript:alert(1)' }), { status: 400 });
+  assert.throws(() => buildOwnerEdit(row, { logo: 'data:image/svg+xml;base64,PHN2Zz4=' }), { status: 400 });
+});
+
+test('clearing pricing or the social link removes them; leaving them out keeps them', () => {
+  const priced = { ...row, pricing: 'Paid', socialUrl: 'https://x.com/old' };
+  const kept = validateEdit('submission', buildOwnerEdit(priced, { description: row.description }), priced);
+  assert.equal(kept.pricing, 'Paid');
+  assert.equal(kept.socialUrl, 'https://x.com/old');
+  const cleared = validateEdit('submission', buildOwnerEdit(priced, { pricing: '', socialUrl: '' }), priced);
+  assert.equal(cleared.pricing, undefined);
+  assert.equal(cleared.socialUrl, '');
+});
+
+test('admin saves without a pricing field keep the stored pricing', () => {
+  const priced = { ...row, pricing: 'Open source' };
+  const saved = validateEdit('submission', { ...priced, revision: priced.revision, pick: true }, priced);
+  assert.equal(saved.pricing, 'Open source');
+});

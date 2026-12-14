@@ -195,7 +195,7 @@ if(state){
    if(stage.key==='badge')card.append(badgeSteps(item,{onVerify:verifyBadge}));
    else if(message){const next=document.createElement('p');next.className='fl-next-copy'+(stage.key==='scheduled'?' account-launch':'');next.textContent=message;card.append(next);}
    const actions=document.createElement('div');actions.className='fl-actions';
-   if(['approved','featured'].includes(item.status)){const view=Object.assign(document.createElement('a'),{className:'button primary',href:item.pageUrl||'/projects/listing/'+encodeURIComponent(item.id),textContent:'View project and feedback'});actions.append(view);}
+   if(['approved','featured'].includes(item.status)){const view=Object.assign(document.createElement('a'),{className:'button primary',href:item.pageUrl||'/projects/listing/'+encodeURIComponent(item.id),textContent:'View project and feedback'});const edit=Object.assign(document.createElement('a'),{className:'button',href:(item.pageUrl||'/projects/listing/'+encodeURIComponent(item.id))+'?edit=1',textContent:'Edit listing'});edit.dataset.editListing=item.id;actions.append(view,edit);}
    if(item.awaitingInstantPayment){const finish=Object.assign(document.createElement('a'),{className:'button primary',href:'/launch?resume='+encodeURIComponent(item.id),textContent:'Finish publishing'});const cancel=Object.assign(document.createElement('button'),{type:'button',className:'button',textContent:'Cancel checkout'});cancel.dataset.cancelInstant=item.id;cancel.onclick=()=>cancelInstant(item,cancel);actions.append(finish,cancel);}
    if(actions.childElementCount)card.append(actions);
    if(stage.key==='scheduled' && typeof item.scheduledDescription==='string') card.append(scheduledEditor(item));

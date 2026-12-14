@@ -1,5 +1,10 @@
 import { AdminError } from './admin-auth.mjs';
 import { isDigivatedPick, saveRecord } from './admin-store.mjs';
+import { projectCategories, safeUrl } from '../src/data/community.mjs';
+import { projectPricingOptions } from '../src/lib/project-pricing.mjs';
+
+const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+const LOGO = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
 
 // Same-site only. Production stays on the configured origin. Preview and local
 // dev can save from their own origin so makers can edit without opening production.
@@ -30,12 +35,26 @@ export function ownerGallery(items, previousGallery = []) {
   });
 }
 
-// Copies the stored record and changes only the tagline and gallery.
-// Name, URL, status, and picks stay as they are, so this cannot feature or rename a project.
+// Copies the stored record and changes only what a maker may edit themselves:
+// tagline, category, pricing, social link, logo and gallery.
+// Name, URL, status, and picks stay as they are, so this cannot feature or rename a project
+// or point an approved listing somewhere else.
 export function buildOwnerEdit(row, patch = {}) {
   if (!row?.id) throw new AdminError(404, 'That project is not in your account.');
   const description = (typeof patch.description === 'string' ? patch.description : row.description || '').trim();
   if (description.length < 20 || description.length > 600) throw new AdminError(400, 'Use a tagline of 20 to 600 characters.');
+  let category = row.category;
+  if (has(patch, 'category')) {
+    if (!projectCategories.includes(patch.category)) throw new AdminError(400, 'Choose one of the listed categories.');
+    category = patch.category;
+  }
+  let socialUrl = row.socialUrl || '';
+  if (has(patch, 'socialUrl')) {
+    const value = typeof patch.socialUrl === 'string' ? patch.socialUrl.trim() : '';
+    if (value.length > 500) throw new AdminError(400, 'Use a shorter social link.');
+    socialUrl = value ? safeUrl(value) : '';
+    if (value && !socialUrl) throw new AdminError(400, 'Use a full link for your social profile, starting with https://.');
+  }
   const edit = {
     id: row.id,
     revision: Number.isInteger(row.revision) ? row.revision : 0,
@@ -43,13 +62,22 @@ export function buildOwnerEdit(row, patch = {}) {
     creator: row.creator,
     url: row.url,
     description,
-    category: row.category,
+    category,
     status: row.status,
-    socialUrl: row.socialUrl || '',
+    socialUrl,
     reviewFeedback: row.reviewFeedback || '',
     pick: isDigivatedPick(row),
   };
-  if (Object.prototype.hasOwnProperty.call(patch, 'gallery')) {
+  if (has(patch, 'pricing')) {
+    const pricing = typeof patch.pricing === 'string' ? patch.pricing : '';
+    if (pricing && !projectPricingOptions.includes(pricing)) throw new AdminError(400, 'Choose one of the listed pricing options.');
+    edit.pricing = pricing;
+  }
+  if (has(patch, 'logo')) {
+    if (typeof patch.logo !== 'string' || !LOGO.test(patch.logo)) throw new AdminError(400, 'Use a JPG, PNG, or WebP logo.');
+    edit.image = patch.logo;
+  }
+  if (has(patch, 'gallery')) {
     edit.page = {
       bio: row.page?.bio || '',
       alt: row.page?.alt || '',
