@@ -5,7 +5,7 @@ for (const width of [320,390,1440]) {
   test(`AI launch links reach themed instructions and a readable prompt at ${width}px`,async({page})=>{
     await page.setViewportSize({width,height:900});
     await page.goto(base+'/launch');
-    await page.getByRole('link',{name:'launch with AI help',exact:true}).click();
+    await page.getByRole('link',{name:'Launch with AI help',exact:true}).click();
     await expect(page).toHaveURL(/\/how-to-launch\/?#ai-assisted-launch$/);
     const guide=page.locator('#ai-assisted-launch');
     await expect(guide.getByRole('heading',{name:'Launch with AI help'})).toBeVisible();
@@ -21,7 +21,11 @@ for (const width of [320,390,1440]) {
     await page.context().grantPermissions(['clipboard-read','clipboard-write']);
     await guide.getByText('Badge prompt',{exact:true}).click();
     for (const task of ['listing','badge']) {
-      await guide.getByRole('button',{name:'Copy '+task+' prompt'}).click();
+      const copy=guide.getByRole('button',{name:'Copy '+task+' prompt'});
+      await copy.hover();
+      await expect(copy).toHaveCSS('color','rgb(255, 255, 255)');
+      await expect(copy).toHaveCSS('background-color','rgb(102, 64, 36)');
+      await copy.click();
       expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe(await guide.locator(task==='listing'?'#launch-assistant-prompt':'#badge-assistant-prompt').textContent());
     }
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

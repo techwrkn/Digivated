@@ -372,3 +372,28 @@ test('badge examples and AI instructions are readable in the original HTML',asyn
     }
   } finally { await page.close(); }
 });
+
+for (const width of [320,1440]) test(`expanded editor keeps the draft, spacing and required fields at ${width}px`,async({page})=>{
+  await page.setViewportSize({width,height:900});
+  await signedIn(page);
+  await page.goto(base+'/launch');
+  await page.locator('#manual-launch').click();
+  await expect(page.locator('.launch-plan-list strong')).toHaveText(['Free','Starter','Pro']);
+  await expect(page.locator('.launch-plan-list b')).toHaveText(['$0','$3','$5']);
+  const description=page.locator('#project-form textarea[name=description]');
+  await expect(description).toHaveAttribute('minlength','20');
+  await expect(description).toHaveAttribute('maxlength','600');
+  expect((await description.boundingBox())!.height).toBeGreaterThanOrEqual(150);
+  for(const name of ['url','name','description','category','image','creator','email','consent']){
+    await expect(page.locator(`#project-form [name="${name}"]`)).toHaveJSProperty('required',true);
+  }
+  const link=(await page.locator('#project-import').boundingBox())!;
+  const fresh=(await page.locator('#launch-fresh').boundingBox())!;
+  expect(Math.max(fresh.x-link.x-link.width,fresh.y-link.y-link.height)).toBeGreaterThanOrEqual(12);
+  await page.locator('#project-form [name=name]').fill('Orbit');
+  await description.fill('Make notes together.'.repeat(30));
+  await expect(page.locator('[data-draft-title]')).toHaveText('Orbit');
+  await expect(page.locator('[data-description-length]')).toHaveText('600 / 600');
+  await expect(page.locator('[data-draft-copy]')).toHaveText('Make notes together.'.repeat(30));
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+});

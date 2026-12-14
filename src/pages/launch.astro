@@ -1,4 +1,5 @@
 ---
+import { PLANS } from '../lib/plans.mjs';
 import Platform from '../layouts/Platform.astro';
 import '../styles/badge-picker.css';
 import MakerNavigation from '../components/MakerNavigation.astro';
@@ -21,7 +22,8 @@ const pricingBlurbs = {
   <header class="page-intro submission-intro">
     <p class="launch-kicker"><span class="launch-kicker-dot" aria-hidden="true"></span>Launch instantly or choose your date</p>
     <h1>New launch</h1>
-    <p class="lede">Paste your link for a draft you can edit. <a href="/how-to-launch">See how a launch works</a> or <a href="/how-to-launch#ai-assisted-launch">launch with AI help</a>.</p>
+    <p class="lede">Paste your link for a draft you can edit.</p>
+    <p class="launch-resources"><a href="/how-to-launch">See how a launch works</a><a href="/how-to-launch#ai-assisted-launch">Launch with AI help</a></p>
     <ol class="launch-howto" aria-label="What happens next">
       <li><span class="launch-howto-num" aria-hidden="true">1</span><span class="launch-howto-copy"><b>Paste your link</b><small>We fill in your listing for you.</small></span></li>
       <li><span class="launch-howto-num" aria-hidden="true">2</span><span class="launch-howto-copy"><b>Review and choose</b><small>Free with a badge. Paid plans start at $3.</small></span></li>
@@ -42,8 +44,8 @@ const pricingBlurbs = {
           <div class="launch-draft-actions">
             <button type="button" id="project-import" class="dg-import"><span class="dg-import-icon" aria-hidden="true">⇣</span><span class="dg-import-label">Draft from link</span></button>
             <button type="button" class="manual-launch" id="manual-launch">Enter details manually</button>
+            <button type="button" class="dg-link-button" id="launch-fresh" hidden>Start a new project</button>
           </div>
-          <button type="button" class="dg-link-button" id="launch-fresh" hidden>Start a new project</button>
           <p id="project-import-status" class="dg-import-status" role="status" aria-live="polite" hidden></p>
           <p id="submission-account-callout" class="launch-guest-note"><span>Next, you’ll create a free account with Google or email. Your link comes with you.</span><span>Have an account? <a href="/login?next=%2Flaunch" data-launch-signin>Sign in</a></span></p>
         </fieldset>
@@ -74,7 +76,7 @@ const pricingBlurbs = {
                 </span>
               </label>
             </div>
-            <label>Project description<textarea name="description" rows="2" minlength="20" maxlength="600" required placeholder="What does it do, and who is it for?"></textarea><span class="field-help">20–600 characters.</span></label>
+            <label>Project description<textarea name="description" rows="5" minlength="20" maxlength="600" required placeholder="What does it do, and who is it for?"></textarea><span class="field-help">20–600 characters. <span data-description-length aria-hidden="true"></span></span></label>
             <details class="submission-disclosure">
               <summary><span>Project pricing (optional)</span><UiIcon name="chevron" size={16}/></summary>
               <fieldset class="submission-pricing" aria-describedby="project-pricing-help">
@@ -117,7 +119,6 @@ const pricingBlurbs = {
 
           <fieldset id="sub-step-you">
             <legend>About you</legend>
-            <p class="submission-section-help">Your email stays private.</p>
             <div class="form-row"><label>Creator name<input name="creator" placeholder="Your name" autocomplete="name" maxlength="100" required/></label><label>Email<input name="email" placeholder="you@example.com" type="email" autocomplete="email" maxlength="254" required/><span class="field-help">Use your account email. It stays private.</span></label></div>
             <details class="submission-disclosure">
               <summary><span>Social handle and review notes (optional)</span><UiIcon name="chevron" size={16}/></summary>
@@ -169,7 +170,7 @@ const pricingBlurbs = {
         </fieldset>
 
         <div class="submission-review">
-          <h2 class="sr-only">Confirm and submit</h2>
+          <h2 class="review-heading">Confirm and submit</h2>
           <label class="honeypot" aria-hidden="true">Leave this empty<input name="company" tabindex="-1" autocomplete="off"/></label>
           <label class="consent"><input name="consent" type="checkbox" required checked/><span>I have permission to submit this project and let Digivated display its details and logo.</span></label>
           <label class="consent"><input name="emailOutreachConsent" type="checkbox" checked/><span>Send me one follow-up email about my launch. No newsletter unless I opt in.</span></label>
@@ -205,9 +206,9 @@ const pricingBlurbs = {
     <section class="launch-pitch" aria-labelledby="launch-pitch-title">
       <p class="launch-pitch-kicker" id="launch-pitch-title">What your launch gets</p>
       <div class="launch-pitch-card" aria-hidden="true">
-        <span class="launch-pitch-logo">Y</span>
-        <span class="launch-pitch-copy"><b>Your product</b><small>Your one-line pitch.</small><span class="launch-pitch-tags"><i>Preview</i></span></span>
-        <span class="launch-pitch-vote">▲<b>0</b></span>
+        <span class="launch-pitch-logo"><span data-draft-initials>Y</span><img data-draft-logo hidden alt="" /></span>
+        <span class="launch-pitch-copy"><b data-draft-title>Your product</b><small data-draft-copy>Your one-line pitch.</small><span class="launch-pitch-tags"><i>Preview</i></span></span>
+
       </div>
       <ul class="launch-pitch-list">
         <li><span class="launch-pitch-icon" aria-hidden="true"><UiIcon name="home" size={15}/></span><span><b>On the homepage</b> during your launch week</span></li>
@@ -215,7 +216,16 @@ const pricingBlurbs = {
         <li><span class="launch-pitch-icon" aria-hidden="true"><UiIcon name="chart" size={15}/></span><span><b>Launch analytics</b> for views, visits and votes</span></li>
         <li><span class="launch-pitch-icon" aria-hidden="true"><UiIcon name="bookmark" size={15}/></span><span><b>Stays listed</b> in the directory afterwards</span></li>
       </ul>
-      <p class="launch-pitch-price"><span><b>Free</b> with a badge</span><span><b>X promotion</b> from $3</span></p>
+      <div class="launch-plan-list" aria-label="Launch plans">
+        {Object.values(PLANS).map(plan => (
+          <div>
+            <strong>{plan.name}</strong>
+            <span>{plan.limit ? plan.limit + (plan.limit === 1 ? ' project' : ' projects') : 'Unlimited'}</span>
+            <b>${plan.priceUSD}</b>
+          </div>
+        ))}
+        <a href="/pricing" target="_blank" rel="noopener">Compare plans<UiIcon name="external" size={16} /></a>
+      </div>
     </section>
     <details hidden class="submission-preview-panel submission-disclosure">
       <summary><span>Preview your public listing</span><UiIcon name="chevron" size={16}/></summary>
