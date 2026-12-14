@@ -14,9 +14,8 @@ const asOfLabel = asOf.toLocaleDateString('en-US', { month: 'short', day: 'numer
 ---
 <Platform title="Indie Product Launch Site" description="Digivated is a launch site for indie startups, side projects, and AI tools. Launch one project free instantly or on your chosen date after badge verification, or browse new products and give feedback.">
   <DiscoveryHero/>
-  <section class="dg-hero-panel" aria-label="Launch schedule and site activity">
+  <section class="dg-hero-panel" aria-label="Site activity">
     <dl class="dg-hero-stats">
-      <div class="dg-hero-stat is-countdown"><dt>Next scheduled launch</dt><dd><span data-countdown-fallback>Daily, 9 AM ET</span><time id="queue-countdown" role="timer" aria-live="off" hidden></time></dd></div>
       <div class="dg-hero-stat"><dt>Products</dt><dd><span data-stat-products data-home-metric data-loading role="img" aria-label="Products loading">—</span></dd></div>
       <div class="dg-hero-stat"><dt>Browsing now</dt><dd><span data-site-online data-home-metric data-loading role="img" aria-label="Browsing count loading">—</span></dd></div>
       <div class="dg-hero-stat"><dt>Site visits</dt><dd><span data-site-visits data-home-metric data-loading role="img" aria-label="Site visits loading">—</span></dd></div>
@@ -30,36 +29,5 @@ const asOfLabel = asOf.toLocaleDateString('en-US', { month: 'short', day: 'numer
 </Platform>
 
 <script>
-  import { freeLaunchDay, nextFreeLaunch } from '../lib/launch-calendar.mjs';
-  import { rollingCounter } from '../scripts/rolling-counter.js';
   import '../scripts/home-metrics.js';
-
-  const countdown = document.querySelector<HTMLTimeElement>('#queue-countdown');
-  const fallback = document.querySelector<HTMLElement>('[data-countdown-fallback]');
-  let timer: ReturnType<typeof setTimeout>;
-  let target = 0;
-  let counter: ReturnType<typeof rollingCounter> | undefined;
-
-  function updateCountdown() {
-    clearTimeout(timer);
-    if (!countdown || document.hidden) return;
-    const now = Date.now();
-    if (now >= target) {
-      countdown.dateTime = nextFreeLaunch(now);
-      countdown.setAttribute('aria-label', `Next scheduled launch on ${freeLaunchDay(countdown.dateTime)} at 9:00 AM Eastern`);
-      target = Date.parse(countdown.dateTime);
-      if (fallback) fallback.hidden = true;
-      countdown.hidden = false;
-    }
-    const remaining = target - now;
-    const minutes = Math.ceil(remaining / 60_000);
-    const days = Math.floor(minutes / 1440);
-    const hours = Math.floor(minutes / 60) % 24;
-    counter ??= rollingCounter(countdown);
-    counter.set(`${days}d ${String(hours).padStart(2, '0')}h ${String(minutes % 60).padStart(2, '0')}m`);
-    timer = setTimeout(updateCountdown, remaining % 60_000 || 60_000);
-  }
-
-  updateCountdown();
-  document.addEventListener('visibilitychange', updateCountdown);
 </script>

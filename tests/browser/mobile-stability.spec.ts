@@ -11,6 +11,9 @@ for(const width of [320,375,390])test(`mobile controls and project card stay at 
  expect(await search.evaluate(element=>parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThanOrEqual(16);
  const open=page.getByRole('button',{name:'Open Mobile Card'});
  expect(await open.evaluate(element=>getComputedStyle(element).touchAction)).toBe('manipulation');
+ for (const select of await page.locator('.dg-dir-filters select').all()) {
+  expect(await select.evaluate(node => parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThanOrEqual(16);
+ }
  await open.scrollIntoViewIfNeeded();
  const before=await page.evaluate(()=>scrollY);
  await open.evaluate(element=>(element as HTMLElement).click());
@@ -35,10 +38,12 @@ test('homepage stats fit at narrow sizes and between the desktop sidebars', asyn
   await page.goto(base + '/');
   await page.evaluate(() => document.fonts.ready);
   const stats = page.locator('.dg-hero-stats');
-  await expect(stats.locator('time')).toHaveText(/\d+d \d+h \d+m/);
+  await expect(stats.locator('[data-home-metric]')).toHaveCount(3);
+  await expect(stats.locator('time')).toHaveCount(0);
 
   for (const width of [320, 390, 681, 1200, 1366, 1440]) {
     await page.setViewportSize({ width, height: 900 });
+    if (width < 680) await expect(page.locator('#dg-launch-search')).toHaveCSS('font-size', '16px');
     for (const counts of [['72', '2', '8,701'], ['12,345', '987', '1,234,567']]) {
       const layout = await stats.evaluate((grid, values) => {
         const selectors = ['[data-stat-products]', '[data-site-online]', '[data-site-visits]'];
@@ -53,13 +58,6 @@ test('homepage stats fit at narrow sizes and between the desktop sidebars', asyn
             range.selectNodeContents(element);
             return [...range.getClientRects()];
           });
-          const meter = stat.querySelector('.dg-activity-mark');
-          if (meter) {
-            const mark = meter.getBoundingClientRect();
-            text.push(mark);
-            const label = stat.querySelector('dt')!.getBoundingClientRect();
-            if (mark.top < label.top - 1 || mark.bottom > label.bottom + 1) return { aligned: false, fits: false, row: 0, valueTop: 0 };
-          }
           return {
             aligned: cell.left >= bounds.left - 1 && cell.right <= bounds.right + 1,
             fits: text.every(rect => rect.left >= cell.left - 1 && rect.right <= cell.right + 1),
@@ -71,9 +69,8 @@ test('homepage stats fit at narrow sizes and between the desktop sidebars', asyn
       for (const stat of layout) {
         expect(stat.aligned && stat.fits, `stats fit at ${width}px with ${counts.join(' / ')}`).toBe(true);
       }
-      if (layout[0].row === layout[2].row) {
-        expect(Math.abs(layout[0].valueTop - layout[2].valueTop)).toBeLessThan(4);
-      }
+      expect(new Set(layout.map(stat => stat.row)).size).toBe(1);
+      expect(Math.abs(layout[0].valueTop - layout[2].valueTop)).toBeLessThan(4);
     }
   }
 });

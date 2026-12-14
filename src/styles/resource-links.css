@@ -50,7 +50,7 @@ html#digivated-root[data-ascii] body .rl-icon{inline-size:20px!important;block-s
 html#digivated-root[data-ascii] body .rl-card:is(:hover,:focus-visible) .rl-mono{border-color:var(--fl-line-hi)!important}
 html#digivated-root[data-ascii] body .rl-text{display:grid;gap:1px;min-width:0}
 html#digivated-root[data-ascii] body .rl-text strong{overflow:hidden;font-size:14px!important;font-weight:550!important;line-height:1.3!important;color:#f0f0f0!important;text-overflow:ellipsis;white-space:nowrap}
-html#digivated-root[data-ascii] body .rl-text small{overflow:hidden;font-family:var(--fl-mono)!important;font-size:10.5px!important;color:#777!important;text-overflow:ellipsis;white-space:nowrap}
+html#digivated-root[data-ascii] body .rl-text small{overflow:hidden;font-family:var(--fl-mono)!important;font-size:12px!important;color:#777!important;text-overflow:ellipsis;white-space:nowrap}
 html#digivated-root[data-ascii] body .rl-open{flex:none;margin-left:auto;font-size:13px!important;color:#5f5f5f!important;transition:color .2s,transform .25s cubic-bezier(.2,.8,.2,1)!important}
 html#digivated-root[data-ascii] body .rl-card:is(:hover,:focus-visible) .rl-open{color:var(--fl-ink)!important}
 

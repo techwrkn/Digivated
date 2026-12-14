@@ -15,7 +15,7 @@
   }
   .home-refresh .dg-hero-stats {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     margin: 0 !important;
   }
   .home-refresh .dg-hero-stat {
@@ -48,10 +48,6 @@
     font-variant-numeric: tabular-nums;
     line-height: 1.25;
     white-space: nowrap;
-  }
-  .home-refresh .dg-hero-stat.is-countdown dd {
-    display: grid;
-    gap: 5px;
   }
   .home-refresh .dg-week-bar {
     inline-size: min(100%, 135px);
@@ -218,13 +214,6 @@
     html[data-motion-ready] .home-refresh .dg-row :is(.dg-vote:hover, .dg-vote:focus-visible) .dg-vote-caret { translate: 0 -2px; }
   }
 
-  @media (max-width: 640px) {
-    .home-refresh .dg-hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .home-refresh .dg-hero-stat:nth-child(odd) {
-      border-inline-start: 0 !important;
-    }
-    .home-refresh .dg-hero-stat:nth-child(n+3) { border-block-start: 1px solid var(--fl-line) !important; }
-  }
   @media (max-width: 480px) {
     html[data-theme="daylight"] body.home-refresh .dg-rising-list { grid-template-columns: minmax(0, 1fr); }
     html[data-theme="daylight"] body.home-refresh .dg-row-upcoming { grid-template-columns: 40px minmax(0, 1fr) !important; }

@@ -443,7 +443,7 @@ test('last week pins ranked launches before newer entries and keeps them above e
   await expect(names).toHaveText(filtered);
 });
 
-test('the upcoming batch and countdown agree on Monday, November 23', async ({ page }) => {
+test('upcoming projects show their scheduled date without a homepage timer', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-22T15:00:00Z'));
   await page.route('**/api/projects*', route => route.fulfill({ json: { items: projects, next: null } }));
   await page.route('**/api/launches?view=upcoming', route => route.fulfill({ json: { items: [{
@@ -453,7 +453,7 @@ test('the upcoming batch and countdown agree on Monday, November 23', async ({ p
   }] } }));
   await page.route('**/missing-project-logo.webp', route => route.fulfill({ status: 404 }));
   await page.goto(base + '/');
-  await expect(page.locator('#queue-countdown')).toHaveAttribute('datetime', '2026-11-23T14:00:00.000Z');
+  await expect(page.locator('#queue-countdown, [data-countdown-fallback]')).toHaveCount(0);
   await expect(page.getByRole('region', { name: 'Launching next' })).toHaveAttribute('id', 'launching-next');
   await expect(page.getByRole('region', { name: 'Launching next' })).toContainText('Mon, Nov 23 · 9:00 AM Eastern');
   await expect(page.locator('#launching-next .dg-row').first()).toHaveCSS('background-color', 'rgb(255, 255, 255)');

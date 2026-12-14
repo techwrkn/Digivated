@@ -176,7 +176,7 @@
 #digivated-root body.platform .launch-pitch-copy { display: grid !important; gap: 3px !important; min-width: 0 !important; }
 #digivated-root body.platform .launch-pitch-copy > * { min-width: 0 !important; max-width: 100% !important; }
 #digivated-root body.platform .launch-pitch-copy b { font-size: 15px !important; font-weight: 720 !important; color: var(--ws-ink) !important; }
-#digivated-root body.platform .launch-pitch-copy small { font-size: 12.5px !important; color: var(--ws-muted) !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+#digivated-root body.platform .launch-pitch-copy small { font-size: 13px !important; color: var(--ws-muted) !important; white-space: normal !important; line-height: 1.4 !important; overflow-wrap: anywhere; }
 #digivated-root body.platform .launch-pitch-tags { display: flex !important; gap: 6px !important; margin-top: 3px !important; }
 #digivated-root body.platform .launch-pitch-tags i { font-style: normal !important; font-size: 11px !important; font-weight: 650 !important; padding: 3px 7px !important; border-radius: 6px !important; background: var(--ws-canvas) !important; color: var(--ws-muted) !important; white-space: nowrap !important; }
 #digivated-root body.platform .launch-pitch-tags i:first-child { background: var(--ws-accent-soft) !important; color: var(--ws-accent-ink) !important; }
