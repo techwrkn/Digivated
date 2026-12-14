@@ -100,7 +100,7 @@ test('touch devices keep static navigation and skip pointer effects', async ({ b
     await expect(page.getByRole('region', { name: 'This week’s launches' })).toBeVisible();
     await page.goto('http://127.0.0.1:4321/saved');
     await expect(page.getByRole('heading', { name: 'Saved items', exact: true })).toHaveCount(1);
-    await expect(page.getByRole('button', { name: 'Saved items (0)' })).toHaveCSS('color', 'rgb(255, 255, 255)');
+    await expect(page.getByRole('button', { name: 'Saved items (0)' })).toHaveCSS('color', 'rgb(18, 53, 80)');
     await expect(page.getByRole('button', { name: 'New collection' })).toHaveCSS('color', 'rgb(11, 11, 12)');
     await expect(page.getByRole('heading', { name: 'Nothing saved yet.' })).toBeVisible();
     await expect(page.getByLabel('Search saved items')).toBeHidden();
@@ -112,5 +112,26 @@ test('touch devices keep static navigation and skip pointer effects', async ({ b
     expect(effects).toEqual([]);
   } finally {
     await context.close();
+  }
+});
+
+for (const width of [320, 390, 1440]) test(`Community stays readable when selected at ${width}px`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 850 });
+  await page.goto('http://127.0.0.1:4321/community');
+  const mobile = width < 500;
+  if (mobile) {
+    const launch = page.locator('.dg-tabbar .is-launch .dg-tabbar-icon');
+    await expect(launch).toHaveCSS('background-color', 'rgb(203, 230, 255)');
+    await expect(launch.locator('svg')).toHaveCSS('color', 'rgb(18, 53, 80)');
+    await page.locator('.site-menu-trigger').click();
+  }
+  const nav = page.locator(mobile ? '#explore-navigation' : '.dg-rail-navigation');
+  const link = nav.getByRole('link', { name: 'Community', exact: true });
+  await expect(link).toHaveAttribute('aria-current', 'page');
+  await expect(link).toHaveCSS('background-color', 'rgb(217, 239, 255)');
+  await link.hover();
+  await expect(link).toHaveCSS('background-color', 'rgb(217, 239, 255)');
+  for (const part of ['span', 'svg']) {
+    await expect(link.locator(part)).toHaveCSS('color', 'rgb(18, 53, 80)');
   }
 });

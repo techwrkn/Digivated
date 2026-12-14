@@ -1,6 +1,6 @@
 ---
 import { primaryLinks, workspaceLinks, moreLinks, isNavigationCurrent } from '../data/site-navigation.mjs';
-import UiIcon from './UiIcon.astro';
+import NavigationIcon from './NavigationIcon.astro';
 
 const { path } = Astro.props;
 const icons: Record<string, string> = {
@@ -26,7 +26,7 @@ const moreOpen = moreLinks.some(([href]) => isNavigationCurrent(path, href));
       {primaryLinks.map(([href, label]) => (
         <li>
           <a href={href} aria-current={isNavigationCurrent(path, href) ? 'page' : undefined}>
-            <UiIcon name={icons[href]} size={18}/><span translate={href === '/threads' ? 'no' : undefined}>{label}</span>
+            <NavigationIcon name={icons[href]} size={18}/><span translate={href === '/threads' ? 'no' : undefined}>{label}</span>
           </a>
         </li>
       ))}
@@ -38,13 +38,13 @@ const moreOpen = moreLinks.some(([href]) => isNavigationCurrent(path, href));
         {workspaceLinks.map(([href, label]) => (
           <li class:list={{ 'has-sections': href === '/dashboard' && inDashboard }}>
             <a href={href} aria-current={href !== '/dashboard' && isNavigationCurrent(path, href) ? 'page' : undefined}>
-              <UiIcon name={icons[href]} size={18}/><span>{label}</span>
+              <NavigationIcon name={icons[href]} size={18}/><span>{label}</span>
             </a>
             {href === '/dashboard' && inDashboard && (
               <ul class="navigation-sections" aria-label="Dashboard pages">
                 {dashboardSections.map(section => (
                   <li><a href={section.href} data-account-link={section.tab} aria-current={section.current || (path === '/dashboard' && section.tab === 'projects') ? 'page' : undefined}>
-                    <UiIcon name={section.icon} size={16}/><span>{section.label}</span>
+                    <NavigationIcon name={section.icon} size={16}/><span>{section.label}</span>
                   </a></li>
                 ))}
               </ul>
@@ -55,11 +55,11 @@ const moreOpen = moreLinks.some(([href]) => isNavigationCurrent(path, href));
   </li>
   <li class="navigation-more">
     <details open={moreOpen} data-navigation-more>
-      <summary><UiIcon name="more" size={18}/><span>More</span><span class="navigation-more-chevron" aria-hidden="true"><UiIcon name="chevron" size={14}/></span></summary>
+      <summary><NavigationIcon name="more" size={18}/><span>More</span><span class="navigation-more-chevron" aria-hidden="true"><NavigationIcon name="chevron" size={14}/></span></summary>
       <ul class="navigation-more-list">
         {moreLinks.map(([href, label]) => (
           <li><a href={href} aria-current={isNavigationCurrent(path, href) ? 'page' : undefined}>
-            <UiIcon name={icons[href]} size={18}/><span>{label}</span>
+            <NavigationIcon name={icons[href]} size={18}/><span>{label}</span>
           </a></li>
         ))}
       </ul>

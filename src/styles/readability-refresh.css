@@ -96,7 +96,7 @@
   #project-form :is(#launch-fresh,#manual-launch):hover { color:var(--sky-link) !important; text-decoration:underline !important; }
   #project-form :is(#project-import,.submission-review > button[type=submit]:enabled) {
     color:var(--sky-ink) !important; background:var(--sky-action) !important;
-    border:1px solid var(--sky-edge) !important; border-radius:16px !important;
+    border:1px solid var(--sky-line) !important; border-radius:16px !important;
     box-shadow:var(--sky-shadow) !important;
     font-weight:700 !important; font-size:16px !important; min-height:50px !important;
   }
@@ -157,7 +157,7 @@
   .fl-dash .fl-pill[data-tone=warn] { color:#814806 !important; }
   .maker-navigation .maker-navigation-launch {
     background:var(--sky-action) !important; color:var(--sky-ink) !important;
-    border:1px solid var(--sky-edge) !important; box-shadow:0 2px var(--sky-edge) !important;
+    border:1px solid var(--sky-line) !important; box-shadow:var(--sky-shadow) !important;
     min-height:44px !important;
   }
   .maker-navigation .maker-navigation-launch:hover { background:var(--sky-tint) !important; }

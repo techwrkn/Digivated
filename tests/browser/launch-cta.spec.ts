@@ -4,7 +4,7 @@ const base = 'http://127.0.0.1:4321';
 const heroLink = '.dg-home-hero .dg-launch-cta';
 
 for (const width of [320, 390, 1440]) {
-  test(`the Launch My Product rocket stays readable and opens /launch at ${width}px`, async ({ browser }) => {
+  test(`the Launch My Product arrow stays readable and opens /launch at ${width}px`, async ({ browser }) => {
     const context = await browser.newContext({
       viewport: { width, height: 900 },
       isMobile: width < 500,
@@ -41,26 +41,26 @@ for (const width of [320, 390, 1440]) {
   });
 }
 
-test('the rocket lifts on hover and keyboard focus, without shifting the button', async ({ page }) => {
+test('the arrow lifts on hover and keyboard focus, without shifting the button', async ({ page }) => {
   await page.goto(base + '/');
   const link = page.locator(heroLink);
-  const rocket = link.locator('svg');
+  const arrow = link.locator('svg');
   // Measure hover movement only after the hero has finished sliding into place.
   await page.locator('.dg-home-hero .dg-hero-actions').evaluate(async actions => {
     await document.fonts.ready;
     await Promise.all(actions.getAnimations().map(animation => animation.finished));
   });
   const original = await link.boundingBox();
-  await expect(link).toHaveCSS('background-image', /linear-gradient/);
-  await expect(link).toHaveCSS('color', 'rgb(60, 36, 28)');
+  await expect(link).toHaveCSS('background-color', 'rgb(203, 230, 255)');
+  await expect(link).toHaveCSS('color', 'rgb(18, 53, 80)');
   await link.hover();
-  await expect(rocket).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 2, -2)');
+  await expect(arrow).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 2, -2)');
   expect(await link.boundingBox()).toEqual(original);
   await page.mouse.move(0, 0);
   await page.keyboard.press('Tab');
   await link.focus();
   await expect(link).toHaveCSS('outline-style', 'solid');
-  await expect(rocket).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 2, -2)');
+  await expect(arrow).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 2, -2)');
   await expect(link).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(base + '/launch');
@@ -70,10 +70,10 @@ test('reduced motion and forced colors keep the native link usable', async ({ pa
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(base + '/');
   const link = page.locator(heroLink);
-  const rocket = link.locator('svg');
+  const arrow = link.locator('svg');
   await link.hover();
-  await expect(rocket).toHaveCSS('transform', 'none');
-  expect(await rocket.evaluate(node => Math.max(...getComputedStyle(node).transitionDuration.split(',').map(parseFloat)))).toBeLessThan(.001);
+  await expect(arrow).toHaveCSS('transform', 'none');
+  expect(await arrow.evaluate(node => Math.max(...getComputedStyle(node).transitionDuration.split(',').map(parseFloat)))).toBeLessThan(.001);
   await page.emulateMedia({ forcedColors: 'active' });
   await expect(link).toBeVisible();
   await expect(link.locator('svg')).toBeHidden();

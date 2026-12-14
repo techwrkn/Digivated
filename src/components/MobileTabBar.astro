@@ -1,6 +1,6 @@
 ---
 import { isNavigationCurrent } from '../data/site-navigation.mjs';
-import UiIcon from './UiIcon.astro';
+import NavigationIcon from './NavigationIcon.astro';
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const tabs = [
   ['/', 'Home', 'home'],
@@ -13,7 +13,7 @@ const tabs = [
 <nav class="dg-tabbar" aria-label="Quick navigation">
   {tabs.map(([href, label, icon]) => (
     <a href={href} class:list={{ 'is-launch': href === '/launch' }} aria-current={isNavigationCurrent(path, href) ? 'page' : undefined}>
-      <span class="dg-tabbar-icon"><UiIcon name={icon} size={href === '/launch' ? 20 : 21}/>{href === '/dashboard' ? <span class="dg-tab-count" data-account-unread hidden></span> : null}</span>
+      <span class="dg-tabbar-icon"><NavigationIcon name={icon} size={href === '/launch' ? 20 : 21}/>{href === '/dashboard' ? <span class="dg-tab-count" data-account-unread hidden></span> : null}</span>
       <span class="dg-tabbar-label" translate={href === '/threads' ? 'no' : undefined}>{label}</span>
     </a>
   ))}
