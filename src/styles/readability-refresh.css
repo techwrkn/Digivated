@@ -177,6 +177,7 @@
     text-decoration-color:#c99d75 !important; text-underline-offset:4px; font-size:14px !important; font-weight:600 !important;
   }
   .launch-resources a:hover, .launch-plan-list a:hover { color:#793909 !important; text-decoration-color:currentColor !important; }
+  .launch-plan-list a { gap:5px; }
   .launch-plan-list { border-top:1px solid #e8e5e2 !important; padding-top:10px; }
   .launch-plan-list > div { display:grid; grid-template-columns:1fr 1.6fr auto; gap:8px; padding-block:7px; align-items:center; font-size:14px; }
   .launch-plan-list span { color:#56515e !important; font-size:13px !important; }
