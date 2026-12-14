@@ -143,3 +143,37 @@ for (const width of [320, 390, 1440]) test(`Community stays readable when select
     await expect(link.locator(part)).toHaveCSS('color', 'rgb(18, 53, 80)');
   }
 });
+
+test('rockets fade during ascent and reset invisibly on both launch yards', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.route('**/api/**', route => route.fulfill({ json: { items: [], next: null } }));
+  await page.goto(base + '/');
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const rocket = page.locator('.rise-svg:visible .rise-rocket').first();
+    const frames = await rocket.evaluate(node => {
+      const flight = node.getAnimations()[0];
+      flight.pause();
+      const { delay, duration } = flight.effect!.getTiming();
+      return [.46, .64, .69, .73, .76, .77, .83].map(progress => {
+        flight.currentTime = delay + Number(duration) * progress;
+        return { opacity: Number(getComputedStyle(node).opacity), y: node.getBoundingClientRect().top };
+      });
+    });
+    const [pad, early, mid, late, gone, reset, ready] = frames;
+    expect(pad.opacity).toBe(1);
+    expect(early.opacity).toBeLessThan(pad.opacity);
+    expect(mid.opacity).toBeLessThan(early.opacity);
+    expect(late.opacity).toBeLessThan(mid.opacity);
+    expect(late.opacity).toBeGreaterThan(0);
+    expect(late.y).toBeLessThan(early.y);
+    expect(gone.opacity).toBeCloseTo(0);
+    expect(reset.opacity).toBeCloseTo(0);
+    expect(ready.opacity).toBeCloseTo(1);
+    expect(ready.y).toBeCloseTo(pad.y, 0);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(rocket).toHaveCSS('animation-name', 'none');
+    await expect(rocket).toHaveCSS('opacity', '1');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+  }
+});

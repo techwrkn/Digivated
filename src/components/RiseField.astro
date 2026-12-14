@@ -105,6 +105,17 @@ const wide = build(96, 13, 11, [0.1, 0.90], t => 1.2 + 6 * Math.pow(Math.abs(t *
 <div class="rise-field" aria-hidden="true">
   {[['is-compact', compact], ['is-wide', wide]].map(([variant, field]: any) => (
     <svg class={`rise-svg ${variant}`} viewBox={`0 0 ${field.width} ${field.height}`} preserveAspectRatio="xMidYMax meet" focusable="false">
+      <!-- Keep the mist still as the nose, body and exhaust pass through it. -->
+      <defs>
+        <linearGradient id={`mist-${variant}`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="48">
+          <stop stop-color="white" stop-opacity="0" />
+          <stop offset=".5" stop-color="white" stop-opacity=".38" />
+          <stop offset="1" stop-color="white" />
+        </linearGradient>
+        <mask id={`flight-${variant}`} maskUnits="userSpaceOnUse" x="0" y="0" width={field.width} height={field.height}>
+          <rect width={field.width} height={field.height} fill={`url(#mist-${variant})`} />
+        </mask>
+      </defs>
       <!-- A tiny solar satellite crosses the clear strip above the rooftops. -->
       <g class="rise-satellite">
         <g transform="translate(0 13) rotate(-18)">
@@ -117,7 +128,7 @@ const wide = build(96, 13, 11, [0.1, 0.90], t => 1.2 + 6 * Math.pow(Math.abs(t *
         <rect class={`rise-cell is-${cell.kind}`} x={cell.x} y={cell.y} width={SIZE} height={SIZE} rx="1.5" style={`--d:${cell.d}ms`} />
       ))}
       {field.rockets.map((rocket: Rocket) => (
-        <g style={`--launch:${rocket.delay}ms`}>
+        <g mask={`url(#flight-${variant})`} style={`--launch:${rocket.delay}ms`}>
           {[0, 1, 2].map(i => (
             <rect class="rise-light" x={rocket.x + (i+1)*STEP} y={rocket.y + PAD_HEIGHT*STEP} width={SIZE} height={SIZE} rx="1.5" style={`--offset:${i * 420}ms`} />
           ))}
@@ -212,8 +223,9 @@ const wide = build(96, 13, 11, [0.1, 0.90], t => 1.2 + 6 * Math.pow(Math.abs(t *
     0%, 40% { opacity: 1; transform: translateY(0); }
     43% { transform: translateY(-1px); }
     46% { transform: translateY(0); }
-    75% { opacity: 1; transform: translateY(-150px); }
-    76% { opacity: 0; transform: translateY(-160px); }
+    /* Fade independently of the accelerating climb, then reset while invisible. */
+    61% { opacity: 1; animation-timing-function: ease-in-out; }
+    76% { opacity: 0; transform: translateY(-115px); }
     77% { opacity: 0; transform: translateY(6px); }
     83% { opacity: 1; transform: translateY(0); }
     100% { opacity: 1; transform: translateY(0); }
