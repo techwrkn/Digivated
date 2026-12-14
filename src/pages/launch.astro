@@ -18,8 +18,14 @@ const pricingBlurbs = {
 <Platform title="Launch your product" description="Submit your product to Digivated. Launch free on Monday with a verified badge, or go live instantly with Starter or Pro.">
   <div class="submission-maker-navigation" id="submission-maker-navigation" hidden><MakerNavigation submitting/></div>
   <header class="page-intro submission-intro">
+    <p class="launch-kicker"><span class="launch-kicker-dot" aria-hidden="true"></span>Free launches go live every Monday at 9 AM ET</p>
     <h1>New launch</h1>
-    <p class="lede">Start with your product link. <a href="/how-to-launch">See how a launch works</a> or <a href="/how-to-launch#ai-assisted-launch">launch with AI help</a>.</p>
+    <p class="lede">Paste your product link and we’ll draft the listing for you. Review it, pick how you launch, and get in front of builders. <a href="/how-to-launch">See how a launch works</a> or <a href="/how-to-launch#ai-assisted-launch">launch with AI help</a>.</p>
+    <ol class="launch-howto" aria-label="What happens next">
+      <li><span class="launch-howto-num" aria-hidden="true">1</span><span class="launch-howto-copy"><b>Paste your link</b><small>We fill in your listing for you.</small></span></li>
+      <li><span class="launch-howto-num" aria-hidden="true">2</span><span class="launch-howto-copy"><b>Review and choose</b><small>Free with a badge, or instant from $3.</small></span></li>
+      <li><span class="launch-howto-num" aria-hidden="true">3</span><span class="launch-howto-copy"><b>Go live</b><small>Free launches publish Monday, 9 AM ET.</small></span></li>
+    </ol>
   </header>
 
   <div class="submission-layout submission-workspace">
@@ -190,6 +196,21 @@ const pricingBlurbs = {
     </form>
 
     <aside class="submission-rail">
+    <section class="launch-pitch" aria-labelledby="launch-pitch-title">
+      <p class="launch-pitch-kicker" id="launch-pitch-title">What your launch gets</p>
+      <div class="launch-pitch-card" aria-hidden="true">
+        <span class="launch-pitch-logo">Y</span>
+        <span class="launch-pitch-copy"><b>Your product</b><small>Your one-line pitch.</small><span class="launch-pitch-tags"><i>Launching Monday</i></span></span>
+        <span class="launch-pitch-vote">▲<b>0</b></span>
+      </div>
+      <ul class="launch-pitch-list">
+        <li><span class="launch-pitch-icon" aria-hidden="true"><UiIcon name="home" size={15}/></span><span><b>On the homepage</b> during your launch week</span></li>
+        <li><span class="launch-pitch-icon" aria-hidden="true"><UiIcon name="comment" size={15}/></span><span><b>Upvotes and feedback</b> from other builders</span></li>
+        <li><span class="launch-pitch-icon" aria-hidden="true"><UiIcon name="chart" size={15}/></span><span><b>Launch analytics</b> for views, visits and votes</span></li>
+        <li><span class="launch-pitch-icon" aria-hidden="true"><UiIcon name="bookmark" size={15}/></span><span><b>Stays listed</b> in the directory afterwards</span></li>
+      </ul>
+      <p class="launch-pitch-price"><span><b>Free</b> with a badge</span><span><b>Instant</b> from $3</span></p>
+    </section>
     <details hidden class="submission-preview-panel submission-disclosure">
       <summary><span>Preview your public listing</span><UiIcon name="chevron" size={16}/></summary>
       <p class="submission-rail-kicker">This is the card on the directory.</p>
