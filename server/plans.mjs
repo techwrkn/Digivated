@@ -13,7 +13,7 @@ export const accountPlanKey = id => `digivated:account-plan:${id}`;
 // Returns { plan, checkFailed }. Uses a 5 minute cache; the webhook refreshes it
 // the moment a purchase, refund or dispute lands. If storage can't be reached,
 // falls back to the last known plan (kept 7 days), else free.
-export async function resolvePlan({ account, redis, fresh = false, env = process.env }) {
+export async function resolvePlan({ account, redis, fresh = false, requireCurrent = false, env = process.env }) {
   // This is an owner-configured complimentary entitlement, not a Stripe purchase.
   // Match only the immutable account ID from verified authentication. Never cache
   // the grant as a paid plan, so removing the setting revokes it immediately.
@@ -21,6 +21,9 @@ export async function resolvePlan({ account, redis, fresh = false, env = process
   if (typeof complimentaryId === 'string' &&
       /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(complimentaryId) &&
       account.id === complimentaryId) return { plan: 'member', checkFailed: false };
+  // A future publication needs current entitlement. Storage errors must leave
+  // the job pending for retry, never grant access from a stale cache.
+  if (requireCurrent) return { plan: await stripePlanFor(redis, account.id), checkFailed: false };
   let cached = null;
   try { cached = JSON.parse(await redis(['GET', accountPlanKey(account.id)]) || 'null'); } catch { cached = null; }
   if (!fresh && cached?.plan && Date.now() - Number(cached.checkedAt) < FRESH_MS) return { plan: planOf(cached.plan).id, checkFailed: false };

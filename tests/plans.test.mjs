@@ -106,3 +106,30 @@ test('a paid schedule waits for the selected Eastern date without a badge', { sk
   assert.equal(await publishQueued(redis, record, time - 1, { quiet: true }), null);
   assert.ok(await publishQueued(redis, record, time, { quiet: true }));
 });
+
+test('a refunded schedule needs a badge and a failed plan read stays queued', { skip: !live }, async () => {
+  const { publishQueued, QUEUE } = await import('../server/launch-queue.mjs');
+  const redis = testRedis(12); await flush(redis);
+  const account = { id: 'refundaccount', email: 'refund@example.com' };
+  const launchAt = '2032-07-04T13:00:00.000Z';
+  const { data } = await send(redis, new Set([account.id]), account, {
+    ...project(account.email, 1), submissionType: 'instant', scheduleLaunch: true, launchAt,
+  });
+  const key = 'digivated:submission:' + data.id;
+  const record = JSON.parse(await redis(['GET', key]));
+  const time = Date.parse(launchAt);
+  const unavailable = command => command[0] === 'SMEMBERS' ? Promise.reject(Error('Unavailable')) : redis(command);
+  await assert.rejects(publishQueued(unavailable, record, time), /Unavailable/);
+  assert.equal(Number(await redis(['ZSCORE', QUEUE, data.id])), time);
+  await applyStripeEvent({ type: 'charge.refunded', data: { object: {
+    payment_intent: 'pi_refundaccount', refunded: true, amount_refunded: 300,
+  } } }, redis);
+  assert.equal(await publishQueued(redis, record, time, { quiet: true }), null);
+  const pending = JSON.parse(await redis(['GET', key]));
+  assert.equal(pending.status, 'pending');
+  assert.equal(pending.plan, 'free');
+  assert.equal(pending.launch.planApprovedAt, undefined);
+  assert.equal(pending.launch.scheduledAt, launchAt);
+  assert.equal(await redis(['ZSCORE', QUEUE, data.id]), null);
+  assert.equal(await redis(['GET', 'digivated:public:submission:' + data.id]), null);
+});
