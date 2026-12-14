@@ -351,3 +351,24 @@ test('narrow dashboard cards keep all badge actions inside the card', async ({pa
     });
   })).toBe(true);
 });
+
+test('badge examples and AI instructions are readable in the original HTML',async({browser})=>{
+  const page=await browser.newPage({javaScriptEnabled:false});
+  try {
+    for (const route of ['/badges','/how-to-launch']) {
+      await page.goto(base+route);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href','https://digivated.com'+route);
+      await expect(page.locator('h1')).toHaveCount(1);
+      expect((await page.title()).match(/Digivated/g)).toHaveLength(1);
+      if (route==='/badges') {
+        await expect(page.locator('.listed-preview:visible')).toHaveCount(4);
+        await page.locator('a[href="/how-to-launch#ai-assisted-badge"]').click();
+        await expect(page.locator('#ai-assisted-badge')).toBeInViewport();
+      } else {
+        await page.getByText('Badge prompt',{exact:true}).click();
+        await expect(page.locator('#badge-assistant-prompt')).toBeVisible();
+        await expect(page.locator('#ai-assisted-badge [data-copy-task]')).toBeHidden();
+      }
+    }
+  } finally { await page.close(); }
+});
