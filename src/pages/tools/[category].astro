@@ -1,9 +1,8 @@
 ---
 import ToolMark from '../../components/ToolMark.astro';
 import Platform from '../../layouts/Platform.astro';
+import '../../styles/pages/directory.css';
 import { resourceGroups, resourceLinkCount } from '../../data/link-resources.mjs';
-import '../../styles/all-time-directory.css';
-import '../../styles/resource-links.css';
 export function getStaticPaths() {
   return resourceGroups.map(group => ({ params: { category: group.slug }, props: { group } }));
 }
@@ -12,7 +11,7 @@ const nice = new Intl.NumberFormat('en-US');
 const parts = link => { const url = new URL(link.href); return { name: url.hostname.replace(/^www\./, ''), path: url.pathname === '/' ? '' : url.pathname.replace(/\/$/, '') }; };
 const description = `${nice.format(group.links.length)} handpicked ${group.title} tools and sites for designers, makers and founders on Digivated. Upvote the ones that helped you.`;
 ---
-<Platform title={`${group.title} tools`} description={description} canonicalPath={`/tools/${group.slug}`}>
+<Platform rail={false} width="wide" title={`${group.title} tools`} description={description} canonicalPath={`/tools/${group.slug}`}>
 <div class="rl" data-link-directory data-link-locked>
   <section class="dg-hero" aria-labelledby="links-title">
     <div class="dg-hero-copy">

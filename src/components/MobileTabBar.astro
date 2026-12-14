@@ -1,21 +1,21 @@
 ---
+// Phone tab bar. Submit sits in the middle as the one dark button.
 import { isNavigationCurrent } from '../data/site-navigation.mjs';
-import LaunchRocket from './LaunchRocket.astro';
-import NavigationIcon from './NavigationIcon.astro';
+import Icon from './Icon.astro';
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const tabs = [
-  ['/', 'Home', 'home'],
+  ['/', 'Launches', 'launches'],
   ['/discover', 'Directory', 'grid'],
-  ['/launch', 'Launch', 'plus'],
-  ['/threads', 'Threads', 'comment'],
-  ['/dashboard', 'Account', 'profile'],
+  ['/launch', 'Submit', 'plus'],
+  ['/threads', 'Threads', 'threads'],
+  ['/dashboard', 'Account', 'user'],
 ];
 ---
-<nav class="dg-tabbar" aria-label="Quick navigation">
+<nav class="tabbar" aria-label="Quick navigation">
   {tabs.map(([href, label, icon]) => (
-    <a href={href} class:list={{ 'is-launch': href === '/launch' }} aria-current={isNavigationCurrent(path, href) ? 'page' : undefined}>
-      <span class="dg-tabbar-icon">{href === '/launch' ? <LaunchRocket size={21}/> : <NavigationIcon name={icon} size={21}/>}{href === '/dashboard' ? <span class="dg-tab-count" data-account-unread hidden></span> : null}</span>
-      <span class="dg-tabbar-label" translate={href === '/threads' ? 'no' : undefined}>{label}</span>
+    <a href={href} class:list={{ 'is-submit': href === '/launch' }} aria-current={isNavigationCurrent(path, href) ? 'page' : undefined}>
+      <span class="tabbar-icon"><Icon name={icon} size={href === '/launch' ? 20 : 21}/>{href === '/dashboard' ? <span class="tabbar-count" data-account-unread hidden></span> : null}</span>
+      <span class="tabbar-label" translate={href === '/threads' ? 'no' : undefined}>{label}</span>
     </a>
   ))}
 </nav>

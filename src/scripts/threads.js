@@ -466,7 +466,7 @@ async function newPage() {
 
 const topics = $('.dg-forum-topics');
 if (topics) {
-  const narrow = matchMedia('(max-width: 760px)');
+  const narrow = matchMedia('(max-width: 1100px)');
   const syncTopics = () => { topics.open = !narrow.matches; };
   syncTopics();
   narrow.addEventListener('change', syncTopics);

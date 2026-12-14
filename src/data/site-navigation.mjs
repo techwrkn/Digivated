@@ -1,31 +1,42 @@
-// Shared by the desktop rail and the phone drawer.
+// One navigation, shared by the desktop sidebar and the phone drawer.
+// Each entry: [href, label, icon] (icons from src/lib/line-icons.mjs).
 export const primaryLinks = [
-  ['/', 'Home'],
-  ['/discover', 'Directory'],
-  ['/news', 'News'],
-  ['/threads', 'Threads'],
-  ['/community', 'Community'],
+  ['/', 'Launches', 'launches'],
+  ['/discover', 'Directory', 'grid'],
+  ['/categories', 'Categories', 'tag'],
+  ['/news', 'News', 'news'],
+  ['/threads', 'Threads', 'threads'],
+  ['/community', 'Community', 'community'],
+  ['/tools', 'Tools', 'tools'],
 ];
 export const workspaceLinks = [
-  ['/dashboard', 'Dashboard'],
-  ['/saved', 'Saved items'],
-  ['/points', 'Feedback Points'],
+  ['/launch', 'Submit launch', 'plus-circle'],
+  ['/dashboard', 'My launches', 'folder'],
+  ['/saved', 'Saved', 'bookmark'],
+  ['/points', 'Feedback Points', 'award'],
 ];
 export const moreLinks = [
-  ['/tools', 'Tools'],
-  ['/how-to-launch', 'How to launch'],
-  ['/pricing', 'Pricing'],
-  ['/faq', 'FAQ'],
+  ['/how-to-launch', 'How to launch', 'rocket'],
+  ['/pricing', 'Pricing', 'pricing'],
+  ['/faq', 'FAQ', 'help'],
+  ['/about', 'About', 'about'],
+];
+// Sections of the maker dashboard, shown under "My launches" while you are in it.
+export const dashboardSections = [
+  { href: '/dashboard', label: 'Overview', icon: 'dashboard', tab: 'projects' },
+  { href: '/dashboard?tab=analytics', label: 'Analytics', icon: 'chart', tab: 'analytics' },
+  { href: '/dashboard?tab=profile', label: 'Profile', icon: 'user', tab: 'profile' },
+  { href: '/dashboard?tab=settings', label: 'Settings', icon: 'settings', tab: 'settings' },
 ];
 export function isNavigationCurrent(path, href) {
   return !href.includes('?') && (
     path === href || (href !== '/' && path.startsWith(href + '/')) ||
-    (href === '/discover' && (path === '/categories' || path.startsWith('/categories/') || path === '/projects' || path === '/launch-template' || path.startsWith('/projects/'))) ||
-    (href === '/tools' && path.startsWith('/tools/')) ||
-    (href === '/pricing' && ['/membership', '/products', '/promote', '/founding-members'].includes(path))
+    (href === '/discover' && (path === '/projects' || path === '/launch-template' || path.startsWith('/projects/'))) ||
+    (href === '/tools' && (path.startsWith('/tools/') || path.startsWith('/resources/'))) ||
+    (href === '/pricing' && ['/membership', '/products', '/promote', '/founding-members', '/checkout/success', '/checkout/canceled'].includes(path))
   );
 }
-// Essential footer shortcuts.
+// Footer shortcuts (kept short: the sidebar already lists every section).
 export const footerGroups = [
   { title: 'Explore', links: [['/categories', 'Categories'], ['/projects', 'All projects'], ['/community', 'Community'], ['/pricing', 'Pricing']] },
   { title: 'Makers', links: [['/launch', 'Submit a product'], ['/how-to-launch', 'How to launch'], ['/badges', 'Embed badges'], ['/dashboard?tab=settings', 'Email settings']] },

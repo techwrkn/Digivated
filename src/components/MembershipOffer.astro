@@ -2,16 +2,17 @@
 import Platform from '../layouts/Platform.astro';
 import UiIcon from './UiIcon.astro';
 import { PLANS } from '../lib/plans.mjs';
-import '../styles/membership.css';
+import '../styles/pages/pricing.css';
 
 const no = 'Not included';
 ---
-<Platform canonicalPath="/pricing" title="Pricing: free and one-time launch plans" description="Launch one project free on Digivated. Starter is $3 once for up to three projects, and Pro is $5 once for unlimited projects. No subscription.">
+<Platform rail={false} width="wide" canonicalPath="/pricing" title="Pricing: free and one-time launch plans" description="Launch one project free on Digivated. Starter is $3 once for up to three projects, and Pro is $5 once for unlimited projects. No subscription.">
 <div class="shop">
   <section class="dg-hero shop-hero" aria-labelledby="shop-title">
     <div class="dg-hero-copy">
-      <h1 id="shop-title">Pricing</h1>
-      <p class="dg-hero-lede">Launch your first project for free. Upgrade when you need more room.</p>
+      <p class="eyebrow">Pricing</p>
+      <h1 id="shop-title">Simple, one-time pricing</h1>
+      <p class="dg-hero-lede">Launch your first project for free. Pay once when you want more room and a gold verified listing.</p>
     </div>
     <ul class="shop-assurances" aria-label="How paying works">
       <li><UiIcon name="check" size={16}/>Pay once, no subscription</li>
@@ -46,6 +47,7 @@ const no = 'Not included';
       <p class="shop-list-title">Includes</p>
       <ul class="shop-list">
         <li><UiIcon name="check" size={16}/><span>{PLANS.starter.limit} projects at a time</span></li>
+        <li><UiIcon name="check" size={16}/><span>Gold verified listing</span></li>
         <li><UiIcon name="check" size={16}/><span>Promotional post on X</span></li>
         <li><UiIcon name="check" size={16}/><span>No badge required</span></li>
       </ul>
@@ -61,6 +63,7 @@ const no = 'Not included';
       <p class="shop-list-title">Everything in Starter, plus</p>
       <ul class="shop-list membership-benefits">
         <li><UiIcon name="check" size={16}/><span>Unlimited projects</span></li>
+        <li><UiIcon name="check" size={16}/><span>Gold verified listing</span></li>
         <li><UiIcon name="check" size={16}/><span>Promotional post on X</span></li>
         <li><UiIcon name="check" size={16}/><span>1on1 Verified Direct Product Feedback</span></li>
       </ul>
@@ -84,9 +87,11 @@ const no = 'Not included';
           <tr><th scope="row">Projects at a time</th><td>{PLANS.free.limit}</td><td>{PLANS.starter.limit}</td><td class="is-pro">Unlimited</td></tr>
           <tr><th scope="row">When it goes live</th><td>Instant or scheduled</td><td>Instant or scheduled</td><td class="is-pro">Instant or scheduled</td></tr>
           <tr><th scope="row">Digivated badge on your site</th><td>Required</td><td>Not needed</td><td class="is-pro">Not needed</td></tr>
+          <tr><th scope="row">Share products you didn’t make</th><td>After a quick review</td><td>Instant</td><td class="is-pro">Instant</td></tr>
         </tbody>
         <tbody>
           <tr class="shop-compare-group"><th scope="rowgroup">Promotion</th><td></td><td></td><td class="is-pro"></td></tr>
+          <tr><th scope="row">Gold verified listing</th><td class="is-no"><span aria-hidden="true">–</span><span class="sr-only">{no}</span></td><td class="is-yes"><UiIcon name="check" size={18}/><span class="sr-only">Included</span></td><td class="is-pro is-yes"><UiIcon name="check" size={18}/><span class="sr-only">Included</span></td></tr>
           <tr><th scope="row">Promotional post on X</th><td class="is-no"><span aria-hidden="true">–</span><span class="sr-only">{no}</span></td><td class="is-yes"><UiIcon name="check" size={18}/><span class="sr-only">Included</span></td><td class="is-pro is-yes"><UiIcon name="check" size={18}/><span class="sr-only">Included</span></td></tr>
           <tr><th scope="row">1on1 Verified Direct Product Feedback</th><td class="is-no"><span aria-hidden="true">–</span><span class="sr-only">{no}</span></td><td class="is-no"><span aria-hidden="true">–</span><span class="sr-only">{no}</span></td><td class="is-pro">One project</td></tr>
         </tbody>
@@ -112,6 +117,14 @@ const no = 'Not included';
       <details>
         <summary>Is this a subscription?</summary>
         <p>No. Pay once for Starter or Pro.</p>
+      </details>
+      <details>
+        <summary>What is a gold verified listing?</summary>
+        <p>Starter and Pro launches get a gold row with a verified seal on the board, in the directory and on their page, so people can tell a paid launch at a glance.</p>
+      </details>
+      <details>
+        <summary>Can I submit a product I didn’t make?</summary>
+        <p>Yes. Choose “Someone else made it” when you submit. It shows as “Submitted by” you, with no maker credited. Free shares get a quick review before they go live.</p>
       </details>
       <details>
         <summary>What can I publish?</summary>

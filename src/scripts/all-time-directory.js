@@ -6,7 +6,7 @@ import { projectFeedbackHref, projectVisitHref, setProjectLink } from '../lib/pr
 import { safeSearchHref } from '../lib/discovery-search.mjs';
 import { categoryFromLink } from '../lib/project-taxonomy.mjs';
 import { DIRECTORY_SORTS, sortKeys, filterProjects, sortProjects, sectionLabel, categoryCounts, directoryBoost } from '../lib/directory-sort.mjs';
-import { projectMarks } from '../lib/project-marks.mjs';
+import { appendMarks, rowClass, categoryChip, domainPart, byline, commentsPart, svg } from './launch-row-parts.js';
 import { projectLogo } from './project-logo.js';
 import { showToast } from './motion.js';
 import { emptyState } from './empty-state.js';
@@ -24,14 +24,6 @@ const number = new Intl.NumberFormat('en-US');
 
 const el = (tag, text, className) => { const node = document.createElement(tag); if (text != null) node.textContent = text; if (className) node.className = className; return node; };
 
-// Membership projects show the Digivated member mark (not a generic "featured").
-const memberBadge = () => { const badge = el('span', null, 'dg-badge dg-badge-member'); badge.title = 'Digivated Pro'; badge.append(el('span', null, 'dg-member-mark'), 'Pro'); return badge; };
-const markBadge = key => {
-  if (key === 'member') return memberBadge();
-  const rising = key === 'rising';
-  return el('span', rising ? '↗ Rising' : key === 'fresh' ? 'New this week' : 'Spot', rising ? 'dg-badge dg-badge-boost' : 'dg-badge');
-};
-const appendMarks = (title, project) => { for (const key of projectMarks(project)) title.append(markBadge(key)); };
 const icon = name => { const t = document.createElement('template'); t.innerHTML = cardIconMarkup(name); return t.content.firstElementChild; };
 const local = value => { const href = safeSearchHref(value); return href && href.startsWith('/') ? href : ''; };
 const outbound = projectVisitHref;
@@ -110,7 +102,7 @@ if (root) {
 
   // ---------- Rows ----------
   function row(p, index, rank) {
-    const li = el('li', null, 'dg-row dg-dir-row dg-project-tile');
+    const li = el('li', null, rowClass('dg-row dg-dir-row dg-project-tile', p));
     li.dataset.project = ''; li.dataset.projectId = p.id; li.dataset.projectName = p.name; li.dataset.projectViewsTotal = String(Number(p.views) || 0);
     li.id = 'project-' + p.id;
     li.style.setProperty('--i', String(Math.min(index, 12)));
@@ -126,7 +118,8 @@ if (root) {
     appendMarks(title, p);
     main.append(title, el('p', p.description || 'Explore this project and meet its maker.', 'dg-tagline'));
     const meta = el('p', null, 'dg-meta');
-    meta.append(el('span', p.category || 'Project'));
+    meta.append(categoryChip(p.category));
+    const site = domainPart(p.url); if (site) meta.append(site);
     const boost = state.sort === 'top' ? directoryBoost(p) : 0;
     if (boost) {
       const info = el('a', `+${boost} feedback boost`, 'dg-dir-boost');
@@ -134,13 +127,14 @@ if (root) {
       info.setAttribute('aria-label', `+${boost} to directory rank from feedback points. Learn how boosts work.`);
       meta.append(info);
     }
-    if (p.creator) meta.append(el('span', 'By ' + p.creator));
+    const by = byline(p); if (by) meta.append(by);
     if (p.reputation) {
       const status = el('a', `${p.reputation.emblem} ${p.reputation.status}`, 'dg-dir-boost');
       status.href = '/points#reputation-statuses';
       if (p.reputation.label) status.title = p.reputation.label;
       meta.append(status);
     }
+    const talk = commentsPart(p, projectFeedbackHref(p.id, p.pageUrl)); if (talk) meta.append(talk);
     main.append(meta);
     li.append(rankBox, art, main, actions(p));
     return li;
@@ -151,18 +145,12 @@ if (root) {
     const box = el('div', null, 'dg-actions');
     const visit = visitLink(p, 'dg-visit dg-dir-visit');
     if (visit) {
-      const arrow = icon('external');
-      arrow.classList.add('dg-visit-arrow');
-      visit.append(el('span', 'Visit'), hiddenName(p.name || 'project'), arrow, el('span', '✦', 'dg-dir-visit-pts'));
+      visit.append(el('span', 'Visit', 'dg-visit-label'), hiddenName(p.name || 'project'), svg('external', 17, 'ic dg-visit-arrow'), el('span', '✦', 'dg-dir-visit-pts'));
       visit.setAttribute('aria-label', `Visit ${p.name} (opens in a new tab). Leave specific feedback when you’re back to earn points.`);
       visit.title = 'Visit, then leave specific feedback to earn points';
       box.append(visit);
     }
-    const comments = el('a', null, 'dg-comments'); comments.href = projectFeedbackHref(p.id, p.pageUrl);
-    const count = Number(p.comments) || 0;
-    comments.setAttribute('aria-label', `Discussion for ${p.name}, ${count} comment${count === 1 ? '' : 's'}`);
-    comments.append(icon('comment'), el('span', String(count)));
-    box.append(comments, vote(p));
+    box.append(vote(p));
     return box;
   }
   function vote(p) {
@@ -174,7 +162,7 @@ if (root) {
     button.setAttribute('aria-pressed', String(liked(p)));
     button.setAttribute('aria-label', hidden ? `${liked(p) ? 'Remove upvote for' : 'Upvote'} ${p.name}` : `${liked(p) ? 'Remove upvote for' : 'Upvote'} ${p.name}, ${votes} upvote${votes === 1 ? '' : 's'}`);
     if (pending.has(p.id)) button.setAttribute('aria-busy', 'true');
-    button.append(el('span', '▲', 'dg-vote-caret'), el('strong', hidden ? '·' : String(votes)));
+    button.append(svg('caret', 16, 'ic dg-vote-caret'), el('strong', hidden ? '·' : String(votes)));
     button.addEventListener('click', () => toggleVote(p, button));
     return button;
   }

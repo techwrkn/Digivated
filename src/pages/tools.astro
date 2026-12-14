@@ -1,13 +1,12 @@
 ---
 import ToolMark from '../components/ToolMark.astro';
 import Platform from '../layouts/Platform.astro';
+import '../styles/pages/directory.css';
 import {resourceGroups,resourceLinkCount} from '../data/link-resources.mjs';
-import '../styles/all-time-directory.css';
-import '../styles/resource-links.css';
 const nice = new Intl.NumberFormat('en-US');
 const parts = link => { const url = new URL(link.href); return { name: url.hostname.replace(/^www\./,''), path: url.pathname === '/' ? '' : url.pathname.replace(/\/$/,'') }; };
 ---
-<Platform title="Tools and resources for indie makers" description={`${nice.format(resourceLinkCount)} handpicked tools and sites for designers, makers and founders, sorted into ${resourceGroups.length} categories from AI to analytics. Upvote the ones that helped you.`} canonicalPath="/tools">
+<Platform rail={false} width="wide" title="Tools and resources for indie makers" description={`${nice.format(resourceLinkCount)} handpicked tools and sites for designers, makers and founders, sorted into ${resourceGroups.length} categories from AI to analytics. Upvote the ones that helped you.`} canonicalPath="/tools">
 <div class="rl" data-link-directory>
   <section class="dg-hero" aria-labelledby="links-title">
     <div class="dg-hero-copy">

@@ -27,11 +27,13 @@ const productLogo = value => /^\/(?:api\/projects\?image=|media\/project-logos\/
 // Projects must already be filtered to this creator's published public launches.
 // Never infer an identity, private contact detail, or social account from a name.
 export function creatorDisplayDetails(id, profile, projects) {
- const filled={...profile,...launchDefaults(profile,projects)};
- const reviewed=reviewedCreatorDetails(id,filled,projects);
+ // Products the member shared but did not make never become "Maker of …".
+ const made=(projects||[]).filter(project=>project?.hunted!==true);
+ const filled={...profile,...launchDefaults(profile,made)};
+ const reviewed=reviewedCreatorDetails(id,filled,made);
  const display={...filled,...reviewed};
  if(HIDE_PUBLIC_LINKEDIN.has(id))display.linkedin='';
- const latest=projects[0];
+ const latest=made[0];
  if(latest && blank(display.bio))display.bio=`Maker of ${latest.name}.`;
  if(latest && blank(display.social) && /^https?:\/\//.test(latest.socialUrl || ''))display.social=latest.socialUrl;
  // A neutral community avatar and introduction keep incomplete profiles readable

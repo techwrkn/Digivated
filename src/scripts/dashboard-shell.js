@@ -1,7 +1,8 @@
 // Keeps the dashboard chrome in step with the open dashboard tab:
 // sidebar section links and the breadcrumb. It never changes account data.
 const labels = { projects: 'Overview', analytics: 'Analytics', profile: 'Profile', settings: 'Settings' };
-const crumbs = document.querySelector('.site-breadcrumbs');
+import { lineIconMarkup } from '../lib/line-icons.mjs';
+const crumbs = document.querySelector('.crumbs');
 const lede = document.getElementById('dash-lede');
 const signedIn = document.getElementById('account-signed-in');
 
@@ -18,8 +19,10 @@ function setTab(name) {
   if (name === 'projects') { current.hidden = false; return; }
   // Home › Dashboard › Analytics, with Dashboard linking back to the overview.
   current.hidden = true;
-  const link = Object.assign(document.createElement('a'), { href: '/dashboard', textContent: 'Dashboard' });
-  const separator = Object.assign(document.createElement('span'), { className: 'breadcrumb-separator', textContent: '›' });
+  const link = Object.assign(document.createElement('a'), { href: '/dashboard', textContent: 'My launches' });
+  const separator = document.createElement('span');
+  separator.className = 'crumb-sep';
+  separator.innerHTML = lineIconMarkup('chevron-right', 14);
   separator.setAttribute('aria-hidden', 'true');
   const section = Object.assign(document.createElement('span'), { textContent: labels[name] });
   section.setAttribute('aria-current', 'page');

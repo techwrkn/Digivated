@@ -160,7 +160,7 @@ if(state){
    const action = document.createElement('a');
    action.className = 'button primary';
    action.href = '/launch';
-   action.textContent = 'New Launch';
+   action.textContent = 'Submit launch';
    card.append(mark, heading, copy, action);
    if (guide) {
     // A short path for a first launch, so an empty dashboard says what to do next.
@@ -194,7 +194,7 @@ if(state){
    const title=document.createElement('h3');title.textContent=item.name;
    const pill=document.createElement('span');pill.className='fl-pill';pill.dataset.tone=stage.tone;pill.setAttribute('data-submission-state','');pill.textContent=stage.label;
    const meta=document.createElement('p');meta.className='quiet fl-project-meta';
-   meta.textContent='Submitted '+new Date(item.date).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+   meta.textContent=(item.shared?'Shared ':'Submitted ')+new Date(item.date).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
    if(item.url){try{const host=new URL(item.url).hostname.replace(/^www\./,'');meta.append(' · ');const link=Object.assign(document.createElement('a'),{href:item.url,target:'_blank',rel:'noopener noreferrer',textContent:host});meta.append(link);}catch{}}
    const titleWrap=document.createElement('div');titleWrap.append(title,meta);
    const avatar=document.createElement('span');avatar.className='fl-project-avatar';avatar.setAttribute('aria-hidden','true');avatar.textContent=(String(item.name||'?').trim()[0]||'?').toUpperCase();
@@ -202,6 +202,7 @@ if(state){
    const remove=document.createElement('button');remove.type='button';remove.className='fl-project-delete';remove.setAttribute('aria-label',`Delete ${item.name}`);remove.title='Delete project';
    remove.innerHTML='<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
    remove.onclick=()=>openDeleteConfirm(item,card,remove);
+   if(item.shared){const tag=Object.assign(document.createElement('span'),{className:'fl-shared-tag',textContent:'Shared by you',title:'You shared this product. It shows as “Submitted by” you, not as the maker.'});titleWrap.append(tag);}
    head.append(ident,pill);card.append(remove,head,trackerElement(stage));
    const message=nextStepCopy(stage,item);
    if(stage.key==='badge')card.append(badgeSteps(item,{onVerify:verifyBadge}));
@@ -421,7 +422,7 @@ if(state){
    const pill=preview?.querySelector('[data-preview-role]');if(pill){pill.textContent=shown==='browser'?'Browser':'Maker';pill.dataset.role=shown;pill.hidden=false;}
    if(roleChoice)roleChoice.hidden=role!==null;
    if(browserNote)browserNote.hidden=shown!=='browser';
-   if(dashTitle)dashTitle.textContent=shown==='browser'?'Your dashboard':'Maker dashboard';
+   if(dashTitle)dashTitle.textContent=shown==='browser'?'Your dashboard':'My launches';
    if(dashLede)dashLede.textContent=shown==='browser'?'Follow makers, give feedback and manage your profile and settings.':'Manage your projects, profile, and settings.';
   }
   async function saveRole(role){

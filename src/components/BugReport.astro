@@ -48,30 +48,3 @@ import { contactEmail as to } from '../lib/contact.mjs';
     });
   }
 </script>
-<style is:global>
-  @layer daylight {
-    html[data-theme="daylight"] body .dg-bug :is(label,.dg-bug-note,.dg-bug-note span,label span) {
-      color: var(--fl-copy) !important;
-    }
-    html[data-theme="daylight"] body .dg-bug h2 {
-      color: var(--fl-ink) !important;
-      font-size: 18px !important;
-      letter-spacing: -.015em !important;
-      text-transform: none !important;
-    }
-    html[data-theme="daylight"] body .dg-bug-close { color: var(--fl-muted) !important; }
-  }
-
-  html[data-ascii] body dialog.dg-bug{width:min(520px,calc(100% - 32px));max-height:calc(100svh - 48px);overflow:auto;margin:auto;padding:22px!important;border:1px solid #3b2f52!important;border-radius:0!important;background:#0b0a0e!important;background-image:radial-gradient(70% 120% at 100% 0%,#c3a0ff14,transparent 60%)!important;color:#e8e8e8;box-shadow:0 24px 80px #000c}
-  html[data-ascii] body dialog.dg-bug::backdrop{background:#000000b8;backdrop-filter:blur(2px)}
-  html[data-ascii] body .dg-bug-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
-  html[data-ascii] body .dg-bug h2{margin:0!important;font-family:var(--fl-mono,ui-monospace,monospace)!important;font-size:12px!important;font-weight:500!important;letter-spacing:.14em!important;text-transform:uppercase;color:#e7dcff!important}
-  html[data-ascii] body .dg-bug-close{min-height:36px!important;padding:0 6px!important;font-size:14px!important;color:#9a8cb5!important}
-  html[data-ascii] body .dg-bug label{display:block;margin:16px 0 6px!important;font-family:var(--fl-sans,inherit);font-size:13px!important;font-weight:500!important;color:#d8d8d8}
-  html[data-ascii] body .dg-bug label span,html[data-ascii] body .dg-bug-note{color:#8a8a8a!important}
-  html[data-ascii] body .dg-bug-note{margin:8px 0 0!important;font-size:12px!important;line-height:1.6!important}
-  html[data-ascii] body .dg-bug textarea{display:block;width:100%;margin:0!important;padding:11px 12px!important;resize:vertical;border:1px solid #2b2536!important;border-radius:0!important;background:#050505!important;color:#f2f2f2!important;font:16px/1.55 var(--fl-sans,inherit)!important}
-  html[data-ascii] body .dg-bug textarea:focus-visible{outline:1px solid #c3a0ff;outline-offset:0}
-  html[data-ascii] body .dg-bug textarea[hidden]{display:none!important}
-  html[data-ascii] body .dg-bug-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px}
-</style>

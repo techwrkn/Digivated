@@ -72,7 +72,7 @@ function renderApprovals(approvals) {
   list.replaceChildren();
   $('notifications-approval-status').textContent = !Array.isArray(approvals)
     ? 'Live projects couldn’t be checked. Try refreshing.'
-    : approvals.length ? 'Published on Digivated.' : 'Track drafts and scheduled launches in Your Projects.';
+    : approvals.length ? 'Published on Digivated.' : 'Track drafts and scheduled launches in My launches.';
   for (const project of approvals || []) {
     if (!project.href?.startsWith('/projects/')) continue;
     const link = document.createElement('a');

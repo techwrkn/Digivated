@@ -1,5 +1,5 @@
 ---
-import UiIcon from './UiIcon.astro';
+import Icon from './Icon.astro';
 
 // Rows are rendered by home-board.js from
 // /api/projects?ranking=1 (this week, earlier), /api/launches?view=podium (last
@@ -14,11 +14,11 @@ const sections = [
 ---
 <!-- Filters this page's launches as you type; without JavaScript it searches the directory. -->
 <form class="dg-launch-search board-search" action="/discover" method="get" role="search" aria-label="Find a product" data-launch-search>
-  <UiIcon name="search" size={18}/>
+  <Icon name="search" size={17}/>
   <label class="sr-only" for="dg-launch-search">Search products or makers</label>
   <input type="search" id="dg-launch-search" name="q" placeholder="Search launches" maxlength="120" autocomplete="off" enterkeyhint="search"/>
-  <button type="button" data-clear-launch-search aria-label="Clear launch search" hidden><UiIcon name="close" size={16}/></button>
-  <button type="submit" aria-label="Search products"><UiIcon name="arrow" size={16}/></button>
+  <button type="button" data-clear-launch-search aria-label="Clear launch search" hidden><Icon name="close" size={16}/></button>
+  <button type="submit" class="board-search-go" aria-label="Search products"><Icon name="arrow-right" size={16}/></button>
 </form>
 <p class="dg-launch-search-status" data-launch-search-status role="status" hidden></p>
 <div class="board-filters" data-board-filters hidden>
@@ -26,7 +26,7 @@ const sections = [
     <button type="button" data-board-sort="recent" aria-pressed="true">Most recent</button>
     <button type="button" data-board-sort="top" aria-pressed="false">Top voted</button>
     <details class="board-rank-info" data-board-rank-info>
-      <summary aria-label="How does the board rank?" title="How does the board rank?"><UiIcon name="info" size={16}/></summary>
+      <summary aria-label="How does the board rank?" title="How does the board rank?"><Icon name="info" size={16}/></summary>
       <div class="board-rank-panel">
         <p class="board-rank-q">How does the board rank?</p>
         <p>Newest shows recent launches. Top combines upvotes and <a href="/points">Feedback Points</a>.</p>
@@ -36,7 +36,7 @@ const sections = [
   </div>
   <div class="board-category-bar">
     <div class="board-categories" role="group" aria-label="Filter by category" data-board-categories></div>
-    <a class="board-all-categories" href="/categories">All Categories <UiIcon name="external" size={13}/></a>
+    <a class="board-all-categories" href="/categories">All categories <Icon name="chevron-right" size={14}/></a>
   </div>
 </div>
 <div class="dg-board" data-board>
@@ -44,7 +44,6 @@ const sections = [
     <section id={section.id} class="dg-list" data-section-reveal data-board-section={section.key} aria-labelledby={`dg-list-${section.key}`} hidden={section.key === 'upcoming' || section.key === 'top'}>
       <header class="dg-list-head">
         <h2 id={`dg-list-${section.key}`}><span class="dg-list-title">{section.title}</span></h2>
-
         <span class="dg-list-count" data-section-count></span>
       </header>
       <p class="dg-list-note" data-section-note>{section.key === 'upcoming' ? '' : 'Loading launches…'}</p>
@@ -53,7 +52,7 @@ const sections = [
       </ul>
       <div class="dg-list-foot">
         <button type="button" class="dg-more" data-section-more hidden>View more</button>
-        {section.more && <a class="dg-quiet-link" href={section.more}>{section.moreLabel} <span aria-hidden="true">→</span></a>}
+        {section.more && <a class="dg-quiet-link" href={section.more}>{section.moreLabel} <Icon name="arrow-right" size={14}/></a>}
       </div>
     </section>
     {section.live && (
@@ -82,34 +81,3 @@ if (rankInfo) {
   });
 }
 </script>
-<style is:global>
-  /* Global (not scoped): scoped styles would add attributes to the board markup that the
-     server render pattern (server/home-render.mjs) expects to stay exactly as built.
-     Same first layer as the clean theme so these win over its broad rules. */
-  @layer clean-first {
-    #digivated-root .dg-launch-feed .board-search { max-width: none !important; margin: 0 0 12px !important; }
-    #digivated-root .dg-launch-feed .board-search input { border: 1px solid #e4e4e9 !important; border-radius: 12px !important; background: #fff !important; }
-    #digivated-root .dg-launch-feed .board-search input:focus { border-color: #a1a1aa !important; outline: none !important; box-shadow: 0 0 0 3px rgba(24,24,27,.08) !important; }
-    #digivated-root .dg-launch-feed .dg-launch-search-status { margin: -4px 0 12px !important; }
-    #digivated-root .board-sort { position: relative; }
-    #digivated-root .board-rank-info { display: inline-flex; align-self: center; }
-    #digivated-root .board-rank-info > summary {
-      display: grid !important; place-items: center; width: 30px !important; height: 30px !important; min-height: 30px !important; padding: 0 !important;
-      border-radius: 8px !important; color: #71717a; text-decoration: none !important; list-style: none !important; cursor: pointer; -webkit-tap-highlight-color: transparent;
-    }
-    #digivated-root .board-rank-info > summary::-webkit-details-marker { display: none !important; }
-    #digivated-root .board-rank-info > summary::marker { content: ""; }
-    #digivated-root .board-rank-info[open] > summary { background: #fff !important; box-shadow: 0 1px 2px rgba(17,17,26,.1) !important; }
-    @media (hover: hover) {
-      #digivated-root .board-rank-info > summary:hover { background: #fff !important; box-shadow: 0 1px 2px rgba(17,17,26,.1) !important; }
-    }
-    #digivated-root .board-rank-panel {
-      position: absolute; z-index: 30; top: calc(100% + 8px); left: 0; width: min(100%, 360px);
-      display: grid; gap: 4px; padding: 12px 14px !important; border: 1px solid #e4e4e9 !important; border-radius: 12px !important;
-      background: #fff !important; box-shadow: 0 10px 30px -12px rgba(17,17,26,.28), 0 1px 2px rgba(17,17,26,.06) !important; text-align: left;
-    }
-    #digivated-root .board-rank-panel p { margin: 0 !important; color: #52525b !important; font-size: 13.5px !important; line-height: 1.5 !important; }
-    #digivated-root .board-rank-panel .board-rank-q { color: #0b0b0c !important; font-weight: 650 !important; }
-    #digivated-root .board-rank-panel a { color: inherit !important; text-decoration: underline; text-underline-offset: 2px; text-decoration-color: #c9c9cf; }
-  }
-</style>

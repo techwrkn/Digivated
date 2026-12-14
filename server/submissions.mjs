@@ -34,6 +34,9 @@ export function validateSubmission(body) {
   if (pricing && !projectPricingOptions.includes(pricing)) fail('Choose a listed pricing option.');
   if (!acceptedProjectCategories.includes(category)) fail('Choose a listed category.');
   if (body.consent!==true) fail('Please confirm you have permission to submit this project.');
+  // "hunter": shared by someone who did not make it, like Product Hunt. Shown as "Submitted by", never as the maker.
+  const submitterRole = body.submitterRole === undefined || body.submitterRole === '' ? 'maker' : body.submitterRole;
+  if (!['maker','hunter'].includes(submitterRole)) fail('Choose whether you made this product.');
   const submissionType = body.submissionType || 'directory';
   if (!['directory','promotion','founding-feature','instant'].includes(submissionType)) fail('Choose a valid submission type.');
   let promotion;
@@ -57,7 +60,7 @@ export function validateSubmission(body) {
     image=body.image;
   }
   // Never accept caller-supplied status, ID, approval, picks, or timestamps.
-  return {...(promotion ? {promotion} : {}),...(pricing ? { pricing } : {}),creator,email,name,url:safeUrl(url),description,category,social,notes,image,consent:true,consentVersion:1,emailOutreachConsent:body.emailOutreachConsent===true,status:'pending',pick:false};
+  return {...(promotion ? {promotion} : {}),...(pricing ? { pricing } : {}),...(submitterRole === 'hunter' ? { submitterRole } : {}),creator,email,name,url:safeUrl(url),description,category,social:submitterRole === 'hunter' ? '' : social,notes,image,consent:true,consentVersion:1,emailOutreachConsent:body.emailOutreachConsent===true,status:'pending',pick:false};
 }
 const redisClients = new Map();
 export function redisClient(env=process.env,fetcher=fetch) {
@@ -222,6 +225,8 @@ export function makeSubmissionHandler(deps={}) {
         if(Number(await redis(['EXISTS',`digivated:submission:${body.reservedId}`])))throw new SubmissionError(409,'This badge code was already used. Refresh the page to get a new one.');
         id=body.reservedId;
       }
+      const hunted = record.submitterRole === 'hunter';
+      if (hunted && (body.reservedId !== undefined || body.verifyBadge === true)) throw new SubmissionError(400, 'Badges are for makers. Shared products are reviewed by Digivated instead.');
       if(body.verifyBadge===true&&body.reservedId===undefined){
         throw new SubmissionError(400,'Badge verification is for free launches. Refresh the page and try again.');
       }
@@ -275,7 +280,7 @@ export function makeSubmissionHandler(deps={}) {
         const published=await publishPlanProject(redis,stored,now);
         if(published)return send(201,{ok:true,id,status:'approved',plan,pageUrl:published.pageUrl,...(typeof activityNotifications === 'boolean' ? {activityNotifications} : {})});
       }
-      send(201,{ok:true,id,status:'pending',plan,...(typeof activityNotifications === 'boolean' ? {activityNotifications} : {}),...(stored.launch?{launch:{...stored.launch,...(!paid ? {badge:badgeSnippet(id)} : {})}}:{})});
+      send(201,{ok:true,id,status:'pending',plan,...(hunted && !paid ? {review:true} : {}),...(typeof activityNotifications === 'boolean' ? {activityNotifications} : {}),...(stored.launch?{launch:{...stored.launch,...(!paid && !hunted ? {badge:badgeSnippet(id)} : {})}}:{})});
     }catch(error){send(error instanceof SubmissionError?error.status:503,{error:error instanceof SubmissionError?error.message:'Submissions are temporarily unavailable. Your details have not been cleared; please try again later.'});}
   };
 }

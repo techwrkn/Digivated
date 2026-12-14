@@ -1,9 +1,9 @@
 ---
 import Platform from '../layouts/Platform.astro';
-import '../styles/saved.css';
+import '../styles/pages/account.css';
 ---
-<Platform title="Saved" description="Keep independent projects and useful resources together in your own private browser collections.">
-<header class="page-intro saved-intro"><h1>Saved items</h1><p class="lede">Your collections are saved in this browser.</p></header>
+<Platform rail={false} width="wide" title="Saved" description="Keep independent projects and useful resources together in your own private browser collections.">
+<header class="page-intro saved-intro"><h1>Saved</h1><p class="lede">Projects and resources you kept for later. Collections live in this browser.</p></header>
 <section id="saved-root" class="saved-workspace" aria-label="Your saved collections">
 <div class="saved-sidebar"><div class="saved-sidebar-heading"><h2>Collections</h2></div><nav id="saved-folders" aria-label="Your collections"></nav><button class="button" id="new-collection"><span aria-hidden="true">＋</span> New collection</button>
 <details class="saved-backup"><summary>Back up your collections</summary><p>Download a backup before clearing browser data.</p><button class="button" id="export-collections">Download backup</button><label class="button import-label">Import backup<input id="import-collections" type="file" accept="application/json,.json" aria-label="Import backup"/></label><p>Importing adds to your collections without replacing them.</p></details></div>

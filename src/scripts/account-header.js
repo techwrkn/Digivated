@@ -12,12 +12,11 @@ const panelNotifications=document.getElementById('header-menu-notifications');
 const dot=document.getElementById('header-account-dot');
 const avatar=document.getElementById('header-account-avatar');
 let notificationCount=0;
-const label=value=>value>9?'9+':String(value);
+const label=value=>value>9?'9+':value>0?String(value):'';
 const showCounts=()=>{
  if(panelNotifications){panelNotifications.textContent=label(notificationCount);panelNotifications.hidden=!notificationCount;}
  if(dot){dot.textContent=label(notificationCount);dot.hidden=!notificationCount;}
- const tab=document.querySelector('[data-account-unread]');
- if(tab){tab.textContent=label(notificationCount);tab.hidden=!notificationCount;}
+ for(const tab of document.querySelectorAll('[data-account-unread]')){tab.textContent=label(notificationCount);tab.hidden=!notificationCount;}
 };
 
 const avatarCacheKey = 'digivated:header-avatar';
@@ -131,7 +130,7 @@ if(link&&!(location.pathname.replace(/\/$/,'')==='/dashboard'&&location.hash.inc
    const hasAccount=state==='signed-in'||state==='unavailable'&&!!session;
    header?.setAttribute('data-account',hasAccount?'signed-in':'signed-out');
    // The text link stays as the fallback when the dropdown is unavailable.
-   link.textContent=hasAccount?'My account':'Log In';
+   link.textContent=hasAccount?'My account':'Sign in';
    link.href=hasAccount?'/dashboard':'/login';
    if(state==='signed-in')link.setAttribute('aria-label',`My account, signed in as ${email}`);
    else if(hasAccount)link.setAttribute('aria-label','My account, account connection needs attention');

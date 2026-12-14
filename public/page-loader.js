@@ -11,9 +11,9 @@
     if (box || !document.body) return;
     box = document.createElement('div');
     box.setAttribute('aria-hidden', 'true');
-    box.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(247,247,250,.78);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);opacity:0;transition:opacity .18s ease;pointer-events:none';
+    box.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:'+(document.documentElement.getAttribute('data-theme')==='dark'?'rgba(9,9,11,.72)':'rgba(255,255,255,.78)')+';-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);opacity:0;transition:opacity .18s ease;pointer-events:none';
     const grid = document.createElement('div');
-    grid.style.cssText = 'display:grid;grid-template-columns:repeat(3,9px);gap:4px;color:#171717';
+    grid.style.cssText = 'display:grid;grid-template-columns:repeat(3,9px);gap:4px;color:'+(document.documentElement.getAttribute('data-theme')==='dark'?'#f5f5f6':'#0a0a0b');
     const cells = [];
     for (let i = 0; i < 9; i += 1) {
       const c = document.createElement('span');

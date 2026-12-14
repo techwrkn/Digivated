@@ -1,7 +1,0 @@
----
-// Homepage stat glyphs: the same duotone set as navigation, tinted with the sky accent.
-import { iconStrokes } from '../lib/card-icons.mjs';
-const { kind } = Astro.props;
-const glyph = ({ products: 'box', online: 'community', visits: 'globe' } as Record<string, string>)[kind] || 'box';
----
-<svg class="activity-icon" data-kind={kind} aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" set:html={iconStrokes[glyph]}/>

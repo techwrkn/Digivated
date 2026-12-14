@@ -24,7 +24,7 @@ for (const width of [320,390,1440]) {
       const copy=guide.getByRole('button',{name:'Copy '+task+' prompt'});
       await copy.hover();
       await expect(copy).toHaveCSS('color','rgb(255, 255, 255)');
-      await expect(copy).toHaveCSS('background-color','rgb(25, 87, 129)');
+      await expect(copy).toHaveCSS('background-color','rgb(10, 10, 11)');
       await copy.click();
       expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe(await guide.locator(task==='listing'?'#launch-assistant-prompt':'#badge-assistant-prompt').textContent());
     }

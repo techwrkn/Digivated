@@ -1,2 +1,0 @@
-.platform .stack:has(> .product-feature) { display:grid; gap:24px; }
-@media(max-width:600px){.platform .product-feature--focus-city .product-art { min-height:370px; }.platform .focus-city-art { width:min(72%,250px); }}

@@ -5,7 +5,7 @@ if (menu) {
   const panel = menu.querySelector('nav');
   const sync = () => trigger.setAttribute('aria-expanded', String(menu.open));
   // On phones the menu is a side drawer; let it slide away before it is put away.
-  const drawer = matchMedia('(max-width: 1119px) and (prefers-reduced-motion: no-preference)');
+  const drawer = matchMedia('(max-width: 1023px) and (prefers-reduced-motion: no-preference)');
   let closing = 0;
   const close = (restoreFocus = false) => {
     if (!menu.open || closing) return;

@@ -1,8 +1,8 @@
 ---
 import Platform from '../layouts/Platform.astro';
+import '../styles/pages/content.css';
 import UiIcon from '../components/UiIcon.astro';
 import { faq } from '../data/public-answers.mjs';
-import '../styles/about.css';
 ---
 <Platform
   title="FAQ about launches, feedback, and badges"
@@ -23,6 +23,6 @@ import '../styles/about.css';
         </section>
       ))}
     </div>
-    <p class="about-more">Related: <a href="/about">About</a>, <a href="/pricing">Pricing</a>, <a href="/points">Feedback Points</a>, <a href="/badges">Embed badges</a>, <a href="/launch">New Launch</a>.</p>
+    <p class="about-more">Related: <a href="/about">About</a>, <a href="/pricing">Pricing</a>, <a href="/points">Feedback Points</a>, <a href="/badges">Embed badges</a>, <a href="/launch">Submit launch</a>.</p>
   </article>
 </Platform>

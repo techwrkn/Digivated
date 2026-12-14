@@ -1,15 +1,14 @@
 ---
 import ReputationMark from '../components/ReputationMark.astro';
-import '../styles/badge-picker.css';
 import { COMMUNITY_STATUSES } from '../lib/reputation.mjs';
 import UiIcon from '../components/UiIcon.astro';
 import Platform from '../layouts/Platform.astro';
-import '../styles/project-account.css';
 import MakerNavigation from '../components/MakerNavigation.astro';
 import SettingsMasthead from '../components/SettingsMasthead.astro';
+import '../styles/pages/account.css';
 ---
-<Platform title="Dashboard" description="Your Digivated dashboard: track launches, read feedback, and manage your profile.">
-  <header class="page-intro fl-dash-intro"><div><h1 id="dash-title">Maker dashboard</h1><p class="lede" id="dash-lede">Manage your projects, profile, and settings.</p></div></header>
+<Platform width="wide" title="Dashboard" description="Your Digivated dashboard: track launches, read feedback, and manage your profile.">
+  <header class="page-intro fl-dash-intro"><div><h1 id="dash-title">My launches</h1><p class="lede" id="dash-lede">Track your launches, see how they’re doing and manage your profile.</p></div></header>
   <section class="project-account-card fl-dash" aria-label="Project account">
     <p id="account-state" class="fl-status" role="status" aria-live="polite">Checking your sign-in…</p>
     <form id="account-password-reset" class="login-panel fl-card fl-form fl-panel-pad" hidden>

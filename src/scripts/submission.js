@@ -32,7 +32,7 @@ if (form) {
     if (!quiet) { verify.disabled = true; paymentStatus.textContent = 'Checking your payment…'; }
     try {
       const { data: { session } } = await accountClient.auth.getSession();
-      if (!session) throw new Error('Your session expired. Sign in and resume from Your Projects.');
+      if (!session) throw new Error('Your session expired. Sign in and resume from My launches.');
       const response = await fetch('/api/submissions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
@@ -80,7 +80,7 @@ if (form) {
     paymentStatus.textContent = 'Cancelling…';
     try {
       const { data: { session } } = await accountClient.auth.getSession();
-      if (!session) throw new Error('Your session expired. Sign in, then cancel from Your Projects.');
+      if (!session) throw new Error('Your session expired. Sign in, then cancel from My launches.');
       const response = await fetch('/api/submissions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
@@ -158,6 +158,13 @@ if (form) {
   // this browser through sign-up, and the form picks it back up when they return.
   const START_KEY = 'digivated:launch-start:v1';
   const keepStart = start => { try { localStorage.setItem(START_KEY, JSON.stringify({ ...start, at: Date.now() })); } catch { /* sign-up still works */ } };
+  // Arriving from the homepage "Launch it free" box: keep the pasted link for the draft.
+  const linked = new URLSearchParams(location.search).get('url');
+  if (linked && /^https?:\/\/[^\s]+\.[^\s]+/i.test(linked) && linked.length <= 500) {
+    urlInput.value = linked;
+    keepStart({ url: linked });
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch { /* the link still works */ }
+  }
   const takeStart = () => {
     try {
       const saved = JSON.parse(localStorage.getItem(START_KEY) || 'null');
@@ -369,6 +376,9 @@ if (form) {
     };
   }
   const intent = document.getElementById('submission-type');
+  // "Someone else made it": shared like a Product Hunt hunter. No badge on a site you don't own,
+  // so free shares wait for a quick review and join a scheduled launch day.
+  const isHunter = () => form.elements.submitterRole?.value === 'hunter';
   const membershipFields = document.getElementById('membership-fields');
   const imageInput = document.getElementById('project-image');
   const imagePreview = document.getElementById('project-image-preview');
@@ -497,6 +507,7 @@ if (form) {
   fresh.addEventListener('click', () => {
     if (submitting || !confirm('Discard this draft and start a new project?')) return;
     resetProject();
+    roleCopy();
     status.textContent = '';
     editor.hidden = fresh.hidden = document.querySelector('.submission-preview-panel').hidden = true;
     manual.hidden = false;
@@ -524,7 +535,7 @@ if (form) {
     if (planInfo.limit && planInfo.remaining === 0 && planInfo.plan !== 'member') {
       const projects = document.createElement('a');
       projects.href = '/dashboard#account-submissions';
-      projects.textContent = 'Your Projects';
+      projects.textContent = 'My launches';
       planStatus.append(' Upgrade below or archive a project in ', projects, ' to add another.');
     }
     planStatus.hidden = false;
@@ -651,6 +662,8 @@ if (form) {
     const hasTiming = paidTier || intent.value === 'directory';
     document.getElementById('launch-timing').hidden = !hasTiming;
     mode.options[0].textContent = paidTier ? 'Instant · Publish now' : 'Instant · After badge check';
+    mode.options[0].disabled = !paidTier && isHunter();
+    if (mode.options[0].disabled && mode.value === 'now') mode.value = 'date';
     const scheduling = hasTiming && mode.value === 'date';
     document.getElementById('free-launch-help').hidden = !scheduling;
     launchDate.disabled = !scheduling;
@@ -741,7 +754,7 @@ if (form) {
   };
   const renderBadgeFirst=()=>{
     if(!badgeFirst)return;
-    const show=accountVerified&&intent.value==='directory'&&!!reservedBadge;
+    const show=accountVerified&&intent.value==='directory'&&!!reservedBadge&&!isHunter();
     badgeFirst.hidden=!show;
     if(!show)return;
     const slot=document.getElementById('badge-first-picker');
@@ -752,6 +765,18 @@ if (form) {
   };
   form.elements.url?.addEventListener('change',()=>renderBadgeFirst());
   intent.addEventListener('change',()=>{if(intent.value==='directory')ensureReservation();renderBadgeFirst();});
+  const roleCopy = () => {
+    const hunter = isHunter();
+    form.dataset.role = hunter ? 'hunter' : 'maker';
+    const label = form.querySelector('[data-creator-label]'); if (label) label.textContent = hunter ? 'Your name' : 'Maker name';
+    const help = form.querySelector('[data-creator-help]'); if (help) help.textContent = hunter ? 'Shown as “Submitted by”. You won’t be listed as the maker.' : 'Shown as the maker on your launch.';
+    const free = document.querySelector('[data-tier="directory"] .dg-tier-sub'); if (free) free.textContent = hunter ? '1 project. A quick review, then a scheduled launch day.' : '1 project with a verified badge.';
+    const launchHelp = form.querySelector('[data-launch-help]'); if (launchHelp) launchHelp.textContent = hunter ? 'Starter and Pro go live right away. Free shares get a quick review and launch on the day you pick.' : 'Instant works any time. Free launches go live as soon as we verify your badge.';
+    const consent = form.querySelector('[data-consent-copy]'); if (consent) consent.textContent = hunter ? 'This is a real, public product and I’m sharing it in good faith. Digivated can show its public details and logo.' : 'I have permission to submit this project and let Digivated display its details and logo.';
+    for (const node of form.querySelectorAll('[data-maker-only]')) node.hidden = hunter;
+    syncIntent(); renderBadgeFirst(); updateButton();
+  };
+  for (const radio of form.querySelectorAll('input[name="submitterRole"]')) radio.addEventListener('change', roleCopy);
   const slotEmpty = document.getElementById('submission-slot-empty');
   document.getElementById('submission-upgrade')?.addEventListener('click', () => {
     const starterCard = document.querySelector('[data-tier="instant"]');
@@ -779,10 +804,11 @@ if (form) {
       : locked ? `Buy ${intent.value === 'instant' ? 'Starter' : 'Pro'} above to publish`
       : full ? 'No project slots left'
       : paidTier ? (mode.value === 'date' ? 'Schedule launch' : 'Publish now')
-      : intent.value === 'directory' ? (reservedBadge ? 'Verify badge & submit' : 'Save and get your badge')
+      : intent.value === 'directory' ? (isHunter() ? 'Submit for review' : reservedBadge ? 'Verify badge & submit' : 'Save and get your badge')
       : 'Submit for review';
   };
   updateButton();
+  roleCopy();
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (button.disabled) return;
@@ -794,7 +820,7 @@ if (form) {
     submitting = true;
     form.inert = true;
     button.disabled = true;
-    status.textContent = intent.value === 'directory' ? (reservedBadge ? 'Checking your site for the badge… this can take up to 30 seconds.' : 'Saving your project…') : !launchDate.disabled ? 'Scheduling your launch…' : intent.value === 'promotion' ? 'Submitting your project…' : 'Publishing your project…';
+    status.textContent = intent.value === 'directory' ? (reservedBadge && !isHunter() ? 'Checking your site for the badge… this can take up to 30 seconds.' : 'Saving your project…') : !launchDate.disabled ? 'Scheduling your launch…' : intent.value === 'promotion' ? 'Submitting your project…' : 'Publishing your project…';
     try {
       const values = new FormData(form);
       const payload = Object.fromEntries([...values].filter(([key])=>key!=='image'));
@@ -806,7 +832,8 @@ if (form) {
       payload.consent = values.get('consent') === 'on';
       payload.activityNotifications = values.get('activityNotifications') === 'on';
       payload.emailOutreachConsent = values.get('emailOutreachConsent') === 'on';
-      const badgeFirstSubmit = payload.submissionType === 'directory' && reservedBadge;
+      if (payload.submitterRole !== 'hunter') delete payload.submitterRole;
+      const badgeFirstSubmit = payload.submissionType === 'directory' && reservedBadge && !isHunter();
       if (badgeFirstSubmit) { payload.reservedId = reservedBadge.id; payload.reservedToken = reservedBadge.token; payload.verifyBadge = true; }
       if (preparing) { try { await preparing; } catch { /* acceptLogo already reported it */ } }
       if (!preparedImage) throw new Error(imageError?.textContent || 'Add your project logo.');
@@ -825,10 +852,18 @@ if (form) {
       }
       form.inert = false;
       resetProject();
+      roleCopy();
       if (planInfo) { planInfo = { ...planInfo, used: (Number(planInfo.used) || 0) + 1, remaining: planInfo.limit ? Math.max(0, planInfo.remaining - 1) : null }; renderPlan(); }
       if (data.status === 'approved' && data.pageUrl) {
         celebrate('Your project is live');
         status.replaceChildren('Your project is live ⚡ ', Object.assign(document.createElement('a'), { href: data.pageUrl, textContent: 'View it →' }));
+        status.focus();
+        return;
+      }
+      if (data.review) {
+        const when = data.launch?.scheduledAt ? launchDateParts(data.launch.scheduledAt).sentence : '';
+        status.replaceChildren(`Thanks for sharing it. We’ll take a quick look before it goes live.${when ? ' ' + when : ''} `, Object.assign(document.createElement('a'), { href: '/dashboard#account-submissions', textContent: 'Track it in My launches →' }));
+        status.scrollIntoView({ block: 'center' });
         status.focus();
         return;
       }
@@ -870,7 +905,7 @@ if (form) {
             ? 'Your project goes live as soon as we verify your badge.'
             : Number.isFinite(scheduledDate.getTime())
             ? `${scheduledDate.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'})} at 9:00 AM Eastern.`
-            : 'Your scheduled launch date is shown in Your Projects.';
+            : 'Your scheduled launch date is shown in My launches.';
           badgePanel.hidden = false;
           form.classList.add('is-saved');
           const savedItem = { id: data.id, name: payload.name, url: payload.url, date: new Date().toISOString(), status: 'pending', launch: data.launch };
@@ -881,13 +916,13 @@ if (form) {
           document.getElementById('submission-badge-title').focus();
         } else {
           status.replaceChildren('Project saved. ', Object.assign(document.createElement('a'), {
-            href: '/dashboard#account-submissions', textContent: 'Get your website badge in Your Projects →'
+            href: '/dashboard#account-submissions', textContent: 'Get your website badge in My launches →'
           }));
           status.focus();
         }
         return;
       }
-      status.textContent = 'Thanks, we got your project. It stays private while we review it.' + (session ? ' Track it and read any feedback in Your Projects.' : ' Sign in next time to track your submissions.');
+      status.textContent = 'Thanks, we got your project. It stays private while we review it.' + (session ? ' Track it and read any feedback in My launches.' : ' Sign in next time to track your submissions.');
       status.focus();
     } catch (error) {
       popup?.close?.();

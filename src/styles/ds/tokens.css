@@ -1,0 +1,131 @@
+@layer ds, page;
+@layer ds {
+/* Digivated design system — tokens.
+   One set of names for both themes. Light is the default; html[data-theme="dark"]
+   swaps the values (public/theme.js sets it before first paint). */
+@font-face { font-family: 'Geist'; src: url('/fonts/geist-variable.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Geist Mono'; src: url('/fonts/geist-mono-variable.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Geist Pixel'; src: url('/fonts/geist-pixel-square.woff2') format('woff2'); font-weight: 400 700; font-style: normal; font-display: swap; }
+
+:root {
+  --font: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-pixel: 'Geist Pixel', 'Geist Mono', ui-monospace, monospace;
+
+  /* Surfaces */
+  --bg: #ffffff;
+  --bg-soft: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f5f5f6;
+  --surface-3: #ececee;
+  --overlay: rgba(10, 10, 11, .42);
+
+  /* Lines */
+  --line: #ebebee;
+  --line-strong: #dadade;
+  --line-dash: #d6d6db;
+
+  /* Text */
+  --ink: #0a0a0b;
+  --text: #2a2a2e;
+  --muted: #64646d;
+  --faint: #95959e;
+
+  /* Actions */
+  --btn: #0a0a0b;
+  --btn-hover: #27272a;
+  --btn-ink: #ffffff;
+  --accent: #2f5cf6;
+  --accent-ink: #ffffff;
+  --accent-soft: #eef2ff;
+  --accent-text: #2346c9;
+  --focus: #2f5cf6;
+
+  /* Paid listings (Starter and Pro): the gold treatment */
+  --gold: #e3a008;
+  --gold-strong: #b77d00;
+  --gold-text: #8a5d00;
+  --gold-soft: #fff7df;
+  --gold-line: #f2d78a;
+  --gold-row: linear-gradient(180deg, #fffaeb 0%, #fffdf6 100%);
+
+  /* States */
+  --ok: #138a5f;
+  --ok-soft: #e7f6ef;
+  --warn: #a15c07;
+  --warn-soft: #fdf3e3;
+  --bad: #c52b44;
+  --bad-soft: #fdecee;
+
+  /* Shape and depth */
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --pill: 999px;
+  --shadow-xs: 0 1px 2px rgba(16, 16, 20, .05);
+  --shadow-sm: 0 1px 2px rgba(16, 16, 20, .04), 0 2px 6px -2px rgba(16, 16, 20, .06);
+  --shadow: 0 1px 2px rgba(16, 16, 20, .04), 0 8px 24px -10px rgba(16, 16, 20, .14);
+  --shadow-lg: 0 2px 4px rgba(16, 16, 20, .04), 0 24px 48px -16px rgba(16, 16, 20, .24);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+
+  /* Layout */
+  --side-w: 268px;
+  --rail-w: 312px;
+  --top-h: 64px;
+  --content-w: 760px;
+  --wide-w: 1080px;
+
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  --bg: #09090b;
+  --bg-soft: #0c0c0e;
+  --surface: #111114;
+  --surface-2: #17171b;
+  --surface-3: #202026;
+  --overlay: rgba(0, 0, 0, .62);
+
+  --line: #222228;
+  --line-strong: #2f2f37;
+  --line-dash: #2c2c33;
+
+  --ink: #f5f5f6;
+  --text: #d6d6db;
+  --muted: #9c9ca6;
+  --faint: #6c6c76;
+
+  --btn: #f5f5f6;
+  --btn-hover: #ffffff;
+  --btn-ink: #09090b;
+  --accent: #7b96ff;
+  --accent-ink: #09090b;
+  --accent-soft: #171d36;
+  --accent-text: #a6b8ff;
+  --focus: #7b96ff;
+
+  --gold: #f2bf3c;
+  --gold-strong: #f5c94f;
+  --gold-text: #f2cb68;
+  --gold-soft: #2a220c;
+  --gold-line: #5b4714;
+  --gold-row: linear-gradient(180deg, #1f1a0b 0%, #15130c 100%);
+
+  --ok: #4cc999;
+  --ok-soft: #0f2a20;
+  --warn: #f0b45a;
+  --warn-soft: #2b1f0c;
+  --bad: #ff7b8f;
+  --bad-soft: #2e1218;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .35), 0 2px 8px -2px rgba(0, 0, 0, .45);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 10px 28px -10px rgba(0, 0, 0, .6);
+  --shadow-lg: 0 2px 6px rgba(0, 0, 0, .4), 0 28px 56px -16px rgba(0, 0, 0, .75);
+
+  color-scheme: dark;
+}
+
+}

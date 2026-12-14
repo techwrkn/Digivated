@@ -19,6 +19,11 @@ export const faq = [
     answer: `Launch ${free.limit} project free on Digivated. Add your badge to the page you submit. Choose Instant to go live as soon as we verify it, any time of day.`,
   },
   {
+    id: 'share-product',
+    question: 'Can I submit a product I didn’t make?',
+    answer: `Yes. When you submit, choose “Someone else made it.” The launch shows “Submitted by” your name, and no maker is credited. Free shares get a quick review before they go live. If it’s your product, use the “Is this yours?” link on its page to claim it.`,
+  },
+  {
     id: 'indie-platform',
     question: 'Is Digivated an indie maker launch platform or a Product Hunt alternative?',
     answer: `Yes. Digivated is an independent launch board for indie makers. Browse new products, upvote your favorites or launch one for free.`,
@@ -79,7 +84,7 @@ export const launchSteps = [
   {
     id: 'badge',
     title: 'Add the badge if you are launching free',
-    body: `Copy your badge from New Launch or your dashboard. Paste it into the visible HTML of the page you submitted, publish the page and check your badge.`,
+    body: `Copy your badge from the submit page or My launches. Paste it into the visible HTML of the page you submitted, publish the page and check your badge.`,
   },
   {
     id: 'live',
@@ -95,7 +100,7 @@ export const launchSteps = [
 
 export const launchStepLinks = [
   ['/login?mode=signup&next=%2Flaunch', 'Create an account'],
-  ['/launch', 'New Launch'],
+  ['/launch', 'Submit launch'],
   ['/pricing', 'Pricing'],
   ['/badges', 'Badge styles'],
   ['/dashboard', 'Dashboard'],
@@ -113,7 +118,7 @@ export const launchAssistantSteps = [
 
 
 export const launchAssistantBadgeSteps = [
-  'Choose Copy AI prompt in New Launch or Your Projects. It includes your badge code.',
+  'Choose Copy AI prompt on the submit page or in My launches. It includes your badge code.',
   'Paste it into your site builder with the exact URL you submitted. Check for a visible footer link in the page HTML.',
   'Publish the page. Use Verify badge & submit or Check my website and wait for confirmation.',
 ];

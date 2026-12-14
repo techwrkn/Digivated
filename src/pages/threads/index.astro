@@ -1,9 +1,10 @@
 ---
 import Platform from '../../layouts/Platform.astro';
+import '../../styles/pages/threads.css';
 import ThreadsSidebar from '../../components/ThreadsSidebar.astro';
 import UiIcon from '../../components/UiIcon.astro';
 ---
-<Platform showBreadcrumb={false} title="Threads: ask makers for product feedback" description="Ask questions, get feedback on your product and talk about building with other independent makers on Digivated Threads. Reading is open to everyone." canonicalPath="/threads">
+<Platform rail={false} width="wide" showBreadcrumb={false} title="Threads: ask makers for product feedback" description="Ask questions, get feedback on your product and talk about building with other independent makers on Digivated Threads. Reading is open to everyone." canonicalPath="/threads">
   <div class="dg-forum" data-threads-page="list">
     <header class="dg-forum-header">
       <div class="dg-forum-heading">

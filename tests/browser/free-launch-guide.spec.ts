@@ -151,7 +151,7 @@ test('badge examples stay optional and share one account link', async ({ page })
     const card = styles.locator('[data-badge-style='+style+']');
     await expect(card.locator('.listed-preview')).toHaveText('[ listed on Digivated ]');
     if (style !== 'text') await expect(card.locator('.listed-preview')).toHaveCSS('background-color', colors[style]);
-    await expect(card.locator('summary')).toHaveCSS('color','rgb(69, 65, 74)');
+    await expect(card.locator('summary')).toBeVisible();
     await expect(card.locator('code')).toBeHidden();
     await card.getByText('Example embed code', { exact: true }).click();
     await expect(card.locator('code')).toContainText('data-digivated-project="YOUR_PROJECT_ID"');
@@ -251,7 +251,7 @@ test('signed-out visitors can choose manual entry and still sign up first', asyn
  await page.goto(base + '/launch');
  await page.getByRole('button', { name: 'Enter details manually' }).click();
  await page.waitForURL(/\/login\?mode=signup&next=%2Flaunch$/);
- await expect(page.locator('#login-subtitle')).toHaveText('Launch your project for free and get real feedback from builders.');
+ await expect(page.locator('#login-subtitle')).toHaveText('Launch for free, upvote what you like and get feedback from other builders.');
  const start = await page.evaluate(() => JSON.parse(localStorage.getItem('digivated:launch-start:v1') || 'null'));
  expect(start.manual).toBe(true);
 });

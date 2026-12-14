@@ -1,13 +1,16 @@
 ---
 import Platform from '../layouts/Platform.astro';
-import '../styles/project-account.css';
+import Logo from '../components/Logo.astro';
+import Icon from '../components/Icon.astro';
+import '../styles/pages/account.css';
 ---
-<Platform title="Log in" description="Sign in or create a Digivated account to launch projects and get feedback.">
+<Platform showBreadcrumb={false} rail={false} width="wide" title="Log in" description="Sign in or create a Digivated account to launch projects and get feedback.">
   <section class="login-page fl-auth" aria-labelledby="login-title">
-    <a class="login-logo" href="/" aria-label="Digivated home"><img class="login-brand-mark" src="/digivated-daylight-mark.png" width="36" height="36" alt=""/><span>Digivated</span></a>
+    <div class="login-shell">
     <div class="login-panel fl-card fl-auth-card">
+      <a class="login-logo" href="/" aria-label="Digivated home"><Logo/></a>
       <header class="login-heading fl-auth-heading">
-        <h1 id="login-title">Welcome back.</h1>
+        <h1 id="login-title">Welcome back</h1>
         <p id="login-subtitle">Sign in to track your launches and read feedback.</p>
       </header>
       <div class="login-tabs fl-tabs" role="tablist" aria-label="Account access">
@@ -44,7 +47,18 @@ import '../styles/project-account.css';
         <p id="login-terms" class="fl-fineprint" hidden>By creating an account you agree to the <a href="/terms">Terms</a> and <a href="/privacy">Privacy policy</a>.</p>
       </div>
     </div>
-    <p class="login-browse">Just looking around? <a href="/discover?view=featured">Browse featured projects</a> without signing in.</p>
+    <aside class="login-aside" aria-label="What you get">
+      <p class="eyebrow">Free account</p>
+      <h2>Everything you need to launch</h2>
+      <ul class="login-perks">
+        <li><span class="login-perk-icon" aria-hidden="true"><Icon name="rocket" size={18}/></span><span><b>Launch for free</b>Your product on the weekly board with a page and a dofollow backlink.</span></li>
+        <li><span class="login-perk-icon" aria-hidden="true"><Icon name="upvote" size={18}/></span><span><b>Upvote and comment</b>Back the launches you like and talk to the makers.</span></li>
+        <li><span class="login-perk-icon" aria-hidden="true"><Icon name="hand" size={18}/></span><span><b>Share what you find</b>Submit products you didn’t make. You’re credited as the one who shared it.</span></li>
+        <li><span class="login-perk-icon" aria-hidden="true"><Icon name="bookmark" size={18}/></span><span><b>Save and follow</b>Keep a list of tools and follow the people building them.</span></li>
+      </ul>
+      <p class="login-browse">Just looking around? <a href="/discover?view=featured">Browse featured projects</a></p>
+    </aside>
+    </div>
   </section>
   <script>import '../scripts/login.js';</script>
 </Platform>

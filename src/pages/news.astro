@@ -1,12 +1,11 @@
 ---
 import Platform from '../layouts/Platform.astro';
+import '../styles/pages/news.css';
 import UiIcon from '../components/UiIcon.astro';
 import { NEWS_CATEGORIES, NEWS_CATEGORY_ICONS } from '../lib/news-story.mjs';
-import '../styles/news.css';
-import '../styles/newsroom.css';
 const newsFilters = ['indie-building', 'all', 'ai-tech', 'markets', 'security'] as const;
 ---
-<Platform showBreadcrumb={false} title="Indie building, AI, tech and markets news" description="Source-linked news on indie building, product discovery, AI, technology, markets and security, with original publication times." canonicalPath="/news">
+<Platform showBreadcrumb={false} rail={false} width="wide" title="Indie building, AI, tech and markets news" description="Source-linked news on indie building, product discovery, AI, technology, markets and security, with original publication times." canonicalPath="/news">
   <section class="news-page" data-news-page aria-labelledby="news-title">
     <header class="news-masthead">
       <div class="press-brand">

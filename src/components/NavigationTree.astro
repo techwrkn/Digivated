@@ -1,94 +1,46 @@
 ---
-import { primaryLinks, workspaceLinks, moreLinks, isNavigationCurrent } from '../data/site-navigation.mjs';
-import NavigationIcon from './NavigationIcon.astro';
+// The site menu: the desktop sidebar and the phone drawer both render this list.
+import { primaryLinks, workspaceLinks, moreLinks, dashboardSections, isNavigationCurrent } from '../data/site-navigation.mjs';
+import Icon from './Icon.astro';
 
 const { path } = Astro.props;
-const icons: Record<string, string> = {
-  '/': 'home', '/discover': 'directory', '/dashboard': 'dashboard', '/pricing': 'tag', '/saved': 'bookmark', '/how-to-launch': 'rocket', '/faq': 'question',
-  '/news': 'news', '/threads': 'comment', '/community': 'community', '/tools': 'tool', '/points': 'medal',
-};
-// Inside the maker dashboard, the Dashboard item opens into its sections.
-// Tab links carry data-account-link so the dashboard script can switch tabs in place.
-const inDashboard = ['/dashboard', '/launch', '/notifications'].includes(path);
-const dashboardSections = [
-  { href: '/dashboard', label: 'Overview', icon: 'directory', tab: 'projects' },
-  { href: '/dashboard?tab=analytics', label: 'Analytics', icon: 'graph', tab: 'analytics' },
-  { href: '/dashboard?tab=profile', label: 'Profile', icon: 'user', tab: 'profile' },
-  { href: '/dashboard?tab=settings', label: 'Settings', icon: 'sliders', tab: 'settings', current: path === '/notifications' },
+// Inside the maker dashboard, "My launches" opens into its sections. Tab links carry
+// data-account-link so the dashboard script can switch tabs in place.
+const inDashboard = ['/dashboard', '/notifications'].includes(path);
+const groups = [
+  { title: 'Explore', links: primaryLinks },
+  { title: 'Your workspace', links: workspaceLinks },
 ];
-// "More" starts open on its own pages, so the current page is always visible.
-const moreOpen = moreLinks.some(([href]) => isNavigationCurrent(path, href));
 ---
-<ul class="navigation-tree">
-  <li class="nav-group">
-    <span class="nav-heading">Explore</span>
-    <ul aria-label="Explore">
-      {primaryLinks.map(([href, label]) => (
-        <li>
-          <a href={href} aria-current={isNavigationCurrent(path, href) ? 'page' : undefined}>
-            <NavigationIcon name={icons[href]} size={18}/><span translate={href === '/threads' ? 'no' : undefined}>{label}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </li>
-  <li class="nav-group">
-    <span class="nav-heading">Workspace</span>
-    <ul aria-label="Workspace">
-        {workspaceLinks.map(([href, label]) => (
-          <li class:list={{ 'has-sections': href === '/dashboard' && inDashboard }}>
-            <a href={href} aria-current={href !== '/dashboard' && isNavigationCurrent(path, href) ? 'page' : undefined}>
-              <NavigationIcon name={icons[href]} size={18}/><span>{label}</span>
+<div class="nav-tree">
+  {groups.map(group => (
+    <div class="nav-group">
+      <p class="nav-heading">{group.title}</p>
+      <ul aria-label={group.title}>
+        {group.links.map(([href, label, icon]) => (
+          <li>
+            <a class="nav-link" href={href} aria-current={(href === '/dashboard' ? (path === '/dashboard' && !inDashboard) : isNavigationCurrent(path, href)) ? 'page' : undefined}>
+              <Icon name={icon} size={18}/><span translate={href === '/threads' ? 'no' : undefined}>{label}</span>
+              {href === '/dashboard' && <span class="nav-count" data-account-unread hidden></span>}
             </a>
             {href === '/dashboard' && inDashboard && (
-              <ul class="navigation-sections" aria-label="Dashboard pages">
+              <ul class="nav-sections" aria-label="Dashboard pages">
                 {dashboardSections.map(section => (
-                  <li><a href={section.href} data-account-link={section.tab} aria-current={section.current || (path === '/dashboard' && section.tab === 'projects') ? 'page' : undefined}>
-                    <NavigationIcon name={section.icon} size={16}/><span>{section.label}</span>
+                  <li><a class="nav-link nav-sub" href={section.href} data-account-link={section.tab} aria-current={(section.tab === 'settings' && path === '/notifications') || (path === '/dashboard' && section.tab === 'projects') ? 'page' : undefined}>
+                    <span>{section.label}</span>
                   </a></li>
                 ))}
               </ul>
             )}
           </li>
         ))}
-    </ul>
-  </li>
-  <li class="navigation-more">
-    <details open={moreOpen} data-navigation-more>
-      <summary><NavigationIcon name="more" size={18}/><span>More</span><span class="navigation-more-chevron" aria-hidden="true"><NavigationIcon name="chevron" size={14}/></span></summary>
-      <ul class="navigation-more-list">
-        {moreLinks.map(([href, label]) => (
-          <li><a href={href} aria-current={isNavigationCurrent(path, href) ? 'page' : undefined}>
-            <NavigationIcon name={icons[href]} size={18}/><span>{label}</span>
-          </a></li>
-        ))}
       </ul>
-    </details>
-  </li>
-</ul>
-<style is:global>
-@layer clean-first {
-  #digivated-root .navigation-tree .nav-group > ul {
-    display:grid; gap:2px; padding:0!important; margin:0!important; list-style:none!important;
-  }
-  #digivated-root .navigation-tree .nav-heading {
-    display:block; padding:3px 12px 6px; font-size:11px!important; font-weight:680!important;
-    line-height:16px; letter-spacing:.09em; text-transform:uppercase; color:#656570!important;
-  }
-  #digivated-root .navigation-tree .nav-group + .nav-group {
-    margin-top:7px!important; padding-top:9px!important; border-top:1px solid #dedee5!important;
-  }
-  #digivated-root .navigation-tree :is(a, summary):focus-visible {
-    outline:2px solid #4064c5!important; outline-offset:-2px;
-  }
-  #digivated-root .site-menu-panel .navigation-tree :is(a,summary) { min-height:44px!important }
-  @media (min-width:1120px) {
-    #digivated-root .dg-workspace .dg-rail-navigation {
-      flex:0 1 auto!important; min-height:0; overflow-y:auto; scrollbar-width:thin;
-    }
-  }
-  @media (max-width:1119px) {
-    #digivated-root body:has([data-navigation][open]) :is(.dg-tabbar,#cookie-consent) { visibility:hidden!important }
-  }
-}
-</style>
+    </div>
+  ))}
+  <div class="nav-group nav-more">
+    <p class="nav-heading">More</p>
+    <ul aria-label="More" class="nav-more-list">
+      {moreLinks.map(([href, label]) => <li><a class="nav-mini" href={href} aria-current={isNavigationCurrent(path, href) ? 'page' : undefined}>{label}</a></li>)}
+    </ul>
+  </div>
+</div>

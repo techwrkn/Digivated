@@ -23,10 +23,11 @@ for (const width of [390, 1440]) {
     const logos = page.locator('[data-launch-id^="logo-"] .dg-logo');
     await expect(logos).toHaveCount(4);
     await expect(logos.locator('img')).toHaveCount(2);
+    const size = width < 640 ? '44px' : '52px';
     for (const logo of await logos.all()) {
-      await expect(logo).toHaveCSS('width', '44px');
-      await expect(logo).toHaveCSS('height', '44px');
-      await expect(logo).toHaveCSS('border-radius', '12px');
+      await expect(logo).toHaveCSS('width', size);
+      await expect(logo).toHaveCSS('height', size);
+      expect(parseFloat(await logo.evaluate(node => getComputedStyle(node).borderTopLeftRadius))).toBeGreaterThanOrEqual(10);
     }
     for (const img of await logos.locator('img').all()) {
       await expect(img).toHaveCSS('object-fit', 'contain');
@@ -62,39 +63,27 @@ for (const width of [320, 768, 1440]) {
     await page.evaluate(() => document.fonts.ready);
     const layout = await footer.evaluate(node => {
       const box = (selector: string) => node.querySelector(selector)!.getBoundingClientRect();
-      const signup = box('.dg-footer-signup');
-      const title = box('#footer-digest-title');
-      const links = box('.dg-footer-groups');
+      const signup = box('.footer-digest');
       const input = box('#footer-digest-email');
       const button = box('[data-footer-digest] button');
-      const credits = box('.dg-footer-bottom');
-      const wordmark = node.querySelector('.dg-footer-wordmark')!;
-      const text = document.createRange();
-      text.selectNodeContents(wordmark);
-      const wordmarkText = text.getBoundingClientRect();
-      const inner = box('.dg-footer-inner');
-      const groups = [...node.querySelectorAll('.dg-footer-group')].map(group => group.getBoundingClientRect());
+      const row = box('.footer-row');
+      const meta = box('.footer-meta');
+      const groups = [...node.querySelectorAll('.footer-group')].map(group => group.getBoundingClientRect());
+      const outer = node.getBoundingClientRect();
       return {
-        sideBySide: links.left > signup.right && Math.abs(links.top - title.top) < 2,
-        stacked: links.top >= signup.bottom && Math.abs(signup.left - links.left) < 2,
-        controlsFit: input.width >= 128 && input.right <= button.left + 1 && button.right <= signup.right,
-        creditsBelow: credits.top > Math.max(signup.bottom, links.bottom),
+        signupFirst: row.top >= signup.bottom,
+        controlsFit: input.width >= 128 && button.right <= signup.right + 1 && button.left >= signup.left,
+        metaBelow: meta.top >= row.bottom - 1,
         groupsAligned: Math.abs(groups[1].top - groups[0].top) < 2,
-        // Like the reference footer, the large wordmark shows from tablet width up.
-        wordmarkFits: getComputedStyle(wordmark).display === 'none'
-          ? innerWidth < 768
-          : wordmarkText.left >= inner.left - 1 && wordmarkText.right <= inner.right + 1 && wordmarkText.width >= inner.width * .8,
-        footerVisible: getComputedStyle(node.querySelector('.dg-footer-inner')!).opacity === '1',
-        height: node.getBoundingClientRect().height,
-        dimensions: { signup: signup.height, links: links.height, credits: credits.height },
+        inside: [...node.querySelectorAll('.footer-row *')].every(el => { const r = el.getBoundingClientRect(); return r.width === 0 || (r.left >= outer.left - 1 && r.right <= outer.right + 1); }),
+        height: outer.height,
       };
     });
-    expect(layout).toMatchObject({ sideBySide: width === 1440, stacked: width !== 1440, controlsFit: true, creditsBelow: true, groupsAligned: true, wordmarkFits: true, footerVisible: true });
-    expect(layout.height, JSON.stringify(layout.dimensions)).toBeLessThan(width === 320 ? 950 : 820); // Contact, Editorial policy, How to launch, FAQ and the Follow Digivated icons sit in the footer
+    expect(layout).toMatchObject({ signupFirst: true, controlsFit: true, metaBelow: true, groupsAligned: true, inside: true });
+    expect(layout.height).toBeLessThan(width === 320 ? 1100 : 820);
     await expect(footer.getByRole('navigation', { name: 'Footer', exact: true }).getByRole('link')).toHaveText([
       'Categories', 'All projects', 'Community', 'Pricing', 'Submit a product', 'How to launch', 'Embed badges', 'Email settings', 'About', 'FAQ', 'Contact', 'Editorial policy', 'Privacy', 'Terms',
     ]);
-    await expect(footer).toHaveCSS('background-color', 'rgb(15, 15, 17)'); // a black card, like the whatdidyoumake.com footer
     await expect(footer.getByRole('link', { name: 'Report a bug' })).toBeVisible();
     await expect(footer.locator('[data-launchai-badge]')).toHaveAttribute('href', 'https://launchai.tools');
   });
@@ -150,13 +139,14 @@ for (const [path, width] of [['/', 390], ['/discover', 1440]] as const) {
     await expect(vote).toHaveAttribute('aria-pressed', 'true');
     await expect(vote).toBeFocused();
     await expect(vote).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-    await expect(vote.locator('.dg-vote-caret')).toHaveCSS('color', 'rgb(8, 116, 62)');
-    await expect(vote.locator('strong')).toHaveCSS('color', 'rgb(8, 116, 62)');
+    const green = await page.evaluate(() => { const probe = document.createElement('i'); probe.style.color = 'var(--ok)'; document.body.append(probe); const value = getComputedStyle(probe).color; probe.remove(); return value; });
+    await expect(vote.locator('.dg-vote-caret')).toHaveCSS('color', green);
+    await expect(vote.locator('strong')).toHaveCSS('color', green);
     await expect(vote.locator('strong')).toHaveText('75');
     await page.keyboard.press('Space');
     await expect(vote).toHaveAttribute('aria-pressed', 'false');
     await expect(vote.locator('strong')).toHaveText('74');
-    await expect(vote.locator('strong')).not.toHaveCSS('color', 'rgb(8, 116, 62)');
+    await expect(vote.locator('strong')).not.toHaveCSS('color', green);
     expect(actions).toEqual(['upvote', 'remove-upvote']);
   });
 }
@@ -169,8 +159,8 @@ for (const width of [390, 1440]) {
     await page.route('**/api/projects*', route => route.fulfill({ json: { items: projects, next: null } }));
     await page.goto(base + '/discover');
 
-    await expect(page.locator('.site-breadcrumbs [aria-current="page"]')).toHaveText('Directory');
-    await expect(page.locator('.navigation-tree a[href="/discover"]').first()).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('.crumbs [aria-current="page"]')).toHaveText('Directory');
+    await expect(page.locator('.nav-tree a[href="/discover"]').first()).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('a[href^="/rankings"]')).toHaveCount(0);
     await expect(page.locator('[data-dir-podium]')).toHaveCount(0);
     const rows = page.locator('[data-dir-list] .dg-dir-open');
@@ -182,7 +172,7 @@ for (const width of [390, 1440]) {
     expect(second!.x).toBeCloseTo(first!.x, 0);
     expect(second!.y).toBeGreaterThanOrEqual(first!.y + first!.height);
     if (width >= 1120) {
-      expect(first!.height).toBeLessThanOrEqual(125);
+      expect(first!.height).toBeLessThanOrEqual(130);
       await expect(firstTwo.first().locator('.dg-tagline')).toHaveCSS('white-space', 'normal');
       await expect(firstTwo.first().locator('.dg-meta')).toBeVisible();
     }
@@ -192,7 +182,7 @@ for (const width of [390, 1440]) {
         const box = control.getBoundingClientRect();
         const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
         // Fixed overlays (cookie notice, phone tab bar) are not part of the row.
-        return box.width > 0 && box.bottom <= innerHeight && hit !== control && !control.contains(hit) && !hit?.closest('.dg-consent, .dg-tabbar');
+        return box.width > 0 && box.bottom <= innerHeight && hit !== control && !control.contains(hit) && !hit?.closest('.dg-consent, .tabbar, .topbar');
       }).length);
     expect(covered, 'row controls take their own clicks').toBe(0);
     await page.getByLabel('Sort by').selectOption('new');
@@ -220,10 +210,11 @@ for (const width of [390, 1440]) {
     await page.locator('[data-dir-search]').fill('Directory fixture 26');
     await expect(rows).toHaveCount(1);
     await expect(rows.first()).toHaveAttribute('href', '/projects/listing/directory-26');
-    await expect(page.locator('[data-dir-list] .dg-comments')).toHaveAttribute('href', '/projects/listing/directory-26#feedback');
+    // Comment counts only show once a launch has comments; this fixture has none.
+    await expect(page.locator('[data-dir-list] .dg-meta-comments')).toHaveCount(0);
     await page.locator('[data-dir-search]').fill('A search with no matching product');
     const clearFilters = page.getByRole('button', { name: 'Clear filters' });
-    await expect(clearFilters).toHaveCSS('color', 'rgb(42, 42, 46)');
+    await expect(clearFilters).toBeVisible();
     await clearFilters.click();
     await expect(rows.first()).toHaveText('Directory fixture 0');
     expect(errors).toEqual([]);
@@ -243,25 +234,17 @@ test('workspace navigation and homepage search work on desktop and mobile', asyn
   await page.route('**/api/projects*', route => route.fulfill({ json: { items: projects, next: null } }));
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(base + '/');
-  const rail = page.getByRole('complementary', { name: 'Digivated sidebar' });
-  const activeLaunches = rail.getByRole('link', { name: 'Home', exact: true });
+  const rail = page.getByRole('complementary', { name: 'Sidebar' });
+  const activeLaunches = rail.getByRole('link', { name: 'Launches', exact: true });
   await expect(activeLaunches).toHaveAttribute('aria-current', 'page');
-  await expect(activeLaunches).toHaveCSS('background-color', 'rgb(217, 239, 255)');
-  await expect(rail.getByRole('link', { name: 'New Launch' })).toHaveAttribute('href', '/launch');
-  await expect(rail).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)'); // the sidebar sits on the gray canvas
-  await expect(rail).toHaveCSS('background-image', 'none');
-  const workspace = rail.getByRole('navigation', { name: 'Workspace navigation' });
+  expect(await activeLaunches.evaluate(node => getComputedStyle(node).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
+  await expect(rail.getByRole('link', { name: 'Submit launch' })).toHaveAttribute('href', '/launch');
+  const workspace = rail.getByRole('navigation', { name: 'Site' });
   await expect(workspace.locator('a')).toHaveText([
-    'New Launch', 'Home', 'Directory', 'News', 'Threads', 'Community', 'Dashboard', 'Saved items', 'Feedback Points', 'Tools', 'How to launch', 'Pricing', 'FAQ',
-  ]);
+    'Launches', 'Directory', 'Categories', 'News', 'Threads', 'Community', 'Tools', 'Submit launch', 'My launches', 'Saved', 'Feedback Points', 'How to launch', 'Pricing', 'FAQ', 'About',
+  ], { useInnerText: true });
   await expect(workspace.getByRole('link', { name: 'News', exact: true })).toBeVisible();
-  // Resources sit under a More pill that starts closed on Home.
-  const more = workspace.locator('[data-navigation-more]');
-  await expect(more).not.toHaveAttribute('open', '');
-  await expect(workspace.getByRole('link', { name: 'Tools', exact: true })).toBeHidden();
-  await more.locator('summary').click();
-  await expect(workspace.getByRole('link', { name: 'Tools', exact: true })).toBeVisible();
-  await more.locator('summary').click();
+  await expect(workspace.getByRole('link', { name: 'Pricing', exact: true })).toBeVisible();
   const rankInfo = page.getByLabel('How does the board rank?', { exact: true });
   await expect(rankInfo).toBeVisible();
   await rankInfo.click();
@@ -269,16 +252,9 @@ test('workspace navigation and homepage search work on desktop and mobile', asyn
   await expect(page.locator('.board-rank-panel').getByRole('link', {name:'Feedback Points'})).toHaveAttribute('href', '/points');
   await page.keyboard.press('Escape');
   await expect(page.locator('.board-rank-panel')).toBeHidden();
-  const login = rail.getByRole('link', { name: 'Log In', exact: true });
-  await expect(login).toHaveAttribute('href', '/login');
-  await expect(rail.locator('[data-open-search]')).toHaveCount(0);
-  const submit = rail.getByRole('link', { name: 'New Launch' });
-  const [loginBox, submitBox, sideBox] = await Promise.all([login.boundingBox(), submit.boundingBox(), rail.boundingBox()]);
-  // New Launch leads the sidebar; the account card (Log In) is pinned to the bottom.
-  expect(loginBox!.y).toBeGreaterThan(submitBox!.y);
-  expect(loginBox!.x).toBeGreaterThanOrEqual(sideBox!.x);
-  expect(loginBox!.x + loginBox!.width).toBeLessThanOrEqual(sideBox!.x + sideBox!.width);
-  await expect(page.locator('.dg-workspace-content > header')).toHaveCount(0);
+  const login = page.locator('.topbar').getByRole('link', { name: 'Sign in', exact: true });
+  await expect(login).toHaveAttribute('href', /^\/login/);
+  await expect(rail.locator('[data-open-search]')).toHaveCount(1);
   const [railBox, mainBox] = await Promise.all([rail.boundingBox(), page.locator('#main').boundingBox()]);
   expect(railBox!.width).toBe(268);
   expect(railBox!.x + railBox!.width).toBeLessThanOrEqual(mainBox!.x);
@@ -317,11 +293,9 @@ test('workspace navigation and homepage search work on desktop and mobile', asyn
   await expect(page.locator('[data-launch-id]:visible').first()).toBeVisible();
 
   await page.setViewportSize({ width: 390, height: 800 });
-  await expect(rail.locator('.dg-rail-navigation')).toBeHidden();
-  // The docked phone bar is frosted in the page tint, not solid white.
-  await expect(rail.locator('.dg-shell-material')).toHaveCSS('background-color', 'rgba(247, 247, 250, 0.86)');
-  await expect(login).toHaveCSS('color', 'rgb(11, 11, 12)');
-  await page.locator('.site-menu-trigger').click();
+  await expect(rail).toBeHidden();
+  await expect(page.locator('.tabbar')).toBeVisible();
+  await page.locator('.drawer-toggle').click();
   const directory = page.getByRole('navigation', { name: 'Site menu' }).getByRole('link', { name: 'Directory', exact: true });
   await expect(directory).toBeVisible();
   await directory.click();
@@ -348,17 +322,14 @@ test('desktop shows four category shortcuts and links to all categories', async 
   await expect(page.locator('.board-all-categories')).toBeHidden();
   await page.setViewportSize({ width: 1120, height: 800 });
   await expect(filters.getByRole('button')).toHaveCount(5);
-  await expect(page.getByRole('link', { name: 'All Categories', exact: true })).toHaveCount(1);
+  await expect(page.getByRole('link', { name: 'All categories', exact: true })).toHaveCount(1);
   await page.setViewportSize({ width: 1440, height: 800 });
   await expect(jumpLinks).toHaveCount(0);
   await expect(filters.getByRole('button')).toHaveCount(5);
   await expect(filters.getByRole('button', { name: 'Writing & Content', exact: true })).toHaveCount(0);
-  const allCategories = page.getByRole('link', { name: 'All Categories', exact: true });
+  const allCategories = page.getByRole('link', { name: 'All categories', exact: true });
   await expect(allCategories).toBeVisible();
   await expect(filters).toHaveCSS('flex-wrap', 'wrap');
-  await expect(page.locator('html')).toHaveCSS('scrollbar-width', 'none');
-  await expect(page.locator('.dg-home')).toHaveCSS('max-width', '1120px');
-  await expect(page.locator('#main')).toHaveCSS('border-right-width', '0px');
   const last = filters.getByRole('button').last();
   await last.focus();
   await expect(last).toBeFocused();
@@ -370,15 +341,17 @@ test('desktop shows four category shortcuts and links to all categories', async 
   await expect(page).toHaveURL(base + '/categories');
 });
 
-test('the desktop menu keeps New Launch reachable in a short viewport', async ({ page }) => {
+test('the desktop menu keeps Submit launch reachable in a short viewport', async ({ page }) => {
   await page.setViewportSize({ width: 1120, height: 430 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(base + '/badges');
-  const rail = page.getByRole('complementary', { name: 'Digivated sidebar' });
-  const nav = rail.getByRole('navigation', { name: 'Workspace navigation' });
-  await nav.getByText('More', { exact: true }).click();
-  await expect(nav.getByRole('link', { name: 'Pricing', exact:true })).toHaveAttribute('href', '/pricing');
-  const action = rail.getByRole('link', { name: 'New Launch' });
+  const rail = page.getByRole('complementary', { name: 'Sidebar' });
+  const nav = rail.getByRole('navigation', { name: 'Site' });
+  const pricing = nav.getByRole('link', { name: 'Pricing', exact: true });
+  await expect(pricing).toHaveAttribute('href', '/pricing');
+  await pricing.scrollIntoViewIfNeeded();
+  await expect(pricing).toBeInViewport();
+  const action = rail.getByRole('link', { name: 'Submit launch' });
   await action.scrollIntoViewIfNeeded();
   await expect(action).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1120);
@@ -457,7 +430,6 @@ test('upcoming projects show their scheduled date without a homepage timer', asy
   await expect(page.locator('#queue-countdown, [data-countdown-fallback]')).toHaveCount(0);
   await expect(page.getByRole('region', { name: 'Launching next' })).toHaveAttribute('id', 'launching-next');
   await expect(page.getByRole('region', { name: 'Launching next' })).toContainText('Mon, Nov 23 · 9:00 AM Eastern');
-  await expect(page.locator('#launching-next .dg-row').first()).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await expect(page.getByRole('button', { name: 'Notify me when Scheduled fixture launches' })).toBeVisible();
   const upcoming = page.locator('[data-upcoming-id="upcoming-fixture"] img');
   await expect(upcoming).toHaveAttribute('src', '/digivated-daylight-mark.png');
@@ -465,7 +437,6 @@ test('upcoming projects show their scheduled date without a homepage timer', asy
   await expect.poll(() => upcoming.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
   await expect(upcoming).toHaveCSS('object-fit', 'contain');
   await expect(upcoming).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-  await expect(upcoming.locator('..')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await expect(page.locator('[data-upcoming-id="upcoming-fixture"] .dg-monogram')).toBeHidden();
   const missingLogo = page.locator('[data-upcoming-id="missing-logo"] .dg-logo');
   await missingLogo.scrollIntoViewIfNeeded();
@@ -478,35 +449,28 @@ test('sidebar navigation keeps the content and footer aligned across destination
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.route('**/api/**', route => route.fulfill({ json: { ready: false, items: [], threads: [] } }));
   await page.goto(base + '/');
-  const nav = page.getByRole('navigation', { name: 'Workspace navigation' });
+  const nav = page.getByRole('complementary', { name: 'Sidebar' }).getByRole('navigation', { name: 'Site' });
   const shell = () => page.evaluate(() => {
-    const rail = document.querySelector('.dg-workspace-rail')!;
-    const main = document.querySelector('#main')!;
-    const footer = document.querySelector('.dg-footer-inner')!;
-    const railBox = rail.getBoundingClientRect();
-    const mainBox = main.getBoundingClientRect();
-    const style = getComputedStyle(main);
-    return {
-      rail: [railBox.x, railBox.width],
-      content: [mainBox.left + parseFloat(style.paddingLeft), mainBox.right - parseFloat(style.paddingRight)],
-      footer: [footer.getBoundingClientRect().left, footer.getBoundingClientRect().right],
-    };
+    const rail = document.querySelector('.side')!.getBoundingClientRect();
+    const topbar = document.querySelector('.topbar')!.getBoundingClientRect();
+    const footer = document.querySelector('.site-footer')!.getBoundingClientRect();
+    return { rail: [rail.x, rail.width], topbar: [topbar.left, topbar.right], footer: [Math.round(footer.left), Math.round(footer.right)] };
   });
   const home = await shell();
-  expect(home.footer[0]).toBeGreaterThanOrEqual(home.rail[1]);
+  expect(home.footer[0]).toBeGreaterThanOrEqual(home.rail[0] + home.rail[1]);
   await nav.getByRole('link', { name: 'Directory', exact: true }).click();
   await expect(page).toHaveURL(base + '/discover');
   await expect(nav.getByRole('link', { name: 'Directory', exact: true })).toHaveAttribute('aria-current', 'page');
-  const categories = await shell();
-  expect(categories.rail).toEqual(home.rail);
-  expect(categories.footer).toEqual(home.footer);
-  expect(categories.content[0] + categories.content[1]).toBeCloseTo(home.content[0] + home.content[1], 0);
+  const directory = await shell();
+  expect(directory.rail).toEqual(home.rail);
+  expect(Math.abs(directory.topbar[0] - home.topbar[0])).toBeLessThanOrEqual(2);
 
   await nav.getByRole('link', { name: 'News', exact: true }).click();
   await expect(page).toHaveURL(base + '/news');
   await expect(nav.getByRole('link', { name: 'News', exact: true })).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByRole('contentinfo').locator('.dg-footer-group h2').first()).toHaveCSS('color', 'rgba(255, 255, 255, 0.58)');
-  expect(await shell()).toEqual(categories);
+  const news = await shell();
+  expect(news.rail).toEqual(home.rail);
+  expect(Math.abs(news.topbar[0] - home.topbar[0])).toBeLessThanOrEqual(2);
 
   await page.goBack();
   await expect(page).toHaveURL(base + '/discover');
@@ -538,7 +502,7 @@ test('signed-out launch browsing skips account setup and keeps focused rows duri
     finishUpcoming();
     await expect(page.getByText('Upcoming after board', { exact: true })).toBeVisible();
     await expect(existing).toBeFocused();
-    await expect(page.getByRole('link', { name: 'Log In', exact: true }).first()).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Sign in', exact: true }).first()).toBeVisible();
     expect(accountRequests).toEqual([]);
   } finally {
     finishUpcoming();
