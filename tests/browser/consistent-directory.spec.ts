@@ -49,11 +49,11 @@ test('the current brand mark loads on public pages',async({page})=>{
  await page.route('**/api/**',r=>r.fulfill({json:{items:[],next:null,ready:false}}));
  for(const path of ['/','/login','/discover','/news']){
   await page.goto(base+path);
-  const logo=page.locator('.dg-rail-brand img[src="/digivated-new-mark.svg"]:visible, .dg-shell-brand img[src="/digivated-new-mark.svg"]:visible');
+  const logo=page.locator('.dg-rail-brand img[src="/digivated-horizontal.svg"]:visible, .dg-shell-brand img[src="/digivated-horizontal.svg"]:visible');
   await expect(logo).toBeVisible();await expect(logo).toHaveCSS('filter','none');
   const size = await logo.boundingBox();
   expect(size?.width).toBeGreaterThanOrEqual(28);
-  expect(size?.height).toBe(size?.width);
+  expect(size!.width / size!.height).toBeCloseTo(1020 / 260, 1);
   await expect.poll(()=>logo.evaluate(e=>(e as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href','/digivated-daylight-mark.png');
  }

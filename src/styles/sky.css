@@ -13,6 +13,15 @@
     --sky-shadow: none;
     accent-color: var(--sky-blue);
   }
+  .launch-rocket { color: var(--sky-ink) !important; }
+  .brand-signature {
+    width: 118px !important;
+    height: auto !important;
+    max-width: 100% !important;
+    object-fit: contain !important;
+    filter: none !important;
+  }
+  .dg-rail-brand .brand-signature { width:134px !important; }
   body.platform, .dg-workspace, .dg-workspace-content { background-color: #fff !important; }
   @media (min-width:1001px) {
     body.platform .dg-workspace { background-color: #f5f9fc !important; }

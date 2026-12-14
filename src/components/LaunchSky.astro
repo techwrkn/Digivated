@@ -1,0 +1,51 @@
+---
+// Keep the middle of the sky clear for the headline and launch controls.
+const clouds = [
+  [4, 28, 1, 0], [17, 48, .55, 2], [12, 10, .4, 1],
+  [89, 21, .8, 1], [76, 39, .54, 0], [96, 52, 1.1, 2],
+];
+const stars = [[3,14],[8,54],[16,36],[21,20],[29,55],[75,11],[83,30],[91,46],[97,11],[69,53]];
+---
+<div class="launch-sky" aria-hidden="true">
+  {clouds.map(([x,y,size,i]) => (
+    <svg class="sky-cloud" style={`--x:${x}%;--y:${y}%;--size:${size};--wait:${i*105}ms`} viewBox="0 0 112 36">
+      <path fill="#bfdff5" d="M0 26h8v-7h14v-5h10V6h8V2h24v5h8v9h12v5h15v6h9v6H0z"/>
+      <path fill="#fff" d="M0 23h8v-7h14v-5h10V4h8V0h24v5h8v8h12v5h15v6h9v5H0z"/>
+      <path fill="#e6f5ff" d="M19 26h9v-4h15v-3h11v-5h9v5h9v4h10v3h17v3H19z"/>
+    </svg>
+  ))}
+  {stars.map(([x,y],i) => (
+    <svg class="sky-star" style={`--x:${x}%;--y:${y}%;--wait:${i*75}ms`} viewBox="0 0 12 12">
+      <path fill="currentColor" d="M5 0h2v4h1v1h4v2H8v1H7v4H5V8H4V7H0V5h4V4h1z"/>
+    </svg>
+  ))}
+  <svg class="sky-horizon" viewBox="0 0 1000 110" preserveAspectRatio="none">
+    <path fill="#d3ebfc" d="M0 15h30v8h22v10h18v12h27v8h38V42h20V31h32v9h22v15h19v7h32v9h55v9h44v7h270V72h40v-7h36V54h50V42h24V28h26V15h22v12h25v16h30v9h26V37h20V25h27V14h25V6h20v104H0z"/>
+    <path fill="#a7d1f0" d="M0 50h20V38h21v9h16v10h30V45h26v8h21v14h45v11h34V68h31v7h29v9h35v8h310V82h68v-8h46V61h23V49h30v8h25v14h47V59h25V48h20V36h32v12h18v10h22V43h26v67H0z"/>
+  </svg>
+</div>
+
+<style>
+  .launch-sky { position:absolute; inset:0; z-index:-2; pointer-events:none; overflow:hidden; }
+  .sky-cloud, .sky-star { position:absolute; left:var(--x); top:var(--y); translate:-50% -50%; }
+  .sky-cloud { width:calc(clamp(76px,13cqw,200px) * var(--size)); filter:drop-shadow(0 3px 8px #367cbb12); }
+  .sky-star { width:clamp(7px,1cqw,14px); color:#7dbae8; }
+  .sky-star:nth-child(odd) { width:7px; color:#b2d7f5; }
+  .sky-horizon { position:absolute; bottom:0; left:0; width:100%; height:min(10cqw,155px); opacity:.8; }
+  @container (max-width: 760px) {
+    .sky-cloud:nth-child(2), .sky-cloud:nth-child(3), .sky-cloud:nth-child(5), .sky-cloud:nth-child(6),
+    .sky-star:nth-child(5n), .sky-star:nth-child(11), .sky-star:nth-child(16) { display:none; }
+    .sky-cloud:first-child { left:1%; top:25%; }
+    .sky-cloud:nth-child(4) { left:99%; top:15%; }
+    .sky-star { top:calc(var(--y) * .55); }
+    .sky-horizon { height:16cqw; }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .sky-cloud { animation:cloud-enter 1.25s cubic-bezier(.2,.8,.2,1) var(--wait) backwards; }
+    .sky-star { animation:star-enter .7s ease-out var(--wait) backwards; }
+    .sky-horizon { animation:horizon-enter .95s cubic-bezier(.22,.8,.24,1) backwards; }
+  }
+  @keyframes cloud-enter { from { opacity:0; transform:translateX(calc(50% - var(--x))) translateY(14px); } }
+  @keyframes star-enter { from { opacity:0; transform:scale(.1); } 65% { transform:scale(1.3); } }
+  @keyframes horizon-enter { from { opacity:0; transform:translateY(36%); } }
+</style>

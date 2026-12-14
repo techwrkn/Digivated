@@ -12,7 +12,7 @@ const active = (href: string) => isNavigationCurrent(path, href);
 <header class="dg-shell" data-site-header data-account="signed-out">
   <div class="dg-shell-bar">
     <div class="dg-shell-material" aria-hidden="true"></div>
-    <a class="dg-shell-brand" href="/" aria-label="Digivated home"><img class="daylight-brand-mark" src="/digivated-new-mark.svg" width="32" height="32" alt=""/><span class="notranslate" translate="no">Digivated</span></a>
+    <a class="dg-shell-brand" href="/" aria-label="Digivated home"><img class="brand-signature" src="/digivated-horizontal.svg" width="128" height="33" alt="Digivated"/></a>
     <div class="dg-shell-tools">
       <LanguagePicker variant="icon"/>
       <a class="dg-shell-icon dg-shell-notifications" id="header-notifications-link" href="/notifications" aria-label="Notifications" aria-current={active('/notifications')?'page':undefined}><UiIcon name="bell" size={20}/><span id="header-notifications-badge" class="dg-shell-badge" hidden></span></a>
@@ -38,7 +38,7 @@ const active = (href: string) => isNavigationCurrent(path, href);
         </summary>
         <nav id="explore-navigation" class="site-menu-panel" aria-label="Site menu">
           <div class="drawer-heading">
-            <span><img src="/digivated-new-mark.svg" width="28" height="28" alt=""/><span class="notranslate" translate="no">Digivated</span></span>
+            <span><img class="brand-signature" src="/digivated-horizontal.svg" width="128" height="33" alt="Digivated"/></span>
             <button type="button" data-menu-close aria-label="Close menu" hidden><UiIcon name="close" size={18}/></button>
           </div>
           <LaunchCta navigation current={active('/launch')}/>
