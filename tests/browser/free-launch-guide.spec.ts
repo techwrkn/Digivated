@@ -63,8 +63,7 @@ for(const width of [390,1440])test(`free launch instructions, saved badge and ve
  await expect(page.locator('#launch-mode')).toHaveValue('now');
  await page.locator('#launch-mode').selectOption('date');
  await page.locator("#launch-date").fill("2032-07-04");
- await expect(page.locator("#free-launch-date")).toContainText("Sunday, July 4, 2032 at 9:00 AM Eastern");
- await expect(page.locator("#launch-remaining")).toHaveText(/\d+d \d\d:\d\d:\d\d/);
+ await expect(page.locator("#submission-review-date")).toContainText("Sunday, July 4, 2032 at 9:00 AM Eastern");
  await page.locator('#project-form button[type=submit]').click();
  await expect(page.locator('#submission-badge')).toBeVisible();
  const picker=page.locator('#submission-badge [data-badge-picker]');
@@ -127,8 +126,7 @@ test('saved screen verifies the badge without leaving the page',async({page})=>{
  await expect(page.locator('#launch-mode')).toHaveValue('now');
  await page.locator('#launch-mode').selectOption('date');
  await page.locator("#launch-date").fill("2032-07-04");
- await expect(page.locator("#free-launch-date")).toContainText("Sunday, July 4, 2032 at 9:00 AM Eastern");
- await expect(page.locator("#launch-remaining")).toHaveText(/\d+d \d\d:\d\d:\d\d/);
+ await expect(page.locator("#submission-review-date")).toContainText("Sunday, July 4, 2032 at 9:00 AM Eastern");
  await page.locator('#project-form button[type=submit]').click();
  const verify=page.locator('#submission-badge-verify');
  await expect(verify).toBeVisible();

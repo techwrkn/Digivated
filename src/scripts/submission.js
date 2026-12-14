@@ -622,28 +622,27 @@ if (form) {
   });
   const mode = document.getElementById('launch-mode');
   const launchDate = document.getElementById('launch-date');
-  const remaining = document.getElementById('launch-remaining');
+  const reviewDate = document.getElementById('submission-review-date');
   const launchNote = document.getElementById('free-launch-date');
   launchDate.defaultValue = nextFreeLaunch().slice(0, 10);
-  function refreshClock() {
-    if (launchDate.disabled || document.hidden) return;
-    const iso = freeLaunchAtDate(launchDate.value);
-    const seconds = Math.ceil((Date.parse(iso) - Date.now()) / 1000);
-    const expired = seconds <= 0;
-    if (!iso || expired || !launchDate.min) launchDate.min = nextFreeLaunch().slice(0, 10);
-    const note = !iso ? 'Select a date to see the countdown.' : expired
-      ? 'This launch has closed. Choose another date.' : launchDateParts(iso).sentence;
-    if (launchNote.textContent !== note) launchNote.textContent = note;
-    const clock = [Math.floor(seconds / 3600) % 24, Math.floor(seconds / 60) % 60, seconds % 60]
-      .map(n => String(n).padStart(2, '0')).join(':');
-    remaining.textContent = seconds > 0 ? Math.floor(seconds / 86400) + 'd ' + clock : '—';
+  function refreshLaunchDate() {
+    const iso = launchDate.disabled ? null : freeLaunchAtDate(launchDate.value);
+    const expired = iso && Date.parse(iso) <= Date.now();
+    if (!launchDate.disabled) launchDate.min = nextFreeLaunch().slice(0, 10);
+    launchNote.textContent = launchDate.disabled ? '' : expired
+      ? 'This launch time has passed. Choose another date.'
+      : 'Scheduled launches publish at 9:00 AM Eastern.';
+    const date = iso && !expired ? launchDateParts(iso) : null;
+    const summary = date ? date.sentence : '';
+    if (reviewDate.textContent !== summary) reviewDate.textContent = summary;
+    reviewDate.hidden = !summary;
   }
-  launchDate.addEventListener('input', refreshClock);
+  launchDate.addEventListener('input', refreshLaunchDate);
+  launchDate.addEventListener('focus', refreshLaunchDate);
   launchDate.addEventListener('click', () => {
     try { launchDate.showPicker?.(); } catch { /* Native keyboard input remains available. */ }
   });
-  setInterval(refreshClock, 1000);
-  document.addEventListener('visibilitychange', refreshClock);
+  document.addEventListener('visibilitychange', refreshLaunchDate);
   mode.addEventListener('change', () => { syncIntent(); updateButton(); });
   const syncIntent = () => {
     const help = {directory:'free-launch-help',instant:'instant-launch-help','founding-feature':'membership-fields'};
@@ -655,7 +654,7 @@ if (form) {
     const scheduling = hasTiming && mode.value === 'date';
     document.getElementById('free-launch-help').hidden = !scheduling;
     launchDate.disabled = !scheduling;
-    refreshClock();
+    refreshLaunchDate();
     syncTiers();
     syncPlanBuy();
   };
@@ -816,7 +815,7 @@ if (form) {
       if(!session?.user?.email_confirmed_at)throw new Error('Your session expired. Sign in again before submitting.');
       const response = await fetch('/api/submissions', {method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json',...(session?.user?.email_confirmed_at?{Authorization:`Bearer ${session.access_token}`}:{})},body:JSON.stringify(payload),signal:AbortSignal.timeout(payload.verifyBadge?45000:20000)});
       const data = await response.json().catch(()=>({}));
-      if (!response.ok && /launch date is no longer available/.test(data.error || '')) refreshClock();
+      if (!response.ok && /launch date is no longer available/.test(data.error || '')) refreshLaunchDate();
       if (!response.ok) throw new Error(data.error || 'Your project could not be submitted. Your details are still here; please try again.');
       document.dispatchEvent(new CustomEvent('digivated:notifications-updated'));
       window.digivatedTrack?.('project_submit', {project_category:payload.category});

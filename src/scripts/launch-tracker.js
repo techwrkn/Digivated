@@ -32,11 +32,12 @@ export function projectStage(item, now = Date.now()) {
   if (item.awaitingInstantPayment) return { key: 'payment', label: 'Payment needed', tone: 'warn', steps: [saved, { label: 'Payment', state: 'current', detail: 'Finish checkout' }, { label: 'Live', state: 'todo' }] };
   if (launch) {
     const verified = !!(launch.badgeVerifiedAt || launch.ownerApprovedAt || launch.planApprovedAt);
-    const when = formatDate(launch.scheduledAt), days = daysUntil(launch.scheduledAt, now);
+    const when = launch.scheduledAt ? formatDate(launch.scheduledAt) : '';
+    const days = daysUntil(launch.scheduledAt, now);
     const steps = [
       saved,
       { label: launch.planApprovedAt ? 'Plan verified' : launch.ownerApprovedAt ? 'Owner approved' : 'Badge verified', state: verified || live ? 'done' : 'current', detail: verified ? formatDate(launch.badgeVerifiedAt || launch.ownerApprovedAt || launch.planApprovedAt) : live ? '' : 'Action needed' },
-      { label: launch.instant ? 'Publishing' : 'Launch day', state: live ? 'done' : verified ? 'current' : 'todo', detail: launch.instant ? 'Instant' : when ? `${when}${!live && days !== null && days > 0 ? ` · ${relativeDays(days)}` : ''}` : '' },
+      { label: launch.instant ? 'Publishing' : 'Launch day', state: live ? 'done' : verified ? 'current' : 'todo', detail: launch.instant ? 'Instant' : when ? `${when} at 9:00 AM Eastern${!live && days > 0 ? ` · ${relativeDays(days)}` : ''}` : '' },
       { label: 'Live', state: live ? 'done' : 'todo', detail: live ? 'On Digivated' : '' },
     ];
     if (live) return { key: 'live', label: item.status === 'featured' ? 'Pro' : 'Live', tone: 'ok', steps };
