@@ -42,8 +42,8 @@ for (const width of [390, 1280]) {
     const card = await open(page, width, true);
     await expect(card.getByRole('link', { name: /Bhaskar/ }).first()).toHaveAttribute('href', creatorPath({ id: maker, name: 'Bhaskar' }));
     // Details shows the same maker as a small profile row that links to the profile.
-    await expect(page.locator('.launch-creator .creator-name a')).toHaveAttribute('href', creatorPath({ id: maker, name: 'Bhaskar' }));
-    await expect(page.locator('.launch-creator').getByRole('link', { name: /View profile/ })).toBeVisible();
+    await expect(page.locator('.launch-byline a')).toHaveAttribute('href', creatorPath({ id: maker, name: 'Bhaskar' }));
+    await expect(page.locator('.launch-creator-links').getByRole('link', { name: /Maker profile/ })).toBeVisible();
     await expect(card.locator('[data-maker-meta]')).toHaveText(/Indie maker.*12 followers.*2 projects/);
     const follow = card.getByRole('button', { name: 'Follow Bhaskar' });
     await expect(follow).toBeVisible();
@@ -64,7 +64,7 @@ test('projects without a public maker profile keep the plain byline', async ({ p
   const html = await renderLaunch({ id: 'x', path, name: 'Plain', creator: 'Someone', category: 'Apps', description: 'A project.', ctaUrl: 'https://example.com', ctaLabel: 'Visit project', date, gallery: [] },
     { template: readFileSync('server/generated/project.html', 'utf8') });
   expect(html).not.toContain('data-launch-maker');
-  expect(html).toContain('<p class="launch-byline">By Someone</p>');
+  expect(html).toMatch(/<p class="launch-byline">By Someone<span aria-hidden="true">·<\/span>/);
   expect(html).toContain('launch-maker--guest');
   expect(html).toContain('Not on Digivated yet');
 });

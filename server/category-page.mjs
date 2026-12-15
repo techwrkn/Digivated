@@ -1,3 +1,4 @@
+import { withCardProfiles } from './card-profiles.mjs';
 import { readFile } from 'node:fs/promises';
 import { projectCategories, legacyProjectCategories } from '../src/data/community.mjs';
 import { projectCategory } from '../src/lib/project-taxonomy.mjs';
@@ -23,7 +24,7 @@ export function resolveCategoryName(value) {
 async function loadProjects(redis) {
   try {
     const index = await loadProjectSlugMap(redis);
-    return index.records.map(record => projectPublic(record, index.map)).filter(Boolean);
+    return await withCardProfiles(redis, index.records, index.records.map(record => projectPublic(record, index.map)).filter(Boolean));
   } catch { return []; }
 }
 

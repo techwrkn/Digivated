@@ -560,3 +560,20 @@ for (const width of [360, 1366]) test(`Threads prompts and full headlines fit at
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await expect(page.locator('.dg-starter').nth(1)).toHaveAttribute('href', '/threads/new?forum=show&starter=show-shipped');
 });
+
+test('creator photos and profiles survive board and directory rendering at phone width',async({page})=>{
+  await page.setViewportSize({width:320,height:844});
+  const id='11111111-1111-4111-8111-111111111111';
+  const item={id:'sample',pageUrl:'/projects/sample',creator:'Before',name:'App',category:'Tools',date:new Date().toISOString(),status:'approved',url:'https://example.org',cardProfile:{id,name:'Ada Maker',hasLogo:true}};
+  await page.route('**/api/projects*',r=>r.fulfill({json:{items:[item],next:null}}));
+  await page.route('**/api/launches*',r=>r.fulfill({json:{items:[]}}));
+  await page.route('**/api/creator-profile?logo=*',r=>r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="16" cy="16" r="16"/></svg>'}));
+  for(const path of ['/','/discover']){
+    await page.goto(base+path);
+    const credit=page.getByRole('link',{name:'By Ada Maker',exact:true}).first();
+    await expect(credit).toHaveAttribute('href','/creator?id='+id);
+    await credit.scrollIntoViewIfNeeded();
+    await expect(credit.locator('img')).toHaveJSProperty('naturalWidth',32);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+  }
+});

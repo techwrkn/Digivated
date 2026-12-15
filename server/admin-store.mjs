@@ -1,3 +1,4 @@
+import { withCardProfiles } from './card-profiles.mjs';
 import { projectCategory, isAiListing } from '../src/lib/project-taxonomy.mjs';
 import { projectPathFor } from '../src/lib/public-slug.mjs';
 import { forgetProjectSlugs, loadProjectSlugMap } from './slug-index.mjs';
@@ -287,8 +288,10 @@ export async function publicRecords(redis, kind, offset = 0, limit = 100) {
     try { slugs = (await loadProjectSlugMap(redis)).map; }
     catch { slugs = null; }
   }
-  return records.filter((raw, index) => raw && projections[index]).map(JSON.parse)
+  const source = records.filter((raw, index) => raw && projections[index]).map(JSON.parse);
+  const items = source
     .map(record => kind === 'submission' ? projectPublic(record, slugs) : contentPublic(kind, record)).filter(Boolean);
+  return kind === 'submission' ? withCardProfiles(redis, source, items) : items;
 }
 
 

@@ -4,8 +4,8 @@ import { fairOrder, freeLaunchDay, launchBounds, launchTimestamp } from '../lib/
 import { api, session } from './discussion.js';
 import { boostVotes } from '../lib/feedback-score.mjs';
 import { safeSearchHref } from '../lib/discovery-search.mjs';
-import { isGoldListing, isHunted } from '../lib/project-marks.mjs';
-import { appendMarks, svg, domainOf } from './launch-row-parts.js';
+import { isGoldListing } from '../lib/project-marks.mjs';
+import { appendMarks, svg, domainOf, byline } from './launch-row-parts.js';
 import { categoryPath } from '../lib/public-slug.mjs';
 import { projectVisitHref, setProjectLink } from '../lib/project-links.mjs';
 import { projectLogo } from './project-logo.js';
@@ -103,13 +103,7 @@ function row(p, key, pool) {
   meta.append(chip);
   const domain = domainOf(p.url);
   if (domain) { const site = el('span', null, 'dg-meta-site'); site.append(svg('globe', 13), domain); meta.append(site); }
-  if (p.creator) {
-    const hunted = isHunted(p);
-    const by = el('span', null, 'dg-meta-by' + (hunted ? ' is-hunted' : ''));
-    const mini = el('span', String(p.creator).trim().slice(0, 1).toUpperCase(), 'mini-avatar'); mini.setAttribute('aria-hidden', 'true');
-    by.append(mini, `${hunted ? 'Submitted by' : 'By'} ${p.creator}`);
-    meta.append(by);
-  }
+  const credit = byline(p); if (credit) meta.append(credit);
   const count = Number(p.comments) || 0;
   if (count) {
     const talk = el('a', null, 'dg-meta-comments'); talk.href = `${page}#feedback`;
@@ -152,11 +146,7 @@ function upcomingRow(item) {
   main.append(title, el('p', launchExcerpt(item.description), 'dg-tagline'));
   const meta = el('p', null, 'dg-meta');
   const chip = el('span', null, 'dg-chip'); chip.append(svg('tag', 12), item.category || 'Project'); meta.append(chip);
-  if (item.creator) {
-    const by = el('span', null, 'dg-meta-by' + (isHunted(item) ? ' is-hunted' : ''));
-    const mini = el('span', String(item.creator).trim().slice(0, 1).toUpperCase(), 'mini-avatar'); mini.setAttribute('aria-hidden', 'true');
-    by.append(mini, `${isHunted(item) ? 'Submitted by' : 'By'} ${item.creator}`); meta.append(by);
-  }
+  const credit = byline(item); if (credit) meta.append(credit);
   main.append(meta);
   const actions = el('div', null, 'dg-actions');
   const watch = el('button', null, 'dg-watch'); watch.type = 'button';

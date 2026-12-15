@@ -1,3 +1,4 @@
+import { withCardProfiles } from './card-profiles.mjs';
 // /api/launches — upcoming launches with "Notify me", last week's podium and
 // the winners archive.
 import { redisClient } from './submissions.mjs';
@@ -25,7 +26,7 @@ async function upcomingRecord(redis, id) {
   const logo = typeof record.image === 'string' && record.image.match(/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/]+={0,2})$/);
   const { name, description = '', category = '', pricing = '', creator = '' } = preview;
   const image = preview.image?.startsWith('/media/project-logos/') ? preview.image : logo ? `/api/launches?image=${encodeURIComponent(id)}&v=${projectLogoVersion(record)}` : '';
-  return { item: { id: record.id, name, description, category, pricing, creator, launchAt: scheduledAt, image }, logo };
+  return { record, item: { ...(preview.hunted ? {hunted:true} : {}), id: record.id, name, description, category, pricing, creator, launchAt: scheduledAt, image }, logo };
 }
 
 // Current public projection for podium rows; removed projects drop out.
@@ -94,7 +95,8 @@ export function makeLaunchesHandler(deps = {}) {
       if (view === 'upcoming') {
         // Launch day starts at 00:00 UTC and the batch publishes later that morning; keep it listed until then.
         const ids = await redis(['ZRANGEBYSCORE', QUEUE, now - UPCOMING_GRACE_MS, '+inf', 'LIMIT', 0, UPCOMING_LIMIT]);
-        const items = (await Promise.all((ids || []).map(id => upcomingRecord(redis, id)))).filter(Boolean).map(result => result.item);
+        const rows = (await Promise.all((ids || []).map(id => upcomingRecord(redis, id)))).filter(Boolean);
+        const items = await withCardProfiles(redis, rows.map(r => r.record), rows.map(r => r.item));
         const [counts, watching] = await Promise.all([
           Promise.all(items.map(item => redis(['SCARD', launchWatchersKey(item.id)]))),
           account ? redis(['SMEMBERS', launchWatchingKey(account.id)]) : [],
