@@ -1,3 +1,4 @@
+import { cardCredit } from '../lib/card-credit.mjs';
 // Shared pieces for launch rows built in the browser (home board, directory, profiles),
 // matching server/home-render.mjs: plan label and gold seal, category chip, domain, byline.
 import { projectMarks, isGoldListing, isHunted } from '../lib/project-marks.mjs';
@@ -39,11 +40,21 @@ export function domainPart(url) {
   return site;
 }
 export function byline(project) {
-  const name = String(project?.creator || '').trim();
+  const { name, href, photo } = cardCredit(project);
   if (!name) return null;
   const hunted = isHunted(project);
-  const by = el('span', null, 'dg-meta-by' + (hunted ? ' is-hunted' : ''));
+  const by = el(href ? 'a' : 'span', null, 'dg-meta-by' + (hunted ? ' is-hunted' : ''));
   const mini = el('span', name.slice(0, 1).toUpperCase(), 'mini-avatar'); mini.setAttribute('aria-hidden', 'true');
+  if (href) by.href = href;
+  if (photo) {
+    const image = el('img');
+    image.alt = '';
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.addEventListener('error', () => image.remove(), {once:true});
+    image.src = photo;
+    mini.append(image);
+  }
   by.append(mini, `${hunted ? 'Submitted by' : 'By'} ${name}`);
   return by;
 }

@@ -1,3 +1,4 @@
+import { cardCredit } from '../src/lib/card-credit.mjs';
 // Server-rendered first paint for the homepage launch board.
 // home-board.js builds the rows in the browser, so crawlers that do not run JavaScript
 // (GPTBot, ClaudeBot, PerplexityBot and most AI answer engines) saw only loading
@@ -49,10 +50,12 @@ const MARK = {
 const VERIFIED = `<span class="dg-verified" title="Verified paid launch">${lineIconMarkup('check-seal', 18)}<span class="sr-only" style="${'position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important'}">Verified paid launch</span></span>`;
 const domainOf = value => { try { return new URL(value).hostname.replace(/^www\./, ''); } catch { return ''; } };
 export function byline(p) {
-  const name = String(p.creator || '').trim();
+  const { name, href, photo } = cardCredit(p);
   if (!name) return '';
   const hunted = isHunted(p);
-  return `<span class="dg-meta-by${hunted ? ' is-hunted' : ''}"><span class="mini-avatar" aria-hidden="true">${esc(name.slice(0, 1).toUpperCase())}</span>${hunted ? 'Submitted by' : 'By'} ${esc(name)}</span>`;
+  const tag = href ? 'a' : 'span';
+  const image = photo ? `<img src="${photo}" alt="" width="18" height="18" loading="lazy" decoding="async">` : '';
+  return `<${tag}${href ? ` href="${href}"` : ''} class="dg-meta-by${hunted ? ' is-hunted' : ''}"><span class="mini-avatar" aria-hidden="true">${esc(name.slice(0, 1).toUpperCase())}${image}</span>${hunted ? 'Submitted by' : 'By'} ${esc(name)}</${tag}>`;
 }
 
 function logo(p, eager) {

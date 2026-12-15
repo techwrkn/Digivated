@@ -1,3 +1,4 @@
+import { withCardProfiles } from './card-profiles.mjs';
 import { fairStart, inLaunchBatch, rankingPeriodStarts } from '../src/lib/launch-calendar.mjs';
 import { resourceArticlesVisible } from '../src/data/resource-publication.mjs';
 import { withProjectViews } from './project-views.mjs';
@@ -106,7 +107,7 @@ export function makePublicHandler(type, deps = {}) {
           if (kind === 'submission' && record) { try { slugs = (await loadProjectSlugMap(redis)).map; } catch { slugs = null; } }
           const item = record ? (kind === 'submission' ? projectPublic(record, slugs) : contentPublic(kind,record)) : null;
           if (!item) return send(404, { error:'Not found.' });
-          return send(200, { item: kind === 'submission' ? (await withProjectViews(redis, [item]))[0] : kind === 'resource' ? (await withResourceViews(redis, [item]))[0] : item });
+          return send(200, { item: kind === 'submission' ? (await withProjectViews(redis, await withCardProfiles(redis,[record],[item])))[0] : kind === 'resource' ? (await withResourceViews(redis, [item]))[0] : item });
         }
         const privateRaw = await redis(['GET', storageKey(kind, id)]);
         const record = privateRaw ? JSON.parse(privateRaw) : null;

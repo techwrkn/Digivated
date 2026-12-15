@@ -1,6 +1,7 @@
+import { byline } from './home-render.mjs';
 import { categoryPath, clipText } from '../src/lib/public-slug.mjs';
 import { thumbSrc } from '../src/lib/project-thumb.mjs';
-import { isGoldListing, isHunted, projectMarks, PROJECT_MARK_LABEL } from '../src/lib/project-marks.mjs';
+import { isGoldListing, projectMarks, PROJECT_MARK_LABEL } from '../src/lib/project-marks.mjs';
 import { lineIconMarkup } from '../src/lib/line-icons.mjs';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -13,8 +14,7 @@ export function directoryRows(projects, { limit = 48, offset = 0 } = {}) {
     const description = esc(clipText(project.description, 140));
     const category = project.category ? `<a class="dg-chip" href="${esc(categoryPath(project.category))}">${lineIconMarkup('tag', 12)}${esc(project.category)}</a>` : '';
     let domain = ''; try { domain = new URL(project.url).hostname.replace(/^www\./, ''); } catch {}
-    const maker = String(project.creator || '').trim();
-    const by = maker ? `<span class="dg-meta-by${isHunted(project) ? ' is-hunted' : ''}"><span class="mini-avatar" aria-hidden="true">${esc(maker.slice(0, 1).toUpperCase())}</span>${isHunted(project) ? 'Submitted by' : 'By'} ${esc(maker)}</span>` : '';
+    const by = byline(project);
     const gold = isGoldListing(project);
     const marks = (gold ? `<span class="dg-verified" title="Verified paid launch">${lineIconMarkup('check-seal', 18)}</span>` : '') + projectMarks(project).filter(key => key === 'member' || key === 'starter').map(key => `<span class="dg-badge dg-badge-${key}">${PROJECT_MARK_LABEL[key]}</span>`).join('');
     const src = thumbSrc(project.image || '');

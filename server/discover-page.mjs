@@ -1,3 +1,4 @@
+import { withCardProfiles } from './card-profiles.mjs';
 import { readFile } from 'node:fs/promises';
 import { projectPublic } from './admin-store.mjs';
 import { loadProjectSlugMap } from './slug-index.mjs';
@@ -35,7 +36,7 @@ export function makeDiscoverPageHandler(deps = {}) {
       try {
         const redis = deps.redis || redisClient(env);
         const index = await loadProjectSlugMap(redis);
-        projects = index.records.map(record => projectPublic(record, index.map)).filter(Boolean);
+        projects = await withCardProfiles(redis, index.records, index.records.map(record => projectPublic(record, index.map)).filter(Boolean));
       } catch { projects = []; }
     }
     const html = renderDiscoverPage(template, projects);

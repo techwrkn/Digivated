@@ -93,7 +93,10 @@ html[data-theme="dark"] .dg-monogram[data-tone] { background: var(--surface-3); 
 .dg-meta-comments:hover { color: var(--ink); }
 .dg-meta-site { color: var(--text); font-weight: 500; }
 .dg-meta-site .ic, .dg-meta-comments .ic { color: var(--faint); }
-.dg-meta-by .mini-avatar { width: 16px; height: 16px; display: inline-grid; place-items: center; border-radius: 50%; background: var(--btn); color: var(--btn-ink); font-size: 9px; font-weight: 700; }
+a.dg-meta-by { color: inherit; text-decoration: none; }
+a.dg-meta-by:hover, a.dg-meta-by:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+.dg-meta-by .mini-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.dg-meta-by .mini-avatar { position: relative; flex: none; overflow: hidden; width: 18px; height: 18px; display: inline-grid; place-items: center; border-radius: 50%; background: var(--btn); color: var(--btn-ink); font-size: 9px; font-weight: 700; }
 .dg-meta-by.is-hunted .mini-avatar { background: var(--surface-3); color: var(--muted); }
 .dg-meta-age { color: var(--faint); }
 .dg-actions { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; }
