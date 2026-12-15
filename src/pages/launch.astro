@@ -255,5 +255,18 @@ const pricingBlurbs = {
     </details>
     </aside>
   </div>
+  <dialog id="maker-welcome" aria-labelledby="welcome-title">
+    <form>
+      <p class="welcome-note" data-receipt></p>
+      <h2 id="welcome-title" tabindex="-1" autofocus>Set up your creator profile</h2>
+      <p>Give people a way to find you. Review these public details or come back later.</p>
+      <label>Display name<input name="display" required minlength="2" maxlength="60" autocomplete="name" /></label>
+      <label>Short bio<textarea name="bio" maxlength="240" rows="2"></textarea></label>
+      <label>Website<input name="website" type="url" maxlength="300" inputmode="url" /></label>
+      <p role="status"></p>
+      <div><button class="dg-btn dg-btn-primary" type="submit">Save public profile</button>
+        <button class="dg-btn" type="button">Maybe later</button></div>
+    </form>
+  </dialog>
   <script>import '../scripts/submission.js'; import '../scripts/submission-preview.js'; import '../scripts/launch-progress.js';</script>
 </Platform>

@@ -15,10 +15,15 @@ async function account(page, signedIn = true) {
 }
 // Current badge-first flow: keep error recovery coverage independent of historical
 // promotional receipt fields and the retired dark workspace layout.
-for (const width of [390, 820, 1440]) test(`submission preserves a draft through a failed request at ${width}px`, async ({ page }) => {
+for (const width of [320, 390, 820, 1440]) test(`submission preserves a draft through a failed request at ${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height: 900 });
   await account(page);
   const reservedId = '123e4567-e89b-42d3-a456-426614174055';
+  const profiles: unknown[] = [];
+  await page.route('**/api/creator-profile**', route => {
+    if (route.request().method() === 'POST') profiles.push(route.request().postDataJSON());
+    return route.fulfill({ json: { id: 'submission-fixture', profile: width === 820 ? { name:'Existing', bio:'Saved bio' } : {} } });
+  });
   const submissions: Record<string, unknown>[] = [];
   await page.route('**/api/submissions**', route => {
     if (route.request().method() !== 'POST') return route.fulfill({ json: { instant: null } });
@@ -28,7 +33,9 @@ for (const width of [390, 820, 1440]) test(`submission preserves a draft through
     submissions.push(body);
     return submissions.length === 1
       ? route.fulfill({ status: 503, json: { error: 'Please try again shortly.' } })
-      : route.fulfill({ status: 201, json: { ok: true, id: reservedId, status: 'approved', pageUrl: '/projects/orbit' } });
+      : route.fulfill({ status: 201, json: width === 320
+        ? { ok:true, id:reservedId, status:'pending', launch:{ instant:true, badge:'fixture' } }
+        : { ok: true, id: reservedId, status: 'approved', pageUrl: '/projects/orbit' } });
   });
   await page.goto(base + '/launch');
   await page.getByRole('button', { name: 'Enter details manually' }).click();
@@ -65,6 +72,16 @@ for (const width of [390, 820, 1440]) test(`submission preserves a draft through
   expect(submissions[0].image).toBeTruthy();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await submit.click();
+  if (width === 320) {
+    const dialog = page.locator('#maker-welcome');
+    await expect(dialog).toContainText('Badge still needed');
+    await dialog.getByText('Go to badge').click();
+    await expect(page.locator('#submission-badge-verify')).toBeVisible();
+    await expect(page.locator('#submission-badge-dashboard')).toHaveAttribute('href','/dashboard#project-'+reservedId);
+    expect(profiles).toEqual([]);
+    expect(submissions).toHaveLength(2);
+    return;
+  }
   await expect(page.locator('#submission-status')).toContainText('Your project is live');
   await expect(page.locator('#submission-status a')).toHaveAttribute('href', '/projects/orbit');
   await expect(page.locator('#submission-badge')).toBeHidden();
@@ -72,6 +89,21 @@ for (const width of [390, 820, 1440]) test(`submission preserves a draft through
   expect(submissions[1]).toEqual(submissions[0]);
   await expect(form.locator('[name=name]')).toHaveValue('');
   await expect(form.locator('[name=email]')).toHaveValue('builder@example.com');
+  const welcome = page.locator('#maker-welcome');
+  if (width !== 820) {
+    await expect(welcome).toBeVisible();
+    await expect(welcome.locator('[name=display]')).toHaveValue('Builder');
+    await expect(welcome.locator('[name=bio]')).toHaveValue('Building Orbit');
+    expect(await welcome.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    if (width === 390) {
+      await welcome.getByText('Save public profile').click();
+      await expect(page.locator('#submission-status')).toContainText('Profile saved');
+      expect(profiles).toEqual([{name:'Builder',bio:'Building Orbit',website:'https://example.com'}]);
+    } else await welcome.getByText('Maybe later').click();
+  }
+  await expect(welcome).toBeHidden();
+  if (width !== 390) expect(profiles).toHaveLength(0);
+  expect(submissions).toHaveLength(2);
 });
 test('signed-out visitors start with their link before the account step', async ({ page }) => {
   await account(page, false);

@@ -165,3 +165,21 @@ test('public creator surfaces share owned product defaults without changing save
   assert.equal((await call('GET','/?action=discover')).creators[0].logoUrl,'/community-avatar.svg');
  }
 });
+
+test('real Redis: launch setup creates one public profile without replacing existing details', {skip:!process.env.DIGIVATED_TEST_REDIS_PORT}, async()=>{
+ const {testRedis}=await import('./helpers/redis.mjs');
+ const redis=testRedis(13);
+ await redis(['FLUSHDB']);
+ const handler=makeCreatorProfileHandler({redis,env:{},verifyAccount:async()=>({id:alice})});
+ const setup=async name=>{
+   const res={setHeader(){},end(){}};
+   await handler({method:'POST',url:'/?action=setup',headers:{origin:'https://digivated.com','content-type':'application/json'},body:{name,bio:'Building Orbit',website:'https://example.com',email:'private@example.com'}},res);
+   return res.statusCode;
+ };
+ assert.equal(await setup('Alice'),200);
+ assert.equal(await setup('Replacement'),409);
+ const saved=JSON.parse(await redis(['GET','digivated:creator:profile:'+alice]));
+ assert.equal(saved.name,'Alice');
+ assert.equal(saved.email,undefined);
+ assert.deepEqual(await redis(['ZRANGE','digivated:creator:public',0,-1]),[alice]);
+});
