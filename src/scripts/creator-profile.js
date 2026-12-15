@@ -1,3 +1,4 @@
+import {profileEditor} from './profile-editor.js';
 import { humanError } from '../lib/human-error.mjs';
 import {accountSession} from './account-session.js';
 import {projectFeedbackHref,setProjectLink} from '../lib/project-links.mjs';
@@ -79,6 +80,21 @@ else (async()=>{
   const details=[showCard('creator-skills-card',chipList('creator-skills',Array.isArray(p.skills)?p.skills:[])>0),showCard('creator-opento-card',chipList('creator-opento',Array.isArray(p.openTo)?p.openTo:[],openLabels)>0),showCard('creator-building-card',!!p.building)];
   document.getElementById('creator-building').textContent=p.building||'';
   const detailBox=document.getElementById('creator-details');if(detailBox)detailBox.hidden=!details.some(Boolean);
+  const source=document.getElementById('creator-social');
+  source.parentElement.querySelectorAll('[data-network]').forEach(node=>node.remove());
+  for(const value of p.socialLinks||[]){
+   const href=safeUrl(value),brand=href&&brandFor(href);
+   if(!brand||[p.social,p.website].includes(href))continue;
+   const link=source.cloneNode(true);
+   link.removeAttribute('id');
+   link.dataset.network=brand.id;
+   link.hidden=false;
+   link.href=href;
+   link.querySelector('[data-link-label]').textContent=brand.name;
+   link.querySelector('[data-link-icon]').innerHTML=linkIconSvg('social',href);
+   link.setAttribute('aria-label',brand.name+' · '+linkLabel('social',href)+' (opens a new tab)');
+   source.parentElement.append(link);
+  }
   for(const [field,value] of [['website',p.website],['social',p.social],['github',p.github],['linkedin',p.linkedin],['email',p.email]]){
    const href=field==='email'?(validEmail(value)?'mailto:'+String(value).trim():null):safeUrl(value),link=document.getElementById('creator-'+field);if(!link)continue;
    link.hidden=!href;const label=link.querySelector('[data-link-label]'),icon=link.querySelector('[data-link-icon]');
@@ -123,11 +139,12 @@ else (async()=>{
   if(openButton&&dialog&&form){
    openButton.hidden=false;
    const fields=form.querySelector('[data-edit-fields]'),editStatus=form.querySelector('[data-edit-status]'),save=form.querySelector('[data-edit-save]'),photoInput=form.querySelector('[data-edit-photo]'),photo=form.querySelector('[data-edit-avatar]'),count=form.querySelector('[data-edit-count]');
+   const editor=profileEditor(form);
    const names=['name','headline','bio','location','website','social','email','building','skills','github','linkedin'];
    let saved=null,newPhoto='',currentPhoto=profile.logoUrl||'',busy=false,snapshot='';
-   const values=()=>JSON.stringify([...names.map(name=>form.elements[name].value),...[...form.querySelectorAll('input[name=openTo]')].map(box=>box.checked),newPhoto]);
+   const values=()=>JSON.stringify([editor.links(),editor.pending(),...names.map(name=>form.elements[name].value),...[...form.querySelectorAll('input[name=openTo]')].map(box=>box.checked),newPhoto]);
    const paintPhoto=src=>{photo.replaceChildren();if(src){const image=document.createElement('img');image.src=src;image.alt='';photo.append(image);}else photo.textContent=(form.elements.name.value.trim()||profile.name||'D').slice(0,1).toUpperCase();};
-   const fill=p=>{setTimeout(()=>paintLinkIcons());for(const name of names)form.elements[name].value=name==='skills'?(Array.isArray(p.skills)?p.skills.join(', '):''):String(p[name]||'');for(const box of form.querySelectorAll('input[name=openTo]'))box.checked=Array.isArray(p.openTo)&&p.openTo.includes(box.value);count.textContent=`${form.elements.bio.value.length}/240`;};
+   const fill=p=>{setTimeout(()=>paintLinkIcons());for(const name of names)form.elements[name].value=name==='skills'?(Array.isArray(p.skills)?p.skills.join(', '):''):String(p[name]||'');for(const box of form.querySelectorAll('input[name=openTo]'))box.checked=Array.isArray(p.openTo)&&p.openTo.includes(box.value);count.textContent=`${form.elements.bio.value.length}/240`;editor.load(p);};
    const say=message=>{editStatus.textContent=message||'';};
    // Each link field shows the brand it points to as you type (X, Threads, GitHub…), or a globe / mail mark.
    const paintLinkIcons=()=>{for(const slot of form.querySelectorAll('[data-edit-link-icon]')){const name=slot.dataset.editLinkIcon,value=form.elements[name]?.value||'';slot.innerHTML=linkIconSvg(name,name==='email'?value:link(value),18);slot.classList.toggle('is-brand',!!(name!=='email'&&value&&brandFor(link(value))));}};
@@ -171,7 +188,7 @@ else (async()=>{
     const name=form.elements.name.value.trim();
     if(name.length<2){say('Add a name with at least 2 characters.');form.elements.name.focus();return;}
     if(form.elements.bio.value.trim().length>240){say('Keep your bio to 240 characters.');form.elements.bio.focus();return;}
-    const body={name,bio:form.elements.bio.value.trim(),headline:form.elements.headline.value,location:form.elements.location.value,building:form.elements.building.value,skills:form.elements.skills.value,
+    const body={socialLinks:editor.links(),name,bio:form.elements.bio.value.trim(),headline:form.elements.headline.value,location:form.elements.location.value,building:form.elements.building.value,skills:form.elements.skills.value,
      website:link(form.elements.website.value),social:link(form.elements.social.value),github:link(form.elements.github.value),linkedin:link(form.elements.linkedin.value),email:form.elements.email.value.trim(),openTo:[...form.querySelectorAll('input[name=openTo]:checked')].map(box=>box.value)};
     busy=true;save.disabled=true;fields.disabled=true;save.textContent='Saving…';say('');
     try{

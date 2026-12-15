@@ -285,15 +285,9 @@
 .maker-role-option input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
 .maker-role-status, .maker-role-status:empty { margin: 0; color: var(--muted); font-size: .78rem; }
 .maker-role-status:empty { display: none; }
-.maker-chip-preview, .maker-preview-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.maker-chip-preview span, .maker-preview-chips span { height: 24px; display: inline-flex; align-items: center; padding: 0 9px; border: 1px solid var(--line); border-radius: var(--pill); background: var(--surface-2); color: var(--text); font-size: .72rem; font-weight: 550; }
-.maker-chip-preview:empty, .maker-preview-chips:empty { display: none; }
-.maker-toggle-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.maker-toggle-chips label { position: relative; display: inline-flex; cursor: pointer; }
-.maker-toggle-chips input { position: absolute; opacity: 0; pointer-events: none; }
-.maker-toggle-chips span { height: 34px; display: inline-flex; align-items: center; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--pill); color: var(--text); font-size: .8125rem; font-weight: 550; transition: background-color .15s, border-color .15s, color .15s; }
-.maker-toggle-chips input:checked + span { background: var(--btn); border-color: var(--btn); color: var(--btn-ink); }
-.maker-toggle-chips input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+.maker-preview-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.maker-preview-chips span { height: 24px; display: inline-flex; align-items: center; padding: 0 9px; border: 1px solid var(--line); border-radius: var(--pill); background: var(--surface-2); color: var(--text); font-size: .72rem; font-weight: 550; }
+.maker-preview-chips:empty { display: none; }
 .creator-profile-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 #creator-profile-status { margin: 8px 0 0; }
 .maker-profile-preview { position: sticky; top: calc(var(--top-h) + 16px); }
