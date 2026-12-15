@@ -176,7 +176,7 @@ test('smoke leaves the original launch heading readable and respects reduced mot
   await page.goto(base);
   const heading = page.getByRole('heading',{level:1,name:'Digivated: Launch it. Get seen.',exact:true});
   await expect(heading).toBeVisible();
-  const smoke = heading.locator('canvas');
+  const smoke = heading.locator('.smoke-ink[aria-hidden=true]');
   await heading.hover();
   await expect(smoke).toHaveCount(0);
   const box = await heading.boundingBox();
@@ -184,6 +184,10 @@ test('smoke leaves the original launch heading readable and respects reduced mot
   await page.emulateMedia({reducedMotion:'no-preference'});
   await heading.hover();
   await expect(smoke).toHaveCount(2);
+  const letters = heading.locator('.smoke-ink > span');
+  await expect(letters).toHaveCount(16);
+  const delays = await letters.evaluateAll(nodes => nodes.map(node => node.getAnimations()[0].effect!.getTiming().delay));
+  expect(delays.every((value,i)=>!i || value > delays[i-1])).toBe(true);
   expect(await heading.boundingBox()).toEqual(box);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
   await expect(smoke).toHaveCount(0);
