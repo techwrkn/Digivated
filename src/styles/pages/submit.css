@@ -188,3 +188,20 @@ html#digivated-root #project-form #project-image-preview[hidden] { display: none
 #launch-fresh { height: 42px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 11px; color: var(--ink); font-size: .875rem; font-weight: 600; text-decoration: none; }
 #launch-fresh:hover { background: var(--surface-2); }
 }
+
+#maker-welcome {
+  position: fixed; inset: 0; margin: auto; width: min(420px, calc(100% - 28px));
+  max-height: 90dvh; overflow: auto; border: 1px solid var(--line); border-radius: 20px;
+  padding: clamp(16px, 4vw, 26px); color: var(--ink); background: var(--surface);
+  box-shadow: 0 20px 80px #0003;
+}
+#maker-welcome::backdrop { background: rgb(10 10 16 / 52%); }
+#maker-welcome form, #maker-welcome label { display: grid; gap: 14px; grid-template-columns: minmax(0,1fr); }
+#maker-welcome h2, #maker-welcome p { margin: 0; }
+#maker-welcome p { color: var(--muted); font-size: .875rem; line-height: 1.5; }
+#maker-welcome .welcome-note { color: var(--ink); font-weight: 600; }
+#maker-welcome label { gap: 5px; font-size: .8125rem; font-weight: 600; }
+#maker-welcome :is(input,textarea) { width: 100%; min-width: 0; min-height: 44px; margin: 0; font-size: 1rem; font-weight: 400; padding: 10px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: var(--surface-2); }
+#maker-welcome form > div { display: flex; flex-wrap: wrap; gap: 8px; }
+#maker-welcome button { flex: 1 0 auto; min-height: 44px; }
+#maker-welcome [role=status]:empty { display: none; }

@@ -1,3 +1,4 @@
+import { welcomeMaker } from './maker-welcome.js';
 import { nextFreeLaunch, freeLaunchAtDate } from '../lib/launch-calendar.mjs';
 import { prepareProjectImage } from './submission-image.js';
 import { celebrate } from './celebrate.js';
@@ -854,6 +855,8 @@ if (form) {
       resetProject();
       roleCopy();
       if (planInfo) { planInfo = { ...planInfo, used: (Number(planInfo.used) || 0) + 1, remaining: planInfo.limit ? Math.max(0, planInfo.remaining - 1) : null }; renderPlan(); }
+      // Profile setup is independent of the successful submission and its receipt.
+      welcomeMaker(session, payload, data).catch(() => {});
       if (data.status === 'approved' && data.pageUrl) {
         celebrate('Your project is live');
         status.replaceChildren('Your project is live ⚡ ', Object.assign(document.createElement('a'), { href: data.pageUrl, textContent: 'View it →' }));

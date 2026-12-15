@@ -19,22 +19,26 @@ for(const width of [320,390,768,1440])test(`navigation and search remain usable 
   await page.setViewportSize({width,height:900});
   await page.goto(base+'/');
   await expect(page.locator('h1')).toHaveCount(1);
-  await expect(page.locator('.header-search')).toBeVisible();
-  await page.locator('.notebook-navigation>summary').click();
-  await expect(page.locator('.navigation-panel')).toBeVisible();
-  if(width<768){
-    const panel=await page.locator('.navigation-panel').boundingBox(),header=await page.locator('.platform-header').boundingBox();
-    expect(panel!.y).toBeGreaterThanOrEqual(header!.y+header!.height);
-  }
-  await page.keyboard.press('Escape');
-  await expect(page.locator('.notebook-navigation')).not.toHaveAttribute('open','');
-  await expect(page.locator('.notebook-navigation>summary')).toBeFocused();
-  await page.locator('.header-search').click();
+  await expect(page.locator('[data-open-search]:visible')).toBeVisible();
+  if(width<1024){
+    const toggle=page.locator('.drawer-toggle');
+    await toggle.click();
+    const panel=page.locator('#explore-navigation');
+    await expect(panel).toBeVisible();
+    await expect.poll(async()=> (await panel.boundingBox())?.x).toBeGreaterThanOrEqual(0);
+    const rect=(await panel.boundingBox())!;
+    expect(rect.x).toBeGreaterThanOrEqual(0);
+    expect(rect.x+rect.width).toBeLessThanOrEqual(width+1);
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    await expect(toggle).toBeFocused();
+  } else await expect(page.locator('.side-search:visible')).toBeVisible();
+  await page.locator('[data-open-search]:visible').click();
   await expect(page.locator('#unified-search-input')).toBeFocused();
   await page.locator('#unified-search-input').fill('saved');
   await expect(page.locator('#unified-results').getByRole('link',{name:/Saved items/})).toHaveAttribute('href','/saved');
   await page.keyboard.press('Escape');
-  await expect(page.locator('.header-search')).toBeFocused();
+  await expect(page.locator('[data-open-search]:visible')).toBeFocused();
   await page.keyboard.press('/');
   await expect(page.locator('#discovery-search')).toBeVisible();
   await page.locator('#unified-search-input').fill('Unique Maker');
@@ -47,14 +51,19 @@ for(const width of [320,390,768,1440])test(`navigation and search remain usable 
   await expect(page.locator('#discovery-search')).not.toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('.wall-focus')).toHaveCount(0);
-  await page.locator('.header-search').click();
+  await page.locator('[data-open-search]:visible').click();
   await page.locator('#unified-search-input').fill('Featured fixture');
-  await page.locator('#unified-results').getByRole('link',{name:/Featured fixture/}).click();
+  const row = page.locator('#unified-results').getByRole('link',{name:/Featured fixture/});
+  await expect(row.locator('.unified-result-mark')).toHaveCSS('width','36px');
+  await expect(row.locator('.unified-result-mark')).toHaveCSS('height','36px');
+  expect(await row.evaluate(el => el.scrollWidth <= el.clientWidth &&
+    el.querySelector('strong')!.getBoundingClientRect().bottom <= el.querySelector('small')!.getBoundingClientRect().top)).toBe(true);
+  await row.click();
   await expect(page.locator('#wall-focus-title')).toHaveText('Featured fixture');
   await expect(page.locator('body')).toHaveClass(/wall-modal-open/);
   await page.keyboard.press('Escape');
   await expect(page.locator('.wall-focus')).toHaveCount(0);
-  await page.locator('.header-search').click();
+  await page.locator('[data-open-search]:visible').click();
   await page.locator('#unified-search-input').fill('Featured fixture');
   await page.locator('#unified-results').getByRole('link',{name:/Featured fixture/}).click();
   await expect(page.locator('#wall-focus-title')).toHaveText('Featured fixture');
@@ -67,12 +76,12 @@ for(const width of [320,390,768,1440])test(`navigation and search remain usable 
 test('featured links, active navigation, filter switches and modal keyboard loop',async({page})=>{
   await page.goto(base+'/discover?view=featured');
   await expect(page.getByRole('button',{name:'Featured',exact:true})).toHaveAttribute('aria-pressed','true');
-  await expect(page.locator('.wall-tile')).toHaveCount(1);
-  const active=page.locator('.header-primary a[aria-current=page]');
-  await expect(active).toHaveCSS('color','rgb(231, 213, 255)');
-  await page.getByRole('button',{name:'All projects',exact:true}).click();
+  await expect(page.locator('.dg-dir-row')).toHaveCount(1);
+  const active=page.locator('.side-nav a[aria-current=page]');
+  await expect(active).toHaveAttribute('href','/discover');
+  await page.getByRole('button',{name:'All',exact:true}).click();
   await expect(page).toHaveURL(base+'/discover');
-  await expect(page.locator('.wall-tile')).toHaveCount(2);
+  await expect(page.locator('.dg-dir-row')).toHaveCount(2);
   await page.getByRole('button',{name:'Open Featured fixture',exact:true}).click();
   await page.getByRole('button',{name:'Next project',exact:true}).focus();
   await page.keyboard.press('Shift+Tab');
@@ -80,8 +89,8 @@ test('featured links, active navigation, filter switches and modal keyboard loop
 });
 test('404 recovery uses the main site and offers working search',async({page})=>{
   await page.goto(base+'/404');
-  await expect(page.getByRole('heading',{name:'Let’s get you back on track.'})).toBeVisible();
-  await expect(page.getByRole('link',{name:'Explore projects',exact:true})).toHaveAttribute('href','/discover');
+  await expect(page.getByRole('heading',{name:'This page doesn’t exist'})).toBeVisible();
+  await expect(page.getByRole('link',{name:'Directory Browse every launch',exact:true})).toHaveAttribute('href','/discover');
   await page.locator('main').getByRole('button',{name:'Search Digivated',exact:true}).click();
   await expect(page.locator('#discovery-search')).toBeVisible();
 });
@@ -120,7 +129,7 @@ test('reset request uses the current account route, without sending any email',a
  await page.getByLabel('Email',{exact:true}).fill('fixture@example.invalid');
  await page.getByRole('button',{name:'Forgot password?'}).click();
  await expect(page.locator('#login-status')).toContainText('password reset link');
- expect(redirect).toBe(base+'/dashboard');
+ expect(redirect).toBe(base+'/account');
 });
 test('an unverified recovery callback never exposes the password form or writes an account',async({page})=>{
  await page.route('**/api/project-account**',route=>route.fulfill({json:{ready:true,url:'https://fixture.supabase.co',key:'sb_publishable_fixture'}}));
@@ -135,9 +144,9 @@ test('an unverified recovery callback never exposes the password form or writes 
 test('search surfaces projects before slower guides and keeps navigation out of default results',async({page})=>{
  let releaseGuides:()=>void=()=>{};
  const waiting=new Promise<void>(resolve=>{releaseGuides=resolve;});
- await page.route('**/api/carousels**',async route=>{await waiting;await route.fulfill({json:{items:[{slug:'fixture-guide',title:'Fixture guide',summary:'A helpful guide.'}],next:null}});});
+ await page.route('**/api/content?type=resource**',async route=>{await waiting;await route.fulfill({json:{items:[{url:'/resources/fixture-guide',title:'Fixture guide',summary:'A helpful guide.'}],next:null}});});
  await page.goto(base+'/');
- await page.locator('.header-search').click();
+ await page.locator('[data-open-search]:visible').click();
  await expect(page.locator('#unified-results .unified-result')).toHaveCount(2,{timeout:1500});
  await expect(page.locator('#unified-results img').first()).toBeVisible();
  await expect(page.locator('#unified-results')).not.toContainText('Page · Digivated');
@@ -152,14 +161,13 @@ test('search surfaces projects before slower guides and keeps navigation out of 
  await expect(page.locator('#search-shortcuts')).toBeVisible();
  await expect(page.locator('#unified-results .unified-result')).toHaveCount(2);
 });
-for(const viewport of [{width:1280,height:720},{width:390,height:650}])test(`centered hero and bounded search at ${viewport.width}px`,async({page})=>{
+for(const viewport of [{width:1280,height:720},{width:390,height:650}])test(`aligned hero and bounded search at ${viewport.width}px`,async({page})=>{
  await page.setViewportSize(viewport);
  await page.goto(base+'/');
- const center=await page.locator('.home-editorial h1').evaluate(el=>{const r=el.getBoundingClientRect();return r.x+r.width/2;});
- expect(Math.abs(center-viewport.width/2)).toBeLessThan(1);
- const activityCenter=await page.locator('.site-activity').evaluate(el=>{const r=el.getBoundingClientRect();return r.x+r.width/2;});
- expect(Math.abs(activityCenter-center)).toBeLessThan(1);
- await page.locator('.header-search').click();
+ const edges=await page.locator('.home-hero h1,.home-launch,.home-hero-foot').evaluateAll(els=>els.map(el=>el.getBoundingClientRect().left));
+ expect(edges).toHaveLength(3);
+ expect(Math.max(...edges)-Math.min(...edges)).toBeLessThan(1);
+ await page.locator('[data-open-search]:visible').click();
  await expect(page.locator('#unified-search-input')).toBeFocused();
  await expect(page.getByRole('heading',{name:'Search Digivated',exact:true})).toBeVisible();
  await expect(page.getByRole('button',{name:'Close search',exact:true})).toBeVisible();

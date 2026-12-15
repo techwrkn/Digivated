@@ -1,3 +1,4 @@
+import { needsSetup } from '../src/lib/starter-profile.mjs';
 import {profileLink} from '../src/lib/profile-networks.mjs';
 import {isPublicProfile} from './profile-visibility.mjs';
 import {loadCreatorSlugMap} from './slug-index.mjs';
@@ -309,6 +310,18 @@ export function makeCreatorProfileHandler(deps={}){
    const extra=profileExtras(body);if(extra.error)return send(400,{error:extra.error});
    const previous=await redis(['GET',key(account.id)]);
    let before={};try{before=previous?JSON.parse(previous):{};}catch{}
+   if(url.searchParams.get('action')==='setup'){
+    if(!needsSetup(before))return send(409,{error:'Use your dashboard to edit an existing profile.'});
+    const now=new Date().toISOString();
+    const profile={name,bio,website:website?safeUrl(website):'',social:'',public:true,hasLogo:false,createdAt:before.createdAt||now,updatedAt:now};
+    // Do not overwrite a profile saved in a different tab while setup was open.
+    const saved=await redis(['EVAL',`
+      if (redis.call('GET',KEYS[1]) or '')~=ARGV[1] then return 0 end
+      redis.call('SET',KEYS[1],ARGV[2])
+      redis.call('ZADD',KEYS[2],ARGV[3],ARGV[4])
+      return 1`,2,key(account.id),publicIndex,previous||'',JSON.stringify(profile),Date.now(),account.id]);
+    return Number(saved)===1?send(200,{profile,id:account.id}):send(409,{error:'Your profile changed. Open your dashboard.'});
+   }
    if(!Object.hasOwn(extra.fields,'socialLinks')&&Array.isArray(before.socialLinks))extra.fields.socialLinks=before.socialLinks;
    // Forms that predate the contact email (or leave it out) keep the saved one.
    if(!Object.hasOwn(body||{},'email'))extra.fields.email=String(before.email||'');
