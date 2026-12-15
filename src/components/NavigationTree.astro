@@ -44,3 +44,31 @@ const groups = [
     </ul>
   </div>
 </div>
+
+<script>
+  // Adapted from the public Motion Highlight hover pattern on shadcn.io.
+  // Keep navigation semantic and let native links own focus and selection.
+  for (const tree of document.querySelectorAll<HTMLElement>('.side .nav-tree')) {
+    const highlight = document.createElement('span');
+    highlight.className = 'nav-highlight';
+    highlight.setAttribute('aria-hidden','true');
+    tree.prepend(highlight);
+    function track(target: EventTarget | null) {
+      const link = target instanceof Element && target.closest('.nav-link');
+      if (!link) {
+        highlight.style.opacity = '0';
+        return;
+      }
+      const item = link.getBoundingClientRect();
+      const parent = tree.getBoundingClientRect();
+      highlight.style.width = item.width + 'px';
+      highlight.style.height = item.height + 'px';
+      highlight.style.transform = 'translate(' + (item.left-parent.left) + 'px,' + (item.top-parent.top) + 'px)';
+      highlight.style.opacity = '1';
+    }
+    tree.addEventListener('pointerover', event => track(event.target));
+    tree.addEventListener('pointerleave', () => track(null));
+    tree.addEventListener('focusin', event => track(event.target));
+    tree.addEventListener('focusout', event => track(event.relatedTarget instanceof Node && tree.contains(event.relatedTarget) ? event.relatedTarget : null));
+  }
+</script>

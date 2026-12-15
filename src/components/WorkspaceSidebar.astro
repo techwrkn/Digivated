@@ -11,7 +11,7 @@ const showPlan = !['/pricing', '/checkout/success'].includes(path);
 <aside class="side" aria-label="Sidebar">
   <div class="side-inner">
     <button type="button" class="side-search" data-open-search aria-keyshortcuts="Control+K Meta+K">
-      <Icon name="search" size={16}/><span>Search…</span><kbd class="side-kbd" data-search-kbd>Ctrl K</kbd>
+      <Icon name="search" size={16}/><span>Search…</span><span class="side-kbd" data-search-kbd data-slot="kbd-group"><kbd data-slot="kbd">Ctrl</kbd> <kbd data-slot="kbd">K</kbd></span>
     </button>
     <nav class="side-nav" aria-label="Site">
       <NavigationTree path={path}/>
