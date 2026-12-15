@@ -115,7 +115,7 @@ test('reminder emails name the launch day and link to the project', () => {
   const message = badgeEmail(base('mail', { launch: { kind: 'free', scheduledAt: '2026-11-23T14:00:00Z' } }), 'last-call');
   assert.match(message.subject, /Monday, Nov 23/);
   assert.match(message.html, /dashboard#project-mail/);
-  assert.match(badgeEmail(base('mail', { launch: { kind: 'free', scheduledAt: '2026-11-23T14:00:00Z' } }), 'finish').html, /automatically every 15 minutes/);
+  assert.match(badgeEmail(base('mail', { launch: { kind: 'free', scheduledAt: '2026-11-23T14:00:00Z' } }), 'finish').html, /automatically every 5 minutes/);
   assert.equal(badgeEmail({ id: 'x' }, 'nudge'), null);
 });
 
@@ -130,10 +130,10 @@ test('finish notes reach projects past the first batch before a same-day second 
   assert.deepEqual(mails, [['soon', 'finish'], ['later', 'finish']]);
 });
 
-test('badge check runs every 15 minutes, including before daily publication', async () => {
+test('badge check runs every 5 minutes, including before daily publication', async () => {
   const config = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
   const cron = config.crons.find(item => item.path === '/api/badge-check');
-  assert.equal(cron.schedule, '*/15 * * * *');
+  assert.equal(cron.schedule, '*/5 * * * *');
 });
 
 test('a silent check queues a found badge and does not email', async () => {
@@ -155,4 +155,32 @@ test('badge check endpoint requires the cron secret', async () => {
   await handler({ method: 'GET', url: '/api/badge-check?silent=1', headers: {} }, res); assert.equal(res.statusCode, 401);
   await handler({ method: 'GET', url: '/api/badge-check?silent=1', headers: { authorization: 'Bearer s' } }, res); assert.equal(res.statusCode, 200);
   await handler({ method: 'GET', headers: { authorization: 'Bearer s' } }, res); assert.equal(res.statusCode, 200);
+});
+
+test('first reminder waits for a saved Free launch and ignores overlapping scans', async () => {
+  const fresh = base('new', {date:new Date(now).toISOString()});
+  const {redis} = fakeRedis([fresh]);
+  const sent=[];
+  const run = elapsed => checkPendingBadges(redis,{now:now+elapsed,readSite:async()=>({html:'<main>Product</main>'}),
+    mail:async (record,stage)=>{sent.push([record.id,stage]);return 'sent';}});
+  await run(179999);
+  assert.deepEqual(sent,[]);
+  await Promise.all([run(180000),run(180000)]);
+  await run(480000);
+  assert.deepEqual(sent,[['new','finish']]);
+});
+
+test('a failed site check, a deleted draft or a concurrent approval does not send a reminder',async()=>{
+  for(const state of ['down','deleted','approved']){
+    const {redis,store}=fakeRedis([base('changing')]);
+    const result=await checkPendingBadges(redis,{now,readSite:async()=>{
+      if(state==='down')throw Error('timeout');
+      const key='digivated:submission:changing';
+      if(state==='deleted')store.delete(key);
+      else store.set(key,JSON.stringify(base('changing',{status:'approved'})));
+      return {html:''};
+    },mail:async()=>assert.fail('no email expected')});
+    assert.equal(result.errors,0);
+    assert.equal(result.reminded,0);
+  }
 });

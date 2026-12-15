@@ -10,7 +10,7 @@ if(form){
  const renamed={'/new-launch':'/launch','/submit-project':'/launch','/feedback-points':'/points','/membership':'/pricing'};
  const next=renamed[params.get('next')]||params.get('next');
  const communityReturn=next==='/community'||/^\/threads\/new\?forum=[a-z0-9-]{1,60}&starter=[a-z0-9-]{1,60}$/.test(next);
- const safeNext=next&&(communityReturn||/^\/dashboard\?tab=(analytics|profile|settings)$/.test(next)||/^\/dashboard#project-[a-z0-9_-]{1,100}$/i.test(next)||/^\/creator\?id=[a-f0-9-]{36}$/i.test(next)||/^\/(?:launch|new-launch|submit-project|notifications|dashboard|account|saved|pricing|membership|points|feedback-points)$/.test(next)||/^\/(?:threads(?:\/(?:new|[a-z0-9][a-z0-9-]{0,99}))?(?:\?(?:forum|view|q|sort)=[a-z0-9 %-]{0,60})?|projects\/(?:listing\/)?[a-z0-9][a-z0-9-]{0,99})?(?:#(?:feedback|launching-next|comment-[a-f0-9-]{36}))?$/.test(next));
+ const safeNext=next&&(next==='/admin'||communityReturn||/^\/dashboard\?tab=(analytics|profile|settings)$/.test(next)||/^\/dashboard#project-[a-z0-9_-]{1,100}$/i.test(next)||/^\/creator\?id=[a-f0-9-]{36}$/i.test(next)||/^\/(?:launch|new-launch|submit-project|notifications|dashboard|account|saved|pricing|membership|points|feedback-points)$/.test(next)||/^\/(?:threads(?:\/(?:new|[a-z0-9][a-z0-9-]{0,99}))?(?:\?(?:forum|view|q|sort)=[a-z0-9 %-]{0,60})?|projects\/(?:listing\/)?[a-z0-9][a-z0-9-]{0,99})?(?:#(?:feedback|launching-next|comment-[a-f0-9-]{36}))?$/.test(next));
  const destination=safeNext?next:'/dashboard';
  let mode=params.get('mode')==='signup'?'signup':'signin';
  let client=null,busy=false,unavailable='',pending=null;

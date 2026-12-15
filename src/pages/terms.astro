@@ -1,4 +1,5 @@
 ---
+import EmailContact from '../components/EmailContact.astro';
 import Platform from '../layouts/Platform.astro';
 import '../styles/pages/content.css';
 import UiIcon from '../components/UiIcon.astro';
@@ -29,6 +30,6 @@ import { PLANS } from '../lib/plans.mjs';
       </section>
     </div>
 
-    <p class="about-more">For help with the site or a listing, <a href="https://x.com/digivatedx" target="_blank" rel="noopener noreferrer">contact Digivated on X</a>. See <a href="/privacy">Privacy &amp; Data</a> for how we handle your information.</p>
+    <p class="about-more">For help with the site or a listing <EmailContact /></p><p>See <a href="/privacy">Privacy &amp; Data</a> for how we handle your information.</p>
   </article>
 </Platform>

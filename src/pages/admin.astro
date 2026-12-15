@@ -7,9 +7,9 @@ import UiIcon from '../components/UiIcon.astro';
   <img class="owner-login-mark" src="/digivated-daylight-mark.png" width="40" height="40" alt=""/>
   <p class="eyebrow">Digivated owner</p>
   <h1>Welcome back.</h1>
-  <p class="owner-login-copy">Sign in to review launches, publish content and run the site.</p>
+  <p class="owner-login-copy">First <a href="/login?next=/admin">sign in with your owner account</a>. Then enter your separate dashboard password.</p>
   <form id="owner-login-form"><label for="owner-password">Owner password</label><input id="owner-password" name="password" type="password" autocomplete="current-password" minlength="10" maxlength="200" required/><button class="button primary" type="submit" disabled>Sign in</button></form>
-  <p class="quiet">Owner access only. Use your separate dashboard password.</p>
+  <p class="quiet">Only the verified owner can open this workspace.</p>
   <noscript>Enable JavaScript to use the owner dashboard.</noscript>
 </section>
 <p id="owner-status" class="owner-status" role="status" aria-live="polite" tabindex="-1">Checking owner access…</p>
@@ -20,18 +20,18 @@ import UiIcon from '../components/UiIcon.astro';
     <aside class="owner-sidebar" aria-label="Workspace navigation">
       <nav class="owner-tabs" aria-label="Manage the site">
         <button type="button" data-owner-panel="overview" aria-pressed="true"><UiIcon name="grid" size={17}/><span>Home</span></button>
+        <button type="button" data-kind="accounts" aria-pressed="false"><UiIcon name="profile" size={17}/><span>Accounts</span></button>
         <p class="owner-nav-group">Review</p>
         <button type="button" data-kind="submission" aria-pressed="false"><UiIcon name="layers" size={17}/><span>Submissions</span><b class="owner-nav-count" data-nav-count="pending" hidden></b></button>
-        <button type="button" data-kind="archive" aria-pressed="false"><UiIcon name="clock" size={17}/><span>Old Archives</span><b class="owner-nav-count" data-nav-count="archives" hidden></b></button>
+        <button type="button" data-kind="product" aria-pressed="false"><UiIcon name="save" size={17}/><span>Products</span></button>
         <button type="button" data-kind="comments" aria-pressed="false"><UiIcon name="comment" size={17}/><span>Comments</span><b class="owner-nav-count" data-nav-count="comments" hidden></b></button>
         <button type="button" data-kind="threads" aria-pressed="false"><UiIcon name="message" size={17}/><span>Threads</span></button>
+        <button type="button" data-kind="archive" aria-pressed="false"><UiIcon name="clock" size={17}/><span>Old Archives</span><b class="owner-nav-count" data-nav-count="archives" hidden></b></button>
         <p class="owner-nav-group">Publish</p>
         <a href="/admin/news"><UiIcon name="bell" size={17}/><span>News desk</span><b class="owner-nav-count" data-nav-count="newsReview" hidden></b></a>
         <button type="button" data-kind="resource" aria-pressed="false"><UiIcon name="book" size={17}/><span>Articles</span></button>
         <button type="button" data-kind="carousel" aria-pressed="false"><UiIcon name="sparkle" size={17}/><span>Carousels</span></button>
-        <button type="button" data-kind="product" aria-pressed="false"><UiIcon name="save" size={17}/><span>Products</span></button>
-        <p class="owner-nav-group">People &amp; data</p>
-        <button type="button" data-kind="accounts" aria-pressed="false"><UiIcon name="profile" size={17}/><span>Accounts</span></button>
+        <p class="owner-nav-group">Workspace</p>
         <a href="/admin/analytics"><UiIcon name="chart" size={17}/><span>Analytics</span></a>
         <button type="button" data-owner-panel="settings" aria-pressed="false"><UiIcon name="sliders" size={17}/><span>Settings</span></button>
       </nav>
@@ -41,20 +41,10 @@ import UiIcon from '../components/UiIcon.astro';
     <div class="owner-workspace-main">
       <section id="owner-overview" aria-labelledby="owner-overview-title">
         <header class="owner-section-heading">
-          <div><p class="eyebrow">Home</p><h2 id="owner-overview-title">Needs you</h2><p id="owner-overview-updated">Loading…</p></div>
+          <div><p class="eyebrow">Control room</p><h2 id="owner-overview-title">Site overview</h2><p id="owner-overview-updated">Loading…</p></div>
           <div class="owner-heading-actions"><button class="button" id="owner-overview-refresh" type="button">Refresh</button><button class="button primary" type="button" id="owner-quick-review">Review projects</button></div>
         </header>
         <p id="owner-overview-status" class="owner-inline-status" role="status" aria-live="polite"></p>
-        <ul class="owner-todo" aria-label="Things that need you">
-          <li data-todo="review"><button type="button" data-open-kind="submission" data-open-stage="review"><strong data-overview-number="review">0</strong><span><b>Still waiting on you</b><small>Promos and anything off the automatic path</small></span><em>Open</em></button></li>
-          <li data-todo="spotlight"><button type="button" data-open-kind="submission" data-open-stage="spotlight"><strong data-overview-number="spotlight">0</strong><span><b>Pro spotlights</b><small>One reviewed spotlight per Pro purchase</small></span><em>Review</em></button></li>
-          <li data-todo="followUp"><button type="button" data-open-kind="submission" data-open-follow-up="1"><strong data-overview-number="followUp">0</strong><span><b>Owner follow-ups</b><small>Projects you flagged for later</small></span><em>Open</em></button></li>
-          <li data-todo="comments"><button type="button" data-open-kind="comments" data-open-status="pending"><strong data-overview-number="comments">0</strong><span><b>Comments to approve</b><small>Held until you say yes</small></span><em>Moderate</em></button></li>
-          <li data-todo="newsReview"><a href="/admin/news"><strong data-overview-number="newsReview">0</strong><span><b>News to review</b><small>Drafts on the news desk</small></span><em>Open</em></a></li>
-          <li data-todo="payment"><button type="button" data-open-kind="submission" data-open-stage="payment"><strong data-overview-number="payment">0</strong><span><b>Instant checkouts</b><small>Saved, payment not in yet</small></span><em>See</em></button></li>
-        </ul>
-        <p class="owner-allclear" data-allclear hidden><span class="owner-allclear-icon" aria-hidden="true"><UiIcon name="check" size={16}/></span><span><b>All clear.</b> Nothing needs you right now.</span></p>
-
         <h3 class="owner-subhead">At a glance</h3>
         <div class="owner-metrics">
           <button type="button" data-open-kind="submission" data-open-status="live" class="owner-metric"><span>Live</span><strong data-overview-number="published">0</strong></button>
@@ -64,6 +54,17 @@ import UiIcon from '../components/UiIcon.astro';
           <button type="button" data-open-kind="submission" data-open-stage="scheduled" class="owner-metric"><span>Date locked</span><strong data-overview-number="scheduled">0</strong></button>
           <button type="button" data-open-kind="submission" class="owner-metric"><span>Submissions</span><strong data-overview-number="total">0</strong></button>
         </div>
+
+        <h3 class="owner-subhead">Review queue</h3>
+        <ul class="owner-todo" aria-label="Things that need you">
+          <li data-todo="review"><button type="button" data-open-kind="submission" data-open-stage="review"><strong data-overview-number="review">0</strong><span><b>Still waiting on you</b><small>Promos and anything off the automatic path</small></span><em>Open</em></button></li>
+          <li data-todo="spotlight"><button type="button" data-open-kind="submission" data-open-stage="spotlight"><strong data-overview-number="spotlight">0</strong><span><b>Pro spotlights</b><small>One reviewed spotlight per Pro purchase</small></span><em>Review</em></button></li>
+          <li data-todo="followUp"><button type="button" data-open-kind="submission" data-open-follow-up="1"><strong data-overview-number="followUp">0</strong><span><b>Owner follow-ups</b><small>Projects you flagged for later</small></span><em>Open</em></button></li>
+          <li data-todo="comments"><button type="button" data-open-kind="comments" data-open-status="pending"><strong data-overview-number="comments">0</strong><span><b>Comments to approve</b><small>Held until you say yes</small></span><em>Moderate</em></button></li>
+          <li data-todo="newsReview"><a href="/admin/news"><strong data-overview-number="newsReview">0</strong><span><b>News to review</b><small>Drafts on the news desk</small></span><em>Open</em></a></li>
+          <li data-todo="payment"><button type="button" data-open-kind="submission" data-open-stage="payment"><strong data-overview-number="payment">0</strong><span><b>Instant checkouts</b><small>Saved, payment not in yet</small></span><em>See</em></button></li>
+        </ul>
+        <p class="owner-allclear" data-allclear hidden><span class="owner-allclear-icon" aria-hidden="true"><UiIcon name="check" size={16}/></span><span><b>All clear.</b> Nothing needs you right now.</span></p>
 
         <div class="owner-overview-panels">
           <section class="owner-dashboard-panel"><header><div><h3>New submissions</h3><p>Last 7 days (UTC)</p></div><strong id="owner-activity-total">0</strong></header><ol id="owner-activity-chart" class="owner-activity-chart" aria-label="Daily submissions over the last seven days"></ol></section>

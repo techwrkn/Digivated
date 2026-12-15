@@ -27,7 +27,7 @@
 .about-sections details > summary::after { content: ''; width: 9px; height: 9px; border-right: 1.75px solid var(--muted); border-bottom: 1.75px solid var(--muted); transform: rotate(45deg); }
 .about-sections details[open] > summary { margin-bottom: 10px; }
 .about-sections details[open] > summary::after { transform: rotate(225deg); }
-.about-more { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.about-more { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .about-more a { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 10px; color: var(--ink); font-size: .8438rem; font-weight: 600; text-decoration: none; }
 .about-more a:first-child { background: var(--btn); border-color: var(--btn); color: var(--btn-ink); }
 .about-steps { list-style: none; counter-reset: step; padding: 0 !important; margin: 0; display: grid; gap: 10px; }

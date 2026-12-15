@@ -1,3 +1,5 @@
+import { verifiedAccount } from './project-account.mjs';
+import { TECHWRK_ID } from './techwrk.mjs';
 import { verifyContribution } from './reputation-verification.mjs';
 import { moderateThread, listThreadsForAdmin } from './threads.mjs';
 import {listNewsRecords,getNewsRecord,saveNewsRecord,newsStatus,setNewsPaused} from './news-store.mjs';
@@ -38,6 +40,10 @@ export function makeAdminHandler(deps = {}) {
           const bucket = createHmac('sha256', cfg.secret).update(String(ip || 'fixture')).digest('hex');
           const attempts = await redis(['EVAL', LIMIT, 1, `digivated:admin:login:${bucket}`]);
           if (attempts > 5) { res.setHeader('Retry-After', '900'); throw new AdminError(429, 'Too many sign-in attempts. Try again in 15 minutes.'); }
+          const owner = await (deps.verifyAccount || verifiedAccount)(req, env, deps.fetcher || fetch);
+          if (owner?.id !== TECHWRK_ID || owner.email !== 'techwrk@outlook.com') {
+            throw new AdminError(401, 'Sign in with the verified owner account first.');
+          }
           if (!await verifyPassword(body.password, cfg)) throw new AdminError(401, 'The password is incorrect.');
           // A successful sign-in replaces this browser's previous session.
           const old = tokenFrom(req); if (old) await redis(['DEL', `digivated:admin:session:${digest(old)}`]);

@@ -407,3 +407,17 @@ html#digivated-root body.owner-desk.owner .analytics-row { border-top-color:#f0f
 @media (prefers-reduced-motion:reduce) {
   #digivated-root .owner-desk *, #digivated-root .owner-desk *::before, #digivated-root .owner-desk *::after { animation:none !important; transition:none !important; }
 }
+
+/* Overview first, then the queues that need a decision. */
+#digivated-root .owner-desk .owner-login-copy a { color:var(--dk-ink); text-decoration:underline; text-underline-offset:3px; }
+#digivated-root .owner-desk .owner-nav-group { text-transform:uppercase; font-size:10.5px; letter-spacing:.1em; }
+#digivated-root .owner-desk .owner-metric strong { font-variant-numeric:tabular-nums; }
+#digivated-root .owner-desk .owner-metric:hover { background:#f0f5ff; }
+#digivated-root .owner-desk .owner-todo strong { color:#234db4; }
+#digivated-root .owner-desk .owner-todo { margin-bottom:22px; }
+#digivated-root .owner-desk #owner-overview .owner-subhead { margin-top:20px; }
+@media(max-width:760px) {
+  #digivated-root .owner-desk nav.owner-tabs { scrollbar-width:thin; scroll-snap-type:x proximity; }
+  #digivated-root .owner-desk nav.owner-tabs > :is(button,a) { scroll-snap-align:start; }
+  #digivated-root .owner-desk .owner-metric > span { white-space:normal; }
+}

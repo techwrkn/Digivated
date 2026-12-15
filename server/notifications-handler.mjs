@@ -22,7 +22,7 @@ export function makeNotificationsHandler(deps = {}) {
       const redis = deps.redis || redisClient(env);
       const action = new URL(req.url, 'https://digivated.com').searchParams.get('action') || 'list';
       // New accounts follow Digivated the first time the bell loads (once per account, never blocks).
-      if (!deps.redis && req.method === 'GET' && action === 'summary') await quietAutoFollow(redis, account.id);
+      if (!deps.redis && req.method === 'GET' && action === 'summary') await quietAutoFollow(redis, account.id, account.createdAt);
       if (req.method === 'GET') {
         if (action === 'summary') return send(200, await notificationSummary(redis, account.id));
         if (action === 'list') {

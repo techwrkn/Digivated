@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import {test,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import {testRedis} from '../helpers/redis.mjs';
@@ -24,13 +25,22 @@ for(const width of [375,768,1440])test(`owner workspace, review, library and sig
   await redis(['SET','digivated:submission:'+record.id,JSON.stringify(listing)]);
   await redis(['ZADD','digivated:submissions',Date.parse(archiveDate),record.id]);
  }
- const env={NODE_ENV:'test',DIGIVATED_ADMIN_ORIGIN:base,DIGIVATED_ADMIN_PASSWORD_HASH:await passwordHash(password),DIGIVATED_ADMIN_SESSION_SECRET:'a'.repeat(64)};
+ const env={COMMUNITY_SUPABASE_URL:'https://fixture.supabase.co',COMMUNITY_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_fixture',NODE_ENV:'test',DIGIVATED_ADMIN_ORIGIN:base,DIGIVATED_ADMIN_PASSWORD_HASH:await passwordHash(password),DIGIVATED_ADMIN_SESSION_SECRET:'a'.repeat(64)};
  let user={id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',email:'account@example.com',created_at:'2026-11-01T12:00:00Z',email_confirmed_at:'2026-11-01T12:00:00Z',app_metadata:{providers:['email']},banned_until:null};
  const accountClient={auth:{admin:{listUsers:async()=>({data:{users:[user]}}),getUserById:async()=>({data:{user}}),updateUserById:async(id,values)=>{user={...user,banned_until:values.ban_duration==='none'?null:'2099-01-01T00:00:00Z'};return {data:{user}}}}}};
- const handler=makeAdminHandler({env,redis,accountClient,notifyProjectUpdate:async()=> 'skipped'});
+ const owner={id:'3e8db551-84e8-4776-b1f1-7a14a0d7d740',email:'techwrk@outlook.com',email_confirmed_at:'2026-11-01T12:00:00Z'};
+ const token='fixture.'+Buffer.from(JSON.stringify({sub:owner.id,email:owner.email,amr:[{method:'password'}]})).toString('base64url')+'.fixture';
+ await page.addInitScript(({owner,token})=>localStorage.setItem('sb-fixture-auth-token',JSON.stringify({user:owner,access_token:token,refresh_token:'fixture',expires_at:Math.floor(Date.now()/1000)+3600})),{owner,token});
+ const fetcher=async (url,init)=>{
+  assert.equal(url,env.COMMUNITY_SUPABASE_URL+'/auth/v1/user');
+  assert.equal(init.headers.Authorization,'Bearer '+token);
+  return {ok:true,json:async()=>owner};
+ };
+ const handler=makeAdminHandler({env,redis,fetcher,accountClient,notifyProjectUpdate:async()=> 'skipped'});
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/api/**',async route=>{
   const u=new URL(route.request().url());let fn=u.pathname==='/api/admin'?handler:u.pathname==='/api/projects'?makePublicHandler('projects',{env,redis}):null;
+  if(u.pathname==='/api/project-account')return route.fulfill({json:{ready:true,url:env.COMMUNITY_SUPABASE_URL,key:env.COMMUNITY_SUPABASE_PUBLISHABLE_KEY,email:owner.email}});
   if(!fn)return route.fulfill({json:{ready:false,items:[],next:null}});
   const req={url:u.pathname+u.search,method:route.request().method(),headers:await route.request().allHeaders(),body:route.request().postData()||undefined};let status=200,body:any;const headers:Record<string,string>={};
   await fn(req,{set statusCode(v){status=v},setHeader:(k,v)=>headers[k]=v,end:v=>body=v});await route.fulfill({status,headers,body});

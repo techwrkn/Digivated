@@ -1,4 +1,5 @@
 ---
+import EmailContact from '../components/EmailContact.astro';
 import Platform from '../layouts/Platform.astro';
 import '../styles/pages/content.css';
 import UiIcon from '../components/UiIcon.astro';
@@ -33,10 +34,10 @@ import UiIcon from '../components/UiIcon.astro';
       <section aria-labelledby="privacy-delete">
         <h2 id="privacy-delete"><span class="about-icon"><UiIcon name="layers" size={16}/></span>Deleting your account</h2>
         <p>Delete your account in <a href="/dashboard?tab=settings">Dashboard settings</a>. This removes your sign-in, profile and photo, alerts and preferences, digest and Notify me signups, follows, and feedback points. It also unlinks Google and takes your launches off the site.</p>
-        <p>Your comments and threads stay visible as “Deleted account,” without your name, photo, or profile link. We keep required payment records. Account deletion is permanent.</p>
+        <p>Your submissions, posts, comments, replies, threads, sent messages and uploaded media are removed. We keep required payment records. Account deletion is permanent.</p>
       </section>
     </div>
 
-    <p class="about-more">For privacy questions or corrections, <a href="https://x.com/digivatedx" target="_blank" rel="noopener noreferrer">contact Digivated on X</a>.</p>
+    <p class="about-more">For privacy questions or corrections <EmailContact /></p>
   </article>
 </Platform>

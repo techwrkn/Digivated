@@ -19,7 +19,7 @@ export function adminConfig(env = process.env) {
   if (!/^scrypt:[a-f0-9]{32}:[a-f0-9]{128}$/.test(hash || '') || !/^[a-f0-9]{64}$/.test(secret || '') || !origin || (origin.protocol !== 'https:' && !testLocal) || origin.pathname !== '/' || origin.search || origin.hash || origin.username || origin.password) {
     throw new AdminError(503, 'Owner access needs setup. Configure the admin password, session secret, and submission storage in Vercel.');
   }
-  return { hash, secret, origin: origin.origin, fingerprint: createHmac('sha256', secret).update(hash).digest('hex') };
+  return { hash, secret, origin: origin.origin, fingerprint: createHmac('sha256', secret).update('verified-owner-v2:').update(hash).digest('hex') };
 }
 export async function verifyPassword(password, cfg) {
   if (typeof password !== 'string' || password.length > 200) return false;

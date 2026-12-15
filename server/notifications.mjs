@@ -72,7 +72,7 @@ export async function addNotification(redis, { recipientId, type, actorId, targe
   // Repeated follow requests should never fill somebody else's activity feed.
   if (type === 'follow' && await redis(['SET', `digivated:notifications:follow:${recipientId}:${actorId}`, '1', 'EX', 86400, 'NX']) !== 'OK') return false;
   const id = randomUUID(), createdAt = new Date().toISOString();
-  const item = { id, recipientId, type, title: TITLES[type], href, createdAt, ...detail(text) };
+  const item = { id, recipientId, type, title: TITLES[type], href, createdAt, ...(actorId ? { actorId } : {}), ...detail(text) };
   await redis(['SET', itemKey(id), JSON.stringify(item), 'EX', RETENTION_SECONDS]);
   await redis(['ZADD', indexKey(recipientId), Date.now(), id]);
   await redis(['SADD', unreadKey(recipientId), id]);
