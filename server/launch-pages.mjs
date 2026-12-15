@@ -115,7 +115,7 @@ export async function renderLaunch(item, { draft = false, origin = 'https://digi
   const draftNotice = draft
     ? '<p class="launch-draft" role="status">Private draft preview · Only an explicit Publish launch page action makes this public.</p>'
     : '';
-  const vote = draft ? '' : `<button type="button" class="launch-vote" data-like-type="project" data-like-id="${e(item.id)}" data-show-zero aria-pressed="false" aria-label="Upvote this project">${lineIconMarkup('caret', 18)}<span data-like-count>–</span></button>`;
+  const vote = draft ? '' : `<button type="button" class="launch-vote" data-like-type="project" data-like-id="${e(item.id)}" data-show-zero aria-pressed="false" aria-label="Upvote this project">${lineIconMarkup('caret', 18)}<span class="launch-vote-label" data-launch-vote-label>Upvote</span><span data-like-count hidden></span></button>`;
   const shareTitle = encodeURIComponent(`${item.name}: ${clipPhrase(item.description, 120)}. Upvote it on Digivated`);
   const shareUrl = encodeURIComponent(canonical);
   const shareControls = draft ? '' : `<div class="launch-share">
