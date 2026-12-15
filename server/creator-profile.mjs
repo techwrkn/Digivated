@@ -1,3 +1,4 @@
+import {profileLink} from '../src/lib/profile-networks.mjs';
 import {isPublicProfile} from './profile-visibility.mjs';
 import {loadCreatorSlugMap} from './slug-index.mjs';
 import {creatorPath} from '../src/lib/public-slug.mjs';
@@ -35,11 +36,16 @@ export function profileExtras(body){
   if(value&&!href)return {error:'Check your links.'};
   fields[field]=href;
  }
+ if(Object.hasOwn(body||{},'socialLinks')){
+  if(!Array.isArray(body.socialLinks)||body.socialLinks.length>6)return {error:'Add up to six additional social links.'};
+  fields.socialLinks=body.socialLinks.map(value=>profileLink(value));
+  if(fields.socialLinks.includes('')||new Set(fields.socialLinks).size!==fields.socialLinks.length)return {error:'Check your additional links for duplicates or unsupported addresses.'};
+ }
  return {fields};
 }
 function safeLink(value){try{const url=new URL(value);return ['https:','http:'].includes(url.protocol)&&!url.username&&!url.password?url.href:'';}catch{return '';}}
 export function publicExtras(profile){
- return {headline:String(profile?.headline||''),location:String(profile?.location||''),building:String(profile?.building||''),skills:Array.isArray(profile?.skills)?profile.skills.slice(0,8):[],openTo:Array.isArray(profile?.openTo)?profile.openTo.filter(v=>OPEN_TO.includes(v)):[],github:String(profile?.github||''),linkedin:String(profile?.linkedin||''),email:String(profile?.email||'')};
+ return {...(Array.isArray(profile?.socialLinks)?{socialLinks:profile.socialLinks.slice(0,6).map(value=>profileLink(value)).filter(Boolean)}:{}),headline:String(profile?.headline||''),location:String(profile?.location||''),building:String(profile?.building||''),skills:Array.isArray(profile?.skills)?profile.skills.slice(0,8):[],openTo:Array.isArray(profile?.openTo)?profile.openTo.filter(v=>OPEN_TO.includes(v)):[],github:String(profile?.github||''),linkedin:String(profile?.linkedin||''),email:String(profile?.email||'')};
 }
 
 
@@ -303,6 +309,7 @@ export function makeCreatorProfileHandler(deps={}){
    const extra=profileExtras(body);if(extra.error)return send(400,{error:extra.error});
    const previous=await redis(['GET',key(account.id)]);
    let before={};try{before=previous?JSON.parse(previous):{};}catch{}
+   if(!Object.hasOwn(extra.fields,'socialLinks')&&Array.isArray(before.socialLinks))extra.fields.socialLinks=before.socialLinks;
    // Forms that predate the contact email (or leave it out) keep the saved one.
    if(!Object.hasOwn(body||{},'email'))extra.fields.email=String(before.email||'');
    const profile={name,bio,website:website?safeUrl(website):'',social:social?safeUrl(social):'',...extra.fields,public:true,hasLogo:!!before.hasLogo,createdAt:before.createdAt||before.updatedAt||new Date().toISOString(),updatedAt:new Date().toISOString()};

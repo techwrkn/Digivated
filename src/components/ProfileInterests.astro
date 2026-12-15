@@ -1,0 +1,18 @@
+---
+import UiIcon from './UiIcon.astro';
+const options = [
+  ['feedback','Feedback','Ideas and critique','comment'],
+  ['beta-testers','Beta testers','Early product trials','rocket'],
+  ['collaborators','Collaborators','Build together','people'],
+  ['work','New work','Jobs and freelance','layers']
+];
+---
+<div class="pe-options">
+  {options.map(([value,label,hint,icon])=>(
+    <label class="pe-choice">
+      <UiIcon name={icon} size={18}/>
+      <span>{label}<small>{hint}</small></span>
+      <input type="checkbox" name="openTo" value={value} aria-label={label}/>
+    </label>
+  ))}
+</div>

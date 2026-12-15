@@ -1,4 +1,5 @@
 ---
+import ProfileInterests from '../components/ProfileInterests.astro';
 import ReputationMark from '../components/ReputationMark.astro';
 import { COMMUNITY_STATUSES } from '../lib/reputation.mjs';
 import UiIcon from '../components/UiIcon.astro';
@@ -113,26 +114,20 @@ import '../styles/pages/account.css';
               <label><span class="maker-field-label">Short bio <small data-count-for="bio">Up to 240 characters</small></span><textarea name="bio" maxlength="240" rows="3" placeholder="What do you build?"></textarea></label>
               <label><span class="maker-field-label">Currently building <small>Optional</small></span><input name="building" maxlength="120" placeholder="A launch platform for indie makers"/></label>
               <label><span class="maker-field-label">Skills <small>Up to 8, separated by commas</small></span><input name="skills" maxlength="240" placeholder="Design, Astro, Supabase, Growth"/></label>
-              <div class="maker-chip-preview" data-skills-preview aria-hidden="true"></div>
             </fieldset>
             <fieldset class="maker-profile-group creator-field-wide maker-open-to">
               <legend><UiIcon name="sparkle" size={15}/>Open to</legend>
-              <div class="maker-toggle-chips">
-                <label><input type="checkbox" name="openTo" value="feedback"/><span>Feedback</span></label>
-                <label><input type="checkbox" name="openTo" value="beta-testers"/><span>Beta testers</span></label>
-                <label><input type="checkbox" name="openTo" value="collaborators"/><span>Collaborators</span></label>
-                <label><input type="checkbox" name="openTo" value="work"/><span>New work</span></label>
-              </div>
+              <ProfileInterests/>
             </fieldset>
             <fieldset class="maker-profile-group creator-field-wide">
               <legend><UiIcon name="external" size={15}/>Links</legend>
               <div class="maker-profile-row">
-                <label><span class="maker-field-label">Website <small>Optional</small></span><input name="website" type="url" maxlength="300" placeholder="https://your-site.com"/></label>
-                <label><span class="maker-field-label">Social profile <small>Optional</small></span><input name="social" type="url" maxlength="300" placeholder="https://x.com/yourname"/></label>
+                <label><span class="maker-field-label">Website <small>Optional</small></span><input name="website" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="https://your-site.com"/></label>
+                <label><span class="maker-field-label">Primary social <small>Optional</small></span><input name="social" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="https://x.com/yourname"/></label>
               </div>
               <div class="maker-profile-row">
-                <label><span class="maker-field-label">GitHub <small>Optional</small></span><input name="github" type="url" maxlength="300" placeholder="https://github.com/yourname"/></label>
-                <label><span class="maker-field-label">LinkedIn <small>Optional</small></span><input name="linkedin" type="url" maxlength="300" placeholder="https://linkedin.com/in/yourname"/></label>
+                <label><span class="maker-field-label">GitHub <small>Optional</small></span><input name="github" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="https://github.com/yourname"/></label>
+                <label><span class="maker-field-label">LinkedIn <small>Optional</small></span><input name="linkedin" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="https://linkedin.com/in/yourname"/></label>
               </div>
               <div class="maker-profile-row">
                 <label><span class="maker-field-label">Contact email <small>Optional · shown on your profile</small></span><input name="email" type="email" maxlength="120" autocomplete="email" placeholder="hello@yourproduct.com"/></label>

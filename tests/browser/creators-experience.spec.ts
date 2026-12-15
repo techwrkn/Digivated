@@ -171,12 +171,19 @@ for (const width of [390, 1280]) test(`your own profile has Edit profile, saves 
  await expect(dialog).toBeVisible();
  await expect(dialog.getByLabel('Name')).toHaveValue(person.name);
  await expect(dialog.getByLabel('Headline')).toHaveValue('Old headline');
+ await dialog.getByLabel('Additional social links').fill('instagram.com/ada');
+ await dialog.getByLabel('Additional social links').press('Enter');
+ await dialog.getByRole('button',{name:'Edit',exact:true}).click();
+ await dialog.getByLabel('Additional social links').fill('@adastudio');
+ await dialog.getByRole('button',{name:'Update'}).click();
  await dialog.getByLabel('Headline').fill('Indie maker');
  await dialog.getByLabel('Website').fill('adamaker.dev');
  await dialog.getByLabel('Contact email').fill('ada@adamaker.dev');
  await dialog.getByRole('button', { name: 'Save' }).click();
  await expect(dialog).toBeHidden();
  await expect(page.locator('#creator-action-status')).toHaveText('Profile saved.');
+ await expect(page.locator('[data-network=instagram]')).toHaveAttribute('href','https://instagram.com/adastudio');
+ await expect(page.locator('[data-network=instagram] svg')).toHaveAttribute('data-brand','instagram');
  await expect(page.locator('#creator-headline')).toHaveText('Indie maker');
  await expect(page.locator('#creator-website')).toHaveText('adamaker.dev');
  await expect(page.locator('#creator-email')).toHaveAttribute('href', 'mailto:ada@adamaker.dev');
@@ -333,4 +340,36 @@ test('Community preserves old links and recovers from failed loads, empty search
   await expect(page.locator('.people-intro')).toHaveAttribute('href','/threads/new?forum=introductions&starter=intro-hello');
   await expect(page.locator('.people-topics a').nth(1)).toHaveAttribute('href','/threads?forum=feedback');
   expect(errors).toEqual([]);
+});
+
+for(const width of [320,390,1280]) test(`profile tools fit and save skills and networks at ${width}px`,async({page})=>{
+ await page.setViewportSize({width,height:830});
+ const person=people[0];
+ await signedInAs(page,person.id);
+ const profile={...person,skills:['Design'],openTo:['feedback'],social:'https://x.com/ada',socialLinks:['https://threads.net/@ada']};
+ let body;
+ await page.route('**/api/creator-profile*',route=>{
+  if(route.request().method()==='POST')body=route.request().postDataJSON();
+  return route.fulfill({json:{profile,id:person.id,role:'maker',projects:[],ownProfile:true,posts:[]}});
+ });
+ await page.goto(base+'/dashboard?tab=profile');
+ const form=page.locator('#creator-profile-form');
+ await expect(form).toBeVisible();
+ await form.getByRole('button',{name:'Remove Design'}).click();
+ await form.getByRole('button',{name:'+ Product design'}).click();
+ await form.getByLabel('Add a skill').fill('Research, Research');
+ await form.getByLabel('Add a skill').press('Enter');
+ await form.getByLabel('Collaborators').check();
+ await form.getByRole('button',{name:'Instagram',exact:true}).click();
+ const links=form.getByLabel('Additional social links');
+ await links.fill('@ada');
+ await links.press('Enter');
+ await links.fill('youtube.com/@ada https://producthunt.com/@ada');
+ await links.press('Enter');
+ await expect(form.locator('.pe-item')).toHaveCount(4);
+ await form.getByRole('button',{name:'Remove Threads link'}).click();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+ await form.screenshot({path:test.info().outputPath('profile-'+width+'.png')});
+ await form.getByRole('button',{name:'Save profile'}).click();
+ await expect.poll(()=>body).toMatchObject({skills:'Product design, Research',socialLinks:['https://instagram.com/ada','https://youtube.com/@ada','https://producthunt.com/@ada'],openTo:['feedback','collaborators'],social:profile.social});
 });

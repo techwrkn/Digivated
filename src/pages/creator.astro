@@ -1,4 +1,5 @@
 ---
+import ProfileInterests from '../components/ProfileInterests.astro';
 import UiIcon from '../components/UiIcon.astro';
 import Platform from '../layouts/Platform.astro';
 import '../styles/pages/people.css';
@@ -68,16 +69,13 @@ import '../styles/pages/people.css';
             <label class="creator-edit-field"><span>Social link</span><span class="creator-edit-link"><span class="creator-edit-link-icon" data-edit-link-icon="social" aria-hidden="true"></span><input name="social" maxlength="300" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="x.com/yourname"/></span><small>X, Threads, Instagram, YouTube, TikTok and more show their own icon.</small></label>
             <label class="creator-edit-field"><span>Contact email</span><span class="creator-edit-link"><span class="creator-edit-link-icon" data-edit-link-icon="email" aria-hidden="true"></span><input name="email" type="email" maxlength="120" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="hello@yourproduct.com"/></span><small>Shown on your profile so people can reach you. Leave empty to hide.</small></label>
             <details class="creator-edit-more">
-              <summary>More details</summary>
+              <summary>Skills, interests and work links</summary>
               <label class="creator-edit-field"><span>Currently building</span><input name="building" maxlength="120" placeholder="What you are working on now"/></label>
               <label class="creator-edit-field"><span>Skills</span><input name="skills" maxlength="240" placeholder="Design, SwiftUI, Marketing"/><small>Up to 8, separated by commas.</small></label>
               <fieldset class="creator-edit-open-to">
                 <legend>Open to</legend>
-                <label><input type="checkbox" name="openTo" value="feedback"/>Feedback</label>
-                <label><input type="checkbox" name="openTo" value="beta-testers"/>Beta testers</label>
-                <label><input type="checkbox" name="openTo" value="collaborators"/>Collaborators</label>
-                <label><input type="checkbox" name="openTo" value="work"/>New work</label>
-              </fieldset>
+                <ProfileInterests/>
+            </fieldset>
               <label class="creator-edit-field"><span>GitHub</span><span class="creator-edit-link"><span class="creator-edit-link-icon" data-edit-link-icon="github" aria-hidden="true"></span><input name="github" maxlength="300" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="github.com/yourname"/></span></label>
               <label class="creator-edit-field"><span>LinkedIn</span><span class="creator-edit-link"><span class="creator-edit-link-icon" data-edit-link-icon="linkedin" aria-hidden="true"></span><input name="linkedin" maxlength="300" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="linkedin.com/in/yourname"/></span></label>
             </details>
