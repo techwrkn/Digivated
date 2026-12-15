@@ -1,8 +1,14 @@
+import sentry from '@sentry/astro';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
   output: 'static',
+  integrations: [sentry({
+    clientInitPath: './src/scripts/monitoring.js',
+    enabled: { server: false },
+    sourcemaps: { disable: true },
+  })],
   // Vercel serves these redirects through the public router.
   redirects: process.env.VERCEL === '1' ? {} : {
     '/creators': '/threads',

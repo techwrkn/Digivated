@@ -16,6 +16,7 @@
     "monitoring:deploy": "node scripts/deploy-monitoring.mjs"
   },
   "dependencies": {
+    "@sentry/astro": "11.16.0",
     "@sentry/browser": "11.16.0",
     "@sentry/node": "11.16.0",
     "@supabase/supabase-js": "2.119.2",
