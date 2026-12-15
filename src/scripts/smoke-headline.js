@@ -4,6 +4,8 @@ const motion = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: act
 if (title && Element.prototype.animate && 'IntersectionObserver' in window) {
   const phrases = [...title.querySelectorAll('.smoke-phrase')];
   let stop;
+  const cooldownMs = 15000;
+  let nextReplay = 0;
 
   function play(replay = false) {
     if (stop || motion.matches || document.hidden) return;
@@ -36,6 +38,7 @@ if (title && Element.prototype.animate && 'IntersectionObserver' in window) {
     const cleanup = () => {
       animations.forEach(animation => animation.cancel());
       layers.forEach(({layer}) => layer.remove());
+      nextReplay = performance.now() + cooldownMs;
       stop = undefined;
     };
     stop = cleanup;
@@ -70,7 +73,7 @@ if (title && Element.prototype.animate && 'IntersectionObserver' in window) {
   });
   observer.observe(title);
   title.addEventListener('pointerenter', event => {
-    if (event.pointerType === 'mouse') play(true);
+    if (event.pointerType === 'mouse' && performance.now() >= nextReplay) play(true);
   });
   motion.addEventListener('change', () => stop?.());
   window.addEventListener('resize', () => stop?.());

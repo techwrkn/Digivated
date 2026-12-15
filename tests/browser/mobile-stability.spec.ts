@@ -191,6 +191,9 @@ test('smoke leaves the original launch heading readable and respects reduced mot
   expect(await heading.boundingBox()).toEqual(box);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
   await expect(smoke).toHaveCount(0);
+  await page.mouse.move(0,0);
+  await heading.hover();
+  await expect(smoke).toHaveCount(0);
   await expect(heading).toBeVisible();
   await expect(page.locator('[data-home-launch]')).toHaveAttribute('action','/launch');
 });
