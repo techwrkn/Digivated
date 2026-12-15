@@ -83,9 +83,14 @@ test('featured links, active navigation, filter switches and modal keyboard loop
   await expect(page).toHaveURL(base+'/discover');
   await expect(page.locator('.dg-dir-row')).toHaveCount(2);
   await page.getByRole('button',{name:'Open Featured fixture',exact:true}).click();
-  await page.getByRole('button',{name:'Next project',exact:true}).focus();
+  // The first enabled control depends on the current project sort order.
+  const first=page.locator('.wall-focus-controls button:enabled').first();
+  await first.focus();
+  await expect(first).toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(page.locator('.wall-focus-actions a').last()).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(first).toBeFocused();
 });
 test('404 recovery uses the main site and offers working search',async({page})=>{
   await page.goto(base+'/404');
