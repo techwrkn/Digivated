@@ -373,3 +373,35 @@ for(const width of [320,390,1280]) test(`profile tools fit and save skills and n
  await form.getByRole('button',{name:'Save profile'}).click();
  await expect.poll(()=>body).toMatchObject({skills:'Product design, Research',socialLinks:['https://instagram.com/ada','https://youtube.com/@ada','https://producthunt.com/@ada'],openTo:['feedback','collaborators'],social:profile.social});
 });
+
+for(const scheme of ['dark','light'] as const) test(`Community photos stay centered and brand cutout stays visible in ${scheme} mode`,async({page})=>{
+ await page.emulateMedia({colorScheme:scheme});
+ const creators=['Wide','Tall','Broken','Missing'].map((name,i)=>({
+  name:name+' Longname'.repeat(6),headline:'Builder '.repeat(24),role:'maker',
+  id:'55555555-5555-4555-8555-55555555555'+i,logoUrl:i===3?'':'/avatar-'+i+'.svg'
+ }));
+ await page.route('**/api/creator-profile?action=discover*',route=>route.fulfill({json:{creators}}));
+ await page.route('**/avatar-*.svg',route=>{
+  if(route.request().url().endsWith('2.svg'))return route.fulfill({status:404,body:''});
+  const wide=route.request().url().endsWith('0.svg');
+  return route.fulfill({contentType:'image/svg+xml',body:`<svg xmlns="http://www.w3.org/2000/svg" width="${wide?200:50}" height="${wide?50:200}"><rect width="100%" height="100%" fill="red"/></svg>`});
+ });
+ await page.goto(base+'/community');
+ await expect(page.locator('.people-card')).toHaveCount(4);
+ for(const width of [1440,1024,768,390,320]){
+  await page.setViewportSize({width,height:950});
+  const photo=page.locator('.people-card .people-avatar img').first();
+  await photo.scrollIntoViewIfNeeded();
+  await expect(photo).toHaveJSProperty('naturalWidth',200);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  const offsets=await page.locator('.people-avatar img,.people-face img').evaluateAll(images=>images.map(img=>{
+   const frame=img.parentElement!,a=frame.getBoundingClientRect(),b=img.getBoundingClientRect();
+   return Math.max(Math.abs(a.x+frame.clientLeft-b.x),Math.abs(a.y+frame.clientTop-b.y),Math.abs(frame.clientWidth-b.width),Math.abs(frame.clientHeight-b.height));
+  }));
+  expect(Math.max(...offsets)).toBeLessThanOrEqual(1);
+  await expect(page.locator('.people-card .people-avatar').nth(2)).toHaveText('B');
+  await expect(page.locator('.people-card .people-avatar').last()).toHaveText('M');
+ }
+ const cutout=page.locator('.topbar-brand .logo g path').nth(1);
+ expect(await cutout.evaluate(el=>getComputedStyle(el).stroke===getComputedStyle(el).fill && getComputedStyle(el).stroke!==getComputedStyle(el).color)).toBe(true);
+});

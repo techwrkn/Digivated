@@ -47,7 +47,7 @@
 .creator-timeline, .creator-projects { display: grid; gap: 10px; }
 .creator-post { display: flex; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
 .creator-post-avatar { width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; overflow: hidden; background: var(--surface-3); display: grid; place-items: center; font-weight: 650; }
-.creator-post-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
 .creator-post-main { flex: 1; min-width: 0; }
 .creator-post-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--faint); font-size: .78rem; }
 .creator-post-head strong { color: var(--ink); font-size: .8438rem; }
@@ -61,7 +61,7 @@
 .creator-project-main { display: flex; align-items: center; gap: 12px; min-width: 0; color: var(--text); text-decoration: none; }
 .creator-project-main:hover h3 { text-decoration: underline; }
 .creator-project-logo { position: relative; width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); font-weight: 700; }
-.creator-project-logo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.creator-project-logo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: var(--surface); }
 .creator-project-copy { display: grid; min-width: 0; }
 .creator-project h3 { display: flex; align-items: center; flex-wrap: wrap; margin: 0; font-size: .9375rem; }
 .creator-project p { margin: 2px 0 0; color: var(--muted); font-size: .8125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -113,14 +113,14 @@
 .creator-edit-foot a { color: var(--muted); }
 
 /* Community */
-.people-head { position: relative; display: grid; gap: 14px; margin: 4px 0 22px; padding: 22px; border: 1px dashed var(--line-dash); border-radius: 18px; overflow: hidden; }
+.people-head { grid-template-columns: minmax(0, 1fr); position: relative; display: grid; gap: 14px; margin: 4px 0 22px; padding: 22px; border: 1px dashed var(--line-dash); border-radius: 18px; overflow: hidden; }
 .people-art { position: absolute; right: -40px; bottom: -30px; width: 380px; opacity: .14; pointer-events: none; }
 html[data-theme="dark"] .people-art { filter: invert(1); opacity: .08; }
 .people-head-copy { position: relative; }
 .people-head h1 { margin: 0 0 4px; }
 .people-head p { margin: 0; color: var(--muted); }
 .people-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
-.people-invites { display: flex; gap: 8px; }
+.people-invites { display: flex; flex-wrap: wrap; gap: 8px; }
 .people-intro, .people-jump { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border-radius: 10px; font-size: .8438rem; font-weight: 600; text-decoration: none; }
 .people-intro { background: var(--btn); color: var(--btn-ink); }
 .people-jump { border: 1px solid var(--line-strong); color: var(--ink); }
@@ -128,7 +128,13 @@ html[data-theme="dark"] .people-art { filter: invert(1); opacity: .08; }
 .people-faces { display: flex; }
 .people-face { width: 26px; height: 26px; margin-left: -6px; border: 2px solid var(--bg); border-radius: 50%; overflow: hidden; background: var(--surface-3); display: grid; place-items: center; font-size: 10px; font-weight: 700; }
 .people-face:first-child { margin-left: 0; }
-.people-face img { width: 100%; height: 100%; object-fit: cover; }
+/* The initial is a fallback, never a second grid row beside the photo. */
+.people-avatar, .people-face, .creator-edit-avatar, .creator-person-avatar, .creator-post-avatar {
+  position: relative; flex-shrink: 0;
+}
+.people-avatar img, .people-face img, .creator-edit-avatar img, .creator-person-avatar img, .creator-post-avatar img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; background: var(--surface-3);
+}
 .people-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; align-items: start; }
 .people-section-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .people-section-title h2 { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 1.0625rem; }
@@ -148,17 +154,21 @@ html[data-theme="dark"] .people-art { filter: invert(1); opacity: .08; }
 .people-link { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; color: var(--text); text-decoration: none; }
 .people-avatar { width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; overflow: hidden; background: var(--surface-3); display: grid; place-items: center; font-weight: 650; }
 .people-avatar.is-large { width: 52px; height: 52px; }
-.people-avatar img { width: 100%; height: 100%; object-fit: cover; }
-.people-copy { display: grid; min-width: 0; }
-.people-name { display: flex; align-items: center; gap: 6px; }
-.people-name strong { color: var(--ink); font-size: .875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.people-avatar img[src^="/api/projects?"], .people-face img[src^="/api/projects?"], .creator-avatar img[src^="/api/projects?"], .creator-person-avatar img[src^="/api/projects?"], .creator-post-avatar img[src^="/api/projects?"], .creator-edit-avatar img[src^="/api/projects?"] {
+  object-fit: contain; background: var(--surface);
+}
+.people-copy { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.people-name { min-width: 0; display: flex; align-items: center; gap: 6px; }
+.people-role { flex: none; }
+.people-name strong { min-width: 0; color: var(--ink); font-size: .875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .people-about { color: var(--muted); font-size: .78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .people-more { width: 100%; height: 40px; margin-top: 10px; border: 1px dashed var(--line-dash); border-radius: 12px; color: var(--muted); font-size: .8438rem; font-weight: 600; }
-.people-rail { position: sticky; top: calc(var(--top-h) + 16px); display: grid; gap: 14px; }
+.people-rail { min-width: 0; grid-template-columns: minmax(0, 1fr); position: sticky; top: calc(var(--top-h) + 16px); display: grid; gap: 14px; }
 .people-spotlight, .people-topics, .people-join { padding: 14px; border: 1px dashed var(--line-dash); border-radius: 14px; }
-.people-spot-row { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.people-spot-row { grid-template-columns: minmax(0, 1fr); list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .people-spot { display: flex; align-items: center; gap: 8px; }
-.people-spot-link { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; align-items: center; flex: 1; min-width: 0; color: var(--text); text-decoration: none; }
+.people-spot-link { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; align-items: center; flex: 1; min-width: 0; color: var(--text); text-decoration: none; }
 .people-spot-link .people-avatar { grid-row: span 2; }
 .people-topics a { display: flex; align-items: center; gap: 10px; padding: 8px 6px; border-radius: 9px; color: var(--text); font-size: .8438rem; text-decoration: none; }
 .people-topics a:hover { background: var(--surface-2); color: var(--ink); }
@@ -171,7 +181,7 @@ html[data-theme="dark"] .people-art { filter: invert(1); opacity: .08; }
 .people-back { display: none; }
 
 @media (max-width: 1100px) {
-  .people-layout { grid-template-columns: 1fr; }
+  .people-layout { grid-template-columns: minmax(0, 1fr); }
   .people-rail { position: static; }
 }
 @media (max-width: 640px) {
@@ -182,5 +192,5 @@ html[data-theme="dark"] .people-art { filter: invert(1); opacity: .08; }
   .creator-stats > div:nth-child(3) { border-left: 0; }
   .creator-stats > div:nth-child(n+3) { border-top: 1px solid var(--line); }
   .creator-project { flex-direction: column; align-items: stretch; }
-  .people-grid { grid-template-columns: 1fr; }
+  .people-grid { grid-template-columns: minmax(0, 1fr); }
 }

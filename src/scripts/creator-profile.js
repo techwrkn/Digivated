@@ -6,6 +6,14 @@ import {projectMarks} from '../lib/project-marks.mjs';
 import {paintMakerBadges} from './maker-badges-view.js';
 import {brandFor,brandSvg} from '../lib/social-brands.mjs';
 import {iconStrokes} from '../lib/card-icons.mjs';
+function showAvatar(container, image) {
+  const initial = container.textContent;
+  image.addEventListener('error', () => {
+    if (image.parentNode === container) container.textContent = initial;
+  }, {once:true});
+  container.replaceChildren(image);
+}
+
 // Link marks: the real brand mark in its own color (very light brand colors fall back to ink),
 // a globe for any other site and an envelope for email. No tiles or backgrounds.
 const inkFor=hex=>{const n=parseInt(String(hex).slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return (0.299*r+0.587*g+0.114*b)/255>.72?'#0b0b0c':hex;};
@@ -74,7 +82,7 @@ else (async()=>{
  // Everything the owner can change is painted here, so saving from Edit profile updates the page in place.
  const paintProfile=p=>{
   document.title=p.name+' · Digivated';const summary=(p.bio||`Projects and posts by ${p.name} on Digivated.`).replace(/\s+/g,' ').slice(0,180);for(const selector of ['meta[name="description"]','meta[property="og:description"]','meta[name="twitter:description"]']){const node=document.querySelector(selector);if(node)node.setAttribute('content',summary);}for(const selector of ['meta[property="og:title"]','meta[name="twitter:title"]']){const node=document.querySelector(selector);if(node)node.setAttribute('content',p.name+' · Digivated');}
-  document.getElementById('creator-title').textContent=p.name;const avatar=document.getElementById('creator-avatar');avatar.textContent=p.name.slice(0,1).toUpperCase();if(p.logoUrl){const image=document.createElement('img');image.src=p.logoUrl;image.alt='';avatar.replaceChildren(image);}document.getElementById('creator-bio').textContent=p.bio||'Building and sharing on Digivated.';
+  document.getElementById('creator-title').textContent=p.name;const avatar=document.getElementById('creator-avatar');avatar.textContent=p.name.slice(0,1).toUpperCase();if(p.logoUrl){const image=document.createElement('img');image.src=p.logoUrl;image.alt='';showAvatar(avatar,image);}document.getElementById('creator-bio').textContent=p.bio||'Building and sharing on Digivated.';
   text('creator-headline',p.headline);
   text('creator-location',p.location);
   const details=[showCard('creator-skills-card',chipList('creator-skills',Array.isArray(p.skills)?p.skills:[])>0),showCard('creator-opento-card',chipList('creator-opento',Array.isArray(p.openTo)?p.openTo:[],openLabels)>0),showCard('creator-building-card',!!p.building)];
@@ -199,7 +207,7 @@ else (async()=>{
       const upload=await fetch('/api/creator-profile?action=logo',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({image:newPhoto}),signal:AbortSignal.timeout(15000)}),uploaded=await upload.json().catch(()=>({}));
       if(!upload.ok)throw Error(uploaded.error||'Your details were saved, but the photo could not be uploaded.');
       currentPhoto=newPhoto;newPhoto='';photoInput.value='';
-      for(const face of document.querySelectorAll('.creator-post-avatar')){const image=document.createElement('img');image.src=currentPhoto;image.alt='';face.replaceChildren(image);}
+      for(const face of document.querySelectorAll('.creator-post-avatar')){const image=document.createElement('img');image.src=currentPhoto;image.alt='';showAvatar(face,image);}
       document.dispatchEvent(new Event('digivated:profile-logo-updated'));
      }
      // A new name means a new profile address; the server sends the page to it.
@@ -220,7 +228,7 @@ else (async()=>{
  let listType='followers',listRequest=0;
  const personRow=person=>{const item=document.createElement('li'),link=document.createElement('a'),avatar=document.createElement('span'),copy=document.createElement('span'),name=document.createElement('strong'),meta=document.createElement('span');
   link.className='creator-person';link.href='/creator?id='+encodeURIComponent(person.id);avatar.className='creator-person-avatar';avatar.textContent=(person.name||'M').slice(0,1).toUpperCase();
-  if(person.logoUrl){const image=document.createElement('img');image.src=person.logoUrl;image.alt='';image.loading='lazy';avatar.replaceChildren(image);}
+  if(person.logoUrl){const image=document.createElement('img');image.src=person.logoUrl;image.alt='';image.loading='lazy';showAvatar(avatar,image);}
   copy.className='creator-person-copy';name.append(Object.assign(document.createElement('span'),{className:'creator-person-name',textContent:person.name}));const tag=document.createElement('span');tag.className='creator-role-pill';tag.dataset.role=person.role==='browser'?'browser':'maker';tag.textContent=person.role==='browser'?'Browser':'Maker';name.append(tag);
   meta.className='creator-person-headline';meta.textContent=person.headline||(person.role==='browser'?'Exploring launches on Digivated':'Building on Digivated');copy.append(name,meta);link.append(avatar,copy);item.append(link);
   if(person.self){const you=document.createElement('span');you.className='creator-person-you';you.textContent='You';item.append(you);}
@@ -282,7 +290,7 @@ else (async()=>{
 
  try{const postResponse=await fetch('/api/creator-profile?action=posts&author='+encodeURIComponent(id),{headers,cache:'no-store'}),postData=await postResponse.json();if(!postResponse.ok)throw Error('Posts are temporarily unavailable.');
  postsStatus=postData.posts.length?`${postData.posts.length} recent posts`:'No posts yet.';{const node=document.getElementById('creator-stat-posts');if(node)node.textContent=String(postData.posts.length);}for(const post of postData.posts){const article=document.createElement('article'),heading=document.createElement('strong'),time=document.createElement('time'),body=document.createElement('p');article.className='creator-post';article.id='post-'+post.id;heading.textContent=profile.name;time.dateTime=post.createdAt;const posted=Date.parse(post.createdAt);time.textContent=postAge(posted);if(Number.isFinite(posted))time.title=new Date(posted).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'});body.textContent=post.body;
- const face=document.createElement('span');face.className='creator-post-avatar';face.setAttribute('aria-hidden','true');face.textContent=profile.name.slice(0,1).toUpperCase();if(profile.logoUrl){const image=document.createElement('img');image.src=profile.logoUrl;image.alt='';image.loading='lazy';face.replaceChildren(image);}
+ const face=document.createElement('span');face.className='creator-post-avatar';face.setAttribute('aria-hidden','true');face.textContent=profile.name.slice(0,1).toUpperCase();if(profile.logoUrl){const image=document.createElement('img');image.src=profile.logoUrl;image.alt='';image.loading='lazy';showAvatar(face,image);}
  const main=document.createElement('div');main.className='creator-post-main';const head=document.createElement('div');head.className='creator-post-head';const dot=document.createElement('span');dot.className='creator-post-dot';dot.setAttribute('aria-hidden','true');dot.textContent='·';head.append(heading,dot,time);main.append(head,body);article.append(face,main);
  if(post.media?.url){const media=post.media.type.startsWith('video/')?document.createElement('video'):document.createElement('img');media.src=post.media.url;media.className='creator-post-media';if(media.tagName==='VIDEO'){media.controls=true;media.preload='none';media.playsInline=true;}else{media.alt='Media shared with this post';media.loading='lazy';}main.append(media);}
  const actions=document.createElement('div');actions.className='creator-post-actions';

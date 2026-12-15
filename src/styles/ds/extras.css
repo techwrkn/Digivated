@@ -5,7 +5,7 @@
 
 /* Avatars and people */
 .dg-avatar { --size: 32px; position: relative; width: var(--size); height: var(--size); display: inline-grid; place-items: center; flex-shrink: 0; overflow: hidden; border-radius: 50%; background: var(--surface-3); color: var(--ink); font-size: calc(var(--size) * .38); font-weight: 650; }
-.dg-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.dg-avatar img { background: var(--surface-3); position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .dg-person { color: var(--ink); font-weight: 600; font-size: .875rem; text-decoration: none; }
 a.dg-person:hover { text-decoration: underline; }
 .dg-role-pill, .dg-reputation, .maker-badge { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--line); color: var(--muted); font-size: 11px; font-weight: 600; white-space: nowrap; }
@@ -76,7 +76,7 @@ a.dg-person:hover { text-decoration: underline; }
 .dg-review-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; }
 .dg-review-head h2, .dg-review-head strong { margin: 0; font-size: .9375rem; }
 .dg-review-logo { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); overflow: hidden; flex-shrink: 0; }
-.dg-review-logo img { width: 100%; height: 100%; object-fit: cover; }
+.dg-review-logo img { width: 100%; height: 100%; object-fit: contain; background: var(--surface); }
 .dg-review-close { margin-left: auto; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; color: var(--muted); font-size: 18px; }
 .dg-review-close:hover { background: var(--surface-2); color: var(--ink); }
 .dg-review-content, .dg-review-form, .dg-review-done { display: grid; gap: 10px; padding: 0 16px 16px; }
