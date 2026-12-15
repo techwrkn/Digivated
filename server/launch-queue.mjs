@@ -191,12 +191,18 @@ export async function checkPendingBadges(redis,{now=Date.now(),readSite=readProj
   if(await redis(['EXISTS',`digivated:badge-mail:${record.id}:finish`])===1)already.push(record);
   else unsent.push(record);
  }
+ // Give new submissions a turn ahead of older unreachable sites.
+ const due = record => !record.badgeHold && now-Date.parse(record.date) >= 3*60_000 && now-Date.parse(record.date) < 3600_000;
+ unsent.sort((a,b)=>Number(due(b))-Number(due(a)));
  // Sites are checked eight at a time, within the route's time limit.
  const started=Date.now(),queue=[...unsent,...already].slice(0,maxChecks);
  const one=async record=>{
   try{
    let found=false;
-   try{const {html}=await readSite(record.url, record.badgeHold ? { maxBytes: LEGACY_BADGE_PAGE_BYTES } : undefined);found=hasProjectBadge(html,record.id,record.name);}catch{/* Site unreachable today; remind below and retry tomorrow. */}
+   try{const {html}=await readSite(record.url, record.badgeHold ? { maxBytes: LEGACY_BADGE_PAGE_BYTES } : undefined);found=hasProjectBadge(html,record.id,record.name); }catch{
+    // An unavailable site is not evidence of a missing badge.
+    if (!silent) return;
+   }
    if(found){
     const {updated,project}=await saveVerified(redis,record,{quiet:silent,now});
     result.verified++;
@@ -209,13 +215,30 @@ export async function checkPendingBadges(redis,{now=Date.now(),readSite=readProj
    }
    if(silent){result.missing.push(record.name||record.id);await redis(['SADD','digivated:badge-scan:silent',record.id]);await redis(['EXPIRE','digivated:badge-scan:silent',6*3600]);return;}
    if (record.badgeHold) return; // A paused legacy listing gets the one hold email.
+   const age = now - Date.parse(record.date);
+   if (!Number.isFinite(age) || age < 3*60_000) return;
+   // The site check can take seconds. Do not email a changed or deleted listing.
+   const current = JSON.parse(await redis(['GET', 'digivated:submission:'+record.id]) || 'null');
+   if (!awaitingBadge(current) || current.badgeHold || current.revision !== record.revision ||
+       current.accountId !== record.accountId || current.email !== record.email || current.url !== record.url) return;
    // One finish note per project. The day-after and last-call notes wait until
    // the next day, so an early run does not send two emails the same morning.
    const finishKey=`digivated:badge-mail:${record.id}:finish`;
-   if(await redis(['SET',finishKey,String(now),'NX','EX',90*86400])==='OK'){
-    const sent=await mail(record,'finish');
-    if(sent==='sent')result.reminded++;
-    else await redis(['DEL',finishKey]);
+   // A short lease permits retry after a worker crash. Resend also deduplicates
+   // by project and stage if it accepted a request before the worker timed out.
+   if(await redis(['SET',finishKey,String(now),'NX','EX',240])==='OK'){
+    try {
+     if(await mail(current,'finish')==='sent'){
+      await redis(['SET',finishKey,String(now),'EX',90*86400]);
+      result.reminded++;
+     } else {
+      result.errors++;
+      await redis(['DEL',finishKey]);
+     }
+    } catch(error) {
+     await redis(['DEL',finishKey]);
+     throw error;
+    }
     return;
    }
    const finishAt=Number(await redis(['GET',finishKey]));

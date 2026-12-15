@@ -1,3 +1,4 @@
+import { TECHWRK_ID } from './techwrk.mjs';
 import { createClient } from '@supabase/supabase-js';
 import { memberConfig } from './member-community.mjs';
 
@@ -13,20 +14,31 @@ const ONCE = `if redis.call('SADD',KEYS[1],ARGV[1])==0 then return 0 end
 if redis.call('EXISTS',KEYS[4])==0 then redis.call('SREM',KEYS[1],ARGV[1]);return 0 end
 redis.call('SADD',KEYS[2],ARGV[1]);redis.call('SADD',KEYS[3],ARGV[2]);return 1`;
 
-export async function autoFollowDigivated(redis, accountId) {
+export const TECHWRK_DONE = 'digivated:auto-follow:techwrk:done';
+// Do not enroll older accounts when the reconciliation job scans existing users.
+const rollout = Date.parse('2026-12-15T01:30:00Z');
+export function autoFollowDigivated(redis, accountId) {
+  return followOnce(redis, accountId, DIGIVATED_ACCOUNT_ID, AUTO_FOLLOW_DONE);
+}
+export async function followTechwrk(redis, accountId, createdAt) {
+  if (!(Date.parse(createdAt) >= rollout)) return false;
+  return followOnce(redis, accountId, TECHWRK_ID, TECHWRK_DONE);
+}
+async function followOnce(redis, accountId, target, done) {
   const id = String(accountId || '');
-  if (!UUID.test(id) || id === DIGIVATED_ACCOUNT_ID) return false;
+  if (!UUID.test(id) || id === target) return false;
   const result = await redis(['EVAL', ONCE, 4,
-    AUTO_FOLLOW_DONE,
-    `digivated:creator:followers:${DIGIVATED_ACCOUNT_ID}`,
+    done,
+    `digivated:creator:followers:${target}`,
     `digivated:creator:following:${id}`,
-    `digivated:creator:profile:${DIGIVATED_ACCOUNT_ID}`,
-    id, DIGIVATED_ACCOUNT_ID]);
+    `digivated:creator:profile:${target}`,
+    id, target]);
   return Number(result) === 1;
 }
 
 // Never lets a problem here affect the request that called it.
-export async function quietAutoFollow(redis, accountId) {
+export async function quietAutoFollow(redis, accountId, createdAt) {
+  await followTechwrk(redis, accountId, createdAt).catch(() => false);
   try { return await autoFollowDigivated(redis, accountId); } catch { return false; }
 }
 
@@ -43,7 +55,15 @@ export async function syncAutoFollows(env, redis, injected) {
   for (let page = 1; page <= 200; page++) {
     const { data, error } = await client.auth.admin.listUsers({ page, perPage: 500 });
     if (error || !Array.isArray(data?.users)) break;
-    const ids = data.users.filter(user => user && !user.is_anonymous && UUID.test(user.id || '')).map(user => user.id);
+    const users = data.users.filter(user => user && !user.is_anonymous && !user.deleted_at && UUID.test(user.id || ''));
+    const ids = users.map(user => user.id);
+    const recent = users.filter(user => user.email_confirmed_at && Date.parse(user.created_at) >= rollout);
+    if (recent.length) {
+      const seen = await redis(['SMISMEMBER', TECHWRK_DONE, ...recent.map(user => user.id)]);
+      for (const [i, user] of recent.entries()) {
+        if (!Number(seen?.[i]) && await followTechwrk(redis, user.id, user.created_at)) followed++;
+      }
+    }
     if (ids.length) {
       const seen = await redis(['SMISMEMBER', AUTO_FOLLOW_DONE, ...ids]);
       for (let i = 0; i < ids.length; i++) if (Number(seen?.[i]) !== 1 && await autoFollowDigivated(redis, ids[i])) followed++;

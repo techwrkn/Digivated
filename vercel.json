@@ -382,7 +382,7 @@
     },
     {
       "path": "/api/badge-check",
-      "schedule": "*/15 * * * *"
+      "schedule": "*/5 * * * *"
     }
   ],
   "rewrites": [

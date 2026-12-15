@@ -101,7 +101,7 @@ export function badgeSteps(item, { onVerify } = {}) {
     el('li', {}, el('b', { textContent: '3' }), el('span', {}, el('strong', { textContent: 'Check your site' }), el('small', { textContent: 'Choose “Check my website”.' }))));
   panel.append(
     heading,
-    el('p', { className: 'fl-next-lede', textContent: item.awaitingBadgeRestore ? 'Your listing is paused. Publish your badge and check your site to restore it.' : 'Check now or leave it to us. We check automatically every 15 minutes.' }),
+    el('p', { className: 'fl-next-lede', textContent: item.awaitingBadgeRestore ? 'Your listing is paused. Publish your badge and check your site to restore it.' : 'Check now or leave it to us. We check automatically every 5 minutes.' }),
     guide,
     picker,
     el('div', { className: 'fl-actions' }, verify),

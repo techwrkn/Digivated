@@ -1,0 +1,12 @@
+---
+import Icon from './Icon.astro';
+import { contactEmailHref, contactEmail } from '../lib/contact.mjs';
+---
+<a class="contact-mail" href={contactEmailHref} aria-label={`Email Digivated at ${contactEmail}`} title={contactEmail}><Icon name="mail" size={19}/></a>
+<style>
+  a.contact-mail {
+    width: 44px; height: 44px; border-radius: 50%; padding: 0;
+    flex: none; align-items: center; justify-content: center;
+  }
+  a.contact-mail:hover { background: var(--btn-hover); }
+</style>

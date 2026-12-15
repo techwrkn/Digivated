@@ -411,3 +411,18 @@ test('Google login can restart after a cancelled callback and preserves the requ
   expect(query.get('provider')).toBe('google');
   expect(query.get('redirect_to')).toBe(base+'/login?next=%2Flaunch');
 });
+
+test('privacy and terms offer a circular email link with an accessible name', async ({page})=>{
+  await page.setViewportSize({width:320,height:800});
+  await page.route('**/api/**',route=>route.fulfill({json:{ready:false}}));
+  for (const path of ['/privacy','/terms']) {
+    await page.goto('http://127.0.0.1:4321'+path);
+    const link=page.getByRole('link',{name:'Email Digivated at techwrk@outlook.com'});
+    await expect(link).toHaveAttribute('href','mailto:techwrk@outlook.com');
+    await expect(link).toHaveCSS('border-radius','50%');
+    await expect(link.locator('svg')).toBeVisible();
+    const box=await link.boundingBox();
+    expect(box?.width).toBe(44);
+    expect(box?.height).toBe(44);
+  }
+});

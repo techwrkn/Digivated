@@ -125,21 +125,21 @@ export async function sendAwardEmail(record, rank, weekStart, env = process.env,
 // Free launches only go live once the badge is on the maker's site.
 const launchDay = record => new Date(freeLaunchTime(record)).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'America/New_York' });
 const badgeTip = {
-  title: 'Using an AI site builder?',
-  body: 'Paste your badge HTML with this prompt: “Add this exact link to the footer of the page I submitted. Keep the href, text and project ID intact.”',
+  title: 'Using an AI website builder?',
+  body: 'Paste your badge code and this prompt into your builder: “Add this exact link to the footer of the page I submitted. Keep the HTML unchanged and visible in the initial page HTML. Show me the edit before publishing.”',
 };
 const badgeWhen = record => freeLaunchTime(record) > Date.now() ? `is booked for ${launchDay(record)}` : 'is waiting to go live';
 const badgeSteps = [
-  { label: '1. Copy the badge HTML from Your Projects.' },
-  { label: '2. Add it to the page you submitted.' },
-  { label: '3. Publish your website.' },
+  { label: '1. Open your project', note: 'Use the button below and copy the badge HTML for this project.' },
+  { label: '2. Add it to your site', note: 'Paste the code unchanged into a Custom HTML block in the visible footer of the page you submitted. Or use the AI prompt below.' },
+  { label: '3. Publish and check', note: 'Publish the page, then return to your project and select “Check my website”.' },
 ];
-const badgeCheck = 'We check automatically every 15 minutes. Your launch can go live once we find the badge.';
+const badgeCheck = 'We check automatically every 5 minutes. If you just published the badge, you can leave the rest to us.';
 const badgeMessages = {
   finish: record => ({
     subject: `One step left to launch ${record.name || 'your project'}`,
-    label: 'DIGIVATED / LAUNCH', title: 'Your badge is the last step',
-    paragraphs: [`${record.name || 'Your project'} ${badgeWhen(record)}. It stays off the board until the Digivated badge is on your site.`],
+    label: 'DIGIVATED / LAUNCH', title: 'One last step for your free launch',
+    paragraphs: [`We saved ${record.name || 'your project'}. We couldn’t find its badge on ${record.url || 'the submitted page'} yet. Here’s how to add it.`],
     list: badgeSteps,
     cta: { label: 'Open your badge', href: `${ACCOUNT}#project-${encodeURIComponent(record.id)}` },
     after: [badgeCheck], callout: badgeTip,

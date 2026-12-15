@@ -85,7 +85,7 @@ export async function verifiedAccount(req, env, fetcher = fetch) {
   // starting display name. Never derived from the email address, which stays private.
   const metadata=user.user_metadata&&typeof user.user_metadata==='object'?user.user_metadata:{};
   const providerName=String(metadata.full_name||metadata.name||'').replace(/[\u0000-\u001f\u007f]/g,'').replace(/\s+/g,' ').trim().slice(0,40);
-  return {id:user.id,email:user.email.trim().toLowerCase(),...(providerName.length>=2&&!providerName.includes('@')?{displayName:providerName}:{}),...(mailboxVerified?{}:{mailboxVerified:false})};
+  return {id:user.id,...(user.created_at ? {createdAt:user.created_at} : {}),email:user.email.trim().toLowerCase(),...(providerName.length>=2&&!providerName.includes('@')?{displayName:providerName}:{}),...(mailboxVerified?{}:{mailboxVerified:false})};
 }
 
 const confirmName = value => String(value ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -153,7 +153,7 @@ export function makeProjectAccountHandler(deps={}) {
         const admin=deps.adminClient||createClient(cfg.url,env.COMMUNITY_SUPABASE_SECRET_KEY,{auth:{autoRefreshToken:false,persistSession:false,detectSessionInUrl:false}});
         const { deleteAccount }=deps.deleteAccount?{deleteAccount:deps.deleteAccount}:await import('./account-deletion.mjs');
         try {
-          const result=await deleteAccount({redis,account,secret:env.SUBMISSIONS_REDIS_REST_TOKEN,deleteUser:id=>admin.auth.admin.deleteUser(id)});
+          const result=await deleteAccount({redis,account,storage:admin.storage,secret:env.SUBMISSIONS_REDIS_REST_TOKEN,deleteUser:id=>admin.auth.admin.deleteUser(id)});
           return send(200,{deleted:true,...result});
         } catch(error) {
           return send(503,{error:error?.message?.startsWith('One of your launches')||error?.message?.startsWith('Your account could not')?error.message:'Your account could not be deleted. Please try again.'});

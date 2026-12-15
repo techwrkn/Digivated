@@ -37,7 +37,13 @@ const element = (tag, text, className) => { const node = document.createElement(
 function message(text, editor = false) { const node = $(editor ? 'owner-editor-status' : 'owner-status'); node.textContent = text; }
 function signedOut() { clearSearchTimer(); state.followUpDirty = false; $('owner-follow-up-editor').replaceChildren(); state.request++;state.overviewRequest++; state.csrf = ''; state.items = []; state.record = null; state.dirty = false; $('owner-editor').close(); $('owner-fields').replaceChildren(); $('owner-private-details').replaceChildren(); $('owner-list').replaceChildren();document.querySelectorAll('[data-overview-number],[data-flow-number]').forEach(n=>n.textContent='0');$('owner-activity-chart').replaceChildren();$('owner-pipeline').replaceChildren(); $('owner-dashboard').hidden = true; $('owner-login').hidden = false; $('owner-logout').hidden = true; }
 async function api(path = '', body) {
-  const response = await fetch(`/api/admin${path}`, { method: body ? 'POST' : 'GET', cache: 'no-store', credentials: 'same-origin', headers: body ? { 'Content-Type': 'application/json', 'X-Admin-CSRF': state.csrf } : {}, ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(20000) });
+  let auth = {};
+  if (body?.action === 'login') {
+    const { accountSession } = await import('./account-session.js');
+    const { session } = await accountSession({optional:true, fresh:true});
+    if (session?.access_token) auth = {Authorization: 'Bearer ' + session.access_token};
+  }
+  const response = await fetch(`/api/admin${path}`, { method: body ? 'POST' : 'GET', cache: 'no-store', credentials: 'same-origin', headers: body ? { ...auth, 'Content-Type': 'application/json', 'X-Admin-CSRF': state.csrf } : {}, ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(20000) });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) { if (response.status === 401 && body?.action !== 'login') signedOut(); throw new Error(data.error || 'The request could not be completed. Try again.'); }
   return data;

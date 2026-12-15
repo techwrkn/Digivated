@@ -1,3 +1,4 @@
+import { quietAutoFollow } from './auto-follow.mjs';
 import { createHmac, randomBytes, randomInt } from 'node:crypto';
 import { renderEmail, sendEmail } from './email-layout.mjs';
 
@@ -65,6 +66,7 @@ export async function handleSignup({ body, ip, env, redis, fetcher, createUser, 
     }
     if (error?.code === 'weak_password') return send(400, { error: 'Choose a stronger password and request a new code.' });
     if (error || !data?.user?.id) return send(503, { error: 'Your account could not be created. Please request a new code and try again.' });
+    await quietAutoFollow(redis, data.user.id, data.user.created_at);
     return send(201, { ok: true });
   }
 

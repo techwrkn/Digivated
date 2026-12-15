@@ -25,11 +25,15 @@ test('real Redis: owner security, atomic moderation, publishing, withdrawal and 
  const redis=testRedis(14);await redis(['FLUSHDB']);
  const password='Test-only owner password 2026!';const env={DIGIVATED_ADMIN_PASSWORD_HASH:await passwordHash(password),DIGIVATED_ADMIN_SESSION_SECRET:'a'.repeat(64),DIGIVATED_ADMIN_ORIGIN:origin};
  let siteHtml = '';
- const handler=makeAdminHandler({env,redis,readSite:async()=>({html:siteHtml})});let cookie='',csrf='';
+ const handler=makeAdminHandler({env,redis,verifyAccount:async()=>({id:'3e8db551-84e8-4776-b1f1-7a14a0d7d740',email:'techwrk@outlook.com'}),readSite:async()=>({html:siteHtml})});let cookie='',csrf='';
  const invoke=async(fn,{method='GET',url='/api/admin',body,headers={}}={})=>{let result;const out={};const req={method,url,body,headers:{origin,'content-type':'application/json','x-real-ip':'fixture',cookie,'x-admin-csrf':csrf,...headers}};const res={statusCode:200,setHeader:(k,v)=>out[k]=v,end:b=>{result=Buffer.isBuffer(b)?b:JSON.parse(b);}};await fn(req,res);return {status:res.statusCode,body:result,headers:out};};
  assert.equal((await invoke(handler,{url:'/api/admin?action=list&kind=submission'})).status,401);
  assert.equal((await invoke(handler,{method:'POST',body:{action:'login',password},headers:{origin:'https://evil.test'}})).status,403);
  assert.equal((await invoke(handler,{method:'POST',body:{action:'login',password:'wrong'}})).status,401);
+ for (const account of [null,{id:'other',email:'techwrk@outlook.com'},{id:'3e8db551-84e8-4776-b1f1-7a14a0d7d740',email:'other@example.com'}]) {
+  const denied=makeAdminHandler({env,redis,verifyAccount:async()=>account});
+  assert.equal((await invoke(denied,{method:'POST',body:{action:'login',password}})).status,401);
+ }
  const login=await invoke(handler,{method:'POST',body:{action:'login',password}});assert.equal(login.status,200);assert.match(login.headers['Set-Cookie'],/HttpOnly; Secure; SameSite=Strict/);assert.ok(login.headers['Set-Cookie'].startsWith(ADMIN_COOKIE+'='));cookie=login.headers['Set-Cookie'].split(';')[0];csrf=login.body.csrf;
  assert.equal((await invoke(handler)).status,200);
  const sessionKey=`digivated:admin:session:${digest(cookie.split('=')[1])}`;

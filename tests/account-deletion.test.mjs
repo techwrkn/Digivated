@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { testRedis } from './helpers/redis.mjs';
-import { deleteAccount, DELETED_NAME } from '../server/account-deletion.mjs';
+import { deleteAccount, eraseMedia } from '../server/account-deletion.mjs';
 import { accountIndex, makeProjectAccountHandler } from '../server/project-account.mjs';
 
 const live = !!process.env.DIGIVATED_TEST_REDIS_PORT;
@@ -42,10 +42,10 @@ test('delete-account refuses cross-site requests, a missing DELETE, and signed-o
 
 test('delete-account deletes only the verified caller and reports failures without details', async () => {
   const seen = [];
-  const ok = makeProjectAccountHandler({ env, redis: async () => null, adminClient: { auth: { admin: { deleteUser: async () => ({}) } } }, verifyAccount: async () => account, deleteAccount: async input => { seen.push(input.account.id); return { archived: 1, anonymized: 2 }; } });
+  const ok = makeProjectAccountHandler({ env, redis: async () => null, adminClient: { auth: { admin: { deleteUser: async () => ({}) } } }, verifyAccount: async () => account, deleteAccount: async input => { seen.push(input.account.id); return { removedLaunches: 1, removedDiscussions: 2 }; } });
   let res = response(); await ok(request(), res);
   assert.equal(res.statusCode, 200);
-  assert.deepEqual(JSON.parse(res.body), { deleted: true, archived: 1, anonymized: 2 });
+  assert.deepEqual(JSON.parse(res.body), { deleted: true, removedLaunches: 1, removedDiscussions: 2 });
   assert.deepEqual(seen, [A]);
   const failing = makeProjectAccountHandler({ env, redis: async () => null, adminClient: {}, verifyAccount: async () => account, deleteAccount: async () => { throw new Error('ECONNRESET secret detail'); } });
   res = response(); await failing(request(), res);
@@ -53,7 +53,7 @@ test('delete-account deletes only the verified caller and reports failures witho
   assert.equal(JSON.parse(res.body).error, 'Your account could not be deleted. Please try again.');
 });
 
-test('deleting an account clears its data, archives its launches, anonymizes its words, and leaves others alone', { skip: !live }, async () => {
+test('deleting an account clears its data, removes launches and authored content, and leaves others alone', { skip: !live }, async () => {
   const redis = testRedis(13);
   await redis(['FLUSHDB']);
   const index = accountIndex(account.email, secret);
@@ -88,21 +88,33 @@ test('deleting an account clears its data, archives its launches, anonymizes its
   await redis(['SET', 'digivated:thread:t-a', JSON.stringify({ id: 't-a', authorId: A, authorName: 'Maker', authorAvatar: '/a.png', title: 'Hello' })]);
   await redis(['ZADD', 'digivated:threads:all', 1, 't-a']);
 
+  for (const [id,authorId,parentId] of [['mine',A,null],['reply',A,'peer'],['peer',B,null]]) {
+    await redis(['SET','digivated:creator:post:'+id,JSON.stringify({id,authorId,parentId,body:'Post'})]);
+    await redis(['ZADD','digivated:creator:'+(parentId?'replies:'+parentId:'posts'),1,id]);
+  }
+  const pair = [A,B].sort().join(':');
+  for (const [id,from] of [['m1',A],['m2',B]]) {
+    await redis(['ZADD','digivated:creator:inbox:'+from,1,pair]);
+    await redis(['ZADD','digivated:creator:dm:'+pair,1,id]);
+    await redis(['SET','digivated:creator:message:'+id,JSON.stringify({from})]);
+  }
+  await redis(['SET','digivated:notifications:item:reply',JSON.stringify({id:'reply',recipientId:B,href:'/threads/topic#comment-c-a',excerpt:'Nice'})]);
+  await redis(['ZADD','digivated:notifications:index:'+B,1,'reply']);
+  await redis(['SADD','digivated:notifications:unread:'+B,'reply']);
+  await redis(['SADD','digivated:thread:voters:t-b',A,B]);
   const deleted = [];
   const result = await deleteAccount({ redis, account, secret, deleteUser: async id => { deleted.push(id); return {}; } });
-  assert.deepEqual(result, { archived: 2, anonymized: 2 });
+  assert.deepEqual(result, { removedLaunches: 3, removedDiscussions: 2 });
   assert.deepEqual(deleted, [A], 'the sign-in is removed last, once');
 
   const read = async id => JSON.parse(await redis(['GET', `digivated:submission:${id}`]));
   const liveRow = await read('s-live');
-  assert.equal(liveRow.status, 'archived');
-  assert.equal(liveRow.revision, 4);
-  assert.deepEqual(liveRow.tags, [], 'record JSON keeps its exact shape');
+  assert.equal(liveRow, null);
   assert.equal(await redis(['GET', 'digivated:public:submission:s-live']), null);
   assert.equal(await redis(['ZSCORE', 'digivated:public:submissions', 's-live']), null);
-  assert.equal((await read('s-free')).status, 'archived');
+  assert.equal(await read('s-free'), null);
   assert.equal(await redis(['ZSCORE', 'digivated:launch:free', 's-free']), null, 'scheduled free launch leaves the queue');
-  assert.equal((await read('s-old')).status, 'rejected', 'already-closed records are left as they were');
+  assert.equal(await read('s-old'), null);
   assert.equal((await read('s-other')).status, 'approved', 'other people’s launches are untouched');
   assert.notEqual(await redis(['ZSCORE', 'digivated:public:submissions', 's-other']), null);
 
@@ -118,14 +130,23 @@ test('deleting an account clears its data, archives its launches, anonymizes its
   assert.equal(await redis(['SCARD', `digivated:creator:following:${A}`]), 0);
 
   const mine = JSON.parse(await redis(['GET', 'digivated:card:comment:c-a']));
-  assert.equal(mine.name, DELETED_NAME); assert.equal(mine.avatar, ''); assert.equal(mine.profileUrl, ''); assert.equal(mine.accountId, undefined); assert.equal(mine.body, 'Nice');
+  assert.equal(mine, null);
+  assert.equal(await redis(['GET','digivated:notifications:item:reply']),null);
+  assert.equal(await redis(['SCARD','digivated:notifications:unread:'+B]),0);
+  assert.deepEqual(await redis(['SMEMBERS','digivated:thread:voters:t-b']),[B]);
   assert.equal(JSON.parse(await redis(['GET', 'digivated:card:comment:c-b'])).name, 'Other');
   const thread = JSON.parse(await redis(['GET', 'digivated:thread:t-a']));
-  assert.equal(thread.authorName, DELETED_NAME); assert.equal(thread.authorId, ''); assert.equal(thread.title, 'Hello');
-
+  assert.equal(thread, null);
+  assert.deepEqual(await redis(['ZRANGE', 'digivated:card:comments:all',0,-1]), ['c-b']);
+  assert.equal(await redis(['GET','digivated:creator:post:reply']), null);
+  assert.equal(await redis(['GET','digivated:creator:post:mine']), null);
+  assert.ok(await redis(['GET','digivated:creator:post:peer']));
+  assert.equal(await redis(['GET','digivated:creator:message:m1']), null);
+  assert.ok(await redis(['GET','digivated:creator:message:m2']));
+  assert.equal(await redis(['ZCARD','digivated:creator:inbox:'+B]),0);
   // Safe to repeat: a second attempt (for example after a network error) changes nothing else.
   const again = await deleteAccount({ redis, account, secret, deleteUser: async () => ({ error: { message: 'User not found' } }) });
-  assert.deepEqual(again, { archived: 0, anonymized: 0 });
+  assert.deepEqual(again, { removedLaunches: 0, removedDiscussions: 0 });
   assert.equal((await read('s-other')).status, 'approved');
   await redis(['FLUSHDB']);
 });
@@ -135,4 +156,36 @@ test('if removing the sign-in fails, the caller is told to try again', { skip: !
   await redis(['FLUSHDB']);
   await assert.rejects(deleteAccount({ redis, account, secret, deleteUser: async () => ({ error: { message: 'Database error deleting user' } }) }), /could not be deleted/);
   await redis(['FLUSHDB']);
+});
+
+test('deletion removes only the uploader’s files and stops before deleting auth on storage error', async () => {
+  const removed=[];
+  await eraseMedia({from(bucket) {
+    let remaining = true;
+    return {
+      async list(id) { assert.equal(id,A); return {data:remaining?[{name:'image.png'}]:[]}; },
+      async remove(paths) { removed.push([bucket,...paths]); remaining=false; return {data:paths}; },
+    };
+  }},A);
+  assert.deepEqual(removed,['creator-media','community-media'].map(bucket=>[bucket,A+'/image.png']));
+  await assert.rejects(deleteAccount({account:{id:A},storage:{from:()=>({list:async()=>({error:true})})},deleteUser:()=>assert.fail()}),/list account uploads/);
+});
+
+test('real Redis: deletion crosses the first 100 launches without claiming someone else’s project', { skip: !live }, async () => {
+  const redis = testRedis(13);
+  await redis(['FLUSHDB']);
+  await redis(['EVAL', `
+    for i=1,103 do
+      local id='fixture-'..i
+      redis.call('ZADD','digivated:submissions',i,id)
+      redis.call('SET','digivated:submission:'..id,cjson.encode({
+        id=id, accountId=i<=101 and ARGV[1] or (i==102 and ARGV[2] or ''), email=ARGV[3], status='rejected'
+      }))
+    end
+    return 1`, 0, A, B, account.email]);
+  const result = await deleteAccount({
+    redis, secret, account: { ...account, mailboxVerified: false }, deleteUser: async () => ({}),
+  });
+  assert.equal(result.removedLaunches, 101);
+  assert.deepEqual(await redis(['ZRANGE', 'digivated:submissions', 0, -1]), ['fixture-102', 'fixture-103']);
 });

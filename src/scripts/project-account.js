@@ -110,6 +110,7 @@ if(state){
      const response=await fetch('/api/project-account?action=delete-account',{method:'POST',headers:{Authorization:`Bearer ${current.access_token}`,'Content-Type':'application/json'},body:JSON.stringify({confirm:'DELETE'}),cache:'no-store'});
      const result=await response.json().catch(()=>({}));
      if(!response.ok||!result.deleted)throw new Error(result.error||'Your account could not be deleted. Please try again.');
+     try { localStorage.removeItem('digivated:home-board:v1'); localStorage.removeItem('digivated:launch-draft:v2:'+current.user.id); } catch {}
      deleteStatus.dataset.tone='ok';deleteStatus.textContent='Your account was deleted. Taking you to the homepage…';
      try{await client.auth.signOut({scope:'local'});}catch{}
      setTimeout(()=>location.replace('/'),1600);
