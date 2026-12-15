@@ -152,7 +152,7 @@ html#digivated-root #project-form #project-image-preview[hidden] { display: none
 .launch-pitch-kicker { margin: 0 0 10px; color: var(--faint); font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; }
 .launch-pitch-card { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--gold-line); border-radius: 13px; background: var(--gold-row); }
 .launch-pitch-logo { position: relative; width: 44px; height: 44px; display: grid; place-items: center; flex-shrink: 0; overflow: hidden; border-radius: 12px; border: 1px solid var(--gold-line); background: var(--surface); font-weight: 700; }
-.launch-pitch-logo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.launch-pitch-logo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: var(--surface); }
 .launch-pitch-copy { display: grid; min-width: 0; }
 .launch-pitch-copy b { color: var(--ink); font-size: .9063rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .launch-pitch-copy small { color: var(--muted); font-size: .75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
