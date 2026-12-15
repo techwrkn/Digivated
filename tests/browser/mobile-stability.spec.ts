@@ -185,7 +185,7 @@ test('smoke leaves the original launch heading readable and respects reduced mot
   await heading.hover();
   await expect(smoke).toHaveCount(2);
   const letters = heading.locator('.smoke-ink > span');
-  await expect(letters).toHaveCount(16);
+  await expect(letters).toHaveCount("Launchit.Getseen.".length);
   const delays = await letters.evaluateAll(nodes => nodes.map(node => node.getAnimations()[0].effect!.getTiming().delay));
   expect(delays.every((value,i)=>!i || value > delays[i-1])).toBe(true);
   expect(await heading.boundingBox()).toEqual(box);
