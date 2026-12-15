@@ -169,28 +169,28 @@ test('mobile theme persists and zero unread badges stay empty',async ({page})=>{
   await expect(page.locator('html')).toHaveAttribute('data-theme','light');
 });
 
-test('smoke leaves the original launch heading readable and respects reduced motion', async ({page})=>{
+test('downward headline rotation stays stable and respects reduced motion', async ({page})=>{
   await page.setViewportSize({width:320,height:812});
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.route('**/api/**',route=>route.fulfill({json:{items:[],next:null}}));
   await page.goto(base);
   const heading = page.getByRole('heading',{level:1,name:'Digivated: Launch it. Get seen.',exact:true});
   await expect(heading).toBeVisible();
-  const smoke = heading.locator('.smoke-ink[aria-hidden=true]');
-  await heading.hover();
-  await expect(smoke).toHaveCount(0);
+  const control = page.locator('[data-pause-title]');
+  const words = heading.locator('[data-rotate="down"] .window > span');
+  await expect(control).toBeHidden();
+  await expect(words.first()).toHaveCSS('opacity','1');
   const box = await heading.boundingBox();
-  await page.mouse.move(0,0);
   await page.emulateMedia({reducedMotion:'no-preference'});
-  await heading.hover();
-  await expect(smoke).toHaveCount(2);
-  const letters = heading.locator('.smoke-ink > span');
-  await expect(letters).toHaveCount("Launchit.Getseen.".length);
-  const delays = await letters.evaluateAll(nodes => nodes.map(node => node.getAnimations()[0].effect!.getTiming().delay));
-  expect(delays.every((value,i)=>!i || value > delays[i-1])).toBe(true);
-  expect(await heading.boundingBox()).toEqual(box);
+  await control.click();
+  await expect(control).toHaveAccessibleName('Resume headline rotation');
+  for (const [time,index] of [[13000,0],[16000,1],[31000,2],[46000,0]]) {
+    await heading.evaluate((el,time)=>el.getAnimations({subtree:true}).forEach(a=>a.currentTime=time),time);
+    await expect(words.nth(index)).toHaveCSS('opacity','1');
+    expect(await heading.boundingBox()).toEqual(box);
+  }
+  await control.click();
+  await expect(control).toHaveAccessibleName('Pause headline rotation');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
-  await expect(smoke).toHaveCount(0);
-  await expect(heading).toBeVisible();
   await expect(page.locator('[data-home-launch]')).toHaveAttribute('action','/launch');
 });

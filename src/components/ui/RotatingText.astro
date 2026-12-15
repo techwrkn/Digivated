@@ -1,0 +1,61 @@
+---
+interface Props { texts: string[]; direction?: 'down' | 'up' }
+const { texts, direction = 'down' } = Astro.props;
+---
+<span class="rotate" data-rotate={direction}>
+  <span class="sr-only">{texts[0]}</span>
+  <span class="window" aria-hidden="true">
+    {texts.map(text => <span>{text}</span>)}
+  </span>
+</span>
+<style>
+  .rotate { display: inline-grid; vertical-align: bottom; color: var(--accent-text); }
+  .window { display: grid; overflow: hidden; padding-inline: .06em; margin-inline: -.06em; }
+  .window > span { grid-area: 1/1; white-space: nowrap; }
+  .window > span:not(:first-child) { opacity: 0; }
+</style>
+<script>
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  for (const root of document.querySelectorAll('[data-rotate]')) {
+    const words = root.querySelectorAll('.window > span');
+    const button = root.closest('section')?.querySelector<HTMLButtonElement>('[data-pause-title]');
+    if (!button || !Element.prototype.animate || words.length < 2) continue;
+    const sign = root.getAttribute('data-rotate') === 'down' ? 1 : -1;
+    const interval = 15000;
+    const slide = 620;
+    const duration = interval * words.length;
+    const ease = 'cubic-bezier(.22,.75,.21,1)';
+    const animations = Array.from(words, (word, i) => word.animate([
+      { offset: 0, opacity: 1, transform: 'translateY(0)', filter: 'blur(0)' },
+      { offset: (interval-slide)/duration, opacity: 1, transform: 'translateY(0)', filter: 'blur(0)', easing: ease },
+      { offset: interval/duration, opacity: 0, transform: 'translateY(' + sign*105 + '%)', filter: 'blur(3px)' },
+      { offset: 1-slide/duration, opacity: 0, transform: 'translateY(' + -sign*105 + '%)', filter: 'blur(3px)', easing: ease },
+      { offset: 1, opacity: 1, transform: 'translateY(0)', filter: 'blur(0)' },
+    ], {duration, delay: i*interval-duration, iterations: Infinity}));
+    let paused = false;
+    function sync() {
+      button.hidden = reduced.matches;
+      button.setAttribute('aria-label', paused ? 'Resume headline rotation' : 'Pause headline rotation');
+      button.dataset.paused = String(paused);
+      for (const animation of animations) {
+        if (reduced.matches) animation.cancel();
+        else if (paused || document.hidden) animation.pause();
+        else animation.play();
+      }
+    }
+    button.addEventListener('click', () => {
+      paused = !paused;
+      if (paused) {
+        // Never freeze the text halfway between two words.
+        const time = Number(animations[0].currentTime);
+        if (time % interval > interval - slide) {
+          for (const animation of animations) animation.currentTime = Math.ceil(time / interval) * interval;
+        }
+      }
+      sync();
+    });
+    reduced.addEventListener('change', sync);
+    document.addEventListener('visibilitychange', sync);
+    sync();
+  }
+</script>

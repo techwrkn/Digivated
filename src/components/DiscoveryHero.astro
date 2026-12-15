@@ -1,15 +1,16 @@
 ---
 // Homepage hero: one line of copy, a paste-your-link launch form and live site counts.
 import Icon from './Icon.astro';
+import RotatingText from './ui/RotatingText.astro';
 const { asOfIso, asOfLabel } = Astro.props;
 ---
 <section class="home-hero" aria-labelledby="dg-home-title" data-discovery-hero>
   <div class="home-hero-head">
     <div>
-      <h1 id="dg-home-title"><span class="sr-only">Digivated: </span><span class="smoke-phrase"><span>Launch it.</span></span> <span class="smoke-phrase"><span>Get seen.</span></span></h1>
+      <h1 id="dg-home-title"><span class="sr-only">Digivated: </span>Launch it. <RotatingText direction="down" texts={["Get seen.", "Find users.", "Get votes."]} /></h1>
       <p class="home-hero-line board-introduction">A weekly launch board for indie startups, side projects and AI tools. Launch free and get a dofollow backlink.</p>
     </div>
-    <span class="home-hero-mark" aria-hidden="true"><img src="/digivated-new-mark.svg" width="22" height="22" alt="" decoding="async"/></span>
+    <button type="button" hidden data-pause-title aria-label="Pause headline rotation"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 3h3v10H4zm5 0h3v10H9z"/><path d="M4 2l10 6-10 6z"/></svg></button>
   </div>
   <form class="home-launch" action="/launch" method="get" data-home-launch>
     <label class="sr-only" for="home-launch-url">Your product’s website</label>
@@ -26,7 +27,3 @@ const { asOfIso, asOfLabel } = Astro.props;
     <p class="home-stats-source">Live · <time datetime={asOfIso} data-stats-asof>{asOfLabel}</time> · <a href="/privacy#privacy-analytics">How we count</a></p>
   </div>
 </section>
-
-<script>
-  import '../scripts/smoke-headline.js';
-</script>
