@@ -1,76 +1,78 @@
-// Sample the actual glyphs so the wisps gather along the outlines of real type.
-// The native heading stays selectable and supplies the final, sharp frame.
 const title = document.querySelector('#dg-home-title');
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const motion = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
 
-function smoke(phrase, delay, reverse, replay) {
-  const {width, height} = phrase.getBoundingClientRect();
-  if (!width || !height || width > 900 || height > 180) return;
-  const style = getComputedStyle(phrase);
-  const canvas = document.createElement('canvas');
-  canvas.setAttribute('aria-hidden', 'true');
-  canvas.width = Math.ceil(width * 1.2);
-  canvas.height = Math.ceil(height * 2);
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  ctx.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily;
-  ctx.letterSpacing = style.letterSpacing;
-  ctx.textBaseline = 'middle';
-  ctx.fillText(phrase.textContent, width * .1, height * 1.04);
-  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-  const particles = [];
-  for (let y = 0; y < canvas.height; y += 2) {
-    for (let x = 0; x < canvas.width; x += 2) {
-      if (pixels[(y * canvas.width + x) * 4 + 3] < 90) continue;
-      const position = (x / width - .1);
-      particles.push({x, y, start: delay + (reverse ? 1-position : position)*390,
-        drift: Math.random()-.5, violet: Math.random() < .42});
-    }
-  }
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  phrase.append(canvas);
-  // A moving soft edge reveals the original letters without splitting words.
-  const reveal = phrase.firstElementChild.animate([
-    { maskPosition: reverse ? '0% 0' : '100% 0' },
-    { maskPosition: reverse ? '100% 0' : '0% 0' }
-  ].map(frame => ({...frame, maskSize:'250% 100%',
-    maskImage:'linear-gradient(to '+(reverse?'left':'right')+', black 40%, rgba(0,0,0,'+(replay ? .67 : .22)+') 60%)'})),
-    {duration:570, delay:delay+180, fill:'backwards'});
-  const start = performance.now();
-  function draw(now) {
-    const time = now - start;
-    if (time > delay+980 || motion.matches || document.hidden) {
-      reveal.cancel();
-      canvas.remove();
-      return;
-    }
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-    for (const {x,y,start,drift,violet} of particles) {
-      const t = (time-start)/590;
-      if (t<=0 || t>=1) continue;
-      const spread = height*(1-t)**2;
-      const wave = x/height*5 + t*6 + drift;
-      const size = 2+spread*.14;
-      ctx.globalAlpha = Math.sin(Math.PI*t)*.33;
-      ctx.fillStyle = violet ? '#8874ff' : style.color;
-      ctx.fillRect(x + spread*(Math.sin(wave)*.28+drift*.45)-size/2,
-        y + spread*(Math.cos(wave)*.25+drift*.65-.26)-size/2, size, size);
-    }
-    requestAnimationFrame(draw);
-  }
-  requestAnimationFrame(draw);
-}
-
-if (title && Element.prototype.animate) {
+if (title && Element.prototype.animate && 'IntersectionObserver' in window) {
   const phrases = [...title.querySelectorAll('.smoke-phrase')];
-  function play(reverse, replay) {
-    if (motion.matches || title.querySelector('canvas')) return;
-    phrases.forEach((part,i)=>smoke(part, (reverse ? 1-i : i)*380, reverse, replay));
+  let stop;
+
+  function play(replay = false) {
+    if (stop || motion.matches || document.hidden) return;
+    const layers = [];
+    const animations = [];
+    const range = document.createRange();
+    // Measure the shaped text first so kerning, wrapping and the final frame
+    // belong to the browser. Only the temporary ink moves.
+    let index = 0;
+    for (const phrase of phrases) {
+      const label = phrase.firstElementChild;
+      const node = label?.firstChild;
+      if (node?.nodeType !== Node.TEXT_NODE) return;
+      const origin = phrase.getBoundingClientRect();
+      const layer = document.createElement('span');
+      layer.className = 'smoke-ink';
+      layer.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < node.length; i++) {
+        if (/\s/.test(node.data[i])) continue;
+        range.setStart(node, i);
+        range.setEnd(node, i + 1);
+        const ink = document.createElement('span');
+        ink.textContent = node.data[i];
+        ink.style.left = (range.getBoundingClientRect().left - origin.left) + 'px';
+        layer.append(ink);
+      }
+      layers.push({phrase, label, layer});
+    }
+
+    const cleanup = () => {
+      animations.forEach(animation => animation.cancel());
+      layers.forEach(({layer}) => layer.remove());
+      stop = undefined;
+    };
+    stop = cleanup;
+    try {
+      for (const {phrase, layer} of layers) {
+        phrase.append(layer);
+        for (const letter of layer.children) {
+          const curl = Math.sin(index * .83);
+          const delay = index++ * 82;
+          animations.push(letter.animate([
+            {opacity: 0, transform: 'translate(.34em,.62em) skewX(24deg) scaleY(1.42)', filter: 'blur(.2em)', color: '#8873cc'},
+            {offset: .32, opacity: .47, transform: 'translate(.11em,' + (.26 + curl * .1) + 'em) skewX(15deg) scaleY(1.2)', filter: 'blur(.085em)', color: '#927acb', textShadow: '.1em .15em .15em #9876de99'},
+            {offset: .64, opacity: .9, transform: 'translate(0,.045em) skewX(-4deg)', filter: 'blur(.025em)', color: '#9381c2'},
+            {opacity: 1, transform: 'none', filter: 'blur(0)', color: 'inherit', textShadow: 'none'}
+          ], {duration: 750, delay, fill: 'both'}));
+        }
+      }
+      const duration = (index - 1) * 82 + 750;
+      for (const {label} of layers) {
+        animations.push(label.animate([{opacity: replay ? .32 : 0}, {opacity: 0}], {duration, fill: 'both'}));
+      }
+      animations.at(-1).onfinish = cleanup;
+    } catch {
+      cleanup();
+    }
   }
-  play(false,false);
-  title.addEventListener('pointerenter',event=>{
-    if (event.pointerType !== 'mouse') return;
-    const rect = title.getBoundingClientRect();
-    play(event.clientX > rect.left + rect.width/2,true);
+
+  const observer = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    observer.disconnect();
+    play();
   });
+  observer.observe(title);
+  title.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') play(true);
+  });
+  motion.addEventListener('change', () => stop?.());
+  window.addEventListener('resize', () => stop?.());
+  document.addEventListener('visibilitychange', () => stop?.());
 }

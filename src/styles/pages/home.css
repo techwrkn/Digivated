@@ -5,10 +5,8 @@
 .home-hero-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .home-hero h1 { margin: 0 0 .44em; font-size: clamp(1.5rem, 7.4vw, 2.65rem); font-weight: 800; line-height: 1.15; letter-spacing: -.055em; }
 .smoke-phrase { position: relative; display: inline-block; white-space: nowrap; }
-.smoke-phrase canvas {
-  position: absolute; inset: -50% -10%; width: 120%; height: 200%;
-  pointer-events: none; filter: blur(.055em);
-}
+.smoke-ink { position: absolute; inset: 0; pointer-events: none; user-select: none; }
+.smoke-ink > span { position: absolute; top: 0; transform-origin: center bottom; }
 .home-hero-line { margin: 0; color: var(--muted); font-size: .9375rem; max-width: 56ch; }
 .home-hero-mark { width: 40px; height: 40px; display: grid; place-items: center; flex-shrink: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-xs); }
 html[data-theme="dark"] .home-hero-mark img { filter: invert(1); }
