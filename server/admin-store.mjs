@@ -227,6 +227,8 @@ local function oldArchive(record)
 end
 `;
 
+export const badgeFilters = ['verified', 'waiting', 'exception', 'unrecorded'];
+
 export const LIST_FILTERED = `${LAUNCH_STAGE_LUA}${OLD_ARCHIVE_LUA}${ADMIN_LIST_ROW}
 local function matches(record)
   local status, stage, query, followUp, scope = ARGV[3], ARGV[4], ARGV[5], ARGV[6], ARGV[7]
@@ -234,6 +236,18 @@ local function matches(record)
   local live = record.status == 'approved' or record.status == 'featured'
   if status ~= '' and status ~= record.status and not (status == 'live' and live) then return false end
   if stage and stage ~= '' and launchStage(record) ~= stage then return false end
+  local badge = ARGV[8]
+  if badge and badge ~= '' then
+    local launch = type(record.launch) == 'table' and record.launch or {}
+    local function recorded(value) return type(value) == 'string' and value ~= '' end
+    local status = 'unrecorded'
+    if recorded(launch.badgeVerifiedAt) then status = 'verified'
+    elseif launch.kind == 'free' then
+      if recorded(launch.ownerApprovedAt) or recorded(launch.planApprovedAt) then status = 'exception'
+      elseif record.status == 'pending' then status = 'waiting' end
+    end
+    if status ~= badge then return false end
+  end
   if followUp == '1' and (type(record.ownerFollowUp) ~= 'table' or record.ownerFollowUp.open ~= true) then return false end
   if query and query ~= '' then
     for _, field in ipairs({'id', 'name', 'title', 'creator', 'url'}) do
@@ -255,19 +269,19 @@ for _, id in ipairs(ids) do
     local ok, record = pcall(cjson.decode, raw)
     if ok and type(record) == 'table' and matches(record) then
       table.insert(rows, listRow(record))
-      if #rows == 25 then break end
+      if #rows == tonumber(ARGV[9] or 25) then break end
     end
   end
 end
 if #rows == 0 then return '{"rows":[],"scanned":'..scanned..'}' end
 return cjson.encode({rows=rows, scanned=scanned})`;
-export async function listRecords(redis, kind, offset = 0, status = '', stage = '', query = '', followUp = false, scope = '') {
+export async function listRecords(redis, kind, offset = 0, status = '', stage = '', query = '', followUp = false, scope = '', badge = '') {
   const prefix = kind === 'submission' ? 'digivated:submission:' : `digivated:${kind}:`;
-  if (status || stage || query || followUp || scope) {
+  if (status || stage || query || followUp || scope || badge) {
     const total=Number(await redis(['ZCARD',indexKey(kind)]));
     const items=[];let cursor=offset;
     while(cursor<total&&items.length<25){
-      const data=JSON.parse(await redis(['EVAL',LIST_FILTERED,1,indexKey(kind),cursor,prefix,status,stage,query,followUp ? "1" : "0",scope]));
+      const data=JSON.parse(await redis(['EVAL',LIST_FILTERED,1,indexKey(kind),cursor,prefix,status,stage,query,followUp ? "1" : "0",scope,badge,25-items.length]));
       if(!data.scanned)break;
       cursor+=data.scanned;items.push(...data.rows.map(JSON.parse));
     }

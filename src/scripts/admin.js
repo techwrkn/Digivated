@@ -18,6 +18,31 @@ const stageLabels = {
   payment: 'Instant, not paid',
   spotlight: 'Pro spotlight',
 };
+const badgeLabels = {
+  verified: 'Badge verified',
+  waiting: 'Awaiting badge',
+  exception: 'Approved without badge',
+  unrecorded: 'No badge on file',
+};
+function projectBadgeStatus(record) {
+  const launch = record.launch;
+  const recorded = value => typeof value === 'string' && value !== '';
+  if (recorded(launch?.badgeVerifiedAt)) return 'verified';
+  if (launch?.kind === 'free') {
+    if (recorded(launch.ownerApprovedAt) || recorded(launch.planApprovedAt)) return 'exception';
+    if (record.status === 'pending') return 'waiting';
+  }
+  return 'unrecorded';
+}
+function projectBadgeTag(record) {
+  const status = projectBadgeStatus(record);
+  const tag = element('span', badgeLabels[status], 'owner-badge-status');
+  tag.dataset.badgeStatus = status;
+  return tag;
+}
+const canCheckBadge = record => projectBadgeStatus(record) === 'waiting' &&
+  record.consent === true && Boolean(record.accountId) && Number.isFinite(Date.parse(record.launch.scheduledAt));
+
 function launchDetails(record) {
   if (isBadgeHold(record)) return 'This listing can return once its badge is verified.';
   if (record.promotion?.included === 'instant-launch') return record.promotion.verified ? 'Instant. Payment in.' : 'Instant. Waiting for payment.';
@@ -27,7 +52,7 @@ function launchDetails(record) {
   if (record.status !== 'pending') return 'Free launch. Live on its date.';
   const time = freeLaunchTime(record);
   const date = Number.isFinite(time) ? freeLaunchDay(time) + ' at 9:00 AM Eastern' : 'No launch date';
-  return record.launch.planApprovedAt ? `Plan verified. Scheduled for ${date}.` : record.launch.ownerApprovedAt ? `Free. Owner approved. Locked for ${date}.` : record.launch.badgeVerifiedAt ? `Free. Badge verified. Locked for ${date}.` : `Free. Badge not on the site yet. Target ${date}.`;
+  return record.launch.planApprovedAt ? `Plan verified. Scheduled for ${date}.` : record.launch.ownerApprovedAt ? `Free. Owner approved. Locked for ${date}.` : record.launch.badgeVerifiedAt ? `Free. Badge verified. Locked for ${date}.` : `Badge verification pending. Target ${date}.`;
 }
 function updatedLabel(date = new Date()) {
   return 'Updated ' + date.toLocaleTimeString(undefined, {hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -59,6 +84,9 @@ function filters() {
   $('owner-follow-up').value = '';
   $('owner-stage-control').hidden = state.kind !== 'submission';
   $('owner-stage').value = '';
+  $('owner-project-queues').hidden = state.kind !== 'submission';
+  $('owner-badge-filter').hidden = !isProject();
+  $('owner-badge').value = '';
   const select = $('owner-filter'); select.replaceChildren(new Option('All statuses',''));
   if (state.kind === 'submission') select.add(new Option('Live (approved or featured)', 'live'));
   $('owner-status-filter').hidden = state.kind === 'archive';
@@ -101,7 +129,20 @@ function selectKind(kind,status='',stage='',followUp=''){
  clearSearchTimer();state.kind=kind;state.items=[];state.next=null;$('owner-list-updated').textContent='';$('owner-search').value='';panel('content');filters();$('owner-filter').value=status;$('owner-stage').value=stage;$('owner-follow-up').value=followUp;renderList();return load();
 }
 function accountStatus(record) { return record.bannedUntil && new Date(record.bannedUntil) > new Date() ? 'blocked' : record.confirmedAt ? 'verified' : 'unverified'; }
+const projectQueues = {
+  all: ['', '', '', ''],
+  review: ['pending', 'review', '', ''],
+  waiting: ['', '', 'waiting', ''],
+  verified: ['', '', 'verified', ''],
+  'follow-up': ['', '', '', '1'],
+};
+const queueFields = ['owner-filter', 'owner-stage', 'owner-badge', 'owner-follow-up'];
+
 function renderList() {
+  for (const button of $('owner-project-queues').querySelectorAll('button')) {
+    const values = projectQueues[button.dataset.projectQueue];
+    button.setAttribute('aria-pressed', String(queueFields.every((id, index) => $(id).value === values[index])));
+  }
   const query = searchableKinds.includes(state.kind) ? '' : $('owner-search').value.trim().toLowerCase(); const status = $('owner-filter').value;
   const matchesStatus = r => !status || (status === 'live'
     ? ['approved', 'featured'].includes(r.status)
@@ -149,13 +190,43 @@ function renderList() {
       row.append(copy,actions);list.append(row);continue;
     }
     const mark=element('span',(record.name||record.title||'?').slice(0,2).toUpperCase(),'owner-row-mark');mark.setAttribute('aria-hidden','true');row.append(mark);
-    copy.append(element('span', statusLabel(record), 'tag')); if (record.promotion?.requested && record.promotion.included !== 'instant-launch') { const member=record.promotion.included==='founding-membership'; copy.append(element('span', record.promotion.verified ? (member ? 'Pro feature reviewed' : 'Promo purchase verified') : (member ? 'Pro spotlight, review required' : 'Promo, verify the purchase'), 'tag')); } if (record.pick) copy.append(element('span','Digivated Pick','tag'));
-    copy.append(element('h2', record.title || record.name)); copy.append(element('p', [record.submitterRole==='hunter'?`Submitted by ${record.creator} (not the maker)`:record.creator,record.category,record.date?.slice(0,10)].filter(Boolean).join(' · '),'quiet'));
-    if (record.followUpOpen) copy.append(element('span', 'Needs follow-up', 'tag'));
-    const launch = isProject() ? launchDetails(record) : '';
-    if (launch) copy.append(element('p', launch, 'quiet'));
-    const edit = element('button', isProject() ? (record.status==='pending'&&!launch?'Review & approve':'Open project') : 'Edit', 'button'); edit.type = 'button'; edit.addEventListener('click', () => openRecord(record.id));
-    row.append(copy,edit); list.append(row);
+    const project = isProject();
+    copy.className = 'owner-row-copy';
+    copy.append(element('h2', record.title || record.name));
+    const meta = [record.submitterRole === 'hunter' ? `Submitted by ${record.creator} (not the maker)` : record.creator, record.category, record.date?.slice(0, 10)];
+    if (project) {
+      try {
+        const url = new URL(record.url);
+        if (['https:', 'http:'].includes(url.protocol)) meta.push(url.hostname);
+      } catch { /* Older records may lack a valid website. */ }
+    }
+    copy.append(element('p', meta.filter(Boolean).join(' · '), 'quiet'));
+    const tags = element('div', undefined, 'owner-row-tags');
+    tags.append(element('span', statusLabel(record), 'tag'));
+    if (project) tags.append(projectBadgeTag(record));
+    if (record.promotion?.requested && record.promotion.included !== 'instant-launch') {
+      const member = record.promotion.included === 'founding-membership';
+      const label = record.promotion.verified ? (member ? 'Pro feature reviewed' : 'Promo purchase verified') : (member ? 'Pro spotlight to review' : 'Promo verification needed');
+      tags.append(element('span', label, 'tag'));
+    }
+    if (record.pick) tags.append(element('span', 'Digivated Pick', 'tag'));
+    if (record.followUpOpen) tags.append(element('span', 'Needs follow-up', 'tag'));
+    copy.append(tags);
+    const launch = project ? launchDetails(record) : '';
+    if (launch) copy.append(element('p', launch, 'owner-row-launch'));
+    const review = project && record.status === 'pending' && !launch;
+    const actions = element('div', undefined, 'actions');
+    const edit = element('button', project ? (review ? 'Review & approve' : 'Open project') : 'Edit', review ? 'button primary' : 'button');
+    edit.type = 'button';
+    edit.addEventListener('click', () => openRecord(record.id));
+    actions.append(edit);
+    if (project && canCheckBadge(record)) {
+      const badge = element('button', 'Check badge…', 'button');
+      badge.type = 'button';
+      badge.addEventListener('click', () => openRecord(record.id, 'owner-check-badge'));
+      actions.append(badge);
+    }
+    row.append(copy,actions); list.append(row);
   }
   const loadedLabel = state.kind === 'archive' ? 'archived projects' : state.kind === 'accounts' ? `account${state.items.length === 1 ? '' : 's'}` : labels[state.kind].toLowerCase();
   $('owner-count').textContent = state.kind==='accounts' ? `${Number.isSafeInteger(state.accountTotal) ? state.accountTotal.toLocaleString() + ' total accounts · ' : ''}${items.length} shown · ${state.items.length} loaded` : state.kind==='submission' ? `${state.items.filter(item=>item.status==='pending').length} pending · ${items.length} shown · ${state.items.length} submissions loaded` : `${items.length} shown · ${state.items.length} ${loadedLabel} loaded`;
@@ -175,7 +246,8 @@ async function load(more = false, quiet = false) {
     const query = searchableKinds.includes(kind) ? $('owner-search').value.trim() : '';
     const followUp = kind === 'submission' && $('owner-follow-up').value === '1';
     const scope = kind === 'archive' ? '&scope=archives' : kind === 'submission' ? '&scope=active' : '';
-    const extraFilters = scope + (query ? '&q=' + encodeURIComponent(query) : '') + (followUp ? '&followUp=1' : '');
+    const badge = isProject() ? $('owner-badge').value : '';
+    const extraFilters = (badge ? '&badge=' + encodeURIComponent(badge) : '') + scope + (query ? '&q=' + encodeURIComponent(query) : '') + (followUp ? '&followUp=1' : '');
     const data = await api(kind==='accounts'?`?action=accounts&page=${more ? state.next : 1}`:kind==='carousel'?`?action=carousels&offset=${more ? state.next : 0}`:kind==='comments'?`?action=comments&offset=${more ? state.next : 0}`:kind==='threads'?`?action=threads&offset=${more ? state.next : 0}`:`?action=list&kind=${recordKind(kind)}&offset=${more ? state.next : 0}${status?'&status='+encodeURIComponent(status):''}${stage?'&stage='+encodeURIComponent(stage):''}${extraFilters}`);
     if (request !== state.request) return;
     state.items = more ? [...new Map([...state.items,...data.items].map(item=>[item.id,item])).values()] : data.items;
@@ -260,7 +332,7 @@ document.querySelectorAll('[data-open-kind]').forEach(button => button.addEventL
 document.querySelectorAll('[data-owner-panel]').forEach(button=>button.addEventListener('click',()=>{panel(button.dataset.ownerPanel);if(state.panel==='overview')refreshOverview();}));
 $('owner-overview-refresh').addEventListener('click',refreshOverview);
 $('owner-quick-review').addEventListener('click', () => {
-  selectKind('submission', 'pending');
+  selectKind('submission', 'pending', 'review');
   $('owner-content-title').focus();
 });
 // "/" jumps to the list search (opening Submissions from Home).
@@ -271,6 +343,19 @@ document.addEventListener('keydown',event=>{
  if(state.panel!=='content')selectKind(state.kind||'submission');
  $('owner-search').focus();
 });
+function reloadProjectList() {
+  state.items = [];
+  state.next = null;
+  renderList();
+  return load();
+}
+for (const button of $('owner-project-queues').querySelectorAll('button')) {
+  button.addEventListener('click', () => {
+    queueFields.forEach((id, index) => { $(id).value = projectQueues[button.dataset.projectQueue][index]; });
+    reloadProjectList();
+  });
+}
+$('owner-badge').addEventListener('change', reloadProjectList);
 for (const [value, label] of Object.entries(stageLabels)) $('owner-stage').add(new Option(label, value));
 $('owner-stage').addEventListener('change', () => {
   if ($('owner-stage').value) $('owner-filter').value = 'pending';
@@ -374,12 +459,13 @@ function renderEditor(record) {
   if(isProject()){
     const summary=element('section',undefined,'owner-review-summary');
     if(record.image){const preview=element('img',undefined,'owner-review-image');preview.src=record.image;preview.alt=`Submitted image for ${record.name}`;summary.append(preview);}
-    const summaryCopy=element('div');summaryCopy.append(element('span',statusLabel(record),'tag'),element('h3',record.name),element('p',record.description),element('p',`${record.submitterRole==='hunter'?`Submitted by ${record.creator} (not the maker)`:record.creator} · ${record.category}`,'quiet'));
+    const summaryCopy=element('div');summaryCopy.append(element('span',statusLabel(record),'tag'),projectBadgeTag(record),element('h3',record.name),element('p',record.description),element('p',`${record.submitterRole==='hunter'?`Submitted by ${record.creator} (not the maker)`:record.creator} · ${record.category}`,'quiet'));
     const launch = launchDetails(record);
     if (launch) summaryCopy.append(element('p', launch, 'quiet'));
     if (record.status === 'pending' && record.launch?.kind === 'free' && !record.launch.badgeVerifiedAt && !record.launch.ownerApprovedAt && !record.launch.planApprovedAt) {
       const check = element('button', 'Check saved website for badge', 'button');
       check.type = 'button';
+      check.id = 'owner-check-badge';
       check.addEventListener('click', async () => {
         if (state.busy) return;
         if (state.dirty || state.followUpDirty) return message('Save your edits before checking the badge.', true);
@@ -484,7 +570,7 @@ function renderEditor(record) {
   }
   $('owner-editor-actions').append(element('p','Saving an approved or published item updates the public site. Drafts, pending, rejected, and archived items stay private.','quiet'));
 }
-async function openRecord(id){const kind=state.kind;const request=++state.editorRequest;message('Opening item…');try{const data=await api(`?action=detail&kind=${recordKind(kind)}&id=${encodeURIComponent(id)}`);if(kind!==state.kind||request!==state.editorRequest||!state.csrf)return;renderEditor(data.record);$('owner-editor').showModal();message('');}catch(error){message(errorText(error));}}
+async function openRecord(id, focusId){const kind=state.kind;const request=++state.editorRequest;message('Opening item…');try{const data=await api(`?action=detail&kind=${recordKind(kind)}&id=${encodeURIComponent(id)}`);if(kind!==state.kind||request!==state.editorRequest||!state.csrf)return;renderEditor(data.record);$('owner-editor').showModal();if(focusId)$(focusId)?.focus();message('');}catch(error){message(errorText(error));}}
 $('owner-guest-comments').addEventListener('click', async event => {
   const button = event.currentTarget;
   button.disabled = true;

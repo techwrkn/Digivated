@@ -10,7 +10,7 @@ import { renderLaunch, launchPublic } from './launch-pages.mjs';
 import { createHmac } from 'node:crypto';
 import { redisClient } from './submissions.mjs';
 import { AdminError, adminConfig, verifyPassword, createSession, requireSession, jsonBody, cookie, tokenFrom, digest } from './admin-auth.mjs';
-import { archiveDuplicateProjects, deleteStuckSubmissions, stuckSubmissions, isDigivatedPick, launchStages, listRecords, saveRecord, saveOwnerFollowUp, storageKey, validId } from './admin-store.mjs';
+import { archiveDuplicateProjects, badgeFilters, deleteStuckSubmissions, stuckSubmissions, isDigivatedPick, launchStages, listRecords, saveRecord, saveOwnerFollowUp, storageKey, validId } from './admin-store.mjs';
 import { legacyGuestCommentBatch, listPendingComments, moderateComment } from './card-interactions.mjs';
 import { listAccounts, setAccountBan } from './admin-accounts.mjs';
 import { notifyProjectApproval } from './notifications.mjs';
@@ -159,7 +159,9 @@ export function makeAdminHandler(deps = {}) {
         if (query.length > 120 || (followUp && kind !== 'submission')) throw new AdminError(400, 'Check the search filters.');
         const scope = url.searchParams.get('scope') || '';
         if (scope && (kind !== 'submission' || !['active', 'archives'].includes(scope))) throw new AdminError(400, 'Invalid submission view.');
-        return send(200, await listRecords(redis, kind, offset, status, stage, query, followUp, scope));
+        const badge = url.searchParams.get('badge') || '';
+        if (badge && (kind !== 'submission' || !badgeFilters.includes(badge))) throw new AdminError(400, 'Invalid badge status.');
+        return send(200, await listRecords(redis, kind, offset, status, stage, query, followUp, scope, badge));
       }
       if (action === 'detail' || (action === 'preview' && kind === 'submission')) {
         const id = url.searchParams.get('id');

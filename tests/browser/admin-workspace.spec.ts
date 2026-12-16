@@ -122,6 +122,29 @@ for(const width of [375,768,1440])test(`owner workspace, review, library and sig
  await page.getByRole('button',{name:'Close',exact:true}).click();
  await expect(page.locator('.owner-row')).toHaveCount(0);
  await expect(page.locator('[data-nav-count=archives]')).toHaveText('1');
+ // Badge queues apply to the full listing index and distinguish approval overrides.
+ for (const [id, name, verification] of [
+  ['workspace-1', 'Project 1', {}],
+  ['workspace-2', 'Project 2', { badgeVerifiedAt: archiveDate }],
+  ['workspace-4', 'Project 4', { ownerApprovedAt: archiveDate }],
+ ] as const) {
+  const key = 'digivated:submission:' + id;
+  const record = JSON.parse(await redis(['GET', key]) as string);
+  await redis(['SET', key, JSON.stringify({ ...record, name, accountId: 'fixture-maker', launch: { kind: 'free', scheduledAt: '2099-01-05T14:00:00Z', ...verification } })]);
+ }
+ await page.locator('[data-kind=submission]').click();
+ const queues = page.getByRole('group', { name: 'Submission queues' });
+ await queues.getByRole('button', { name: 'Awaiting badge' }).click();
+ await expect(page.locator('.owner-row h2')).toHaveText(['Project 1']);
+ await expect(page.locator('.owner-row [data-badge-status]')).toHaveText('Awaiting badge');
+ await page.getByRole('button', { name: 'Check badge…', exact: true }).click();
+ await expect(page.getByRole('button', { name: 'Check saved website for badge' })).toBeFocused();
+ await page.getByRole('button', { name: 'Close', exact: true }).click();
+ await queues.getByRole('button', { name: 'Badge verified' }).click();
+ await expect(page.locator('.owner-row h2')).toHaveText(['Project 2']);
+ await page.getByRole('combobox', { name: 'Badge status', exact: true }).selectOption('exception');
+ await expect(page.locator('.owner-row h2')).toHaveText(['Project 4']);
+ await expect(page.locator('.owner-row [data-badge-status]')).toHaveText('Approved without badge');
  await page.locator('[data-kind=resource]').click();await page.getByRole('button',{name:'New article',exact:true}).click();
  await page.getByLabel('Article URL slug',{exact:false}).fill('workspace-article');await page.getByLabel('Article title',{exact:true}).fill('Workspace article');await page.getByLabel('Short description',{exact:true}).fill('An article draft from the owner workspace.');await page.getByLabel('Article content',{exact:false}).fill('## A useful heading\n\nA useful article for independent builders.');
  await page.getByRole('button',{name:'Save changes',exact:true}).click();await expect(page.locator('#owner-editor-status')).toContainText('not public');await page.getByRole('button',{name:'Publish',exact:true}).click();await expect(page.locator('#owner-editor-status')).toContainText('now public');await page.getByRole('button',{name:'Close',exact:true}).click();

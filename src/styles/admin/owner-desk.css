@@ -398,3 +398,32 @@ html#digivated-root body.owner-desk.owner .analytics-row { border-top-color:#f0f
 @media(max-width:760px) {
   #digivated-root .owner-desk .owner-metric > span { white-space:normal; }
 }
+
+/* Owner review queues and listing cards */
+#digivated-root .owner-desk .owner-project-queues { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 12px; }
+#digivated-root .owner-desk .owner-project-queues .button { min-height:42px; }
+#digivated-root .owner-desk .owner-project-queues .button[aria-pressed=true] { background:var(--owner-highlight); border-color:var(--owner-edge); color:var(--owner-edge); }
+#digivated-root .owner-desk .owner-list:has(.owner-row:is([data-kind=submission],[data-kind=archive])) {
+  gap:10px; overflow:visible; border:0; border-radius:0; background:transparent; box-shadow:none;
+}
+#digivated-root .owner-desk .owner-row:is([data-kind=submission],[data-kind=archive]) {
+  grid-template-columns:44px minmax(0,1fr) auto; align-items:start; gap:12px;
+  border:1px solid var(--dk-line-hi); border-radius:12px; box-shadow:2px 2px 0 var(--dk-line-2);
+}
+#digivated-root .owner-desk .owner-row:is([data-kind=submission],[data-kind=archive]) .owner-row-mark { width:44px; height:44px; }
+#digivated-root .owner-desk .owner-row .owner-row-copy h2 { margin:0 0 4px; font-size:16px; }
+#digivated-root .owner-desk .owner-row-tags { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin:8px 0 0; }
+#digivated-root .owner-desk .owner-badge-status {
+  display:inline-block; width:max-content; max-width:100%; padding:3px 8px; border-radius:6px;
+  background:#eeeef2; color:#444450; font-size:12px; font-weight:650; line-height:1.4;
+}
+#digivated-root .owner-desk .owner-badge-status[data-badge-status=verified] { background:#def3e5; color:#185735; }
+#digivated-root .owner-desk .owner-badge-status[data-badge-status=waiting] { background:#fff0cf; color:#754100; }
+#digivated-root .owner-desk .owner-badge-status[data-badge-status=exception] { background:#e8eaff; color:#3b447d; }
+#digivated-root .owner-desk .owner-review-summary .owner-badge-status { margin:0 0 0 6px; }
+#digivated-root .owner-desk .owner-row p.owner-row-launch { margin-top:8px; color:var(--dk-muted); }
+@media(max-width:680px) {
+  #digivated-root .owner-desk .owner-row:is([data-kind=submission],[data-kind=archive]) { grid-template-columns:38px minmax(0,1fr); }
+  #digivated-root .owner-desk .owner-row:is([data-kind=submission],[data-kind=archive]) .owner-row-mark { width:38px; height:38px; }
+  #digivated-root .owner-desk .owner-row:is([data-kind=submission],[data-kind=archive]) .actions { grid-column:1 / -1; justify-content:flex-start; }
+}

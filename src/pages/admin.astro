@@ -46,7 +46,7 @@ import UiIcon from '../components/UiIcon.astro';
         <button type="button" data-open-kind="submission" data-open-status="live" class="owner-metric"><span>Live</span><strong data-overview-number="published">0</strong></button>
         <button type="button" data-open-kind="submission" data-open-status="featured" class="owner-metric"><span>Pro projects</span><strong data-overview-number="featured">0</strong></button>
         <button type="button" data-open-kind="submission" data-open-status="pending" class="owner-metric"><span>In progress</span><strong data-overview-number="pending">0</strong></button>
-        <button type="button" data-open-kind="submission" data-open-stage="badge" class="owner-metric"><span>Badge missing</span><strong data-overview-number="badge">0</strong></button>
+        <button type="button" data-open-kind="submission" data-open-stage="badge" class="owner-metric"><span>Awaiting badge</span><strong data-overview-number="badge">0</strong></button>
         <button type="button" data-open-kind="submission" data-open-stage="scheduled" class="owner-metric"><span>Date locked</span><strong data-overview-number="scheduled">0</strong></button>
         <button type="button" data-open-kind="submission" class="owner-metric"><span>Submissions</span><strong data-overview-number="total">0</strong></button>
       </div>
@@ -71,10 +71,26 @@ import UiIcon from '../components/UiIcon.astro';
 
     <section id="owner-content" hidden aria-labelledby="owner-content-title">
       <header class="owner-section-heading"><div><h2 id="owner-content-title" tabindex="-1">Submissions</h2><p id="owner-content-description">Free launches go live on their date once the badge is verified. Open a project to feature, archive, or fix a stuck one.</p></div></header>
+      <div id="owner-project-queues" class="owner-project-queues" role="group" aria-label="Submission queues" hidden>
+        <button class="button" type="button" data-project-queue="all" aria-pressed="true">All</button>
+        <button class="button" type="button" data-project-queue="review" aria-pressed="false">Needs review</button>
+        <button class="button" type="button" data-project-queue="waiting" aria-pressed="false">Awaiting badge</button>
+        <button class="button" type="button" data-project-queue="verified" aria-pressed="false">Badge verified</button>
+        <button class="button" type="button" data-project-queue="follow-up" aria-pressed="false">Follow-ups</button>
+      </div>
       <div class="owner-toolbar">
         <label class="owner-search-field"><span id="owner-search-label">Search loaded items</span><input id="owner-search" type="search" maxlength="120" placeholder="Name, title, or creator"/></label>
         <label id="owner-status-filter">Filter status<select id="owner-filter"><option value="">All statuses</option></select></label>
         <label id="owner-stage-control" hidden>Launch stage<select id="owner-stage"><option value="">All launch stages</option></select></label>
+        <label id="owner-badge-filter" hidden><span id="owner-badge-label">Badge status</span>
+          <select id="owner-badge" aria-labelledby="owner-badge-label">
+            <option value="">Any badge status</option>
+            <option value="verified">Verified</option>
+            <option value="waiting">Awaiting verification</option>
+            <option value="exception">Approved without badge</option>
+            <option value="unrecorded">No verification on file</option>
+          </select>
+        </label>
         <label id="owner-follow-up-filter" hidden>Owner follow-up<select id="owner-follow-up"><option value="">All projects</option><option value="1">Needs follow-up</option></select></label>
         <div class="owner-toolbar-actions">
           <button id="owner-refresh" class="button" type="button">Refresh</button>
