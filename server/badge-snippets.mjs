@@ -2,6 +2,9 @@
 export const BADGE_TEXT = '[ listed on Digivated ]';
 export const BADGE_STYLES = [
   { key: 'text', label: 'Plain', note: 'Matches your site', ink: '#423434', paper: '#faf6f0' },
+];
+// Keep old image themes rendering for sites that already installed them.
+const LEGACY_BADGE_STYLES = [
   { key: 'honey', label: 'Honey', note: 'Warm amber', ink: '#854017', paper: '#ffedcf' },
   { key: 'mint', label: 'Mint', note: 'Soft green', ink: '#195a46', paper: '#def4e9' },
   { key: 'iris', label: 'Iris', note: 'Quiet lilac', ink: '#514384', paper: '#ede9ff' },
@@ -12,7 +15,7 @@ export const COUNTED_BADGE_STYLES = [
 ];
 export const isCountedBadge = key => COUNTED_BADGE_STYLES.some(style => style.key === key);
 
-export const badgeStyle = key => BADGE_STYLES.find(s => s.key === key) || BADGE_STYLES[0];
+export const badgeStyle = key => [...BADGE_STYLES, ...LEGACY_BADGE_STYLES].find(s => s.key === key) || BADGE_STYLES[0];
 export const badgeCss = style => style.key === 'text' ? '' :
   `color:${style.ink};background:${style.paper};display:inline-block;padding:5px 10px;border-radius:7px;font:500 13px/1.5 ui-monospace,monospace;text-decoration:none`;
 // Keep the preview faithful under Digivated’s global theme without forcing styles on other sites.

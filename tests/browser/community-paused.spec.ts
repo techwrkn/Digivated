@@ -147,9 +147,9 @@ for (const width of [390, 1440]) test(`free launch can verify the badge and subm
  await page.getByRole('button', { name: 'Copy Plain badge code' }).click();
  await expect(badgeCode).toBeVisible();
  await expect.poll(() => page.evaluate(() => getSelection()?.toString())).toContain(reservedId);
- await expect(page.locator('#badge-first [data-badge-style=mint]')).toBeHidden();
- await page.locator('#badge-first').getByRole('radio', { name: 'Mint' }).click();
- await expect(page.locator('#badge-first [data-badge-style=mint]')).toBeVisible();
+ await expect(page.locator('#badge-first [data-badge-style=minimal-light]')).toBeHidden();
+ await page.locator('#badge-first').getByRole('radio', { name: 'White', exact: true }).click();
+ await expect(page.locator('#badge-first [data-badge-style=minimal-light]')).toBeVisible();
  await expect(page.locator('#badge-first [data-badge-style=text]')).toBeHidden();
  await expect(page.locator('#badge-first [data-badge-style=text] code')).toContainText(reservedId);
  await page.locator('#project-form [name=name]').fill('Studio Notes');

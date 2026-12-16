@@ -67,21 +67,22 @@ for(const width of [390,1440])test(`free launch instructions, saved badge and ve
  await page.locator('#project-form button[type=submit]').click();
  await expect(page.locator('#submission-badge')).toBeVisible();
  const picker=page.locator('#submission-badge [data-badge-picker]');
- await expect(picker.locator('[data-badge-style]')).toHaveCount(4);
+ await expect(picker.locator('[data-badge-style]')).toHaveCount(3);
  await expect(picker.locator('[data-badge-style=text] .listed-preview')).toBeVisible();
  await expect(picker.locator('[data-badge-style=text] code')).toContainText('data-digivated-project="badge-fixture"');
  await expect(picker.locator('[data-badge-style=text] code')).toHaveText(badge);
  await page.context().grantPermissions(['clipboard-read','clipboard-write']);
- await picker.getByRole('radio',{name:'Honey'}).click();
- await expect(picker.locator('.listed-preview:visible')).toHaveCSS('background-color', 'rgb(255, 237, 207)');
- await picker.locator('[data-copy-badge=honey]').click();
- await expect(picker.locator('[data-copy-badge=honey]')).toHaveText('Copied ✓');
+ await expect(picker.getByRole('radio',{name:/^(Honey|Mint|Iris)$/})).toHaveCount(0);
+ await picker.getByRole('radio',{name:'White',exact:true}).click();
+ await expect(picker.locator('.listed-preview:visible svg')).toBeVisible();
+ await picker.locator('[data-copy-badge=minimal-light]').click();
+ await expect(picker.locator('[data-copy-badge=minimal-light]')).toHaveText('Copied ✓');
  const html=await page.evaluate(()=>navigator.clipboard.readText());
  expect(html).toContain('data-digivated-project="badge-fixture"');
- expect(html).toContain('#ffedcf');
- expect(html).not.toContain('<img');
- await picker.getByRole('radio',{name:'Honey'}).press('ArrowRight');
- await expect(picker.getByRole('radio',{name:'Mint'})).toBeChecked();
+ expect(html).toContain('?theme=minimal-light');
+ expect(html).toContain('<img');
+ await picker.getByRole('radio',{name:'White',exact:true}).press('ArrowRight');
+ await expect(picker.getByRole('radio',{name:'Black',exact:true})).toBeChecked();
  await expect(page.locator('#submission-badge-launch')).toContainText('November 23, 2026');
  await expect(page.locator('#submission-badge-launch')).toContainText('November 23, 2026 at 9:00 AM Eastern.');
  await expect(page.locator('#sub-step-details')).toBeHidden();
@@ -96,7 +97,7 @@ for(const width of [390,1440])test(`free launch instructions, saved badge and ve
  }
  await expect(page.locator('[data-submission-state]')).toHaveText('Action needed');
  await expect(page.locator('.account-launch')).toContainText('We check automatically every 5 minutes.');
- await expect(page.locator('.account-launch [data-badge-style]')).toHaveCount(4);
+ await expect(page.locator('.account-launch [data-badge-style]')).toHaveCount(3);
  await page.locator('[data-verify-badge]').click();
  await expect(page.locator('[data-submission-state]')).toHaveText('Scheduled');
  await expect(page.locator('.account-launch')).toContainText('at 9:00 AM Eastern');
@@ -153,11 +154,11 @@ test('badge examples stay optional and share one account link', async ({ page })
     await card.locator('summary').click();
     await expect(card.locator('code')).toContainText('?theme='+style);
   }
-  const colors = {honey:'rgb(255, 237, 207)',mint:'rgb(222, 244, 233)',iris:'rgb(237, 233, 255)'};
-  for (const style of ['text','honey','mint','iris'] as const) {
-    const card = styles.locator('[data-badge-style='+style+']');
+  await expect(styles.locator('[data-badge-style]')).toHaveCount(3);
+  await expect(styles.locator('[data-badge-style=honey], [data-badge-style=mint], [data-badge-style=iris]')).toHaveCount(0);
+  {
+    const card = styles.locator('[data-badge-style=text]');
     await expect(card.locator('.listed-preview')).toHaveText('[ listed on Digivated ]');
-    if (style !== 'text') await expect(card.locator('.listed-preview')).toHaveCSS('background-color', colors[style]);
     await expect(card.locator('summary')).toBeVisible();
     await expect(card.locator('code')).toBeHidden();
     await card.getByText('Example embed code', { exact: true }).click();
@@ -342,10 +343,10 @@ test('narrow dashboard cards keep all badge actions inside the card', async ({pa
   await signedIn(page);
   await page.goto(base+'/dashboard#project-badge-fixture');
   const picker=page.locator('#project-badge-fixture [data-badge-picker]');
-  await picker.getByRole('radio',{name:'Iris'}).click();
-  const card=picker.locator('[data-badge-style=iris]');
+  await picker.getByRole('radio',{name:'Black',exact:true}).click();
+  const card=picker.locator('[data-badge-style=minimal-dark]');
   await expect(picker.locator('.listed-preview:visible')).toHaveCount(1);
-  await expect(card.locator('.listed-preview')).toHaveCSS('background-color','rgb(237, 233, 255)');
+  await expect(card.locator('.listed-preview svg')).toBeVisible();
   await card.locator('summary').click();
   await expect(card.locator('code')).toBeVisible();
   expect(await card.evaluate(el => {
@@ -366,7 +367,7 @@ test('badge examples and AI instructions are readable in the original HTML',asyn
       await expect(page.locator('h1')).toHaveCount(1);
       expect((await page.title()).match(/Digivated/g)).toHaveLength(1);
       if (route==='/badges') {
-        await expect(page.locator('.listed-preview:visible')).toHaveCount(6);
+        await expect(page.locator('.listed-preview:visible')).toHaveCount(3);
         await page.locator('a[href="/how-to-launch#ai-assisted-badge"]').click();
         await expect(page.locator('#ai-assisted-badge')).toBeInViewport();
       } else {

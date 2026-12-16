@@ -15,7 +15,14 @@ function call(handler, url, method = 'GET') {
 }
 
 test('every badge style verifies, including the original text link', () => {
-  assert.deepEqual(BADGE_STYLES.map(s => s.key), ['text', 'honey', 'mint', 'iris']);
+  assert.deepEqual(BADGE_STYLES.map(s => s.key), ['text']);
+  assert.deepEqual(Object.keys(badgeSnippets(id)), ['text']);
+  for (const [style, color] of Object.entries({ honey: '#ffedcf', mint: '#def4e9', iris: '#ede9ff' })) {
+    const installed = badgeSnippet(id, style);
+    assert.ok(installed.includes(color), style);
+    assert.equal(hasProjectBadge(installed, id), true, style);
+    assert.ok(renderBadge(style, 0).includes(color), style);
+  }
   for (const [style, html] of Object.entries(badgeSnippets(id))) {
     assert.match(html, />\[ listed on Digivated \]<\/a>$/);
     assert.doesNotMatch(html, /<img|<script|onclick=/i);
