@@ -1,31 +1,39 @@
 # Digivated v2 Preview
 
-The Wall uses Astro’s static pages and the repository’s Vercel Node functions. Supabase Auth continues to supply account IDs. The Wall’s wallet, ledger and lifecycle use a separately configured Supabase database. Threads, News and the existing Project Directory use their existing routes and storage.
+The Wall uses Astro’s static pages and the repository’s Vercel Node functions. It reuses Digivated’s existing services: Supabase Auth for accounts, the existing Digivated Supabase project for the Wall’s own tables (wallet, ledger, listings and lifecycle), and the existing Stripe account and `/api/stripe-webhook` endpoint for every purchase. Threads, News and the existing Project Directory keep their routes and storage.
 
-## Configure the Vercel Preview environment
+## Configuration
 
 | Variable | Purpose |
 | --- | --- |
-| `DIGIVATED_V2_SUPABASE_URL` | URL for an isolated Supabase project or database branch |
-| `DIGIVATED_V2_SUPABASE_SECRET_KEY` | Server-side secret for the isolated database |
-| `DIGIVATED_V2_STRIPE_SECRET_KEY` | Stripe test-mode secret. Needs Checkout Session write and Subscription read access |
-| `DIGIVATED_V2_STRIPE_WEBHOOK_SECRET` | Signing secret for the test-mode v2 webhook |
+| `COMMUNITY_SUPABASE_URL`, `COMMUNITY_SUPABASE_PUBLISHABLE_KEY` | Existing Digivated sign-in configuration. The Wall’s tables live in the same project |
+| `COMMUNITY_SUPABASE_SECRET_KEY` | Server-side Supabase secret key. The Wall’s tables are private to it |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Existing Stripe configuration. Outside production only test-mode keys (`sk_test_`) are accepted, so a preview cannot take a real payment |
 | `REFERRAL_HASH_SALT` | Stable random value of at least 24 characters |
-| `CRON_SECRET` | Bearer secret for the six cron handlers |
+| `CRON_SECRET` | Bearer secret for the cron handlers and the one-off import |
 | `DIGIVATED_V2_ORIGIN` | Optional explicit Preview origin. Defaults to Vercel’s branch URL |
-| `COMMUNITY_SUPABASE_URL`, `COMMUNITY_SUPABASE_PUBLISHABLE_KEY` | The existing Digivated sign-in configuration |
-| `SUBMISSIONS_REDIS_REST_URL`, `SUBMISSIONS_REDIS_REST_TOKEN` | Existing project, maker, Threads and News storage. Use an isolated copy when testing writes to legacy features |
+| `SUBMISSIONS_REDIS_REST_URL`, `SUBMISSIONS_REDIS_REST_TOKEN` | Existing project, maker, Threads and News storage |
 
-Apply the four SQL migrations in `supabase/migrations/` in filename order to the isolated database. Database credentials stay server-side. Add the Preview sign-in callback origin to the existing Supabase Auth redirect allow list if required by your sign-in method. Use Stripe event payload version `2024-06-20` for this destination and subscribe to `checkout.session.completed`, `invoice.paid`, `customer.subscription.updated` and `customer.subscription.deleted`. Point it to the Preview’s `/api/webhooks/payments`. When Vercel Deployment Protection is enabled, configure Vercel’s automation bypass for this webhook destination.
+Optional overrides: `DIGIVATED_V2_SUPABASE_URL` with `DIGIVATED_V2_SUPABASE_SECRET_KEY`, and `DIGIVATED_V2_STRIPE_SECRET_KEY` with `DIGIVATED_V2_STRIPE_WEBHOOK_SECRET`, move the Wall to a separate database or Stripe account without a code change.
 
-Vercel Cron automatically invokes jobs on production deployments. To exercise one in Preview, send a GET to `/api/cron/<job>` with the Preview’s `Authorization: Bearer …` header and any required Vercel protection bypass. Use a test clock or historical fixtures in your isolated database to exercise consent, renewal, seven daily badge failures, 30-day free expiry and snapshot rollover.
+The four SQL migrations in `supabase/migrations/2026121*_digivated_v2*.sql` are applied to the existing Digivated Supabase project. They only add new tables and functions, all closed to the public `anon` and `authenticated` roles.
+
+## Stripe webhook
+
+Wall purchases carry `digivated_v2_checkout` metadata and arrive on the existing `/api/stripe-webhook`, which hands them to the Wall and keeps handling Starter and Pro sales as before. The Stripe endpoint must send `checkout.session.completed`, `invoice.paid`, `customer.subscription.updated` and `customer.subscription.deleted` (the last three are needed for Always on Today and sponsor renewals). `/api/webhooks/payments` still works as a dedicated endpoint.
+
+To test purchases on a preview, add test-mode `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` for Preview, and create a test-mode Stripe webhook pointing at the preview’s `/api/stripe-webhook`. Vercel Deployment Protection blocks Stripe unless you add Vercel’s automation bypass to that webhook URL.
+
+## Cron jobs
+
+Vercel Cron invokes jobs on production deployments only. To run one in Preview, send a GET to `/api/cron/<job>` with `Authorization: Bearer <CRON_SECRET>` and any required Vercel protection bypass.
 
 ## Import existing projects and paid plans
 
-The import reads existing Redis project and Stripe-sale records and writes only through the v2 transaction RPC. Start with `node --env-file=<local-file> scripts/import-digivated-v2.mjs --dry-run`. Then use `--apply` with the isolated database variables and `VERCEL_ENV=preview`. Choose credentials for the source Redis and the destination database independently.
+`/api/cron/import-legacy` copies published Redis projects onto the Wall. It is not scheduled. A GET with the cron secret is a dry run that only reports counts; add `?apply=1` to write. `node scripts/import-digivated-v2.mjs --dry-run|--apply` runs the same import locally.
 
-The importer identifies Starter and Pro purchasers from active legacy Stripe sale records. It imports published projects with an existing verified account owner. Paid projects receive 15 permanent base points and Founding Maker attribution. Repeat runs use stable references. Legacy projects without a verified owner stay available in the existing directory. Legacy free projects imported into v2 keep their existing publication dates and visibility. The 30-day expiry applies to new v2 free launches.
+The importer identifies Starter and Pro purchasers from legacy Stripe sale records. It imports published projects with a verified account owner. Paid projects receive 15 permanent base points and Founding Maker attribution. Repeat runs use stable references, so running it again is safe. Legacy projects without a verified owner stay in the existing directory. The 30-day free expiry applies only to new free launches.
 
 ## Local checks
 
-Run `npm run typecheck`, `npm run lint`, `npm run build`, and `npm test`. The v2 integration test applies the migrations to a disposable PostgreSQL instance through PGlite and exercises the transactional pricing, ledger, idempotency, referrals, badge lifecycle, cron jobs and database permissions. The Astro check excludes Deno-hosted Supabase Edge Functions because they use a different runtime.
+Run `npm run typecheck`, `npm run lint`, `npm run build`, and `npm test`. The v2 integration test applies the migrations to a disposable PostgreSQL instance through PGlite and exercises the transactional pricing, ledger, idempotency, referrals, badge lifecycle, cron jobs and database permissions.

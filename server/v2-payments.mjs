@@ -33,14 +33,26 @@ export function checkoutOffer(body) {
   return { mode, listing, requestId: body.requestId, amount, points, dofollow };
 }
 
-function paymentConfig() {
-  const key = process.env.DIGIVATED_V2_STRIPE_SECRET_KEY;
-  const webhook = process.env.DIGIVATED_V2_STRIPE_WEBHOOK_SECRET;
+// Uses Digivated's existing Stripe account and webhook unless a dedicated pair
+// is set. Outside production only test-mode keys are accepted, so a preview can
+// never take a real payment.
+export function paymentConfig(env = process.env) {
+  const dedicated = env.DIGIVATED_V2_STRIPE_SECRET_KEY || env.DIGIVATED_V2_STRIPE_WEBHOOK_SECRET;
+  const key = dedicated ? env.DIGIVATED_V2_STRIPE_SECRET_KEY : env.STRIPE_SECRET_KEY;
+  const webhook = dedicated ? env.DIGIVATED_V2_STRIPE_WEBHOOK_SECRET : env.STRIPE_WEBHOOK_SECRET;
   if (!/^whsec_[A-Za-z0-9]+$/.test(webhook || '') || !/^(sk|rk)_(test|live)_[A-Za-z0-9]+$/.test(key || '') ||
-      (process.env.VERCEL_ENV !== 'production' && !/^(sk|rk)_test_/.test(key))) {
+      (env.VERCEL_ENV !== 'production' && !/^(sk|rk)_test_/.test(key))) {
     throw new V2Error(503, 'Checkout is being connected.');
   }
   return { key, webhook, live: /^(sk|rk)_live_/.test(key) };
+}
+
+// True for Stripe events that belong to a Wall purchase (points, wallet packs,
+// Always on Today, sponsor slots, streak freezes) rather than a Starter/Pro plan.
+export function isWallEvent(event) {
+  const object = event?.data?.object;
+  return UUID.test(object?.metadata?.digivated_v2_checkout || '') ||
+    UUID.test(object?.subscription_details?.metadata?.digivated_v2_checkout || '');
 }
 
 async function stripe(config, path, { form, idempotency } = {}) {
@@ -136,6 +148,12 @@ export const handlePayment = endpoint('POST', async req => {
   if (!verifyStripeSignature(raw, req.headers['stripe-signature'], config.webhook)) throw new V2Error(400, 'Invalid signature.');
   let event;
   try { event = JSON.parse(raw); } catch { throw new V2Error(400, 'Invalid Stripe payload.'); }
+  return applyWallEvent(event, config);
+});
+
+// Records a verified Stripe event against the Wall. Every write is keyed by a
+// unique source_ref in the database, so Stripe retries are harmless.
+export async function applyWallEvent(event, config = paymentConfig()) {
   if (event.livemode !== config.live) throw new V2Error(400, 'Wrong Stripe mode.');
   const object = event.data?.object;
   if (!object?.id) throw new V2Error(400, 'Invalid Stripe object.');
@@ -154,4 +172,4 @@ export const handlePayment = endpoint('POST', async req => {
     }
   }
   return { received: true };
-});
+}

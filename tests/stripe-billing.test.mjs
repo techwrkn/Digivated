@@ -282,3 +282,46 @@ test('checkout attempts are rate limited per account', async () => {
   for (let n = 0; n < 21; n++) last = await invoke(handler, request);
   assert.equal(last.status, 429);
 });
+
+test('Wall purchases share the existing Stripe webhook without touching plan sales', async () => {
+  const { redis } = memoryRedis();
+  const applied = [];
+  const applyWallEvent = async (event, config) => { applied.push({ id: event.id, live: config.live }); };
+  const checkout = '0a000000-0000-4000-8000-00000000000a';
+  const wall = JSON.stringify({ id: 'evt_wall', type: 'checkout.session.completed', livemode: false,
+    data: { object: { id: 'cs_wall', mode: 'payment', payment_status: 'paid', currency: 'usd', amount_total: 500, metadata: { digivated_v2_checkout: checkout } } } });
+  const handler = makeStripeWebhookHandler({ env, redis, applyWallEvent });
+  assert.equal((await invoke(handler, { headers: { 'stripe-signature': sign(wall) }, body: wall })).status, 200);
+  assert.deepEqual(applied, [{ id: 'evt_wall', live: false }]);
+  assert.equal((await invoke(handler, { headers: { 'stripe-signature': sign(wall, 'whsec_' + 'z'.repeat(32)) }, body: wall })).status, 400);
+  assert.equal(applied.length, 1);
+  // Plan sales can be switched off while Wall purchases keep flowing.
+  const wallOnly = { STRIPE_SECRET_KEY: env.STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET: whsec };
+  const quiet = makeStripeWebhookHandler({ env: wallOnly, redis, applyWallEvent });
+  assert.equal((await invoke(quiet, { headers: { 'stripe-signature': sign(wall) }, body: wall })).status, 200);
+  const plan = JSON.stringify(completed());
+  assert.equal((await invoke(quiet, { headers: { 'stripe-signature': sign(plan) }, body: plan })).status, 503);
+  // A database outage asks Stripe to retry; a permanent rejection does not loop.
+  const down = makeStripeWebhookHandler({ env, redis, applyWallEvent: async () => { throw new Error('down'); } });
+  assert.equal((await invoke(down, { headers: { 'stripe-signature': sign(wall) }, body: wall })).status, 500);
+  const { V2Error } = await import('../server/v2-store.mjs');
+  const wrong = makeStripeWebhookHandler({ env, redis, applyWallEvent: async () => { throw new V2Error(400, 'Wrong Stripe mode.'); } });
+  assert.equal((await invoke(wrong, { headers: { 'stripe-signature': sign(wall) }, body: wall })).status, 400);
+});
+
+test('the Wall reuses the existing Stripe keys and Supabase project unless dedicated ones are set', async () => {
+  const { paymentConfig } = await import('../server/v2-payments.mjs');
+  const { v2dbConfig } = await import('../server/v2-store.mjs');
+  assert.equal(paymentConfig({ ...env, VERCEL_ENV: 'preview' }).webhook, whsec);
+  const live = { ...env, STRIPE_SECRET_KEY: 'sk_live_' + 'a'.repeat(32) };
+  assert.throws(() => paymentConfig({ ...live, VERCEL_ENV: 'preview' }), /being connected/);
+  assert.equal(paymentConfig({ ...live, VERCEL_ENV: 'production' }).live, true);
+  const own = { ...env, DIGIVATED_V2_STRIPE_SECRET_KEY: 'sk_test_' + 'c'.repeat(32), DIGIVATED_V2_STRIPE_WEBHOOK_SECRET: 'whsec_' + 'c'.repeat(32) };
+  assert.equal(paymentConfig(own).key, own.DIGIVATED_V2_STRIPE_SECRET_KEY);
+  assert.deepEqual(v2dbConfig({ COMMUNITY_SUPABASE_URL: 'https://abc.supabase.co/', COMMUNITY_SUPABASE_SECRET_KEY: 'sb_secret_x' }),
+    { url: 'https://abc.supabase.co', key: 'sb_secret_x' });
+  assert.equal(v2dbConfig({ COMMUNITY_SUPABASE_URL: 'https://abc.supabase.co' }), null);
+  assert.equal(v2dbConfig({ COMMUNITY_SUPABASE_URL: 'https://evil.example', COMMUNITY_SUPABASE_SECRET_KEY: 'x' }), null);
+  assert.deepEqual(v2dbConfig({ COMMUNITY_SUPABASE_URL: 'https://abc.supabase.co', COMMUNITY_SUPABASE_SECRET_KEY: 'a',
+    DIGIVATED_V2_SUPABASE_URL: 'https://own.supabase.co', DIGIVATED_V2_SUPABASE_SECRET_KEY: 'b' }), { url: 'https://own.supabase.co', key: 'b' });
+});

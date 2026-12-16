@@ -4,6 +4,8 @@ import { verifiedAccount } from './project-account.mjs';
 import { resolvePlan } from './plans.mjs';
 import { planRank } from '../src/lib/plans.mjs';
 import { BillingError, PAID_PLANS, applyStripeEvent, createCheckoutSession, stripeConfig, verifyStripeSignature } from './stripe-billing.mjs';
+import { applyWallEvent, isWallEvent, paymentConfig } from './v2-payments.mjs';
+import { V2Error } from './v2-store.mjs';
 
 const MAX_WEBHOOK_BYTES = 512 * 1024;
 
@@ -71,11 +73,28 @@ export function makeStripeWebhookHandler(deps = {}) {
       if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return send(405, { error: 'Method not allowed.' }); }
       const env = deps.env || process.env;
       const cfg = stripeConfig(env);
-      if (!cfg.enabled) return send(503, { error: 'Not configured.' });
+      // The Wall's purchases arrive on this same endpoint, so the signature is
+      // checked whenever the webhook secret exists, even with plan sales off.
+      const secret = cfg.enabled ? cfg.webhookSecret
+        : /^whsec_[A-Za-z0-9]{16,200}$/.test(env.STRIPE_WEBHOOK_SECRET || '') ? env.STRIPE_WEBHOOK_SECRET : '';
+      if (!secret) return send(503, { error: 'Not configured.' });
       const body = await rawBody(req);
-      if (!verifyStripeSignature(body, req.headers['stripe-signature'], cfg.webhookSecret, deps.now)) return send(400, { error: 'Invalid signature.' });
+      if (!verifyStripeSignature(body, req.headers['stripe-signature'], secret, deps.now)) return send(400, { error: 'Invalid signature.' });
       let event;
       try { event = JSON.parse(body); } catch { return send(400, { error: 'Invalid payload.' }); }
+      if (isWallEvent(event)) {
+        try {
+          await (deps.applyWallEvent || applyWallEvent)(event, paymentConfig(env));
+        } catch (error) {
+          // 4xx means the event can never apply; anything else is retried by Stripe.
+          const status = error instanceof V2Error && error.status < 500 ? error.status : 500;
+          console.warn(JSON.stringify({ event: 'stripe_webhook', wall: true, outcome: 'error', status }));
+          return send(status, { error: status < 500 ? error.message : 'Temporary failure.' });
+        }
+        console.info(JSON.stringify({ event: 'stripe_webhook', wall: true, type: String(event.type || '').slice(0, 80) }));
+        return send(200, { received: true });
+      }
+      if (!cfg.enabled) return send(503, { error: 'Not configured.' });
       const redis = deps.redis || redisClient(env);
       const result = await applyStripeEvent(event, redis);
       console.info(JSON.stringify({ event: 'stripe_webhook', type: String(event?.type || '').slice(0, 80), handled: result.handled }));

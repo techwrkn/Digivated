@@ -6,6 +6,7 @@
   "outputDirectory": "dist",
   "functions": {
     "api/cron/verify-badges.js": { "maxDuration": 300 },
+    "api/cron/import-legacy.js": { "maxDuration": 300 },
     "api/news-ingest.js": {
       "includeFiles": "server/**",
       "maxDuration": 300

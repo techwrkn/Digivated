@@ -1,4 +1,5 @@
 import { checkBadge } from './v2-badge.mjs';
+import { importLegacy } from './v2-import.mjs';
 import { redisClient } from './submissions.mjs';
 import { isPublicProfile } from './profile-visibility.mjs';
 import { account, action, CATEGORIES, endpoint, inputBody, listingFields, rows, safeEqual, SLUG, urlField, UUID, V2Error, v2db, visitorHash } from './v2-store.mjs';
@@ -183,6 +184,17 @@ export async function runCron(job) {
     checked += results.length;
   }
   return { checked };
+}
+
+// One-off, not scheduled: copies published Digivated projects onto The Wall.
+// A dry run by default; add ?apply=1 to write. Needs the cron secret.
+export function handleImport(deps = {}) {
+  return endpoint('GET', async req => {
+    const secret = process.env.CRON_SECRET;
+    if (!secret || !safeEqual(req.headers.authorization, 'Bearer ' + secret)) throw new V2Error(401, 'Unauthorized.');
+    const write = new URL(req.url, 'https://digivated.com').searchParams.get('apply') === '1';
+    return { write, ...(await (deps.importLegacy || importLegacy)({ write })) };
+  });
 }
 
 export function handleCron(job) {

@@ -12,17 +12,23 @@ export class V2Error extends Error {
 }
 
 let client;
-export function v2db(env = process.env) {
-  const url = env.DIGIVATED_V2_SUPABASE_URL;
-  const key = env.DIGIVATED_V2_SUPABASE_SECRET_KEY;
+// The Wall lives in the same Supabase project as Digivated accounts and the
+// community, in its own tables. A dedicated pair of variables still wins when
+// set, so the Wall can be moved to a separate project without a code change.
+export function v2dbConfig(env = process.env) {
+  const dedicated = env.DIGIVATED_V2_SUPABASE_URL || env.DIGIVATED_V2_SUPABASE_SECRET_KEY;
+  const url = String((dedicated ? env.DIGIVATED_V2_SUPABASE_URL : env.COMMUNITY_SUPABASE_URL) || '').replace(/\/+$/, '');
+  const key = dedicated ? env.DIGIVATED_V2_SUPABASE_SECRET_KEY : env.COMMUNITY_SUPABASE_SECRET_KEY;
   let endpoint;
   try { endpoint = new URL(url); } catch { /* Configuration can be absent on a visual preview. */ }
-  if (!endpoint || endpoint.protocol !== 'https:' || !endpoint.hostname.endsWith('.supabase.co') || endpoint.origin !== url || !key) {
-    throw new V2Error(503, 'The Wall database is being connected.');
-  }
-  if (env.VERCEL_ENV === 'preview' && endpoint.hostname === 'cglkjclolglwizwepvmy.supabase.co') {
-    throw new V2Error(503, 'The preview needs its own Wall database.');
-  }
+  if (!endpoint || endpoint.protocol !== 'https:' || !endpoint.hostname.endsWith('.supabase.co') || endpoint.origin !== url || !key) return null;
+  return { url, key };
+}
+
+export function v2db(env = process.env) {
+  const config = v2dbConfig(env);
+  if (!config) throw new V2Error(503, 'The Wall database is being connected.');
+  const { url, key } = config;
   if (env !== process.env) return makeClient(url, key);
   return client ??= makeClient(url, key);
 }
