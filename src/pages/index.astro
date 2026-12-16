@@ -1,13 +1,24 @@
 ---
 import Wall from '../layouts/Wall.astro';
+
+const filters = [
+  ['', 'All products'], ['ai', 'AI'], ['developer-tools', 'Developer tools'],
+  ['productivity', 'Productivity'], ['design', 'Design'], ['marketing', 'Marketing'],
+  ['business', 'Business'], ['other', 'Other'],
+];
 ---
 <Wall title="The Wall" section="wall">
   <header class="wall-hero">
-    <div class="wall-kicker"><i></i> INDEPENDENT PRODUCT DISCOVERY</div>
     <h1>The Wall<span>.</span></h1>
-    <p>Find your next favorite product.<br class="wall-desktop"/> Get yours in front of people who build.</p>
-    <a href="/submit" class="wall-btn wall-primary">Launch a product <span aria-hidden="true">↗</span></a>
-    <a href="#leaderboard" class="wall-hero-link">Explore the leaderboard <span aria-hidden="true">↓</span></a>
+    <p>Discover independent products. Launch yours and earn your place on the leaderboard.</p>
+    <form class="wall-launch-form" action="/submit" method="get">
+      <label for="wall-launch-url">Product website</label>
+      <div class="wall-launch-field">
+        <input id="wall-launch-url" name="url" type="url" autocomplete="url" maxlength="1024" placeholder="https://yourproduct.com"/>
+        <button type="submit" class="wall-btn wall-primary">Launch a product <span aria-hidden="true">↗</span></button>
+      </div>
+    </form>
+    <p class="wall-launch-options">Join the free queue <span aria-hidden="true">·</span> <a href="/submit?launch=instant">Instant Launch for $1</a></p>
   </header>
   <details class="wall-streak">
     <summary><span class="wall-streak-icon" aria-hidden="true">✦</span><strong>30-Day Discovery Streak</strong><span data-streak-progress>Sign in to start</span></summary>
@@ -19,27 +30,28 @@ import Wall from '../layouts/Wall.astro';
         <h2 id="leaderboard-title">Leaderboard</h2>
         <p class="wall-activity"><span class="wall-live-dot" aria-hidden="true"></span><span data-activity>Discover the latest launches</span></p>
       </div>
-      <div class="wall-countdown" aria-label="Time until the next UTC day"><span>UTC RESET</span><strong data-countdown>00:00:00</strong></div>
     </div>
     <div class="wall-controls">
       <div class="wall-switch" role="group" aria-label="Ranking period">
-        <button type="button" data-mode="all" aria-pressed="true">All-Time</button>
-        <button type="button" data-mode="today" aria-pressed="false"><i aria-hidden="true"></i>Today LIVE</button>
+        <button type="button" data-mode="all" aria-pressed="true"><strong>All-Time</strong><small>Ranked by total points</small></button>
+        <button type="button" data-mode="today" aria-pressed="false"><strong><i aria-hidden="true"></i>Today LIVE</strong><small>Resets in <span data-countdown>00:00:00</span> UTC</small></button>
       </div>
-      <label class="wall-filter"><span>Category</span><select data-category>
-        <option value="">All categories</option><option value="ai">AI</option><option value="developer-tools">Developer tools</option>
-        <option value="productivity">Productivity</option><option value="design">Design</option>
-        <option value="marketing">Marketing</option><option value="business">Business</option><option value="other">Other</option>
-      </select></label>
+      <div class="wall-categories" role="group" aria-label="Filter by category">
+        {filters.map(([value, label]) => <button type="button" data-category={value} aria-pressed={value === '' ? 'true' : 'false'}>{label}</button>)}
+      </div>
     </div>
-    <div class="wall-table-head" aria-hidden="true"><span>RANK</span><span>PRODUCT</span><span>POINTS</span><span></span></div>
+    <div class="wall-table-head" data-rank-head aria-hidden="true" hidden><span>RANK</span><span>PRODUCT</span><span>POINTS</span><span></span></div>
     <p class="wall-note" data-board-status role="status">Loading the leaderboard…</p>
     <ol class="wall-list" data-leaderboard></ol>
+    <section class="wall-directory" data-directory aria-labelledby="wall-directory-title" hidden>
+      <div class="wall-directory-heading"><h3 id="wall-directory-title">Recently listed</h3><a href="/projects">All projects →</a></div>
+      <ul class="wall-list" data-directory-list></ul>
+    </section>
     <button class="wall-btn" type="button" data-more hidden>Show more</button>
   </section>
   <section class="wall-sponsors" aria-labelledby="sponsors-title">
     <div class="wall-section-head">
-      <div><h2 id="sponsors-title">Sponsor slots</h2><p>Ten placements for makers who want a little more visibility.</p></div>
+      <div><h2 id="sponsors-title">Sponsor slots</h2><p>Up to ten weekly placements.</p></div>
       <button class="wall-btn" type="button" data-sponsor>Book from $3/week</button>
     </div>
     <div data-sponsors><p class="wall-note">Loading sponsorships…</p></div>

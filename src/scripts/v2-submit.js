@@ -8,6 +8,18 @@ const list = document.querySelector('[data-your-listings]');
 const query = new URLSearchParams(location.search);
 let pending;
 
+const website = query.get('url');
+if (website && website.length <= 1024) {
+  try {
+    const url = new URL(website);
+    if (['https:', 'http:'].includes(url.protocol) && !url.username && !url.password) form.elements.url.value = url.href;
+  } catch { /* Leave the website field empty for invalid links. */ }
+}
+if (query.get('launch') === 'instant') {
+  form.querySelector('[name=launch][value=instant]').checked = true;
+  button.textContent = 'Continue to $1.00 Checkout';
+}
+
 async function render() {
   const user = await accountData({ refresh: true });
   if (!user) return;
