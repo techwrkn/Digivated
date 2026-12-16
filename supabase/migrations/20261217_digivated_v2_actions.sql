@@ -127,15 +127,21 @@ BEGIN
       )) THEN
       RAISE EXCEPTION 'This offer is unavailable for that listing.' USING ERRCODE = 'P0001';
     END IF;
-    IF mode IN ('instant_launch','always_on_today','sponsor_slot') AND EXISTS (
-      SELECT 1 FROM public.digivated_v2_checkout c WHERE c.kind = mode AND c.listing_id = target AND c.expires_at > now()
-    ) THEN
-      RAISE EXCEPTION 'A checkout for this offer is already open.' USING ERRCODE = 'P0001';
+    IF mode IN ('instant_launch','always_on_today','sponsor_slot') THEN
+      SELECT c.* INTO checkout FROM public.digivated_v2_checkout c
+      WHERE c.kind = mode AND c.listing_id = target AND c.expires_at > now()
+      ORDER BY c.created_at DESC LIMIT 1;
+      IF checkout.id IS NOT NULL THEN
+        IF checkout.amount_cents <> amount OR checkout.dofollow <> follow THEN
+          RAISE EXCEPTION 'A checkout for this listing is already open with another price.' USING ERRCODE = 'P0001';
+        END IF;
+        RETURN to_jsonb(checkout);
+      END IF;
     END IF;
     IF mode = 'sponsor_slot' THEN
       SELECT n INTO slot FROM generate_series(1,10) AS n
       WHERE NOT EXISTS (SELECT 1 FROM public.sponsor_slots WHERE slot_position = n AND is_active)
-        AND NOT EXISTS (SELECT 1 FROM public.digivated_v2_checkout WHERE slot_position = n AND expires_at > now())
+        AND NOT EXISTS (SELECT 1 FROM public.digivated_v2_checkout WHERE slot_position = n AND expires_at > now() - interval '10 minutes')
       ORDER BY n LIMIT 1;
       IF slot IS NULL THEN RAISE EXCEPTION 'All sponsor slots are booked.' USING ERRCODE = 'P0001'; END IF;
     END IF;

@@ -122,6 +122,7 @@ CREATE TABLE public.sponsor_slots (
   provider_sub_id text UNIQUE,
   provider_version bigint NOT NULL DEFAULT 0
 );
+CREATE UNIQUE INDEX idx_sponsor_active_position ON public.sponsor_slots (slot_position) WHERE is_active;
 CREATE TABLE public.discovery_streaks (
   user_id uuid PRIMARY KEY,
   current_day integer NOT NULL DEFAULT 1,

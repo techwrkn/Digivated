@@ -68,6 +68,8 @@ export const handleCheckout = endpoint('POST', async req => {
   const url = requestOrigin(req);
   const interval = recurring.get(offer.mode);
   const successPath = offer.mode === 'instant_launch' ? '/submit' : '/';
+  // Preserve the return URL across retries even when the user opens the
+  // branch alias and its immutable deployment URL in different tabs.
   const session = await stripe(config, '/checkout/sessions', {
     idempotency: 'digivated-v2:' + checkout.id,
     form: {

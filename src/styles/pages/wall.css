@@ -23,7 +23,7 @@
 .wall-hero{padding:69px 0 39px}
 .wall-kicker{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:750;letter-spacing:.17em;color:var(--wall-green)}
 .wall-kicker i,.wall-live-dot,.wall-switch i{width:7px;height:7px;display:inline-block;border-radius:50%;background:#4c9a68;flex:none}
-.wall-hero h1,.wall-page-title h1{font-size:clamp(53px,10vw,90px);letter-spacing:-.095em;line-height:.95;margin:15px 0 15px;font-weight:770}
+.wall-hero h1,.wall-page-title h1{font-size:clamp(53px,10vw,90px);letter-spacing:-.062em;line-height:.95;margin:15px 0 15px;font-weight:770}
 .wall-hero h1 span,.wall-page-title h1 span{color:#43845a}
 .wall-hero p{font-size:19px;line-height:1.45;letter-spacing:-.02em;margin:19px 0 23px;color:#46534a}
 .wall-hero .wall-btn{min-height:41px;padding-inline:14px}
