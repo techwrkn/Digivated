@@ -73,27 +73,23 @@ for (const viewport of viewports) {
     }
     test('public navigation and search controls work', async ({ page }) => {
       await ready(page, '/');
-      const browse = page.locator('a[href="/discover"]').first();
-      await expect(browse).toHaveAttribute('href', '/discover');
+      // The Wall: the claim form, the live board and the main sections are reachable.
+      await expect(page.locator('#claim')).toBeVisible();
+      const product = page.locator('.wall-row h3 a[href^="/p/"]').first();
+      await expect(product, 'The Wall must load live listings').toBeVisible({ timeout: 8000 });
+      for (const href of ['/daily', '/threads', '/news', '/tools']) await expect(page.locator(`a[href="${href}"]`).first()).toBeAttached();
+      await page.goto((await product.getAttribute('href'))!);
+      await expect(page.locator('h1').first()).toBeVisible();
       await page.goto('/discover');
       await expect(page.locator('main a[href^="/projects/"]').first()).toBeVisible({ timeout: 8000 });
-      const listing = await page.locator('main a[href^="/projects/"]').first().getAttribute('href');
-      expect(listing).toMatch(/^\/projects\//);
-      await page.goto(listing!);
-      await expect(page.locator('h1').first()).toBeVisible();
-      await page.goto('/rankings');
-      await expect(page).toHaveURL(/\/discover$/);
-      await page.locator('[data-dir-collection="featured"]').click();
-      await expect(page.locator('[data-dir-collection="featured"]')).toHaveAttribute('aria-pressed', 'true');
       await page.goto('/news');
       await expect(page.locator('[data-news-feed] > *').first()).toBeVisible({ timeout: 8000 });
       await page.locator('[data-news-category="markets"]').click();
       await expect(page.locator('[data-news-category="markets"]')).toHaveAttribute('aria-pressed', 'true');
-      await page.goto('/membership');
-      await expect(page.locator('button[data-checkout-plan="member"]').first()).toBeVisible();
-      await page.goto('/submit-project');
-      await expect(page.locator('#project-form')).toHaveAttribute('method', 'post');
-      await expect(page.locator('#project-form')).toHaveAttribute('action', '/api/submissions');
+      await page.goto('/pricing');
+      await expect(page.locator('h1').first()).toContainText('Pricing');
+      await page.goto('/submit');
+      await expect(page.locator('input[name="url"], input[type="url"]').first()).toBeVisible();
     });
   });
 }
@@ -139,9 +135,11 @@ test('all public sitemap pages respond without redirecting to an error', async (
 // Pages that regressed once without a screenshot baseline: keep their content visible on a phone.
 test.describe('phone content guards', () => {
   test.use({ viewport: { width: 390, height: 900 } });
-  test('tools list every category and its cards', async ({ page }) => {
+  test('tools link every resource category and the full directory', async ({ page }) => {
     await page.goto('/tools', { waitUntil: 'domcontentloaded', timeout: 15000 });
-    expect(await page.locator('[data-link-item]').count(), '/tools must list its tools').toBeGreaterThan(100);
+    expect(await page.locator('.wall-tool-categories a[href^="/tools/"]').count(), '/tools must link its categories').toBeGreaterThan(20);
+    await page.goto('/tool-directory', { waitUntil: 'domcontentloaded', timeout: 15000 });
+    expect(await page.locator('[data-link-item]').count(), '/tool-directory must list its tools').toBeGreaterThan(100);
     await expect(page.locator('.rl-card').first()).toBeVisible({ timeout: 8000 });
   });
   test('category names and related products stay on readable lines', async ({ page }) => {

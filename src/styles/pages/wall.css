@@ -678,3 +678,9 @@ form.wall-section{max-width:none;margin-top:4px}
   .wall-body *,.wall-editorial .wall-top *,.wall-editorial .wall-footer *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   .wall-reveal{opacity:1;transform:none}
 }
+
+/* Tool directory categories on /tools. */
+.wall-tool-categories{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;margin:16px 0 0;padding:0;list-style:none}
+.wall-tool-categories a{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--wall-line);border-radius:10px;background:var(--wall-card);color:var(--wall-ink);font-size:13.5px;text-decoration:none;transition:border-color .15s,background .15s}
+.wall-tool-categories a:hover{border-color:var(--wall-line-2);background:var(--wall-soft)}
+.wall-tool-categories span{font-family:var(--wall-mono);font-size:11.5px;color:var(--wall-muted)}

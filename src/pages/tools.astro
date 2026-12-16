@@ -1,5 +1,6 @@
 ---
 import Wall from '../layouts/Wall.astro';
+import { resourceGroups } from '../data/link-resources.mjs';
 const metaTools = [
   {id:'seo', title:'SEO preview', intro:'Check how your title, URL and description may appear in search.'},
   {id:'og', title:'Open Graph generator', intro:'Generate social sharing tags for a product or launch page.'},
@@ -31,6 +32,8 @@ const metaTools = [
       <button class="wall-btn wall-primary">Build link</button><div data-tool-result hidden></div><p class="wall-note" data-tool-message role="status"></p>
     </form>
   </section>
-  <section class="wall-section"><h2>Tool directory</h2><p>Browse the full collection of handpicked resources for independent makers.</p><a href="/tool-directory">Explore the directory →</a></section>
+  <section class="wall-section" aria-labelledby="tool-directory"><h2 id="tool-directory">Tool directory</h2><p>Browse the full collection of handpicked resources for independent makers, or jump to a category.</p><a href="/tool-directory">Explore the directory →</a>
+    <ul class="wall-tool-categories">{resourceGroups.map(group => <li><a href={`/tools/${group.slug}`}>{group.title}<span>{group.links.length}</span></a></li>)}</ul>
+  </section>
   <script>import '../scripts/v2-tools.js';</script>
 </Wall>
