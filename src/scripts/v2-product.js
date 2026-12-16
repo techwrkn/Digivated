@@ -18,7 +18,8 @@ async function render() {
   try {
     const { product, reviews } = await api(path, { auth: true });
     item = product;
-    document.title = item.name + ' · Digivated';
+    // The server already wrote a full search title; only fill in the bare template's.
+    if (/^Product\b/.test(document.title)) document.title = item.name + ' · Digivated';
     get('[data-product-heading]').replaceChildren(icon(item.name, item.logo_url), el('div', {}, el('h1', {}, item.name),
       item.rank ? el('p', { class: 'wall-product-stats' },
         el('span', {}, el('b', {}, '#' + number(item.rank)), ' all-time'),
