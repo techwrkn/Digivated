@@ -70,6 +70,9 @@ export async function importLegacy({ write = false, redis = redisClient(), db = 
           description: String(item.description || '').slice(0, 4000), category: category(item),
           url: item.url, logo: item.image ? new URL(item.image, 'https://digivated.com').href : null,
         });
+        // Directory logos are served by Digivated itself. A site-relative path loads on
+        // every domain the site runs on, which the img-src 'self' policy requires.
+        if (fields.logo?.startsWith('https://digivated.com/')) fields.logo = fields.logo.slice('https://digivated.com'.length);
       } catch {
         report.invalid++;
         continue;
