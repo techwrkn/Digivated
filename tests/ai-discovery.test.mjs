@@ -91,8 +91,8 @@ test('site schema resolves, describes search, and matches FAQ answers', () => {
   walk(data);
   for (const id of referenced) assert.ok(defined.has(id), id);
   const website = graph.find(node => node['@type'] === 'WebSite');
-  assert.equal(website.potentialAction.target.urlTemplate, 'https://digivated.com/discover?q={search_term_string}');
-  assert.equal(website.potentialAction['query-input'], 'required name=search_term_string');
+  // The directory search page was retired with The Wall, so no SearchAction points at a redirect.
+  assert.equal(website.potentialAction, undefined);
   const questions = graph.find(node => node['@type'] === 'FAQPage').mainEntity;
   assert.deepEqual(questions.map(item => item.name), faq.map(item => item.question));
   assert.deepEqual(questions.map(item => item.acceptedAnswer.text), faq.map(item => item.answer));

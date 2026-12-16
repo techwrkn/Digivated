@@ -96,11 +96,6 @@ export function siteSchema({
       description: 'The indie leaderboard: launch free or for $1, climb at $0.10 a point, or earn points free.',
       publisher: { '@type': 'Organization', '@id': ORG_ID },
       inLanguage: 'en',
-      potentialAction: {
-        '@type': 'SearchAction',
-        target: { '@type': 'EntryPoint', urlTemplate: `${SITE}/discover?q={search_term_string}` },
-        'query-input': 'required name=search_term_string',
-      },
     },
     webpage,
   ];
