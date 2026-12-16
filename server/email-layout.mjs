@@ -76,10 +76,10 @@ ${renderRows(list, listTitle)}${button}${after.map(paragraph).join('')}${aside}
   return { html, text };
 }
 
-const postEmail = (key, from, fetcher, { to, subject, html, text, idempotencyKey, headers }) => fetcher('https://api.resend.com/emails', {
+const postEmail = (key, from, fetcher, { to, subject, html, text, idempotencyKey, headers, replyTo }) => fetcher('https://api.resend.com/emails', {
   method: 'POST',
   headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}) },
-  body: JSON.stringify({ from, to: [to], subject, html, text, ...(headers ? { headers } : {}) }),
+  body: JSON.stringify({ from, to: [to], subject, html, text, ...(headers ? { headers } : {}), ...(replyTo ? { reply_to: replyTo } : {}) }),
   signal: AbortSignal.timeout(8000),
   redirect: 'error',
 });

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { checkPendingBadges, reminderStage, badgeSnippet, makeBadgeCheckHandler } from '../server/launch-queue.mjs';
+import { checkPendingBadges, remindOwnerProjectBadge, reminderStage, badgeSnippet, makeBadgeCheckHandler } from '../server/launch-queue.mjs';
 import { hasProjectBadge, badgeProblem } from '../server/project-site.mjs';
 import { badgeEmail } from '../server/account-mail.mjs';
 import { makeAdminHandler } from '../server/admin-handler.mjs';
@@ -183,4 +183,18 @@ test('a failed site check, a deleted draft or a concurrent approval does not sen
     assert.equal(result.errors,0);
     assert.equal(result.reminded,0);
   }
+});
+
+test('owner badge reminders check the website and send once per cooldown', async () => {
+  const record = base('owner-nudge');
+  const { redis } = fakeRedis([record]);
+  const messages = [];
+  const mail = async (project, stage) => { messages.push([project.id, stage]); return 'sent'; };
+  const found = async () => ({ html: badgeSnippet(record.id) });
+  const missing = async () => ({ html: '<p>No badge yet</p>' });
+  await assert.rejects(remindOwnerProjectBadge(redis, record.id, { readSite: found, mail }), /already on the website/);
+  assert.equal(messages.length, 0);
+  assert.deepEqual(await remindOwnerProjectBadge(redis, record.id, { readSite: missing, mail }), { sent: true });
+  await assert.rejects(remindOwnerProjectBadge(redis, record.id, { readSite: missing, mail }), /already sent/);
+  assert.deepEqual(messages, [[record.id, 'owner-reminder']]);
 });

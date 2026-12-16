@@ -14,8 +14,8 @@ import { archiveDuplicateProjects, badgeFilters, deleteStuckSubmissions, stuckSu
 import { legacyGuestCommentBatch, listPendingComments, moderateComment } from './card-interactions.mjs';
 import { listAccounts, setAccountBan } from './admin-accounts.mjs';
 import { notifyProjectApproval } from './notifications.mjs';
-import { sendProjectUpdate } from './account-mail.mjs';
-import { checkPendingBadges, checkOwnerProjectBadge, holdLegacyProjectForBadge, restoreLegacyBadgeHold } from './launch-queue.mjs';
+import { sendBadgeEmail, sendProjectUpdate } from './account-mail.mjs';
+import { checkPendingBadges, checkOwnerProjectBadge, remindOwnerProjectBadge, holdLegacyProjectForBadge, restoreLegacyBadgeHold } from './launch-queue.mjs';
 const LIMIT = `local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('EXPIRE',KEYS[1],900) end; return n`;
 export function makeAdminHandler(deps = {}) {
   return async (req, res) => {
@@ -74,6 +74,12 @@ export function makeAdminHandler(deps = {}) {
           return send(200, { status: result.status, notification });
         }
         if (body.action === 'check-project-badge') return send(200, await checkOwnerProjectBadge(redis, body.id, deps.readSite));
+        if (body.action === 'remind-project-badge') {
+          return send(200, await remindOwnerProjectBadge(redis, body.id, {
+            readSite: deps.readSite,
+            mail: (record, stage) => sendBadgeEmail(record, stage, env, deps.fetcher || fetch, deps.accountClient),
+          }));
+        }
         if (body.action === 'check-badges') return send(200, await checkPendingBadges(redis, { silent: true, ...(deps.readSite ? { readSite: deps.readSite } : {}) }));
         if (body.action === 'verify-contribution' && env.DIGIVATED_REPUTATION === '1') return send(200, await verifyContribution(redis, body));
         if (body.action === 'legacy-guest-comments') {
@@ -161,7 +167,9 @@ export function makeAdminHandler(deps = {}) {
         if (scope && (kind !== 'submission' || !['active', 'archives'].includes(scope))) throw new AdminError(400, 'Invalid submission view.');
         const badge = url.searchParams.get('badge') || '';
         if (badge && (kind !== 'submission' || !badgeFilters.includes(badge))) throw new AdminError(400, 'Invalid badge status.');
-        return send(200, await listRecords(redis, kind, offset, status, stage, query, followUp, scope, badge));
+        const badgeAge = url.searchParams.get('badgeAge') || '';
+        if (badgeAge && (scope !== 'active' || !['current', 'older'].includes(badgeAge))) throw new AdminError(400, 'Invalid badge age filter.');
+        return send(200, await listRecords(redis, kind, offset, status, stage, query, followUp, scope, badge, badgeAge));
       }
       if (action === 'detail' || (action === 'preview' && kind === 'submission')) {
         const id = url.searchParams.get('id');

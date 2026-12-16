@@ -132,16 +132,27 @@ for(const width of [375,768,1440])test(`owner workspace, review, library and sig
   const record = JSON.parse(await redis(['GET', key]) as string);
   await redis(['SET', key, JSON.stringify({ ...record, name, accountId: 'fixture-maker', launch: { kind: 'free', scheduledAt: '2099-01-05T14:00:00Z', ...verification } })]);
  }
+ const draft = JSON.parse(await redis(['GET', 'digivated:submission:workspace-1']) as string);
+ const olderDate = new Date(Date.now() - 15 * 86400_000).toISOString();
+ const oldDraft = { ...draft, id: 'older-badge-draft', name: 'Older badge draft', date: olderDate };
+ await redis(['SET', 'digivated:submission:' + oldDraft.id, JSON.stringify(oldDraft)]);
+ await redis(['ZADD', 'digivated:submissions', Date.parse(olderDate), oldDraft.id]);
  await page.locator('[data-kind=submission]').click();
  const queues = page.getByRole('group', { name: 'Submission queues' });
  await queues.getByRole('button', { name: 'Awaiting badge' }).click();
  await expect(page.locator('.owner-row h2')).toHaveText(['Project 1']);
  await expect(page.locator('.owner-row [data-badge-status]')).toHaveText('Awaiting badge');
+ await expect(page.getByRole('button', { name: 'Send badge reminder for Project 1' })).toBeVisible();
+ await expect(page.getByRole('button', { name: 'Carousels', exact: true })).toHaveCount(0);
  await page.getByRole('button', { name: 'Check badge…', exact: true }).click();
  await expect(page.getByRole('button', { name: 'Check saved website for badge' })).toBeFocused();
  await page.getByRole('button', { name: 'Close', exact: true }).click();
+ await queues.getByRole('button', { name: 'Older badge drafts' }).click();
+ await expect(page.locator('.owner-row h2')).toHaveText(['Older badge draft']);
+ expect(JSON.parse(await redis(['GET', 'digivated:submission:' + oldDraft.id]) as string)).toEqual(oldDraft);
  await queues.getByRole('button', { name: 'Badge verified' }).click();
  await expect(page.locator('.owner-row h2')).toHaveText(['Project 2']);
+ await expect(page.getByRole('button', { name: /Send badge reminder/ })).toHaveCount(0);
  await page.getByRole('combobox', { name: 'Badge status', exact: true }).selectOption('exception');
  await expect(page.locator('.owner-row h2')).toHaveText(['Project 4']);
  await expect(page.locator('.owner-row [data-badge-status]')).toHaveText('Approved without badge');

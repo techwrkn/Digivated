@@ -136,6 +136,20 @@ const badgeSteps = [
 ];
 const badgeCheck = 'We check automatically every 5 minutes. If you just published the badge, you can leave the rest to us.';
 const badgeMessages = {
+  'owner-reminder': record => ({
+    subject: 'A quick note about your Digivated badge',
+    title: 'Add your Digivated badge',
+    paragraphs: [
+      `Hi, we couldn’t find the Digivated badge for ${record.name || 'your project'} on the page you submitted. Here’s how to finish setting up your listing.`,
+    ],
+    list: [
+      { label: 'Copy your badge', note: 'Open your project below and copy its badge code.' },
+      { label: 'Put it on your website', note: 'Paste the code into a Custom HTML block in the footer of the page you submitted. Publish the page.' },
+      { label: 'Check the page', note: 'Go back to Digivated and choose “Check my website”. If you already added the badge, start here.' },
+    ],
+    cta: { label: 'Open your project', href: `${ACCOUNT}#project-${encodeURIComponent(record.id)}` },
+    after: ['If you get stuck, reply to this email and tell us which website builder you use.'],
+  }),
   finish: record => ({
     subject: `One step left to launch ${record.name || 'your project'}`,
     label: 'DIGIVATED / LAUNCH', title: 'One last step for your free launch',
@@ -170,7 +184,8 @@ const badgeMessages = {
 export function badgeEmail(record, stage) {
   if (!record?.accountId || !record.email || !badgeMessages[stage] || !record.launch?.scheduledAt) return null;
   const { subject, ...content } = badgeMessages[stage](record);
-  return { to: record.email, subject, ...renderEmail({ ...content, preheader: content.paragraphs[0], footer }), idempotencyKey: `digivated-badge-${stage}-${record.id}` };
+  return { to: record.email, subject, ...renderEmail({ ...content, preheader: content.paragraphs[0], footer }), idempotencyKey: `digivated-badge-${stage}-${record.id}`,
+    ...(stage === 'owner-reminder' ? { replyTo: 'techwrk@outlook.com' } : {}) };
 }
 export async function sendBadgeEmail(record, stage, env = process.env, fetcher = fetch, accountClient) {
   const message = badgeEmail(record, stage);

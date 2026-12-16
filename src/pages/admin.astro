@@ -17,7 +17,6 @@ import UiIcon from '../components/UiIcon.astro';
 <section id="owner-dashboard" hidden>
   <header class="owner-hero">
     <h1>Admin dashboard</h1>
-    <p>Review launches, manage accounts, and publish content.</p>
   </header>
 
   <div class="owner-workspace-main">
@@ -31,7 +30,6 @@ import UiIcon from '../components/UiIcon.astro';
       <button type="button" data-kind="archive" aria-pressed="false"><UiIcon name="clock" size={17}/><span>Archives</span><b class="owner-nav-count" data-nav-count="archives" hidden></b></button>
       <a href="/admin/news"><UiIcon name="bell" size={17}/><span>News desk</span><b class="owner-nav-count" data-nav-count="newsReview" hidden></b></a>
       <button type="button" data-kind="resource" aria-pressed="false"><UiIcon name="book" size={17}/><span>Articles</span></button>
-      <button type="button" data-kind="carousel" aria-pressed="false"><UiIcon name="sparkle" size={17}/><span>Carousels</span></button>
       <a href="/admin/analytics"><UiIcon name="chart" size={17}/><span>Analytics</span></a>
       <button type="button" data-owner-panel="settings" aria-pressed="false"><UiIcon name="sliders" size={17}/><span>Settings</span></button>
     </nav>
@@ -77,6 +75,7 @@ import UiIcon from '../components/UiIcon.astro';
         <button class="button" type="button" data-project-queue="waiting" aria-pressed="false">Awaiting badge</button>
         <button class="button" type="button" data-project-queue="verified" aria-pressed="false">Badge verified</button>
         <button class="button" type="button" data-project-queue="follow-up" aria-pressed="false">Follow-ups</button>
+        <button class="button" type="button" data-project-queue="older" aria-pressed="false">Older badge drafts</button>
       </div>
       <div class="owner-toolbar">
         <label class="owner-search-field"><span id="owner-search-label">Search loaded items</span><input id="owner-search" type="search" maxlength="120" placeholder="Name, title, or creator"/></label>

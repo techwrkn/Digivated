@@ -150,6 +150,36 @@ export async function checkOwnerProjectBadge(redis, id, readSite = readProjectSi
   const { updated, project } = await saveVerified(redis, record, { quiet: true });
   return { verified: true, scheduledAt: updated.launch.scheduledAt, published: Boolean(project) };
 }
+export async function remindOwnerProjectBadge(redis, id, { readSite = readProjectSite, mail = sendBadgeEmail } = {}) {
+  if (!validId(id)) throw new AdminError(400, 'Choose a project.');
+  const key = `digivated:submission:${id}`;
+  const reminderKey = `digivated:badge-mail:${id}:owner-reminder`;
+  const record = JSON.parse(await redis(['GET', key]) || 'null');
+  if (!awaitingBadge(record) || !record.email) throw new AdminError(409, 'This project is no longer eligible for a badge reminder.');
+  if (await redis(['SET', reminderKey, 'pending', 'NX', 'EX', 120]) !== 'OK') {
+    throw new AdminError(409, 'A reminder was already sent recently or is being sent now.');
+  }
+  let sent = false;
+  try {
+    let html;
+    try { ({ html } = await readSite(record.url, record.badgeHold ? { maxBytes: LEGACY_BADGE_PAGE_BYTES } : undefined)); }
+    catch { throw new AdminError(422, 'Could not check the website. Try again when it is reachable.'); }
+    if (hasProjectBadge(html, id, record.name)) throw new AdminError(409, 'The badge is already on the website. Use Check badge to verify it.');
+    const current = JSON.parse(await redis(['GET', key]) || 'null');
+    if (!awaitingBadge(current) || current.revision !== record.revision || current.url !== record.url ||
+        current.email !== record.email || current.accountId !== record.accountId) {
+      throw new AdminError(409, 'This project changed. Refresh the list and try again.');
+    }
+    if (await mail(current, 'owner-reminder') !== 'sent') {
+      throw new AdminError(503, 'The reminder could not be sent. Check the verified mailbox and Resend configuration.');
+    }
+    sent = true;
+    await redis(['SET', reminderKey, String(Date.now()), 'EX', 7 * 86400]);
+    return { sent: true };
+  } finally {
+    if (!sent) await redis(['DEL', reminderKey]);
+  }
+}
 export function reminderStage(record,now){
  const launch=freeLaunchTime(record),saved=Date.parse(record.date);
  if(launch>now&&launch-now<=3*DAY)return 'last-call';
@@ -215,6 +245,8 @@ export async function checkPendingBadges(redis,{now=Date.now(),readSite=readProj
    }
    if(silent){result.missing.push(record.name||record.id);await redis(['SADD','digivated:badge-scan:silent',record.id]);await redis(['EXPIRE','digivated:badge-scan:silent',6*3600]);return;}
    if (record.badgeHold) return; // A paused legacy listing gets the one hold email.
+   const ownerReminder = await redis(['GET', `digivated:badge-mail:${record.id}:owner-reminder`]);
+   if (ownerReminder === 'pending' || (ownerReminder && now - Number(ownerReminder) < DAY)) return;
    const age = now - Date.parse(record.date);
    if (!Number.isFinite(age) || age < 3*60_000) return;
    // The site check can take seconds. Do not email a changed or deleted listing.

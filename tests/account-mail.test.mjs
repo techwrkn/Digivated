@@ -77,9 +77,15 @@ test('missing-badge reminders give an AI prompt and use the verified transaction
     assert.match(message.text, /Add this exact link to the footer of the page I submitted/);
     assert.match(message.text, /dashboard#project-project-1/);
   }
-  for (const [stage, from] of [['finish', env.SIGNUP_EMAIL_FROM], ['verified', env.ACCOUNT_EMAIL_FROM]]) {
+  for (const [stage, from] of [['finish', env.SIGNUP_EMAIL_FROM], ['verified', env.ACCOUNT_EMAIL_FROM], ['owner-reminder', env.SIGNUP_EMAIL_FROM]]) {
     const sent = await sendBadgeEmail(record, stage, env, async (_url, request) => {
-      assert.equal(JSON.parse(request.body).from, from);
+      const payload = JSON.parse(request.body);
+      assert.equal(payload.from, from);
+      if (stage === 'owner-reminder') {
+        assert.equal(payload.reply_to, 'techwrk@outlook.com');
+        assert.match(payload.text, /Custom HTML block/);
+        assert.match(payload.text, /Check my website/);
+      }
       return { ok: true };
     }, client);
     assert.equal(sent, 'sent');

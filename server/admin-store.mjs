@@ -230,9 +230,14 @@ end
 export const badgeFilters = ['verified', 'waiting', 'exception', 'unrecorded'];
 
 export const LIST_FILTERED = `${LAUNCH_STAGE_LUA}${OLD_ARCHIVE_LUA}${ADMIN_LIST_ROW}
-local function matches(record)
+local function matches(record, indexedAt)
   local status, stage, query, followUp, scope = ARGV[3], ARGV[4], ARGV[5], ARGV[6], ARGV[7]
   if (scope == 'active' and oldArchive(record)) or (scope == 'archives' and not oldArchive(record)) then return false end
+  local age, cutoff = ARGV[10], tonumber(ARGV[11])
+  if age and age ~= '' and cutoff then
+    local older = indexedAt and indexedAt > 0 and indexedAt < cutoff and launchStage(record) == 'badge'
+    if (age == 'older' and not older) or (age == 'current' and older) then return false end
+  end
   local live = record.status == 'approved' or record.status == 'featured'
   if status ~= '' and status ~= record.status and not (status == 'live' and live) then return false end
   if stage and stage ~= '' and launchStage(record) ~= stage then return false end
@@ -259,15 +264,16 @@ local function matches(record)
   return true
 end
 
-local ids = redis.call('ZREVRANGE', KEYS[1], ARGV[1], ARGV[1]+249)
+local ids = redis.call('ZREVRANGE', KEYS[1], ARGV[1], ARGV[1]+249, 'WITHSCORES')
 local rows = {}
 local scanned = 0
-for _, id in ipairs(ids) do
+for i = 1, #ids, 2 do
+  local id = ids[i]
   scanned = scanned + 1
   local raw = redis.call('GET', ARGV[2]..id)
   if raw then
     local ok, record = pcall(cjson.decode, raw)
-    if ok and type(record) == 'table' and matches(record) then
+    if ok and type(record) == 'table' and matches(record, tonumber(ids[i+1])) then
       table.insert(rows, listRow(record))
       if #rows == tonumber(ARGV[9] or 25) then break end
     end
@@ -275,13 +281,14 @@ for _, id in ipairs(ids) do
 end
 if #rows == 0 then return '{"rows":[],"scanned":'..scanned..'}' end
 return cjson.encode({rows=rows, scanned=scanned})`;
-export async function listRecords(redis, kind, offset = 0, status = '', stage = '', query = '', followUp = false, scope = '', badge = '') {
+export async function listRecords(redis, kind, offset = 0, status = '', stage = '', query = '', followUp = false, scope = '', badge = '', badgeAge = '') {
   const prefix = kind === 'submission' ? 'digivated:submission:' : `digivated:${kind}:`;
-  if (status || stage || query || followUp || scope || badge) {
+  if (status || stage || query || followUp || scope || badge || badgeAge) {
     const total=Number(await redis(['ZCARD',indexKey(kind)]));
     const items=[];let cursor=offset;
+    const cutoff = Date.now() - 14 * 86400_000;
     while(cursor<total&&items.length<25){
-      const data=JSON.parse(await redis(['EVAL',LIST_FILTERED,1,indexKey(kind),cursor,prefix,status,stage,query,followUp ? "1" : "0",scope,badge,25-items.length]));
+      const data=JSON.parse(await redis(['EVAL',LIST_FILTERED,1,indexKey(kind),cursor,prefix,status,stage,query,followUp ? "1" : "0",scope,badge,25-items.length,badgeAge,cutoff]));
       if(!data.scanned)break;
       cursor+=data.scanned;items.push(...data.rows.map(JSON.parse));
     }

@@ -10,7 +10,7 @@ const isBadgeHold = record => record.status === 'pending' && Boolean(record.badg
 const statusLabel = record => isBadgeHold(record) ? 'Badge hold' : record.status;
 let searchTimer;
 function clearSearchTimer() { clearTimeout(searchTimer); }
-const labels = { submission: 'Submissions', archive: 'Archives', resource: 'Articles', product: 'Products', comments: 'Comments', threads: 'Threads', carousel: 'Full carousels', accounts: 'Accounts' };
+const labels = { submission: 'Submissions', archive: 'Archives', resource: 'Articles', product: 'Products', comments: 'Comments', threads: 'Threads', accounts: 'Accounts' };
 const stageLabels = {
   review: 'Needs a look',
   badge: 'Badge missing',
@@ -57,7 +57,7 @@ function launchDetails(record) {
 function updatedLabel(date = new Date()) {
   return 'Updated ' + date.toLocaleTimeString(undefined, {hour:'2-digit', minute:'2-digit', second:'2-digit'});
 }
-const statusOptions = { submission: ['pending','approved','featured','rejected','archived'], archive: [], resource: ['draft','published','archived'], product: ['draft','published','archived'], comments: ['pending','approved','rejected'], threads: ['published','removed'], carousel: ['available'], accounts: ['verified','unverified','blocked'] };
+const statusOptions = { submission: ['pending','approved','featured','rejected','archived'], archive: [], resource: ['draft','published','archived'], product: ['draft','published','archived'], comments: ['pending','approved','rejected'], threads: ['published','removed'], accounts: ['verified','unverified','blocked'] };
 const element = (tag, text, className) => { const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node; };
 function message(text, editor = false) { const node = $(editor ? 'owner-editor-status' : 'owner-status'); node.textContent = text; }
 function signedOut() { clearSearchTimer(); state.followUpDirty = false; $('owner-follow-up-editor').replaceChildren(); state.request++;state.overviewRequest++; state.csrf = ''; state.items = []; state.record = null; state.dirty = false; $('owner-editor').close(); $('owner-fields').replaceChildren(); $('owner-private-details').replaceChildren(); $('owner-list').replaceChildren();document.querySelectorAll('[data-overview-number]').forEach(n=>n.textContent='0');$('owner-activity-chart').replaceChildren();$('owner-pipeline').replaceChildren(); $('owner-dashboard').hidden = true; $('owner-login').hidden = false; $('owner-logout').hidden = true; }
@@ -87,18 +87,19 @@ function filters() {
   $('owner-project-queues').hidden = state.kind !== 'submission';
   $('owner-badge-filter').hidden = !isProject();
   $('owner-badge').value = '';
+  state.olderBadgeDrafts = false;
   const select = $('owner-filter'); select.replaceChildren(new Option('All statuses',''));
   if (state.kind === 'submission') select.add(new Option('Live (approved or featured)', 'live'));
   $('owner-status-filter').hidden = state.kind === 'archive';
   statusOptions[state.kind].filter(status => state.kind !== 'submission' || status !== 'archived').forEach(status => select.add(new Option(status[0].toUpperCase()+status.slice(1),status)));
   $('owner-guest-comments').hidden = state.kind !== 'comments';
-  $('owner-create').hidden = isProject() || state.kind === 'comments' || state.kind === 'threads' || state.kind === 'carousel' || state.kind === 'accounts';
+  $('owner-create').hidden = isProject() || state.kind === 'comments' || state.kind === 'threads' || state.kind === 'accounts';
   $('owner-create').textContent = state.kind === 'resource' ? 'New article' : 'New product';
   $('owner-search-note').hidden = state.kind !== 'accounts';
   $('owner-search-label').textContent = state.kind === 'accounts' ? 'Search loaded accounts' : searchableKinds.includes(state.kind) ? 'Search all ' + labels[state.kind].toLowerCase() : 'Search loaded items';
   $('owner-search').placeholder = state.kind === 'accounts' ? 'Email or account ID' : 'Name, title, or creator';
   $('owner-content-title').textContent=labels[state.kind];
-  $('owner-content-description').textContent={submission:'Review incoming projects and manage live listings.',archive:'Review archived listings and older projects paused for badge verification.',resource:'Write and manage articles. Drafts stay private until published.',product:'Manage product listings and drafts.',threads:'Remove, restore or pin forum threads. Comments inside threads are moderated under Comments.',comments:'Review comments and feedback with their publication permissions.',carousel:'Read every slide and reference. Owner access includes the full member carousels.',accounts:'Find accounts and manage sign-in access.'}[state.kind];
+  $('owner-content-description').textContent={submission:'Review incoming projects and manage live listings.',archive:'Review archived listings and older projects paused for badge verification.',resource:'Write and manage articles. Drafts stay private until published.',product:'Manage product listings and drafts.',threads:'Remove, restore or pin forum threads. Comments inside threads are moderated under Comments.',comments:'Review comments and feedback with their publication permissions.',accounts:'Find accounts and manage sign-in access.'}[state.kind];
 }
 function panel(name){
  state.panel=name;
@@ -135,13 +136,14 @@ const projectQueues = {
   waiting: ['', '', 'waiting', ''],
   verified: ['', '', 'verified', ''],
   'follow-up': ['', '', '', '1'],
+  older: ['', '', 'waiting', ''],
 };
 const queueFields = ['owner-filter', 'owner-stage', 'owner-badge', 'owner-follow-up'];
 
 function renderList() {
   for (const button of $('owner-project-queues').querySelectorAll('button')) {
     const values = projectQueues[button.dataset.projectQueue];
-    button.setAttribute('aria-pressed', String(queueFields.every((id, index) => $(id).value === values[index])));
+    button.setAttribute('aria-pressed', String(state.olderBadgeDrafts === (button.dataset.projectQueue === 'older') && queueFields.every((id, index) => $(id).value === values[index])));
   }
   const query = searchableKinds.includes(state.kind) ? '' : $('owner-search').value.trim().toLowerCase(); const status = $('owner-filter').value;
   const matchesStatus = r => !status || (status === 'live'
@@ -174,10 +176,6 @@ function renderList() {
         catch(error){button.disabled=false;message(errorText(error));}
       });
       row.append(copy,button);list.append(row);continue;
-    }
-    if(state.kind==='carousel'){
-      copy.append(element('span','Owner access','tag'),element('h2',record.title),element('p',`${record.slideCount} slides · ${record.summary}`,'quiet'));
-      const read=element('a','Read full carousel','button');read.href=`/api/admin?action=preview&kind=carousel&id=${encodeURIComponent(record.id)}`;read.target='_blank';read.rel='noopener';row.append(copy,read);list.append(row);continue;
     }
     if(state.kind==='comments'){
       const packetFeedback=record.purpose==='packet-feedback';
@@ -224,15 +222,34 @@ function renderList() {
       const badge = element('button', 'Check badge…', 'button');
       badge.type = 'button';
       badge.addEventListener('click', () => openRecord(record.id, 'owner-check-badge'));
-      actions.append(badge);
+      const reminder = element('button', '✉', 'button owner-nudge');
+      reminder.type = 'button';
+      reminder.title = 'Send badge reminder';
+      reminder.setAttribute('aria-label', `Send badge reminder for ${record.name}`);
+      reminder.addEventListener('click', async () => {
+        if (!confirm(`Send ${record.name}’s maker an email with badge instructions?`)) return;
+        reminder.disabled = true;
+        message('Checking the website before sending…');
+        try {
+          await api('', { action: 'remind-project-badge', id: record.id });
+          reminder.textContent = '✓';
+          reminder.title = 'Reminder sent';
+          reminder.setAttribute('aria-label', `Badge reminder sent for ${record.name}`);
+          message('Badge reminder sent.');
+        } catch (error) {
+          reminder.disabled = false;
+          message(errorText(error));
+        }
+      });
+      actions.append(badge, reminder);
     }
     row.append(copy,actions); list.append(row);
   }
   const loadedLabel = state.kind === 'archive' ? 'archived projects' : state.kind === 'accounts' ? `account${state.items.length === 1 ? '' : 's'}` : labels[state.kind].toLowerCase();
   $('owner-count').textContent = state.kind==='accounts' ? `${Number.isSafeInteger(state.accountTotal) ? state.accountTotal.toLocaleString() + ' total accounts · ' : ''}${items.length} shown · ${state.items.length} loaded` : state.kind==='submission' ? `${state.items.filter(item=>item.status==='pending').length} pending · ${items.length} shown · ${state.items.length} submissions loaded` : `${items.length} shown · ${state.items.length} ${loadedLabel} loaded`;
   $('owner-empty').hidden = items.length > 0;
-  $('owner-empty').querySelector('h2').textContent=state.kind==='carousel'?'No full carousels found.':state.kind==='accounts'?'No accounts found in this page.':state.kind==='archive'?'No archived projects found.':'No items found.';
-  $('owner-empty').querySelector('p').textContent=state.kind==='carousel'?'Published carousels will appear here automatically. If you just added one, choose Refresh.':state.kind==='accounts'?'Clear filters or load more accounts.':state.kind==='archive'?'Archived listings and badge holds appear here.':'New submissions and saved content will appear here.'; $('owner-more').hidden = state.next === null;
+  $('owner-empty').querySelector('h2').textContent=state.kind==='accounts'?'No accounts found in this page.':state.kind==='archive'?'No archived projects found.':'No items found.';
+  $('owner-empty').querySelector('p').textContent=state.kind==='accounts'?'Clear filters or load more accounts.':state.kind==='archive'?'Archived listings and badge holds appear here.':'New submissions and saved content will appear here.'; $('owner-more').hidden = state.next === null;
 }
 async function load(more = false, quiet = false) {
   clearSearchTimer();
@@ -245,10 +262,11 @@ async function load(more = false, quiet = false) {
     const stage = kind === 'submission' ? $('owner-stage').value : '';
     const query = searchableKinds.includes(kind) ? $('owner-search').value.trim() : '';
     const followUp = kind === 'submission' && $('owner-follow-up').value === '1';
-    const scope = kind === 'archive' ? '&scope=archives' : kind === 'submission' ? '&scope=active' : '';
+    const scope = kind === 'archive' ? '&scope=archives' :
+      kind === 'submission' ? '&scope=active&badgeAge=' + (state.olderBadgeDrafts ? 'older' : 'current') : '';
     const badge = isProject() ? $('owner-badge').value : '';
     const extraFilters = (badge ? '&badge=' + encodeURIComponent(badge) : '') + scope + (query ? '&q=' + encodeURIComponent(query) : '') + (followUp ? '&followUp=1' : '');
-    const data = await api(kind==='accounts'?`?action=accounts&page=${more ? state.next : 1}`:kind==='carousel'?`?action=carousels&offset=${more ? state.next : 0}`:kind==='comments'?`?action=comments&offset=${more ? state.next : 0}`:kind==='threads'?`?action=threads&offset=${more ? state.next : 0}`:`?action=list&kind=${recordKind(kind)}&offset=${more ? state.next : 0}${status?'&status='+encodeURIComponent(status):''}${stage?'&stage='+encodeURIComponent(stage):''}${extraFilters}`);
+    const data = await api(kind==='accounts'?`?action=accounts&page=${more ? state.next : 1}`:kind==='comments'?`?action=comments&offset=${more ? state.next : 0}`:kind==='threads'?`?action=threads&offset=${more ? state.next : 0}`:`?action=list&kind=${recordKind(kind)}&offset=${more ? state.next : 0}${status?'&status='+encodeURIComponent(status):''}${stage?'&stage='+encodeURIComponent(stage):''}${extraFilters}`);
     if (request !== state.request) return;
     state.items = more ? [...new Map([...state.items,...data.items].map(item=>[item.id,item])).values()] : data.items;
     state.next = data.next;
@@ -351,11 +369,15 @@ function reloadProjectList() {
 }
 for (const button of $('owner-project-queues').querySelectorAll('button')) {
   button.addEventListener('click', () => {
+    state.olderBadgeDrafts = button.dataset.projectQueue === 'older';
     queueFields.forEach((id, index) => { $(id).value = projectQueues[button.dataset.projectQueue][index]; });
     reloadProjectList();
   });
 }
-$('owner-badge').addEventListener('change', reloadProjectList);
+$('owner-badge').addEventListener('change', () => {
+  state.olderBadgeDrafts = false;
+  reloadProjectList();
+});
 for (const [value, label] of Object.entries(stageLabels)) $('owner-stage').add(new Option(label, value));
 $('owner-stage').addEventListener('change', () => {
   if ($('owner-stage').value) $('owner-filter').value = 'pending';
