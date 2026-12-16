@@ -1,6 +1,6 @@
 # Email templates
 
-App-generated emails use the shared Digivated layout in `server/email-layout.mjs` and include a plain-text version.
+App-generated emails use the shared Digivated layout in `server/email-layout.mjs`, include a plain-text version and end with the founder signature (`SIGNATURE` in that file; images in `public/email/`).
 Verification emails keep the code in a single selectable text block.
 
 The `supabase-*.html` files are the same look for Supabase Auth's own emails.
@@ -15,4 +15,4 @@ Paste each into Supabase → Authentication → Email Templates:
 
 Regenerate them after changing the layout with `node scripts/render-auth-emails.mjs`.
 
-`digivated-builder-introduction.html` is a one-off outreach email.
+`digivated-builder-introduction.html` is a one-off outreach email, also written by that script. Replace `[Business mailing address]` before sending it.

@@ -2,14 +2,13 @@
 import Platform from '../layouts/Platform.astro';
 import '../styles/pages/content.css';
 import UiIcon from '../components/UiIcon.astro';
-import { PLANS } from '../lib/plans.mjs';
 import { contactEmail, contactEmailHref } from '../lib/contact.mjs';
 ---
-<Platform title="About our free launch site for indie makers" description="Digivated is a free launch platform for independent builders. Publish a product, get feedback, and launch instantly or schedule for 9 AM Eastern.">
+<Platform title="About The Wall, the indie leaderboard" description="Digivated runs The Wall, an open leaderboard for indie products: launch free or for $1, climb at $0.10 a point or earn points free. Ties go to the earlier listing.">
   <article class="about-page" aria-labelledby="about-title">
     <header class="about-intro">
       <h1 id="about-title">About Digivated</h1>
-      <p>Digivated is a free launch platform for independent builders. Share what you made and hear from people who try it.</p>
+      <p>Digivated runs The Wall, an open leaderboard for indie products. Every place is earned or paid for in the open, at $0.10 a point.</p>
     </header>
 
     <dl data-loading class="about-facts" data-about-totals aria-label="Launch board at a glance">
@@ -32,9 +31,9 @@ import { contactEmail, contactEmailHref } from '../lib/contact.mjs';
       </section>
 
       <section aria-labelledby="about-how">
-        <h2 id="about-how"><span class="about-icon"><UiIcon name="layers" size={16}/></span>How launches work</h2>
-        <p><a href="/launch">Launch {PLANS.free.limit} project free</a> with a verified <a href="/badges">badge</a>. Go live right away or pick a date for 9 AM Eastern. Track it in your <a href="/dashboard">dashboard</a>. Every live launch page gives your site a <a href="/faq#backlink">dofollow backlink</a>.</p>
-        <p>Prefer to skip the badge? <a href="/pricing">Starter</a> covers {PLANS.starter.limit} projects for ${PLANS.starter.priceUSD} once. <a href="/pricing">Pro</a> covers unlimited projects for ${PLANS.member.priceUSD} once.</p>
+        <h2 id="about-how"><span class="about-icon"><UiIcon name="layers" size={16}/></span>How The Wall works</h2>
+        <p><a href="/submit">Submit your product</a> to the free queue, which releases one launch a day, or go live now with Instant Launch for $1. Products rank by points: Today LIVE counts today’s points and All-time counts every point. Ties go to the earlier listing.</p>
+        <p>Points cost $0.10 each, and you can earn them free from referral visitors, verified reviews, your site badge and the Discovery Streak. See <a href="/pricing">pricing</a> and the <a href="/faq">FAQ</a>.</p>
       </section>
 
       <section aria-labelledby="about-contact">
@@ -45,7 +44,7 @@ import { contactEmail, contactEmailHref } from '../lib/contact.mjs';
       <section aria-labelledby="editorial-policy">
         <h2 id="editorial-policy"><span class="about-icon"><UiIcon name="layers" size={16}/></span>Editorial policy</h2>
         <p>Makers write their own listings. Try a product before you rely on its claims.</p>
-        <p>We label Pro launches and sponsored Spots. For 24 hours after the weekly reset, listings rotate hourly and vote counts stay hidden.</p>
+        <p>Every product’s score breakdown shows which points were bought and which were earned. Sponsor slots are labeled and never change leaderboard ranks.</p>
         <p>Each <a href="/news">news summary</a> links to the original publisher.</p>
         <p>To report a mistake or a listing that breaks the <a href="/terms">Terms</a>, email <a href={contactEmailHref}>{contactEmail}</a>.</p>
       </section>

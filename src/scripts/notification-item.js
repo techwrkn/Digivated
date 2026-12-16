@@ -1,7 +1,7 @@
 // One notification row, shared by the header preview and the Notifications page.
 import { cardIconMarkup } from '../lib/card-icons.mjs';
 // Each kind of notification gets a matching icon from the site set.
-const NOTE_ICON = { reply: 'comment', feedback: 'message', upvote: 'like', follow: 'profile', message: 'mail', launch: 'sparkle', award: 'sparkle', approved: 'check', scheduled: 'clock' };
+const NOTE_ICON = { reply: 'comment', feedback: 'message', upvote: 'like', follow: 'profile', message: 'mail', launch: 'sparkle', award: 'sparkle', approved: 'check', scheduled: 'clock', wall: 'rocket' };
 const el = (tag, text, className) => { const node = document.createElement(tag); if (text != null) node.textContent = text; if (className) node.className = className; return node; };
 
 export function relativeTime(value) {

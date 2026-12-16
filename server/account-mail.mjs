@@ -13,7 +13,7 @@ const updates = {
   approved: record => ({
     subject: `${record.name || 'Your project'} is live on Digivated`,
     label: 'DIGIVATED / LIVE', title: 'Your project is live',
-    paragraphs: [`${record.name || 'Your project'} is now public on Digivated and in this week’s launches.`, 'Share your listing with people who’d try it. Upvotes and comments help decide this week’s podium.'],
+    paragraphs: [`${record.name || 'Your project'} is now public in the Digivated directory.`, 'Share your listing with people who’d try it. Upvotes and comments help more people find it.'],
     cta: { label: 'View your listing', href: listing(record) },
     after: ['Your dashboard shows views, visits, upvotes and comments as they come in.'],
   }),

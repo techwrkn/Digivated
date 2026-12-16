@@ -100,11 +100,12 @@ test('titles and descriptions end on whole phrases and fit search results', () =
   assert.doesNotMatch(category, /…|, and |including\.$/);
 });
 
-test('the FAQ, its schema source and the AI site guide say the link is dofollow', () => {
+test('the FAQ, its schema source and the AI site guide agree on which listings get a dofollow link', () => {
   const answer = faq.find(item => item.id === 'backlink');
   assert.match(answer.question, /dofollow backlink/);
-  assert.match(answer.answer, /dofollow link, on every plan/);
+  assert.match(answer.answer, /Instant Launch.*direct dofollow link/);
+  assert.match(answer.answer, /Free listings link through Digivated’s referral redirect/);
   assert.match(answer.answer, /can’t guarantee traffic/);
-  assert.match(renderLlmsTxt(), /dofollow link, on every plan/);
-  assert.match(readFileSync(new URL('../src/components/MembershipOffer.astro', import.meta.url), 'utf8'), /Dofollow backlink on every plan/);
+  assert.match(renderLlmsTxt(), /Paid listings link to the maker’s site with a dofollow link; free listings use a tracked nofollow link/);
+  assert.match(readFileSync(new URL('../src/pages/pricing.astro', import.meta.url), 'utf8'), /Dofollow link to your site/);
 });

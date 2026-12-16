@@ -1,0 +1,129 @@
+import { readFile } from 'node:fs/promises';
+import { escapeHtml } from '../src/lib/news-story.mjs';
+import { siteSchema } from '../src/lib/site-schema.mjs';
+import { socialProfiles } from '../src/data/site-navigation.mjs';
+import { SLUG, rows, v2db, v2dbConfig } from './v2-store.mjs';
+
+const origin = 'https://digivated.com';
+// Literal paths so Vercel's file tracing bundles both templates with the function.
+const loaders = {
+  product: () => readFile(new URL('./generated/wall-product.html', import.meta.url), 'utf8'),
+  archive: () => readFile(new URL('./generated/wall-archive.html', import.meta.url), 'utf8'),
+};
+
+export function trimText(value, limit = 160) {
+  const text = String(value ?? '').replace(/\s+/g, ' ').trim();
+  if (text.length <= limit) return text;
+  const cut = text.slice(0, limit - 1);
+  return (cut.slice(0, cut.lastIndexOf(' ')) || cut).replace(/[\s,.;:–—-]+$/, '') + '…';
+}
+
+const validDate = date => /^\d{4}-\d{2}-\d{2}$/.test(date || '') && Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
+const validSlug = slug => typeof slug === 'string' && slug.length <= 80 && SLUG.test(slug);
+
+export function wallTarget(pathname) {
+  const product = /^\/p\/([^/]+)\/?$/.exec(pathname)?.[1];
+  if (product) return { kind: 'product', key: decodeURIComponent(product) };
+  const day = /^\/daily\/([^/]+)\/?$/.exec(pathname)?.[1];
+  if (day) return { kind: 'archive', key: day };
+  return null;
+}
+
+// The pages are static templates the browser fills in. Filling the head and the
+// first screen here gives search engines, AI crawlers and link previews the real page.
+function setHead(html, { title, description, canonical, schema, indexable }) {
+  html = html.replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(title)}</title>`)
+    .replace(/<link\b[^>]*rel="canonical"[^>]*>/, () => `<link rel="canonical" href="${escapeHtml(canonical)}">`)
+    .replace(/<meta\b[^>]*(?:name|property)="(description|og:description|twitter:description|og:title|twitter:title|og:url)"[^>]*>/g,
+      (tag, key) => `<meta ${key.startsWith('og:') ? 'property' : 'name'}="${key}" content="${escapeHtml(key === 'og:url' ? canonical : key.endsWith('title') ? title : description)}">`)
+    .replace(/<meta\b[^>]*name="robots"[^>]*>/g, '');
+  if (schema) html = html.replace(/(<script type="application\/ld\+json">)[\s\S]*?(<\/script>)/, (_, start, end) => start + JSON.stringify(schema).replace(/</g, '\\u003c') + end);
+  if (!indexable) html = html.replace('</head>', '<meta name="robots" content="noindex,follow"></head>');
+  return html;
+}
+
+export function renderProductPage(html, product) {
+  if (!product) return setHead(html, { title: 'Product not found · Digivated', description: 'This product is not on The Wall.', canonical: `${origin}/`, indexable: false })
+    .replace(/(<p\b[^>]*data-product-status[^>]*>)[^<]*(<\/p>)/, (_, open, close) => `${open}This product isn’t on The Wall. <a href="/">Browse The Wall →</a>${close}`);
+  const canonical = `${origin}/p/${product.slug}`;
+  const title = `${product.name}: ${trimText(product.tagline, 70)}`;
+  const description = trimText([product.tagline, product.description].filter(Boolean).join('. ').replace(/\.\./g, '.'), 160);
+  const schema = siteSchema({ path: `/p/${product.slug}`, title, description, canonicalUrl: canonical, breadcrumb: product.name, showBreadcrumb: true, socialProfiles });
+  schema['@graph'].push({
+    '@type': 'SoftwareApplication',
+    '@id': `${canonical}#product`,
+    name: product.name,
+    description: trimText(product.description || product.tagline, 500),
+    url: product.url,
+    applicationCategory: 'BusinessApplication',
+    ...(product.logo_url ? { image: product.logo_url } : {}),
+    ...(product.launched_at ? { datePublished: product.launched_at } : {}),
+    ...(product.rating_count > 0 ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: Number(product.rating_avg), ratingCount: product.rating_count, bestRating: 5, worstRating: 1 } } : {}),
+    mainEntityOfPage: { '@id': `${canonical}#webpage` },
+  });
+  return setHead(html, { title: `${title} · Digivated`, description, canonical, schema, indexable: true })
+    .replace(/(<div\b[^>]*data-product-heading[^>]*>)\s*<h1\b[^>]*>[^<]*<\/h1>/, (_, open) => `${open}<h1>${escapeHtml(product.name)}</h1>`)
+    .replace(/(<p\b[^>]*data-product-status[^>]*>)[^<]*(<\/p>)/, (_, open, close) => open + escapeHtml(product.tagline) + close)
+    .replace(/(<p\b[^>]*data-description[^>]*>)(<\/p>)/, (_, open, close) => open + escapeHtml(product.description || product.tagline) + close);
+}
+
+export function renderArchivePage(html, date, snapshot) {
+  const canonical = `${origin}/daily/${date}`;
+  if (!snapshot) return setHead(html, { title: `No snapshot for ${date} · Digivated`, description: 'Daily Today LIVE leaderboards from The Wall.', canonical, indexable: false })
+    .replace(/(<p\b[^>]*data-archive-status[^>]*>)[^<]*(<\/p>)/, (_, open, close) => `${open}No snapshot was recorded for ${escapeHtml(date)}.${close}`);
+  const ranked = Array.isArray(snapshot.rankings) ? snapshot.rankings.filter(item => item && validSlug(item.slug)) : [];
+  const top = ranked.slice(0, 3).map((item, index) => `#${index + 1} ${item.name}`).join(', ');
+  const title = `Top indie products on ${date}`;
+  const description = trimText(ranked.length
+    ? `The Wall’s Today LIVE leaderboard for ${date} UTC, frozen at midnight: ${top}.`
+    : `The Wall’s Today LIVE leaderboard for ${date} UTC. No products earned points that day.`, 160);
+  const schema = siteSchema({ path: `/daily/${date}`, title, description, canonicalUrl: canonical, pageType: 'CollectionPage', breadcrumb: date, showBreadcrumb: true, socialProfiles });
+  if (ranked.length) schema['@graph'].push({
+    '@type': 'ItemList', '@id': `${canonical}#list`, name: title, numberOfItems: ranked.length,
+    itemListElement: ranked.slice(0, 50).map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: item.name, url: `${origin}/p/${item.slug}` })),
+  });
+  const list = ranked.length
+    ? `<ol class="wall-list">${ranked.map((item, index) => `<li class="wall-archive-row"><span>#${index + 1}</span><a href="/p/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a><strong>${Number(item.points) || 0} pts</strong></li>`).join('')}</ol>`
+    : '<p class="wall-note">No products earned points on this date.</p>';
+  return setHead(html, { title: `${title} · Digivated`, description, canonical, schema, indexable: true })
+    .replace(/(<h1\b[^>]*>)Daily Archive(<span)/, (_, open, rest) => `${open}${escapeHtml(date)}${rest}`)
+    .replace(/(<div\b[^>]*data-archive-results[^>]*>)(<\/div>)/, (_, open, close) => open + list + close);
+}
+
+export function makeWallPageHandler(deps = {}) {
+  return async (req, res) => {
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    if (!['GET', 'HEAD'].includes(req.method)) { res.statusCode = 405; res.setHeader('Allow', 'GET, HEAD'); res.end(); return; }
+    const url = new URL(req.url, origin);
+    const fromQuery = url.searchParams.get('slug') ? { kind: 'product', key: url.searchParams.get('slug') } : url.searchParams.get('date') ? { kind: 'archive', key: url.searchParams.get('date') } : null;
+    const target = wallTarget(url.pathname) || fromQuery;
+    const kind = target?.kind === 'archive' ? 'archive' : 'product';
+    const html = deps.template?.[kind] ?? await loaders[kind]();
+    const env = deps.env || process.env;
+    // Without the database (local previews) the browser loads everything itself.
+    if (!deps.db && !v2dbConfig(env)) { res.setHeader('Cache-Control', 'no-store'); res.statusCode = 200; res.end(req.method === 'HEAD' ? '' : html); return; }
+    let body, status = 200;
+    try {
+      const db = deps.db || v2db(env);
+      if (kind === 'archive') {
+        const snapshot = validDate(target?.key) ? await rows(db.from('daily_snapshots').select('snapshot_date,rankings').eq('snapshot_date', target.key).maybeSingle()) : null;
+        if (!snapshot) status = 404;
+        body = renderArchivePage(html, validDate(target?.key) ? target.key : 'unknown', snapshot);
+      } else {
+        const product = validSlug(target?.key) ? await rows(db.from('listings').select('slug,name,tagline,description,url,logo_url,status,launched_at,rating_avg,rating_count').eq('slug', target.key).maybeSingle()) : null;
+        const live = product?.status === 'active' ? product : null;
+        // Queued listings are still shown to their owner by the browser script, so the page keeps its template.
+        if (!live) status = 404;
+        body = renderProductPage(html, live);
+      }
+    } catch {
+      // A database hiccup should not take the page down: the browser script retries the load.
+      status = 200; body = html; res.setHeader('Cache-Control', 'no-store');
+    }
+    res.statusCode = status;
+    if (!res.getHeader('Cache-Control')) res.setHeader('Cache-Control', status === 200 ? 'public, max-age=0, s-maxage=120, stale-while-revalidate=600' : 'no-store');
+    if (status !== 200) res.setHeader('X-Robots-Tag', 'noindex, follow');
+    res.end(req.method === 'HEAD' ? '' : body);
+  };
+}

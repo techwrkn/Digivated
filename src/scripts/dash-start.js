@@ -1,5 +1,5 @@
 // "Get started" checklist on the dashboard. Reads only what the page already shows
-// (project totals and the header's points count), so it adds no requests.
+// (project totals, the Wall panel and the header's points count), so it adds no requests.
 const box = document.getElementById('dash-start');
 const signedIn = document.getElementById('account-signed-in');
 const totals = document.getElementById('launch-totals');
@@ -10,10 +10,11 @@ if (box && signedIn && totals) {
   const number = node => { const value = Number(String(node?.textContent || '').replace(/[^\d]/g, '')); return Number.isFinite(value) ? value : 0; };
   const dismissed = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } };
   const update = () => {
-    const ready = !signedIn.hidden && !totals.hidden && !(browserNote && !browserNote.hidden) && !dismissed();
+    const ready = !signedIn.hidden && !(browserNote && !browserNote.hidden) && !dismissed();
+    const wall = name => number(document.querySelector(`[data-wall-stat="${name}"]`));
     const done = {
-      launch: number(totals.querySelector('[data-count="total"]')) > 0,
-      live: number(totals.querySelector('[data-count="live"]')) > 0,
+      launch: number(totals.querySelector('[data-count="total"]')) > 0 || wall('live') + wall('queued') > 0,
+      live: number(totals.querySelector('[data-count="live"]')) > 0 || wall('live') > 0,
       feedback: number(document.getElementById('header-menu-points')) > 0,
     };
     let count = 0;
@@ -37,6 +38,7 @@ if (box && signedIn && totals) {
   watch(signedIn, { attributes: true, attributeFilter: ['hidden'] });
   watch(totals, { attributes: true, attributeFilter: ['hidden'], subtree: true, childList: true, characterData: true });
   watch(browserNote, { attributes: true, attributeFilter: ['hidden'] });
+  watch(document.getElementById('dash-wall'), { attributes: true, subtree: true, childList: true, characterData: true });
   watch(document.getElementById('header-menu-points'), { attributes: true, childList: true, characterData: true, subtree: true });
   update();
 }

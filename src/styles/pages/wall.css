@@ -38,6 +38,9 @@
 .wall-account{display:flex;align-items:center;gap:6px}
 .wall-wallet,.wall-signin{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:999px;font:inherit;font-size:13px;font-weight:500;color:var(--wall-ink-2);text-decoration:none;white-space:nowrap;cursor:pointer;background:none;border:1px solid transparent;font-variant-numeric:tabular-nums;transition:background .15s,border-color .15s}
 .wall-wallet{border-color:var(--wall-line-2);background:#fff}
+.wall-bell{position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:999px;color:var(--wall-ink-2);text-decoration:none;transition:background .15s}
+.wall-bell:hover{background:var(--wall-soft-2);color:var(--wall-ink)}
+.wall-bell-count{position:absolute;top:2px;right:0;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--wall-accent);color:#fff;font-size:10px;font-weight:600;line-height:16px;text-align:center;font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px #fff}
 .wall-wallet.is-signed-in{border-color:#d6defa;background:var(--wall-tint);color:var(--wall-strong)}
 .wall-wallet:hover,.wall-signin:hover{background:var(--wall-soft)}
 .wall-menu-trigger{display:none}
@@ -543,3 +546,53 @@ form.wall-section{max-width:none;margin-top:4px}
 @media (prefers-reduced-motion:reduce){
   .wall-body *,.wall-body *::before,.wall-body *::after{animation:none!important;transition:none!important}
 }
+
+/* Account pages (dashboard, notifications, settings) inside The Wall's shell. */
+.wall-account-page .wall-community-main{margin-block:32px 64px}
+.wall-account-page .page-intro h1,.wall-account-page .settings-masthead h1{font-size:clamp(28px,4vw,34px);letter-spacing:-.03em}
+.dash-wall{margin:0 0 28px}
+.dash-wall-stats{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 6px;border:1px solid var(--wall-line);border-radius:12px;overflow:hidden}
+.dash-wall-stats>div{position:relative;padding:12px 16px;border-left:1px solid var(--wall-line)}
+.dash-wall-stats>div:first-child{border-left:0}
+.dash-wall-stats dt{font-size:12px;color:var(--wall-muted)}
+.dash-wall-stats dd{margin:2px 0 0;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--wall-ink)}
+.dash-wall-topup{position:absolute;top:12px;right:12px;height:26px;padding:0 10px;border:1px solid var(--wall-line-2);border-radius:999px;background:#fff;font:inherit;font-size:12px;font-weight:500;color:var(--wall-ink-2);cursor:pointer}
+.dash-wall-topup:hover{background:var(--wall-soft)}
+.dash-wall-list{margin:0;padding:0;list-style:none}
+.dash-wall-row{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--wall-line)}
+.dash-wall-row .wall-icon{width:36px;height:36px;flex:none}
+.dash-wall-copy{display:flex;flex-direction:column;min-width:0;flex:1}
+.dash-wall-copy a,.dash-wall-copy b{font-weight:600;color:var(--wall-ink);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dash-wall-copy a:hover{text-decoration:underline}
+.dash-wall-copy small{font-size:13px;color:var(--wall-muted);font-variant-numeric:tabular-nums}
+.dash-wall-tags{display:flex;gap:6px}
+.dash-wall-tags em{font-style:normal;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--wall-soft-2);color:var(--wall-ink-2)}
+.dash-wall-tags em.is-live{background:#e8f7f0;color:#0b7a4b}
+.dash-wall-tags em.is-queued{background:var(--wall-tint);color:var(--wall-strong)}
+.dash-wall-manage{font-size:13px;font-weight:500;color:var(--wall-ink-2);text-decoration:none;padding:6px 10px;border-radius:8px}
+.dash-wall-manage:hover{background:var(--wall-soft)}
+.dash-wall-empty{margin:10px 0 0;font-size:14px;color:var(--wall-muted)}
+.dash-wall-empty a{color:var(--wall-ink);font-weight:500}
+@media (max-width:560px){.dash-wall-tags{display:none}.dash-wall-stats dd{font-size:17px}.dash-wall-topup{position:static;margin-top:6px}}
+.wall-account-page .notifications-layout:not([hidden]){grid-template-columns:1fr}
+.wall-account-page .notifications-jumps{position:static}
+/* Cookie consent on Wall layout pages (Platform pages style it in the design system). */
+.wall-body .dg-consent{position:fixed;right:16px;bottom:16px;z-index:300;width:min(360px,calc(100vw - 32px));padding:16px;border:1px solid var(--wall-line);border-radius:14px;background:#fff;box-shadow:var(--wall-shadow-lg)}
+.wall-body .dg-consent-title{margin:0 0 4px;font-weight:600;font-size:14px}
+.wall-body .dg-consent-text{margin:0 0 12px;color:var(--wall-muted);font-size:13.5px;line-height:1.5}
+.wall-body .dg-consent-text a{color:var(--wall-ink)}
+.wall-body .dg-consent-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wall-body .dg-consent-actions button{height:36px;border-radius:999px;font:inherit;font-size:13.5px;font-weight:600;border:1px solid var(--wall-line-2);background:#fff;color:var(--wall-ink);cursor:pointer}
+.wall-body .dg-consent-actions .dg-consent-accept{background:var(--wall-ink);border-color:var(--wall-ink);color:#fff}
+@media (max-width:560px){.wall-body .dg-consent{left:12px;right:12px;width:auto;bottom:12px}}
+/* Pricing */
+.wall-price-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:8px 0 28px}
+.wall-price-card{display:flex;flex-direction:column;gap:10px;padding:20px;border:1px solid var(--wall-line);border-radius:14px;background:#fff;box-shadow:var(--wall-shadow)}
+.wall-price-card h2{margin:0;font-size:15px;font-weight:600}
+.wall-price-card ul{margin:0 0 6px;padding-left:18px;color:var(--wall-ink-2);font-size:14px;line-height:1.55;flex:1}
+.wall-price-card .wall-btn{justify-content:center}
+.wall-price-pick{border-color:var(--wall-accent);box-shadow:0 0 0 1px var(--wall-accent),var(--wall-shadow-lg)}
+.wall-price{margin:0;color:var(--wall-muted);font-size:14px}.wall-price b{font-size:30px;letter-spacing:-.02em;color:var(--wall-ink);font-variant-numeric:tabular-nums;margin-right:4px}
+.wall-section .wall-price-extras{display:grid;grid-template-columns:1fr;gap:0;margin:0}.wall-section .wall-price-extras div{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--wall-line)}.wall-section .wall-price-extras div:first-child{border-top:0;padding-top:4px}.wall-section .wall-price-extras dt{font-weight:600;font-size:14px;color:var(--wall-ink)}.wall-section .wall-price-extras dd{margin:0;font:inherit;font-size:14px;line-height:1.55;color:var(--wall-ink-2);text-align:left}
+.wall-price-faq{border-top:1px solid var(--wall-line);padding:12px 0}.wall-price-faq summary{cursor:pointer;font-weight:600}.wall-price-faq p{margin:8px 0 0;color:var(--wall-ink-2);line-height:1.6}
+@media (max-width:760px){.wall-price-grid{grid-template-columns:1fr}.wall-section .wall-price-extras div{grid-template-columns:1fr;gap:2px}}

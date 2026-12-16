@@ -1,6 +1,7 @@
 import { checkBadge } from './v2-badge.mjs';
 import { importLegacy } from './v2-import.mjs';
 import { LISTING_BODY_LIMIT, logoImage, storeLogo } from './v2-logo.mjs';
+import { notifyExpiring, notifyReleased, notifyWallEvent } from './v2-notify.mjs';
 import { redisClient } from './submissions.mjs';
 import { isPublicProfile } from './profile-visibility.mjs';
 import { account, action, CATEGORIES, endpoint, inputBody, listingFields, rows, safeEqual, SLUG, urlField, UUID, V2Error, v2db, visitorHash } from './v2-store.mjs';
@@ -117,7 +118,9 @@ export const handleListings = endpoint('POST', async req => {
   const fields = listingFields({ ...body, logo: undefined });
   const image = logoImage(body.logoImage);
   const db = v2db();
-  return { listing: await action(db, 'submit', user.id, { ...fields, logo: await storeLogo(db, image) }) };
+  const listing = await action(db, 'submit', user.id, { ...fields, logo: await storeLogo(db, image) });
+  await notifyWallEvent(db, listing.status === 'queued' ? 'queued' : 'live', { listing });
+  return { listing };
 });
 
 export const handleSnipe = endpoint('POST', async req => {
@@ -174,6 +177,14 @@ export const handleDiscovery = endpoint('POST', async req => {
 export async function runCron(job) {
   if (!cronJobs.has(job)) throw new V2Error(404, 'Unknown job.');
   const db = v2db();
+  if (job === 'reap-free') {
+    const warned = await notifyExpiring(db);
+    return { ...(await action(db, job, null)), warned };
+  }
+  if (job === 'release-queue') {
+    const result = await action(db, job, null);
+    return { ...result, notified: await notifyReleased(db) };
+  }
   if (job !== 'verify-badges') return action(db, job, null);
   const since = new Date().toISOString().slice(0,10) + 'T00:00:00Z';
   let checked = 0;

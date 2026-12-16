@@ -13,7 +13,9 @@ export const sectionNames = {
   '/launch': 'Submit launch',
   '/pricing': 'Pricing',
   '/points': 'Feedback Points',
-  '/dashboard': 'My launches',
+  '/dashboard': 'Dashboard',
+  '/submit': 'Submit a product',
+  '/daily': 'Daily Archive',
   '/login': 'Log in',
   '/promote': 'Pro',
   '/about': 'About',
@@ -31,6 +33,8 @@ export function breadcrumbItems(path, currentName, canonicalUrl) {
   if (path.startsWith('/tools/') && path !== '/tools') items.push({ name: 'Tools', item: `${SITE}/tools` });
   if (path.startsWith('/resources/')) items.push({ name: 'Tools', item: `${SITE}/tools` });
   if (path.startsWith('/threads/') && path !== '/threads') items.push({ name: 'Threads', item: `${SITE}/threads` });
+  if (path.startsWith('/daily/')) items.push({ name: 'Daily Archive', item: `${SITE}/daily` });
+  if (path.startsWith('/p/')) items.push({ name: 'The Wall', item: `${SITE}/` });
   items.push({ name: currentName, item: canonicalUrl });
   return items;
 }
@@ -73,7 +77,7 @@ export function siteSchema({
       alternateName: ['Digivated.com', 'digivated'],
       url: `${SITE}/`,
       logo: brandImage,
-      description: 'Digivated is a launch site and directory for products from independent makers, with instant and scheduled launches on every plan.',
+      description: 'Digivated runs The Wall, an open leaderboard for indie products where every place is earned or paid for in the open at $0.10 a point.',
       email: contactEmail,
       sameAs: [...socialProfiles, 'https://www.producthunt.com/products/digivated'],
       contactPoint: [{
@@ -89,7 +93,7 @@ export function siteSchema({
       name: 'Digivated',
       alternateName: 'Digivated.com',
       url: `${SITE}/`,
-      description: 'Discover independent projects, give feedback, and share what you are building.',
+      description: 'The indie leaderboard: launch free or for $1, climb at $0.10 a point, or earn points free.',
       publisher: { '@type': 'Organization', '@id': ORG_ID },
       inLanguage: 'en',
       potentialAction: {

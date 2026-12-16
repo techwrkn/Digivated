@@ -1,5 +1,6 @@
 import { STRIPE_API, verifyStripeSignature } from './stripe-billing.mjs';
 import { account, action, endpoint, inputBody, requestOrigin, UUID, V2Error, v2db, visitorHash } from './v2-store.mjs';
+import { notifyPayment } from './v2-notify.mjs';
 
 const packs = new Map([[200, 20], [500, 55], [1000, 120]]);
 const offers = {
@@ -127,14 +128,14 @@ async function rawBody(req) {
 }
 
 async function syncSubscription(db, config, event, provider, invoice = null) {
-  if (!/^sub_[A-Za-z0-9]+$/.test(provider || '')) return;
+  if (!/^sub_[A-Za-z0-9]+$/.test(provider || '')) return null;
   const subscription = await stripe(config, '/subscriptions/' + provider);
   const checkout = subscription.metadata?.digivated_v2_checkout;
-  if (!UUID.test(checkout || '') || !subscription.current_period_end) return;
+  if (!UUID.test(checkout || '') || !subscription.current_period_end) return null;
   if (invoice && (invoice.currency !== 'usd' || !Number.isInteger(invoice.amount_paid) || invoice.status !== 'paid')) {
     throw new V2Error(400, 'Invalid subscription invoice.');
   }
-  await action(db, 'payment', null, {
+  return action(db, 'payment', null, {
     checkout, subscription: provider, status: subscription.status, renewal: true,
     version: event.created * 10 + (event.type === 'customer.subscription.deleted' ? 3 : invoice ? 2 : 1),
     periodEnd: new Date(subscription.current_period_end * 1000).toISOString(),
@@ -160,11 +161,17 @@ export async function applyWallEvent(event, config = paymentConfig()) {
   if (event.type === 'checkout.session.completed' && object.mode === 'payment') {
     const checkout = object.metadata?.digivated_v2_checkout;
     if (UUID.test(checkout || '') && object.payment_status === 'paid' && object.currency === 'usd') {
-      await action(v2db(), 'payment', null, { checkout, source: 'checkout:' + object.id, amount: object.amount_total });
+      const db = v2db();
+      const result = await action(db, 'payment', null, { checkout, source: 'checkout:' + object.id, amount: object.amount_total });
+      // Only the first delivery of a payment is announced; Stripe retries come back as duplicates.
+      if (result?.ok) await notifyPayment(db, checkout);
     }
   } else if (event.type === 'invoice.paid') {
-    if (UUID.test(object.subscription_details?.metadata?.digivated_v2_checkout || '')) {
-      await syncSubscription(v2db(), config, event, object.subscription, object);
+    const checkout = object.subscription_details?.metadata?.digivated_v2_checkout;
+    if (UUID.test(checkout || '')) {
+      const db = v2db();
+      const result = await syncSubscription(db, config, event, object.subscription, object);
+      if (result?.ok && object.billing_reason === 'subscription_create') await notifyPayment(db, checkout);
     }
   } else if (['customer.subscription.updated', 'customer.subscription.deleted'].includes(event.type)) {
     if (UUID.test(object.metadata?.digivated_v2_checkout || '')) {

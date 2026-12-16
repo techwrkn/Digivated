@@ -4,11 +4,11 @@ import '../styles/pages/content.css';
 import UiIcon from '../components/UiIcon.astro';
 import { badgeAssistantPrompt, launchAssistantBadgeSteps, launchAssistantPrompt, launchAssistantSteps, launchSteps, launchStepLinks } from '../data/public-answers.mjs';
 ---
-<Platform title="How to launch an indie product for free" description="Launch your startup, side project or AI tool on Digivated. Submit one project free, verify your badge, and go live instantly or on a date you choose.">
+<Platform title="How to launch an indie product for free" description="Launch your startup, side project or AI tool on The Wall: join the free daily queue or go live now for $1, then climb the leaderboard at $0.10 a point or earn points free.">
   <article class="about-page launch-guide" aria-labelledby="launch-guide-title">
     <header class="about-intro">
       <h1 id="launch-guide-title">How to launch an indie product on Digivated</h1>
-      <p>Launch one project free. Choose Instant to go live as soon as your badge is verified, any time of day. Scheduled launches run at 9 AM Eastern.</p>
+      <p>Launch free through the daily queue, or go live now with Instant Launch for $1. Then climb The Wall: points cost $0.10 each, and you can earn them free.</p>
       <p><a href="#ai-assisted-launch">Launch with AI help</a></p>
     </header>
     <div class="about-sections">
@@ -47,29 +47,29 @@ import { badgeAssistantPrompt, launchAssistantBadgeSteps, launchAssistantPrompt,
             </details>
           </div>
           <div class="assistant-task" id="ai-assisted-badge">
-            <h3>Add your free-launch badge</h3>
+            <h3>Add your Digivated badge</h3>
             <p>Lovable, Bolt, Cursor, Codex or Claude Code</p>
             <ol class="about-steps">
               {launchAssistantBadgeSteps.map(step => <li>{step}</li>)}
             </ol>
             <details class="launch-ai-prompt">
               <summary>Badge prompt</summary>
-              <p>Paste this into your assistant, then add your page URL and badge code.</p>
+              <p>Paste this into your assistant with the badge HTML from your product page.</p>
               <p id="badge-assistant-prompt">{badgeAssistantPrompt}</p>
               <button type="button" hidden class="guide-copy" data-copy-task>Copy badge prompt</button>
               <span role="status"></span>
             </details>
           </div>
         </div>
-        <nav class="guide-shortcuts" aria-label="Launch tools"><a href="/launch">Submit a launch →</a><a href="/badges">Badge styles</a><a href="/pricing">Compare plans</a></nav>
+        <nav class="guide-shortcuts" aria-label="Launch tools"><a href="/submit">Submit a product →</a><a href="/pricing">Pricing</a><a href="/faq">FAQ</a></nav>
       </section>
       <section aria-labelledby="launch-guide-after">
         <h2 id="launch-guide-after"><span class="about-icon"><UiIcon name="sparkle" size={16}/></span>What you get</h2>
-        <p>Your page includes a discussion and a link to your site. Find it on the weekly board, in the <a href="/discover">directory</a> and under <a href="/projects">All projects</a>.</p>
-        <p>Browse <a href="/">this week’s launches</a> for ideas or visit the <a href="/faq">launch FAQ</a>.</p>
+        <p>Your product gets its own page with its score breakdown, verified reviews and a link to your site. It ranks on <a href="/">The Wall</a> today and all-time, and each day’s final standings are kept in the <a href="/daily">Daily Archive</a>.</p>
+        <p>Questions? Read the <a href="/faq">FAQ</a> or see <a href="/pricing">pricing</a>.</p>
       </section>
     </div>
-    <p class="about-more"><a href="/launch">Start a launch</a> or read <a href="/about">what Digivated is</a>.</p>
+    <p class="about-more"><a href="/submit">Submit your product</a> or read <a href="/about">what Digivated is</a>.</p>
   </article>
 </Platform>
 

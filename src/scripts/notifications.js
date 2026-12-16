@@ -56,11 +56,11 @@ function render() {
     const title = document.createElement('strong');
     const copy = document.createElement('p');
     if (filter === 'unread' && safe.length) { title.textContent = 'No unread notifications.'; copy.textContent = 'You’re all caught up.'; }
-    else { title.textContent = 'You’re all caught up.'; copy.textContent = preferences.enabled ? 'New activity and project updates will appear here.' : 'Activity alerts are paused. Updates for your own projects will still appear here.'; }
+    else { title.textContent = 'You’re all caught up.'; copy.textContent = preferences.enabled ? 'Updates on your listings, payments and activity will appear here.' : 'Activity alerts are paused. Updates on your own listings and payments still appear here.'; }
     empty.append(title,copy); list.append(empty); return;
   }
-  const kind = item => item.type === 'feedback' || item.type === 'reply' ? 'feedback' : item.type === 'upvote' ? 'votes' : 'system';
-  const groups = filter === 'unread' ? [['', shown]] : [['Feedback', shown.filter(item => kind(item) === 'feedback')], ['Votes', shown.filter(item => kind(item) === 'votes')], ['System', shown.filter(item => kind(item) === 'system')]];
+  const kind = item => item.type === 'wall' ? 'wall' : item.type === 'feedback' || item.type === 'reply' ? 'feedback' : item.type === 'upvote' ? 'votes' : 'system';
+  const groups = filter === 'unread' ? [['', shown]] : [['The Wall', shown.filter(item => kind(item) === 'wall')], ['Feedback', shown.filter(item => kind(item) === 'feedback')], ['Votes', shown.filter(item => kind(item) === 'votes')], ['System', shown.filter(item => kind(item) === 'system')]];
   for (const [heading, group] of groups) {
     if (!group.length) continue;
     if (heading && groups.some(([, other]) => other !== group && other.length)) { const h = document.createElement('h3'); h.className = 'notifications-group'; h.textContent = heading; list.append(h); }
@@ -70,9 +70,11 @@ function render() {
 function renderApprovals(approvals) {
   const list = $('notifications-approvals');
   list.replaceChildren();
+  // Directory projects from the original launch flow; members without any don't see this card.
+  list.closest('section')?.toggleAttribute('hidden', Array.isArray(approvals) && !approvals.length);
   $('notifications-approval-status').textContent = !Array.isArray(approvals)
-    ? 'Live projects couldn’t be checked. Try refreshing.'
-    : approvals.length ? 'Published on Digivated.' : 'Track drafts and scheduled launches in My launches.';
+    ? 'Directory projects couldn’t be checked. Try refreshing.'
+    : 'Published in the Digivated directory.';
   for (const project of approvals || []) {
     if (!project.href?.startsWith('/projects/')) continue;
     const link = document.createElement('a');

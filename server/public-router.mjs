@@ -29,6 +29,7 @@ import { makeNotificationsHandler } from './notifications-handler.mjs';
 import { makeReturnEmailHandler } from './return-emails.mjs';
 import { makeSiteActivityHandler } from './site-activity.mjs';
 import { makeBadgeHandler } from './badge.mjs';
+import { makeWallPageHandler, wallTarget } from './wall-page.mjs';
 
 // Share one deployment entry point; each handler retains its validation and response.
 // Carousel routes stay on this router so the deployment does not add a serverless function.
@@ -68,6 +69,7 @@ export function defaultPublicHandlers(overrides = {}) {
     notifications: makeNotificationsHandler(),
     'return-emails': makeReturnEmailHandler(),
     badge: makeBadgeHandler(),
+    'wall-page': makeWallPageHandler(),
     ...overrides,
   };
 }
@@ -81,7 +83,7 @@ export function makePublicRouter(handlers = defaultPublicHandlers()) {
       return res.end();
     }
     // Vercel preserves the original URL for rewritten requests.
-    const route = path === '/' ? 'home-page' : /^\/creator(?:\/[a-z0-9][a-z0-9-]{0,80})?\/?$/.test(path) ? 'creator-page' : /^\/categories(?:\/[a-z0-9][a-z0-9-]{0,80})?\/?$/.test(path) ? 'category-page' : path === '/discover' ? 'discover-page' : /^\/projects\/?$/.test(path) ? 'project-index' : /^\/news\/?$/.test(path) ? 'news-page' : /^\/news\/(?:feed|atom)\.xml$/.test(path) ? 'news-feed' : /^\/sitemap(?:-core|-news)?\.xml$/.test(path) ? 'sitemap' : threadSlugFromPath(path) ? 'thread-page' : newsIdFromPath(path) ? 'news-story-page' : /^\/badge\/[^/]+\/?$/.test(path) ? 'badge' : /^\/api\/([^/]+)$/.exec(path)?.[1];
+    const route = path === '/' ? 'home-page' : /^\/creator(?:\/[a-z0-9][a-z0-9-]{0,80})?\/?$/.test(path) ? 'creator-page' : /^\/categories(?:\/[a-z0-9][a-z0-9-]{0,80})?\/?$/.test(path) ? 'category-page' : path === '/discover' ? 'discover-page' : /^\/projects\/?$/.test(path) ? 'project-index' : /^\/news\/?$/.test(path) ? 'news-page' : /^\/news\/(?:feed|atom)\.xml$/.test(path) ? 'news-feed' : /^\/sitemap(?:-core|-news)?\.xml$/.test(path) ? 'sitemap' : threadSlugFromPath(path) ? 'thread-page' : newsIdFromPath(path) ? 'news-story-page' : /^\/badge\/[^/]+\/?$/.test(path) ? 'badge' : wallTarget(path) ? 'wall-page' : /^\/api\/([^/]+)$/.exec(path)?.[1];
     if (route && Object.hasOwn(handlers, route)) return handlers[route](req, res);
     res.statusCode = 404;
     res.setHeader('Content-Type', 'application/json; charset=utf-8');

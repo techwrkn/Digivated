@@ -1,18 +1,51 @@
 ---
 import WallNav from '../components/WallNav.astro';
 import WallFooter from '../components/WallFooter.astro';
+import CookieConsent from '../components/CookieConsent.astro';
+import { socialProfiles } from '../data/site-navigation.mjs';
+import { siteSchema } from '../lib/site-schema.mjs';
 import '../styles/pages/wall.css';
-const { title, description = 'Discover independent products and the people building them.', section, wide = false } = Astro.props;
+const {
+  title, description = 'The indie leaderboard. Launch free or for $1, climb at $0.10 a point, or earn points free.',
+  section, wide = false, canonicalPath, noindex = false, faq = [], schema = [], pageType = 'WebPage',
+} = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const canonicalUrl = new URL(canonicalPath || path, 'https://digivated.com').href;
+const pageTitle = path === '/' ? `Digivated | ${title}` : `${title} · Digivated`;
+const socialImage = 'https://digivated.com/digivated-social-card-v6.png';
+const structured = siteSchema({ path, title, description, canonicalUrl, pageType, breadcrumb: title, showBreadcrumb: path !== '/', faq, socialProfiles });
+structured['@graph'].push(...schema);
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <title>{title} · Digivated</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+    <title>{pageTitle}</title>
     <meta name="description" content={description}/>
+    {noindex && <meta name="robots" content="noindex,follow"/>}
+    <link rel="canonical" href={canonicalUrl}/>
     <meta name="theme-color" content="#ffffff"/>
-    <link rel="icon" href="/digivated-tab.svg" type="image/svg+xml"/>
+    <link rel="icon" href="/digivated-daylight-mark.png" type="image/png" sizes="96x96"/>
+    <link rel="icon" href="/digivated-tab.svg" type="image/svg+xml" sizes="any"/>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+    <link rel="alternate" type="text/plain" title="llms.txt" href="https://digivated.com/llms.txt"/>
+    <link rel="alternate" type="application/rss+xml" title="Digivated News" href="https://digivated.com/news/feed.xml"/>
+    <meta property="og:url" content={canonicalUrl}/>
+    <meta property="og:site_name" content="Digivated"/>
+    <meta property="og:type" content="website"/>
+    <meta property="og:title" content={`${title} · Digivated`}/>
+    <meta property="og:description" content={description}/>
+    <meta property="og:image" content={socialImage}/>
+    <meta property="og:image:width" content="1200"/>
+    <meta property="og:image:height" content="630"/>
+    <meta property="og:image:alt" content="Digivated, the indie leaderboard"/>
+    <meta name="twitter:card" content="summary_large_image"/>
+    <meta name="twitter:site" content="@digivatedx"/>
+    <meta name="twitter:title" content={`${title} · Digivated`}/>
+    <meta name="twitter:description" content={description}/>
+    <meta name="twitter:image" content={socialImage}/>
+    <script type="application/ld+json" set:html={JSON.stringify(structured).replace(/</g, '\\u003c')}/>
     <link rel="preload" href="/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
     <script is:inline src="/account-callback.js"></script>
   </head>
@@ -21,5 +54,8 @@ const { title, description = 'Discover independent products and the people build
     <WallNav section={section}/>
     <main class:list={['wall-main', wide ? 'wall-wide' : 'wall-wrap']} id="main"><slot/></main>
     <WallFooter/>
+    <CookieConsent/>
+    <script is:inline defer src="/analytics.js?v=3"></script>
+    <script is:inline defer src="/_vercel/insights/script.js"></script>
   </body>
 </html>

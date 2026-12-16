@@ -90,9 +90,24 @@ export async function accountData({ refresh = false } = {}) {
     if (label) label.textContent = walletState ? number(walletState.wallet) + ' pts · Top up' : 'Wallet';
     get('[data-wallet]')?.classList.toggle('is-signed-in', !!walletState);
     if (balance && walletState) balance.textContent = number(walletState.wallet) + ' pts available for one-click overtakes.';
+    if (walletState) void showBell();
     return walletState;
   })();
   return walletLoad;
+}
+
+// Signed-in members see a bell with their unread count.
+async function showBell() {
+  const bell = get('[data-wall-bell]');
+  if (!bell) return;
+  bell.hidden = false;
+  try {
+    const { unread = 0 } = await api('/api/notifications?action=summary', { auth: true });
+    const count = bell.querySelector('[data-wall-bell-count]');
+    count.textContent = unread > 9 ? '9+' : String(unread);
+    count.hidden = !unread;
+    bell.setAttribute('aria-label', unread ? `Notifications, ${unread} unread` : 'Notifications');
+  } catch { /* The bell still links to the notifications page. */ }
 }
 
 export async function buy(kind, values = {}) {

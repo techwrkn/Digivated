@@ -4,7 +4,7 @@ import { projectPublic, validId } from './admin-store.mjs';
 import { freeLaunchSchedule, freeLaunchDay } from '../src/lib/launch-calendar.mjs';
 
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
-const TYPES = ['reply', 'follow', 'message', 'feedback', 'upvote', 'launch', 'award', 'approved', 'scheduled'];
+const TYPES = ['reply', 'follow', 'message', 'feedback', 'upvote', 'launch', 'award', 'approved', 'scheduled', 'wall'];
 const TITLES = {
   approved: 'Your project is live',
   scheduled: 'Badge verified. Your launch is scheduled',
@@ -15,6 +15,7 @@ const TITLES = {
   upvote: 'You received new upvotes',
   launch: 'A launch you follow is live',
   award: 'Your launch made the weekly podium',
+  wall: 'Update on The Wall',
 };
 const RETENTION_SECONDS = 90 * 86400;
 export const notificationPreferencesKey = id => `digivated:notifications:preferences:${id}`;
@@ -282,4 +283,18 @@ export async function notifyLaunchScheduled(redis, record) {
   return await redis(['EVAL',APPROVAL_NOTICE,4,marker,
     itemKey(id),indexKey(userId),unreadKey(userId),
     JSON.stringify(item),now,id,RETENTION_SECONDS,0,`${marker}:`]) === 1;
+}
+
+// The Wall's service updates (queued, live, payments, expiry) are always
+// delivered, once per key, like approvals. Links stay inside the Wall.
+const WALL_LINK = /^\/(?:p\/[a-z0-9]+(?:-[a-z0-9]+)*|submit|dashboard)(?:#[a-z0-9-]{1,40})?$/;
+export async function notifyWall(redis, { recipientId, key, name, verb, href } = {}) {
+  if (!UUID.test(recipientId || '') || !/^[a-z0-9:_-]{1,120}$/.test(key || '') || !WALL_LINK.test(href || '')) return false;
+  const id = randomUUID(), now = Date.now();
+  const item = { id, recipientId, type: 'wall', title: TITLES.wall, href, createdAt: new Date(now).toISOString(),
+    ...detail({ actorName: name, verb }) };
+  const marker = `digivated:notifications:wall:${recipientId}:${key}`;
+  return await redis(['EVAL', APPROVAL_NOTICE, 4, marker,
+    itemKey(id), indexKey(recipientId), unreadKey(recipientId),
+    JSON.stringify(item), now, id, RETENTION_SECONDS, 0, `${marker}:`]) === 1;
 }

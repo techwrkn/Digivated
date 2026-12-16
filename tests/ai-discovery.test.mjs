@@ -26,9 +26,10 @@ test('robots.txt allows AI crawlers and blocks private routes', () => {
 test('llms files state live plan prices and public pages only', () => {
   const brief = renderLlmsTxt();
   const full = renderLlmsFullTxt();
-  assert.match(brief, new RegExp(`Starter is \\$${PLANS.starter.priceUSD} once`));
-  assert.match(brief, new RegExp(`Pro is \\$${PLANS.member.priceUSD} once`));
-  assert.match(brief, /daily at 9 AM Eastern/);
+  assert.match(brief, /Instant Launch is \$1: it goes live today with 10 permanent points/);
+  assert.match(brief, /Extra points cost \$0\.10 each/);
+  assert.match(brief, /frozen at midnight UTC/);
+  assert.match(brief, /https:\/\/digivated\.com\/p\/<slug>/);
   for (const path of publicPagePaths) {
     if (path.endsWith('.txt')) continue;
     assert.ok(brief.includes(`https://digivated.com${path === '/' ? '/' : path}`), path);
@@ -53,11 +54,10 @@ test('the public AI launch guide shares one review-first workflow', () => {
     assert.ok(renderLlmsFullTxt().includes(step));
   }
   assert.match(launchAssistantSteps[1], /Sign in directly.*passwords and payment details out of chat/);
-  assert.match(launchAssistantSteps[2], /Review your draft.*before you publish or pay/);
-  assert.match(launchAssistantBadgeSteps[0], /Copy AI prompt.*includes your badge code/);
-  assert.match(launchAssistantBadgeSteps[1], /exact URL.*visible footer link.*HTML/);
-  assert.match(launchAssistantBadgeSteps[2], /Verify badge & submit.*Check my website.*confirmation/);
-  assert.match(readFileSync(new URL('../src/pages/launch.astro', import.meta.url), 'utf8'), /href="\/how-to-launch#ai-assisted-launch"/);
+  assert.match(launchAssistantSteps[2], /review the listing.*free queue or Instant Launch yourself/);
+  assert.match(launchAssistantBadgeSteps[0], /copy the HTML badge/);
+  assert.match(launchAssistantBadgeSteps[1], /unchanged into a visible part/);
+  assert.match(launchAssistantBadgeSteps[2], /verify it/);
   assert.match(readFileSync(new URL('../src/pages/badges.astro', import.meta.url), 'utf8'), /href="\/how-to-launch#ai-assisted-badge"/);
 });
 

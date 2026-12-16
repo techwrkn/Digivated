@@ -139,7 +139,7 @@ test('weekly confirmation and digest use the same verified sending credentials',
  assert.deepEqual((await f.invoke(digest,'GET','/api/weekly-digest',undefined,{authorization:`Bearer ${env.CRON_SECRET}`})).body,{sent:1,failed:0,skipped:0});
  assert.equal(f.sent.length,2);
  for (const email of f.sent) {
-  assert.match(email.html, /<img src="https:\/\/digivated\.com\/digivated-daylight-mark\.png" width="48" height="48" alt=""/);
+  assert.match(email.html, /<img src="https:\/\/digivated\.com\/digivated-daylight-mark\.png" width="28" height="28" alt="Digivated"/);
  }
 });
 

@@ -9,13 +9,12 @@ const activityChoices = [
   ['reply', 'Replies', 'Replies to your comments and threads.'],
   ['upvote', 'Upvotes', 'Grouped by project, thread, or comment each day.'],
   ['launch', 'Launch reminders', 'Products you watch and makers you follow.'],
-  ['award', 'Weekly podium', 'An in-app alert when your launch finishes in the top three.'],
   ['follow', 'New followers', 'When someone follows your public profile.'],
 ];
 ---
 <Platform rail={false} width="wide" title="Notifications" description="See your Digivated activity and manage your notification settings.">
   <section class="notifications-page" aria-labelledby="notifications-title">
-    <SettingsMasthead title="Notifications" id="notifications-title" level="h1" description="What’s new on your launches, comments and follows.">
+    <SettingsMasthead title="Notifications" id="notifications-title" level="h1" description="What’s new on your listings, comments and follows.">
       <a href="/dashboard?tab=settings"><UiIcon name="arrow-left" size={16}/> Account settings</a>
     </SettingsMasthead>
 
@@ -48,8 +47,8 @@ const activityChoices = [
 
         <section class="notifications-approvals notifications-card" aria-labelledby="notifications-approvals-title">
           <header class="notifications-section-head">
-            <div><h2 id="notifications-approvals-title">Your live projects</h2><p id="notifications-approval-status">Checking your live projects…</p></div>
-            <a class="fl-link" href="/dashboard">My launches <UiIcon name="arrow" size={15}/></a>
+            <div><h2 id="notifications-approvals-title">Directory projects</h2><p id="notifications-approval-status">Checking your directory projects…</p></div>
+            <a class="fl-link" href="/dashboard">Dashboard <UiIcon name="arrow" size={15}/></a>
           </header>
           <div id="notifications-approvals" class="notifications-items"></div>
         </section>
@@ -75,14 +74,14 @@ const activityChoices = [
           <fieldset class="notifications-options">
             <legend>Email</legend>
             <label class="notifications-choice">
-              <span><strong>Email me activity alerts</strong><small>Send eligible activity alerts to your verified email.</small></span>
+              <span><strong>Email me activity alerts</strong><small>Also email the activity alerts above to your verified address.</small></span>
               <input type="checkbox" data-notification-pref="emailEnabled" aria-label="Email me activity alerts"/>
             </label>
           </fieldset>
         </div>
         <div class="notifications-service" id="notification-service-updates">
           <UiIcon name="check" size={17}/>
-          <p><strong>Project updates stay on.</strong> See badge and launch updates here. Status and podium emails are separate.</p>
+          <p><strong>Wall updates always arrive.</strong> When your listing is queued, goes live, gets a payment or is about to expire, you’ll see it here and get an email.</p>
         </div>
         <p id="notifications-settings-status" class="notifications-status" role="status"></p>
       </section>

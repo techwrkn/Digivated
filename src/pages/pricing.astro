@@ -1,4 +1,69 @@
 ---
-import MembershipOffer from '../components/MembershipOffer.astro';
+import Wall from '../layouts/Wall.astro';
+import { WALL, faq } from '../data/public-answers.mjs';
+const money = (cents: number) => `$${(cents / 100).toFixed(2).replace(/\.00$/, '')}`;
+const questions = faq.filter(item => ['price', 'free-place', 'earn-points', 'how-ranked', 'backlink'].includes(item.id));
+const offer = (name: string, cents: number, description: string) => ({ '@type': 'Offer', name, price: (cents / 100).toFixed(2), priceCurrency: 'USD', description });
+const schema = [{
+  '@type': 'OfferCatalog', '@id': 'https://digivated.com/pricing#offers', name: 'The Wall pricing',
+  itemListElement: [
+    offer('Free listing', 0, `Joins the daily launch queue and stays on The Wall for ${WALL.freeDays} days.`),
+    offer('Instant Launch', WALL.instantLaunchCents, `Goes live today with ${WALL.instantPoints} permanent points, a dofollow link and no expiry.`),
+    ...WALL.packs.map(([cents, points]) => offer(`${points} point wallet pack`, cents, `${points} points to spend on any listing.`)),
+    offer('Always on Today', WALL.alwaysOnCents, 'Keeps a listing on the Today LIVE board. Billed monthly.'),
+    offer('Sponsor slot', WALL.sponsorCents, 'A labeled sponsor slot for one week.'),
+  ],
+}];
 ---
-<MembershipOffer/>
+<Wall title="Pricing" section="pricing" faq={questions} schema={schema}
+  description={`List free, go live today for ${money(WALL.instantLaunchCents)}, and climb at ${money(WALL.pointCents)} a point. Wallet packs from ${money(WALL.packs[0][0])}. No subscription needed.`}>
+  <header class="wall-page-title"><a href="/">← The Wall</a><h1>Pricing<span>.</span></h1><p>Every place on The Wall is earned or paid for in the open. Free gets you on the board; a dollar gets you there today.</p></header>
+
+  <div class="wall-price-grid">
+    <section class="wall-price-card" aria-labelledby="price-free">
+      <h2 id="price-free">Free listing</h2>
+      <p class="wall-price"><b>$0</b></p>
+      <ul>
+        <li>Joins the daily launch queue, first come first served</li>
+        <li>Live for {WALL.freeDays} days once it launches</li>
+        <li>Earn points free with reviews, referrals and a badge</li>
+      </ul>
+      <a class="wall-btn" href="/submit">List free</a>
+    </section>
+    <section class="wall-price-card wall-price-pick" aria-labelledby="price-instant">
+      <h2 id="price-instant">Instant Launch</h2>
+      <p class="wall-price"><b>{money(WALL.instantLaunchCents)}</b> once</p>
+      <ul>
+        <li>Skips the queue and goes live today</li>
+        <li>{WALL.instantPoints} permanent points to start</li>
+        <li>Dofollow link to your site, no {WALL.freeDays}-day expiry</li>
+      </ul>
+      <a class="wall-btn wall-primary" href="/submit">Launch for {money(WALL.instantLaunchCents)}</a>
+    </section>
+    <section class="wall-price-card" aria-labelledby="price-points">
+      <h2 id="price-points">Points</h2>
+      <p class="wall-price"><b>{money(WALL.pointCents)}</b> a point</p>
+      <ul>
+        {WALL.packs.map(([cents, points]) => <li>{money(cents)} wallet pack: {points} points</li>)}
+        <li>Spend them on any listing, any time</li>
+      </ul>
+      <a class="wall-btn" href="/">See The Wall</a>
+    </section>
+  </div>
+
+  <section class="wall-section" aria-labelledby="price-extras">
+    <h2 id="price-extras">Extras</h2>
+    <dl class="wall-price-extras">
+      <div><dt>Always on Today</dt><dd>{money(WALL.alwaysOnCents)} a month. Your listing stays on the Today LIVE board and doesn’t expire while you’re subscribed.</dd></div>
+      <div><dt>Sponsor slot</dt><dd>{money(WALL.sponsorCents)} a week, plus {money(WALL.sponsorDofollowCents)} for a dofollow link. Sponsors are labeled and never change ranks.</dd></div>
+      <div><dt>Streak freeze</dt><dd>{money(WALL.freezeCents)}. Keeps a discovery streak alive for a missed day.</dd></div>
+    </dl>
+    <p class="wall-note">Payments run through Stripe Checkout. Prices are in US dollars.</p>
+  </section>
+
+  <section class="wall-section" aria-labelledby="price-faq">
+    <h2 id="price-faq">Questions</h2>
+    {questions.map(item => <details class="wall-price-faq"><summary>{item.question}</summary><p>{item.answer}</p></details>)}
+    <p class="wall-note">More answers on the <a href="/faq">FAQ</a> and in <a href="/how-to-launch">How to launch</a>.</p>
+  </section>
+</Wall>

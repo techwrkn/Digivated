@@ -1,127 +1,110 @@
-import { PLANS } from '../lib/plans.mjs';
-import { BOOST_POINTS_PER_VOTE, DAILY_POINT_CAP, REVIEW_MIN_SECONDS } from '../lib/feedback-score.mjs';
-
-const free = PLANS.free;
-const starter = PLANS.starter;
-const pro = PLANS.member;
-
-// Answers used by the FAQ page, its FAQPage schema, and llms-full.txt.
+// Answers used by the FAQ page, its FAQPage schema, the launch guide and llms-full.txt.
 // Keep each answer as plain text so the visible sentence and the schema stay the same.
+// The Wall's rules are the source of truth in AGENTS.md.
+export const WALL = Object.freeze({
+  pointCents: 10, instantLaunchCents: 100, instantPoints: 10, freeDays: 30,
+  packs: [[200, 20], [500, 55], [1000, 120]], alwaysOnCents: 300, sponsorCents: 300, sponsorDofollowCents: 200, freezeCents: 50,
+});
+
 export const faq = [
   {
     id: 'what-is',
     question: 'What is Digivated?',
-    answer: `Digivated is a free launch platform for independent builders. Share your product, try new tools and trade feedback with other makers.`,
+    answer: 'Digivated is The Wall: an open leaderboard for indie products. Every place is earned or paid for in the open at $0.10 a point, ties go to the earlier listing, and sponsors never change ranks. Digivated also runs Threads for maker discussions, a News digest and free tools.',
   },
   {
     id: 'free-place',
     question: 'Where can I launch a startup, side project, or AI tool for free?',
-    answer: `Launch ${free.limit} project free on Digivated. Add your badge to the page you submit. Choose Instant to go live as soon as we verify it, any time of day.`,
+    answer: 'Submit it to The Wall on Digivated and join the free queue. One free launch goes live each day, in the order it was submitted, and stays on The Wall for 30 days.',
   },
   {
-    id: 'share-product',
-    question: 'Can I submit a product I didn’t make?',
-    answer: `Yes. When you submit, choose “Someone else made it.” The launch shows “Submitted by” your name, and no maker is credited. Free shares get a quick review before they go live. If it’s your product, use the “Is this yours?” link on its page to claim it.`,
-  },
-  {
-    id: 'indie-platform',
-    question: 'Is Digivated an indie maker launch platform or a Product Hunt alternative?',
-    answer: `Yes. Digivated is an independent launch board for indie makers. Browse new products, upvote your favorites or launch one for free.`,
-  },
-  {
-    id: 'ai-assisted-launch',
-    question: 'Can ChatGPT, Claude, Gemini, or another AI help me launch on Digivated?',
-    answer: `Yes. An assistant can draft your listing and help add the badge. You sign in, review the changes and submit or pay yourself.`,
-  },
-  {
-    id: 'feedback',
-    question: 'Where can I get feedback on my app?',
-    answer: `Invite people to comment on your launch page, or ask a focused question in Threads. Try asking what felt confusing on a first visit.`,
-  },
-  {
-    id: 'points',
-    question: 'How do Feedback Points work?',
-    answer: `Sign in, try another maker’s product for ${REVIEW_MIN_SECONDS} seconds or more and leave a specific comment. Earn points once per project, up to ${DAILY_POINT_CAP} per day. Every ${BOOST_POINTS_PER_VOTE} points in the past week adds 1 to your products’ Top directory score.`,
-  },
-  {
-    id: 'badge',
-    question: 'How does the Digivated badge work?',
-    answer: `The Listed on Digivated badge links to your project. Choose a plain text link or a black or white badge with an upvote counter. Paste the link into the visible HTML of the page you submit, then publish. Paid plans skip this step.`,
-  },
-  {
-    id: 'backlink',
-    question: 'Do I get a dofollow backlink from Digivated?',
-    answer: `Yes. Every live launch page links to your site with a normal dofollow link, on every plan. Visit buttons on the board and in the directory link there too. We can’t guarantee traffic, search rankings or sales.`,
+    id: 'how-ranked',
+    question: 'How are products ranked on The Wall?',
+    answer: 'By points. Today LIVE ranks the points a product gained today and All-time ranks its total. When two products tie, the one listed first stays ahead. Each day’s Today board is frozen at midnight UTC in the Daily Archive.',
   },
   {
     id: 'price',
     question: 'How much does it cost to launch on Digivated?',
-    answer: `Free covers ${free.limit} project with a verified badge. Starter costs $${starter.priceUSD} once for ${starter.limit} projects. Pro costs $${pro.priceUSD} once for unlimited projects. Both paid plans include an X post and skip the badge. Pro adds 1on1 Verified Direct Product Feedback for one project.`,
+    answer: 'Launching is free through the daily queue. Instant Launch is $1: it skips the queue and adds 10 permanent points, a dofollow link and no 30-day expiry. Extra points cost $0.10 each, from $1 for 10. Wallet packs are $2 for 20 points, $5 for 55 and $10 for 120. Always on Today is $3 a month and sponsor slots are $3 a week, plus $2 for a dofollow link. Stripe handles checkout.',
+  },
+  {
+    id: 'earn-points',
+    question: 'Can I earn points without paying?',
+    answer: 'Yes. Each unique visitor from your referral link adds 1 point for 30 days, and a referred purchase adds 5 points for 180 days. A verified review of another product adds 2 points for 30 days, up to 5 reviews a day. A verified Digivated badge on your site adds 30 points while it stays up. The 30-day Discovery Streak adds a bonus when you finish it.',
+  },
+  {
+    id: 'snipe',
+    question: 'What is a snipe?',
+    answer: 'When the product just above yours is less than 10 points ahead, you can overtake it in one click with points from your prepaid wallet. Snipes start at 1 point, which is $0.10.',
   },
   {
     id: 'when',
     question: 'When does a launch go live?',
-    answer: `Instant works around the clock. Paid launches go live on submission. Free launches go live as soon as we verify your badge. Prefer a date? Scheduled launches go live at 9 AM Eastern that day, or on verification if your badge arrives later.`,
+    answer: 'Instant Launch goes live as soon as Stripe confirms the $1 payment. Free launches are released one a day, just after midnight UTC, in submission order. The submit page shows your queue date before you join.',
+  },
+  {
+    id: 'backlink',
+    question: 'Do I get a dofollow backlink from Digivated?',
+    answer: 'Instant Launch, Always on Today and founding makers get a direct dofollow link. Free listings link through Digivated’s referral redirect, which still counts referral points. Digivated can’t guarantee traffic, search rankings or sales.',
+  },
+  {
+    id: 'badge',
+    question: 'How does the Digivated badge work?',
+    answer: 'Once your listing is live, copy the HTML badge from your product page and place it on your own site. Verify the page and your listing gets 30 points. Digivated checks it daily and removes the points after 7 failed checks in a row.',
+  },
+  {
+    id: 'share-product',
+    question: 'What do I need to submit a product?',
+    answer: 'A free Digivated account, your product’s name, website, a one-line tagline, a category and a logo file (PNG, JPG or WebP). A description is optional.',
+  },
+  {
+    id: 'ai-assisted-launch',
+    question: 'Can ChatGPT, Claude, Gemini, or another AI help me launch on Digivated?',
+    answer: 'Yes. An assistant can draft your name, tagline and description from your public website. You sign in, review the listing and submit or pay yourself.',
+  },
+  {
+    id: 'feedback',
+    question: 'Where can I get feedback on my app?',
+    answer: 'Verified reviews on your product page come from people who visited it, and Threads is the place to ask a focused question. Try asking what felt confusing on a first visit.',
+  },
+  {
+    id: 'indie-platform',
+    question: 'Is Digivated an indie maker launch platform or a Product Hunt alternative?',
+    answer: 'Yes. Digivated is an independent launch board for indie makers, with a transparent points leaderboard instead of hidden voting.',
   },
 ];
 
 export const launchSteps = [
-  {
-    id: 'account',
-    title: 'Create a free account',
-    body: `Sign up with Google or email. Your email stays private.`,
-  },
-  {
-    id: 'submit',
-    title: 'Submit the product',
-    body: `Paste your link. Check the name and category, then describe who it helps in 20 to 600 characters. Add a square PNG, JPG or WebP logo up to 10 MB.`,
-  },
-  {
-    id: 'plan',
-    title: 'Choose Free, Starter, or Pro',
-    body: `Free covers ${free.limit} project with a badge. Starter covers ${starter.limit} projects for $${starter.priceUSD} once. Pro is unlimited for $${pro.priceUSD} once. Neither paid plan needs a badge.`,
-  },
-  {
-    id: 'badge',
-    title: 'Add the badge if you are launching free',
-    body: `Copy your badge from the submit page or My launches. Paste it into the visible HTML of the page you submitted, publish the page and check your badge.`,
-  },
-  {
-    id: 'live',
-    title: 'Schedule a date, or publish now',
-    body: `Choose Instant to go live right away, any hour. Free launches need a verified badge first. Pick a date instead to launch at 9 AM Eastern.`,
-  },
-  {
-    id: 'feedback',
-    title: 'Collect feedback',
-    body: `Share your launch page to get comments. Ask a question in Threads or earn Feedback Points by reviewing another maker’s work.`,
-  },
+  { id: 'account', title: 'Create a free account', body: 'Sign up with Google or email. Your email stays private.' },
+  { id: 'submit', title: 'Submit your product', body: 'Add the name, website, a one-line tagline, a category and a logo file (PNG, JPG or WebP). The description is optional.' },
+  { id: 'plan', title: 'Choose free or Instant Launch', body: 'Join the free queue, which releases one launch a day, or pay $1 for Instant Launch: live now, 10 permanent points and a dofollow link.' },
+  { id: 'live', title: 'Go live on The Wall', body: 'Free launches go live in queue order just after midnight UTC and stay for 30 days. Instant Launch listings stay permanently.' },
+  { id: 'climb', title: 'Climb', body: 'Share your referral link, review other products, add your badge and keep your Discovery Streak. Buy points at $0.10 each when you want to move faster.' },
 ];
 
 export const launchStepLinks = [
-  ['/login?mode=signup&next=%2Flaunch', 'Create an account'],
-  ['/launch', 'Submit launch'],
+  ['/login?mode=signup&next=%2Fsubmit', 'Create an account'],
+  ['/submit', 'Submit a product'],
   ['/pricing', 'Pricing'],
-  ['/badges', 'Badge styles'],
+  ['/', 'The Wall'],
+  ['/daily', 'Daily Archive'],
   ['/dashboard', 'Dashboard'],
-  ['/points', 'Feedback Points'],
   ['/threads', 'Threads'],
   ['/terms', 'Listing rules'],
 ];
 
 // Shared by the public launch guide and the machine-readable site guide.
 export const launchAssistantSteps = [
-  'Share your public URL. Ask for a product name, category and a description of 20 to 600 characters.',
+  'Share your public URL. Ask for a product name, a one-line tagline, a category and an optional description.',
   'Sign in directly on Digivated. Keep passwords and payment details out of chat.',
-  'Add a square logo. Review your draft, plan and launch time before you publish or pay.',
+  'Upload a square logo, review the listing, then choose the free queue or Instant Launch yourself.',
 ];
-
 
 export const launchAssistantBadgeSteps = [
-  'Choose Copy AI prompt on the submit page or in My launches. It includes your badge code.',
-  'Paste it into your site builder with the exact URL you submitted. Check for a visible footer link in the page HTML.',
-  'Publish the page. Use Verify badge & submit or Check my website and wait for confirmation.',
+  'Open your live product page on Digivated and copy the HTML badge.',
+  'Paste it unchanged into a visible part of a page on your product’s website and publish.',
+  'Enter that page’s URL on your Digivated product page to verify it.',
 ];
 
-export const launchAssistantPrompt = 'Read https://digivated.com/how-to-launch#ai-assisted-launch. Draft a Digivated listing from my public URL. Ask about missing details and show me the draft. Leave sign-in, edits, checkout and submission to me.';
-export const badgeAssistantPrompt = 'Add this exact link to the visible footer of the page I submitted to Digivated. Keep the href, data-digivated-project attribute, and badge text or image intact. Include it in the original HTML so it works without JavaScript. Show me the change before publishing.';
+export const launchAssistantPrompt = 'Read https://digivated.com/how-to-launch#ai-assisted-launch. Draft a Digivated listing from my public URL: name, one-line tagline, category and a short description. Ask about missing details and show me the draft. Leave sign-in, submitting and payment to me.';
+export const badgeAssistantPrompt = 'Add this exact Digivated badge HTML to a visible part of my product’s website, unchanged. Show me the edit before publishing.';

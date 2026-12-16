@@ -76,6 +76,8 @@ export function buildSitemapEntries({
   newsUpdatedAt = '',
   articlesVisible = resourceArticlesVisible,
   categories = [],
+  wallListings = [],
+  wallDays = [],
 } = {}) {
   const pages = new Map();
   const guidesIndexable = articlesVisible || resources.some(resource => resource?.status === 'published' && resource.slug && !['guides', 'read'].includes(resource.slug));
@@ -108,6 +110,15 @@ export function buildSitemapEntries({
   for (const thread of threads) {
     if (!threadSlug.test(thread?.slug || '') || ['new', 'thread'].includes(thread.slug)) continue;
     remember(pages, `/threads/${thread.slug}`, thread.lastActivityAt || thread.updatedAt || thread.createdAt || '');
+  }
+  // The Wall: each live product page and each frozen daily leaderboard.
+  for (const listing of wallListings) {
+    if (!threadSlug.test(listing?.slug || '')) continue;
+    remember(pages, `/p/${listing.slug}`, listing.launched_at || listing.created_at || '');
+  }
+  for (const day of wallDays) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day?.snapshot_date || '')) continue;
+    remember(pages, `/daily/${day.snapshot_date}`, day.created_at || day.snapshot_date);
   }
   if (articlesVisible) {
     for (const resource of liveResources) {
@@ -313,5 +324,19 @@ export async function collectSitemapEntries({ resources = [], env = process.env,
     ? await loadDynamicSitemapSources(env, redisFactory)
     : fetcher ? await loadPublishedSiteSources(fetcher) : { projects: [], creators: [], liveResources: [], newsUpdatedAt: '' };
   const categories = [...new Set((dynamic.projects || []).map(project => project.category).filter(name => typeof name === 'string' && name))];
-  return buildSitemapEntries({ resources, articlesVisible: resourceArticlesVisible, categories, ...dynamic });
+  return buildSitemapEntries({ resources, articlesVisible: resourceArticlesVisible, categories, ...dynamic, ...await loadWallSitemapSources(env) });
+}
+
+// Live Wall products and daily snapshots. A database problem leaves them out; the rest still builds.
+export async function loadWallSitemapSources(env = process.env) {
+  try {
+    const { rows, v2db, v2dbConfig } = await import('./v2-store.mjs');
+    if (!v2dbConfig(env)) return {};
+    const db = v2db(env);
+    const [wallListings, wallDays] = await Promise.all([
+      rows(db.from('listings').select('slug,launched_at,created_at').eq('status', 'active').order('total_points', { ascending: false }).limit(20000)),
+      rows(db.from('daily_snapshots').select('snapshot_date,created_at').order('snapshot_date', { ascending: false }).limit(3650)),
+    ]);
+    return { wallListings, wallDays };
+  } catch { return {}; }
 }
