@@ -12,6 +12,9 @@ const rankHead = get('[data-rank-head]');
 const directory = get('[data-directory]');
 let category = '';
 let directoryLoad;
+let heroLoaded = false;
+let launchQuote;
+const launchForm = get('.wall-launch-form');
 const count = get('[data-countdown]');
 let mode = 'all';
 let offset = 0;
@@ -21,6 +24,36 @@ let own;
 let previousDay;
 let unlock = null;
 let loadTimer = 0;
+
+function updateLaunchOption() {
+  const instant = launchForm.elements.launch.value === 'instant';
+  const message = instant
+    ? 'Go live with 10 permanent points.' + (launchQuote ? ' Est. all-time rank #' + number(launchQuote.instantRank) + '.' : '')
+    : launchQuote ? 'Estimated free release · ' + launchQuote.date + ' UTC' : 'Launch on the next available date.';
+  get('[data-launch-summary]').textContent = message;
+  get('[data-launch-cta]').textContent = instant ? 'Launch for $1 ↗' : 'Join free queue ↗';
+}
+
+launchForm.addEventListener('change', updateLaunchOption);
+void api('/api/wall?view=queue').then(quote => {
+  launchQuote = quote;
+  updateLaunchOption();
+}).catch(() => {});
+
+function renderHero(items, ranked) {
+  const notice = get('[data-hero-status]');
+  const hero = get('[data-hero-list]');
+  get('#wall-leaders-heading').textContent = ranked ? 'All-Time leaders' : 'Recently listed';
+  notice.hidden = items.length > 0;
+  notice.textContent = 'No launches to show yet.';
+  hero.replaceChildren(...items.slice(0, 3).map(item => el('li', { class: 'wall-hero-row' },
+    el('a', { href: ranked ? '/p/' + encodeURIComponent(item.slug) : webUrl(item.pageUrl) || '/projects' },
+      el('span', { class: 'wall-hero-rank' }, ranked ? '#' + number(item.rank) : ''),
+      icon(item.name, ranked ? item.logo_url : item.image),
+      el('span', { class: 'wall-hero-product' }, item.name),
+      el('span', { class: 'wall-hero-score' }, ranked ? number(item.total_points) + ' pts' : '↗')))));
+  heroLoaded = ranked;
+}
 
 function tick() {
   const now = new Date();
@@ -171,7 +204,7 @@ function renderSponsors(sponsors) {
     el('div', { class: 'wall-product-label' }, icon(sponsor.advertiser_name, sponsor.logo_url), el('div', {},
       el('h3', {}, el('a', { href: webUrl(sponsor.target_url), rel: sponsor.is_dofollow ? 'noopener' : 'sponsored nofollow noopener' }, sponsor.advertiser_name)),
       el('p', { class: 'wall-tagline' }, sponsor.tagline))), el('span', { class: 'wall-chip' }, 'Sponsor'))) :
-    [el('p', { class: 'wall-note' }, 'Sponsor placements are available.')]));
+    []));
 }
 
 function renderStreak() {
@@ -227,7 +260,9 @@ async function fallback(load) {
       return [];
     });
     const items = await directoryLoad;
-    if (!items.length || load !== generation) return;
+    if (load !== generation) return;
+    if (!heroLoaded) renderHero(items, false);
+    if (!items.length) return;
     const directoryRow = item => el('li', { class: 'wall-directory-row' },
       el('a', { class: 'wall-product-label', href: webUrl(item.pageUrl) || '/projects' },
         icon(item.name, item.image), el('div', {}, el('h3', {}, item.name), el('p', { class: 'wall-tagline' }, item.description)),
@@ -261,6 +296,12 @@ async function refresh({ append = false, quiet = false } = {}) {
     offset += data.listings.length;
     get('[data-activity]').textContent = data.activity ? data.activity.name + ' is the latest launch' : 'Launch activity appears here';
     renderSponsors(data.sponsors);
+    if (mode === 'all' && !category && !append) renderHero(data.listings, true);
+    else if (!heroLoaded) {
+      void api('/api/wall?mode=all').then(result => {
+        if (!heroLoaded && load === generation) renderHero(result.listings, true);
+      }).catch(() => {});
+    }
     clearTimeout(loadTimer);
     loadTimer = setTimeout(() => { if (!document.querySelector('dialog[open], .wall-score[open]') && offset <= 60) void refresh({ quiet: true }); }, 60000);
   } catch (error) {
@@ -268,7 +309,8 @@ async function refresh({ append = false, quiet = false } = {}) {
     status.hidden = false;
     rankHead.hidden = true;
     status.textContent = error.status === 503 ? 'Live rankings are temporarily unavailable.' : error.message;
-    get('[data-sponsors]').replaceChildren(el('p', { class: 'wall-note' }, 'Sponsorship checkout will open when The Wall database is connected.'));
+    get('[data-sponsors]').replaceChildren();
+    if (!heroLoaded) get('[data-hero-status]').textContent = 'Live rankings are temporarily unavailable.';
     void fallback(load);
   }
 }

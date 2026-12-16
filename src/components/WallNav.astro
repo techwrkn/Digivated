@@ -1,23 +1,36 @@
 ---
+import Logo from './Logo.astro';
+
 const { section = '' } = Astro.props;
 const links = [
   ['wall', '/', 'The Wall'],
   ['threads', '/threads', 'Threads'],
   ['news', '/news', 'News'],
-  ['archive', '/daily', 'Archive'],
-  ['tools', '/tools', 'Tools'],
+  ['archive', '/daily', 'Daily Archive'],
+  ['tools', '/tools', 'Free Tools'],
 ];
 ---
-<header class="wall-top">
-  <div class="wall-wrap wall-head">
-    <a class="wall-logo" href="/" aria-label="Digivated home"><span class="wall-logo-mark" aria-hidden="true"><i></i><i></i><i></i></span>digivated<span class="wall-period">.</span></a>
-    <nav aria-label="Main navigation">
+<header class="wall-top" data-wall-header>
+  <div class="wall-head">
+    <a class="wall-logo" href="/" aria-label="Digivated home"><Logo width={136}/></a>
+    <nav aria-label="Main navigation" class="wall-main-nav">
       {links.map(([key, href, label]) => <a href={href} aria-current={section === key ? 'page' : undefined}>{label}</a>)}
     </nav>
     <div class="wall-account">
-      <button class="wall-btn wall-wallet" type="button" data-wallet>Wallet · Top up</button>
-      <a class="wall-btn wall-primary" href="/submit">+ Submit</a>
+      <a class="wall-signin" href="/login" data-wall-signin>Sign in</a>
+      <button class="wall-btn wall-wallet" type="button" data-wallet>Wallet <span aria-hidden="true">↗</span></button>
+      <a class="wall-btn wall-primary wall-submit-link" href="/submit">Submit a product</a>
+      <button class="wall-btn wall-menu-trigger" type="button" popovertarget="wall-mobile-menu" aria-label="Open navigation">
+        <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+      </button>
     </div>
+    <nav class="wall-mobile-menu" id="wall-mobile-menu" popover aria-label="Mobile navigation">
+      {links.map(([key, href, label]) => <a href={href} aria-current={section === key ? 'page' : undefined}>{label}</a>)}
+      <div class="wall-mobile-account">
+        <a href="/login" data-wall-signin>Sign in</a>
+        <a class="wall-btn wall-primary" href="/submit">Submit a product</a>
+      </div>
+    </nav>
   </div>
 </header>
 <dialog class="wall-dialog" id="wall-wallet">
@@ -29,6 +42,5 @@ const links = [
     <button class="wall-btn" type="button" data-pack="1000"><b>120 pts</b> <span>$10.00</span></button>
   </div>
   <p class="wall-note" data-wallet-message role="status"></p>
-  <a href="/login" data-wallet-signin hidden>Sign in to Digivated →</a>
 </dialog>
 <script>import '../scripts/v2-common.js';</script>

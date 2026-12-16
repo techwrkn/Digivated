@@ -61,7 +61,11 @@ export async function accountData({ refresh = false } = {}) {
     catch { walletState = null; }
     const button = get('[data-wallet]');
     const balance = get('[data-wallet-balance]');
-    if (button) button.textContent = walletState ? number(walletState.wallet) + ' pts · Top up' : 'Wallet · Top up';
+    document.querySelectorAll('[data-wall-signin]').forEach(link => {
+      link.textContent = walletState ? 'Dashboard' : 'Sign in';
+      link.href = walletState ? '/dashboard' : '/login';
+    });
+    if (button) button.textContent = walletState ? number(walletState.wallet) + ' pts · Top up' : 'Wallet';
     if (balance && walletState) balance.textContent = number(walletState.wallet) + ' pts available for one-click overtakes.';
     return walletState;
   })();

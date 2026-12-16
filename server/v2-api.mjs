@@ -55,13 +55,7 @@ export const handleWall = endpoint('GET', async (req, _res, url) => {
   const type = url.searchParams.get('view');
   if (type === 'directory') return directory();
   const db = v2db();
-  if (type === 'queue') {
-    const latest = await rows(db.from('listings').select('queue_release_date').eq('status','queued')
-      .order('queue_release_date', { ascending: false }).limit(1).maybeSingle());
-    const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
-    const afterLast = latest?.queue_release_date ? new Date(Date.parse(latest.queue_release_date) + 86400000).toISOString().slice(0, 10) : tomorrow;
-    return { date: tomorrow > afterLast ? tomorrow : afterLast };
-  }
+  if (type === 'queue') return rows(db.rpc('digivated_v2_launch_quote'));
   const user = await account(req, true);
   if (type === 'account') {
     if (!user) throw new V2Error(401, 'Sign in to see your wallet.');

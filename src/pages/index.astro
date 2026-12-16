@@ -9,17 +9,41 @@ const filters = [
 ---
 <Wall title="The Wall" section="wall">
   <header class="wall-hero">
-    <h1>The Wall<span>.</span></h1>
-    <p>Discover independent products. Launch yours and earn your place on the leaderboard.</p>
-    <form class="wall-launch-form" action="/submit" method="get">
-      <label for="wall-launch-url">Product website</label>
-      <div class="wall-launch-field">
-        <input id="wall-launch-url" name="url" type="url" autocomplete="url" maxlength="1024" placeholder="https://yourproduct.com"/>
-        <button type="submit" class="wall-btn wall-primary">Launch a product <span aria-hidden="true">↗</span></button>
+    <div class="wall-hero-intro">
+      <p class="wall-hero-label"><i aria-hidden="true"></i> The Wall</p>
+      <h1>Launch it.<br/> <span>Climb the Wall.</span></h1>
+      <p class="wall-hero-description">A leaderboard for independent products. Earn points by sharing your launch and helping other makers.</p>
+      <form class="wall-launch-form" action="/submit" method="get">
+        <fieldset class="wall-launch-modes">
+          <legend class="wall-skip">Launch type</legend>
+          <label><input type="radio" name="launch" value="instant" checked/><span>Instant · $1</span></label>
+          <label><input type="radio" name="launch" value="free"/><span>Free queue</span></label>
+        </fieldset>
+        <p class="wall-launch-summary" data-launch-summary>Go live with 10 permanent points.</p>
+        <label class="wall-skip" for="wall-launch-url">Product website</label>
+        <div class="wall-launch-field">
+          <input id="wall-launch-url" name="url" type="url" autocomplete="url" maxlength="1024" placeholder="https://yourproduct.com"/>
+          <button type="submit" class="wall-btn wall-primary" data-launch-cta>Launch for $1 <span aria-hidden="true">↗</span></button>
+        </div>
+      </form>
+    </div>
+    <div class="wall-hero-board" aria-labelledby="wall-leaders-heading">
+      <div class="wall-hero-board-head">
+        <h2 id="wall-leaders-heading">On the Wall</h2>
+        <a href="#leaderboard">See leaderboard ↓</a>
       </div>
-    </form>
-    <p class="wall-launch-options">Join the free queue <span aria-hidden="true">·</span> <a href="/submit?launch=instant">Instant Launch for $1</a></p>
+      <p class="wall-hero-board-status" data-hero-status role="status">Loading launches…</p>
+      <ol data-hero-list class="wall-list"></ol>
+      <div class="wall-hero-board-foot"><span><strong>+1 pt</strong> per unique visitor</span><span><strong>+5 pts</strong> per referred purchase</span></div>
+    </div>
   </header>
+  <section class="wall-sponsors" aria-labelledby="sponsors-title">
+    <div class="wall-section-head">
+      <h2 id="sponsors-title">Sponsors</h2>
+      <button class="wall-btn" type="button" data-sponsor>Book a slot · $3/week</button>
+    </div>
+    <div data-sponsors></div>
+  </section>
   <details class="wall-streak">
     <summary><span class="wall-streak-icon" aria-hidden="true">✦</span><strong>30-Day Discovery Streak</strong><span data-streak-progress>Sign in to start</span></summary>
     <div class="wall-streak-body" data-streak-body><a href="/login">Sign in to get your daily products →</a></div>
@@ -48,13 +72,6 @@ const filters = [
       <ul class="wall-list" data-directory-list></ul>
     </section>
     <button class="wall-btn" type="button" data-more hidden>Show more</button>
-  </section>
-  <section class="wall-sponsors" aria-labelledby="sponsors-title">
-    <div class="wall-section-head">
-      <div><h2 id="sponsors-title">Sponsor slots</h2><p>Up to ten weekly placements.</p></div>
-      <button class="wall-btn" type="button" data-sponsor>Book from $3/week</button>
-    </div>
-    <div data-sponsors><p class="wall-note">Loading sponsorships…</p></div>
   </section>
   <dialog class="wall-dialog wall-drawer" id="wall-maker"><div class="wall-dialog-head"><h2>Maker profile</h2><form method="dialog"><button class="wall-close" aria-label="Close maker profile">×</button></form></div><div data-maker-content></div></dialog>
   <dialog class="wall-dialog" id="wall-action"><div class="wall-dialog-head"><h2 data-action-title></h2><form method="dialog"><button class="wall-close" aria-label="Close">×</button></form></div><div data-action-body></div><p class="wall-note" data-action-message role="status"></p></dialog>

@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
+import { createHmac } from 'node:crypto';
+import { once } from 'node:events';
+import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
-import { checkoutOffer } from '../server/v2-payments.mjs';
+import { handleCron, handleListings, handleSnipe, handleWall } from '../server/v2-api.mjs';
+import { checkoutOffer, handleCheckout, handlePayment } from '../server/v2-payments.mjs';
 import { hasBadge } from '../server/v2-badge.mjs';
 
 const alice = '01000000-0000-4000-8000-000000000001';
@@ -35,13 +39,20 @@ test('badge verification requires an actual anchor for the listing', () => {
   assert.equal(hasBadge('<a href="' + href + '-other">Link</a>', 'example'), false);
 });
 
+async function migrate(db) {
+  await db.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;');
+  for (const name of [
+    '20261216_digivated_v2', '20261217_digivated_v2_actions',
+    '20261218_digivated_v2_read', '20261219_digivated_v2_launch_quote',
+  ]) {
+    await db.exec(await readFile(new URL('../supabase/migrations/' + name + '.sql', import.meta.url), 'utf8'));
+  }
+}
+
 test('migrations, wallet, reviews, referrals and scheduled rewards run as Postgres transactions', async () => {
   const db = new PGlite();
   try {
-    await db.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;');
-    for (const name of ['20261216_digivated_v2','20261217_digivated_v2_actions','20261218_digivated_v2_read']) {
-      await db.exec(await readFile(new URL('../supabase/migrations/' + name + '.sql', import.meta.url), 'utf8'));
-    }
+    await migrate(db);
     const sql = async (query, params) => (await db.query(query, params)).rows;
     const action = async (op, actor = null, input = {}) =>
       (await sql('SELECT digivated_v2_action($1, $2, $3) AS result', [op, actor, JSON.stringify(input)]))[0].result;
@@ -128,4 +139,133 @@ test('migrations, wallet, reviews, referrals and scheduled rewards run as Postgr
   } finally {
     await db.close();
   }
+});
+
+test('HTTP checkout, signed payment and snipe share the same persistent ledger', async t => {
+  const db = new PGlite();
+  await migrate(db);
+  t.after(() => db.close());
+
+  const routes = {
+    '/api/listings': handleListings,
+    '/api/checkout': handleCheckout,
+    '/api/webhooks/payments': handlePayment,
+    '/api/wallet/snipe': handleSnipe,
+    '/api/wall': handleWall,
+    '/api/cron/release-queue': handleCron('release-queue'),
+  };
+  const server = createServer((req, res) => {
+    const path = new URL(req.url, 'http://localhost').pathname;
+    void routes[path](req, res);
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  const secret = 'whsec_digivatedfixture';
+  const variables = {
+    COMMUNITY_SUPABASE_URL: 'https://auth-fixture.supabase.co',
+    COMMUNITY_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_fixture',
+    DIGIVATED_V2_SUPABASE_URL: 'https://db-fixture.supabase.co',
+    DIGIVATED_V2_SUPABASE_SECRET_KEY: 'sb_secret_fixture',
+    DIGIVATED_V2_STRIPE_SECRET_KEY: 'sk_test_fixture',
+    DIGIVATED_V2_STRIPE_WEBHOOK_SECRET: secret,
+    DIGIVATED_V2_ORIGIN: origin,
+    CRON_SECRET: 'fixture-cron',
+  };
+  for (const [name, value] of Object.entries(variables)) {
+    const original = process.env[name];
+    process.env[name] = value;
+    t.after(() => { if (original === undefined) delete process.env[name]; else process.env[name] = original; });
+  }
+  const token = (id, email) => 'header.' + Buffer.from(JSON.stringify({sub:id,email,amr:[{method:'password'}]})).toString('base64url') + '.signature';
+  const users = new Map([[alice,'alice@example.com'],[bob,'bob@example.com']]);
+  const sessions = new Map();
+  const realFetch = globalThis.fetch;
+  t.mock.method(globalThis, 'fetch', async (input, init) => {
+    const req = new Request(input, init);
+    const url = new URL(req.url);
+    if (url.hostname === 'auth-fixture.supabase.co') {
+      const matches = [...users].find(([id,email]) => req.headers.get('authorization') === 'Bearer ' + token(id, email));
+      if (!matches) return new Response(null, {status:401});
+      return Response.json({id:matches[0],email:matches[1],email_confirmed_at:new Date().toISOString()});
+    }
+    if (url.hostname === 'db-fixture.supabase.co') {
+      assert.equal(req.headers.get('apikey'), 'sb_secret_fixture');
+      const input = await req.json();
+      const rpc = {
+        digivated_v2_action: ['SELECT digivated_v2_action($1,$2,$3) AS value',[input.operation,input.actor,JSON.stringify(input.input)]],
+        digivated_v2_launch_quote: ['SELECT digivated_v2_launch_quote() AS value',[]],
+      };
+      const [sql, args] = rpc[url.pathname.split('/').at(-1)];
+      try { return Response.json((await db.query(sql,args)).rows[0].value); }
+      catch (error) { return Response.json({code:error.code,message:error.message}, {status:400}); }
+    }
+    assert.equal(req.url, 'https://api.stripe.com/v1/checkout/sessions');
+    assert.equal(req.headers.get('authorization'), 'Bearer sk_test_fixture');
+    const fields = new URLSearchParams(await req.text());
+    const checkout = fields.get('metadata[digivated_v2_checkout]');
+    const id = 'cs_test_' + checkout.replaceAll('-', '');
+    sessions.set(id, {checkout, cents:Number(fields.get('line_items[0][price_data][unit_amount]'))});
+    assert.equal(fields.get('mode'), 'payment');
+    return Response.json({status:'open',url:'https://checkout.stripe.com/c/pay/' + id});
+  });
+
+  const call = (path, {actor, body, headers = {}} = {}) => realFetch(origin + path, {
+    method: body === undefined ? 'GET' : 'POST',
+    headers: {
+      Origin: origin,
+      ...(body === undefined ? {} : {'Content-Type':'application/json'}),
+      ...(actor ? {Authorization:'Bearer ' + token(actor, users.get(actor))} : {}),
+      ...headers,
+    },
+    body: body === undefined ? undefined : (typeof body === 'string' ? body : JSON.stringify(body)),
+  });
+  const launchFields = name => ({name,url:'https://example.com',tagline:'Real HTTP launch',category:'ai'});
+  assert.equal((await call('/api/listings',{body:launchFields('Denied')})).status,401);
+
+  async function submit(actor, name) {
+    const response = await call('/api/listings', {actor,body:launchFields(name)});
+    assert.equal(response.status,200);
+    const {listing} = await response.json();
+    assert.equal(listing.status,'queued');
+    return listing;
+  }
+  const first = await submit(alice, 'First product');
+  const second = await submit(bob, 'Second product');
+  assert.ok(first.queue_release_date < second.queue_release_date);
+
+  async function pay(actor, details, cents) {
+    const checkout = await call('/api/checkout',{actor,body:{...details,requestId:crypto.randomUUID()}});
+    assert.equal(checkout.status,200);
+    const {url} = await checkout.json();
+    const id = new URL(url).pathname.split('/').at(-1);
+    const session = sessions.get(id);
+    assert.equal(session.cents,cents);
+    const event = JSON.stringify({livemode:false,type:'checkout.session.completed',data:{object:{
+      id, mode:'payment', currency:'usd',payment_status:'paid',amount_total:cents,metadata:{digivated_v2_checkout:session.checkout},
+    }}});
+    const stamp = Math.floor(Date.now()/1000);
+    const signature = createHmac('sha256',secret).update(stamp + '.' + event).digest('hex');
+    const payload = {body:event,headers:{'Stripe-Signature':'t=' + stamp + ',v1=' + signature}};
+    assert.equal((await call('/api/webhooks/payments',{body:event})).status,400);
+    assert.equal((await call('/api/webhooks/payments',payload)).status,200);
+    assert.equal((await call('/api/webhooks/payments',payload)).status,200);
+  }
+  await pay(alice,{kind:'instant_launch',listing:first.id},100);
+  await pay(bob,{kind:'instant_launch',listing:second.id},100);
+  await pay(bob,{kind:'wallet_topup',amount:200},200);
+
+  const before = await call('/api/wall?view=queue');
+  assert.equal((await before.json()).instantRank,3);
+  const snipe = {listing:second.id,competitor:first.slug,points:1,requestId:crypto.randomUUID()};
+  assert.equal((await call('/api/wallet/snipe',{actor:bob,body:snipe})).status,200);
+  assert.equal((await call('/api/wallet/snipe',{actor:bob,body:snipe})).status,200);
+  assert.equal((await call('/api/cron/release-queue')).status,401);
+  assert.equal((await call('/api/cron/release-queue',{headers:{Authorization:'Bearer fixture-cron'}})).status,200);
+  assert.deepEqual((await db.query('SELECT name, status, is_dofollow, total_points FROM listings ORDER BY total_points DESC')).rows,[
+    {name:'Second product',status:'active',is_dofollow:true,total_points:11},
+    {name:'First product',status:'active',is_dofollow:true,total_points:10},
+  ]);
+  assert.equal((await db.query('SELECT wallet_points FROM digivated_v2_users WHERE id=$1',[bob])).rows[0].wallet_points,19);
 });
