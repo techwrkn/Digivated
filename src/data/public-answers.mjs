@@ -46,7 +46,7 @@ export const faq = [
   {
     id: 'badge',
     question: 'How does the Digivated badge work?',
-    answer: `The Listed on Digivated badge links to your project. Choose Plain, Honey, Mint or Iris. Paste the link into the visible HTML of the page you submit, then publish. Paid plans skip this step.`,
+    answer: `The Listed on Digivated badge links to your project. Choose a plain text link or a black or white badge with an upvote counter. Paste the link into the visible HTML of the page you submit, then publish. Paid plans skip this step.`,
   },
   {
     id: 'backlink',
