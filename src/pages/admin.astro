@@ -15,119 +15,105 @@ import UiIcon from '../components/UiIcon.astro';
 <p id="owner-status" class="owner-status" role="status" aria-live="polite" tabindex="-1">Checking owner access…</p>
 
 <section id="owner-dashboard" hidden>
-  <h1 class="sr-only">Owner dashboard</h1>
-  <div class="owner-workspace-grid">
-    <aside class="owner-sidebar" aria-label="Workspace navigation">
-      <nav class="owner-tabs" aria-label="Manage the site">
-        <button type="button" data-owner-panel="overview" aria-pressed="true"><UiIcon name="grid" size={17}/><span>Home</span></button>
-        <button type="button" data-kind="accounts" aria-pressed="false"><UiIcon name="profile" size={17}/><span>Accounts</span></button>
-        <p class="owner-nav-group">Review</p>
-        <button type="button" data-kind="submission" aria-pressed="false"><UiIcon name="layers" size={17}/><span>Submissions</span><b class="owner-nav-count" data-nav-count="pending" hidden></b></button>
-        <button type="button" data-kind="product" aria-pressed="false"><UiIcon name="save" size={17}/><span>Products</span></button>
-        <button type="button" data-kind="comments" aria-pressed="false"><UiIcon name="comment" size={17}/><span>Comments</span><b class="owner-nav-count" data-nav-count="comments" hidden></b></button>
-        <button type="button" data-kind="threads" aria-pressed="false"><UiIcon name="message" size={17}/><span>Threads</span></button>
-        <button type="button" data-kind="archive" aria-pressed="false"><UiIcon name="clock" size={17}/><span>Old Archives</span><b class="owner-nav-count" data-nav-count="archives" hidden></b></button>
-        <p class="owner-nav-group">Publish</p>
-        <a href="/admin/news"><UiIcon name="bell" size={17}/><span>News desk</span><b class="owner-nav-count" data-nav-count="newsReview" hidden></b></a>
-        <button type="button" data-kind="resource" aria-pressed="false"><UiIcon name="book" size={17}/><span>Articles</span></button>
-        <button type="button" data-kind="carousel" aria-pressed="false"><UiIcon name="sparkle" size={17}/><span>Carousels</span></button>
-        <p class="owner-nav-group">Workspace</p>
-        <a href="/admin/analytics"><UiIcon name="chart" size={17}/><span>Analytics</span></a>
-        <button type="button" data-owner-panel="settings" aria-pressed="false"><UiIcon name="sliders" size={17}/><span>Settings</span></button>
-      </nav>
-      <p class="owner-sidebar-note"><span>Press <kbd>/</kbd> to search any list</span></p>
-    </aside>
+  <header class="owner-hero">
+    <h1>Admin dashboard</h1>
+    <p>Review launches, manage accounts, and publish content.</p>
+  </header>
 
-    <div class="owner-workspace-main">
-      <section id="owner-overview" aria-labelledby="owner-overview-title">
-        <header class="owner-section-heading">
-          <div><p class="eyebrow">Control room</p><h2 id="owner-overview-title">Site overview</h2><p id="owner-overview-updated">Loading…</p></div>
-          <div class="owner-heading-actions"><button class="button" id="owner-overview-refresh" type="button">Refresh</button><button class="button primary" type="button" id="owner-quick-review">Review projects</button></div>
-        </header>
-        <p id="owner-overview-status" class="owner-inline-status" role="status" aria-live="polite"></p>
-        <h3 class="owner-subhead">At a glance</h3>
-        <div class="owner-metrics">
-          <button type="button" data-open-kind="submission" data-open-status="live" class="owner-metric"><span>Live</span><strong data-overview-number="published">0</strong></button>
-          <button type="button" data-open-kind="submission" data-open-status="featured" class="owner-metric"><span>Pro projects</span><strong data-overview-number="featured">0</strong></button>
-          <button type="button" data-open-kind="submission" data-open-status="pending" class="owner-metric"><span>In progress</span><strong data-overview-number="pending">0</strong></button>
-          <button type="button" data-open-kind="submission" data-open-stage="badge" class="owner-metric"><span>Badge missing</span><strong data-overview-number="badge">0</strong></button>
-          <button type="button" data-open-kind="submission" data-open-stage="scheduled" class="owner-metric"><span>Date locked</span><strong data-overview-number="scheduled">0</strong></button>
-          <button type="button" data-open-kind="submission" class="owner-metric"><span>Submissions</span><strong data-overview-number="total">0</strong></button>
+  <div class="owner-workspace-main">
+    <nav class="owner-tabs" aria-label="Dashboard sections">
+      <button type="button" data-owner-panel="overview" aria-pressed="true"><UiIcon name="grid" size={17}/><span>Overview</span></button>
+      <button type="button" data-kind="accounts" aria-pressed="false"><UiIcon name="profile" size={17}/><span>Accounts</span></button>
+      <button type="button" data-kind="submission" aria-pressed="false"><UiIcon name="layers" size={17}/><span>Submissions</span><b class="owner-nav-count" data-nav-count="pending" hidden></b></button>
+      <button type="button" data-kind="product" aria-pressed="false"><UiIcon name="save" size={17}/><span>Products</span></button>
+      <button type="button" data-kind="comments" aria-pressed="false"><UiIcon name="comment" size={17}/><span>Comments</span><b class="owner-nav-count" data-nav-count="comments" hidden></b></button>
+      <button type="button" data-kind="threads" aria-pressed="false"><UiIcon name="message" size={17}/><span>Threads</span></button>
+      <button type="button" data-kind="archive" aria-pressed="false"><UiIcon name="clock" size={17}/><span>Archives</span><b class="owner-nav-count" data-nav-count="archives" hidden></b></button>
+      <a href="/admin/news"><UiIcon name="bell" size={17}/><span>News desk</span><b class="owner-nav-count" data-nav-count="newsReview" hidden></b></a>
+      <button type="button" data-kind="resource" aria-pressed="false"><UiIcon name="book" size={17}/><span>Articles</span></button>
+      <button type="button" data-kind="carousel" aria-pressed="false"><UiIcon name="sparkle" size={17}/><span>Carousels</span></button>
+      <a href="/admin/analytics"><UiIcon name="chart" size={17}/><span>Analytics</span></a>
+      <button type="button" data-owner-panel="settings" aria-pressed="false"><UiIcon name="sliders" size={17}/><span>Settings</span></button>
+    </nav>
+
+    <section id="owner-overview" aria-labelledby="owner-overview-title">
+      <header class="owner-section-heading">
+        <div><h2 id="owner-overview-title">Site overview</h2><p id="owner-overview-updated">Loading…</p></div>
+        <div class="owner-heading-actions"><button class="button" id="owner-overview-refresh" type="button">Refresh</button><button class="button primary" type="button" id="owner-quick-review">Review projects</button></div>
+      </header>
+      <p id="owner-overview-status" class="owner-inline-status" role="status" aria-live="polite"></p>
+      <div class="owner-metrics">
+        <button type="button" data-open-kind="submission" data-open-status="live" class="owner-metric"><span>Live</span><strong data-overview-number="published">0</strong></button>
+        <button type="button" data-open-kind="submission" data-open-status="featured" class="owner-metric"><span>Pro projects</span><strong data-overview-number="featured">0</strong></button>
+        <button type="button" data-open-kind="submission" data-open-status="pending" class="owner-metric"><span>In progress</span><strong data-overview-number="pending">0</strong></button>
+        <button type="button" data-open-kind="submission" data-open-stage="badge" class="owner-metric"><span>Badge missing</span><strong data-overview-number="badge">0</strong></button>
+        <button type="button" data-open-kind="submission" data-open-stage="scheduled" class="owner-metric"><span>Date locked</span><strong data-overview-number="scheduled">0</strong></button>
+        <button type="button" data-open-kind="submission" class="owner-metric"><span>Submissions</span><strong data-overview-number="total">0</strong></button>
+      </div>
+
+      <h3 class="owner-subhead">Review queue</h3>
+      <ul class="owner-todo" aria-label="Things that need you">
+        <li data-todo="review"><button type="button" data-open-kind="submission" data-open-stage="review"><strong data-overview-number="review">0</strong><span><b>Still waiting on you</b><small>Promos and anything off the automatic path</small></span><em>Open</em></button></li>
+        <li data-todo="spotlight"><button type="button" data-open-kind="submission" data-open-stage="spotlight"><strong data-overview-number="spotlight">0</strong><span><b>Pro spotlights</b><small>One reviewed spotlight per Pro purchase</small></span><em>Review</em></button></li>
+        <li data-todo="followUp"><button type="button" data-open-kind="submission" data-open-follow-up="1"><strong data-overview-number="followUp">0</strong><span><b>Owner follow-ups</b><small>Projects you flagged for later</small></span><em>Open</em></button></li>
+        <li data-todo="comments"><button type="button" data-open-kind="comments" data-open-status="pending"><strong data-overview-number="comments">0</strong><span><b>Comments to approve</b><small>Held until you say yes</small></span><em>Moderate</em></button></li>
+        <li data-todo="newsReview"><a href="/admin/news"><strong data-overview-number="newsReview">0</strong><span><b>News to review</b><small>Drafts on the news desk</small></span><em>Open</em></a></li>
+        <li data-todo="payment"><button type="button" data-open-kind="submission" data-open-stage="payment"><strong data-overview-number="payment">0</strong><span><b>Instant checkouts</b><small>Saved, payment not in yet</small></span><em>See</em></button></li>
+      </ul>
+      <p class="owner-allclear" data-allclear hidden><span class="owner-allclear-icon" aria-hidden="true"><UiIcon name="check" size={16}/></span><span><b>All clear.</b> Nothing needs you right now.</span></p>
+
+      <div class="owner-overview-panels">
+        <section class="owner-dashboard-panel"><header><div><h3>New submissions</h3><p>Last 7 days (UTC)</p></div><strong id="owner-activity-total">0</strong></header><ol id="owner-activity-chart" class="owner-activity-chart" aria-label="Daily submissions over the last seven days"></ol></section>
+        <section class="owner-dashboard-panel"><header><div><h3>By status</h3><p>Current submissions</p></div></header><div id="owner-pipeline" class="owner-pipeline"></div></section>
+      </div>
+
+    </section>
+
+    <section id="owner-content" hidden aria-labelledby="owner-content-title">
+      <header class="owner-section-heading"><div><h2 id="owner-content-title" tabindex="-1">Submissions</h2><p id="owner-content-description">Free launches go live on their date once the badge is verified. Open a project to feature, archive, or fix a stuck one.</p></div></header>
+      <div class="owner-toolbar">
+        <label class="owner-search-field"><span id="owner-search-label">Search loaded items</span><input id="owner-search" type="search" maxlength="120" placeholder="Name, title, or creator"/></label>
+        <label id="owner-status-filter">Filter status<select id="owner-filter"><option value="">All statuses</option></select></label>
+        <label id="owner-stage-control" hidden>Launch stage<select id="owner-stage"><option value="">All launch stages</option></select></label>
+        <label id="owner-follow-up-filter" hidden>Owner follow-up<select id="owner-follow-up"><option value="">All projects</option><option value="1">Needs follow-up</option></select></label>
+        <div class="owner-toolbar-actions">
+          <button id="owner-refresh" class="button" type="button">Refresh</button>
+          <button id="owner-create" class="button primary" type="button" hidden>New article</button>
         </div>
+      </div>
+      <p id="owner-search-note" class="quiet" hidden>Search filters loaded accounts. Use Load more to see older accounts.</p>
+      <div class="owner-list-meta"><p class="quiet" id="owner-count" role="status"></p><p class="quiet" id="owner-list-updated"></p></div>
+      <div id="owner-list" class="owner-list"></div>
+      <div id="owner-empty" class="community-empty" hidden><h2>No items found</h2><p>Try another filter or refresh the list.</p></div>
+      <button id="owner-more" class="button" type="button" hidden>Load more</button>
+      <details id="owner-maintenance" class="owner-maintenance" hidden>
+        <summary>Maintenance</summary>
+        <div class="owner-toolbar-actions">
+          <button class="button" id="owner-duplicates" type="button" hidden>Check duplicate projects</button>
+          <button class="button owner-danger" id="owner-stuck" type="button" hidden>Review stuck submissions</button>
+          <button class="button owner-danger" id="owner-guest-comments" type="button" hidden>Review old guest comments</button>
+        </div>
+      </details>
+    </section>
 
-        <h3 class="owner-subhead">Review queue</h3>
-        <ul class="owner-todo" aria-label="Things that need you">
-          <li data-todo="review"><button type="button" data-open-kind="submission" data-open-stage="review"><strong data-overview-number="review">0</strong><span><b>Still waiting on you</b><small>Promos and anything off the automatic path</small></span><em>Open</em></button></li>
-          <li data-todo="spotlight"><button type="button" data-open-kind="submission" data-open-stage="spotlight"><strong data-overview-number="spotlight">0</strong><span><b>Pro spotlights</b><small>One reviewed spotlight per Pro purchase</small></span><em>Review</em></button></li>
-          <li data-todo="followUp"><button type="button" data-open-kind="submission" data-open-follow-up="1"><strong data-overview-number="followUp">0</strong><span><b>Owner follow-ups</b><small>Projects you flagged for later</small></span><em>Open</em></button></li>
-          <li data-todo="comments"><button type="button" data-open-kind="comments" data-open-status="pending"><strong data-overview-number="comments">0</strong><span><b>Comments to approve</b><small>Held until you say yes</small></span><em>Moderate</em></button></li>
-          <li data-todo="newsReview"><a href="/admin/news"><strong data-overview-number="newsReview">0</strong><span><b>News to review</b><small>Drafts on the news desk</small></span><em>Open</em></a></li>
-          <li data-todo="payment"><button type="button" data-open-kind="submission" data-open-stage="payment"><strong data-overview-number="payment">0</strong><span><b>Instant checkouts</b><small>Saved, payment not in yet</small></span><em>See</em></button></li>
+    <section id="owner-settings" hidden aria-labelledby="owner-settings-title">
+      <header class="owner-section-heading"><div><h2 id="owner-settings-title">Store and site</h2><p>Quick links to every public page. Plans and payments are managed in Stripe.</p></div></header>
+
+      <section class="owner-shortcuts" aria-labelledby="owner-shortcuts-title">
+        <h3 id="owner-shortcuts-title">Public pages</h3>
+        <p>Open what visitors see, in a new tab.</p>
+        <ul>
+          <li><a href="/" target="_blank" rel="noopener"><span>Homepage</span><small>Today's launches</small></a></li>
+          <li><a href="/discover" target="_blank" rel="noopener"><span>Directory</span><small>Every live project</small></a></li>
+          <li><a href="/threads" target="_blank" rel="noopener"><span>Threads</span><small>Creators forum</small></a></li>
+          <li><a href="/news" target="_blank" rel="noopener"><span>News</span><small>Published briefings</small></a></li>
+          <li><a href="/tools" target="_blank" rel="noopener"><span>Extra Tools</span><small>Articles and guides</small></a></li>
+          <li><a href="/membership" target="_blank" rel="noopener"><span>Pro</span><small>Plans and checkout</small></a></li>
+          <li><a href="/launch" target="_blank" rel="noopener"><span>New launch</span><small>The submit form</small></a></li>
+          <li><a href="/dashboard" target="_blank" rel="noopener"><span>Maker dashboard</span><small>What makers see</small></a></li>
         </ul>
-        <p class="owner-allclear" data-allclear hidden><span class="owner-allclear-icon" aria-hidden="true"><UiIcon name="check" size={16}/></span><span><b>All clear.</b> Nothing needs you right now.</span></p>
-
-        <div class="owner-overview-panels">
-          <section class="owner-dashboard-panel"><header><div><h3>New submissions</h3><p>Last 7 days (UTC)</p></div><strong id="owner-activity-total">0</strong></header><ol id="owner-activity-chart" class="owner-activity-chart" aria-label="Daily submissions over the last seven days"></ol></section>
-          <section class="owner-dashboard-panel"><header><div><h3>By status</h3><p>Current submissions</p></div></header><div id="owner-pipeline" class="owner-pipeline"></div></section>
-        </div>
-
-        <h3 class="owner-subhead">Launch path</h3>
-        <p class="owner-flow-note">Free launches run themselves: the maker pastes the badge, presses Verify, and a verified badge locks the launch date and goes live on its own.</p>
-        <ol class="owner-flow" aria-label="Automatic launch path">
-          <li><button type="button" data-open-kind="submission" data-open-stage="badge"><span>1</span><b>Badge missing</b><small data-flow-number="badge">0</small></button></li>
-          <li><button type="button" data-open-kind="submission" data-open-stage="scheduled"><span>2</span><b>Date locked</b><small data-flow-number="scheduled">0</small></button></li>
-          <li><button type="button" data-open-kind="submission" data-open-status="live"><span>3</span><b>Live</b><small data-flow-number="published">0</small></button></li>
-          <li><button type="button" data-open-kind="submission" data-open-status="featured"><span>P</span><b>Pro</b><small data-flow-number="featured">0</small></button></li>
-        </ol>
-
-        <h3 class="owner-subhead">Everything else</h3>
-        <div class="owner-sections">
-          <button type="button" class="owner-section-card" data-open-kind="archive"><span><UiIcon name="clock" size={16}/>Old Archives</span><strong data-overview-number="archives">0</strong></button>
-          <button type="button" class="owner-section-card" data-open-kind="resource"><span><UiIcon name="book" size={16}/>Articles</span><strong data-overview-number="articles">0</strong></button>
-          <button type="button" class="owner-section-card" data-open-kind="carousel"><span><UiIcon name="sparkle" size={16}/>Full carousels</span><strong data-overview-number="carousels">0</strong></button>
-          <button type="button" class="owner-section-card" data-open-kind="product"><span><UiIcon name="save" size={16}/>Products</span><strong data-overview-number="products">0</strong></button>
-          <a class="owner-section-card" href="/admin/news"><span><UiIcon name="bell" size={16}/>News published</span><strong data-overview-number="newsPublished">0</strong></a>
-          <button type="button" class="owner-section-card" data-open-kind="accounts"><span><UiIcon name="profile" size={16}/>Accounts</span><strong>Open</strong></button>
-          <a class="owner-section-card" href="/admin/analytics"><span><UiIcon name="chart" size={16}/>Analytics</span><strong>Open</strong></a>
-        </div>
       </section>
-
-      <section id="owner-content" hidden aria-labelledby="owner-content-title">
-        <header class="owner-section-heading"><div><p class="eyebrow">Manage</p><h2 id="owner-content-title">Submissions</h2><p id="owner-content-description">Free launches go live on their date once the badge is verified. Open a project to feature, archive, or fix a stuck one.</p></div></header>
-        <div class="owner-toolbar">
-          <label class="owner-search-field"><span id="owner-search-label">Search loaded items</span><input id="owner-search" type="search" maxlength="120" placeholder="Name, title, or creator"/></label>
-          <label id="owner-status-filter">Filter status<select id="owner-filter"><option value="">All statuses</option></select></label>
-          <label id="owner-stage-control" hidden>Launch stage<select id="owner-stage"><option value="">All launch stages</option></select></label>
-          <label id="owner-follow-up-filter" hidden>Owner follow-up<select id="owner-follow-up"><option value="">All projects</option><option value="1">Needs follow-up</option></select></label>
-          <div class="owner-toolbar-actions"><button id="owner-refresh" class="button" type="button">Refresh</button><button class="button" id="owner-duplicates" type="button" hidden>Check duplicate projects</button><button class="button owner-danger" id="owner-stuck" type="button" hidden>Clear stuck submissions</button><button class="button owner-danger" id="owner-guest-comments" type="button" hidden>Review old guest comments</button><button id="owner-create" class="button primary" type="button" hidden>New article</button></div>
-        </div>
-        <p id="owner-search-note" class="quiet" hidden>Search filters loaded accounts. Use Load more to see older accounts.</p>
-        <div class="owner-list-meta"><p class="quiet" id="owner-count" role="status"></p><p class="quiet" id="owner-list-updated"></p></div>
-        <div id="owner-list" class="owner-list"></div>
-        <div id="owner-empty" class="community-empty" hidden><h2>No items found</h2><p>Try another filter or refresh the list.</p></div>
-        <button id="owner-more" class="button" type="button" hidden>Load more</button>
-        <p class="quiet owner-publish-note">A verified free badge goes live on its scheduled date by itself. Approving or publishing anything else updates the site on the next page load. Project feedback shows right away. Resource comments still need approval. Email and private notes stay private.</p>
-      </section>
-
-      <section id="owner-settings" hidden aria-labelledby="owner-settings-title">
-        <header class="owner-section-heading"><div><p class="eyebrow">Settings</p><h2 id="owner-settings-title">Store and site</h2><p>Quick links to every public page. Plans and payments are managed in Stripe.</p></div></header>
-        
-        <section class="owner-shortcuts" aria-labelledby="owner-shortcuts-title">
-          <h3 id="owner-shortcuts-title">Public pages</h3>
-          <p>Open what visitors see, in a new tab.</p>
-          <ul>
-            <li><a href="/" target="_blank" rel="noopener"><span>Homepage</span><small>Today's launches</small></a></li>
-            <li><a href="/discover" target="_blank" rel="noopener"><span>Directory</span><small>Every live project</small></a></li>
-            <li><a href="/threads" target="_blank" rel="noopener"><span>Threads</span><small>Creators forum</small></a></li>
-            <li><a href="/news" target="_blank" rel="noopener"><span>News</span><small>Published briefings</small></a></li>
-            <li><a href="/tools" target="_blank" rel="noopener"><span>Extra Tools</span><small>Articles and guides</small></a></li>
-            <li><a href="/membership" target="_blank" rel="noopener"><span>Pro</span><small>Plans and checkout</small></a></li>
-            <li><a href="/launch" target="_blank" rel="noopener"><span>New launch</span><small>The submit form</small></a></li>
-            <li><a href="/dashboard" target="_blank" rel="noopener"><span>Maker dashboard</span><small>What makers see</small></a></li>
-          </ul>
-        </section>
-      </section>
-    </div>
+    </section>
   </div>
 </section>
 <dialog id="owner-editor" class="owner-editor" aria-labelledby="owner-editor-title"><header class="dialog-header"><h2 id="owner-editor-title">Review project</h2><button class="button small" id="owner-close" type="button">Close</button></header><div class="owner-editor-body"><p id="owner-editor-status" role="status" aria-live="polite" tabindex="-1"></p><div id="owner-follow-up-editor"></div><form id="owner-editor-form"><div id="owner-private-details"></div><div id="owner-fields"></div><div class="owner-editor-actions" id="owner-editor-actions"></div></form></div></dialog>

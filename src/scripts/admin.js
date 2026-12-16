@@ -10,7 +10,7 @@ const isBadgeHold = record => record.status === 'pending' && Boolean(record.badg
 const statusLabel = record => isBadgeHold(record) ? 'Badge hold' : record.status;
 let searchTimer;
 function clearSearchTimer() { clearTimeout(searchTimer); }
-const labels = { submission: 'Submissions', archive: 'Old Archives', resource: 'Articles', product: 'Products', comments: 'Comments', threads: 'Threads', carousel: 'Full carousels', accounts: 'Accounts' };
+const labels = { submission: 'Submissions', archive: 'Archives', resource: 'Articles', product: 'Products', comments: 'Comments', threads: 'Threads', carousel: 'Full carousels', accounts: 'Accounts' };
 const stageLabels = {
   review: 'Needs a look',
   badge: 'Badge missing',
@@ -35,7 +35,7 @@ function updatedLabel(date = new Date()) {
 const statusOptions = { submission: ['pending','approved','featured','rejected','archived'], archive: [], resource: ['draft','published','archived'], product: ['draft','published','archived'], comments: ['pending','approved','rejected'], threads: ['published','removed'], carousel: ['available'], accounts: ['verified','unverified','blocked'] };
 const element = (tag, text, className) => { const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node; };
 function message(text, editor = false) { const node = $(editor ? 'owner-editor-status' : 'owner-status'); node.textContent = text; }
-function signedOut() { clearSearchTimer(); state.followUpDirty = false; $('owner-follow-up-editor').replaceChildren(); state.request++;state.overviewRequest++; state.csrf = ''; state.items = []; state.record = null; state.dirty = false; $('owner-editor').close(); $('owner-fields').replaceChildren(); $('owner-private-details').replaceChildren(); $('owner-list').replaceChildren();document.querySelectorAll('[data-overview-number],[data-flow-number]').forEach(n=>n.textContent='0');$('owner-activity-chart').replaceChildren();$('owner-pipeline').replaceChildren(); $('owner-dashboard').hidden = true; $('owner-login').hidden = false; $('owner-logout').hidden = true; }
+function signedOut() { clearSearchTimer(); state.followUpDirty = false; $('owner-follow-up-editor').replaceChildren(); state.request++;state.overviewRequest++; state.csrf = ''; state.items = []; state.record = null; state.dirty = false; $('owner-editor').close(); $('owner-fields').replaceChildren(); $('owner-private-details').replaceChildren(); $('owner-list').replaceChildren();document.querySelectorAll('[data-overview-number]').forEach(n=>n.textContent='0');$('owner-activity-chart').replaceChildren();$('owner-pipeline').replaceChildren(); $('owner-dashboard').hidden = true; $('owner-login').hidden = false; $('owner-logout').hidden = true; }
 async function api(path = '', body) {
   let auth = {};
   if (body?.action === 'login') {
@@ -50,6 +50,9 @@ async function api(path = '', body) {
 }
 function errorText(error) { return error.name === 'TimeoutError' ? 'The request timed out. Refresh to check whether your change was saved before trying again.' : error.message || 'Something went wrong. Please try again.'; }
 function filters() {
+  const maintenance = $('owner-maintenance');
+  maintenance.open = false;
+  maintenance.hidden = !['submission', 'comments'].includes(state.kind);
   $('owner-duplicates').hidden = state.kind !== 'submission';
   $('owner-stuck').hidden = state.kind !== 'submission';
   $('owner-follow-up-filter').hidden = state.kind !== 'submission';
@@ -67,7 +70,7 @@ function filters() {
   $('owner-search-label').textContent = state.kind === 'accounts' ? 'Search loaded accounts' : searchableKinds.includes(state.kind) ? 'Search all ' + labels[state.kind].toLowerCase() : 'Search loaded items';
   $('owner-search').placeholder = state.kind === 'accounts' ? 'Email or account ID' : 'Name, title, or creator';
   $('owner-content-title').textContent=labels[state.kind];
-  $('owner-content-description').textContent={submission:'Free launches go live on their date once the badge is verified. Open a project to feature, archive, or fix a stuck one.',archive:'Review archived listings and older projects paused for badge verification.',resource:'Write and manage articles. Drafts stay private until published.',product:'Manage product listings and drafts.',threads:'Remove, restore or pin forum threads. Comments inside threads are moderated under Comments.',comments:'Review comments and feedback with their publication permissions.',carousel:'Read every slide and reference. Owner access includes the full member carousels.',accounts:'Find accounts and manage sign-in access.'}[state.kind];
+  $('owner-content-description').textContent={submission:'Review incoming projects and manage live listings.',archive:'Review archived listings and older projects paused for badge verification.',resource:'Write and manage articles. Drafts stay private until published.',product:'Manage product listings and drafts.',threads:'Remove, restore or pin forum threads. Comments inside threads are moderated under Comments.',comments:'Review comments and feedback with their publication permissions.',carousel:'Read every slide and reference. Owner access includes the full member carousels.',accounts:'Find accounts and manage sign-in access.'}[state.kind];
 }
 function panel(name){
  state.panel=name;
@@ -79,8 +82,8 @@ async function refreshOverview(){
  const request=++state.overviewRequest;const button=$('owner-overview-refresh');button.disabled=true;$('owner-overview-status').textContent='Loading workspace totals…';
  try{
   const data=await api('?action=overview');if(request!==state.overviewRequest||!state.csrf)return;
-  const s=data.submissions,values={...s.stages,followUp:s.followUp||0,pending:s.statuses.pending||0,published:(s.statuses.approved||0)+(s.statuses.featured||0),featured:s.statuses.featured||0,newsReview:data.news.review,newsPublished:data.news.published,total:s.total,archives:s.archives,comments:data.comments.statuses.pending||0,articles:data.articles.total,carousels:data.carousels,products:data.products.total};
-  document.querySelectorAll('[data-overview-number],[data-flow-number]').forEach(n=>n.textContent=Number(values[n.dataset.overviewNumber || n.dataset.flowNumber] ?? 0).toLocaleString());
+  const s=data.submissions,values={...s.stages,followUp:s.followUp||0,pending:s.statuses.pending||0,published:(s.statuses.approved||0)+(s.statuses.featured||0),featured:s.statuses.featured||0,newsReview:data.news.review,total:s.total,archives:s.archives,comments:data.comments.statuses.pending||0};
+  document.querySelectorAll('[data-overview-number]').forEach(n=>n.textContent=Number(values[n.dataset.overviewNumber] ?? 0).toLocaleString());
   const activity=$('owner-activity-chart');activity.replaceChildren();const max=Math.max(1,...s.activity.map(day=>day.count));
   for(const day of s.activity){const li=element('li');const label=new Date(day.date+'T12:00:00Z').toLocaleDateString(undefined,{weekday:'short',timeZone:'UTC'});li.setAttribute('aria-label',`${day.date}: ${day.count} submissions`);const track=element('div',undefined,'owner-chart-track'),bar=element('span',undefined,'owner-chart-fill');bar.style.height=(day.count/max*100)+'%';track.append(bar);li.append(element('strong',String(day.count)),track,element('span',label));activity.append(li);}
   $('owner-activity-total').textContent=s.activity.reduce((sum,day)=>sum+day.count,0).toLocaleString();
@@ -250,10 +253,16 @@ $('owner-logout').addEventListener('click', async () => {
   try { await api('',{action:'logout'}); signedOut(); message('You have signed out.'); } catch (error) { message(errorText(error)); }
 });
 document.querySelectorAll('[data-kind]').forEach(button=>button.addEventListener('click',()=>selectKind(button.dataset.kind)));
-document.querySelectorAll('[data-open-kind]').forEach(button=>button.addEventListener('click',()=>selectKind(button.dataset.openKind,button.dataset.openStatus||'',button.dataset.openStage||'',button.dataset.openFollowUp||'')));
+document.querySelectorAll('[data-open-kind]').forEach(button => button.addEventListener('click', () => {
+  selectKind(button.dataset.openKind, button.dataset.openStatus, button.dataset.openStage, button.dataset.openFollowUp);
+  $('owner-content-title').focus();
+}));
 document.querySelectorAll('[data-owner-panel]').forEach(button=>button.addEventListener('click',()=>{panel(button.dataset.ownerPanel);if(state.panel==='overview')refreshOverview();}));
 $('owner-overview-refresh').addEventListener('click',refreshOverview);
-$('owner-quick-review')?.addEventListener('click',()=>selectKind('submission','pending'));
+$('owner-quick-review').addEventListener('click', () => {
+  selectKind('submission', 'pending');
+  $('owner-content-title').focus();
+});
 // "/" jumps to the list search (opening Submissions from Home).
 document.addEventListener('keydown',event=>{
  if(event.key!=='/'||event.metaKey||event.ctrlKey||event.altKey||!state.csrf||$('owner-editor').open)return;
