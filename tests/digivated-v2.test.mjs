@@ -181,6 +181,7 @@ test('HTTP checkout, signed payment and snipe share the same persistent ledger',
   const token = (id, email) => 'header.' + Buffer.from(JSON.stringify({sub:id,email,amr:[{method:'password'}]})).toString('base64url') + '.signature';
   const users = new Map([[alice,'alice@example.com'],[bob,'bob@example.com']]);
   const sessions = new Map();
+  const uploads = [];
   const realFetch = globalThis.fetch;
   t.mock.method(globalThis, 'fetch', async (input, init) => {
     const req = new Request(input, init);
@@ -192,6 +193,10 @@ test('HTTP checkout, signed payment and snipe share the same persistent ledger',
     }
     if (url.hostname === 'db-fixture.supabase.co') {
       assert.equal(req.headers.get('apikey'), 'sb_secret_fixture');
+      if (url.pathname.startsWith('/storage/v1/object/wall-logos/')) {
+        uploads.push({path:url.pathname, type:req.headers.get('content-type')});
+        return Response.json({Key:url.pathname.slice('/storage/v1/object/'.length), Id:crypto.randomUUID()});
+      }
       const input = await req.json();
       const rpc = {
         digivated_v2_action: ['SELECT digivated_v2_action($1,$2,$3) AS value',[input.operation,input.actor,JSON.stringify(input.input)]],
@@ -221,8 +226,14 @@ test('HTTP checkout, signed payment and snipe share the same persistent ledger',
     },
     body: body === undefined ? undefined : (typeof body === 'string' ? body : JSON.stringify(body)),
   });
-  const launchFields = name => ({name,url:'https://example.com',tagline:'Real HTTP launch',category:'ai'});
+  const logoImage = 'data:image/png;base64,' + Buffer.from([137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82]).toString('base64');
+  const launchFields = name => ({name,url:'https://example.com',tagline:'Real HTTP launch',category:'ai',logoImage});
   assert.equal((await call('/api/listings',{body:launchFields('Denied')})).status,401);
+  // A logo upload is required, must be a real image, and no outside logo link is accepted.
+  const { logoImage: _logo, ...noLogo } = launchFields('No logo');
+  assert.equal((await call('/api/listings',{actor:alice,body:{...noLogo,logo:'https://example.com/logo.png'}})).status,400);
+  assert.equal((await call('/api/listings',{actor:alice,body:{...noLogo,logoImage:'data:image/png;base64,' + Buffer.from('<svg onload=alert(1)>').toString('base64')}})).status,400);
+  assert.equal(uploads.length,0);
 
   async function submit(actor, name) {
     const response = await call('/api/listings', {actor,body:launchFields(name)});
@@ -232,6 +243,9 @@ test('HTTP checkout, signed payment and snipe share the same persistent ledger',
     return listing;
   }
   const first = await submit(alice, 'First product');
+  assert.equal(uploads.length,1);
+  assert.match(uploads[0].path,/^\/storage\/v1\/object\/wall-logos\/[0-9a-f-]{36}\.png$/);
+  assert.equal(first.logo_url,'https://db-fixture.supabase.co/storage/v1/object/public' + uploads[0].path.slice('/storage/v1/object'.length));
   const second = await submit(bob, 'Second product');
   assert.ok(first.queue_release_date < second.queue_release_date);
 

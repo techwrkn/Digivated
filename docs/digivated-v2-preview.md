@@ -16,7 +16,9 @@ The Wall uses Astro’s static pages and the repository’s Vercel Node function
 
 Optional overrides: `DIGIVATED_V2_SUPABASE_URL` with `DIGIVATED_V2_SUPABASE_SECRET_KEY`, and `DIGIVATED_V2_STRIPE_SECRET_KEY` with `DIGIVATED_V2_STRIPE_WEBHOOK_SECRET`, move the Wall to a separate database or Stripe account without a code change.
 
-The four SQL migrations in `supabase/migrations/2026121*_digivated_v2*.sql` are applied to the existing Digivated Supabase project. They only add new tables and functions, all closed to the public `anon` and `authenticated` roles.
+The v2 SQL migrations in `supabase/migrations/2026121*_digivated_v2*.sql` and `20261220_digivated_v2_logos.sql` are applied to the existing Digivated Supabase project. They only add new tables and functions, all closed to the public `anon` and `authenticated` roles, plus the public `wall-logos` storage bucket.
+
+New listings require an uploaded logo. The browser shrinks it to at most 256px; the server checks it is a real PNG, JPEG or WebP under 300 KB and stores it in `wall-logos` under a random name. Logo links to other sites are not accepted, because the site's `img-src` policy only allows its own domain and its Supabase project.
 
 ## Stripe webhook
 

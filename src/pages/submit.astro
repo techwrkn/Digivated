@@ -8,7 +8,10 @@ import Wall from '../layouts/Wall.astro';
     <label>Product name<input name="name" required maxlength="70" autocomplete="organization"/></label>
     <label>Tagline<input name="tagline" required maxlength="130" placeholder="What does it do in one line?"/></label>
     <label>Website URL<input name="url" type="url" required placeholder="https://yourproduct.com"/></label>
-    <label>Logo URL <small>Optional</small><input name="logo" type="url" placeholder="https://yourproduct.com/logo.png"/></label>
+    <div class="wall-logo-field">
+      <span class="wall-icon wall-logo-preview" data-logo-preview aria-hidden="true">+</span>
+      <label>Logo <small>PNG, JPG or WebP · square works best</small><input name="logoFile" type="file" accept="image/png,image/jpeg,image/webp" required data-logo-input/></label>
+    </div>
     <label>Category<select name="category"><option value="ai">AI</option><option value="developer-tools">Developer tools</option><option value="productivity">Productivity</option><option value="design">Design</option><option value="marketing">Marketing</option><option value="business">Business</option><option value="other">Other</option></select></label>
     <label>Description <small>Optional</small><textarea name="description" rows="5" maxlength="4000"></textarea></label>
     <fieldset class="wall-options">

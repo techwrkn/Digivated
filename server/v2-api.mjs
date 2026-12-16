@@ -1,5 +1,6 @@
 import { checkBadge } from './v2-badge.mjs';
 import { importLegacy } from './v2-import.mjs';
+import { LISTING_BODY_LIMIT, logoImage, storeLogo } from './v2-logo.mjs';
 import { redisClient } from './submissions.mjs';
 import { isPublicProfile } from './profile-visibility.mjs';
 import { account, action, CATEGORIES, endpoint, inputBody, listingFields, rows, safeEqual, SLUG, urlField, UUID, V2Error, v2db, visitorHash } from './v2-store.mjs';
@@ -111,8 +112,12 @@ export const handleWall = endpoint('GET', async (req, _res, url) => {
 
 export const handleListings = endpoint('POST', async req => {
   const user = await account(req);
-  const body = await inputBody(req);
-  return { listing: await action(v2db(), 'submit', user.id, listingFields(body)) };
+  const body = await inputBody(req, LISTING_BODY_LIMIT);
+  // Text first, so a bad field never leaves an orphaned upload behind.
+  const fields = listingFields({ ...body, logo: undefined });
+  const image = logoImage(body.logoImage);
+  const db = v2db();
+  return { listing: await action(db, 'submit', user.id, { ...fields, logo: await storeLogo(db, image) }) };
 });
 
 export const handleSnipe = endpoint('POST', async req => {

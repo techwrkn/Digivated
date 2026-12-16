@@ -107,7 +107,7 @@ export function requestOrigin(req) {
   return new URL(req.url, 'http://localhost:3000').origin;
 }
 
-export async function inputBody(req) {
+export async function inputBody(req, max = 16000) {
   const origin = req.headers.origin;
   const deployment = process.env.VERCEL_ENV === 'preview' ? process.env.VERCEL_URL : null;
   if (req.headers['sec-fetch-site'] === 'cross-site' ||
@@ -115,7 +115,7 @@ export async function inputBody(req) {
     throw new V2Error(403, 'Open Digivated to continue.');
   }
   if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) throw new V2Error(415, 'Send JSON.');
-  return jsonBody(req, 16000);
+  return jsonBody(req, max);
 }
 
 export function endpoint(method, run) {

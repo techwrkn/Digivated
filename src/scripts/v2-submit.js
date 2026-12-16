@@ -47,9 +47,10 @@ async function render() {
   const user = await accountData({ refresh: true });
   if (!user) { login.hidden = false; return; }
   login.hidden = true;
-  document.querySelector('[data-listings-section]').hidden = !user.listings.length;
+  const listings = Array.isArray(user.listings) ? user.listings : [];
+  document.querySelector('[data-listings-section]').hidden = !listings.length;
   const extra = plannedBoost();
-  list.replaceChildren(...user.listings.map(item => {
+  list.replaceChildren(...listings.map(item => {
     const instant = el('button', { class: 'wall-btn', type: 'button' }, 'Instant Launch · $1.00');
     instant.addEventListener('click', () => busy(instant, message, () => buy('instant_launch', { listing: item.id })));
     const boost = el('button', { class: 'wall-btn wall-primary', type: 'button' }, 'Add ' + number(extra) + ' pts · ' + money(extra * 10));
@@ -70,9 +71,69 @@ form.addEventListener('change', () => {
   showPlan();
 });
 showPlan();
+// The logo is required and uploaded with the listing. The browser shrinks it to
+// at most 256px first, so the request stays small whatever file is chosen.
+const logoInput = form.querySelector('[data-logo-input]');
+const logoPreview = document.querySelector('[data-logo-preview]');
+const LOGO_SIDE = 256;
+let logoData = null;
+
+function clearLogo() {
+  logoData = null;
+  logoPreview.replaceChildren('+');
+  logoPreview.classList.remove('has-logo');
+}
+
+async function shrinkLogo(file) {
+  if (!/^image\/(png|jpeg|webp)$/.test(file.type)) throw new Error('Choose a PNG, JPG or WebP logo.');
+  if (file.size > 10_000_000) throw new Error('Choose a logo smaller than 10 MB.');
+  const image = new Image();
+  const source = URL.createObjectURL(file);
+  try {
+    image.src = source;
+    await image.decode();
+  } catch {
+    throw new Error('That file couldn’t be read as an image.');
+  } finally {
+    URL.revokeObjectURL(source);
+  }
+  const scale = Math.min(1, LOGO_SIDE / Math.max(image.naturalWidth, image.naturalHeight));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+  canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+  canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+  // WebP keeps transparency and is small; browsers that cannot encode it return PNG.
+  let data = canvas.toDataURL('image/webp', 0.9);
+  if (!data.startsWith('data:image/webp') && !data.startsWith('data:image/png')) data = canvas.toDataURL('image/png');
+  if (data.length > 390_000) data = canvas.toDataURL('image/jpeg', 0.85);
+  return data;
+}
+
+logoInput.addEventListener('change', async () => {
+  clearLogo();
+  message.textContent = '';
+  const file = logoInput.files?.[0];
+  if (!file) return;
+  try {
+    logoData = await shrinkLogo(file);
+    logoPreview.replaceChildren(el('img', { src: logoData, alt: '' }));
+    logoPreview.classList.add('has-logo');
+  } catch (error) {
+    logoInput.value = '';
+    message.textContent = error.message;
+  }
+});
+
 form.addEventListener('submit', event => {
   event.preventDefault();
+  if (!logoData) {
+    message.textContent = 'Add your logo to continue.';
+    logoInput.focus();
+    return;
+  }
   const fields = Object.fromEntries(new FormData(form));
+  delete fields.logoFile;
+  fields.logoImage = logoData;
   void busy(button, message, async () => {
     let listing = pending;
     if (!listing) {
@@ -89,6 +150,7 @@ form.addEventListener('submit', event => {
     }
     message.textContent = listing.name + ' is queued for ' + listing.queue_release_date + ' UTC.';
     form.reset();
+    clearLogo();
     button.textContent = 'Join the free queue';
     pending = null;
     await render();
@@ -99,5 +161,5 @@ if (query.get('payment') === 'canceled') message.textContent = 'Checkout cancele
 void render();
 
 void api('/api/wall?view=queue').then(({date}) => {
-  form.querySelector('[data-queue-date]').textContent = 'Next free release ' + date + ' UTC.';
+  if (date) form.querySelector('[data-queue-date]').textContent = 'Next free release ' + date + ' UTC.';
 }).catch(() => {});
