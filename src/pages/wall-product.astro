@@ -1,0 +1,36 @@
+---
+import Wall from '../layouts/Wall.astro';
+---
+<Wall title="Product">
+  <div data-product>
+    <header class="wall-page-title">
+      <a href="/">← The Wall</a>
+      <div class="wall-product-heading" data-product-heading><h1>Product details</h1></div>
+      <p data-product-status role="status">Loading product…</p>
+    </header>
+    <div data-product-details hidden>
+      <p class="wall-description" data-description></p>
+      <div data-product-links></div>
+      <section class="wall-section"><h2>Score breakdown</h2><dl data-product-scores></dl></section>
+      <section class="wall-section"><h2>Referral link</h2><p>Earn 1 point for each unique visitor. A referred purchase earns 5 points.</p><div class="wall-form-actions"><input data-referral aria-label="Referral link" readonly/><button type="button" class="wall-btn" data-copy-referral>Copy link</button></div></section>
+      <section class="wall-section">
+        <div class="wall-section-head"><h2>Verified reviews</h2><span class="wall-chip">+2 Feedback Points</span></div>
+        <ol class="wall-list" data-reviews></ol>
+        <form class="wall-form" data-review-form>
+          <label>Rating<select name="rating" required><option value="">Choose a rating</option>{[5,4,3,2,1].map(n => <option value={n}>{n} / 5</option>)}</select></label>
+          <label>Your feedback<textarea name="body" rows="4" minlength="60" maxlength="3000" placeholder="What worked well? What could be clearer?" required></textarea></label>
+          <button class="wall-btn wall-primary" type="submit">Post verified review</button>
+          <p class="wall-note" data-review-message role="status">Visit the product before writing a review.</p>
+        </form>
+      </section>
+      <section class="wall-section" data-badge-section hidden>
+        <div class="wall-section-head"><h2>HTML badge</h2><span class="wall-chip">+30 points</span></div>
+        <p>Place this link on your product site, then verify the page where it appears.</p>
+        <textarea rows="3" data-badge-code readonly aria-label="HTML badge snippet"></textarea>
+        <button type="button" class="wall-btn" data-copy-badge>Copy HTML</button>
+        <form class="wall-form" data-badge-form><label>Badge page URL<input name="url" required type="url" placeholder="https://yourproduct.com"/></label><button class="wall-btn wall-primary" type="submit">Verify badge</button><p data-badge-message role="status"></p></form>
+      </section>
+    </div>
+  </div>
+  <script>import '../scripts/v2-product.js';</script>
+</Wall>

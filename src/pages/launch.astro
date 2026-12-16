@@ -71,7 +71,7 @@ const pricingBlurbs = {
                 <span class="submission-category-control">
                   <select name="category" aria-labelledby="project-category-label" required>
                     <option value="">Choose a category</option>
-                    {projectCategoryGroups.map(([label, names]) => (
+                    {projectCategoryGroups.map(([label, names]) => typeof label === 'string' && Array.isArray(names) && (
                       <optgroup label={label}>
                         {names.map(name => <option value={name}>{name}</option>)}
                       </optgroup>

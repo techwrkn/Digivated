@@ -1,0 +1,34 @@
+---
+const { section = '' } = Astro.props;
+const links = [
+  ['wall', '/', 'The Wall'],
+  ['threads', '/threads', 'Threads'],
+  ['news', '/news', 'News'],
+  ['archive', '/daily', 'Archive'],
+  ['tools', '/tools', 'Tools'],
+];
+---
+<header class="wall-top">
+  <div class="wall-wrap wall-head">
+    <a class="wall-logo" href="/" aria-label="Digivated home"><span class="wall-logo-mark" aria-hidden="true"><i></i><i></i><i></i></span>digivated<span class="wall-period">.</span></a>
+    <nav aria-label="Main navigation">
+      {links.map(([key, href, label]) => <a href={href} aria-current={section === key ? 'page' : undefined}>{label}</a>)}
+    </nav>
+    <div class="wall-account">
+      <button class="wall-btn wall-wallet" type="button" data-wallet>Wallet · Top up</button>
+      <a class="wall-btn wall-primary" href="/submit">+ Submit</a>
+    </div>
+  </div>
+</header>
+<dialog class="wall-dialog" id="wall-wallet">
+  <div class="wall-dialog-head"><h2>Prepaid wallet</h2><form method="dialog"><button class="wall-close" aria-label="Close wallet">×</button></form></div>
+  <p data-wallet-balance>Use points for one-click overtakes on The Wall.</p>
+  <div class="wall-packs">
+    <button class="wall-btn" type="button" data-pack="200"><b>20 pts</b> <span>$2.00</span></button>
+    <button class="wall-btn" type="button" data-pack="500"><b>55 pts</b> <span>$5.00</span></button>
+    <button class="wall-btn" type="button" data-pack="1000"><b>120 pts</b> <span>$10.00</span></button>
+  </div>
+  <p class="wall-note" data-wallet-message role="status"></p>
+  <a href="/login" data-wallet-signin hidden>Sign in to Digivated →</a>
+</dialog>
+<script>import '../scripts/v2-common.js';</script>

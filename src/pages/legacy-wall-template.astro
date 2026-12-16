@@ -1,0 +1,30 @@
+---
+import HeadlineStrip from '../components/HeadlineStrip.astro';
+import Platform from '../layouts/Platform.astro';
+import DiscoveryHero from '../components/DiscoveryHero.astro';
+import LaunchBoard from '../components/LaunchBoard.astro';
+import '../styles/pages/home.css';
+// Replaced per request by server/home-page.mjs; the build date is the fallback.
+const asOf = new Date();
+const asOfIso = asOf.toISOString().slice(0, 10);
+const asOfLabel = asOf.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' });
+---
+<Platform title="Free Launch Platform for Startups & AI Tools" description="Launch your startup, side project or AI tool free on Digivated. Get a dofollow backlink, real feedback from indie makers and a spot on the launch board." showBreadcrumb={false}>
+  <DiscoveryHero asOfIso={asOfIso} asOfLabel={asOfLabel}/>
+  <HeadlineStrip/>
+  <div class="dg-home">
+    <div class="dg-launch-feed"><LaunchBoard/></div>
+  </div>
+</Platform>
+
+<script>
+  import '../scripts/home-metrics.js';
+  // Paste a link, launch it: send the URL to the launch form, which reads the site for you.
+  const form = document.querySelector<HTMLFormElement>('[data-home-launch]');
+  form?.addEventListener('submit', event => {
+    const input = form.querySelector<HTMLInputElement>('input[name="url"]')!;
+    const value = input.value.trim();
+    if (!value) { event.preventDefault(); location.assign('/launch'); return; }
+    if (!/^https?:\/\//i.test(value)) input.value = 'https://' + value;
+  });
+</script>

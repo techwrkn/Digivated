@@ -1,0 +1,200 @@
+import { checkBadge } from './v2-badge.mjs';
+import { redisClient } from './submissions.mjs';
+import { isPublicProfile } from './profile-visibility.mjs';
+import { account, action, CATEGORIES, endpoint, inputBody, listingFields, rows, safeEqual, SLUG, urlField, UUID, V2Error, v2db, visitorHash } from './v2-store.mjs';
+
+const active = 'id,slug,name,tagline,logo_url,created_at,status,is_paid,is_dofollow,queue_release_date,total_points,today_points';
+const cronJobs = new Set(['daily-snapshot','daily-subs','release-queue','prune-expired','verify-badges','reap-free']);
+const noStore = { accept: 'application/json' };
+const slugOk = slug => slug && slug.length <= 80 && SLUG.test(slug);
+const dateOk = date => /^\d{4}-\d{2}-\d{2}$/.test(date || '') && Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
+
+async function profileMap(ids) {
+  const unique = [...new Set(ids)];
+  if (!unique.length) return new Map();
+  try {
+    const records = await redisClient()(['MGET', ...unique.map(id => 'digivated:creator:profile:' + id)]);
+    return new Map(records.flatMap((record, index) => {
+      try {
+        const profile = JSON.parse(record);
+        if (!isPublicProfile(profile)) return [];
+        const id = unique[index];
+        const handle = profile.handle || profile.slug || profile.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        return [[id, { handle: handle || 'maker-' + id.slice(0,8), name: profile.name, bio: profile.bio || '', url: '/creator?id=' + id }]];
+      } catch { return []; }
+    }));
+  } catch { return new Map(); }
+}
+
+async function directory() {
+  const response = await fetch('https://digivated.com/api/projects', { headers: noStore, signal: AbortSignal.timeout(5000), redirect: 'error' });
+  if (!response.ok) throw new V2Error(503, 'The project directory is temporarily unavailable.');
+  const { items } = await response.json();
+  return { items: (items ?? []).slice(0, 8).map(({name,description,image,pageUrl}) => ({name,description,image,pageUrl})) };
+}
+
+async function board(db, mode, category, slug = null, offset = 0, user = null) {
+  const result = await rows(db.rpc('digivated_v2_board', { mode, category, product_slug: slug, page_offset: offset }));
+  const profiles = await profileMap(result.map(item => item.user_id));
+  return result.map(({user_id: id, ...item}) => ({
+    ...item,
+    owned: user?.id === id,
+    maker: profiles.get(id) || { handle: 'maker-' + id.slice(0, 8), name: 'Digivated maker', bio: '' },
+  }));
+}
+
+function validateReview(body) {
+  const text = typeof body.body === 'string' ? body.body.trim() : '';
+  if ([...text].length < 60 || [...text].length > 3000 || !Number.isInteger(body.rating) || body.rating < 1 || body.rating > 5) {
+    throw new V2Error(400, 'Write 60–3,000 characters and choose a 1–5 star rating.');
+  }
+  return { body: text, rating: body.rating, visitor: null };
+}
+
+export const handleWall = endpoint('GET', async (req, _res, url) => {
+  const type = url.searchParams.get('view');
+  if (type === 'directory') return directory();
+  const db = v2db();
+  if (type === 'queue') {
+    const latest = await rows(db.from('listings').select('queue_release_date').eq('status','queued')
+      .order('queue_release_date', { ascending: false }).limit(1).maybeSingle());
+    const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    const afterLast = latest?.queue_release_date ? new Date(Date.parse(latest.queue_release_date) + 86400000).toISOString().slice(0, 10) : tomorrow;
+    return { date: tomorrow > afterLast ? tomorrow : afterLast };
+  }
+  const user = await account(req, true);
+  if (type === 'account') {
+    if (!user) throw new V2Error(401, 'Sign in to see your wallet.');
+    const [balance, listings, streak] = await Promise.all([
+      rows(db.from('digivated_v2_users').select('wallet_points').eq('id', user.id).maybeSingle()),
+      rows(db.from('listings').select(active).eq('user_id', user.id).in('status', ['queued','active']).order('created_at').order('id')),
+      action(db, 'streak', user.id),
+    ]);
+    const assigned = streak.assigned_ids?.length ? await rows(db.from('listings').select('id,slug,name').in('id', streak.assigned_ids)) : [];
+    const scored = await Promise.all(listings.filter(item => item.status === 'active').map(async item => {
+      const [live] = await board(db, 'all', null, item.slug);
+      return live ? { ...item, today_points: live.today_points, total_points: live.total_points } : item;
+    }));
+    const scores = new Map(scored.map(x => [x.id, x]));
+    return { wallet: balance?.wallet_points || 0, listings: listings.map(x => scores.get(x.id) || x), streak, assigned };
+  }
+  if (type === 'archive') {
+    const date = url.searchParams.get('date');
+    if (date && !dateOk(date)) throw new V2Error(400, 'Choose a valid UTC date.');
+    return date
+      ? { snapshot: await rows(db.from('daily_snapshots').select('*').eq('snapshot_date', date).maybeSingle()) }
+      : { dates: await rows(db.from('daily_snapshots').select('snapshot_date').order('snapshot_date', { ascending: false }).limit(90)) };
+  }
+  if (type === 'product') {
+    const slug = url.searchParams.get('slug');
+    if (!slugOk(slug)) throw new V2Error(404, 'Listing not found.');
+    const product = await rows(db.from('listings').select('id,user_id,description,url,logo_url,badge_url,badge_active,status').eq('slug', slug).maybeSingle());
+    if (!product || product.status === 'deleted' || (product.status !== 'active' && user?.id !== product.user_id)) {
+      throw new V2Error(404, 'Listing not found.');
+    }
+    const [[score], reviews] = await Promise.all([
+      board(db, 'all', null, slug, 0, user),
+      rows(db.from('feedback_reviews').select('rating,body,created_at').eq('target_listing_id', product.id)
+        .eq('is_verified', true).order('created_at', { ascending: false }).limit(100)),
+    ]);
+    const { user_id: owner, badge_url: badgeUrl, ...publicFields } = product;
+    return { product: { ...publicFields, ...score, owned: user?.id === owner, ...(user?.id === owner ? { badge_url: badgeUrl } : {}) }, reviews };
+  }
+  const category = url.searchParams.get('category');
+  const mode = url.searchParams.get('mode') === 'today' ? 'today' : 'all';
+  const offset = Math.max(0, Math.min(10000, Math.floor(Number(url.searchParams.get('offset')) || 0)));
+  const now = new Date().toISOString();
+  const [listings, sponsors, activity] = await Promise.all([
+    board(db, mode, CATEGORIES.includes(category) ? category : null, null, offset, user),
+    rows(db.from('sponsor_slots').select('slot_position,advertiser_name,tagline,target_url,logo_url,is_dofollow')
+      .eq('is_active', true).lte('starts_at', now).gt('ends_at', now).order('slot_position').limit(10)),
+    rows(db.from('listings').select('name,slug,launched_at').eq('status', 'active')
+      .not('launched_at', 'is', null).order('launched_at', { ascending: false }).limit(1)),
+  ]);
+  return { listings, sponsors, activity: activity[0] || null };
+});
+
+export const handleListings = endpoint('POST', async req => {
+  const user = await account(req);
+  const body = await inputBody(req);
+  return { listing: await action(v2db(), 'submit', user.id, listingFields(body)) };
+});
+
+export const handleSnipe = endpoint('POST', async req => {
+  const user = await account(req);
+  const body = await inputBody(req);
+  if (!UUID.test(body.listing || '') || !UUID.test(body.requestId || '') || !slugOk(body.competitor) ||
+    !Number.isInteger(body.points) || body.points < 1 || body.points > 10) throw new V2Error(400, 'Choose a current snipe offer.');
+  return action(v2db(), 'snipe', user.id, { ...body, today: body.today === true });
+});
+
+export const handleReviews = endpoint('POST', async req => {
+  const user = await account(req);
+  const body = await inputBody(req);
+  if (!UUID.test(body.listing || '')) throw new V2Error(400, 'Choose a listing.');
+  return action(v2db(), 'review', user.id, { ...validateReview(body), listing: body.listing, visitor: visitorHash(req) });
+});
+
+export const handleBadge = endpoint('POST', async req => {
+  const user = await account(req);
+  const body = await inputBody(req);
+  if (!UUID.test(body.listing || '')) throw new V2Error(400, 'Choose a listing.');
+  const db = v2db();
+  const listing = await rows(db.from('listings').select('id,slug,url,status').eq('id', body.listing).eq('user_id', user.id).maybeSingle());
+  if (listing?.status !== 'active') throw new V2Error(404, 'Choose an active listing you own.');
+  const url = urlField(body.url, { https: true });
+  if (new URL(url).hostname.replace(/^www\./, '') !== new URL(listing.url).hostname.replace(/^www\./, '')) {
+    throw new V2Error(400, 'Use a badge page on your listing’s website.');
+  }
+  return action(db, 'badge', user.id, { listing: listing.id, url, found: await checkBadge(url, listing.slug) });
+});
+
+export const handleReferral = endpoint('GET', async (req, res, url) => {
+  const slug = url.pathname.split('/').filter(Boolean).at(-1);
+  if (!slugOk(slug)) throw new V2Error(404, 'Listing not found.');
+  const db = v2db();
+  const listing = await rows(db.from('listings').select('id,url').eq('slug', slug).eq('status','active').maybeSingle());
+  if (!listing) throw new V2Error(404, 'Listing not found.');
+  await action(db, 'referral', null, { listing: listing.id, visitor: visitorHash(req) });
+  res.statusCode = 302;
+  res.setHeader('Location', urlField(listing.url));
+  res.end();
+});
+
+export const handleDiscovery = endpoint('POST', async req => {
+  const user = await account(req);
+  const body = await inputBody(req);
+  if (!UUID.test(body.listing || '') || !['visit','rating'].includes(body.mode) ||
+    (body.mode === 'rating' && (!Number.isInteger(body.rating) || body.rating < 1 || body.rating > 5))) {
+    throw new V2Error(400, 'Choose an assigned product and a valid optional rating.');
+  }
+  return action(v2db(), 'discovery_visit', user.id, { listing: body.listing, mode: body.mode, rating: body.rating });
+});
+
+export async function runCron(job) {
+  if (!cronJobs.has(job)) throw new V2Error(404, 'Unknown job.');
+  const db = v2db();
+  if (job !== 'verify-badges') return action(db, job, null);
+  const since = new Date().toISOString().slice(0,10) + 'T00:00:00Z';
+  let checked = 0;
+  for (let batch = 0; batch < 30; batch++) {
+    const pending = await rows(db.from('listings').select('id,slug,badge_url')
+      .eq('status','active').eq('badge_active', true).not('badge_url', 'is', null)
+      .or('badge_last_checked_at.is.null,badge_last_checked_at.lt.' + since).order('id').limit(12));
+    if (!pending.length) break;
+    const results = await Promise.all(pending.map(async item => ({
+      listing: item.id, url: item.badge_url, found: await checkBadge(item.badge_url, item.slug),
+    })));
+    for (const result of results) await action(db, 'badge', null, result);
+    checked += results.length;
+  }
+  return { checked };
+}
+
+export function handleCron(job) {
+  return endpoint('GET', async req => {
+    const secret = process.env.CRON_SECRET;
+    if (!secret || !safeEqual(req.headers.authorization, 'Bearer ' + secret)) throw new V2Error(401, 'Unauthorized.');
+    return runCron(job);
+  });
+}

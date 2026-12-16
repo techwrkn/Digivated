@@ -1,0 +1,135 @@
+import { createClient } from '@supabase/supabase-js';
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import { verifiedAccount } from './project-account.mjs';
+import { jsonBody } from './admin-auth.mjs';
+
+export const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const CATEGORIES = ['ai','developer-tools','productivity','design','marketing','business','other'];
+
+export class V2Error extends Error {
+  constructor(status, message) { super(message); this.status = status; }
+}
+
+let client;
+export function v2db(env = process.env) {
+  const url = env.DIGIVATED_V2_SUPABASE_URL;
+  const key = env.DIGIVATED_V2_SUPABASE_SECRET_KEY;
+  let endpoint;
+  try { endpoint = new URL(url); } catch { /* Configuration can be absent on a visual preview. */ }
+  if (!endpoint || endpoint.protocol !== 'https:' || !endpoint.hostname.endsWith('.supabase.co') || endpoint.origin !== url || !key) {
+    throw new V2Error(503, 'The Wall database is being connected.');
+  }
+  if (env.VERCEL_ENV === 'preview' && endpoint.hostname === 'cglkjclolglwizwepvmy.supabase.co') {
+    throw new V2Error(503, 'The preview needs its own Wall database.');
+  }
+  if (env !== process.env) return makeClient(url, key);
+  return client ??= makeClient(url, key);
+}
+
+function makeClient(url, key) {
+  return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+}
+
+export async function rows(query) {
+  const result = await query;
+  if (result.error) {
+    if (result.error.code === 'P0001') throw new V2Error(409, result.error.message);
+    if (result.error.code === '23505') throw new V2Error(409, 'That listing name or review already exists.');
+    console.error('Digivated v2 DB operation failed', result.error.code);
+    throw new V2Error(503, 'The Wall is temporarily unavailable.');
+  }
+  return result.data;
+}
+
+export function action(db, operation, actor, input = {}) {
+  return rows(db.rpc('digivated_v2_action', { operation, actor, input }));
+}
+
+export function safeEqual(left, right) {
+  const a = Buffer.from(String(left || ''));
+  const b = Buffer.from(String(right || ''));
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+export async function account(req, optional = false) {
+  if (optional && !req.headers.authorization) return null;
+  const user = await verifiedAccount(req, process.env);
+  if (!user) throw new V2Error(401, 'Sign in to Digivated to continue.');
+  return user;
+}
+
+export function urlField(value, { optional = false, https = false } = {}) {
+  if (!value && optional) return null;
+  try {
+    const url = new URL(value);
+    if (String(value).length <= 1024 && (https ? url.protocol === 'https:' : ['https:', 'http:'].includes(url.protocol))
+      && !url.username && !url.password && !url.port && url.hostname.includes('.')) return url.href;
+  } catch { /* Show a form error for invalid URLs. */ }
+  throw new V2Error(400, https ? 'Enter a public HTTPS URL.' : 'Enter a valid website URL.');
+}
+
+export function listingFields(body) {
+  const name = String(body.name || '').trim();
+  const slug = String(body.slug || name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')).trim();
+  const tagline = String(body.tagline || '').trim();
+  const description = String(body.description || '').trim();
+  if (!name || name.length > 70 || !SLUG.test(slug) || slug.length > 80 || !tagline || tagline.length > 130 || description.length > 4000) {
+    throw new V2Error(400, 'Check the listing name, slug, tagline and description lengths.');
+  }
+  return {
+    name, slug, tagline, description, url: urlField(body.url),
+    logo: urlField(body.logo, { optional: true, https: true }),
+    category: CATEGORIES.includes(body.category) ? body.category : 'other',
+  };
+}
+
+export function visitorHash(req) {
+  const salt = process.env.REFERRAL_HASH_SALT;
+  const ip = process.env.VERCEL === '1' ? req.headers['x-real-ip'] : req.socket?.remoteAddress;
+  const agent = req.headers['user-agent'];
+  if (!salt || salt.length < 24 || typeof ip !== 'string' || typeof agent !== 'string' || !ip || !agent) return null;
+  return createHmac('sha256', salt).update(JSON.stringify([ip.slice(0, 64), agent.slice(0, 512)])).digest('hex');
+}
+
+export function requestOrigin(req) {
+  const configured = process.env.DIGIVATED_V2_ORIGIN;
+  if (configured) return new URL(configured).origin;
+  const preview = process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL;
+  if (process.env.VERCEL_ENV === 'preview' && /^[a-z0-9-]+\.vercel\.app$/i.test(preview || '')) return 'https://' + preview;
+  if (process.env.VERCEL_ENV === 'production') return 'https://digivated.com';
+  return new URL(req.url, 'http://localhost:3000').origin;
+}
+
+export async function inputBody(req) {
+  const origin = req.headers.origin;
+  const deployment = process.env.VERCEL_ENV === 'preview' ? process.env.VERCEL_URL : null;
+  if (req.headers['sec-fetch-site'] === 'cross-site' ||
+    (origin !== requestOrigin(req) && (!deployment || origin !== 'https://' + deployment))) {
+    throw new V2Error(403, 'Open Digivated to continue.');
+  }
+  if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) throw new V2Error(415, 'Send JSON.');
+  return jsonBody(req, 16000);
+}
+
+export function endpoint(method, run) {
+  return async (req, res) => {
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    const send = (status, payload) => { res.statusCode = status; res.end(JSON.stringify(payload)); };
+    try {
+      if (!method.split(' ').includes(req.method)) {
+        res.setHeader('Allow', method.split(' ').join(', '));
+        return send(405, { error: 'Method not allowed.' });
+      }
+      const url = new URL(req.url, 'https://digivated.com');
+      const result = await run(req, res, url);
+      if (!res.writableEnded) send(200, result);
+    } catch (error) {
+      const status = Number.isInteger(error.status) && error.status >= 400 && error.status <= 599 ? error.status : 500;
+      if (status === 500) console.error('Digivated v2 unexpected error', error.name, error.code || '');
+      send(status, status === 500 ? { error: 'Temporary failure. Please try again.' } : { error: error.message });
+    }
+  };
+}

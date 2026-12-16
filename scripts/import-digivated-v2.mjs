@@ -1,0 +1,85 @@
+import { projectPublic } from '../server/admin-store.mjs';
+import { stripePlanFor } from '../server/stripe-billing.mjs';
+import { redisClient } from '../server/submissions.mjs';
+import { action, listingFields, UUID, v2db } from '../server/v2-store.mjs';
+import { nameSlug } from '../src/lib/public-slug.mjs';
+
+const dryRun = process.argv.includes('--dry-run');
+const write = process.argv.includes('--apply');
+if (dryRun === write) throw new Error('Select exactly one of --dry-run or --apply.');
+
+const redis = redisClient();
+const db = write ? v2db() : null;
+const paid = new Set();
+const known = new Map();
+const report = { published: 0, imported: 0, withoutOwner: 0, foundingMakers: 0, invalid: 0 };
+
+async function paidAccount(id) {
+  if (!known.has(id)) known.set(id, stripePlanFor(redis, id));
+  return (await known.get(id)) !== 'free';
+}
+
+let cursor = '0';
+do {
+  const page = await redis(['SCAN', cursor, 'MATCH', 'digivated:stripe:account:*', 'COUNT', '200']);
+  if (!Array.isArray(page) || !Array.isArray(page[1])) throw new Error('Cannot read Stripe account index.');
+  cursor = String(page[0]);
+  for (const key of page[1]) {
+    const id = key.split(':').at(-1);
+    if (UUID.test(id) && await paidAccount(id)) paid.add(id);
+  }
+} while (cursor !== '0');
+
+for (const id of paid) {
+  if (write) await action(db, 'grandfather', id);
+  report.foundingMakers++;
+}
+
+function category(item) {
+  const name = item.category?.toLowerCase() || '';
+  if (item.ai || /\bai\b/.test(name)) return 'ai';
+  return ['developer-tools','productivity','design','marketing','business'].find(
+    key => name.includes(key.split('-')[0])) || 'other';
+}
+
+for (let offset = 0; ; offset += 100) {
+  const ids = await redis(['ZRANGE', 'digivated:public:submissions', offset, offset + 99]);
+  if (!Array.isArray(ids)) throw new Error('Cannot read the public project index.');
+  if (!ids.length) break;
+  const [records, owners] = await Promise.all([
+    redis(['MGET', ...ids.map(id => 'digivated:submission:' + id)]),
+    redis(['MGET', ...ids.map(id => 'digivated:submission:maker:' + id)]),
+  ]);
+  if (!Array.isArray(records) || !Array.isArray(owners)) throw new Error('Cannot read public projects.');
+  for (const [i, raw] of records.entries()) {
+    const record = JSON.parse(raw || 'null');
+    if (!record) continue;
+    const item = projectPublic(record);
+    if (!item) continue;
+    report.published++;
+    const actor = record.accountId || owners[i];
+    if (!UUID.test(actor || '')) {
+      report.withoutOwner++;
+      continue;
+    }
+    const time = [record.createdAt, item.publishedAt, item.date].map(Date.parse).find(Number.isFinite);
+    let fields;
+    try {
+      fields = listingFields({
+        slug: nameSlug(record.slug || item.name, 64), name: item.name.slice(0, 70),
+        tagline: String(item.description || item.name).replace(/\s+/g, ' ').trim().slice(0, 130),
+        description: String(item.description || '').slice(0, 4000), category: category(item),
+        url: item.url, logo: item.image ? new URL(item.image, 'https://digivated.com').href : null,
+      });
+    } catch {
+      report.invalid++;
+      continue;
+    }
+    if (write) await action(db, 'import', actor, {
+      ...fields, legacyRef: item.id, dofollow: paid.has(actor) || await paidAccount(actor),
+      createdAt: new Date(time ?? 0).toISOString(),
+    });
+    report.imported++;
+  }
+}
+console.info(JSON.stringify(report));

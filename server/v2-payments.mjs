@@ -1,0 +1,155 @@
+import { STRIPE_API, verifyStripeSignature } from './stripe-billing.mjs';
+import { account, action, endpoint, inputBody, requestOrigin, UUID, V2Error, v2db, visitorHash } from './v2-store.mjs';
+
+const packs = new Map([[200, 20], [500, 55], [1000, 120]]);
+const offers = {
+  instant_launch: 'Instant Launch',
+  boost: 'Leaderboard Boost',
+  wallet_topup: 'Prepaid Point Wallet',
+  always_on_today: 'Always on Today',
+  sponsor_slot: 'Sponsor Slot',
+  streak_freeze: '7-day Discovery Streak Freeze',
+};
+const recurring = new Map([['always_on_today', 'month'], ['sponsor_slot', 'week']]);
+
+export function checkoutOffer(body) {
+  const mode = body.kind;
+  if (!Object.hasOwn(offers, mode)) throw new V2Error(400, 'Choose a checkout offer.');
+  const listing = body.listing || null;
+  if (!UUID.test(body.requestId || '') || (listing !== null && !UUID.test(listing)) ||
+      (['instant_launch', 'boost', 'always_on_today', 'sponsor_slot'].includes(mode) && !listing)) {
+    throw new V2Error(400, 'Choose a listing and checkout offer.');
+  }
+  const dofollow = mode === 'sponsor_slot' && body.dofollow === true;
+  const points = mode === 'boost' ? body.points : mode === 'wallet_topup' ? packs.get(body.amount) : mode === 'instant_launch' ? 10 : 0;
+  if (mode === 'boost' && (!Number.isInteger(points) || points < 10 || points > 10000)) {
+    throw new V2Error(400, 'A direct boost must be between 10 and 10,000 points.');
+  }
+  if (mode === 'wallet_topup' && !points) throw new V2Error(400, 'Choose a $2, $5 or $10 pack.');
+  const amount = {
+    instant_launch: 100, boost: points * 10, wallet_topup: body.amount,
+    always_on_today: 300, sponsor_slot: dofollow ? 500 : 300, streak_freeze: 50,
+  }[mode];
+  return { mode, listing, requestId: body.requestId, amount, points, dofollow };
+}
+
+function paymentConfig() {
+  const key = process.env.DIGIVATED_V2_STRIPE_SECRET_KEY;
+  const webhook = process.env.DIGIVATED_V2_STRIPE_WEBHOOK_SECRET;
+  if (!/^whsec_[A-Za-z0-9]+$/.test(webhook || '') || !/^(sk|rk)_(test|live)_[A-Za-z0-9]+$/.test(key || '') ||
+      (process.env.VERCEL_ENV !== 'production' && !/^(sk|rk)_test_/.test(key))) {
+    throw new V2Error(503, 'Checkout is being connected.');
+  }
+  return { key, webhook, live: /^(sk|rk)_live_/.test(key) };
+}
+
+async function stripe(config, path, { form, idempotency } = {}) {
+  const response = await fetch(STRIPE_API + path, {
+    method: form ? 'POST' : 'GET', body: form ? new URLSearchParams(form) : undefined,
+    headers: {
+      Authorization: 'Bearer ' + config.key, 'Stripe-Version': '2024-06-20',
+      ...(idempotency ? { 'Idempotency-Key': idempotency } : {}),
+    },
+    signal: AbortSignal.timeout(15000), redirect: 'error',
+  });
+  if (!response.ok) {
+    console.warn('Digivated v2 Stripe request failed', response.status);
+    throw new V2Error(503, 'Checkout is temporarily unavailable.');
+  }
+  return response.json();
+}
+
+export const handleCheckout = endpoint('POST', async req => {
+  const body = await inputBody(req);
+  const config = paymentConfig();
+  const user = await account(req);
+  const offer = checkoutOffer(body);
+  const checkout = await action(v2db(), 'checkout', user.id, { ...offer, visitor: visitorHash(req) });
+  const url = requestOrigin(req);
+  const interval = recurring.get(offer.mode);
+  const successPath = offer.mode === 'instant_launch' ? '/submit' : '/';
+  const session = await stripe(config, '/checkout/sessions', {
+    idempotency: 'digivated-v2:' + checkout.id,
+    form: {
+      mode: interval ? 'subscription' : 'payment',
+      client_reference_id: user.id,
+      customer_email: user.email,
+      'payment_method_types[0]': 'card',
+      'line_items[0][quantity]': '1',
+      'line_items[0][price_data][currency]': 'usd',
+      'line_items[0][price_data][unit_amount]': String(offer.amount),
+      'line_items[0][price_data][product_data][name]': offers[offer.mode],
+      'metadata[digivated_v2_checkout]': checkout.id,
+      ...(interval ? {
+        'line_items[0][price_data][recurring][interval]': interval,
+        'subscription_data[metadata][digivated_v2_checkout]': checkout.id,
+      } : {}),
+      expires_at: String(Math.floor(Date.parse(checkout.expires_at) / 1000)),
+      success_url: url + successPath + '?payment=success',
+      cancel_url: url + successPath + '?payment=canceled',
+    },
+  });
+  if (session.status !== 'open' || new URL(session.url || 'https://invalid.example').origin !== 'https://checkout.stripe.com') {
+    throw new V2Error(409, 'This checkout has already finished. Refresh before trying again.');
+  }
+  return { url: session.url };
+});
+
+async function rawBody(req) {
+  let raw = req.body;
+  if (raw === undefined) {
+    const chunks = [];
+    let bytes = 0;
+    for await (const chunk of req) {
+      bytes += Buffer.byteLength(chunk);
+      if (bytes > 512_000) throw new V2Error(413, 'Payload too large.');
+      chunks.push(Buffer.from(chunk));
+    }
+    raw = Buffer.concat(chunks);
+  }
+  if (Buffer.isBuffer(raw)) raw = raw.toString('utf8');
+  if (typeof raw !== 'string' || Buffer.byteLength(raw) > 512_000) throw new V2Error(400, 'Expected the raw Stripe payload.');
+  return raw;
+}
+
+async function syncSubscription(db, config, event, provider, invoice = null) {
+  if (!/^sub_[A-Za-z0-9]+$/.test(provider || '')) return;
+  const subscription = await stripe(config, '/subscriptions/' + provider);
+  const checkout = subscription.metadata?.digivated_v2_checkout;
+  if (!UUID.test(checkout || '') || !subscription.current_period_end) return;
+  if (invoice && (invoice.currency !== 'usd' || !Number.isInteger(invoice.amount_paid) || invoice.status !== 'paid')) {
+    throw new V2Error(400, 'Invalid subscription invoice.');
+  }
+  await action(db, 'payment', null, {
+    checkout, subscription: provider, status: subscription.status, renewal: true,
+    version: event.created * 10 + (event.type === 'customer.subscription.deleted' ? 3 : invoice ? 2 : 1),
+    periodEnd: new Date(subscription.current_period_end * 1000).toISOString(),
+    source: invoice ? 'invoice:' + invoice.id : 'stripe-event:' + event.id, amount: invoice?.amount_paid || 0,
+  });
+}
+
+export const handlePayment = endpoint('POST', async req => {
+  const config = paymentConfig();
+  const raw = await rawBody(req);
+  if (!verifyStripeSignature(raw, req.headers['stripe-signature'], config.webhook)) throw new V2Error(400, 'Invalid signature.');
+  let event;
+  try { event = JSON.parse(raw); } catch { throw new V2Error(400, 'Invalid Stripe payload.'); }
+  if (event.livemode !== config.live) throw new V2Error(400, 'Wrong Stripe mode.');
+  const object = event.data?.object;
+  if (!object?.id) throw new V2Error(400, 'Invalid Stripe object.');
+  if (event.type === 'checkout.session.completed' && object.mode === 'payment') {
+    const checkout = object.metadata?.digivated_v2_checkout;
+    if (UUID.test(checkout || '') && object.payment_status === 'paid' && object.currency === 'usd') {
+      await action(v2db(), 'payment', null, { checkout, source: 'checkout:' + object.id, amount: object.amount_total });
+    }
+  } else if (event.type === 'invoice.paid') {
+    if (UUID.test(object.subscription_details?.metadata?.digivated_v2_checkout || '')) {
+      await syncSubscription(v2db(), config, event, object.subscription, object);
+    }
+  } else if (['customer.subscription.updated', 'customer.subscription.deleted'].includes(event.type)) {
+    if (UUID.test(object.metadata?.digivated_v2_checkout || '')) {
+      await syncSubscription(v2db(), config, event, object.id);
+    }
+  }
+  return { received: true };
+});

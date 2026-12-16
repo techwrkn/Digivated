@@ -57,7 +57,7 @@ for (const viewport of viewports) {
           .filter(image => {
             const box = image.getBoundingClientRect();
             return box.width > 0 && box.height > 0 && box.bottom > 0 && box.top < innerHeight &&
-              image.complete && image.naturalWidth === 0;
+              image instanceof HTMLImageElement && image.complete && image.naturalWidth === 0;
           }).map(image => image.getAttribute('src')));
         expect(brokenImages, `${route} visible images must load`).toEqual([]);
         const capturePath = test.info().outputPath(`${name}-${viewport.name}.png`);

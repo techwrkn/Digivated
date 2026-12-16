@@ -5,6 +5,7 @@
   "buildCommand": "npm run build && npm run monitoring:deploy && node scripts/verify-sentry.mjs && node scripts/initialize-news.mjs",
   "outputDirectory": "dist",
   "functions": {
+    "api/cron/verify-badges.js": { "maxDuration": 300 },
     "api/news-ingest.js": {
       "includeFiles": "server/**",
       "maxDuration": 300
@@ -364,6 +365,12 @@
     { "source": "/tools/indie-productivity-business", "destination": "/tools/indie-tools", "permanent": true }
   ],
   "crons": [
+    {"path": "/api/cron/daily-snapshot", "schedule": "0 0 * * *"},
+    {"path": "/api/cron/daily-subs", "schedule": "1 0 * * *"},
+    {"path": "/api/cron/release-queue", "schedule": "2 0 * * *"},
+    {"path": "/api/cron/prune-expired", "schedule": "0 * * * *"},
+    {"path": "/api/cron/verify-badges", "schedule": "0 3 * * *"},
+    {"path": "/api/cron/reap-free", "schedule": "0 4 * * *"},
     {
       "path": "/api/return-reminders",
       "schedule": "0 17 * * *"
@@ -392,7 +399,8 @@
     { "source": "/inbox/", "destination": "/api/retired-creator-page" },
     { "source": "/creator", "destination": "/api/creator-page" },
     { "source": "/creator/:slug", "destination": "/api/creator-page?slug=:slug" },
-    { "source": "/", "destination": "/api/home-page" },
+    { "source": "/p/:slug", "destination": "/wall-product" },
+    { "source": "/daily/:date", "destination": "/wall-archive" },
     { "source": "/discover", "has": [{ "type": "query", "key": "category" }], "destination": "/api/category-page" },
     { "source": "/discover", "destination": "/api/discover-page" },
     { "source": "/categories", "destination": "/api/category-page" },

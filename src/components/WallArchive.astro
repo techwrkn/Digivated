@@ -1,0 +1,12 @@
+---
+import Wall from '../layouts/Wall.astro';
+---
+<Wall title="Daily Archive" section="archive">
+  <header class="wall-page-title"><a href="/">← The Wall</a><h1>Daily Archive<span>.</span></h1><p>Every day’s Today LIVE leaderboard, frozen at midnight UTC.</p></header>
+  <div data-archive>
+    <form class="wall-form-actions" data-archive-form><label for="archive-date">UTC date</label><input id="archive-date" type="date" required/><button class="wall-btn wall-primary">Open snapshot</button></form>
+    <p class="wall-note" data-archive-status role="status">Loading the archive…</p>
+    <div data-archive-results></div>
+  </div>
+  <script>import '../scripts/v2-archive.js';</script>
+</Wall>

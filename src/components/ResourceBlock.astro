@@ -16,17 +16,20 @@ block.type === 'carousel' ? <section class="resource-carousel" aria-label={block
 block.type === 'fee-chart' ? <figure class="resource-fee-chart"><figcaption><h2>{block.title}</h2><p>Illustrative value after 20 years, starting with $10,000.</p></figcaption><div class="fee-bars" aria-hidden="true">{amounts.map(row=><div><span>{row.fee}% annual fee</span><div class="fee-track"><div class="fee-bar" style={`width:${row.value/amounts[0].value*100}%`}>{money(row.value)}</div></div></div>)}</div><table><caption class="sr-only">Hypothetical investment values by annual fee</caption><thead><tr><th scope="col">Annual fee</th><th scope="col">Value after 20 years</th></tr></thead><tbody>{amounts.map(row=><tr><th scope="row">{row.fee}%</th><td>{money(row.value)}</td></tr>)}</tbody></table><p class="resource-note">5% assumed annual return before fees. No contributions, taxes, or inflation. Simplified annual calculation; not a forecast.</p></figure> : <p>{block.text}</p>}
 <script>
 for (const carousel of document.querySelectorAll('[data-resource-carousel]')) {
- const track = carousel.querySelector('.resource-slides');
- const previous = carousel.querySelector('[data-slide-previous]');
- const next = carousel.querySelector('[data-slide-next]');
+ const track = carousel.querySelector<HTMLOListElement>('.resource-slides');
+ const previous = carousel.querySelector<HTMLButtonElement>('[data-slide-previous]');
+ const next = carousel.querySelector<HTMLButtonElement>('[data-slide-next]');
  const status = carousel.querySelector('[data-slide-status]');
- const slides = [...track.children];
+ const controls = carousel.querySelector<HTMLElement>('.resource-slide-controls');
+ if (!track || !previous || !next || !status || !controls) continue;
+ const slides = [...track.querySelectorAll('li')];
+ if (!slides.length) continue;
  const position = () => slides.reduce((best, slide, index) => Math.abs(slide.offsetLeft - slides[0].offsetLeft - track.scrollLeft) < Math.abs(slides[best].offsetLeft - slides[0].offsetLeft - track.scrollLeft) ? index : best, 0);
  const update = () => { const index = position(); previous.disabled = index === 0; next.disabled = index === slides.length - 1; status.textContent = `Card ${index+1} of ${slides.length}`; };
  const move = direction => { const index = Math.max(0, Math.min(slides.length - 1, position() + direction)); track.scrollTo({left:slides[index].offsetLeft-slides[0].offsetLeft, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}); };
  previous.addEventListener('click', () => move(-1)); next.addEventListener('click', () => move(1));
  track.addEventListener('keydown', event => { if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); move(event.key === 'ArrowRight' ? 1 : -1); } });
  track.addEventListener('scroll', update, {passive:true}); new ResizeObserver(update).observe(track);
- carousel.querySelector('.resource-slide-controls').hidden = false; update();
+ controls.hidden = false; update();
 }
 </script>

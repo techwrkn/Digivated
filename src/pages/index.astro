@@ -1,30 +1,50 @@
 ---
-import HeadlineStrip from '../components/HeadlineStrip.astro';
-import Platform from '../layouts/Platform.astro';
-import DiscoveryHero from '../components/DiscoveryHero.astro';
-import LaunchBoard from '../components/LaunchBoard.astro';
-import '../styles/pages/home.css';
-// Replaced per request by server/home-page.mjs; the build date is the fallback.
-const asOf = new Date();
-const asOfIso = asOf.toISOString().slice(0, 10);
-const asOfLabel = asOf.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' });
+import Wall from '../layouts/Wall.astro';
 ---
-<Platform title="Free Launch Platform for Startups & AI Tools" description="Launch your startup, side project or AI tool free on Digivated. Get a dofollow backlink, real feedback from indie makers and a spot on the launch board." showBreadcrumb={false}>
-  <DiscoveryHero asOfIso={asOfIso} asOfLabel={asOfLabel}/>
-  <HeadlineStrip/>
-  <div class="dg-home">
-    <div class="dg-launch-feed"><LaunchBoard/></div>
-  </div>
-</Platform>
-
-<script>
-  import '../scripts/home-metrics.js';
-  // Paste a link, launch it: send the URL to the launch form, which reads the site for you.
-  const form = document.querySelector<HTMLFormElement>('[data-home-launch]');
-  form?.addEventListener('submit', event => {
-    const input = form.querySelector<HTMLInputElement>('input[name="url"]')!;
-    const value = input.value.trim();
-    if (!value) { event.preventDefault(); location.assign('/launch'); return; }
-    if (!/^https?:\/\//i.test(value)) input.value = 'https://' + value;
-  });
-</script>
+<Wall title="The Wall" section="wall">
+  <header class="wall-hero">
+    <div class="wall-kicker"><i></i> INDEPENDENT PRODUCT DISCOVERY</div>
+    <h1>The Wall<span>.</span></h1>
+    <p>Find your next favorite product.<br class="wall-desktop"/> Get yours in front of people who build.</p>
+    <a href="/submit" class="wall-btn wall-primary">Launch a product <span aria-hidden="true">↗</span></a>
+    <a href="#leaderboard" class="wall-hero-link">Explore the leaderboard <span aria-hidden="true">↓</span></a>
+  </header>
+  <details class="wall-streak">
+    <summary><span class="wall-streak-icon" aria-hidden="true">✦</span><strong>30-Day Discovery Streak</strong><span data-streak-progress>Sign in to start</span></summary>
+    <div class="wall-streak-body" data-streak-body><a href="/login">Sign in to get your daily products →</a></div>
+  </details>
+  <section class="wall-board" id="leaderboard" aria-labelledby="leaderboard-title">
+    <div class="wall-section-head">
+      <div>
+        <h2 id="leaderboard-title">Leaderboard</h2>
+        <p class="wall-activity"><span class="wall-live-dot" aria-hidden="true"></span><span data-activity>Discover the latest launches</span></p>
+      </div>
+      <div class="wall-countdown" aria-label="Time until the next UTC day"><span>UTC RESET</span><strong data-countdown>00:00:00</strong></div>
+    </div>
+    <div class="wall-controls">
+      <div class="wall-switch" role="group" aria-label="Ranking period">
+        <button type="button" data-mode="all" aria-pressed="true">All-Time</button>
+        <button type="button" data-mode="today" aria-pressed="false"><i aria-hidden="true"></i>Today LIVE</button>
+      </div>
+      <label class="wall-filter"><span>Category</span><select data-category>
+        <option value="">All categories</option><option value="ai">AI</option><option value="developer-tools">Developer tools</option>
+        <option value="productivity">Productivity</option><option value="design">Design</option>
+        <option value="marketing">Marketing</option><option value="business">Business</option><option value="other">Other</option>
+      </select></label>
+    </div>
+    <div class="wall-table-head" aria-hidden="true"><span>RANK</span><span>PRODUCT</span><span>POINTS</span><span></span></div>
+    <p class="wall-note" data-board-status role="status">Loading the leaderboard…</p>
+    <ol class="wall-list" data-leaderboard></ol>
+    <button class="wall-btn" type="button" data-more hidden>Show more</button>
+  </section>
+  <section class="wall-sponsors" aria-labelledby="sponsors-title">
+    <div class="wall-section-head">
+      <div><h2 id="sponsors-title">Sponsor slots</h2><p>Ten placements for makers who want a little more visibility.</p></div>
+      <button class="wall-btn" type="button" data-sponsor>Book from $3/week</button>
+    </div>
+    <div data-sponsors><p class="wall-note">Loading sponsorships…</p></div>
+  </section>
+  <dialog class="wall-dialog wall-drawer" id="wall-maker"><div class="wall-dialog-head"><h2>Maker profile</h2><form method="dialog"><button class="wall-close" aria-label="Close maker profile">×</button></form></div><div data-maker-content></div></dialog>
+  <dialog class="wall-dialog" id="wall-action"><div class="wall-dialog-head"><h2 data-action-title></h2><form method="dialog"><button class="wall-close" aria-label="Close">×</button></form></div><div data-action-body></div><p class="wall-note" data-action-message role="status"></p></dialog>
+  <script>import '../scripts/v2-wall.js';</script>
+</Wall>

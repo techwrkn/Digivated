@@ -87,6 +87,7 @@ function relatedMarkup(related) {
   if (!items.length) return '<ul class="launch-related-list" hidden></ul>';
   return `<ul class="launch-related-list">${items.map(item => `<li><a href="${escape(item.path)}" aria-label="${escape(item.name)}">${relatedArt(item)}<span><strong>${escape(item.name)}</strong><small>${escape(relatedSummary(item.description))}</small></span></a></li>`).join('')}</ul>`;
 }
+/** @param {object} item @param {{draft?: boolean, origin?: string, template?: string}} [options] */
 export async function renderLaunch(item, { draft = false, origin = 'https://digivated.com', template } = {}) {
   const e = escape, canonical = new URL(item.path || `/projects/${item.slug}`, origin).href;
   const screenshots = [

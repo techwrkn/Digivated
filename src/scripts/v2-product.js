@@ -1,0 +1,68 @@
+import { api, breakdown, busy, copyField, el, icon } from './v2-common.js';
+
+const get = selector => document.querySelector(selector);
+const slug = new URLSearchParams(location.search).get('slug') || location.pathname.split('/').filter(Boolean).at(-1);
+const path = '/api/wall?view=product&slug=' + encodeURIComponent(slug);
+const status = get('[data-product-status]');
+const reviewForm = get('[data-review-form]');
+const badgeForm = get('[data-badge-form]');
+let item;
+
+function showReviews(reviews) {
+  get('[data-reviews]').replaceChildren(...(reviews.length ? reviews.map(review => el('li', { class: 'wall-review' },
+    el('strong', {}, '★ ' + review.rating + ' / 5'), el('time', { datetime: review.created_at }, review.created_at.slice(0,10)),
+    el('p', {}, review.body))) : [el('li', { class: 'wall-note' }, 'Be the first to leave verified feedback.')]));
+}
+
+async function render() {
+  try {
+    const { product, reviews } = await api(path, { auth: true });
+    item = product;
+    document.title = item.name + ' · Digivated';
+    get('[data-product-heading]').replaceChildren(icon(item.name, item.logo_url), el('h1', {}, item.name));
+    status.textContent = item.tagline || '';
+    if (item.status !== 'active') {
+      status.replaceChildren('This listing is still in the free launch queue. ', el('a', { href: '/submit' }, 'Manage your listing →'));
+      return;
+    }
+    get('[data-product-details]').hidden = false;
+    get('[data-description]').textContent = item.description || item.tagline;
+    get('[data-product-links]').replaceChildren(el('a', { class: 'wall-btn wall-primary', href: item.is_dofollow ? item.url : '/api/ref/' + item.slug,
+      target: '_blank', rel: item.is_dofollow ? 'noopener' : 'nofollow noopener',
+      onclick: item.is_dofollow ? () => {
+        void fetch('/api/ref/' + item.slug, { redirect: 'manual', keepalive: true }).catch(() => {});
+      } : undefined,
+    }, 'Visit website ↗'));
+    get('[data-product-scores]').replaceChildren(...breakdown(item).children);
+    get('[data-referral]').value = location.origin + '/api/ref/' + item.slug;
+    get('[data-badge-section]').hidden = !item.owned;
+    get('[data-badge-code]').value = '<a href="https://digivated.com/p/' + item.slug + '">Find us on Digivated</a>';
+    badgeForm.elements.url.value = item.badge_url || item.url;
+    get('[data-badge-message]').textContent = item.badge_active ? 'Verified · +30 points active' : 'Waiting for verification';
+    reviewForm.hidden = item.owned;
+    showReviews(reviews);
+  } catch (error) { status.textContent = error.message; }
+}
+
+reviewForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const fields = new FormData(reviewForm);
+  void busy(reviewForm.querySelector('button'), get('[data-review-message]'), async () => {
+    await api('/api/reviews', { auth: true, body: { listing: item.id, rating: Number(fields.get('rating')), body: fields.get('body') } });
+    reviewForm.reset();
+    get('[data-review-message]').textContent = 'Review published. +2 points awarded to your active listing.';
+    showReviews((await api(path, { auth: true })).reviews);
+  });
+});
+badgeForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const notice = get('[data-badge-message]');
+  void busy(badgeForm.querySelector('button'), notice, async () => {
+    const result = await api('/api/badge/verify', { auth: true, body: { listing: item.id, url: badgeForm.elements.url.value } });
+    if (result.found) await render();
+    else notice.textContent = 'The Digivated link was not found on that page.';
+  });
+});
+get('[data-copy-referral]').addEventListener('click', event => copyField(get('[data-referral]'), event.currentTarget, 'Copy link'));
+get('[data-copy-badge]').addEventListener('click', event => copyField(get('[data-badge-code]'), event.currentTarget, 'Copy HTML'));
+void render();

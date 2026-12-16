@@ -55,8 +55,8 @@ test('handler serves the static page when the board cannot load', async () => {
   assert.match(ok.headers['Cache-Control'], /s-maxage=60/);
 });
 
-test('built homepage template matches the render patterns', { skip: !existsSync(new URL('../dist/index.html', import.meta.url)) }, () => {
-  const built = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
+test('built legacy homepage template matches the render patterns', { skip: !existsSync(new URL('../server/generated/home.html', import.meta.url)) }, () => {
+  const built = readFileSync(new URL('../server/generated/home.html', import.meta.url), 'utf8');
   const html = renderHome(built, projects, { now });
   assert.match(html, /<a href="\/projects\/listing\/a1">Noro/);
   assert.match(html, /<a href="\/projects\/listing\/b2">Wavly/);

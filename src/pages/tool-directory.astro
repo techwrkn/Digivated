@@ -1,0 +1,47 @@
+---
+import ToolMark from '../components/ToolMark.astro';
+import Platform from '../layouts/Platform.astro';
+import '../styles/pages/directory.css';
+import {resourceGroups,resourceLinkCount} from '../data/link-resources.mjs';
+const nice = new Intl.NumberFormat('en-US');
+const parts = link => { const url = new URL(link.href); return { name: url.hostname.replace(/^www\./,''), path: url.pathname === '/' ? '' : url.pathname.replace(/\/$/,'') }; };
+---
+<Platform rail={false} width="wide" title="Tools and resources for indie makers" description={`${nice.format(resourceLinkCount)} handpicked tools and sites for designers, makers and founders, sorted into ${resourceGroups.length} categories from AI to analytics. Upvote the ones that helped you.`} canonicalPath="/tool-directory">
+<div class="rl" data-link-directory>
+  <section class="dg-hero" aria-labelledby="links-title">
+    <div class="dg-hero-copy">
+      <h1 id="links-title">Tools</h1>
+      <p class="dg-hero-lede">{nice.format(resourceLinkCount)} tools and resources picked for makers.</p>
+    </div>
+  </section>
+
+  <div class="rl-controls">
+    <label class="dg-dir-search"><span class="sr-only">Search resources</span><input data-link-search type="search" placeholder="Search tools" autocomplete="off" enterkeyhint="search"/></label>
+    <div class="rl-sorts" role="group" aria-label="Sort resources">
+      <button type="button" data-rl-sort="top" aria-pressed="true">Most helpful</button>
+      <button type="button" data-rl-sort="az" aria-pressed="false">A–Z</button>
+    </div>
+    <label class="rl-select"><span class="sr-only">Choose a category</span><select data-link-select>{resourceGroups.map(group=><option value={group.id}>{group.title} ({group.links.length})</option>)}</select></label>
+  </div>
+
+  <div class="rl-layout">
+    <nav class="rl-cats" aria-label="Resource categories">{resourceGroups.map((group,index)=><button type="button" data-link-category={group.id} aria-current={index===0?'true':'false'}><span>{group.title}</span><small>{group.links.length}</small></button>)}</nav>
+    <div class="rl-content">
+      <p class="rl-status" data-link-status role="status">{nice.format(resourceLinkCount)} links across {resourceGroups.length} categories</p>
+      {resourceGroups.map((group,index)=><section class="rl-group" data-link-group={group.id} hidden={index!==0} aria-labelledby={`links-${group.id}`}>
+        <header class="dg-list-head"><h2 id={`links-${group.id}`}><span class="dg-list-title">{group.title}</span></h2><span class="rl-count">{group.links.length}</span></header>
+        <ul class="rl-grid">{group.links.map((link,order)=>{const p=parts(link);return <li data-link-item data-id={link.id} data-order={order} data-name={p.name} data-cat={group.title} data-link-search-text={`${group.title} ${link.href}`.toLowerCase()}>
+          <a class="rl-card" href={link.href} target="_blank" rel="noopener noreferrer"><ToolMark name={p.name} href={link.href}/><span class="rl-text"><strong>{p.name}</strong>{p.path && <small>{p.path}</small>}</span><span class="rl-open" aria-hidden="true">↗</span></a>
+          <button type="button" class="rl-vote" data-vote={link.id} aria-pressed="false" aria-label={`Upvote ${p.name}`}><span class="rl-caret" aria-hidden="true">▲</span><span data-vote-count></span></button>
+        </li>})}</ul>
+      </section>)}
+      <p class="rl-empty" data-link-empty hidden>Nothing matches that. Try another word or category.</p>
+    </div>
+  </div>
+  <details class="rl-top" data-rl-top hidden>
+    <summary>Most helpful across all categories</summary>
+    <ol class="rl-top-list" data-rl-top-list></ol>
+  </details>
+</div>
+</Platform>
+<script>import '../scripts/resource-links.js';</script>

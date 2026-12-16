@@ -1,0 +1,23 @@
+---
+import WallNav from '../components/WallNav.astro';
+import '../styles/pages/wall.css';
+const { title, description = 'Discover independent products and the people building them.', section } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>{title} · Digivated</title>
+    <meta name="description" content={description}/>
+    <link rel="icon" href="/digivated-tab.svg" type="image/svg+xml"/>
+    <link rel="preload" href="/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
+    <script is:inline src="/account-callback.js"></script>
+  </head>
+  <body class="wall-body">
+    <a class="wall-skip" href="#main">Skip to content</a>
+    <WallNav section={section}/>
+    <main class="wall-wrap wall-main" id="main"><slot/></main>
+    <footer class="wall-wrap wall-footer"><b>Digivated</b><a href="/projects">Project directory</a><a href="/about">About</a><a href="/privacy">Privacy</a></footer>
+  </body>
+</html>
