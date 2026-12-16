@@ -2,8 +2,9 @@
 import Wall from '../layouts/Wall.astro';
 ---
 <Wall title="Submit a product">
-  <header class="wall-page-title"><a href="/">← The Wall</a><h1>Submit a product<span>.</span></h1><p>Introduce what you’re building to the Digivated community.</p></header>
-  <form class="wall-form" data-submit-form>
+  <header class="wall-page-title"><a href="/">← The Wall</a><h1>Start a climb<span>.</span></h1><p>List your product free, or go live today for $1 with 10 permanent points and a dofollow link.</p></header>
+  <p class="wall-plan" data-climb-plan hidden></p>
+  <form class="wall-form wall-section" data-submit-form>
     <label>Product name<input name="name" required maxlength="70" autocomplete="organization"/></label>
     <label>Tagline<input name="tagline" required maxlength="130" placeholder="What does it do in one line?"/></label>
     <label>Website URL<input name="url" type="url" required placeholder="https://yourproduct.com"/></label>
@@ -15,9 +16,9 @@ import Wall from '../layouts/Wall.astro';
       <label><input type="radio" name="launch" value="free" checked/><span><b>Free FIFO queue</b><small><span data-queue-date>Launch on the next available date.</span> Free listings expire 30 days after launch.</small></span><strong>Free</strong></label>
       <label><input type="radio" name="launch" value="instant"/><span><b>Instant Launch</b><small>Launch now with 10 permanent points, a dofollow link and no free expiry.</small></span><strong>$1.00</strong></label>
     </fieldset>
-    <div class="wall-form-actions"><button class="wall-btn wall-primary" type="submit">Join the free queue</button><a href="/login" data-submit-login hidden>Sign in first →</a></div>
+    <div class="wall-form-actions"><button class="wall-btn wall-primary wall-submit-cta" type="submit">Join the free queue</button><a href="/login" data-submit-login hidden>Sign in first →</a></div>
     <p data-submit-message role="status"></p>
   </form>
-  <section class="wall-section" aria-labelledby="queued-title"><h2 id="queued-title">Your listings</h2><ul class="wall-list" data-your-listings></ul></section>
+  <section class="wall-section" aria-labelledby="queued-title" data-listings-section hidden><h2 id="queued-title">Your listings</h2><ul class="wall-list" data-your-listings></ul></section>
   <script>import '../scripts/v2-submit.js';</script>
 </Wall>

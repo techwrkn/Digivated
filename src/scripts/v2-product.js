@@ -1,4 +1,4 @@
-import { api, breakdown, busy, copyField, el, icon } from './v2-common.js';
+import { api, breakdown, busy, copyField, el, icon, number } from './v2-common.js';
 
 const get = selector => document.querySelector(selector);
 const slug = new URLSearchParams(location.search).get('slug') || location.pathname.split('/').filter(Boolean).at(-1);
@@ -19,7 +19,11 @@ async function render() {
     const { product, reviews } = await api(path, { auth: true });
     item = product;
     document.title = item.name + ' · Digivated';
-    get('[data-product-heading]').replaceChildren(icon(item.name, item.logo_url), el('h1', {}, item.name));
+    get('[data-product-heading]').replaceChildren(icon(item.name, item.logo_url), el('div', {}, el('h1', {}, item.name),
+      item.rank ? el('p', { class: 'wall-product-stats' },
+        el('span', {}, el('b', {}, '#' + number(item.rank)), ' all-time'),
+        el('span', {}, el('b', {}, number(item.total_points)), ' pts'),
+        el('span', {}, el('b', {}, number(item.outbound_clicks)), ' clicks')) : null));
     status.textContent = item.tagline || '';
     if (item.status !== 'active') {
       status.replaceChildren('This listing is still in the free launch queue. ', el('a', { href: '/submit' }, 'Manage your listing →'));
@@ -41,7 +45,9 @@ async function render() {
     get('[data-badge-message]').textContent = item.badge_active ? 'Verified · +30 points active' : 'Waiting for verification';
     reviewForm.hidden = item.owned;
     showReviews(reviews);
-  } catch (error) { status.textContent = error.message; }
+  } catch (error) {
+    status.replaceChildren(error.status === 503 ? 'Live product pages open with the Wall. ' : error.message + ' ', el('a', { href: '/' }, 'Back to the Wall →'));
+  }
 }
 
 reviewForm.addEventListener('submit', event => {

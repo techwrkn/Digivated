@@ -1,4 +1,4 @@
-import { accountData, api, breakdown, busy, buy, el, icon, money, number, webUrl } from './v2-common.js';
+import { accountData, ago, api, bar, breakdown, busy, buy, domain, el, icon, money, number, price, webUrl } from './v2-common.js';
 
 const get = selector => document.querySelector(selector);
 const list = get('[data-leaderboard]');
@@ -8,15 +8,18 @@ const dialog = get('#wall-action');
 const dialogBody = get('[data-action-body]');
 const message = get('[data-action-message]');
 const categoryButtons = [...document.querySelectorAll('[data-category]')];
-const rankHead = get('[data-rank-head]');
-const directory = get('[data-directory]');
-let category = '';
-let directoryLoad;
-let heroLoaded = false;
-let launchQuote;
-const launchForm = get('.wall-launch-form');
+const claim = get('[data-claim]');
 const count = get('[data-countdown]');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+const CATEGORY = { ai: 'AI', 'developer-tools': 'Developer tools', productivity: 'Productivity', design: 'Design', marketing: 'Marketing', business: 'Business', other: 'Other' };
+const LAUNCH_POINTS = 10;
+const LAUNCH_CENTS = 100;
+const MIN_BOOST = 10;
+const STEP = 5;
+
 let mode = 'all';
+let category = '';
 let offset = 0;
 let generation = 0;
 let user;
@@ -24,36 +27,146 @@ let own;
 let previousDay;
 let unlock = null;
 let loadTimer = 0;
+let quote;
+let leaders = [];        // All-time, uncategorised: powers the calculator and the mini wall.
+let todayLeaders = [];
+let leadersFull = false; // The first page was full, so ranks past it are unknown.
+let boardLive = false;
+let directory = [];
+let boost = 0;
 
-function updateLaunchOption() {
-  const instant = launchForm.elements.launch.value === 'instant';
-  const message = instant
-    ? 'Go live with 10 permanent points.' + (launchQuote ? ' Est. all-time rank #' + number(launchQuote.instantRank) + '.' : '')
-    : launchQuote ? 'Estimated free release · ' + launchQuote.date + ' UTC' : 'Launch on the next available date.';
-  get('[data-launch-summary]').textContent = message;
-  get('[data-launch-cta]').textContent = instant ? 'Launch for $1 ↗' : 'Join free queue ↗';
+/* ---------- Pricing ---------- */
+
+const cents = extra => LAUNCH_CENTS + extra * 10;
+const boostFor = points => {
+  const extra = Math.max(0, points - LAUNCH_POINTS);
+  return extra > 0 ? Math.max(MIN_BOOST, extra) : 0;
+};
+/** Points a brand-new listing needs to take rank N (ties go to the older listing). */
+const pointsToReach = (scores, rank) => (scores[rank - 1] ?? -1) + 1;
+function landing(scores, points, full) {
+  const ahead = scores.filter(score => score >= points).length;
+  return full && ahead >= scores.length ? null : ahead + 1;
+}
+const scoresOf = items => items.map(item => Number(item.total_points) || 0);
+
+/* ---------- Hero: calculator and claim ---------- */
+
+function instant() { return claim.elements.launch.value === 'instant'; }
+
+function renderCalculator() {
+  const scores = scoresOf(leaders);
+  const points = LAUNCH_POINTS + boost;
+  const rank = boardLive ? landing(scores, points, leadersFull) : (quote?.instantRank ?? 1);
+  const paid = cents(boost);
+  const rankText = rank ? '#' + number(rank) : '#' + number(scores.length) + '+';
+
+  get('[data-amount]').textContent = price(paid);
+  get('[data-land]').textContent = rankText;
+  get('[data-step="-1"]').disabled = boost === 0;
+
+  const boostField = get('[data-boost-field]');
+  boostField.disabled = !instant() || boost === 0;
+  boostField.value = String(boost);
+
+  const presets = [['start', 0]];
+  for (const target of [10, 5, 3, 1]) {
+    if (scores.length >= target) presets.push([target === 1 ? '#1' : 'top ' + target, boostFor(pointsToReach(scores, target))]);
+  }
+  const seen = new Set();
+  get('[data-presets]').replaceChildren(...presets.filter(([, extra]) => !seen.has(extra) && seen.add(extra)).map(([label, extra]) => {
+    const button = el('button', { type: 'button', 'aria-pressed': String(extra === boost) }, el('b', {}, price(cents(extra))), ' ' + label);
+    button.addEventListener('click', () => { boost = extra; renderCalculator(); });
+    return button;
+  }));
+
+  const cta = get('[data-launch-cta]');
+  const summary = get('[data-launch-summary]');
+  const foot = get('[data-claim-foot]');
+  if (instant()) {
+    cta.textContent = rank && boost ? 'Claim ' + rankText + ' for ' + price(paid) : 'Claim for ' + price(paid);
+    summary.textContent = 'Live today with ' + number(points) + ' permanent points and a dofollow link.';
+    foot.textContent = boost
+      ? '$1 launch, then a ' + number(boost) + '-point boost (' + price(boost * 10) + '). Points never expire.'
+      : 'One-time payment. Points never expire.';
+  } else {
+    cta.textContent = 'Join the free queue';
+    summary.textContent = quote?.date ? 'Next free release · ' + formatDay(quote.date) + ' UTC' : 'Launch on the next open day.';
+    foot.textContent = 'Free listings are nofollow and stay up for 30 days. Upgrade to $1 anytime.';
+  }
+  claim.classList.toggle('is-free', !instant());
+  renderMini();
 }
 
-launchForm.addEventListener('change', updateLaunchOption);
-void api('/api/wall?view=queue').then(quote => {
-  launchQuote = quote;
-  updateLaunchOption();
-}).catch(() => {});
-
-function renderHero(items, ranked) {
-  const notice = get('[data-hero-status]');
-  const hero = get('[data-hero-list]');
-  get('#wall-leaders-heading').textContent = ranked ? 'All-Time leaders' : 'Recently listed';
-  notice.hidden = items.length > 0;
-  notice.textContent = 'No launches to show yet.';
-  hero.replaceChildren(...items.slice(0, 3).map(item => el('li', { class: 'wall-hero-row' },
-    el('a', { href: ranked ? '/p/' + encodeURIComponent(item.slug) : webUrl(item.pageUrl) || '/projects' },
-      el('span', { class: 'wall-hero-rank' }, ranked ? '#' + number(item.rank) : ''),
-      icon(item.name, ranked ? item.logo_url : item.image),
-      el('span', { class: 'wall-hero-product' }, item.name),
-      el('span', { class: 'wall-hero-score' }, ranked ? number(item.total_points) + ' pts' : '↗')))));
-  heroLoaded = ranked;
+function formatDay(date) {
+  const time = Date.parse(date + 'T00:00:00Z');
+  return Number.isFinite(time) ? new Date(time).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : date;
 }
+
+claim.addEventListener('change', renderCalculator);
+claim.addEventListener('input', event => { if (event.target.name === 'url') renderMini(); });
+for (const button of document.querySelectorAll('[data-step]')) {
+  button.addEventListener('click', () => {
+    const direction = Number(button.dataset.step);
+    if (direction > 0) boost = boost === 0 ? MIN_BOOST : boost + STEP;
+    else boost = boost <= MIN_BOOST ? 0 : boost - STEP;
+    if (!instant()) claim.elements.launch.value = 'instant';
+    renderCalculator();
+  });
+}
+claim.addEventListener('submit', event => {
+  const field = claim.elements.url;
+  const raw = field.value.trim();
+  if (raw && !/^https?:\/\//i.test(raw)) field.value = 'https://' + raw;
+  if (field.value && !field.checkValidity()) {
+    event.preventDefault();
+    field.reportValidity();
+  }
+});
+
+/* ---------- Hero: the mini wall ---------- */
+
+function typedDomain() {
+  const raw = claim.elements.url.value.trim();
+  return (raw && (domain(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw) || raw)) || 'yourproduct.com';
+}
+
+function renderMini() {
+  const target = get('[data-mini-list]');
+  const points = LAUNCH_POINTS + (instant() ? boost : 0);
+  const ghost = rank => el('li', { class: 'wall-mini-row is-ghost' },
+    el('span', { class: 'wall-mini-rank' }, rank ? '#' + number(rank) : 'next'),
+    el('span', { class: 'wall-icon wall-icon-plus', 'aria-hidden': 'true' }, '+'),
+    el('span', { class: 'wall-mini-body' }, el('b', {}, typedDomain()), el('small', {}, instant() ? 'launching now' : 'free queue')),
+    el('span', { class: 'wall-mini-pts' }, instant() ? number(points) + ' pts' : 'queued'));
+
+  if (boardLive) {
+    const scores = scoresOf(leaders);
+    const rank = instant() ? landing(scores, points, leadersFull) : null;
+    const top = leaders.slice(0, 5);
+    const scale = Math.max(scores[0] || 0, points, 1);
+    const rows = top.map(item => el('li', { class: 'wall-mini-row' },
+      el('span', { class: 'wall-mini-rank' }, '#' + number(item.rank)),
+      icon(item.name, item.logo_url),
+      el('span', { class: 'wall-mini-body' }, el('a', { href: '/p/' + encodeURIComponent(item.slug) }, item.name), bar(item, scale)),
+      el('span', { class: 'wall-mini-pts' }, number(item.total_points) + ' pts')));
+    const at = rank && rank <= 5 ? rank - 1 : rows.length;
+    rows.splice(at, 0, ghost(rank));
+    target.replaceChildren(...rows.slice(0, 6));
+    get('[data-mini-caption]').textContent = 'live · all-time';
+    return;
+  }
+  const recent = directory.slice(0, 4).map(item => el('li', { class: 'wall-mini-row' },
+    el('span', { class: 'wall-mini-rank' }, 'new'),
+    icon(item.name, item.image),
+    el('span', { class: 'wall-mini-body' }, el('a', { href: webUrl(item.pageUrl) || '/projects' }, item.name), el('small', {}, item.category || 'Just listed')),
+    el('span', { class: 'wall-mini-pts' }, ago(item.publishedAt || item.date))));
+  if (!recent.length) return;
+  target.replaceChildren(ghost(1), ...recent);
+  get('[data-mini-caption]').textContent = 'latest launches';
+}
+
+/* ---------- Countdown ---------- */
 
 function tick() {
   const now = new Date();
@@ -66,6 +179,8 @@ function tick() {
 }
 tick();
 setInterval(tick, 1000);
+
+/* ---------- Dialogs ---------- */
 
 function openAction(title, children) {
   get('[data-action-title]').textContent = title;
@@ -88,134 +203,235 @@ function actionButton(label, task, klass = 'wall-btn wall-primary') {
 function listingOffer(title, kind, text) {
   const picker = chooseListing();
   if (!picker.options.length) {
-    openAction(title, [el('p', {}, 'Launch a product to use this offer.'), el('a', { href: '/submit' }, 'Submit a product →')]);
+    openAction(title, [
+      el('p', {}, text),
+      el('p', {}, 'Sponsor slots link to one of your live listings. Launch a product first.'),
+      el('a', { class: 'wall-btn wall-primary', href: '/#claim' }, 'Start a climb'),
+    ]);
     return;
   }
   const follow = el('input', { type: 'checkbox' });
   openAction(title, [
     el('p', {}, text), picker,
-    kind === 'sponsor_slot' ? el('p', {}, el('label', {}, follow, ' Add dofollow for $2/week')) : null,
-    el('p', {}, actionButton('Continue to Stripe', () => buy(kind, { listing: picker.value, dofollow: follow.checked }))),
+    kind === 'sponsor_slot' ? el('label', { class: 'wall-check' }, follow, ' Add a dofollow link · +$2/week') : null,
+    actionButton('Continue to checkout', () => buy(kind, { listing: picker.value, dofollow: follow.checked })),
   ].filter(Boolean));
 }
-get('[data-sponsor]').addEventListener('click', () => listingOffer('Book a sponsor slot', 'sponsor_slot', 'A weekly placement is $3.00. Choose one of your live listings.'));
+const bookSponsor = () => listingOffer('Book a sponsor slot', 'sponsor_slot', 'A week at the top of The Wall for $3. Sponsors sit apart from the rankings and never change them.');
+get('[data-sponsor]').addEventListener('click', bookSponsor);
 
 function showMaker(item) {
   const profile = item.maker;
   get('[data-maker-content]').replaceChildren(
-    el('p', { class: 'wall-chip' }, '@' + profile.handle),
-    el('h3', {}, profile.name),
-    profile.url ? el('p', {}, el('a', { href: profile.url }, 'Open full profile →')) : el('span'),
-    profile.bio ? el('p', {}, profile.bio) : el('p', {}, 'Maker of ' + item.name + '.'),
-    el('a', { href: '/p/' + encodeURIComponent(item.slug) }, item.name + ' →'),
+    el('div', { class: 'wall-maker-card' },
+      el('span', { class: 'wall-icon wall-maker-avatar', 'aria-hidden': 'true' }, (profile.name || '?').slice(0, 1).toUpperCase()),
+      el('div', {}, el('h3', {}, profile.name), el('p', { class: 'wall-chip' }, '@' + profile.handle))),
+    el('p', {}, profile.bio || 'Maker of ' + item.name + '.'),
+    el('div', { class: 'wall-maker-product' }, icon(item.name, item.logo_url),
+      el('div', {}, el('a', { href: '/p/' + encodeURIComponent(item.slug) }, item.name), el('small', {}, '#' + number(item.rank) + ' · ' + number(item.total_points) + ' pts'))),
+    ...(profile.url ? [el('a', { class: 'wall-btn', href: profile.url }, 'Open full profile')] : []),
   );
   get('#wall-maker').showModal();
 }
+
+/* ---------- Leaderboard ---------- */
 
 const value = listing => Number(listing?.[mode === 'today' ? 'today_points' : 'total_points'] || 0);
 const older = (left, right) => !!left && (Date.parse(left.created_at) < Date.parse(right.created_at) ||
   (Date.parse(left.created_at) === Date.parse(right.created_at) && left.id < right.id));
 
 function commerce(item) {
-  const control = el('button', { type: 'button', class: 'wall-btn wall-row-action' });
+  const control = el('button', { type: 'button', class: 'wall-take' });
   const itemValue = value(item);
   const ownValue = value(own);
   const tieWins = older(own, item);
   const gap = itemValue - ownValue;
   const needed = Math.max(1, gap + (tieWins ? 0 : 1));
   const isDefense = item.owned;
-  const canSnipe = own && !isDefense && item.id !== own.id && gap >= 0 && gap < 10 &&
-    !(gap === 0 && tieWins);
+  const canSnipe = own && !isDefense && item.id !== own.id && gap >= 0 && gap < 10 && !(gap === 0 && tieWins);
   const directAmount = Math.max(10, needed);
   const alreadyAhead = own && (gap < 0 || (gap === 0 && tieWins));
+  // A visitor without a listing launches ($1, 10 pts) and boosts the rest.
+  const newcomerCents = cents(boostFor(itemValue + 1));
 
   if (isDefense) {
-    control.textContent = 'Defend';
+    control.textContent = 'Defend your place';
+    control.classList.add('is-own');
     control.addEventListener('click', () => {
       const points = el('input', { type: 'number', value: 10, min: 10, max: 10000, step: 1, 'aria-label': 'Defense points' });
+      const total = el('output', {}, money(100));
+      points.addEventListener('input', () => { total.textContent = money(Math.max(10, Number(points.value) || 10) * 10); });
       openAction('Defend ' + item.name, [
-        el('p', {}, 'Add permanent points for $0.10 each. Direct boosts start at 10 points.'),
-        points,
-        el('p', {}, actionButton('Buy points', () => buy('boost', { listing: item.id, points: Number(points.value) }))),
-        el('p', {}, actionButton('Always on Today · $3/month', () => buy('always_on_today', { listing: item.id }), 'wall-btn')),
-        !item.is_dofollow ? el('p', {}, actionButton('Unlock dofollow · $1', () => buy('instant_launch', { listing: item.id }), 'wall-btn')) : el('span'),
-      ]);
+        el('p', {}, 'Add permanent points at $0.10 each. Direct boosts start at 10 points.'),
+        el('div', { class: 'wall-inline-field' }, points, el('span', {}, 'pts · '), total),
+        actionButton('Buy points', () => buy('boost', { listing: item.id, points: Number(points.value) })),
+        el('div', { class: 'wall-upsell' },
+          el('div', {}, el('b', {}, 'Always on Today'), el('small', {}, '+1 permanent point every day at 00:01 UTC')),
+          actionButton('$3/month', () => buy('always_on_today', { listing: item.id }), 'wall-btn')),
+        !item.is_dofollow ? el('div', { class: 'wall-upsell' },
+          el('div', {}, el('b', {}, 'Dofollow link'), el('small', {}, 'Instant Launch adds 10 points and removes the 30-day expiry')),
+          actionButton('$1', () => buy('instant_launch', { listing: item.id }), 'wall-btn')) : null,
+      ].filter(Boolean));
     });
   } else if (canSnipe) {
     control.textContent = 'Snipe +' + needed + ' pts';
+    control.classList.add('is-snipe');
     control.addEventListener('click', () => {
       unlock = crypto.randomUUID();
       openAction('Pass ' + item.name, [
         el('p', {}, 'Spend ' + needed + ' pts from your wallet to move ' + own.name + ' ahead of #' + item.rank + '.'),
-        actionButton('Spend ' + needed + ' pts', async () => {
+        actionButton('Spend ' + needed + ' pts · ' + money(needed * 10), async () => {
           await api('/api/wallet/snipe', { auth: true, body: {
             listing: own.id, competitor: item.slug, points: needed, today: mode === 'today', requestId: unlock,
           } });
           dialog.close();
           await refresh();
         }),
-        el('p', {}, actionButton('Buy ' + directAmount + ' pts · ' + money(directAmount * 10), () =>
-          buy('boost', { listing: own.id, points: directAmount }), 'wall-btn')),
+        actionButton('Pay by card instead · ' + money(directAmount * 10), () => buy('boost', { listing: own.id, points: directAmount }), 'wall-btn'),
       ]);
     });
+  } else if (alreadyAhead) {
+    control.textContent = 'You’re ahead';
+    control.classList.add('is-quiet');
+    control.addEventListener('click', () => location.assign('/p/' + encodeURIComponent(item.slug)));
   } else {
-    control.textContent = alreadyAhead ? 'View product' : (item.rank === 1 ? 'Take #1 · ' : 'Pass #' + item.rank + ' · ') + money(directAmount * 10);
+    const label = own ? money(directAmount * 10) : price(newcomerCents);
+    control.textContent = (item.rank === 1 ? 'Take #1 · ' : 'Pass #' + number(item.rank) + ' · ') + label;
     control.addEventListener('click', () => {
-      if (alreadyAhead) { location.assign('/p/' + item.slug); return; }
       if (!own) {
-        openAction('Compete on The Wall', [
-          el('p', {}, 'Launch a product to upgrade its position on the leaderboard.'), el('a', { href: '/submit' }, 'Submit a product →'),
-        ]);
+        boost = boostFor(itemValue + 1);
+        if (mode !== 'all') boost = boostFor(Number(item.total_points) + 1);
+        claim.elements.launch.value = 'instant';
+        renderCalculator();
+        get('#claim').scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'center' });
+        claim.elements.url.focus({ preventScroll: true });
         return;
       }
       if (directAmount > 10000) {
-        openAction('Boost your listing', [el('p', {}, 'This rank requires more than 10,000 points. You can add points from your listing’s Defend controls.')]);
+        openAction('Boost your listing', [el('p', {}, 'This rank needs more than 10,000 points. Add points from your listing’s Defend controls.')]);
         return;
       }
       openAction('Boost ' + own.name, [
-        el('p', {}, 'Add ' + number(directAmount) + ' permanent points for ' + money(directAmount * 10) + '.'),
-        actionButton('Continue to Stripe', () => buy('boost', { listing: own.id, points: directAmount })),
+        el('p', {}, 'Add ' + number(directAmount) + ' permanent points for ' + money(directAmount * 10) + ' to pass ' + item.name + '.'),
+        actionButton('Continue to checkout', () => buy('boost', { listing: own.id, points: directAmount })),
       ]);
     });
   }
   return control;
 }
 
-function row(item) {
-  const meta = el('div', { class: 'wall-meta' },
-    el('button', { type: 'button', class: 'wall-text-button', onclick: () => showMaker(item) }, '@' + item.maker.handle),
-    el('span', {}, '· ' + number(item.outbound_clicks) + ' visits'),
-    item.rating_count >= 3 ? el('span', {}, '· ★ ' + Number(item.rating_avg).toFixed(1) + ' (' + number(item.rating_count) + ')') : null);
-  const label = el('div', { class: 'wall-product-label' }, icon(item.name, item.logo_url),
-    el('div', {}, el('h3', {}, el('a', { href: '/p/' + encodeURIComponent(item.slug) }, item.name),
-      item.is_founding_maker && el('span', { class: 'wall-chip' }, 'Founding Maker')),
-    el('p', { class: 'wall-tagline' }, item.tagline), meta));
-  const score = el('details', { class: 'wall-score' },
-    el('summary', { 'aria-label': number(value(item)) + ' points. Show score breakdown.' }, number(value(item))), breakdown(item));
-  const expires = Number(item.expiring_7d_points);
+function row(item, scale) {
+  const points = value(item);
+  const expires = Number(item.expiring_7d_points) || 0;
   const pass = Math.max(10, Number(item.total_points) - expires - Number(own?.total_points || 0) + (older(own, item) ? 0 : 1));
-  return el('li', { class: 'wall-row' }, el('span', { class: 'wall-rank' }, '#' + number(item.rank)), label, score, commerce(item),
-    expires > 0 ? el('p', { class: 'wall-expiry' }, '−' + number(expires) + ' pts expire within 7d' +
-      (item.owned ? '' : ' · Pass it then for ' + money(pass * 10))) : null);
+  const passNow = Math.max(10, Number(item.total_points) - Number(own?.total_points || 0) + (older(own, item) ? 0 : 1));
+  const subscribed = Number(item.subscription) > 0;
+
+  const title = el('h3', {},
+    el('a', { href: '/p/' + encodeURIComponent(item.slug) }, item.name),
+    Number(item.badge) > 0 ? el('span', { class: 'wall-verified', title: 'Verified site badge' }, check()) : null,
+    item.is_founding_maker ? el('span', { class: 'wall-chip is-founder' }, 'Founding Maker') : null,
+    subscribed ? el('span', { class: 'wall-chip is-daily' }, 'Always on Today') : null);
+  const meta = el('p', { class: 'wall-meta' },
+    item.category_slug ? el('span', { class: 'wall-meta-cat' }, CATEGORY[item.category_slug] || item.category_slug) : null,
+    el('span', {}, ago(item.created_at)),
+    el('button', { type: 'button', class: 'wall-handle', onclick: () => showMaker(item) }, '@' + item.maker.handle),
+    item.rating_count >= 3 ? el('span', {}, '★ ' + Number(item.rating_avg).toFixed(1) + ' (' + number(item.rating_count) + ')') : null,
+    el('a', { href: '/p/' + encodeURIComponent(item.slug) }, 'See details'));
+  const parts = el('p', { class: 'wall-parts' },
+    el('span', { class: 'wall-part' }, el('b', {}, number(item.outbound_clicks)), ' clicks'),
+    el('span', { class: 'wall-part is-bought' }, el('b', {}, number(item.purchased)), ' bought'),
+    Number(item.subscription) ? el('span', { class: 'wall-part is-daily' }, el('b', {}, number(item.subscription)), ' daily') : null,
+    el('span', { class: 'wall-part is-earned' }, el('b', {}, number(item.earned)), ' earned', expires ? el('small', {}, ' −' + number(expires) + ' in 7d') : null),
+    Number(item.badge) ? el('span', { class: 'wall-part is-bonus' }, el('b', {}, number(item.badge)), ' bonus') : null);
+
+  const score = el('details', { class: 'wall-score' },
+    el('summary', { 'aria-label': number(points) + ' points. Show score breakdown.' },
+      el('strong', {}, number(points)), el('span', {}, ' pts')),
+    el('div', { class: 'wall-pop' }, el('p', {}, 'Score breakdown'), breakdown(item)));
+  const paid = Number(item.purchased) * 10;
+
+  return el('li', { class: 'wall-row' + (item.rank <= 3 && mode === 'all' && !category ? ' is-top is-top-' + item.rank : '') + (item.owned ? ' is-own' : '') },
+    el('span', { class: 'wall-rank' }, '#' + number(item.rank)),
+    icon(item.name, item.logo_url),
+    el('div', { class: 'wall-row-body' }, title,
+      item.tagline ? el('p', { class: 'wall-tagline' }, item.tagline) : null,
+      meta, parts, bar(item, scale)),
+    el('div', { class: 'wall-row-side' }, score,
+      el('span', { class: 'wall-paid' }, paid ? price(paid) + ' paid' : '$0 paid'),
+      commerce(item)),
+    expires > 0 ? el('p', { class: 'wall-expiry' },
+      el('span', { 'aria-hidden': 'true' }, '◷ '),
+      '−' + number(expires) + ' pts expire within 7 days',
+      item.owned ? ' · defend to keep your place' : el('span', {}, ' · pass it then for ', el('b', {}, money(pass * 10)), ' (' + money(passNow * 10) + ' now)')) : null);
 }
 
-function renderSponsors(sponsors) {
-  get('[data-sponsors]').replaceChildren(...(sponsors.length ? sponsors.map(sponsor => el('div', { class: 'wall-sponsor-row' },
-    el('div', { class: 'wall-product-label' }, icon(sponsor.advertiser_name, sponsor.logo_url), el('div', {},
-      el('h3', {}, el('a', { href: webUrl(sponsor.target_url), rel: sponsor.is_dofollow ? 'noopener' : 'sponsored nofollow noopener' }, sponsor.advertiser_name)),
-      el('p', { class: 'wall-tagline' }, sponsor.tagline))), el('span', { class: 'wall-chip' }, 'Sponsor'))) :
-    []));
+function check() {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 16 16');
+  svg.setAttribute('width', '15');
+  svg.setAttribute('height', '15');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.innerHTML = '<circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="m5.3 8.2 1.8 1.8 3.6-3.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>';
+  return svg;
 }
+
+function divider(label) {
+  return el('li', { class: 'wall-divider', role: 'presentation' }, el('span', {}, label));
+}
+
+function slotInvite() {
+  return el('li', { class: 'wall-invite' }, el('a', { href: '#claim' }, el('span', { 'aria-hidden': 'true' }, '+'), ' Your product here · from ', el('b', {}, '$1')));
+}
+
+function renderRows(items, append) {
+  const scale = Math.max(1, ...items.map(value), ...(append ? [] : [0]));
+  const nodes = [];
+  for (const item of items) {
+    nodes.push(row(item, mode === 'all' ? Math.max(scale, Number(leaders[0]?.total_points) || 0) : scale));
+    if (!category) {
+      if (item.rank === 3 && items.length > 3) nodes.push(divider('Top 3'));
+      if (item.rank === 10) nodes.push(divider('Top 10'), slotInvite());
+    }
+  }
+  if (!append && items.length && items.length < 10) nodes.push(slotInvite());
+  if (!append) list.replaceChildren(...nodes);
+  else list.append(...nodes);
+}
+
+/* ---------- Sponsors ---------- */
+
+function renderSponsors(sponsors) {
+  const bySlot = new Map(sponsors.map(sponsor => [Number(sponsor.slot_position), sponsor]));
+  get('[data-sponsors]').replaceChildren(...Array.from({ length: 10 }, (_, index) => {
+    const sponsor = bySlot.get(index + 1);
+    if (!sponsor) {
+      const open = el('button', { type: 'button', class: 'wall-sponsor-slot is-open' }, el('span', { 'aria-hidden': 'true' }, '+'), 'Your ad here');
+      open.addEventListener('click', bookSponsor);
+      return open;
+    }
+    return el('a', {
+      class: 'wall-sponsor-slot', href: webUrl(sponsor.target_url) || '#', title: sponsor.tagline,
+      rel: sponsor.is_dofollow ? 'noopener' : 'sponsored nofollow noopener', target: '_blank',
+    }, icon(sponsor.advertiser_name, sponsor.logo_url), el('b', {}, sponsor.advertiser_name), el('small', {}, sponsor.tagline));
+  }));
+}
+
+/* ---------- Discovery streak ---------- */
 
 function renderStreak() {
   if (!user) return;
   const streak = user.streak;
   const visited = streak.visited_today_ids || [];
   const rated = streak.rated_today_ids || [];
-  const completed = streak.last_completed_date === new Date().toISOString().slice(0,10);
+  const completed = streak.last_completed_date === new Date().toISOString().slice(0, 10);
   const day = completed ? (streak.current_day === 1 ? 30 : streak.current_day - 1) : streak.current_day;
   const area = get('[data-streak-body]');
-  get('[data-streak-progress]').textContent = 'Day ' + day + '/30 · ' + visited.length + '/5 visited today';
+  get('[data-streak-progress]').replaceChildren(
+    el('span', { class: 'wall-streak-day' }, 'Day ' + day + '/30'),
+    el('span', { class: 'wall-dots', 'aria-label': visited.length + ' of 5 visited today' },
+      ...[0, 1, 2, 3, 4].map(n => el('i', { class: n < visited.length ? 'is-done' : '' }))),
+    el('span', {}, visited.length + '/5 today'));
   const feedback = el('p', { class: 'wall-note', role: 'status' });
   const items = user.assigned.map(product => {
     const visitedProduct = visited.includes(product.id);
@@ -223,27 +439,32 @@ function renderStreak() {
     visit.addEventListener('click', async () => {
       try {
         await api('/api/discovery-streak', { auth: true, body: { listing: product.id, mode: 'visit' } });
-        user = await accountData({refresh: true});
+        user = await accountData({ refresh: true });
         renderStreak();
       } catch (error) { feedback.textContent = error.message; }
     });
     const stars = el('select', { 'aria-label': 'Rate ' + product.name },
-      el('option', { value: '' }, 'Optional rating'), ...[1,2,3,4,5].map(n => el('option', { value: n }, n + ' / 5')));
+      el('option', { value: '' }, 'Rate it · +1 pt'), ...[5, 4, 3, 2, 1].map(n => el('option', { value: n }, '★ ' + n)));
     stars.addEventListener('change', () => busy(stars, feedback, async () => {
       if (!stars.value) return;
       await api('/api/discovery-streak', { auth: true, body: { listing: product.id, mode: 'rating', rating: Number(stars.value) } });
-      user = await accountData({refresh: true});
+      user = await accountData({ refresh: true });
       renderStreak();
     }));
-    return el('li', {}, visit, visitedProduct && (rated.includes(product.id) ? el('small', {}, 'Rated') : stars));
+    return el('li', { class: visitedProduct ? 'is-done' : '' }, el('i', { 'aria-hidden': 'true' }, visitedProduct ? '✓' : ''), visit,
+      visitedProduct && (rated.includes(product.id) ? el('small', {}, 'Rated') : stars));
   });
-  const freeze = el('button', { class: 'wall-btn', type: 'button', onclick: () => busy(freeze, feedback, () => buy('streak_freeze')) }, 'Freeze for 7 days · $0.50');
+  const freeze = el('button', { class: 'wall-btn', type: 'button', onclick: () => busy(freeze, feedback, () => buy('streak_freeze')) }, 'Freeze 7 days · $0.50');
   area.replaceChildren(
-    items.length ? el('ul', {}, items) : el('p', {}, 'Daily assignments appear when other makers have active listings.'),
-    streak.frozen_until ? el('p', { class: 'wall-note' }, 'Frozen until ' + streak.frozen_until + ' UTC') : el('span'),
-    freeze, feedback,
+    items.length ? el('ul', {}, items) : el('p', {}, 'Your five daily products appear once other makers have live listings.'),
+    el('div', { class: 'wall-streak-foot' },
+      el('span', {}, streak.frozen_until ? 'Frozen until ' + streak.frozen_until + ' UTC' : 'Complete 30 days to bank your bonus points.'),
+      freeze),
+    feedback,
   );
 }
+
+/* ---------- Fallback: real launches when live scores are unavailable ---------- */
 
 async function loadDirectory() {
   try {
@@ -253,66 +474,102 @@ async function loadDirectory() {
   return (await api('/api/wall?view=directory')).items ?? [];
 }
 
+function directoryRow(item) {
+  const href = webUrl(item.pageUrl) || '/projects';
+  return el('li', { class: 'wall-row is-directory' },
+    el('span', { class: 'wall-rank is-new' }, 'new'),
+    icon(item.name, item.image),
+    el('div', { class: 'wall-row-body' },
+      el('h3', {}, el('a', { href }, item.name)),
+      item.description ? el('p', { class: 'wall-tagline' }, item.description) : null,
+      el('p', { class: 'wall-meta' },
+        item.category ? el('span', { class: 'wall-meta-cat' }, item.category) : null,
+        el('span', {}, ago(item.publishedAt || item.date)),
+        item.url ? el('span', { class: 'wall-domain' }, domain(item.url)) : null,
+        item.creator ? el('span', {}, 'by ' + item.creator) : null)),
+    el('div', { class: 'wall-row-side' },
+      el('a', { class: 'wall-take is-quiet', href }, 'View ↗')));
+}
+
 async function fallback(load) {
-  try {
-    directoryLoad ??= loadDirectory().catch(() => {
-      directoryLoad = null;
-      return [];
-    });
-    const items = await directoryLoad;
-    if (load !== generation) return;
-    if (!heroLoaded) renderHero(items, false);
-    if (!items.length) return;
-    const directoryRow = item => el('li', { class: 'wall-directory-row' },
-      el('a', { class: 'wall-product-label', href: webUrl(item.pageUrl) || '/projects' },
-        icon(item.name, item.image), el('div', {}, el('h3', {}, item.name), el('p', { class: 'wall-tagline' }, item.description)),
-        el('span', { class: 'wall-directory-arrow', 'aria-hidden': 'true' }, '↗')));
-    get('[data-directory-list]').replaceChildren(...items.slice(0,8).map(directoryRow));
-    directory.hidden = false;
-  } catch { /* The main project directory remains linked from the footer. */ }
+  directory = await loadDirectory().catch(() => []);
+  if (load !== generation) return;
+  renderMini();
+  if (!directory.length) {
+    status.replaceChildren(el('b', {}, 'The Wall is warming up.'), ' Live scores will appear here shortly. ', el('a', { href: '/projects' }, 'Browse the project directory →'));
+    return;
+  }
+  setPulse(directory.length + (directory.length >= 25 ? '+' : '') + ' products listed', null);
+  status.replaceChildren(el('b', {}, 'Live scores are syncing.'), ' Here are the latest launches in the meantime. Claim your place now: the first paid listings take the top spots.');
+  const items = directory.slice(0, 20);
+  list.replaceChildren(...items.map(directoryRow), slotInvite());
+  if (directory.length > 20) list.append(el('li', { class: 'wall-invite is-link' }, el('a', { href: '/projects' }, 'See all ' + number(directory.length) + (directory.length >= 25 ? '+' : '') + ' products →')));
+}
+
+function setPulse(listed, clicks) {
+  get('[data-pulse-listed]').textContent = listed + (clicks ? ' · ' + number(clicks) + ' clicks' : '');
+}
+
+/* ---------- Loading ---------- */
+
+async function loadLeaders() {
+  const [all, today] = await Promise.all([api('/api/wall?mode=all'), api('/api/wall?mode=today').catch(() => ({ listings: [] }))]);
+  leaders = all.listings;
+  todayLeaders = today.listings;
+  leadersFull = leaders.length >= 60;
+  boardLive = true;
+  const firstAll = price(cents(boostFor(pointsToReach(scoresOf(leaders), 1))));
+  const firstToday = price(cents(boostFor((Number(todayLeaders[0]?.today_points) || 0) + 1)));
+  get('[data-all-caption]').textContent = number(leaders.length) + (leadersFull ? '+' : '') + ' products · #1 costs ' + firstAll;
+  get('[data-today-caption]').textContent = ' · #1 costs ' + firstToday;
+  const clicks = leaders.reduce((sum, item) => sum + (Number(item.outbound_clicks) || 0), 0);
+  setPulse(number(leaders.length) + (leadersFull ? '+' : '') + ' on the Wall', clicks);
+  renderCalculator();
 }
 
 async function refresh({ append = false, quiet = false } = {}) {
   const load = ++generation;
   if (!append) offset = 0;
-  if (!quiet && !append) { list.replaceChildren(); status.hidden = false; status.textContent = 'Loading the leaderboard…'; }
+  if (!quiet && !append) {
+    list.replaceChildren(...Array.from({ length: 4 }, () => el('li', { class: 'wall-row is-skeleton', 'aria-hidden': 'true' }, el('span', { class: 'wall-rank' }), el('span', { class: 'wall-icon' }), el('div', { class: 'wall-row-body' }, el('i'), el('i')))));
+    status.hidden = true;
+  }
   if (!append) more.hidden = true;
-  const query = new URLSearchParams({mode, category, offset: String(offset)});
+  const query = new URLSearchParams({ mode, category, offset: String(offset) });
   try {
-    const [data, current] = await Promise.all([
-      api('/api/wall?' + query, { auth: true }), accountData({ refresh: !append }),
-    ]);
+    const [data, current] = await Promise.all([api('/api/wall?' + query, { auth: true }), accountData({ refresh: !append })]);
     if (load !== generation) return;
     user = current;
-    directory.hidden = true;
-    rankHead.hidden = !append && data.listings.length === 0;
-    own = user?.listings?.filter(item => item.status === 'active').sort((a,b) => value(b) - value(a) || Date.parse(a.created_at) - Date.parse(b.created_at))[0];
+    own = user?.listings?.filter(item => item.status === 'active').sort((a, b) => value(b) - value(a) || Date.parse(a.created_at) - Date.parse(b.created_at))[0];
     renderStreak();
-    if (!append) list.replaceChildren();
-    list.append(...data.listings.map(row));
+    renderRows(data.listings, append);
     status.hidden = append || data.listings.length > 0;
-    if (!status.hidden) status.replaceChildren(mode === 'today' ? 'No products have earned points yet today.' : 'The Wall is open for its first launch. ', mode === 'all' ? el('a', {href:'/submit'}, 'Submit a product →') : '');
+    if (!status.hidden) {
+      status.replaceChildren(...(mode === 'today'
+        ? [el('b', {}, 'Nobody has scored today yet.'), ' The first point after midnight UTC takes #1. ']
+        : [el('b', {}, 'The Wall is open.'), ' Be the first product on it. ']),
+      el('a', { href: '#claim' }, 'Claim #1 for $1 →'));
+    }
     more.hidden = data.listings.length < 60;
     offset += data.listings.length;
-    get('[data-activity]').textContent = data.activity ? data.activity.name + ' is the latest launch' : 'Launch activity appears here';
     renderSponsors(data.sponsors);
-    if (mode === 'all' && !category && !append) renderHero(data.listings, true);
-    else if (!heroLoaded) {
-      void api('/api/wall?mode=all').then(result => {
-        if (!heroLoaded && load === generation) renderHero(result.listings, true);
-      }).catch(() => {});
-    }
+    if (data.activity && !append) setActivity(data.activity);
     clearTimeout(loadTimer);
-    loadTimer = setTimeout(() => { if (!document.querySelector('dialog[open], .wall-score[open]') && offset <= 60) void refresh({ quiet: true }); }, 60000);
+    loadTimer = setTimeout(() => {
+      if (!document.querySelector('dialog[open], .wall-score[open]') && offset <= 60) void refresh({ quiet: true });
+    }, 60000);
   } catch (error) {
     if (load !== generation) return;
     status.hidden = false;
-    rankHead.hidden = true;
-    status.textContent = error.status === 503 ? 'Live rankings are temporarily unavailable.' : error.message;
-    get('[data-sponsors]').replaceChildren();
-    if (!heroLoaded) get('[data-hero-status]').textContent = 'Live rankings are temporarily unavailable.';
+    list.replaceChildren();
+    if (error.status !== 503) status.textContent = error.message;
     void fallback(load);
   }
+}
+
+function setActivity(activity) {
+  get('[data-pulse-extra]').replaceChildren('latest ', el('a', { href: '/p/' + encodeURIComponent(activity.slug) }, activity.name));
+  get('[data-pulse-archive]').hidden = true;
 }
 
 for (const button of document.querySelectorAll('[data-mode]')) {
@@ -330,10 +587,20 @@ for (const button of categoryButtons) {
   });
 }
 more.addEventListener('click', () => void refresh({ append: true }));
+
 const payment = new URLSearchParams(location.search).get('payment');
-if (payment === 'success') {
-  get('.wall-hero').after(el('p', { class: 'wall-note', role: 'status' }, 'Checkout complete. Your listing or wallet updates after Stripe confirms the payment.'));
-} else if (payment === 'canceled') {
-  get('.wall-hero').after(el('p', { class: 'wall-note', role: 'status' }, 'Checkout was canceled.'));
+if (payment) {
+  const toast = el('p', { class: 'wall-toast', role: 'status' }, payment === 'success'
+    ? 'Checkout complete. Your listing or wallet updates as soon as the payment is confirmed.'
+    : 'Checkout was canceled. Nothing was charged.');
+  get('.wall-hero').before(toast);
 }
+
+renderCalculator();
+void api('/api/wall?view=queue').then(result => {
+  quote = result;
+  if (quote?.date) get('[data-free-label]').textContent = formatDay(quote.date);
+  renderCalculator();
+}).catch(() => {});
+void loadLeaders().catch(() => { /* The leaderboard request shows the fallback. */ });
 void refresh();

@@ -30,13 +30,35 @@ export function webUrl(value) {
 
 export function icon(name, url) {
   const href = url ? webUrl(url) : null;
-  const frame = el('span', { class: 'wall-icon', 'aria-hidden': 'true' }, (name || '?').slice(0,1).toUpperCase());
+  const letter = (name || '?').trim().slice(0, 1).toUpperCase() || '?';
+  const frame = el('span', { class: 'wall-icon', 'aria-hidden': 'true', 'data-letter': letter }, letter);
   if (href) {
-    const img = el('img', { src: href, alt: '', loading: 'lazy', width: 36, height: 36, referrerpolicy: 'no-referrer' });
-    img.addEventListener('load', () => frame.replaceChildren(img), { once: true });
+    // The image must be in the document while it loads: browsers do not fetch detached lazy images.
+    const img = el('img', { src: href, alt: '', loading: 'lazy', decoding: 'async', width: 48, height: 48, referrerpolicy: 'no-referrer' });
+    frame.classList.add('is-loading');
+    frame.replaceChildren(img);
+    img.addEventListener('load', () => frame.classList.remove('is-loading'), { once: true });
+    img.addEventListener('error', () => { frame.classList.remove('is-loading'); frame.replaceChildren(letter); }, { once: true });
   }
   return frame;
 }
+
+export function domain(value) {
+  try { return new URL(value).hostname.replace(/^www\./, ''); } catch { return ''; }
+}
+
+export function ago(value) {
+  const time = Date.parse(value);
+  if (!Number.isFinite(time)) return '';
+  const days = Math.floor((Date.now() - time) / 86400000);
+  if (days < 1) return 'today';
+  if (days === 1) return 'yesterday';
+  if (days < 60) return days + ' days ago';
+  return new Date(time).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+/** Whole dollars when exact, otherwise cents: $1, $1.40, $12. */
+export const price = cents => '$' + (cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2));
 
 export async function api(path, { body, auth = false } = {}) {
   const headers = new Headers();
@@ -59,13 +81,14 @@ export async function accountData({ refresh = false } = {}) {
   if (!walletLoad) walletLoad = (async () => {
     try { walletState = await api('/api/wall?view=account', { auth: true }); }
     catch { walletState = null; }
-    const button = get('[data-wallet]');
+    const label = get('[data-wallet-label]');
     const balance = get('[data-wallet-balance]');
     document.querySelectorAll('[data-wall-signin]').forEach(link => {
-      link.textContent = walletState ? 'Dashboard' : 'Sign in';
+      (link.querySelector('span') || link).textContent = walletState ? 'Dashboard' : 'Sign in';
       link.href = walletState ? '/dashboard' : '/login';
     });
-    if (button) button.textContent = walletState ? number(walletState.wallet) + ' pts · Top up' : 'Wallet';
+    if (label) label.textContent = walletState ? number(walletState.wallet) + ' pts · Top up' : 'Wallet';
+    get('[data-wallet]')?.classList.toggle('is-signed-in', !!walletState);
     if (balance && walletState) balance.textContent = number(walletState.wallet) + ' pts available for one-click overtakes.';
     return walletState;
   })();
@@ -88,13 +111,29 @@ export async function busy(button, message, task) {
   } finally { button.disabled = false; }
 }
 
+export const BUCKETS = [
+  ['purchased', 'Bought', 'Launch, boosts and wallet snipes', 'bought'],
+  ['subscription', 'Daily', 'Always on Today, +1 a day', 'daily'],
+  ['earned', 'Earned', 'Visitors, buyers, reviews, streaks', 'earned'],
+  ['badge', 'Bonus', 'Verified site badge', 'bonus'],
+];
+
 export function breakdown(item) {
-  return el('dl', {}, [
-    ['Launch, boosts & wallet', item.purchased],
-    ['Daily subscription', item.subscription],
-    ['Earned & expiring', item.earned],
-    ['Verified badge', item.badge],
-  ].map(([label, points]) => el('div', {}, el('dt', {}, label), el('dd', {}, number(points) + ' pts'))));
+  const total = BUCKETS.reduce((sum, [key]) => sum + Math.max(0, Number(item[key]) || 0), 0);
+  return el('dl', { class: 'wall-breakdown' }, BUCKETS.map(([key, label, hint, tone]) => el('div', {},
+    el('dt', {}, el('i', { class: 'wall-swatch is-' + tone, 'aria-hidden': 'true' }), el('span', {}, label, el('small', {}, hint))),
+    el('dd', {}, number(item[key]) + ' pts'))),
+  el('div', { class: 'wall-breakdown-total' }, el('dt', {}, 'Total'), el('dd', {}, number(total) + ' pts')));
+}
+
+/** A stacked bar of the four point buckets. */
+export function bar(item, scale) {
+  const parts = BUCKETS.map(([key, , , tone]) => [tone, Math.max(0, Number(item[key]) || 0)]);
+  const total = parts.reduce((sum, [, value]) => sum + value, 0);
+  const width = scale > 0 ? Math.min(100, (total / scale) * 100) : 0;
+  return el('span', { class: 'wall-bar', 'aria-hidden': 'true' },
+    el('span', { style: 'width:' + width.toFixed(2) + '%' },
+      ...parts.filter(([, value]) => value > 0).map(([tone, value]) => el('i', { class: 'is-' + tone, style: 'flex-grow:' + value }))));
 }
 
 export async function copyField(field, button, label) {

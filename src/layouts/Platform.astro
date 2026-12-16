@@ -1,6 +1,7 @@
 ---
 import SiteCanvas from './SiteCanvas.astro';
 import WallNav from '../components/WallNav.astro';
+import WallFooter from '../components/WallFooter.astro';
 import '../styles/pages/wall.css';
 import Icon from '../components/Icon.astro';
 import DiscoveryTools from '../components/DiscoveryTools.astro';
@@ -45,7 +46,7 @@ const showRail = rail ?? !railless;
 <a class="wall-skip" href="#main">Skip to content</a>
 <WallNav section={path.startsWith('/threads') ? 'threads' : 'news'}/>
 <main class="wall-wrap wall-community-main" id="main" tabindex="-1"><slot/></main>
-<footer class="wall-wrap wall-footer"><b>Digivated</b><a href="/projects">Project directory</a><a href="/about">About</a><a href="/privacy">Privacy</a></footer>
+<WallFooter/>
 </> : <SiteCanvas rail={showRail} width={width}>
 {showBreadcrumb && path !== '/' && <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><Icon name="chevron-right" size={14}/>{(path.startsWith('/projects/') || path === '/launch-template') && <><a href="/discover">Directory</a><Icon name="chevron-right" size={14}/></>}{(path.startsWith('/categories/') || path === '/category-template') && <><a href="/categories">Categories</a><Icon name="chevron-right" size={14}/></>}{(path.startsWith('/tools/') && path !== '/tools') && <><a href="/tools">Tools</a><Icon name="chevron-right" size={14}/></>}{path.startsWith('/resources/') && <><a href="/tools">Tools</a><Icon name="chevron-right" size={14}/></>}{path.startsWith('/threads/') && <><a href="/threads">Threads</a><Icon name="chevron-right" size={14}/></>}<span aria-current="page">{breadcrumb}</span></nav>}<slot/>
 </SiteCanvas>}

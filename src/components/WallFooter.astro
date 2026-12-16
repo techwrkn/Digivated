@@ -1,0 +1,18 @@
+---
+import Logo from './Logo.astro';
+const year = new Date().getUTCFullYear();
+---
+<footer class="wall-footer">
+  <div class="wall-footer-inner">
+    <div class="wall-footer-brand">
+      <a class="wall-logo" href="/" aria-label="Digivated home"><Logo width={112}/></a>
+      <p>The indie leaderboard. Every place is paid for in the open, at $0.10 a point.</p>
+    </div>
+    <nav class="wall-footer-links" aria-label="Footer">
+      <div><b>Climb</b><a href="/">The Wall</a><a href="/daily">Daily Archive</a><a href="/submit">Submit a product</a><a href="/projects">Project directory</a></div>
+      <div><b>Community</b><a href="/threads">Threads</a><a href="/news">News</a><a href="/tools">Free Tools</a></div>
+      <div><b>Digivated</b><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
+    </nav>
+  </div>
+  <p class="wall-footer-legal">© {year} Digivated · Ties go to the earlier listing · Sponsors never move ranks</p>
+</footer>

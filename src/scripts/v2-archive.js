@@ -28,6 +28,8 @@ async function render() {
       results.replaceChildren(el('ul', { class: 'wall-list' }, data.dates.map(({snapshot_date: day}) =>
         el('li', { class: 'wall-archive-row' }, el('a', { href: '/daily/' + day }, day + ' UTC →')))));
     }
-  } catch (error) { status.textContent = error.message; }
+  } catch (error) {
+    status.textContent = error.status === 503 ? 'Daily snapshots appear here after each midnight UTC reset.' : error.message;
+  }
 }
 void render();
