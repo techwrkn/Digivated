@@ -17,9 +17,10 @@ const structured = siteSchema({ path, title, description, canonicalUrl, pageType
 structured['@graph'].push(...schema);
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8"/>
+    <script is:inline src="/theme.js?v=1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
     <title>{pageTitle}</title>
     <meta name="description" content={description}/>
@@ -56,6 +57,7 @@ structured['@graph'].push(...schema);
     <WallFooter/>
     <CookieConsent/>
     <script is:inline defer src="/analytics.js?v=3"></script>
+    <script is:inline defer src="/site-activity.js"></script>
     <script is:inline defer src="/_vercel/insights/script.js"></script>
   </body>
 </html>

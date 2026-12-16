@@ -9,7 +9,7 @@ const filters = [
 const sponsorSlots = Array.from({ length: 10 }, (_, index) => index + 1);
 ---
 <Wall title="The indie leaderboard" section="wall" wide
-  description="Digivated is the indie leaderboard. List your product free, go live today for $1, and climb with points you buy at $0.10 or earn free through reviews, referrals and badges.">
+  description="Digivated is the indie leaderboard. List free, go live for $1, and climb with points bought at $0.10 or earned free from reviews, referrals and badges.">
   <section class="wall-hero" aria-labelledby="wall-title">
     <div class="wall-hero-intro">
       <p class="wall-pulse" data-pulse>
@@ -52,6 +52,7 @@ const sponsorSlots = Array.from({ length: 10 }, (_, index) => index + 1);
         </div>
         <p class="wall-claim-foot" data-claim-foot>One-time payment. Points never expire.</p>
       </form>
+      <p class="wall-live wall-live-hero" data-wall-live hidden><span class="wall-live-dot" aria-hidden="true"></span><span><b data-site-online>0</b> active now</span><span class="wall-live-sep" aria-hidden="true">·</span><span><b data-site-visits>0</b> site visits</span></p>
     </div>
 
     <aside class="wall-mini" aria-labelledby="wall-mini-title">

@@ -2,9 +2,9 @@ import { test, expect, type Page } from '@playwright/test';
 
 test('login entry point exposes sign-in and sign-up email flows', async ({ page }) => {
   await page.route('**/api/project-account?action=config', route => route.fulfill({ json: { ready: false } }));
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('http://127.0.0.1:4321/');
-  await expect(page.locator('.drawer-toggle')).toBeHidden();
-  const loginLink = page.locator('.topbar').getByRole('link', { name: 'Sign in', exact: true });
+  const loginLink = page.locator('.wall-top .wall-account').getByRole('link', { name: 'Sign in', exact: true });
   await expect(loginLink).toHaveAttribute('href', '/login');
   await loginLink.click();
   await expect(page).toHaveURL(/\/login\/?$/);
@@ -169,7 +169,8 @@ test('verified account keeps notifications, menu, welcome, and sign-out usable a
   await expect(page.getByRole('button', { name: 'Retry loading projects' })).toBeVisible();
   submissionsAvailable = true;
   await page.getByRole('button', { name: 'Retry loading projects' }).click();
-  await expect(page.getByText('No launches yet')).toBeVisible();
+  // Members without directory projects get a dashboard focused on The Wall.
+  await expect(page.locator('#dash-directory')).toBeHidden();
   await page.setViewportSize({ width: 320, height: 900 });
   let releaseProfile!: () => void;
   profileResponseReady = new Promise(resolve => { releaseProfile = resolve; });
@@ -206,11 +207,9 @@ test('verified account keeps notifications, menu, welcome, and sign-out usable a
   await settings.getByRole('button', { name: 'Email me a reset link' }).click();
   await expect(settings.getByText('Check your inbox', { exact: false })).toBeVisible();
   expect(resetEmail).toBe(email);
-  await menu.click();
-  await expect(accountMenu.getByRole('menuitem', { name: 'Settings' })).toHaveAttribute('aria-current', 'page');
-  await expect(accountMenu).toHaveCSS('position', 'absolute');
-  await accountMenu.getByRole('menuitem', { name: 'Settings' }).press('Escape');
-  await expect(accountMenu).toBeHidden();
+  // Dashboard pages use The Wall's header: wallet, notifications and the menu stay in reach.
+  await expect(page.locator('.wall-top [data-wallet]')).toBeVisible();
+  await expect(page.locator('.wall-top .wall-menu-trigger')).toBeVisible();
 
   let preferences = { enabled: true, emailEnabled: false, feedback: true, reply: true, upvote: true, launch: true, award: true, follow: true };
   let rejectSave = false;
@@ -250,8 +249,7 @@ test('verified account keeps notifications, menu, welcome, and sign-out usable a
   await activityAlerts.click();
   await expect(notificationSettings.getByRole('status')).toHaveText('Preferences saved.');
   await expect(emailAlerts).toBeDisabled();
-  await expect(notificationSettings.getByRole('checkbox', { name: 'Weekly podium' })).toBeDisabled();
-  await expect(notificationSettings.getByText('Project updates stay on.')).toBeVisible();
+  await expect(notificationSettings.getByText('Wall updates always arrive.')).toBeVisible();
   await activityAlerts.click();
   await expect(emailAlerts).toBeEnabled();
   await expect(emailAlerts).toBeChecked();
@@ -351,31 +349,27 @@ for (const width of [390, 1440]) test(`a maker can polish a scheduled launch wit
   await expect(card.locator('[data-submission-state]')).toHaveText('Scheduled');
 });
 
-for (const width of [390,1440]) test(`Submit launch is easy to reach and opens the launch form at ${width}px`,async({page})=>{
+for (const width of [390,1440]) test(`Start a climb is easy to reach and opens the claim form at ${width}px`,async({page})=>{
   await page.setViewportSize({width,height:900});
-  await page.goto('http://127.0.0.1:4321/');
-  const mobile=width<1024;
-  const button=page.locator('.topbar-submit');
-  await expect(button).toHaveAccessibleName('Submit launch');
-  await expect(button).toHaveAttribute('href','/launch');
-  await expect(button.locator('svg')).toBeVisible();
+  await page.goto('http://127.0.0.1:4321/threads');
+  const mobile=width<=640;
   if(mobile){
-    await expect(page.locator('.tabbar a.is-submit')).toHaveAttribute('href','/launch');
-    await page.locator('.drawer-toggle').click();
-    await expect(page.locator('#explore-navigation').getByRole('link',{name:'Submit launch'})).toHaveAttribute('href','/launch');
-    await page.getByRole('button',{name:'Close menu'}).click();
-    await expect(page.locator('#explore-navigation')).toBeHidden();
+    // Phones reach it from the menu; the header keeps the wallet and menu on one line.
+    await expect(page.locator('.wall-top .wall-submit-link')).toBeHidden();
+    await page.getByRole('button',{name:'Open navigation'}).click();
+    const menu=page.getByRole('navigation',{name:'Mobile navigation'});
+    await expect(menu.getByRole('link',{name:'Start a climb'})).toHaveAttribute('href','/#claim');
+    await menu.getByRole('link',{name:'Start a climb'}).click();
   } else {
-    await expect(page.locator('.side-nav').getByRole('link',{name:'Submit launch'})).toHaveAttribute('href','/launch');
+    const button=page.locator('.wall-top .wall-submit-link');
+    await expect(button).toHaveAccessibleName('Start a climb');
+    await expect(button).toHaveAttribute('href','/#claim');
+    await button.focus();
+    await page.keyboard.press('Enter');
   }
-  // The homepage link box and the header button share the same primary style.
-  const paint=(node:any)=>{const style=getComputedStyle(node);return {background:style.backgroundColor,color:style.color};};
-  expect(await page.locator('.home-launch button[type="submit"]').evaluate(paint)).toEqual(await button.evaluate(paint));
-  await page.keyboard.press('Tab');
-  await button.focus();
-  await expect(button).toHaveCSS('outline-style','solid');
-  await page.keyboard.press('Enter');
-  await expect(page).toHaveURL('http://127.0.0.1:4321/launch');
+  await expect(page).toHaveURL('http://127.0.0.1:4321/#claim');
+  await expect(page.locator('#claim')).toBeInViewport();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
 });
 
 test('email login can recover from an incorrect password and return to a launch',async({page})=>{

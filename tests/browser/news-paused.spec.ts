@@ -155,34 +155,6 @@ test('server-rendered dollar amounts preserve controls and hydrate into working 
  expect(errors).toEqual([]);
 });
 
-test('home headlines cycle by keyboard, honor reduced motion and fall back to News', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.setViewportSize({ width: 320, height: 800 });
-  const items = [
-    { id: 'a'.repeat(24), headline: 'Independent tools' },
-    { id: 'invalid', headline: 'Skip this item' },
-    { id: 'b'.repeat(24), headline: 'A long headline '.repeat(14).trim() },
-  ];
-  await page.route('**/api/news?view=brief', r => r.fulfill({ json: { items } }));
-  await page.goto('http://127.0.0.1:4321/');
-  const wire = page.getByRole('complementary', { name: 'News headlines' });
-  const link = wire.locator('.wire-current a');
-  await expect(link).toHaveText('Independent tools');
-  await wire.getByRole('button', { name: 'Next headline' }).press('Enter');
-  await expect(link).toHaveText(items[2].headline);
-  await expect(link).toHaveAttribute('href', /^\/news\/.*b{24}$/);
-  expect(await link.evaluate(node => node.getAnimations().length)).toBe(0);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-  await wire.getByRole('button', { name: 'Previous headline' }).press('Enter');
-  await expect(link).toHaveText(items[0].headline);
-  await page.route('**/api/news?view=brief', r => r.fulfill({ status: 503, json: {} }));
-  const response = page.waitForResponse('**/api/news?view=brief');
-  await page.reload();
-  await response;
-  await expect(link).toHaveAttribute('href', '/news');
-  await expect(wire.getByRole('button')).toHaveCount(0);
-});
-
 test('news layout switches without losing links and the topic breakdown counts the lead once', async ({page})=>{
  const at=new Date(Date.now()-60000).toISOString();
  const stories=['markets','security','security'].map((category,i)=>({

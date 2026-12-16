@@ -15,8 +15,8 @@ const schema = [{
   ],
 }];
 ---
-<Wall title="Pricing" section="pricing" faq={questions} schema={schema}
-  description={`List free, go live today for ${money(WALL.instantLaunchCents)}, and climb at ${money(WALL.pointCents)} a point. Wallet packs from ${money(WALL.packs[0][0])}. No subscription needed.`}>
+<Wall title="Pricing: list free, go live for $1, climb at $0.10" section="pricing" faq={questions} schema={schema}
+  description={`List free, go live today for ${money(WALL.instantLaunchCents)}, and climb at ${money(WALL.pointCents)} a point. Wallet packs start at ${money(WALL.packs[0][0])} and larger packs add bonus points. No subscription.`}>
   <header class="wall-page-title"><a href="/">← The Wall</a><h1>Pricing<span>.</span></h1><p>Every place on The Wall is earned or paid for in the open. Free gets you on the board; a dollar gets you there today.</p></header>
 
   <div class="wall-price-grid">

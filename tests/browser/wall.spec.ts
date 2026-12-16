@@ -1,0 +1,160 @@
+import { test, expect, type Page } from '@playwright/test';
+
+// Current public layout: The Wall shell, its light and dark themes, the live
+// visitor pill, the cookie notice and the animated "how a climb moves" preview.
+const base = 'http://127.0.0.1:4321';
+const listings = [['Fieldnotes', 42], ['Shippy', 30], ['Noro', 18], ['Tamefile', 14], ['Zipora', 9], ['Arogo', 6]].map(([name, points], i) => ({
+  id: 'wall-' + i, slug: String(name).toLowerCase(), name, tagline: 'An indie tool', url: 'https://example.com', logo_url: null,
+  rank: i + 1, total_points: points, today_points: 1, purchased: Number(points) - 4, earned: 4, subscription: 0, badge: 0,
+  status: 'active', maker: { handle: 'maker', name: 'Maker' }, owned: false, category_slug: 'ai',
+}));
+
+async function mockWall(page: Page) {
+  await page.route('**/api/**', route => {
+    const url = new URL(route.request().url());
+    if (url.pathname === '/api/wall' && url.searchParams.get('view') === 'queue') return route.fulfill({ json: [{ release_date: '2026-12-18', queued: 2 }] });
+    if (url.pathname === '/api/wall' && !url.searchParams.get('view')) return route.fulfill({ json: { listings, sponsors: [], activity: [] } });
+    return route.fulfill({ status: 404, json: {} });
+  });
+}
+
+const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+
+for (const width of [320, 390, 1440]) test(`The Wall home fits and explains the climb at ${width}px`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 900 });
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await mockWall(page);
+  await page.goto(base + '/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.locator('#claim')).toBeVisible();
+  await expect(page.locator('.wall-mini-steps li')).toHaveCount(3);
+  // The live pill only appears once real numbers arrive from digivated.com.
+  await expect(page.locator('[data-wall-live]').first()).toBeHidden();
+  expect(await sideways(page)).toBeLessThanOrEqual(0);
+  expect(errors).toEqual([]);
+});
+
+test('the walkthrough animates points and overtakes, and stays still for reduced motion', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await mockWall(page);
+  await page.goto(base + '/');
+  const card = page.locator('.wall-mini-card');
+  await card.scrollIntoViewIfNeeded();
+  await expect(page.locator('.wall-chip-fly').first()).toBeAttached({ timeout: 8000 });
+  await expect(page.locator('.wall-mini-steps li.is-active')).toHaveCount(1);
+  // Ranks in the preview stay unique while rows move.
+  const ranks = await page.locator('.wall-mini-row .wall-mini-rank').allInnerTexts();
+  expect(new Set(ranks).size).toBe(ranks.length);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await page.locator('.wall-mini-card').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(2500);
+  await expect(page.locator('.wall-chip-fly')).toHaveCount(0);
+});
+
+test('the live pill counts up from site metrics and hides when they are unavailable', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await mockWall(page);
+  await page.goto(base + '/');
+  const pill = page.locator('.wall-live-hero');
+  await page.evaluate(() => {
+    const send = (selector: string, detail: string) => document.querySelectorAll(selector).forEach(node => node.dispatchEvent(new CustomEvent('digivated:metric', { detail, cancelable: true })));
+    send('.wall-live-hero [data-site-online]', '—');
+  });
+  await expect(pill).toBeHidden();
+  await page.evaluate(() => {
+    const send = (selector: string, detail: string) => document.querySelectorAll(selector).forEach(node => node.dispatchEvent(new CustomEvent('digivated:metric', { detail, cancelable: true })));
+    send('.wall-live-hero [data-site-online]', '7');
+    send('.wall-live-hero [data-site-visits]', '12,480');
+  });
+  await expect(pill).toBeVisible();
+  await expect(pill.locator('[data-site-online]')).toHaveText('7');
+  await expect(pill.locator('[data-site-visits]')).toHaveText('12,480');
+  await expect(pill).toContainText('active now');
+  await expect(pill).toContainText('site visits');
+});
+
+test('the theme toggle switches, persists across Wall pages and keeps headings readable', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: 'light' });
+  await mockWall(page);
+  await page.goto(base + '/');
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#09090b');
+  for (const path of ['/threads', '/news', '/dashboard', '/pricing']) {
+    await page.goto(base + path);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    const contrast = await page.locator('h1').first().evaluate(node => {
+      const rgb = (value: string) => (value.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+      let background = 'rgba(0, 0, 0, 0)';
+      for (let el: Element | null = node; el; el = el.parentElement) {
+        const color = getComputedStyle(el).backgroundColor;
+        if (!/rgba\(0, 0, 0, 0\)|transparent/.test(color)) { background = color; break; }
+      }
+      const lum = (c: number[]) => { const [r, g, b] = c.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+      const a = lum(rgb(getComputedStyle(node).color)), b = lum(rgb(background === 'rgba(0, 0, 0, 0)' ? getComputedStyle(document.body).backgroundColor : background));
+      return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+    });
+    expect(contrast, path).toBeGreaterThanOrEqual(4.5);
+  }
+  await page.getByRole('button', { name: 'Switch to light mode' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+});
+
+for (const width of [320, 375]) test(`a signed-in header keeps logo, wallet and menu on one line at ${width}px`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 800 });
+  await mockWall(page);
+  await page.goto(base + '/threads');
+  // Same DOM the account loader writes for a member with a large balance and unread notices.
+  await page.evaluate(() => {
+    const label = document.querySelector('[data-wallet-label]')!;
+    label.textContent = '12,345 pts';
+    const more = document.createElement('span');
+    more.className = 'wall-wallet-more';
+    more.textContent = ' · Top up';
+    label.append(more);
+    document.querySelector('[data-wallet]')!.classList.add('is-signed-in');
+    const bell = document.querySelector<HTMLElement>('[data-wall-bell]')!;
+    bell.hidden = false;
+    const count = document.querySelector<HTMLElement>('[data-wall-bell-count]')!;
+    count.hidden = false;
+    count.textContent = '9';
+  });
+  const head = await page.locator('.wall-head').boundingBox();
+  for (const selector of ['.wall-head .wall-logo', '[data-wallet]', '.wall-menu-trigger', '[data-wall-bell]', '.wall-theme']) {
+    const box = (await page.locator(selector).boundingBox())!;
+    expect(box.x + box.width, selector).toBeLessThanOrEqual(width);
+    expect(Math.abs(box.y + box.height / 2 - (head!.y + head!.height / 2)), selector).toBeLessThan(4);
+  }
+  expect(await sideways(page)).toBeLessThanOrEqual(0);
+});
+
+test('the cookie notice is small, explains itself and remembers the choice', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockWall(page);
+  await page.goto(base + '/');
+  const notice = page.locator('[data-cookie-consent]');
+  await expect(notice).toBeVisible();
+  await expect(notice.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy#privacy-analytics');
+  const box = (await notice.boundingBox())!;
+  expect(box.height).toBeLessThanOrEqual(140);
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(390);
+  await notice.getByRole('button', { name: 'Decline' }).click();
+  await expect(notice).toBeHidden();
+  await page.reload();
+  await expect(notice).toBeHidden();
+});
+
+test('pricing describes The Wall offers only', async ({ page }) => {
+  await page.goto(base + '/pricing');
+  await expect(page.getByRole('heading', { level: 1, name: /Pricing/ })).toBeVisible();
+  const main = page.locator('main');
+  await expect(main).toContainText('$1');
+  await expect(main).toContainText('$0.10');
+  await expect(main).not.toContainText(/Founding member|\$3 Starter|Pro plan/i);
+  for (const json of await page.locator('script[type="application/ld+json"]').allTextContents()) expect(() => JSON.parse(json)).not.toThrow();
+});

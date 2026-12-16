@@ -87,7 +87,15 @@ export async function accountData({ refresh = false } = {}) {
       (link.querySelector('span') || link).textContent = walletState ? 'Dashboard' : 'Sign in';
       link.href = walletState ? '/dashboard' : '/login';
     });
-    if (label) label.textContent = walletState ? number(walletState.wallet) + ' pts · Top up' : 'Wallet';
+    if (label) {
+      label.textContent = walletState ? number(walletState.wallet) + ' pts' : 'Wallet';
+      if (walletState) {
+        const more = document.createElement('span');
+        more.className = 'wall-wallet-more';
+        more.textContent = ' · Top up';
+        label.append(more);
+      }
+    }
     get('[data-wallet]')?.classList.toggle('is-signed-in', !!walletState);
     if (balance && walletState) balance.textContent = number(walletState.wallet) + ' pts available for one-click overtakes.';
     if (walletState) void showBell();
@@ -168,3 +176,30 @@ for (const button of document.querySelectorAll('[data-pack]')) {
   button.addEventListener('click', () => busy(button, get('[data-wallet-message]'), () => buy('wallet_topup', { amount: Number(button.dataset.pack) })));
 }
 if (get('[data-wallet]')) void accountData();
+
+// Live site numbers from /site-activity.js. The pill stays hidden until real
+// numbers arrive, then counts up to them.
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function countTo(node, target) {
+  const from = Number(node.dataset.value || 0);
+  node.dataset.value = String(target);
+  if (calm || from === target) { node.textContent = number(target); return; }
+  const start = performance.now(), span = Math.min(900, 300 + Math.abs(target - from));
+  const step = now => {
+    const t = Math.min(1, (now - start) / span), eased = 1 - (1 - t) ** 3;
+    node.textContent = number(Math.round(from + (target - from) * eased));
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+for (const pill of document.querySelectorAll('[data-wall-live]')) {
+  for (const node of pill.querySelectorAll('[data-site-online], [data-site-visits]')) {
+    node.addEventListener('digivated:metric', event => {
+      event.preventDefault();
+      const value = Number(String(event.detail).replace(/,/g, ''));
+      if (!Number.isSafeInteger(value)) return;
+      pill.hidden = false;
+      countTo(node, value);
+    });
+  }
+}

@@ -145,8 +145,9 @@ function renderMini() {
     const rank = instant() ? landing(scores, points, leadersFull) : null;
     const top = leaders.slice(0, 5);
     const scale = Math.max(scores[0] || 0, points, 1);
+    // Rows the preview would pass move down one place, so ranks never repeat.
     const rows = top.map(item => el('li', { class: 'wall-mini-row' },
-      el('span', { class: 'wall-mini-rank' }, '#' + number(item.rank)),
+      el('span', { class: 'wall-mini-rank' }, '#' + number(rank && item.rank >= rank ? item.rank + 1 : item.rank)),
       icon(item.name, item.logo_url),
       el('span', { class: 'wall-mini-body' }, el('a', { href: '/p/' + encodeURIComponent(item.slug) }, item.name), bar(item, scale)),
       el('span', { class: 'wall-mini-pts' }, number(item.total_points) + ' pts')));
@@ -604,3 +605,132 @@ void api('/api/wall?view=queue').then(result => {
 }).catch(() => {});
 void loadLeaders().catch(() => { /* The leaderboard request shows the fallback. */ });
 void refresh();
+
+/* ---------- Hero: animated walkthrough ----------
+   Plays on the "yourproduct.com" preview row only: bonus points pop in, the
+   score ticks up and the row overtakes the ones above it. Real rows are never
+   changed, and the card resets to the live preview after each loop. */
+const motionOk = matchMedia('(prefers-reduced-motion: no-preference)');
+const miniCard = get('.wall-mini-card');
+const miniSteps = [...document.querySelectorAll('.wall-mini-steps li')];
+const miniLead = get('.wall-mini-lead');
+const leadText = [
+  ['List it.', ' Free in the daily queue, or $1 to go live today.'],
+  ['Share your link.', ' Each visitor it brings is +1, and +5 if they buy a place.'],
+  ['Climb.', ' Points stack up and your row overtakes the one above.'],
+];
+let demoRun = 0, demoVisible = false, demoIdle;
+const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+const ptsOf = row => Number((row?.querySelector('.wall-mini-pts')?.textContent || '').replace(/\D/g, '')) || 0;
+
+function demoStep(index) {
+  miniSteps.forEach((li, n) => li.classList.toggle('is-active', n === index));
+  if (!miniLead) return;
+  miniLead.classList.add('is-swapping');
+  setTimeout(() => {
+    miniLead.replaceChildren(el('b', {}, leadText[index][0]), leadText[index][1]);
+    miniLead.classList.remove('is-swapping');
+  }, 180);
+}
+
+function fly(row, label, kind = '') {
+  const chip = el('span', { class: 'wall-chip-fly ' + kind, 'aria-hidden': 'true' }, label);
+  chip.addEventListener('animationend', () => chip.remove());
+  row.append(chip);
+}
+
+function tween(node, from, to, ms) {
+  node.classList.remove('is-bump'); void node.offsetWidth; node.classList.add('is-bump');
+  return new Promise(resolve => {
+    const start = performance.now();
+    const frame = now => {
+      const t = Math.min(1, (now - start) / ms);
+      node.textContent = number(Math.round(from + (to - from) * (1 - (1 - t) ** 3))) + ' pts';
+      if (t < 1) requestAnimationFrame(frame); else resolve();
+    };
+    requestAnimationFrame(frame);
+  });
+}
+
+// FLIP: swap the preview row with the row above it, then glide both into place.
+function overtake(row, above) {
+  const rows = [row, above], before = rows.map(r => r.getBoundingClientRect().top);
+  row.parentNode.insertBefore(row, above);
+  const rankA = row.querySelector('.wall-mini-rank'), rankB = above.querySelector('.wall-mini-rank');
+  [rankA.textContent, rankB.textContent] = [rankB.textContent, rankA.textContent];
+  rows.forEach((r, i) => { r.classList.remove('is-moving'); r.style.transform = `translateY(${before[i] - r.getBoundingClientRect().top}px)`; });
+  void row.offsetWidth;
+  rows.forEach(r => { r.classList.add('is-moving'); r.style.transform = ''; });
+  setTimeout(() => rows.forEach(r => r.classList.remove('is-moving')), 650);
+}
+
+async function playDemo() {
+  const run = ++demoRun;
+  const alive = () => run === demoRun && demoVisible && motionOk.matches && !document.hidden;
+  await pause(1400);
+  while (alive()) {
+    const row = get('[data-mini-list] .is-ghost');
+    const pts = row?.querySelector('.wall-mini-pts');
+    if (!row || !pts) { await pause(1500); continue; }
+    demoStep(0);
+    row.classList.add('is-spot');
+    await pause(1700); if (!alive()) break;
+    demoStep(1);
+    let score = ptsOf(row);
+    for (const [gain, label, kind] of [[1, '+1 visitor'], [1, '+1 visitor'], [5, '+5 referred buy', 'is-big'], [2, '+2 review', 'is-review']]) {
+      fly(row, label, kind);
+      await tween(pts, score, score += gain, 420);
+      await pause(520); if (!alive()) break;
+    }
+    if (!alive()) break;
+    demoStep(2);
+    for (let climbs = 0; climbs < 2 && alive(); climbs += 1) {
+      const above = row.previousElementSibling;
+      if (!above || above.classList.contains('is-skeleton') || !above.querySelector('.wall-mini-rank')) break;
+      const need = ptsOf(above) + 1 - score;
+      if (need > 0) {
+        fly(row, `+${number(need)} pts · ${price(need * 10)}`, 'is-bought');
+        await tween(pts, score, score += need, 650);
+      }
+      overtake(row, above);
+      await pause(1400);
+    }
+    await pause(1600); if (!alive()) break;
+    row.classList.remove('is-spot');
+    renderMini();
+    demoStep(1);
+    await pause(3200);
+  }
+  // Left mid-story (scrolled away, tab hidden): put the live preview back.
+  if (get('[data-mini-list] .is-ghost.is-spot')) { renderMini(); demoStep(1); }
+}
+
+function stopDemo(restart = true) {
+  const playing = get('[data-mini-list] .is-ghost.is-spot');
+  if (playing) renderMini();
+  demoRun += 1;
+  if (playing || !miniSteps[1].classList.contains('is-active')) demoStep(1);
+  clearTimeout(demoIdle);
+  if (restart) demoIdle = setTimeout(() => { if (demoVisible) void playDemo(); }, 8000);
+}
+
+if (miniCard && miniSteps.length === 3 && 'IntersectionObserver' in window) {
+  new IntersectionObserver(([entry]) => {
+    const was = demoVisible;
+    demoVisible = entry.isIntersecting;
+    if (demoVisible && !was) void playDemo();
+    if (!demoVisible) demoRun += 1;
+  }, { threshold: 0.4 }).observe(miniCard);
+  for (const type of ['input', 'focusin', 'pointerdown']) claim.addEventListener(type, () => stopDemo());
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && demoVisible) void playDemo(); });
+}
+
+/* ---------- Gentle scroll reveals ---------- */
+if (motionOk.matches && 'IntersectionObserver' in window) {
+  const reveal = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.add('is-in'); reveal.unobserve(entry.target); }
+  }, { rootMargin: '0px 0px -8% 0px' });
+  for (const node of document.querySelectorAll('.wall-sponsors, .wall-streak, .wall-board')) {
+    if (node.getBoundingClientRect().top > innerHeight) { node.classList.add('wall-reveal'); reveal.observe(node); }
+  }
+}

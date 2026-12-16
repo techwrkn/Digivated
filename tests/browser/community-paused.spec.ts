@@ -37,7 +37,7 @@ for (const width of [390, 1440]) {
    unread:1,
   }}));
   await page.goto('http://127.0.0.1:4321/notifications');
-  const approvals = page.getByRole('region',{name:'Your live projects'});
+  const approvals = page.getByRole('region',{name:'Directory projects'});
   await expect(approvals.getByText('Live',{exact:true})).toBeVisible();
   await expect(approvals.getByRole('link',{name:/Studio Notes/})).toHaveAttribute('href',href);
   const notification = page.getByRole('region',{name:'Recent activity'}).getByRole('link',{name:/Studio Notes is live on Digivated/});
@@ -209,11 +209,8 @@ test('signed-in overview keeps launch details and profile within reach', async (
  await page.getByRole('tab', { name: 'Settings' }).click();
  await expect(page.getByRole('link', { name: 'Manage notifications' })).toHaveAttribute('href', '/notifications#notification-preferences');
  await page.locator('#account-submit-cta').click();
- await expect(page).toHaveURL(/\/launch$/);
- await expect(page.getByRole('textbox', { name: 'Project URL' })).toBeVisible();
- const makerNavigation = page.getByRole('navigation', { name: 'Maker workspace' });
- await expect(makerNavigation.getByRole('link', {name:'Submit launch'})).toHaveAttribute('aria-current', 'page');
- await makerNavigation.getByRole('link', {name:'Analytics'}).click();
- await expect(page).toHaveURL(/\/dashboard\?tab=analytics$/);
- await expect(page.getByRole('tab', {name:'Analytics'})).toHaveAttribute('aria-selected', 'true');
+ // New products start on The Wall's submit form.
+ await expect(page).toHaveURL(/\/submit$/);
+ await expect(page.getByRole('heading', { level: 1, name: /Start a climb/ })).toBeVisible();
+ await expect(page.getByRole('textbox', { name: 'Website URL' })).toBeVisible();
 });

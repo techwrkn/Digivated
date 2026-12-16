@@ -70,6 +70,7 @@ jobs:
           tests/browser/directory.spec.ts
           tests/browser/seo-audit.spec.ts
           tests/browser/sentry.spec.ts
+          tests/browser/wall.spec.ts
 
       # Keep the full suite available while older layout assertions are reviewed.
       - name: Run full browser suite
