@@ -146,6 +146,13 @@ test('badge examples stay optional and share one account link', async ({ page })
   await expect(accountLinks).toHaveCount(1);
   await expect(accountLinks.first()).toHaveAttribute('href', '/dashboard#account-submissions');
 
+  for (const style of ['minimal-light', 'minimal-dark']) {
+    const card = styles.locator('[data-badge-style='+style+']');
+    await expect(card.getByRole('img', { name: 'Listed on Digivated · 24 upvotes' })).toBeVisible();
+    await expect(card.locator('svg image')).toHaveCount(style === 'minimal-dark' ? 1 : 0);
+    await card.locator('summary').click();
+    await expect(card.locator('code')).toContainText('?theme='+style);
+  }
   const colors = {honey:'rgb(255, 237, 207)',mint:'rgb(222, 244, 233)',iris:'rgb(237, 233, 255)'};
   for (const style of ['text','honey','mint','iris'] as const) {
     const card = styles.locator('[data-badge-style='+style+']');
@@ -359,7 +366,7 @@ test('badge examples and AI instructions are readable in the original HTML',asyn
       await expect(page.locator('h1')).toHaveCount(1);
       expect((await page.title()).match(/Digivated/g)).toHaveLength(1);
       if (route==='/badges') {
-        await expect(page.locator('.listed-preview:visible')).toHaveCount(4);
+        await expect(page.locator('.listed-preview:visible')).toHaveCount(6);
         await page.locator('a[href="/how-to-launch#ai-assisted-badge"]').click();
         await expect(page.locator('#ai-assisted-badge')).toBeInViewport();
       } else {

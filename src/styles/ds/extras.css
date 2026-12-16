@@ -227,3 +227,5 @@ pre.fl-badge-code { margin: 0; padding: 10px 12px; border-top: 1px solid var(--l
   .maker-navigation-launch { width: 100%; justify-content: center; }
 }
 }
+
+.listed-preview svg { display: block; max-width: 100%; height: auto; }

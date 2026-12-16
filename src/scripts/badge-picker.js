@@ -1,5 +1,9 @@
 import { badgeAssistantPrompt } from '../data/public-answers.mjs';
-import { BADGE_STYLES, BADGE_TEXT, badgePreviewCss, badgeSnippet } from '../../server/badge-snippets.mjs';
+import { BADGE_STYLES, COUNTED_BADGE_STYLES, BADGE_TEXT, badgePreviewCss, badgeSnippet, isCountedBadge } from '../../server/badge-snippets.mjs';
+
+import { renderBadge } from '../../server/badge-render.mjs';
+
+const styles = [...BADGE_STYLES, ...COUNTED_BADGE_STYLES];
 
 const el = (tag, props = {}, ...children) => {
   const node = Object.assign(document.createElement(tag), props);
@@ -25,7 +29,7 @@ export const aiBadgePrompt = code => `${badgeAssistantPrompt}\n\n${code}`;
 function styleChooser(root) {
   const group = el('div', { className: 'fl-badge-chooser', role: 'radiogroup' });
   group.setAttribute('aria-label', 'Badge style');
-  BADGE_STYLES.forEach(style => {
+  styles.forEach(style => {
     const choice = el('button', { type: 'button', className: 'fl-badge-choice', textContent: style.label, role: 'radio' });
     choice.setAttribute('data-badge-choice', style.key);
     choice.style.setProperty('--badge-color', style.paper);
@@ -58,10 +62,11 @@ export function badgePicker(id, { label = '' } = {}) {
   root.append(styleChooser(root));
   const status = el('p', { className: 'fl-status fl-badge-status', role: 'status' });
   let reset;
-  for (const style of BADGE_STYLES) {
+  for (const style of styles) {
     const code = badgeSnippet(id, style.key);
     const preview = el('span', { className: 'listed-preview', textContent: BADGE_TEXT });
-    preview.style.cssText = badgePreviewCss(style);
+    if (isCountedBadge(style.key)) preview.innerHTML = renderBadge(style.key, 24);
+    else preview.style.cssText = badgePreviewCss(style);
     const stage = el('div', { className: 'fl-badge-stage' }, preview);
     const codeNode = el('code', { textContent: code });
     const promptNode = el('span', { hidden: true });

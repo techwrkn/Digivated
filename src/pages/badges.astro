@@ -1,9 +1,10 @@
 ---
 import Platform from '../layouts/Platform.astro';
 import '../styles/pages/content.css';
-import { BADGE_STYLES, BADGE_TEXT, badgePreviewCss, badgeSnippet } from '../../server/badge-snippets.mjs';
+import { BADGE_STYLES, COUNTED_BADGE_STYLES, BADGE_TEXT, badgePreviewCss, badgeSnippet, isCountedBadge } from '../../server/badge-snippets.mjs';
+import { renderBadge } from '../../server/badge-render.mjs';
 ---
-<Platform title="Embed badges for your product launch" description="Choose a Listed on Digivated text badge. Add the link to your site and verify your free product launch, by hand or with an AI site builder.">
+<Platform title="Embed badges for your product launch" description="Choose a Digivated embed badge. Add the link to your site and verify your free product launch, by hand or with an AI site builder.">
   <article class="badge-gallery">
     <header>
       <h1>Embed badges</h1>
@@ -11,9 +12,9 @@ import { BADGE_STYLES, BADGE_TEXT, badgePreviewCss, badgeSnippet } from '../../s
     </header>
     <section aria-label="Badge styles">
       <div class="samples" data-badge-examples>
-        {BADGE_STYLES.map(style => (
+        {[...COUNTED_BADGE_STYLES, ...BADGE_STYLES].map(style => (
           <article class="sample" data-badge-style={style.key}>
-            <div class="sample-stage"><span class="listed-preview" style={badgePreviewCss(style)}>{BADGE_TEXT}</span></div>
+            <div class="sample-stage">{isCountedBadge(style.key) ? <span class="listed-preview" set:html={renderBadge(style.key, 24)} /> : <span class="listed-preview" style={badgePreviewCss(style)}>{BADGE_TEXT}</span>}</div>
             <div class="sample-meta"><strong>{style.label}</strong><span>{style.note}</span></div>
             <details>
               <summary>Example embed code</summary>

@@ -1,5 +1,5 @@
-import { BADGE_TEXT, badgeStyle, BADGE_WIDTH as W, BADGE_HEIGHT as H } from './badge-snippets.mjs';
-import { BADGE_LOGO } from './badge-logo.mjs';
+import { BADGE_TEXT, badgeStyle, isCountedBadge, BADGE_WIDTH as W, BADGE_HEIGHT as H } from './badge-snippets.mjs';
+import { BADGE_LOGO, BADGE_DAYLIGHT_LOGO } from './badge-logo.mjs';
 
 // Pure SVG drawing for embed badges. No Node APIs, so the browser picker can
 // draw exact previews without a network request.
@@ -48,7 +48,23 @@ export function renderAwardBadge(theme = 'dark', award) {
 
 // Keep the dimensions and URLs of installed image embeds. Only earned awards
 // retain their original artwork. All ordinary badges show the same text as new links.
-export function renderBadge(theme = 'dark') {
+function renderCountedBadge(theme, votes) {
+  const dark = theme === 'minimal-dark';
+  const ink = dark ? '#ffffff' : '#111111';
+  const background = dark ? '#111111' : '#ffffff';
+  const count = Number.isSafeInteger(votes) && votes >= 1e9 ? '999m+' : compactCount(votes);
+  const title = count === null ? 'Listed on Digivated' : `Listed on Digivated · ${count} upvotes`;
+  const labelX = dark ? 48 : 14;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}"><title>${title}</title>`
+    + `<rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="8" fill="${background}" stroke="#111111"/>`
+    + (dark ? `<circle cx="25" cy="27" r="14" fill="#fff"/><image href="${BADGE_DAYLIGHT_LOGO}" x="15" y="17" width="20" height="20"/>` : '')
+    + `<text x="${labelX}" y="32" fill="${ink}" font-family="${SANS}" font-size="14">Listed on Digivated</text>`
+    + (count === null ? '' : `<path d="M182 14v26" stroke="${dark ? '#777' : '#ccc'}"/><path d="M193 26l4-4 4 4m-4-4v11" fill="none" stroke="${ink}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><text x="206" y="32" fill="${ink}" font-family="${SANS}" font-size="12">${count}</text>`)
+    + '</svg>';
+}
+
+export function renderBadge(theme = 'dark', votes) {
+  if (isCountedBadge(theme)) return renderCountedBadge(theme, votes);
   const legacy = { dark: 'text', light: 'honey', terminal: 'mint' };
   const { ink, paper } = badgeStyle(Object.hasOwn(legacy, theme) ? legacy[theme] : theme);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${BADGE_TEXT}"><title>${BADGE_TEXT}</title>`

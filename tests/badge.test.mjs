@@ -71,3 +71,39 @@ test('the public router serves badges without adding a serverless function', asy
   }
   assert.equal((await call(router, '/badge/a/b')).status, 404);
 });
+
+test('monochrome embeds verify and display only public, unmasked upvote counts', async () => {
+  const calls = [];
+  const record = { id, name: 'Sample', status: 'approved', consent: true, url: 'https://example.com', image: 'logo' };
+  const redis = async args => {
+    calls.push(args);
+    return args[1].includes(':likes:') ? '24' : JSON.stringify(record);
+  };
+  for (const theme of ['minimal-light', 'minimal-dark']) {
+    const snippet = badgeSnippet(id, theme);
+    assert.equal(hasProjectBadge(snippet, id), true);
+    assert.match(snippet, new RegExp('/badge/' + id + '\\?theme=' + theme));
+    const response = await call(makeBadgeHandler({ redis }), `/badge/${id}?theme=${theme}`);
+    assert.match(response.body, /24 upvotes/);
+    assert.equal(response.body.includes('<image href="data:image/png;base64,'), theme === 'minimal-dark');
+    assert.equal(response.status, 200);
+  }
+  assert.equal(calls.filter(args => args[1].includes(':likes:')).length, 2);
+
+  record.publishedAt = '2032-07-05T00:00:00Z';
+  calls.length = 0;
+  const fair = await call(makeBadgeHandler({ redis, now: () => Date.parse('2032-07-05T14:00:00Z') }), `/badge/${id}?theme=minimal-dark`);
+  assert.doesNotMatch(fair.body, /24 upvotes/);
+  assert.equal(calls.length, 1);
+
+  record.status = 'pending';
+  calls.length = 0;
+  const hidden = await call(makeBadgeHandler({ redis }), `/badge/${id}?theme=minimal-dark`);
+  assert.doesNotMatch(hidden.body, /24 upvotes/);
+  assert.equal(calls.length, 1);
+
+  const fallback = await call(makeBadgeHandler({ redis: async () => { throw Error('offline'); } }), `/badge/${id}?theme=minimal-light`);
+  assert.equal(fallback.status, 200);
+  assert.match(fallback.body, /Listed on Digivated/);
+  assert.doesNotMatch(fallback.body, /upvotes/);
+});

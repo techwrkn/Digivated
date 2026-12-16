@@ -6,6 +6,12 @@ export const BADGE_STYLES = [
   { key: 'mint', label: 'Mint', note: 'Soft green', ink: '#195a46', paper: '#def4e9' },
   { key: 'iris', label: 'Iris', note: 'Quiet lilac', ink: '#514384', paper: '#ede9ff' },
 ];
+export const COUNTED_BADGE_STYLES = [
+  { key: 'minimal-light', label: 'White', note: 'With upvote counter', paper: '#ffffff' },
+  { key: 'minimal-dark', label: 'Black', note: 'Logo and upvote counter', paper: '#111111' },
+];
+export const isCountedBadge = key => COUNTED_BADGE_STYLES.some(style => style.key === key);
+
 export const badgeStyle = key => BADGE_STYLES.find(s => s.key === key) || BADGE_STYLES[0];
 export const badgeCss = style => style.key === 'text' ? '' :
   `color:${style.ink};background:${style.paper};display:inline-block;padding:5px 10px;border-radius:7px;font:500 13px/1.5 ui-monospace,monospace;text-decoration:none`;
@@ -18,6 +24,11 @@ export const badgeImageUrl = (id, style = 'dark', origin = 'https://digivated.co
   `${origin}/badge/${encodeURIComponent(id)}?theme=${style}`;
 
 export function badgeSnippet(id, style = 'text') {
+  if (isCountedBadge(style)) {
+    const safeId = encodeURIComponent(id);
+    return `<a href="${listingUrl(safeId)}" data-digivated-project="${safeId}"><img src="${badgeImageUrl(id, style)}" alt="Listed on Digivated" width="${BADGE_WIDTH}" height="${BADGE_HEIGHT}"></a>`;
+  }
+
   const css = badgeCss(badgeStyle(style));
   return `<a href="${listingUrl(id)}" data-digivated-project="${id}"${css ? ` style="${css}"` : ''}>${BADGE_TEXT}</a>`;
 }

@@ -124,4 +124,4 @@ export const launchAssistantBadgeSteps = [
 ];
 
 export const launchAssistantPrompt = 'Read https://digivated.com/how-to-launch#ai-assisted-launch. Draft a Digivated listing from my public URL. Ask about missing details and show me the draft. Leave sign-in, edits, checkout and submission to me.';
-export const badgeAssistantPrompt = 'Add this exact link to the visible footer of the page I submitted to Digivated. Keep the href, text and data-digivated-project attribute. Include it in the original HTML so it works without JavaScript. Show me the change before publishing.';
+export const badgeAssistantPrompt = 'Add this exact link to the visible footer of the page I submitted to Digivated. Keep the href, data-digivated-project attribute, and badge text or image intact. Include it in the original HTML so it works without JavaScript. Show me the change before publishing.';
