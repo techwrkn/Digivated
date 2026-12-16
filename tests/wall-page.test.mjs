@@ -54,6 +54,13 @@ test('missing products and empty dates are 404 and noindex', async () => {
   assert.match(live.headers['cache-control'], /s-maxage/);
 });
 
+test('titles and descriptions do not repeat the name or tagline, and logos are absolute', () => {
+  const html = renderProductPage(template, { ...product, name: 'ShipPress', tagline: 'ShipPress builds WordPress sites with AI', description: 'ShipPress builds WordPress sites with AI. Runs locally.', logo_url: '/media/project-logos/a.webp' });
+  assert.match(html, /<title>ShipPress builds WordPress sites with AI · Digivated<\/title>/);
+  assert.match(html, /name="description" content="ShipPress builds WordPress sites with AI\. Runs locally\."/);
+  assert.match(html, /"image":"https:\/\/digivated\.com\/media\/project-logos\/a\.webp"/);
+});
+
 test('a daily snapshot lists its ranked products as HTML and an ItemList', () => {
   const html = renderArchivePage(archive, '2026-12-01', { rankings: [{ slug: 'fieldnotes', name: 'Fieldnotes', points: 12 }, { slug: 'Bad Slug', name: 'x', points: 1 }] });
   assert.match(html, /<a href="\/p\/fieldnotes">Fieldnotes<\/a><strong>12 pts<\/strong>/);

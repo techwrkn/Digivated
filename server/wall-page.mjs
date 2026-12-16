@@ -46,8 +46,14 @@ export function renderProductPage(html, product) {
   if (!product) return setHead(html, { title: 'Product not found · Digivated', description: 'This product is not on The Wall.', canonical: `${origin}/`, indexable: false })
     .replace(/(<p\b[^>]*data-product-status[^>]*>)[^<]*(<\/p>)/, (_, open, close) => `${open}This product isn’t on The Wall. <a href="/">Browse The Wall →</a>${close}`);
   const canonical = `${origin}/p/${product.slug}`;
-  const title = `${product.name}: ${trimText(product.tagline, 70)}`;
-  const description = trimText([product.tagline, product.description].filter(Boolean).join('. ').replace(/\.\./g, '.'), 160);
+  const name = String(product.name || '').trim();
+  const tagline = String(product.tagline || '').trim();
+  const body = String(product.description || '').trim();
+  // Many taglines already start with the product name; don't say it twice.
+  const title = tagline.toLowerCase().startsWith(name.toLowerCase()) ? trimText(tagline, 70) : `${name}: ${trimText(tagline, 70)}`;
+  const tag = tagline.replace(/[.!?…]+$/, '');
+  const description = trimText(!body ? tagline : body.toLowerCase().startsWith(tag.toLowerCase()) ? body : `${tag}. ${body}`, 160);
+  const logo = product.logo_url ? new URL(product.logo_url, origin).href : '';
   const schema = siteSchema({ path: `/p/${product.slug}`, title, description, canonicalUrl: canonical, breadcrumb: product.name, showBreadcrumb: true, socialProfiles });
   schema['@graph'].push({
     '@type': 'SoftwareApplication',
@@ -56,7 +62,7 @@ export function renderProductPage(html, product) {
     description: trimText(product.description || product.tagline, 500),
     url: product.url,
     applicationCategory: 'BusinessApplication',
-    ...(product.logo_url ? { image: product.logo_url } : {}),
+    ...(logo ? { image: logo } : {}),
     ...(product.launched_at ? { datePublished: product.launched_at } : {}),
     ...(product.rating_count > 0 ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: Number(product.rating_avg), ratingCount: product.rating_count, bestRating: 5, worstRating: 1 } } : {}),
     mainEntityOfPage: { '@id': `${canonical}#webpage` },
