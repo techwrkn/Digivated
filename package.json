@@ -34,7 +34,7 @@
     "@electric-sql/pglite": "0.3.15",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/vite": "4.3.5",
-    "checkly": "^9.5.0",
+    "checkly": "^10.10.0",
     "eslint": "9.39.1",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3"
