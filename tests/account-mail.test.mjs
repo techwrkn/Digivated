@@ -85,6 +85,8 @@ test('missing-badge reminders give an AI prompt and use the verified transaction
         assert.equal(payload.reply_to, 'techwrk@outlook.com');
         assert.match(payload.text, /Custom HTML block/);
         assert.match(payload.text, /Check my website/);
+        assert.match(payload.text, /Using an AI website builder/);
+        assert.match(payload.html, /Keep the HTML unchanged/);
       }
       return { ok: true };
     }, client);

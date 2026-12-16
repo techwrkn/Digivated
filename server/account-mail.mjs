@@ -149,6 +149,7 @@ const badgeMessages = {
     ],
     cta: { label: 'Open your project', href: `${ACCOUNT}#project-${encodeURIComponent(record.id)}` },
     after: ['If you get stuck, reply to this email and tell us which website builder you use.'],
+    callout: badgeTip,
   }),
   finish: record => ({
     subject: `One step left to launch ${record.name || 'your project'}`,
