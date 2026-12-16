@@ -1,44 +1,38 @@
 ---
 import Platform from '../layouts/Platform.astro';
 import '../styles/pages/content.css';
-import { BADGE_STYLES, COUNTED_BADGE_STYLES, BADGE_TEXT, badgePreviewCss, badgeSnippet, isCountedBadge } from '../../server/badge-snippets.mjs';
-import { renderBadge } from '../../server/badge-render.mjs';
+const snippet = '<a href="https://digivated.com/p/your-product">Find us on Digivated</a>';
 ---
-<Platform title="Embed badges for your product launch" description="Choose a Digivated embed badge. Add the link to your site and verify your free product launch, by hand or with an AI site builder.">
-  <article class="badge-gallery">
+<Platform title="Embed badge: +30 points on The Wall" description="Add one Digivated link to your site and your listing on The Wall gets 30 bonus points. Checked daily, no image or script needed.">
+  <article class="badge-gallery wall-badge-page">
     <header>
-      <h1>Embed badges</h1>
-      <p>One small link to your listing. Every style works for a free launch.</p>
+      <h1>Embed badge</h1>
+      <p>Add one link to your site. Your listing gets <strong>+30 points</strong> on The Wall, once, for as long as the link stays up.</p>
     </header>
-    <section aria-label="Badge styles">
-      <div class="samples" data-badge-examples>
-        {[...COUNTED_BADGE_STYLES, ...BADGE_STYLES].map(style => (
-          <article class="sample" data-badge-style={style.key}>
-            <div class="sample-stage">{isCountedBadge(style.key) ? <span class="listed-preview" set:html={renderBadge(style.key, 24)} /> : <span class="listed-preview" style={badgePreviewCss(style)}>{BADGE_TEXT}</span>}</div>
-            <div class="sample-meta"><strong>{style.label}</strong><span>{style.note}</span></div>
-            <details>
-              <summary>Example embed code</summary>
-              <pre><code>{badgeSnippet('YOUR_PROJECT_ID',style.key)}</code></pre>
-            </details>
-          </article>
-        ))}
-      </div>
-      <h2>How to add your badge</h2>
+    <section aria-labelledby="badge-code-title">
+      <h2 id="badge-code-title">The code</h2>
+      <p>A plain link to your product page. It takes your site’s own font and colour, so it fits any footer.</p>
+      <pre><code>{snippet}</code></pre>
+      <p class="wall-badge-preview">Looks like: <a href="/">Find us on Digivated</a></p>
+      <h2>How to add it</h2>
       <ol>
-        <li>Pick a style on the <a href="/launch">submit page</a> or in My launches. Copy your project’s code.</li>
-        <li>Paste it into the HTML of the page you submitted. The footer works well.</li>
-        <li>Publish the page. Choose <strong>Verify badge &amp; submit</strong> or <strong>Check my website</strong>.</li>
+        <li>Open your product page on The Wall (<code>/p/your-product</code>) while signed in. The badge box there has your exact code.</li>
+        <li>Paste it into your site’s HTML. The footer works well. Keep it in the page’s HTML, not added later by JavaScript.</li>
+        <li>Publish, then choose <strong>Verify</strong> in the badge box. The 30 points appear right away.</li>
       </ol>
       <div class="badge-links">
-        <a class="button primary" href="/dashboard#account-submissions">Get your badge code</a>
+        <a class="button primary" href="/dashboard">Open your dashboard</a>
         <a href="/how-to-launch#ai-assisted-badge">Add it with an AI assistant →</a>
       </div>
     </section>
-    <details class="extra"><summary>Already have a badge?</summary>
-      <p>Your existing embed still works. Hosted images update automatically. To change the color, replace your old code with a new link from My launches.</p>
+    <details class="extra" open><summary>Already have an older Digivated badge?</summary>
+      <p>It still counts. Badges that link to your old Digivated project page were carried over to The Wall, and sites that already showed one received their 30 points automatically.</p>
+    </details>
+    <details class="extra"><summary>How is it checked?</summary>
+      <p>We read the page you verified once a day. If the link goes missing for a week, the 30 bonus points come off. Put it back and verify again to get them back.</p>
     </details>
     <details class="extra"><summary>Badge not found?</summary>
-      <p>Open the submitted URL and check its page source for your link. If your site uses JavaScript, include it in the original or server-rendered HTML. Publish and check again.</p>
+      <p>Open the page you entered and check its page source for the link. If your site builds pages with JavaScript, include the link in the server-rendered HTML. Publish and verify again.</p>
     </details>
   </article>
 </Platform>

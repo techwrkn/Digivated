@@ -16,6 +16,14 @@ import { idForSlug, loadProjectSlugMap } from './slug-index.mjs';
 import { AdminError } from './admin-auth.mjs';
 import { redisClient, validateSubmission } from './submissions.mjs';
 import { launchSchemaScript } from './launch-schema.mjs';
+import { rows, v2db, v2dbConfig } from './v2-store.mjs';
+
+// The Wall listing imported from this directory project, if any.
+async function wallSlugFor(legacyId) {
+  if (!validId(legacyId) || !v2dbConfig()) return '';
+  const listing = await rows(v2db().from('listings').select('slug').eq('legacy_ref', legacyId).in('status', ['active', 'queued']).maybeSingle());
+  return /^[a-z0-9][a-z0-9-]{0,79}$/.test(listing?.slug || '') ? listing.slug : '';
+}
 import { projectLinkAttrs } from '../src/lib/project-links.mjs';
 export const ctaLabels = ['Visit project', 'Try the app', 'Join the waitlist'];
 const clean = (value, max, required = false) => {
@@ -279,7 +287,7 @@ function redirect(res, location) {
 export function makeLaunchHandler(deps = {}) {
   return async (req,res) => {
     cachePrivate(res); res.setHeader('X-Content-Type-Options','nosniff');
-    const fail = (status,message) => {cachePrivate(res);res.statusCode=status;res.setHeader('Content-Type','text/html; charset=utf-8');res.end(`<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>Project unavailable · Digivated</title><main><h1>${message}</h1><p><a href="/discover">Explore published projects</a></p></main></html>`);};
+    const fail = (status,message) => {cachePrivate(res);res.statusCode=status;res.setHeader('Content-Type','text/html; charset=utf-8');res.end(`<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>Project unavailable · Digivated</title><main><h1>${message}</h1><p><a href="/">See The Wall</a></p></main></html>`);};
     try {
       if(req.method!=='GET' && req.method!=='HEAD'){res.setHeader('Allow','GET, HEAD');return fail(405,'Method not allowed.');}
       const url=new URL(req.url,'https://digivated.invalid');
@@ -315,6 +323,9 @@ export function makeLaunchHandler(deps = {}) {
         res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
         res.statusCode=200;return res.end(Buffer.from(match[2],'base64'));
       }
+      // Projects that moved to The Wall live at /p/<slug>. Old links and embed badges forward there.
+      const wallSlug = await (deps.wallSlugFor || wallSlugFor)(record.id).catch(() => '');
+      if (wallSlug) { res.statusCode = 301; res.setHeader('Location', `/p/${wallSlug}`); res.setHeader('Cache-Control', 'public, max-age=3600'); return res.end(); }
       const requested = requestedListing ? `/projects/listing/${id}` : `/projects/${slug}`;
       if (requested !== canonical) return redirect(res, canonical);
       const related = index.records

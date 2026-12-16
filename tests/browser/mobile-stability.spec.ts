@@ -35,20 +35,9 @@ for(const width of [320,375])test(`primary mobile routes never force sideways sc
 for (const width of [320, 390, 1440]) test(`Community stays readable when selected at ${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height: 850 });
   await page.goto('http://127.0.0.1:4321/community');
-  const mobile = width < 1024;
-  if (mobile) {
-    await expect(page.locator('.tabbar')).toBeVisible();
-    await expect(page.locator('.tabbar a.is-submit')).toHaveAttribute('href', '/launch');
-    await page.locator('.drawer-toggle').click();
-  }
-  const nav = page.locator(mobile ? '#explore-navigation' : '.side-nav');
-  const link = nav.getByRole('link', { name: 'Community', exact: true });
-  await expect(link).toHaveAttribute('aria-current', 'page');
-  const selected = await link.evaluate(node => getComputedStyle(node).backgroundColor);
-  expect(selected).not.toBe('rgba(0, 0, 0, 0)');
-  await link.hover();
-  await expect(link).toHaveCSS('background-color', selected);
-  await expect(link).toBeVisible();
+  await expect(page.locator('.wall-top')).toBeVisible();
+  await expect(page.locator('main h1').first()).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
 test('topics follow the Threads column layout and fit the narrowest phone', async ({page}) => {

@@ -323,8 +323,8 @@ export async function collectSitemapEntries({ resources = [], env = process.env,
   const dynamic = env?.SUBMISSIONS_REDIS_REST_URL && env?.SUBMISSIONS_REDIS_REST_TOKEN
     ? await loadDynamicSitemapSources(env, redisFactory)
     : fetcher ? await loadPublishedSiteSources(fetcher) : { projects: [], creators: [], liveResources: [], newsUpdatedAt: '' };
-  const categories = [...new Set((dynamic.projects || []).map(project => project.category).filter(name => typeof name === 'string' && name))];
-  return buildSitemapEntries({ resources, articlesVisible: resourceArticlesVisible, categories, ...dynamic, ...await loadWallSitemapSources(env) });
+  // Directory projects and categories now forward to The Wall, which lists its own /p/ pages.
+  return buildSitemapEntries({ resources, articlesVisible: resourceArticlesVisible, ...dynamic, projects: [], categories: [], ...await loadWallSitemapSources(env) });
 }
 
 // Live Wall products and daily snapshots. A database problem leaves them out; the rest still builds.

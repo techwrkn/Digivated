@@ -72,7 +72,7 @@ test('free stays the default and keeps the badge flow when no purchase is found'
  await fill(page);
  await page.locator('.dg-tiers [data-tier="founding-feature"]').click();
  await expect(page.locator('#plan-buy')).toContainText('Buy Pro · $5 once');
- await expect(page.locator('#plan-recheck')).toHaveCSS('color', 'rgb(10, 10, 11)');
+ await expect(page.locator('#plan-recheck')).toHaveCSS('color', 'rgb(14, 17, 22)');
  await expect(page.locator('#plan-buy-copy')).toBeVisible();
  await page.locator('#plan-recheck').click();
  await expect(page.locator('#plan-buy-status')).toContainText('No purchase found');

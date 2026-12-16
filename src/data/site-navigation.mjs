@@ -1,19 +1,17 @@
 // One navigation, shared by the desktop sidebar and the phone drawer.
 // Each entry: [href, label, icon] (icons from src/lib/line-icons.mjs).
 export const primaryLinks = [
-  ['/', 'Launches', 'launches'],
-  ['/discover', 'Directory', 'grid'],
-  ['/categories', 'Categories', 'tag'],
-  ['/news', 'News', 'news'],
+  ['/', 'The Wall', 'launches'],
+  ['/daily', 'Daily Archive', 'calendar'],
   ['/threads', 'Threads', 'threads'],
-  ['/community', 'Community', 'community'],
+  ['/news', 'News', 'news'],
+  ['/community', 'Makers', 'community'],
   ['/tools', 'Tools', 'tools'],
 ];
 export const workspaceLinks = [
-  ['/launch', 'Submit launch', 'plus-circle'],
-  ['/dashboard', 'My launches', 'folder'],
+  ['/submit', 'Submit a product', 'plus-circle'],
+  ['/dashboard', 'Dashboard', 'folder'],
   ['/saved', 'Saved', 'bookmark'],
-  ['/points', 'Feedback Points', 'award'],
 ];
 export const moreLinks = [
   ['/how-to-launch', 'How to launch', 'rocket'],
@@ -31,15 +29,14 @@ export const dashboardSections = [
 export function isNavigationCurrent(path, href) {
   return !href.includes('?') && (
     path === href || (href !== '/' && path.startsWith(href + '/')) ||
-    (href === '/discover' && (path === '/projects' || path === '/launch-template' || path.startsWith('/projects/'))) ||
     (href === '/tools' && (path.startsWith('/tools/') || path.startsWith('/resources/'))) ||
     (href === '/pricing' && ['/membership', '/products', '/promote', '/founding-members', '/checkout/success', '/checkout/canceled'].includes(path))
   );
 }
 // Footer shortcuts (kept short: the sidebar already lists every section).
 export const footerGroups = [
-  { title: 'Explore', links: [['/categories', 'Categories'], ['/projects', 'All projects'], ['/community', 'Community'], ['/pricing', 'Pricing']] },
-  { title: 'Makers', links: [['/launch', 'Submit a product'], ['/how-to-launch', 'How to launch'], ['/badges', 'Embed badges'], ['/dashboard?tab=settings', 'Email settings']] },
+  { title: 'Explore', links: [['/daily', 'Daily Archive'], ['/community', 'Makers'], ['/pricing', 'Pricing']] },
+  { title: 'Makers', links: [['/submit', 'Submit a product'], ['/how-to-launch', 'How to launch'], ['/badges', 'Embed badges'], ['/dashboard?tab=settings', 'Email settings']] },
   { title: 'Company', links: [['/about', 'About'], ['/faq', 'FAQ'], ['/about#about-contact', 'Contact'], ['/about#editorial-policy', 'Editorial policy'], ['/privacy', 'Privacy'], ['/terms', 'Terms']] },
 ];
 

@@ -4,13 +4,12 @@ import type { Page } from '@playwright/test';
 // Read-only public checks. Do not submit forms, cast votes, verify purchases, or
 // call authenticated endpoints from the monitor.
 const routes = [
-  '/', '/discover', '/creators', '/news', '/resources', '/resources/guides',
+  '/', '/creators', '/news', '/resources', '/resources/guides',
   '/membership', '/submit-project', '/about', '/privacy', '/terms',
   '/login', '/account', '/creator', '/notifications', '/emails', '/admin',
 ];
 const viewports = [{ name: 'mobile', width: 390, height: 900 }, { name: 'desktop', width: 1440, height: 900 }];
 const dynamic = new Map([
-  ['/discover', 'main a[href^="/projects/"]'],
   ['/news', '[data-news-feed] > *'],
   // /creators now serves the Threads page: a thread, or the empty state's "Start the first one" link.
   ['/creators', '[data-thread-list] > *, [data-forum-status] a[href^="/threads/new"], [data-forum-empty] a[href^="/threads/new"]'],
@@ -80,8 +79,6 @@ for (const viewport of viewports) {
       for (const href of ['/daily', '/threads', '/news', '/tools']) await expect(page.locator(`a[href="${href}"]`).first()).toBeAttached();
       await page.goto((await product.getAttribute('href'))!);
       await expect(page.locator('h1').first()).toBeVisible();
-      await page.goto('/discover');
-      await expect(page.locator('main a[href^="/projects/"]').first()).toBeVisible({ timeout: 8000 });
       await page.goto('/news');
       await expect(page.locator('[data-news-feed] > *').first()).toBeVisible({ timeout: 8000 });
       await page.locator('[data-news-category="markets"]').click();
@@ -142,7 +139,7 @@ test.describe('phone content guards', () => {
     expect(await page.locator('[data-link-item]').count(), '/tool-directory must list its tools').toBeGreaterThan(100);
     await expect(page.locator('.rl-card').first()).toBeVisible({ timeout: 8000 });
   });
-  test('category names and related products stay on readable lines', async ({ page }) => {
+  test('product names on The Wall stay on readable lines', async ({ page }) => {
     // A piece of text squeezed into a narrow column wraps onto several short lines ("Zipor" / "a").
     // Short names that fit on one line, and longer text that wraps across a wide line, are fine.
     const narrow = (selector: string) => page.locator(selector).evaluateAll(nodes => nodes
@@ -159,16 +156,8 @@ test.describe('phone content guards', () => {
         return false;
       })
       .map(node => (node.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 60)));
-    await page.goto('/categories', { waitUntil: 'domcontentloaded', timeout: 15000 });
-    await expect(page.locator('#category-list a').first()).toBeVisible({ timeout: 8000 });
-    expect(await narrow('#category-list a'), 'category names must not wrap into a narrow column').toEqual([]);
-    await page.goto('/discover', { waitUntil: 'domcontentloaded', timeout: 15000 });
-    await expect(page.locator('main a[href^="/projects/"]').first()).toBeVisible({ timeout: 8000 });
-    const listing = await page.locator('main a[href^="/projects/"]').first().getAttribute('href');
-    await page.goto(listing!, { waitUntil: 'domcontentloaded', timeout: 15000 });
-    await expect(page.locator('h1').first()).toBeVisible();
-    expect(await narrow('.launch-related-list a'), 'related product names must not wrap into a narrow column').toEqual([]);
-    const related = await page.locator('.launch-related-list a').count();
-    if (related) expect(await page.locator('.launch-related-list a .launch-related-art').count(), 'each related product has its thumbnail').toBe(related);
+    await page.goto('/', { waitUntil: 'domcontentloaded', timeout: 15000 });
+    await expect(page.locator('.wall-row h3 a[href^="/p/"]').first()).toBeVisible({ timeout: 8000 });
+    expect(await narrow('.wall-row h3 a'), 'product names on The Wall must not wrap into a narrow column').toEqual([]);
   });
 });

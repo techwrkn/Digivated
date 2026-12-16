@@ -116,14 +116,14 @@ for (const width of [390, 1440]) test(`free launch can verify the badge and subm
  const badgePanel = page.locator('#badge-first');
  await expect(badgePanel).toHaveCSS('border-top-style', 'dashed');
  for (const step of await badgePanel.locator('.dg-badge-first-steps li').all()) {
-  await expect(step.locator('strong')).toHaveCSS('color', 'rgb(10, 10, 11)');
-  await expect(step.locator(':scope > span')).toHaveCSS('background-color', 'rgb(10, 10, 11)');
+  await expect(step.locator('strong')).toHaveCSS('color', 'rgb(14, 17, 22)');
+  await expect(step.locator(':scope > span')).toHaveCSS('background-color', 'rgb(14, 17, 22)');
   await expect(step.locator(':scope > span')).toHaveCSS('color', 'rgb(255, 255, 255)');
  }
  const disclosures = badgePanel.locator('summary:visible');
  await expect(disclosures).toHaveCount(1);
  for (const disclosure of await disclosures.all()) {
-  await expect(disclosure).toHaveCSS('color', 'rgb(10, 10, 11)');
+  await expect(disclosure).toHaveCSS('color', 'rgb(14, 17, 22)');
  }
 
  await expect(page.locator('#badge-first-later, #badge-first-later-note')).toHaveCount(0);

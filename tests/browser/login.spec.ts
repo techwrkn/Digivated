@@ -9,9 +9,9 @@ test('login entry point exposes sign-in and sign-up email flows', async ({ page 
   await loginLink.click();
   await expect(page).toHaveURL(/\/login\/?$/);
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
-  await page.getByRole('link', { name: 'Browse featured projects' }).click();
-  await expect(page).toHaveURL(/\/discover\?view=featured$/);
-  await expect(page.getByRole('button', { name: /^Featured$/ })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('link', { name: 'See The Wall' }).click();
+  await expect(page).toHaveURL(/127\.0\.0\.1:4321\/$/);
+  await expect(page.locator('#claim')).toBeVisible();
   await page.goto('http://127.0.0.1:4321/login');
   // Stripe-style card: mode switches from the link at the bottom of the card; the tab state still tracks it.
   await expect(page.locator('#login-tab-signin')).toHaveAttribute('aria-selected', 'true');
@@ -84,87 +84,12 @@ test('verified account keeps notifications, menu, welcome, and sign-out usable a
   });
   await page.route('**/api/notifications?action=list', route => route.fulfill({ json: { items: [] } }));
   await page.route('**/api/feedback-points?action=me', route => route.fulfill({ json: { total: 12, week: 4 } }));
-  await page.goto('http://127.0.0.1:4321/discover?view=featured&signed_in=1');
-  const menu = page.getByRole('button', { name: `Account menu for ${email}` });
-  await expect(menu).toBeVisible();
-  await page.setViewportSize({ width: 320, height: 900 });
-  const bar = (await page.locator('.topbar').boundingBox())!;
-  const siteMenu = (await page.locator('.drawer-toggle').boundingBox())!;
-  const submit = (await page.locator('.topbar-submit').boundingBox())!;
-  expect(siteMenu.x).toBeGreaterThanOrEqual(bar.x);
-  expect(submit.x + submit.width).toBeLessThanOrEqual(bar.x + bar.width + 1);
-  await page.setViewportSize({ width: 390, height: 900 });
-  const avatar = page.locator('#header-account-avatar');
-  await expect(avatar.locator('img')).toBeVisible();
-  avatarStatus = 503;
-  let releaseAvatarResponse!: () => void;
-  avatarResponseReady = new Promise(resolve => { releaseAvatarResponse = resolve; });
-  const refresh = page.waitForResponse('**/api/creator-profile?action=avatar');
-  try {
-    await page.reload();
-    await expect(avatar.locator('img')).toBeVisible();
-  } finally {
-    releaseAvatarResponse();
-    avatarResponseReady = undefined;
-  }
-  await refresh;
-  await expect(avatar.locator('img')).toBeVisible();
-  avatarStatus = 204;
-  await page.evaluate(() => document.dispatchEvent(new Event('digivated:profile-logo-updated')));
-  await expect(avatar).toHaveText('V');
-  await page.locator('#header-notifications-link').click();
-  const notifications = page.getByRole('dialog', { name: 'Notifications', exact: true });
-  await expect(notifications).toContainText('You’re all caught up.');
-  await expect(page).toHaveURL(/\/discover\?/);
-  await page.keyboard.press('Escape');
-  await expect(notifications).toBeHidden();
-  await page.setViewportSize({ width: 1440, height: 900 });
-  const sidebar = page.locator('.topbar');
-  await expect(sidebar.getByRole('button', { name: `Account menu for ${email}` })).toBeVisible();
-  await page.locator('#header-notifications-link').click();
-  await expect(notifications).toContainText('You’re all caught up.');
-  expect((await notifications.boundingBox())!.x).toBeGreaterThanOrEqual(0);
-  await page.keyboard.press('Escape');
-  await expect(notifications).toBeHidden();
-  await menu.click();
-  const accountMenu = page.getByRole('menu');
-  await expect(accountMenu).toBeVisible();
-  const topbar = (await sidebar.boundingBox())!;
-  const panel = (await accountMenu.boundingBox())!;
-  // The menu drops down from the top bar and stays on screen.
-  expect(panel.y).toBeGreaterThanOrEqual(topbar.y + topbar.height - 8);
-  expect(panel.x).toBeGreaterThanOrEqual(0);
-  expect(panel.x + panel.width).toBeLessThanOrEqual(1440);
-  await expect(accountMenu).toContainText(email);
-  await expect(accountMenu.getByRole('menuitem', { name: 'Inbox' })).toHaveCount(0);
-  await expect(accountMenu).toHaveCSS('position', 'absolute');
-  await expect(accountMenu.locator('#header-account-email')).toHaveAttribute('title', email);
-  await page.setViewportSize({ width: 1120, height: 430 });
-  await accountMenu.getByRole('menuitem', { name: 'Sign out' }).scrollIntoViewIfNeeded();
-  await expect(accountMenu.getByRole('menuitem', { name: 'Sign out' })).toBeInViewport();
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.getByRole('menuitem', { name: 'My launches' }).click();
+  // Every page uses The Wall's header now; account details live on the dashboard.
+  await page.goto('http://127.0.0.1:4321/dashboard');
   await expect(page.locator('#account-state')).toContainText(`You're logged in as ${email}.`);
   await expect(page.locator('#creator-profile-link')).toHaveAttribute('href', `/creator?id=${user.id}`);
   await expect(page.locator('#account-submissions')).toContainText('Submissions unavailable.');
-  await expect(page.locator('main').getByRole('link', { name: /Feedback Points/ })).toHaveAttribute('href', '/points');
-  await page.goto('http://127.0.0.1:4321/points');
-  const points = page.locator('main [data-feedback-points]');
-  await expect(points.locator('[data-points-total]')).toHaveText('12');
-  await expect(points.locator('[data-points-signin]')).toBeHidden();
-  await expect(points.locator('[data-points-recent]')).toHaveText('4');
-  await expect(points.getByRole('link', { name: 'Find projects to review' })).toHaveAttribute('href', '/discover?sort=needs');
-  if (process.env.DIGIVATED_REPUTATION === '1') {
-    await expect(points.locator('[data-points-boost]')).toHaveText('Contributor');
-    await expect(points.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '10');
-    await expect(points.getByRole('heading', { name: 'Achievements' })).toBeVisible();
-  } else {
-    await expect(points.locator('[data-points-boost]')).toHaveText('+0');
-    await points.getByRole('button', { name: 'Show example boost' }).click();
-    await expect(points.locator('[data-points-demo-list] li').first()).toContainText('Project B');
-    await points.getByRole('button', { name: 'Reset example' }).click();
-    await expect(points.locator('[data-points-demo-list] li').first()).toContainText('Project A');
-  }
+  await expect(page.locator('main').getByRole('link', { name: /How points work/ })).toHaveAttribute('href', '/pricing#price-points');
   await page.goto('http://127.0.0.1:4321/dashboard');
   await expect(page.getByRole('button', { name: 'Retry loading projects' })).toBeVisible();
   submissionsAvailable = true;

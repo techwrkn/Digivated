@@ -160,7 +160,7 @@ function renderMini() {
   const recent = directory.slice(0, 4).map(item => el('li', { class: 'wall-mini-row' },
     el('span', { class: 'wall-mini-rank' }, 'new'),
     icon(item.name, item.image),
-    el('span', { class: 'wall-mini-body' }, el('a', { href: webUrl(item.pageUrl) || '/projects' }, item.name), el('small', {}, item.category || 'Just listed')),
+    el('span', { class: 'wall-mini-body' }, el('a', { href: webUrl(item.pageUrl) || '/' }, item.name), el('small', {}, item.category || 'Just listed')),
     el('span', { class: 'wall-mini-pts' }, ago(item.publishedAt || item.date))));
   if (!recent.length) return;
   target.replaceChildren(ghost(1), ...recent);

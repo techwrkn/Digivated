@@ -74,7 +74,9 @@ test('public scripts never add nofollow, ugc, sponsored or noreferrer to project
     assert.doesNotMatch(source, /rel\s*=\s*['"][^'"]*(?:nofollow|ugc|sponsored)/, file);
   }
   const creator = readFileSync(new URL('../src/scripts/creator-profile.js', import.meta.url), 'utf8');
-  assert.match(creator, /setProjectLink\(visit,outside\)/);
+  // Creator profiles list the maker's products by their Wall pages, with no rel restrictions.
+  assert.match(creator, /link\.href='\/p\/'\+slug/);
+  assert.doesNotMatch(creator, /(?:nofollow|ugc|sponsored)/);
   const launch = readFileSync(new URL('../server/launch-pages.mjs', import.meta.url), 'utf8');
   assert.equal((launch.match(/\$\{projectLinkAttrs\(\)\}\$\{visitAttrs\}/g) || []).length, 2);
 });

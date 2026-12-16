@@ -4,6 +4,7 @@
 import { projectPublic } from './admin-store.mjs';
 import { stripePlanFor } from './stripe-billing.mjs';
 import { redisClient } from './submissions.mjs';
+import { guestLinkKey } from './guest-makers.mjs';
 import { action, listingFields, UUID, v2db } from './v2-store.mjs';
 import { nameSlug } from '../src/lib/public-slug.mjs';
 
@@ -54,7 +55,8 @@ export async function importLegacy({ write = false, redis = redisClient(), db = 
       const item = projectPublic(record);
       if (!item) continue;
       report.published++;
-      const actor = record.accountId || owners[i];
+      // A maker without an account owns the launch through its automatic guest profile.
+      const actor = record.accountId || owners[i] || String(await redis(['GET', guestLinkKey(record.id)]) || '');
       if (!UUID.test(actor || '')) {
         report.withoutOwner++;
         continue;

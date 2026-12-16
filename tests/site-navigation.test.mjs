@@ -7,8 +7,8 @@ test('shared public destinations use canonical current routes without repeated f
  const header=[...primaryLinks,...workspaceLinks,...moreLinks];
  const footer=footerGroups.flatMap(group=>group.links);
  assert.equal(new Set(header.map(([href])=>href)).size,header.length);
- assert.deepEqual(primaryLinks.map(([href])=>href),['/','/discover','/categories','/news','/threads','/community','/tools']);
- assert.deepEqual(workspaceLinks.map(([href])=>href),['/launch','/dashboard','/saved','/points']);
+ assert.deepEqual(primaryLinks.map(([href])=>href),['/','/daily','/threads','/news','/community','/tools']);
+ assert.deepEqual(workspaceLinks.map(([href])=>href),['/submit','/dashboard','/saved']);
  assert.deepEqual(moreLinks.map(([href])=>href),['/how-to-launch','/pricing','/faq','/about']);
  for(const [href,label,icon] of [...primaryLinks,...workspaceLinks,...moreLinks])assert.ok(lineIcons[icon],`${label} (${href}) has a line icon`);
  assert.equal(new Set(footer.map(([href])=>href)).size,footer.length);
@@ -21,7 +21,7 @@ test('shared public destinations use canonical current routes without repeated f
  }
  const config=JSON.parse(await readFile(new URL('../vercel.json',import.meta.url),'utf8'));
  assert.equal(config.redirects.find(r=>r.source==='/pricing'),undefined,'/pricing is the shop page');
- for(const [source,destination] of [['/winners','/#last-week']]){
+ for(const [source,destination] of [['/winners','/daily'],['/discover','/'],['/projects','/'],['/categories','/'],['/points','/pricing']]){
   assert.ok(![...header,...footer].some(([href])=>href===source));
   assert.deepEqual(config.redirects.find(r=>r.source===source),{source,destination,permanent:true});
  }

@@ -9,6 +9,7 @@ import { claimGuestMaker, guestLinkKey } from './guest-makers.mjs';
 import { createClient } from '@supabase/supabase-js';
 import { memberConfig } from './member-community.mjs';
 import { redisClient } from './submissions.mjs';
+import { moveGuestListings, v2db, v2dbConfig } from './v2-store.mjs';
 import { noteReminderActivity, remindersAvailable } from './return-reminders.mjs';
 
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
@@ -55,7 +56,13 @@ export async function ownedSubmissions(redis, account, secret) {
     // Take over the automatic profile made for these launches, followers included.
     for (const row of owned.filter(item => item.id)) {
       const guest = await redis(['GET', guestLinkKey(row.id)]).catch(() => null);
-      if (guest) await claimGuestMaker(redis, String(guest), account.id).catch(() => false);
+      if (!guest) continue;
+      await claimGuestMaker(redis, String(guest), account.id).catch(() => false);
+      // Their imported Wall listings follow the profile to the account.
+      try {
+        const profile = JSON.parse(await redis(['GET', `digivated:creator:profile:${guest}`]) || 'null');
+        if (profile?.mergedInto === account.id && v2dbConfig()) await moveGuestListings(v2db(), String(guest), account.id);
+      } catch { /* The Wall can pick this up on the next visit. */ }
     }
   }
   return owned;

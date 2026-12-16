@@ -14,31 +14,12 @@ test.beforeEach(async ({ page }) => {
     return route.fulfill({json:{items:[],next:null,views:{},likes:{},counts:{}}});
   });
 });
-test('featured links, active navigation, filter switches and modal keyboard loop',async({page})=>{
-  await page.goto(base+'/discover?view=featured');
-  await expect(page.getByRole('button',{name:'Featured',exact:true})).toHaveAttribute('aria-pressed','true');
-  await expect(page.locator('.dg-dir-row')).toHaveCount(1);
-  const active=page.locator('.side-nav a[aria-current=page]');
-  await expect(active).toHaveAttribute('href','/discover');
-  await page.getByRole('button',{name:'All',exact:true}).click();
-  await expect(page).toHaveURL(base+'/discover');
-  await expect(page.locator('.dg-dir-row')).toHaveCount(2);
-  await page.getByRole('button',{name:'Open Featured fixture',exact:true}).click();
-  // The first enabled control depends on the current project sort order.
-  const first=page.locator('.wall-focus-controls button:enabled').first();
-  await first.focus();
-  await expect(first).toBeFocused();
-  await page.keyboard.press('Shift+Tab');
-  await expect(page.locator('.wall-focus-actions a').last()).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(first).toBeFocused();
-});
-test('404 recovery uses the main site and offers working search',async({page})=>{
+test('404 recovery uses The Wall and its main places',async({page})=>{
   await page.goto(base+'/404');
   await expect(page.getByRole('heading',{name:'This page doesn’t exist'})).toBeVisible();
-  await expect(page.getByRole('link',{name:'Directory Browse every launch',exact:true})).toHaveAttribute('href','/discover');
-  await page.locator('main').getByRole('button',{name:'Search Digivated',exact:true}).click();
-  await expect(page.locator('#discovery-search')).toBeVisible();
+  await expect(page.locator('.wall-top')).toBeVisible();
+  await expect(page.locator('main').getByRole('link',{name:'Go to The Wall',exact:true})).toHaveAttribute('href','/');
+  await expect(page.locator('main a[href="/submit"]').first()).toBeVisible();
 });
 
 async function authFixture(page:any){

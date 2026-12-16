@@ -78,25 +78,31 @@ for(const width of [320, 768, 1440])for(const ownProfile of [false,true])test(`a
   if(url.searchParams.get('action')==='posts')return route.fulfill({json:{posts:[],next:null}});
   return route.fulfill({json:{profile:{name,bio:'Building '+ 'software'.repeat(60),website:'',social:'',logoUrl:ownProfile?'/digivated-ascii-icon-transparent.png':''},projects:[{id:'example',name:'A published project',description:'Useful software',url:'https://example.com'}],followers:1,ownProfile}});
  });
+ await page.route('**/api/wall?view=maker*',route=>route.fulfill({json:{listings:[{slug:'example',name:'A published project',tagline:'Useful software',rank:3,total_points:45}]}}));
  await page.goto(base+'/creator?id='+person.id);
  await expect(page.locator('#creator-title')).toHaveText(name);
- await expect(page.locator('#creator-public-status')).toHaveText('No posts yet.');
- for(const selector of ['#creator-website','#creator-social','#creator-projects','#creator-projects-title'])await expect(page.locator(selector)).toBeHidden();
+ for(const selector of ['#creator-website','#creator-social'])await expect(page.locator(selector)).toBeHidden();
  if(ownProfile)await expect(page.locator('#creator-follow')).toBeHidden();
  else await expect(page.locator('#creator-follow')).toBeVisible();
  await expect(page.locator('#creator-message')).toHaveCount(0);
- await page.getByRole('button',{name:'Projects',exact:true}).click();
+ // Makers open on their Wall products.
+ await expect(page.getByRole('button',{name:'Products',exact:true})).toHaveAttribute('aria-pressed','true');
  await expect(page.locator('#creator-projects')).toBeVisible();
  await expect(page.locator('#creator-projects')).toContainText('A published project');
+ await expect(page.locator('.creator-wall-score').first()).toContainText('#3');
+ await expect(page.locator('.creator-wall-score').first()).toContainText('45 pts');
+ await expect(page.locator('#creator-stat-projects')).toHaveText('1');
  await expect(page.locator('#creator-posts')).toBeHidden();
  await page.getByRole('button',{name:'Posts',exact:true}).click();
+ await expect(page.locator('#creator-public-status')).toHaveText('No posts yet.');
  await expect(page.locator('#creator-projects')).toBeHidden();
  await expect(page.locator('#creator-posts')).not.toHaveAttribute('hidden');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
-test('Projects works while the creator’s posts are still loading', async ({ page }) => {
+test('Products works while the creator’s posts are still loading', async ({ page }) => {
  const person = people[0];
+ await page.route('**/api/wall?view=maker*', route => route.fulfill({ json: { listings: [] } }));
  let releasePosts!: () => void;
  const postsReady = new Promise<void>(resolve => { releasePosts = resolve; });
  await page.route('**/api/creator-profile*', async route => {
@@ -111,8 +117,8 @@ test('Projects works while the creator’s posts are still loading', async ({ pa
  await page.goto(base + '/creator?id=' + person.id);
  try {
   await expect(page.locator('#creator-public-status')).toHaveText('Loading posts…');
-  await page.getByRole('button', { name: 'Projects', exact: true }).click();
-  await expect(page.locator('#creator-public-status')).toHaveText('No published projects yet.');
+  await page.getByRole('button', { name: 'Products', exact: true }).click();
+  await expect(page.locator('#creator-public-status')).toHaveText('No products on The Wall yet.');
  } finally {
   releasePosts();
  }
@@ -120,8 +126,9 @@ test('Projects works while the creator’s posts are still loading', async ({ pa
  await expect(page.locator('#creator-public-status')).toHaveText('No posts yet.');
 });
 
-test('profile reads like a social profile: real link labels, post photos and ages, projects open their page', async ({ page }) => {
+test('profile reads like a social profile: real link labels, post photos and ages, products open their Wall page', async ({ page }) => {
  const person = people[0];
+ await page.route('**/api/wall?view=maker*', route => route.fulfill({ json: { listings: [{ slug: 'shippress', name: 'ShipPress', tagline: 'Builds sites', logo_url: '', rank: 2, total_points: 30 }] } }));
  await page.route('**/api/creator-profile*', route => {
   const url = new URL(route.request().url());
   if (url.searchParams.get('action') === 'posts') return route.fulfill({ json: { posts: [{ id: '55555555-5555-4555-8555-555555555555', body: 'Shipped it', createdAt: new Date(Date.now() - 3 * 3600e3).toISOString(), likes: 0 }], next: null } });
@@ -130,14 +137,14 @@ test('profile reads like a social profile: real link labels, post photos and age
  await page.goto(base + '/creator?id=' + person.id);
  await expect(page.locator('#creator-website')).toHaveText('shippress.app');
  await expect(page.locator('#creator-social')).toHaveText('@oberon');
+ await page.getByRole('button', { name: 'Posts', exact: true }).click();
  const post = page.locator('.creator-post').first();
  await expect(post.locator('.creator-post-avatar')).toBeVisible();
  await expect(post.locator('time')).toHaveText('3h');
  await expect(post.getByRole('button', { name: 'Save' })).toBeVisible();
- await page.getByRole('button', { name: 'Projects', exact: true }).click();
- await expect(page.locator('.creator-project-main').first()).toHaveAttribute('href', '/projects/shippress');
- await expect(page.locator('.creator-project .creator-activity-date').first()).toHaveText('No-Code · Oct 28, 2026');
- await expect(page.getByRole('link', { name: 'Visit ShipPress (opens a new tab)' })).toHaveAttribute('href', 'https://shippress.app/');
+ await page.getByRole('button', { name: 'Products', exact: true }).click();
+ await expect(page.locator('.creator-project-main').first()).toHaveAttribute('href', '/p/shippress');
+ await expect(page.locator('.creator-wall-score').first()).toContainText('30 pts');
  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
@@ -402,6 +409,6 @@ for(const scheme of ['dark','light'] as const) test(`Community photos stay cente
   await expect(page.locator('.people-card .people-avatar').nth(2)).toHaveText('B');
   await expect(page.locator('.people-card .people-avatar').last()).toHaveText('M');
  }
- const cutout=page.locator('.topbar-brand .logo g path').nth(1);
+ const cutout=page.locator('.wall-top .wall-logo .logo g path').nth(1);
  expect(await cutout.evaluate(el=>getComputedStyle(el).stroke===getComputedStyle(el).fill && getComputedStyle(el).stroke!==getComputedStyle(el).color)).toBe(true);
 });

@@ -684,3 +684,34 @@ form.wall-section{max-width:none;margin-top:4px}
 .wall-tool-categories a{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--wall-line);border-radius:10px;background:var(--wall-card);color:var(--wall-ink);font-size:13.5px;text-decoration:none;transition:border-color .15s,background .15s}
 .wall-tool-categories a:hover{border-color:var(--wall-line-2);background:var(--wall-soft)}
 .wall-tool-categories span{font-family:var(--wall-mono);font-size:11.5px;color:var(--wall-muted)}
+
+/* Every page uses The Wall's shell. Older page parts read their colours from the
+   design-system tokens, so point those at The Wall's palette (both themes). */
+.wall-editorial{
+  --bg:var(--wall-bg);--bg-soft:var(--wall-soft);--surface:var(--wall-card);--surface-2:var(--wall-soft);--surface-3:var(--wall-soft-2);
+  --line:var(--wall-line);--line-strong:var(--wall-line-2);--line-dash:var(--wall-line-2);
+  --ink:var(--wall-ink);--text:var(--wall-ink-2);--muted:var(--wall-muted);--faint:var(--wall-faint);
+  --btn:var(--wall-ink);--btn-ink:var(--wall-on-ink);--accent:var(--wall-accent);--accent-soft:var(--wall-tint);--accent-text:var(--wall-strong);--focus:var(--wall-accent);
+  --font:Wall Geist,ui-sans-serif,system-ui,sans-serif;
+}
+.wall-editorial.wall-editorial-wide .wall-wrap{max-width:1080px}
+.wall-editorial .wall-community-main > .crumbs{display:none}
+
+/* Creator profiles on The Wall: a quiet header and the maker's products as Wall rows. */
+.wall-editorial .creator-cover{height:56px;background:var(--wall-soft)}
+.wall-editorial .creator-cover span{display:none}
+.wall-editorial .creator-hero{border-radius:14px;box-shadow:var(--wall-shadow)}
+.wall-editorial .creator-back{color:var(--wall-muted);font-size:13px;text-decoration:none}
+.wall-editorial .creator-back:hover{color:var(--wall-ink)}
+.wall-editorial .creator-wall-product{padding:0;border-radius:12px;transition:border-color .15s,box-shadow .15s}
+.wall-editorial .creator-wall-product:hover{border-color:var(--wall-line-2);box-shadow:var(--wall-shadow-lg)}
+.wall-editorial .creator-wall-product .creator-project-main{flex:1;padding:12px 14px;color:var(--wall-ink)}
+.wall-editorial .creator-wall-product .creator-project-copy{flex:1}
+.wall-editorial .creator-wall-product .creator-project-main:hover h3{text-decoration:none}
+.creator-wall-score{display:grid;justify-items:end;flex:none;font-variant-numeric:tabular-nums;color:var(--wall-muted);font-size:12px}
+.creator-wall-score b{color:var(--wall-ink);font-size:15px}
+@media (max-width:560px){.wall-editorial .creator-wall-product{flex-direction:row}}
+.wall-product-maker{margin:4px 0 0;color:var(--wall-muted);font-size:13px}
+.wall-product-maker a{color:var(--wall-ink);font-weight:600;text-underline-offset:2px}
+/* The Wall draws solid hairlines; older page parts used dashed ones. */
+.wall-editorial .wall-community-main :is(.about-facts,.extra,.faq,.people-head,.people-join,.people-more,.people-spotlight,.people-topics,.creator-detail-card,.creator-claim,.empty-state,.dg-empty,.load-more,.card-dashed,.disclosures,.fl-next,.login-aside,.maker-empty-state,.dg-row-empty,.dg-d-empty){border-style:solid;border-color:var(--wall-line)}

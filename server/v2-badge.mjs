@@ -44,7 +44,12 @@ async function htmlPage(target, hops = 0) {
   });
 }
 
-export function hasBadge(html, slug) {
+// A badge links to the product's Wall page. Badges installed before The Wall
+// link to /projects/listing/<legacy id>; those still count for imported listings.
+const LEGACY_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export function hasBadge(html, slug, legacyRef = null) {
+  const paths = new Set(['/p/' + slug]);
+  if (LEGACY_ID.test(legacyRef || '')) paths.add('/projects/listing/' + legacyRef.toLowerCase());
   const remaining = [parse(html)];
   while (remaining.length) {
     const node = remaining.pop();
@@ -53,7 +58,7 @@ export function hasBadge(html, slug) {
       try {
         const url = new URL(href);
         if (url.origin === 'https://digivated.com' && !url.username && !url.password &&
-            url.pathname.replace(/\/$/, '') === '/p/' + slug) return true;
+            paths.has(url.pathname.replace(/\/$/, '').toLowerCase())) return true;
       } catch { /* A relative link cannot establish the backlink. */ }
     }
     if (node.childNodes) remaining.push(...node.childNodes);
@@ -61,7 +66,7 @@ export function hasBadge(html, slug) {
   return false;
 }
 
-export async function checkBadge(url, slug) {
-  try { return hasBadge(await htmlPage(url), slug); }
+export async function checkBadge(url, slug, legacyRef = null) {
+  try { return hasBadge(await htmlPage(url), slug, legacyRef); }
   catch { return false; }
 }

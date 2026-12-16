@@ -59,6 +59,21 @@ export const handleWall = endpoint('GET', async (req, _res, url) => {
   if (type === 'directory') return directory();
   const db = v2db();
   if (type === 'queue') return rows(db.rpc('digivated_v2_launch_quote'));
+  if (type === 'stats') {
+    const live = await rows(db.from('listings').select('user_id,total_points').eq('status', 'active').limit(20000));
+    return { stats: { products: live.length, makers: new Set(live.map(item => item.user_id)).size, points: live.reduce((sum, item) => sum + (item.total_points || 0), 0) } };
+  }
+  if (type === 'maker') {
+    const maker = url.searchParams.get('id') || '';
+    if (!UUID.test(maker)) throw new V2Error(400, 'Choose a maker.');
+    const listings = await rows(db.from('listings').select('id,slug,name,tagline,logo_url,category_slug,status').eq('user_id', maker).in('status', ['active', 'queued']).order('created_at').limit(50));
+    const scored = await Promise.all(listings.map(async item => {
+      if (item.status !== 'active') return { slug: item.slug, name: item.name, tagline: item.tagline, logo_url: item.logo_url, category_slug: item.category_slug, queued: true };
+      const [live] = await board(db, 'all', null, item.slug);
+      return { slug: item.slug, name: item.name, tagline: item.tagline, logo_url: item.logo_url, category_slug: item.category_slug, rank: live?.rank ?? null, total_points: live?.total_points ?? 0, today_points: live?.today_points ?? 0 };
+    }));
+    return { listings: scored };
+  }
   const user = await account(req, true);
   if (type === 'account') {
     if (!user) throw new V2Error(401, 'Sign in to see your wallet.');
@@ -143,13 +158,13 @@ export const handleBadge = endpoint('POST', async req => {
   const body = await inputBody(req);
   if (!UUID.test(body.listing || '')) throw new V2Error(400, 'Choose a listing.');
   const db = v2db();
-  const listing = await rows(db.from('listings').select('id,slug,url,status').eq('id', body.listing).eq('user_id', user.id).maybeSingle());
+  const listing = await rows(db.from('listings').select('id,slug,url,status,legacy_ref').eq('id', body.listing).eq('user_id', user.id).maybeSingle());
   if (listing?.status !== 'active') throw new V2Error(404, 'Choose an active listing you own.');
   const url = urlField(body.url, { https: true });
   if (new URL(url).hostname.replace(/^www\./, '') !== new URL(listing.url).hostname.replace(/^www\./, '')) {
     throw new V2Error(400, 'Use a badge page on your listing’s website.');
   }
-  return action(db, 'badge', user.id, { listing: listing.id, url, found: await checkBadge(url, listing.slug) });
+  return action(db, 'badge', user.id, { listing: listing.id, url, found: await checkBadge(url, listing.slug, listing.legacy_ref) });
 });
 
 export const handleReferral = endpoint('GET', async (req, res, url) => {
@@ -189,12 +204,12 @@ export async function runCron(job) {
   const since = new Date().toISOString().slice(0,10) + 'T00:00:00Z';
   let checked = 0;
   for (let batch = 0; batch < 30; batch++) {
-    const pending = await rows(db.from('listings').select('id,slug,badge_url')
+    const pending = await rows(db.from('listings').select('id,slug,badge_url,legacy_ref')
       .eq('status','active').eq('badge_active', true).not('badge_url', 'is', null)
       .or('badge_last_checked_at.is.null,badge_last_checked_at.lt.' + since).order('id').limit(12));
     if (!pending.length) break;
     const results = await Promise.all(pending.map(async item => ({
-      listing: item.id, url: item.badge_url, found: await checkBadge(item.badge_url, item.slug),
+      listing: item.id, url: item.badge_url, found: await checkBadge(item.badge_url, item.slug, item.legacy_ref),
     })));
     for (const result of results) await action(db, 'badge', null, result);
     checked += results.length;

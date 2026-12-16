@@ -24,7 +24,8 @@ async function render() {
       item.rank ? el('p', { class: 'wall-product-stats' },
         el('span', {}, el('b', {}, '#' + number(item.rank)), ' all-time'),
         el('span', {}, el('b', {}, number(item.total_points)), ' pts'),
-        el('span', {}, el('b', {}, number(item.outbound_clicks)), ' clicks')) : null));
+        el('span', {}, el('b', {}, number(item.outbound_clicks)), ' clicks')) : null,
+      item.maker?.url ? el('p', { class: 'wall-product-maker' }, 'Made by ', el('a', { href: item.maker.url }, item.maker.name)) : null));
     status.textContent = item.tagline || '';
     if (item.status !== 'active') {
       status.replaceChildren('This listing is still in the free launch queue. ', el('a', { href: '/submit' }, 'Manage your listing →'));

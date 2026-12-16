@@ -1,8 +1,6 @@
 import {profileEditor} from './profile-editor.js';
 import { humanError } from '../lib/human-error.mjs';
 import {accountSession} from './account-session.js';
-import {projectFeedbackHref,setProjectLink} from '../lib/project-links.mjs';
-import {projectMarks} from '../lib/project-marks.mjs';
 import {paintMakerBadges} from './maker-badges-view.js';
 import {brandFor,brandSvg} from '../lib/social-brands.mjs';
 import {iconStrokes} from '../lib/card-icons.mjs';
@@ -65,7 +63,9 @@ else (async()=>{
  if(!response.ok){if(response.status===404&&!document.querySelector('meta[name="robots"]')){const meta=document.createElement('meta');meta.name='robots';meta.content='noindex,follow';document.head.append(meta);}
   if(response.status===404&&auth?.state==='signed-in'&&auth.session?.user?.id===id){const setup=document.createElement('a');setup.href='/dashboard?tab=profile';setup.textContent='Set up your profile →';status.replaceChildren(document.createTextNode('Your public profile isn’t set up yet. '),setup);return;}
   throw Error(data.error||'This profile could not be found.');}
- const {profile,projects=[]}=data;
+ const {profile}=data;
+ let products=[];
+ try{const wall=await fetch('/api/wall?view=maker&id='+encodeURIComponent(id),{cache:'no-store',signal:AbortSignal.timeout(8000)});if(wall.ok)products=(await wall.json()).listings||[];}catch{/* The profile still shows without the products. */}
  // Profile details: headline, location, joined date, extra links, skills, open to, building, stats.
  const text=(id,value)=>{const node=document.getElementById(id);if(!node)return;const target=node.querySelector('span')||node;target.textContent=value||'';node.hidden=!value;};
  const chipList=(id,items,labels={})=>{const box=document.getElementById(id);if(!box)return 0;box.replaceChildren(...items.map(item=>Object.assign(document.createElement('span'),{textContent:labels[item]||item})));return items.length;};
@@ -121,7 +121,7 @@ else (async()=>{
  }
  const joined=Date.parse(profile.joinedAt);text('creator-joined',Number.isFinite(joined)?'Joined '+new Date(joined).toLocaleDateString('en-US',{month:'long',year:'numeric'}):'');
  const stat=(id,value)=>{const node=document.getElementById(id);if(node)node.textContent=new Intl.NumberFormat('en-US',{notation:'compact'}).format(Number(value)||0);};
- stat('creator-stat-projects',projects.length);
+ stat('creator-stat-projects',products.length);
  // Automatic profiles made from a launch invite the real maker to take them over.
  const claim=document.getElementById('creator-claim');if(claim)claim.hidden=!data.claimable;
  // Maker / Browser label next to the name.
@@ -259,17 +259,16 @@ else (async()=>{
  status.textContent = postsStatus;
  const projectTitle = document.getElementById('creator-projects-title');
  const list=document.getElementById('creator-projects');
- const dayLabel=value=>{const time=Date.parse(value||'');return Number.isFinite(time)?new Date(time).toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'}):'';};
- for(const project of projects){const article=document.createElement('article'),link=document.createElement('a'),title=document.createElement('h3'),description=document.createElement('p'),meta=document.createElement('span'),feedback=document.createElement('a');
- article.className='creator-project';const page=/^\/[a-z0-9]/i.test(String(project.pageUrl||''))?project.pageUrl:'';const outside=safeUrl(project.url);
- link.className='creator-project-main';link.href=page||outside||'/discover';if(!page&&outside)setProjectLink(link,outside);
- const logo=document.createElement('span');logo.className='creator-project-logo';logo.setAttribute('aria-hidden','true');logo.textContent=String(project.name||'P').slice(0,1).toUpperCase();
- if(/^\/[a-z0-9]/i.test(String(project.image||''))||safeUrl(project.image)){const image=document.createElement('img');image.src=project.image;image.alt='';image.loading='lazy';image.decoding='async';image.addEventListener('error',()=>image.remove(),{once:true});logo.append(image);}
- const copy=document.createElement('span');copy.className='creator-project-copy';
- title.textContent=project.name;if(project.hunted===true){const shared=document.createElement('span');shared.className='dg-badge dg-badge-hunted';shared.textContent='Submitted';shared.title='Shared by this member. They did not make it.';title.append(shared);}for(const key of projectMarks(project)){const badge=document.createElement('span');badge.className=key==='member'?'dg-badge dg-badge-member':'dg-badge';if(key==='member'){const mark=document.createElement('span');mark.className='dg-member-mark';mark.setAttribute('aria-hidden','true');badge.append(mark);}badge.append(key==='member'?'Pro':key==='spot'?'Spot':key==='fresh'?'New this week':'↗ Rising');title.append(badge);}description.textContent=project.description;meta.className='creator-activity-date';meta.textContent=[project.category,dayLabel(project.publishedAt||project.date)].filter(Boolean).join(' · ')||'Published project';copy.append(title,description,meta);link.append(logo,copy);
- const actions=document.createElement('div');actions.className='creator-project-actions';feedback.className='creator-feedback-link';feedback.href=projectFeedbackHref(project.id,project.pageUrl);feedback.textContent='Give feedback';actions.append(feedback);
- if(outside){const visit=document.createElement('a');visit.className='creator-project-visit';setProjectLink(visit,outside);visit.textContent='Visit ↗';visit.setAttribute('aria-label',`Visit ${project.name} (opens a new tab)`);actions.append(visit);}
- article.append(link,actions);list.append(article);}
+ // The maker's products on The Wall: rank, points and a link to each product page.
+ for(const product of products){const slug=String(product.slug||'');if(!/^[a-z0-9][a-z0-9-]{0,79}$/.test(slug))continue;
+ const article=document.createElement('article');article.className='creator-project creator-wall-product';
+ const link=document.createElement('a');link.className='creator-project-main';link.href='/p/'+slug;
+ const logo=document.createElement('span');logo.className='creator-project-logo';logo.setAttribute('aria-hidden','true');logo.textContent=String(product.name||'P').slice(0,1).toUpperCase();
+ if(/^\/[a-z0-9]/i.test(String(product.logo_url||''))||safeUrl(product.logo_url)){const image=document.createElement('img');image.src=product.logo_url;image.alt='';image.loading='lazy';image.decoding='async';image.addEventListener('error',()=>image.remove(),{once:true});logo.append(image);}
+ const copy=document.createElement('span');copy.className='creator-project-copy';const title=document.createElement('h3');title.textContent=product.name;const tagline=document.createElement('p');tagline.textContent=product.tagline||'';copy.append(title,tagline);
+ const score=document.createElement('span');score.className='creator-wall-score';
+ if(product.queued)score.textContent='Queued';else{const rank=document.createElement('b');rank.textContent=Number.isInteger(product.rank)?'#'+product.rank:'—';const points=document.createElement('small');points.textContent=new Intl.NumberFormat('en-US').format(Number(product.total_points)||0)+' pts';score.append(rank,points);}
+ link.append(logo,copy,score);article.append(link);list.append(article);}
  const tabs = [...document.querySelectorAll('[data-profile-tab]')];
  for (const tab of tabs) {
    tab.addEventListener('click', () => {
@@ -280,13 +279,15 @@ else (async()=>{
      }
      postList.hidden = projectsShown;
      list.hidden = !projectsShown;
-     projectTitle.hidden = !projectsShown || !projects.length;
+     projectTitle.hidden = !projectsShown || !products.length;
      status.textContent = projectsShown
-       ? (projects.length ? `${projects.length} published project${projects.length === 1 ? '' : 's'}` : 'No published projects yet.')
+       ? (products.length ? `${products.length} product${products.length === 1 ? '' : 's'} on The Wall` : 'No products on The Wall yet.')
        : postsStatus;
    });
    tab.disabled = false;
  }
+ // Makers open on their Wall products; members without products open on their posts.
+ if (products.length) tabs.find(tab => tab.dataset.profileTab === 'projects')?.click();
 
  try{const postResponse=await fetch('/api/creator-profile?action=posts&author='+encodeURIComponent(id),{headers,cache:'no-store'}),postData=await postResponse.json();if(!postResponse.ok)throw Error('Posts are temporarily unavailable.');
  postsStatus=postData.posts.length?`${postData.posts.length} recent posts`:'No posts yet.';{const node=document.getElementById('creator-stat-posts');if(node)node.textContent=String(postData.posts.length);}for(const post of postData.posts){const article=document.createElement('article'),heading=document.createElement('strong'),time=document.createElement('time'),body=document.createElement('p');article.className='creator-post';article.id='post-'+post.id;heading.textContent=profile.name;time.dateTime=post.createdAt;const posted=Date.parse(post.createdAt);time.textContent=postAge(posted);if(Number.isFinite(posted))time.title=new Date(posted).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'});body.textContent=post.body;

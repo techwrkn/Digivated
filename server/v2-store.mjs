@@ -52,6 +52,20 @@ export function action(db, operation, actor, input = {}) {
   return rows(db.rpc('digivated_v2_action', { operation, actor, input }));
 }
 
+// A maker who launched without an account gets an automatic guest profile, and their
+// imported Wall listings belong to it. Once they sign in with the launch email and the
+// guest profile forwards to their account, hand those listings (and any Founding Maker
+// status) to the account. Safe to repeat: it moves nothing the second time.
+export async function moveGuestListings(db, guestId, accountId) {
+  if (!UUID.test(guestId || '') || !UUID.test(accountId || '') || guestId === accountId) return 0;
+  const guest = await rows(db.from('digivated_v2_users').select('is_founding_maker').eq('id', guestId).maybeSingle());
+  if (!guest) return 0;
+  await rows(db.from('digivated_v2_users').upsert({ id: accountId }, { onConflict: 'id', ignoreDuplicates: true }));
+  if (guest.is_founding_maker) await rows(db.from('digivated_v2_users').update({ is_founding_maker: true }).eq('id', accountId));
+  const moved = await rows(db.from('listings').update({ user_id: accountId }).eq('user_id', guestId).select('id'));
+  return moved.length;
+}
+
 export function safeEqual(left, right) {
   const a = Buffer.from(String(left || ''));
   const b = Buffer.from(String(right || ''));

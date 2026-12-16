@@ -11,17 +11,17 @@ import { contactEmail, contactEmailHref } from '../lib/contact.mjs';
       <p>Digivated runs The Wall, an open leaderboard for indie products. Every place is earned or paid for in the open, at $0.10 a point.</p>
     </header>
 
-    <dl data-loading class="about-facts" data-about-totals aria-label="Launch board at a glance">
-      <div><dt>Launches</dt><dd data-total="launches">—</dd></div>
+    <dl data-loading class="about-facts" data-about-totals aria-label="The Wall at a glance">
+      <div><dt>Products on The Wall</dt><dd data-total="products">—</dd></div>
       <div><dt>Makers</dt><dd data-total="makers">—</dd></div>
-      <div><dt>Upvotes</dt><dd data-total="upvotes">—</dd></div>
+      <div><dt>Points in play</dt><dd data-total="points">—</dd></div>
     </dl>
 
     <div class="about-sections">
       <section aria-labelledby="about-what">
         <h2 id="about-what"><span class="about-icon"><UiIcon name="layers" size={16}/></span>What Digivated is</h2>
-        <p>Browse <a href="/">this week’s launches</a> or search the <a href="/discover">directory</a>. Each product has a page where you can ask questions and leave feedback.</p>
-        <p>Join a conversation in <a href="/threads">Threads</a>, catch up on <a href="/news">News</a> or browse <a href="/projects">All projects</a>.</p>
+        <p>See <a href="/">The Wall</a>, today’s live leaderboard, or look back through the <a href="/daily">Daily Archive</a>. Each product has its own page with its points, reviews and a link to try it.</p>
+        <p>Join a conversation in <a href="/threads">Threads</a>, catch up on <a href="/news">News</a> or meet the <a href="/community">makers</a>.</p>
         <p>New here? Start with <a href="/how-to-launch">How to launch</a> or check the <a href="/faq">FAQ</a>.</p>
       </section>
 
@@ -60,17 +60,17 @@ import { contactEmail, contactEmailHref } from '../lib/contact.mjs';
     const counters = [...stats.querySelectorAll<HTMLElement>('[data-total]')];
     const formatter = new Intl.NumberFormat();
 
-    fetch('/api/projects?view=totals', { signal: AbortSignal.timeout(8000) })
+    fetch('/api/wall?view=stats', { signal: AbortSignal.timeout(8000) })
       .then(response => {
         if (!response.ok) throw new Error('Launch totals unavailable');
         return response.json();
       })
-      .then(({ totals }) => {
+      .then(({ stats: totals }) => {
         const values = counters.map(counter => totals?.[counter.dataset.total ?? '']);
         if (values.some(value => !Number.isSafeInteger(value) || value < 0)) throw new Error('Invalid launch totals');
         counters.forEach((counter, index) => { counter.textContent = formatter.format(values[index]); });
       })
-      .catch(() => { stats.setAttribute('aria-label', 'Launch board totals temporarily unavailable'); })
+      .catch(() => { stats.setAttribute('aria-label', 'Wall totals temporarily unavailable'); })
       .finally(() => stats.removeAttribute('data-loading'));
   }
 </script>

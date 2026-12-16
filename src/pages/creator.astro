@@ -6,7 +6,7 @@ import '../styles/pages/people.css';
 ---
 <Platform showBreadcrumb={false} title="Creator profile" description="Meet builders and explore their published projects on Digivated.">
   <section class="creator-public creator-public--v2" aria-labelledby="creator-title" data-creator-id="" data-creator-path="">
-    <a class="creator-back" href="/discover">← Explore projects</a>
+    <a class="creator-back" href="/">← The Wall</a>
     <div class="creator-hero">
       <div class="creator-cover" aria-hidden="true"><span></span></div>
       <div class="creator-public-intro">
@@ -27,7 +27,7 @@ import '../styles/pages/people.css';
         </div>
       </div>
       <dl class="creator-stats">
-        <div><dt>Projects</dt><dd id="creator-stat-projects">—</dd></div>
+        <div><dt>Products</dt><dd id="creator-stat-projects">—</dd></div>
         <div><dt>Followers</dt><dd><button type="button" class="creator-stat-link" data-connections="followers" aria-label="See followers"><span id="creator-followers">—</span></button></dd></div>
         <div><dt>Following</dt><dd><button type="button" class="creator-stat-link" data-connections="following" aria-label="See who this member follows"><span id="creator-stat-following">—</span></button></dd></div>
         <div><dt>Posts</dt><dd id="creator-stat-posts">—</dd></div>
@@ -85,10 +85,10 @@ import '../styles/pages/people.css';
         </div>
       </form>
     </dialog>
-    <nav class="creator-tabs" aria-label="Creator profile sections"><button class="active" type="button" data-profile-tab="posts" aria-pressed="true" disabled>Posts</button><button type="button" data-profile-tab="projects" aria-pressed="false" disabled>Projects</button></nav>
+    <nav class="creator-tabs" aria-label="Creator profile sections"><button class="active" type="button" data-profile-tab="posts" aria-pressed="true" disabled>Posts</button><button type="button" data-profile-tab="projects" aria-pressed="false" disabled>Products</button></nav>
     <p id="creator-public-status" role="status">Loading profile…</p>
     <div id="creator-posts" class="creator-timeline"></div>
-    <h2 id="creator-projects-title" hidden>Published projects</h2>
+    <h2 id="creator-projects-title" hidden>On The Wall</h2>
     <div id="creator-projects" class="creator-projects" hidden></div>
   </section>
   <script>import '../scripts/creator-profile.js';</script>

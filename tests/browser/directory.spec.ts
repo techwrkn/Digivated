@@ -56,8 +56,6 @@ for (const width of [390, 1440]) {
     await page.route('**/api/projects*', route => route.fulfill({ json: { items: projects, next: null } }));
     await page.goto(base + '/discover');
 
-    await expect(page.locator('.crumbs [aria-current="page"]')).toHaveText('Directory');
-    await expect(page.locator('.nav-tree a[href="/discover"]').first()).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('a[href^="/rankings"]')).toHaveCount(0);
     await expect(page.locator('[data-dir-podium]')).toHaveCount(0);
     const rows = page.locator('[data-dir-list] .dg-dir-open');
@@ -122,29 +120,19 @@ for (const width of [390, 1440]) {
 test('the retired Rankings route redirects and is absent from the sitemap', async ({ request }) => {
   // Astro preview does not apply Vercel routing rules.
   const config = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'));
-  expect(config.redirects).toContainEqual({ source: '/rankings', destination: '/discover', permanent: true });
+  expect(config.redirects).toContainEqual({ source: '/rankings', destination: '/', permanent: true });
   const sitemap = await request.get(base + '/sitemap.xml');
   expect(await sitemap.text()).not.toContain('https://digivated.com/rankings');
 });
 
-test('the desktop menu keeps Submit launch reachable in a short viewport', async ({ page }) => {
+test('the Wall header keeps Submit reachable in a short viewport', async ({ page }) => {
   await page.setViewportSize({ width: 1120, height: 430 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(base + '/badges');
-  const rail = page.getByRole('complementary', { name: 'Sidebar' });
-  const nav = rail.getByRole('navigation', { name: 'Site' });
-  const pricing = nav.getByRole('link', { name: 'Pricing', exact: true });
-  await expect(pricing).toHaveAttribute('href', '/pricing');
-  await pricing.scrollIntoViewIfNeeded();
-  await expect(pricing).toBeInViewport();
-  const action = rail.getByRole('link', { name: 'Submit launch' });
-  await action.scrollIntoViewIfNeeded();
-  await expect(action).toBeInViewport();
+  const submit = page.locator('.wall-top .wall-submit-link');
+  await expect(submit).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1120);
-  await action.click();
-  await expect(page).toHaveURL(base + '/launch');
 });
-
 
 test('categories group existing listings and link to each category page', async ({ page }) => {
   await page.route('**/api/projects?**', route => route.fulfill({json:{items:projects,next:null}}));

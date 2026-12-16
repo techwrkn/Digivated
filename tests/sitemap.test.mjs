@@ -60,9 +60,9 @@ test('sitemap lists public pages and drops private, redirected, and member-only 
     articlesVisible: false,
   });
   const locs = entries.map(entry => entry.loc);
-  assert.ok(locs.includes('https://digivated.com/discover'));
-  assert.ok(!locs.includes('https://digivated.com/winners'));
-  assert.ok(locs.includes('https://digivated.com/points'));
+  // The old directory and Feedback Points pages forward to The Wall and pricing.
+  for (const path of ['/discover', '/projects', '/categories', '/points', '/winners']) assert.ok(!locs.includes('https://digivated.com' + path));
+  assert.ok(locs.includes('https://digivated.com/daily'));
   assert.equal(locs.includes('https://digivated.com/invstr'), false);
   assert.ok(locs.includes('https://digivated.com/resources/guides'));
   assert.ok(locs.includes('https://digivated.com/tools/ai-writing'));
@@ -126,10 +126,11 @@ test('dynamic sitemap reads public projects, creators, and news dates only', asy
     redisFactory: () => redis,
   });
   const locs = entries.map(entry => entry.loc);
-  assert.ok(locs.includes('https://digivated.com/projects/fieldnotes'));
+  // Directory projects and categories forward to The Wall, so they stay out of the sitemap.
+  assert.equal(locs.includes('https://digivated.com/projects/fieldnotes'), false);
   assert.equal(locs.includes('https://digivated.com/projects/listing/project-two'), false);
   assert.ok(locs.includes('https://digivated.com/creator/ada'));
-  assert.ok(locs.includes('https://digivated.com/categories/productivity'));
+  assert.equal(locs.includes('https://digivated.com/categories/productivity'), false);
   assert.equal(locs.filter(loc => loc.includes('/creator?id=')).length, 0);
   assert.equal(locs.some(loc => loc.includes('paused')), false);
   assert.equal(entries.find(entry => entry.loc === 'https://digivated.com/threads/roast-my-landing-page-t1')?.lastmod, '2026-11-10');
@@ -157,8 +158,8 @@ test('preview sitemap reads the public project and creator responses', async () 
   const fetcher = async url => ({ ok: true, json: async () => pages[url] });
   const entries = await collectSitemapEntries({ resources: [], env: {}, fetcher });
   const locs = entries.map(entry => entry.loc);
-  assert.ok(locs.includes('https://digivated.com/projects/listing/project-one'));
-  assert.ok(locs.includes('https://digivated.com/projects/fieldnotes-1'));
+  // Directory projects forward to their Wall pages, so they stay out.
+  assert.equal(locs.some(loc => loc.includes('/projects/')), false);
   assert.ok(locs.includes('https://digivated.com/creator/ada'));
   assert.equal(locs.includes('https://digivated.com/dashboard'), false);
   assert.equal(locs.filter(loc => loc.includes('/creator?id=')).length, 0);
