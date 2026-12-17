@@ -169,7 +169,7 @@ export const handleReviews = endpoint('POST', async req => {
   const body = await inputBody(req);
   if (body.verify !== undefined) {
     if (!UUID.test(body.verify || '')) throw new V2Error(400, 'Choose feedback to verify.');
-    return rows(v2db().rpc('digivated_v2_verify', { actor: user.id, review: body.verify }));
+    return rows(v2db().rpc('digivated_v2_verify', { actor: user.id, review: body.verify, account_created: user.createdAt ?? null }));
   }
   if (!UUID.test(body.listing || '')) throw new V2Error(400, 'Choose a listing.');
   return action(v2db(), 'review', user.id, { ...validateReview(body), listing: body.listing, visitor: visitorHash(req) });

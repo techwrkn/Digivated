@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { isIP } from 'node:net';
 import { verifiedAccount } from './project-account.mjs';
 import { jsonBody } from './admin-auth.mjs';
 
@@ -104,12 +105,30 @@ export function listingFields(body) {
   };
 }
 
+// A visitor is identified by their network range, not the exact address, so hopping between
+// addresses on one network (or rotating a VPN exit within it) does not make a new visitor:
+// IPv4 by its /24 and IPv6 by its /64, together with the browser.
+export function networkPrefix(address) {
+  let ip = String(address || '').trim().toLowerCase();
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(ip);
+  if (mapped) ip = mapped[1];
+  const kind = isIP(ip);
+  if (kind === 4) return ip.split('.').slice(0, 3).join('.') + '.0/24';
+  if (kind !== 6) return null;
+  const [head, tail = ''] = ip.split('::');
+  const first = head ? head.split(':') : [];
+  const last = tail ? tail.split(':') : [];
+  const groups = [...first, ...Array(Math.max(0, 8 - first.length - last.length)).fill('0'), ...last];
+  return groups.slice(0, 4).map(group => group.padStart(4, '0')).join(':') + '::/64';
+}
+
 export function visitorHash(req) {
   const salt = process.env.REFERRAL_HASH_SALT;
   const ip = process.env.VERCEL === '1' ? req.headers['x-real-ip'] : req.socket?.remoteAddress;
   const agent = req.headers['user-agent'];
-  if (!salt || salt.length < 24 || typeof ip !== 'string' || typeof agent !== 'string' || !ip || !agent) return null;
-  return createHmac('sha256', salt).update(JSON.stringify([ip.slice(0, 64), agent.slice(0, 512)])).digest('hex');
+  const range = typeof ip === 'string' ? networkPrefix(ip.slice(0, 64)) : null;
+  if (!salt || salt.length < 24 || !range || typeof agent !== 'string' || !agent) return null;
+  return createHmac('sha256', salt).update(JSON.stringify([range, agent.slice(0, 512)])).digest('hex');
 }
 
 export function requestOrigin(req) {

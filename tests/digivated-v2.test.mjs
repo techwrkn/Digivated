@@ -8,6 +8,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { handleCron, handleListings, handleSnipe, handleWall } from '../server/v2-api.mjs';
 import { checkoutOffer, handleCheckout, handlePayment } from '../server/v2-payments.mjs';
 import { hasBadge } from '../server/v2-badge.mjs';
+import { networkPrefix } from '../server/v2-store.mjs';
 
 const alice = '01000000-0000-4000-8000-000000000001';
 const bob = '02000000-0000-4000-8000-000000000002';
@@ -52,7 +53,7 @@ async function migrate(db) {
   await db.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;');
   for (const name of [
     '20261216_digivated_v2', '20261217_digivated_v2_actions',
-    '20261218_digivated_v2_read', '20261219_digivated_v2_launch_quote', '20261221_digivated_v2_verify', '20261222_digivated_v2_own_clicks',
+    '20261218_digivated_v2_read', '20261219_digivated_v2_launch_quote', '20261221_digivated_v2_verify', '20261222_digivated_v2_own_clicks', '20261223_digivated_v2_verify_limits',
   ]) {
     await db.exec(await readFile(new URL('../supabase/migrations/' + name + '.sql', import.meta.url), 'utf8'));
   }
@@ -104,14 +105,29 @@ test('migrations, wallet, reviews, referrals and scheduled rewards run as Postgr
     assert.equal((await scores(second.id)).rating_count, 1);
     await assert.rejects(action('review', bob, { listing:second.id }), /another maker/);
     const reviewId = (await sql('SELECT id FROM feedback_reviews LIMIT 1'))[0].id;
-    const verify = actor => sql('SELECT digivated_v2_verify($1, $2) AS result', [actor, reviewId]).then(x => x[0].result);
+    const days = n => new Date(Date.now() - n * 86400000).toISOString();
+    const verify = (actor, id = reviewId, created = days(10)) =>
+      sql('SELECT digivated_v2_verify($1, $2, $3) AS result', [actor, id, created]).then(x => x[0].result);
     await assert.rejects(verify(alice), /own feedback/);
     await assert.rejects(verify(bob), /Other makers verify/);
     await assert.rejects(verify(carol), /Launch a product/);
     await sql("UPDATE listings SET status = 'active' WHERE id = $1", [third.id]);
+    await assert.rejects(verify(carol, reviewId, days(1)), /3 days old/);
+    await assert.rejects(verify(carol, reviewId, null), /3 days old/);
     assert.deepEqual(await verify(carol), { verified: 1, added: true });
     assert.deepEqual(await verify(carol), { verified: 1, added: false });
     assert.equal((await scores(first.id)).total_points, 13);
+    // Any two makers can verify at most two pieces of each other's feedback a month, both ways.
+    const extra = id => sql(`INSERT INTO feedback_reviews(reviewer_user_id, reviewer_listing_id, target_listing_id, rating, body)
+      VALUES ($1, $2, $3, 5, $4) RETURNING id`, [alice, first.id, id, 'x'.repeat(80)]).then(x => x[0].id);
+    const onFirst = await extra(first.id);
+    const onThird = await extra(third.id);
+    await verify(bob, onFirst);
+    await verify(bob, onThird);
+    assert.equal((await verify(bob, onThird)).added, false);
+    const bobReview = (await sql(`INSERT INTO feedback_reviews(reviewer_user_id, reviewer_listing_id, target_listing_id, rating, body)
+      VALUES ($1, $2, $3, 4, $4) RETURNING id`, [bob, second.id, third.id, 'y'.repeat(80)]))[0].id;
+    await assert.rejects(verify(alice, bobReview), /already verified each other/);
     const referralPurchase = await checkout(alice, 'boost', first.id, 100, 10, { visitor:'visitor-test' });
     await paid(referralPurchase, 'checkout:referred');
     assert.equal((await scores(second.id)).total_points, 17);
@@ -306,4 +322,14 @@ test('HTTP checkout, signed payment and snipe share the same persistent ledger',
     {name:'First product',status:'active',is_dofollow:true,total_points:10},
   ]);
   assert.equal((await db.query('SELECT wallet_points FROM digivated_v2_users WHERE id=$1',[bob])).rows[0].wallet_points,19);
+});
+
+test('visitors are identified by network range, not the exact address', () => {
+  assert.equal(networkPrefix('203.0.113.7'), '203.0.113.0/24');
+  assert.equal(networkPrefix('203.0.113.250'), '203.0.113.0/24');
+  assert.equal(networkPrefix('::ffff:203.0.113.9'), '203.0.113.0/24');
+  assert.equal(networkPrefix('2001:db8:abcd:12:aaaa:bbbb:cccc:dddd'), '2001:0db8:abcd:0012::/64');
+  assert.equal(networkPrefix('2001:db8::1'), '2001:0db8:0000:0000::/64');
+  assert.equal(networkPrefix('not an ip'), null);
+  assert.equal(networkPrefix(undefined), null);
 });
