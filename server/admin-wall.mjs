@@ -24,7 +24,7 @@ export async function adminWall({ env, params, db }) {
     ...counts,
   ]);
   if (result.error || totals.some(row => row.error)) {
-    throw new AdminError(503, 'The Wall listings could not load. Try refreshing.');
+    throw new AdminError(503, 'The Floor listings could not load. Try refreshing.');
   }
   const items = result.data ?? [];
   return {

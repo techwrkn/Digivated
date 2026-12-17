@@ -40,7 +40,7 @@ test('badge verification requires an actual anchor for the listing', () => {
   assert.equal(hasBadge('<a href="' + href + '-other">Link</a>', 'example'), false);
 });
 
-test('badges installed before The Wall still count for the imported listing', () => {
+test('badges installed before The Floor still count for the imported listing', () => {
   const legacy = '9992ff29-46ed-41e0-a5b8-a73dd20db5e7';
   const badge = '<a href="https://digivated.com/projects/listing/' + legacy + '" data-digivated-project="' + legacy + '">[ listed on Digivated ]</a>';
   assert.equal(hasBadge(badge, 'example', legacy), true);

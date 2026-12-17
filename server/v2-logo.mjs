@@ -1,4 +1,4 @@
-// Logos for new Wall listings are uploaded, never linked: the site only shows
+// Logos for new Floor listings are uploaded, never linked: the site only shows
 // images from itself and its Supabase project (img-src), and an uploaded copy
 // cannot change or disappear after review.
 import { randomUUID } from 'node:crypto';

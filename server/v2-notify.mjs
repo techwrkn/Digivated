@@ -1,4 +1,4 @@
-// The Wall's service updates: one in-app notification and one email per
+// The Floor's service updates: one in-app notification and one email per
 // event (queued, live, payment, expiring). Delivery is best effort and never
 // fails the request, payment or cron job that triggered it.
 import { renderEmail, sendEmail } from './email-layout.mjs';
@@ -23,32 +23,32 @@ export const WALL_MESSAGES = {
     key: 'queued:' + listing.id, verb: `is queued for ${day(listing.queue_release_date)}`, href: '/submit',
     subject: `${listing.name} is in the free queue`,
     title: 'You’re in the free queue',
-    paragraphs: [`${listing.name} goes live on The Wall on ${day(listing.queue_release_date)} (UTC). One free launch is released each day, in the order it was submitted.`],
+    paragraphs: [`${listing.name} goes live on The Floor on ${day(listing.queue_release_date)} (UTC). One free launch is released each day, in the order it was submitted.`],
     list: [instantTip], cta: { label: 'Open your listings', href: SITE + '/submit' },
   }),
   live: ({ listing }) => ({
-    key: 'live:' + listing.id, verb: 'is live on The Wall', href: page(listing),
-    subject: `${listing.name} is live on The Wall`,
+    key: 'live:' + listing.id, verb: 'is live on The Floor', href: page(listing),
+    subject: `${listing.name} is live on The Floor`,
     title: `${listing.name} is live`,
-    paragraphs: [`${listing.name} is now ranked on The Wall. Every point counts toward its place today and all-time.`],
+    paragraphs: [`${listing.name} is now ranked on The Floor. Every point counts toward its place today and all-time.`],
     list: listing.is_paid ? [] : [{ label: 'Free listing', note: 'Free listings stay up for 30 days. Instant Launch keeps yours permanently for $1.' }],
     cta: { label: 'View your listing', href: SITE + page(listing) }, after: [referralTip],
   }),
   expiring: ({ listing }) => ({
-    key: 'expiring:' + listing.id, verb: 'leaves The Wall in 3 days', href: '/submit',
-    subject: `${listing.name} leaves The Wall in 3 days`,
+    key: 'expiring:' + listing.id, verb: 'leaves The Floor in 3 days', href: '/submit',
+    subject: `${listing.name} leaves The Floor in 3 days`,
     title: 'Your free listing ends soon',
-    paragraphs: [`${listing.name} is a free listing, so it comes off The Wall on ${day(listing.free_expires_at)} (UTC).`, 'Instant Launch keeps it on The Wall permanently for $1, with 10 permanent points and a dofollow link.'],
+    paragraphs: [`${listing.name} is a free listing, so it comes off The Floor on ${day(listing.free_expires_at)} (UTC).`, 'Instant Launch keeps it on The Floor permanently for $1, with 10 permanent points and a dofollow link.'],
     cta: { label: 'Keep it for $1', href: SITE + '/submit' },
   }),
   payment: ({ listing, checkout }) => {
     const name = listing?.name || 'Your listing';
     const receipts = {
-      instant_launch: { verb: 'is live with Instant Launch', title: 'Instant Launch confirmed', body: `${name} is live on The Wall with 10 permanent points and a dofollow link. It won’t expire.` },
+      instant_launch: { verb: 'is live with Instant Launch', title: 'Instant Launch confirmed', body: `${name} is live on The Floor with 10 permanent points and a dofollow link. It won’t expire.` },
       boost: { verb: `gained ${plural(checkout.points, 'point')}`, title: 'Your boost is live', body: `${plural(checkout.points, 'point')} were added to ${name}. They count toward its rank today and all-time.` },
       wallet_topup: { verb: `${plural(checkout.points, 'point')} added to your wallet`, title: 'Your wallet is topped up', body: `${plural(checkout.points, 'point')} are in your wallet. Spend them in one click to overtake the listing just above yours, from 1 point.` },
       always_on_today: { verb: 'is now Always on Today', title: 'Always on Today is on', body: `${name} gets 1 permanent point every day at 00:01 UTC, so it always appears on Today, with a dofollow link. It renews monthly until you cancel.` },
-      sponsor_slot: { verb: 'has a sponsor slot', title: 'Your sponsor slot is booked', body: `${name} is in a sponsor slot above The Wall. It renews weekly until you cancel. Sponsors never change leaderboard ranks.` },
+      sponsor_slot: { verb: 'has a sponsor slot', title: 'Your sponsor slot is booked', body: `${name} is in a sponsor slot above The Floor. It renews weekly until you cancel. Sponsors never change leaderboard ranks.` },
       streak_freeze: { verb: 'your Discovery Streak is frozen for 7 days', title: 'Streak freeze added', body: 'Your Discovery Streak is protected for the next 7 days.' },
     };
     const receipt = receipts[checkout.kind];

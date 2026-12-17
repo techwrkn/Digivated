@@ -14,11 +14,11 @@ test.beforeEach(async ({ page }) => {
     return route.fulfill({json:{items:[],next:null,views:{},likes:{},counts:{}}});
   });
 });
-test('404 recovery uses The Wall and its main places',async({page})=>{
+test('404 recovery uses The Floor and its main places',async({page})=>{
   await page.goto(base+'/404');
   await expect(page.getByRole('heading',{name:'This page doesn’t exist'})).toBeVisible();
   await expect(page.locator('.wall-top')).toBeVisible();
-  await expect(page.locator('main').getByRole('link',{name:'Go to The Wall',exact:true})).toHaveAttribute('href','/');
+  await expect(page.locator('main').getByRole('link',{name:'Go to The Floor',exact:true})).toHaveAttribute('href','/');
   await expect(page.locator('main a[href="/submit"]').first()).toBeVisible();
 });
 

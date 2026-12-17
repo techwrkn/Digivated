@@ -1,5 +1,5 @@
-// The dashboard's "On The Wall" panel: wallet balance and the member's Wall
-// listings, from the same account view the Wall header uses.
+// The dashboard's "On The Floor" panel: wallet balance and the member's Wall
+// listings, from the same account view the Floor header uses.
 import { accountData, el, icon, number } from './v2-common.js';
 
 const panel = document.getElementById('dash-wall');

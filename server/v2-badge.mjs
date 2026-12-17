@@ -44,7 +44,7 @@ async function htmlPage(target, hops = 0) {
   });
 }
 
-// A badge links to the product's Wall page. Badges installed before The Wall
+// A badge links to the product's Wall page. Badges installed before The Floor
 // link to /projects/listing/<legacy id>; those still count for imported listings.
 const LEGACY_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function hasBadge(html, slug, legacyRef = null) {

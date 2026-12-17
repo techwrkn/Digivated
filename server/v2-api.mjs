@@ -239,7 +239,7 @@ export async function runCron(job) {
   return { checked };
 }
 
-// One-off, not scheduled: copies published Digivated projects onto The Wall.
+// One-off, not scheduled: copies published Digivated projects onto The Floor.
 // A dry run by default; add ?apply=1 to write. Needs the cron secret.
 export function handleImport(deps = {}) {
   return endpoint('GET', async req => {

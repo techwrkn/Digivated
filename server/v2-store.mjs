@@ -13,9 +13,9 @@ export class V2Error extends Error {
 }
 
 let client;
-// The Wall lives in the same Supabase project as Digivated accounts and the
+// The Floor lives in the same Supabase project as Digivated accounts and the
 // community, in its own tables. A dedicated pair of variables still wins when
-// set, so the Wall can be moved to a separate project without a code change.
+// set, so the Floor can be moved to a separate project without a code change.
 export function v2dbConfig(env = process.env) {
   const dedicated = env.DIGIVATED_V2_SUPABASE_URL || env.DIGIVATED_V2_SUPABASE_SECRET_KEY;
   const url = String((dedicated ? env.DIGIVATED_V2_SUPABASE_URL : env.COMMUNITY_SUPABASE_URL) || '').replace(/\/+$/, '');
@@ -28,7 +28,7 @@ export function v2dbConfig(env = process.env) {
 
 export function v2db(env = process.env) {
   const config = v2dbConfig(env);
-  if (!config) throw new V2Error(503, 'The Wall database is being connected.');
+  if (!config) throw new V2Error(503, 'The Floor database is being connected.');
   const { url, key } = config;
   if (env !== process.env) return makeClient(url, key);
   return client ??= makeClient(url, key);
@@ -44,7 +44,7 @@ export async function rows(query) {
     if (result.error.code === 'P0001') throw new V2Error(409, result.error.message);
     if (result.error.code === '23505') throw new V2Error(409, 'That listing name or review already exists.');
     console.error('Digivated v2 DB operation failed', result.error.code);
-    throw new V2Error(503, 'The Wall is temporarily unavailable.');
+    throw new V2Error(503, 'The Floor is temporarily unavailable.');
   }
   return result.data;
 }
@@ -54,7 +54,7 @@ export function action(db, operation, actor, input = {}) {
 }
 
 // A maker who launched without an account gets an automatic guest profile, and their
-// imported Wall listings belong to it. Once they sign in with the launch email and the
+// imported Floor listings belong to it. Once they sign in with the launch email and the
 // guest profile forwards to their account, hand those listings (and any Founding Maker
 // status) to the account. Safe to repeat: it moves nothing the second time.
 export async function moveGuestListings(db, guestId, accountId) {

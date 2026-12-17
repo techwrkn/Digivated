@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-for (const width of [375, 1440]) test(`Wall listings and legacy overview are separate at ${width}px`, async ({ page }) => {
+for (const width of [375, 1440]) test(`Floor listings and legacy overview are separate at ${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height: 900 });
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -27,7 +27,7 @@ for (const width of [375, 1440]) test(`Wall listings and legacy overview are sep
   await expect(page.getByRole('link', { name: /View listing:/ })).toHaveCount(0);
   await page.getByLabel('Listing name').fill('No match');
   await page.getByRole('button', { name: 'Search / Refresh' }).click();
-  await expect(page.getByText('No Wall listings match these filters.')).toBeVisible();
+  await expect(page.getByText('No Floor listings match these filters.')).toBeVisible();
   await page.getByRole('button', { name: 'Overview', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Legacy launch overview' })).toBeVisible();
   expect(errors).toEqual([]);

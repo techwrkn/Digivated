@@ -72,10 +72,10 @@ for (const viewport of viewports) {
     }
     test('public navigation and search controls work', async ({ page }) => {
       await ready(page, '/');
-      // The Wall: the claim form, the live board and the main sections are reachable.
+      // The Floor: the claim form, the live board and the main sections are reachable.
       await expect(page.locator('#claim')).toBeVisible();
       const product = page.locator('.wall-row h3 a[href^="/p/"]').first();
-      await expect(product, 'The Wall must load live listings').toBeVisible({ timeout: 8000 });
+      await expect(product, 'The Floor must load live listings').toBeVisible({ timeout: 8000 });
       for (const href of ['/daily', '/threads', '/news', '/tools']) await expect(page.locator(`a[href="${href}"]`).first()).toBeAttached();
       await page.goto((await product.getAttribute('href'))!);
       await expect(page.locator('h1').first()).toBeVisible();
@@ -139,7 +139,7 @@ test.describe('phone content guards', () => {
     expect(await page.locator('[data-link-item]').count(), '/tool-directory must list its tools').toBeGreaterThan(100);
     await expect(page.locator('.rl-card').first()).toBeVisible({ timeout: 8000 });
   });
-  test('product names on The Wall stay on readable lines', async ({ page }) => {
+  test('product names on The Floor stay on readable lines', async ({ page }) => {
     // A piece of text squeezed into a narrow column wraps onto several short lines ("Zipor" / "a").
     // Short names that fit on one line, and longer text that wraps across a wide line, are fine.
     const narrow = (selector: string) => page.locator(selector).evaluateAll(nodes => nodes
@@ -158,6 +158,6 @@ test.describe('phone content guards', () => {
       .map(node => (node.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 60)));
     await page.goto('/', { waitUntil: 'domcontentloaded', timeout: 15000 });
     await expect(page.locator('.wall-row h3 a[href^="/p/"]').first()).toBeVisible({ timeout: 8000 });
-    expect(await narrow('.wall-row h3 a'), 'product names on The Wall must not wrap into a narrow column').toEqual([]);
+    expect(await narrow('.wall-row h3 a'), 'product names on The Floor must not wrap into a narrow column').toEqual([]);
   });
 });

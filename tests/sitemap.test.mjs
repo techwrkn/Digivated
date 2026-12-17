@@ -60,7 +60,7 @@ test('sitemap lists public pages and drops private, redirected, and member-only 
     articlesVisible: false,
   });
   const locs = entries.map(entry => entry.loc);
-  // The old directory and Feedback Points pages forward to The Wall and pricing.
+  // The old directory and Feedback Points pages forward to The Floor and pricing.
   for (const path of ['/discover', '/projects', '/categories', '/points', '/winners']) assert.ok(!locs.includes('https://digivated.com' + path));
   assert.ok(locs.includes('https://digivated.com/daily'));
   assert.equal(locs.includes('https://digivated.com/invstr'), false);
@@ -126,7 +126,7 @@ test('dynamic sitemap reads public projects, creators, and news dates only', asy
     redisFactory: () => redis,
   });
   const locs = entries.map(entry => entry.loc);
-  // Directory projects and categories forward to The Wall, so they stay out of the sitemap.
+  // Directory projects and categories forward to The Floor, so they stay out of the sitemap.
   assert.equal(locs.includes('https://digivated.com/projects/fieldnotes'), false);
   assert.equal(locs.includes('https://digivated.com/projects/listing/project-two'), false);
   assert.ok(locs.includes('https://digivated.com/creator/ada'));

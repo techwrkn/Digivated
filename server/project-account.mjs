@@ -58,11 +58,11 @@ export async function ownedSubmissions(redis, account, secret) {
       const guest = await redis(['GET', guestLinkKey(row.id)]).catch(() => null);
       if (!guest) continue;
       await claimGuestMaker(redis, String(guest), account.id).catch(() => false);
-      // Their imported Wall listings follow the profile to the account.
+      // Their imported Floor listings follow the profile to the account.
       try {
         const profile = JSON.parse(await redis(['GET', `digivated:creator:profile:${guest}`]) || 'null');
         if (profile?.mergedInto === account.id && v2dbConfig()) await moveGuestListings(v2db(), String(guest), account.id);
-      } catch { /* The Wall can pick this up on the next visit. */ }
+      } catch { /* The Floor can pick this up on the next visit. */ }
     }
   }
   return owned;

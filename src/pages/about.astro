@@ -4,15 +4,15 @@ import '../styles/pages/content.css';
 import UiIcon from '../components/UiIcon.astro';
 import { contactEmail, contactEmailHref } from '../lib/contact.mjs';
 ---
-<Platform title="About The Wall, the indie leaderboard" description="Digivated runs The Wall, an open leaderboard for indie products: launch free or for $1, climb at $0.10 a point or earn points free. Ties go to earlier listings.">
+<Platform title="About The Floor, the indie leaderboard" description="Digivated runs The Floor, an open leaderboard for indie products: launch free or for $1, rise at $0.10 a point or earn points free. Ties go to earlier listings.">
   <article class="about-page" aria-labelledby="about-title">
     <header class="about-intro">
       <h1 id="about-title">About Digivated</h1>
-      <p>Digivated runs The Wall, an open leaderboard for indie products. Every place is earned or paid for in the open, at $0.10 a point.</p>
+      <p>Digivated runs The Floor, an open leaderboard for indie products. Every place is earned or paid for in the open, at $0.10 a point.</p>
     </header>
 
-    <dl data-loading class="about-facts" data-about-totals aria-label="The Wall at a glance">
-      <div><dt>Products on The Wall</dt><dd data-total="products">—</dd></div>
+    <dl data-loading class="about-facts" data-about-totals aria-label="The Floor at a glance">
+      <div><dt>Products on The Floor</dt><dd data-total="products">—</dd></div>
       <div><dt>Makers</dt><dd data-total="makers">—</dd></div>
       <div><dt>Points in play</dt><dd data-total="points">—</dd></div>
     </dl>
@@ -20,7 +20,7 @@ import { contactEmail, contactEmailHref } from '../lib/contact.mjs';
     <div class="about-sections">
       <section aria-labelledby="about-what">
         <h2 id="about-what"><span class="about-icon"><UiIcon name="layers" size={16}/></span>What Digivated is</h2>
-        <p>See <a href="/">The Wall</a>, today’s live leaderboard, or look back through the <a href="/daily">Daily Archive</a>. Each product has its own page with its points, reviews and a link to try it.</p>
+        <p>See <a href="/">The Floor</a>, today’s live leaderboard, or look back through the <a href="/daily">Daily Archive</a>. Each product has its own page with its points, reviews and a link to try it.</p>
         <p>Join a conversation in <a href="/threads">Threads</a>, catch up on <a href="/news">News</a> or meet the <a href="/community">makers</a>.</p>
         <p>New here? Start with <a href="/how-to-launch">How to launch</a> or check the <a href="/faq">FAQ</a>.</p>
       </section>
@@ -31,7 +31,7 @@ import { contactEmail, contactEmailHref } from '../lib/contact.mjs';
       </section>
 
       <section aria-labelledby="about-how">
-        <h2 id="about-how"><span class="about-icon"><UiIcon name="layers" size={16}/></span>How The Wall works</h2>
+        <h2 id="about-how"><span class="about-icon"><UiIcon name="layers" size={16}/></span>How The Floor works</h2>
         <p><a href="/submit">Submit your product</a> to the free queue, which releases one launch a day, or go live now with Instant Launch for $1. Products rank by points: Today LIVE counts today’s points and All-time counts every point. Ties go to the earlier listing.</p>
         <p>Points cost $0.10 each, and you can earn them free from referral visitors, verified reviews, your site badge and the Discovery Streak. See <a href="/pricing">pricing</a> and the <a href="/faq">FAQ</a>.</p>
       </section>
@@ -70,7 +70,7 @@ import { contactEmail, contactEmailHref } from '../lib/contact.mjs';
         if (values.some(value => !Number.isSafeInteger(value) || value < 0)) throw new Error('Invalid launch totals');
         counters.forEach((counter, index) => { counter.textContent = formatter.format(values[index]); });
       })
-      .catch(() => { stats.setAttribute('aria-label', 'Wall totals temporarily unavailable'); })
+      .catch(() => { stats.setAttribute('aria-label', 'Floor totals temporarily unavailable'); })
       .finally(() => stats.removeAttribute('data-loading'));
   }
 </script>

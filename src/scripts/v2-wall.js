@@ -208,7 +208,7 @@ function listingOffer(title, kind, text) {
     openAction(title, [
       el('p', {}, text),
       el('p', {}, 'Sponsor slots link to one of your live listings. Launch a product first.'),
-      el('a', { class: 'wall-btn wall-primary', href: '/#claim' }, 'Start a climb'),
+      el('a', { class: 'wall-btn wall-primary', href: '/#claim' }, 'Take a spot'),
     ]);
     return;
   }
@@ -219,7 +219,7 @@ function listingOffer(title, kind, text) {
     actionButton('Continue to checkout', () => buy(kind, { listing: picker.value, dofollow: follow.checked })),
   ].filter(Boolean));
 }
-const bookSponsor = () => listingOffer('Book a sponsor slot', 'sponsor_slot', 'A week at the top of The Wall for $3. Sponsors sit apart from the rankings and never change them.');
+const bookSponsor = () => listingOffer('Book a sponsor slot', 'sponsor_slot', 'A week at the top of The Floor for $3. Sponsors sit apart from the rankings and never change them.');
 get('[data-sponsor]').addEventListener('click', bookSponsor);
 
 /* ---------- Leaderboard ---------- */
@@ -492,7 +492,7 @@ async function fallback(load) {
   if (load !== generation) return;
   renderMini();
   if (!directory.length) {
-    status.replaceChildren(el('b', {}, 'The Wall is warming up.'), ' Live scores will appear here shortly. ', el('a', { href: '/projects' }, 'Browse the project directory →'));
+    status.replaceChildren(el('b', {}, 'The Floor is warming up.'), ' Live scores will appear here shortly. ', el('a', { href: '/projects' }, 'Browse the project directory →'));
     return;
   }
   setPulse(directory.length + (directory.length >= 25 ? '+' : '') + ' products listed', null);
@@ -519,7 +519,7 @@ async function loadLeaders() {
   get('[data-all-caption]').textContent = number(leaders.length) + (leadersFull ? '+' : '') + ' products · #1 costs ' + firstAll;
   get('[data-today-caption]').textContent = ' · #1 costs ' + firstToday;
   const clicks = leaders.reduce((sum, item) => sum + (Number(item.outbound_clicks) || 0), 0);
-  setPulse(number(leaders.length) + (leadersFull ? '+' : '') + ' on the Wall', clicks);
+  setPulse(number(leaders.length) + (leadersFull ? '+' : '') + ' on the Floor', clicks);
   renderCalculator();
 }
 
@@ -543,7 +543,7 @@ async function refresh({ append = false, quiet = false } = {}) {
     if (!status.hidden) {
       status.replaceChildren(...(mode === 'today'
         ? [el('b', {}, 'Nobody has scored today yet.'), ' The first point after midnight UTC takes #1. ']
-        : [el('b', {}, 'The Wall is open.'), ' Be the first product on it. ']),
+        : [el('b', {}, 'The Floor is open.'), ' Be the first product on it. ']),
       el('a', { href: '#claim' }, 'Claim #1 for $1 →'));
     }
     more.hidden = data.listings.length < 60;
@@ -611,7 +611,7 @@ const miniSteps = [...document.querySelectorAll('.wall-mini-steps li')];
 const miniLead = get('.wall-mini-lead');
 const leadText = [
   ['List it.', ' Free in the daily queue, or $1 to go live today.'],
-  ['Share your link.', ' Each visitor it brings is +1, and +5 if they buy a place.'],
+  ['Share your link.', ' Each visitor it brings is +1, and +5 if they make a purchase.'],
   ['Climb.', ' Points stack up and your row overtakes the one above.'],
 ];
 let demoRun = 0, demoVisible = false, demoIdle;

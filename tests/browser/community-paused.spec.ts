@@ -209,8 +209,8 @@ test('signed-in overview keeps launch details and profile within reach', async (
  await page.getByRole('tab', { name: 'Settings' }).click();
  await expect(page.getByRole('link', { name: 'Manage notifications' })).toHaveAttribute('href', '/notifications#notification-preferences');
  await page.locator('#account-submit-cta').click();
- // New products start on The Wall's submit form.
+ // New products start on The Floor's submit form.
  await expect(page).toHaveURL(/\/submit$/);
- await expect(page.getByRole('heading', { level: 1, name: /Start a climb/ })).toBeVisible();
+ await expect(page.getByRole('heading', { level: 1, name: /Take a spot/ })).toBeVisible();
  await expect(page.getByRole('textbox', { name: 'Website URL' })).toBeVisible();
 });

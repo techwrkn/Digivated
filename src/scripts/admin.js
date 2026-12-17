@@ -145,7 +145,7 @@ async function refreshWall(page = 1) {
   const params = new URLSearchParams(new FormData($('owner-wall-filters')));
   params.set('action', 'wall-listings'); params.set('page', String(page));
   more.disabled = true;
-  status.textContent = 'Loading Wall listings…';
+  status.textContent = 'Loading Floor listings…';
   try {
     const data = await api('?' + params.toString());
     if (request !== wallRequest || !state.csrf) return;
@@ -158,7 +158,7 @@ async function refreshWall(page = 1) {
     $('owner-wall-metrics').hidden = false;
     wallNext = data.next;
     more.hidden = !wallNext;
-    status.textContent = list.children.length ? '' : 'No Wall listings match these filters.';
+    status.textContent = list.children.length ? '' : 'No Floor listings match these filters.';
   } catch (error) {
     if (request === wallRequest) status.textContent = errorText(error);
   } finally {

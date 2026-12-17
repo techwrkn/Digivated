@@ -1,4 +1,4 @@
-// Copies Digivated's published projects onto The Wall. Safe to run more than
+// Copies Digivated's published projects onto The Floor. Safe to run more than
 // once: each project is keyed by its legacy id, and existing paid makers are
 // grandfathered as Founding Makers with 15 permanent points.
 import { projectPublic } from './admin-store.mjs';
@@ -65,7 +65,7 @@ export async function importLegacy({ write = false, redis = redisClient(), db = 
       let fields;
       try {
         fields = listingFields({
-          // Older directory slugs end in the record's UUID; the Wall uses the plain name.
+          // Older directory slugs end in the record's UUID; the Floor uses the plain name.
           slug: nameSlug(String(record.slug || item.name).replace(/-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i, ''), 64),
           name: item.name.slice(0, 70),
           tagline: String(item.description || item.name).replace(/\s+/g, ' ').trim().slice(0, 130),

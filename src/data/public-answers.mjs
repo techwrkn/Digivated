@@ -1,6 +1,6 @@
 // Answers used by the FAQ page, its FAQPage schema, the launch guide and llms-full.txt.
 // Keep each answer as plain text so the visible sentence and the schema stay the same.
-// The Wall's rules are the source of truth in AGENTS.md.
+// The Floor's rules are the source of truth in AGENTS.md.
 export const WALL = Object.freeze({
   pointCents: 10, instantLaunchCents: 100, instantPoints: 10, freeDays: 30,
   packs: [[200, 20], [500, 55], [1000, 120]], alwaysOnCents: 300, sponsorCents: 300, sponsorDofollowCents: 200, freezeCents: 50,
@@ -10,16 +10,16 @@ export const faq = [
   {
     id: 'what-is',
     question: 'What is Digivated?',
-    answer: 'Digivated is The Wall: an open leaderboard for indie products. Every place is earned or paid for in the open at $0.10 a point, ties go to the earlier listing, and sponsors never change ranks. Digivated also runs Threads for maker discussions, a News digest and free tools.',
+    answer: 'Digivated is The Floor: an open leaderboard for indie products. Every place is earned or paid for in the open at $0.10 a point, ties go to the earlier listing, and sponsors never change ranks. Digivated also runs Threads for maker discussions, a News digest and free tools.',
   },
   {
     id: 'free-place',
     question: 'Where can I launch a startup, side project, or AI tool for free?',
-    answer: 'Submit it to The Wall on Digivated and join the free queue. One free launch goes live each day, in the order it was submitted, and stays on The Wall for 30 days.',
+    answer: 'Submit it to The Floor on Digivated and join the free queue. One free launch goes live each day, in the order it was submitted, and stays on The Floor for 30 days.',
   },
   {
     id: 'how-ranked',
-    question: 'How are products ranked on The Wall?',
+    question: 'How are products ranked on The Floor?',
     answer: 'By points. Today LIVE ranks the points a product gained today and All-time ranks its total. When two products tie, the one listed first stays ahead. Each day’s Today board is frozen at midnight UTC in the Daily Archive.',
   },
   {
@@ -78,7 +78,7 @@ export const launchSteps = [
   { id: 'account', title: 'Create a free account', body: 'Sign up with Google or email. Your email stays private.' },
   { id: 'submit', title: 'Submit your product', body: 'Add the name, website, a one-line tagline, a category and a logo file (PNG, JPG or WebP). The description is optional.' },
   { id: 'plan', title: 'Choose free or Instant Launch', body: 'Join the free queue, which releases one launch a day, or pay $1 for Instant Launch: live now, 10 permanent points and a dofollow link.' },
-  { id: 'live', title: 'Go live on The Wall', body: 'Free launches go live in queue order just after midnight UTC and stay for 30 days. Instant Launch listings stay permanently.' },
+  { id: 'live', title: 'Go live on The Floor', body: 'Free launches go live in queue order just after midnight UTC and stay for 30 days. Instant Launch listings stay permanently.' },
   { id: 'climb', title: 'Climb', body: 'Share your referral link, review other products, add your badge and keep your Discovery Streak. Buy points at $0.10 each when you want to move faster.' },
 ];
 
@@ -86,7 +86,7 @@ export const launchStepLinks = [
   ['/login?mode=signup&next=%2Fsubmit', 'Create an account'],
   ['/submit', 'Submit a product'],
   ['/pricing', 'Pricing'],
-  ['/', 'The Wall'],
+  ['/', 'The Floor'],
   ['/daily', 'Daily Archive'],
   ['/dashboard', 'Dashboard'],
   ['/threads', 'Threads'],

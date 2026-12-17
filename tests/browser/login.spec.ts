@@ -9,7 +9,7 @@ test('login entry point exposes sign-in and sign-up email flows', async ({ page 
   await loginLink.click();
   await expect(page).toHaveURL(/\/login\/?$/);
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
-  await page.getByRole('link', { name: 'See The Wall' }).click();
+  await page.getByRole('link', { name: 'See The Floor' }).click();
   await expect(page).toHaveURL(/127\.0\.0\.1:4321\/$/);
   await expect(page.locator('#claim')).toBeVisible();
   await page.goto('http://127.0.0.1:4321/login');
@@ -84,7 +84,7 @@ test('verified account keeps notifications, menu, welcome, and sign-out usable a
   });
   await page.route('**/api/notifications?action=list', route => route.fulfill({ json: { items: [] } }));
   await page.route('**/api/feedback-points?action=me', route => route.fulfill({ json: { total: 12, week: 4 } }));
-  // Every page uses The Wall's header now; account details live on the dashboard.
+  // Every page uses The Floor's header now; account details live on the dashboard.
   await page.goto('http://127.0.0.1:4321/dashboard');
   await expect(page.locator('#account-state')).toContainText(`You're logged in as ${email}.`);
   await expect(page.locator('#creator-profile-link')).toHaveAttribute('href', `/creator?id=${user.id}`);
@@ -94,7 +94,7 @@ test('verified account keeps notifications, menu, welcome, and sign-out usable a
   await expect(page.getByRole('button', { name: 'Retry loading projects' })).toBeVisible();
   submissionsAvailable = true;
   await page.getByRole('button', { name: 'Retry loading projects' }).click();
-  // Members without directory projects get a dashboard focused on The Wall.
+  // Members without directory projects get a dashboard focused on The Floor.
   await expect(page.locator('#dash-directory')).toBeHidden();
   await page.setViewportSize({ width: 320, height: 900 });
   let releaseProfile!: () => void;
@@ -132,7 +132,7 @@ test('verified account keeps notifications, menu, welcome, and sign-out usable a
   await settings.getByRole('button', { name: 'Email me a reset link' }).click();
   await expect(settings.getByText('Check your inbox', { exact: false })).toBeVisible();
   expect(resetEmail).toBe(email);
-  // Dashboard pages use The Wall's header: wallet, notifications and the menu stay in reach.
+  // Dashboard pages use The Floor's header: wallet, notifications and the menu stay in reach.
   await expect(page.locator('.wall-top [data-wallet]')).toBeVisible();
   await expect(page.locator('.wall-top .wall-menu-trigger')).toBeVisible();
 
@@ -174,7 +174,7 @@ test('verified account keeps notifications, menu, welcome, and sign-out usable a
   await activityAlerts.click();
   await expect(notificationSettings.getByRole('status')).toHaveText('Preferences saved.');
   await expect(emailAlerts).toBeDisabled();
-  await expect(notificationSettings.getByText('Wall updates always arrive.')).toBeVisible();
+  await expect(notificationSettings.getByText('Floor updates always arrive.')).toBeVisible();
   await activityAlerts.click();
   await expect(emailAlerts).toBeEnabled();
   await expect(emailAlerts).toBeChecked();
@@ -274,7 +274,7 @@ for (const width of [390, 1440]) test(`a maker can polish a scheduled launch wit
   await expect(card.locator('[data-submission-state]')).toHaveText('Scheduled');
 });
 
-for (const width of [390,1440]) test(`Start a climb is easy to reach and opens the claim form at ${width}px`,async({page})=>{
+for (const width of [390,1440]) test(`Take a spot is easy to reach and opens the claim form at ${width}px`,async({page})=>{
   await page.setViewportSize({width,height:900});
   await page.goto('http://127.0.0.1:4321/threads');
   const mobile=width<=640;
@@ -283,11 +283,11 @@ for (const width of [390,1440]) test(`Start a climb is easy to reach and opens t
     await expect(page.locator('.wall-top .wall-submit-link')).toBeHidden();
     await page.getByRole('button',{name:'Open navigation'}).click();
     const menu=page.getByRole('navigation',{name:'Mobile navigation'});
-    await expect(menu.getByRole('link',{name:'Start a climb'})).toHaveAttribute('href','/#claim');
-    await menu.getByRole('link',{name:'Start a climb'}).click();
+    await expect(menu.getByRole('link',{name:'Take a spot'})).toHaveAttribute('href','/#claim');
+    await menu.getByRole('link',{name:'Take a spot'}).click();
   } else {
     const button=page.locator('.wall-top .wall-submit-link');
-    await expect(button).toHaveAccessibleName('Start a climb');
+    await expect(button).toHaveAccessibleName('Take a spot');
     await expect(button).toHaveAttribute('href','/#claim');
     await button.focus();
     await page.keyboard.press('Enter');

@@ -71,7 +71,7 @@ async function render() {
     reviewForm.hidden = item.owned;
     showReviews(reviews);
   } catch (error) {
-    status.replaceChildren(error.status === 503 ? 'Live product pages open with the Wall. ' : error.message + ' ', el('a', { href: '/' }, 'Back to the Wall →'));
+    status.replaceChildren(error.status === 503 ? 'Live product pages open with the Floor. ' : error.message + ' ', el('a', { href: '/' }, 'Back to the Floor →'));
   }
 }
 

@@ -91,7 +91,7 @@ test('site schema resolves, describes search, and matches FAQ answers', () => {
   walk(data);
   for (const id of referenced) assert.ok(defined.has(id), id);
   const website = graph.find(node => node['@type'] === 'WebSite');
-  // The directory search page was retired with The Wall, so no SearchAction points at a redirect.
+  // The directory search page was retired with The Floor, so no SearchAction points at a redirect.
   assert.equal(website.potentialAction, undefined);
   const questions = graph.find(node => node['@type'] === 'FAQPage').mainEntity;
   assert.deepEqual(questions.map(item => item.name), faq.map(item => item.question));

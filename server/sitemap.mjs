@@ -111,7 +111,7 @@ export function buildSitemapEntries({
     if (!threadSlug.test(thread?.slug || '') || ['new', 'thread'].includes(thread.slug)) continue;
     remember(pages, `/threads/${thread.slug}`, thread.lastActivityAt || thread.updatedAt || thread.createdAt || '');
   }
-  // The Wall: each live product page and each frozen daily leaderboard.
+  // The Floor: each live product page and each frozen daily leaderboard.
   for (const listing of wallListings) {
     if (!threadSlug.test(listing?.slug || '')) continue;
     remember(pages, `/p/${listing.slug}`, listing.launched_at || listing.created_at || '');
@@ -323,7 +323,7 @@ export async function collectSitemapEntries({ resources = [], env = process.env,
   const dynamic = env?.SUBMISSIONS_REDIS_REST_URL && env?.SUBMISSIONS_REDIS_REST_TOKEN
     ? await loadDynamicSitemapSources(env, redisFactory)
     : fetcher ? await loadPublishedSiteSources(fetcher) : { projects: [], creators: [], liveResources: [], newsUpdatedAt: '' };
-  // Directory projects and categories now forward to The Wall, which lists its own /p/ pages.
+  // Directory projects and categories now forward to The Floor, which lists its own /p/ pages.
   return buildSitemapEntries({ resources, articlesVisible: resourceArticlesVisible, ...dynamic, projects: [], categories: [], ...await loadWallSitemapSources(env) });
 }
 

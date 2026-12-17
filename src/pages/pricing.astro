@@ -5,9 +5,9 @@ const money = (cents: number) => `$${(cents / 100).toFixed(2).replace(/\.00$/, '
 const questions = faq.filter(item => ['price', 'free-place', 'earn-points', 'how-ranked', 'backlink'].includes(item.id));
 const offer = (name: string, cents: number, description: string) => ({ '@type': 'Offer', name, price: (cents / 100).toFixed(2), priceCurrency: 'USD', description });
 const schema = [{
-  '@type': 'OfferCatalog', '@id': 'https://digivated.com/pricing#offers', name: 'The Wall pricing',
+  '@type': 'OfferCatalog', '@id': 'https://digivated.com/pricing#offers', name: 'The Floor pricing',
   itemListElement: [
-    offer('Free listing', 0, `Joins the daily launch queue and stays on The Wall for ${WALL.freeDays} days.`),
+    offer('Free listing', 0, `Joins the daily launch queue and stays on The Floor for ${WALL.freeDays} days.`),
     offer('Instant Launch', WALL.instantLaunchCents, `Goes live today with ${WALL.instantPoints} permanent points, a dofollow link and no expiry.`),
     ...WALL.packs.map(([cents, points]) => offer(`${points} point wallet pack`, cents, `${points} points to spend on any listing.`)),
     offer('Always on Today', WALL.alwaysOnCents, 'Keeps a listing on the Today LIVE board. Billed monthly.'),
@@ -15,9 +15,9 @@ const schema = [{
   ],
 }];
 ---
-<Wall title="Pricing: list free, go live for $1, climb at $0.10" section="pricing" faq={questions} schema={schema}
-  description={`List free, go live today for ${money(WALL.instantLaunchCents)}, and climb at ${money(WALL.pointCents)} a point. Wallet packs start at ${money(WALL.packs[0][0])} and larger packs add bonus points. No subscription.`}>
-  <header class="wall-page-title"><a href="/">← The Wall</a><h1>Pricing<span>.</span></h1><p>Every place on The Wall is earned or paid for in the open. Free gets you on the board; a dollar gets you there today.</p></header>
+<Wall title="Pricing: list free, go live for $1, rise at $0.10" section="pricing" faq={questions} schema={schema}
+  description={`List free, go live today for ${money(WALL.instantLaunchCents)}, and rise at ${money(WALL.pointCents)} a point. Wallet packs start at ${money(WALL.packs[0][0])} and larger packs add bonus points. No subscription.`}>
+  <header class="wall-page-title"><a href="/">← The Floor</a><h1>Pricing<span>.</span></h1><p>Every place on The Floor is earned or paid for in the open. Free gets you on the board; a dollar gets you there today.</p></header>
 
   <div class="wall-price-grid">
     <section class="wall-price-card" aria-labelledby="price-free">
@@ -47,7 +47,7 @@ const schema = [{
         {WALL.packs.map(([cents, points]) => <li>{money(cents)} wallet pack: {points} points</li>)}
         <li>Spend them on any listing, any time</li>
       </ul>
-      <a class="wall-btn" href="/">See The Wall</a>
+      <a class="wall-btn" href="/">See The Floor</a>
     </section>
   </div>
 

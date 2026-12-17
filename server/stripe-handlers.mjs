@@ -73,7 +73,7 @@ export function makeStripeWebhookHandler(deps = {}) {
       if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return send(405, { error: 'Method not allowed.' }); }
       const env = deps.env || process.env;
       const cfg = stripeConfig(env);
-      // The Wall's purchases arrive on this same endpoint, so the signature is
+      // The Floor's purchases arrive on this same endpoint, so the signature is
       // checked whenever the webhook secret exists, even with plan sales off.
       const secret = cfg.enabled ? cfg.webhookSecret
         : /^whsec_[A-Za-z0-9]{16,200}$/.test(env.STRIPE_WEBHOOK_SECRET || '') ? env.STRIPE_WEBHOOK_SECRET : '';

@@ -34,7 +34,7 @@ export function breadcrumbItems(path, currentName, canonicalUrl) {
   if (path.startsWith('/resources/')) items.push({ name: 'Tools', item: `${SITE}/tools` });
   if (path.startsWith('/threads/') && path !== '/threads') items.push({ name: 'Threads', item: `${SITE}/threads` });
   if (path.startsWith('/daily/')) items.push({ name: 'Daily Archive', item: `${SITE}/daily` });
-  if (path.startsWith('/p/')) items.push({ name: 'The Wall', item: `${SITE}/` });
+  if (path.startsWith('/p/')) items.push({ name: 'The Floor', item: `${SITE}/` });
   items.push({ name: currentName, item: canonicalUrl });
   return items;
 }
@@ -77,7 +77,7 @@ export function siteSchema({
       alternateName: ['Digivated.com', 'digivated'],
       url: `${SITE}/`,
       logo: brandImage,
-      description: 'Digivated runs The Wall, an open leaderboard for indie products where every place is earned or paid for in the open at $0.10 a point.',
+      description: 'Digivated runs The Floor, an open leaderboard for indie products where every place is earned or paid for in the open at $0.10 a point.',
       email: contactEmail,
       sameAs: [...socialProfiles, 'https://www.producthunt.com/products/digivated'],
       contactPoint: [{
@@ -93,7 +93,7 @@ export function siteSchema({
       name: 'Digivated',
       alternateName: 'Digivated.com',
       url: `${SITE}/`,
-      description: 'The indie leaderboard: launch free or for $1, climb at $0.10 a point, or earn points free.',
+      description: 'The indie leaderboard: launch free or for $1, rise at $0.10 a point, or earn points free.',
       publisher: { '@type': 'Organization', '@id': ORG_ID },
       inLanguage: 'en',
     },

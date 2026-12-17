@@ -118,7 +118,7 @@ test('Products works while the creator’s posts are still loading', async ({ pa
  try {
   await expect(page.locator('#creator-public-status')).toHaveText('Loading posts…');
   await page.getByRole('button', { name: 'Products', exact: true }).click();
-  await expect(page.locator('#creator-public-status')).toHaveText('No products on The Wall yet.');
+  await expect(page.locator('#creator-public-status')).toHaveText('No products on The Floor yet.');
  } finally {
   releasePosts();
  }

@@ -9,8 +9,8 @@ import MakerNavigation from '../components/MakerNavigation.astro';
 import SettingsMasthead from '../components/SettingsMasthead.astro';
 import '../styles/pages/account.css';
 ---
-<Platform width="wide" title="Dashboard" description="Your Digivated dashboard: your listings on The Wall, your wallet, your profile and your settings.">
-  <header class="page-intro fl-dash-intro"><div><h1 id="dash-title">Dashboard</h1><p class="lede" id="dash-lede">Your listings on The Wall, your wallet, your profile and your settings.</p></div></header>
+<Platform width="wide" title="Dashboard" description="Your Digivated dashboard: your listings on The Floor, your wallet, your profile and your settings.">
+  <header class="page-intro fl-dash-intro"><div><h1 id="dash-title">Dashboard</h1><p class="lede" id="dash-lede">Your listings on The Floor, your wallet, your profile and your settings.</p></div></header>
   <section class="project-account-card fl-dash" aria-label="Project account">
     <p id="account-state" class="fl-status" role="status" aria-live="polite">Checking your sign-in…</p>
     <form id="account-password-reset" class="login-panel fl-card fl-form fl-panel-pad" hidden>
@@ -21,7 +21,7 @@ import '../styles/pages/account.css';
       <input id="account-confirm-password" name="confirmation" type="password" autocomplete="new-password" minlength="10" required/>
       <button class="button primary" type="submit">Save new password</button>
     </form>
-    <div id="account-sign-in" class="account-actions fl-card fl-panel-pad fl-empty" hidden><p class="dash-signin-lede">Track your listings, points and wallet in one place.</p><div class="fl-actions"><a class="button primary" href="/login">Log in or sign up</a><a class="fl-btn" href="/">See The Wall</a></div>
+    <div id="account-sign-in" class="account-actions fl-card fl-panel-pad fl-empty" hidden><p class="dash-signin-lede">Track your listings, points and wallet in one place.</p><div class="fl-actions"><a class="button primary" href="/login">Log in or sign up</a><a class="fl-btn" href="/">See The Floor</a></div>
       <div class="dash-preview" aria-hidden="true">
         <p class="dash-preview-label">Your dashboard, once you launch</p>
         <div class="dash-preview-stats"><div><span>Wallet</span><b>55 pts</b></div><div><span>Queued</span><b>1</b></div><div><span>Live</span><b>1</b></div></div>
@@ -43,22 +43,22 @@ import '../styles/pages/account.css';
       <section class="dash-start" id="dash-start" aria-labelledby="dash-start-title" hidden>
         <div class="dash-start-head"><h2 id="dash-start-title">Get started</h2><span class="dash-start-count" data-start-count></span><button type="button" class="dash-start-hide" data-start-dismiss aria-label="Hide the getting started checklist"><UiIcon name="close" size={16}/></button></div>
         <ol class="dash-start-steps">
-          <li data-start-step="launch"><span class="dash-start-check" aria-hidden="true"><UiIcon name="check" size={14}/></span><span class="dash-start-copy"><a href="/submit">Put your product on The Wall</a><small>Join the free queue, or go live now for $1.</small></span><span class="sr-only" data-start-state>Not done</span></li>
-          <li data-start-step="live"><span class="dash-start-check" aria-hidden="true"><UiIcon name="check" size={14}/></span><span class="dash-start-copy"><a href="/submit">Go live and start climbing</a><small>Free launches go live in queue order, one a day.</small></span><span class="sr-only" data-start-state>Not done</span></li>
+          <li data-start-step="launch"><span class="dash-start-check" aria-hidden="true"><UiIcon name="check" size={14}/></span><span class="dash-start-copy"><a href="/submit">Put your product on The Floor</a><small>Join the free queue, or go live now for $1.</small></span><span class="sr-only" data-start-state>Not done</span></li>
+          <li data-start-step="live"><span class="dash-start-check" aria-hidden="true"><UiIcon name="check" size={14}/></span><span class="dash-start-copy"><a href="/submit">Go live and start moving up</a><small>Free launches go live in queue order, one a day.</small></span><span class="sr-only" data-start-state>Not done</span></li>
           <li data-start-step="feedback"><span class="dash-start-check" aria-hidden="true"><UiIcon name="check" size={14}/></span><span class="dash-start-copy"><a href="/">Review other products to earn points</a><small>Each verified review adds 2 points to your listing.</small></span><span class="sr-only" data-start-state>Not done</span></li>
         </ol>
       </section>
       <MakerNavigation/>
       <section id="account-panel-projects" role="tabpanel" aria-labelledby="account-tab-projects" class="fl-tabpanel">
         <section class="dash-wall" id="dash-wall" aria-labelledby="dash-wall-title" hidden>
-          <div class="dash-section-head"><h2 id="dash-wall-title">On The Wall</h2></div>
+          <div class="dash-section-head"><h2 id="dash-wall-title">On The Floor</h2></div>
           <dl class="dash-wall-stats">
             <div><dt>Wallet</dt><dd><span data-wall-stat="wallet">0</span> pts</dd><button class="dash-wall-topup" type="button" data-wall-topup>Top up</button></div>
             <div><dt>Live</dt><dd data-wall-stat="live">0</dd></div>
             <div><dt>Queued</dt><dd data-wall-stat="queued">0</dd></div>
           </dl>
           <ul class="dash-wall-list" data-wall-listings></ul>
-          <p class="dash-wall-empty" data-wall-empty hidden>Nothing on The Wall yet. <a href="/submit">Submit your product</a> to join the free queue, or launch instantly for $1.</p>
+          <p class="dash-wall-empty" data-wall-empty hidden>Nothing on The Floor yet. <a href="/submit">Submit your product</a> to join the free queue, or launch instantly for $1.</p>
         </section>
         <h2 id="account-submissions-title" class="sr-only">My submissions</h2>
         <div id="dash-directory">
@@ -71,13 +71,13 @@ import '../styles/pages/account.css';
         <div class="dash-browser-note" id="dash-browser-note" hidden>
           <span class="dash-link-icon" aria-hidden="true"><UiIcon name="eye" size={18}/></span>
           <div class="dash-browser-copy"><strong>You’re here as a Browser</strong><p>Leave feedback to earn points. Ready to launch? Switch to Maker in Profile.</p></div>
-          <div class="dash-browser-actions"><a class="dash-section-action" href="/">Explore The Wall</a><a class="dash-browser-link" href="/threads">Discussions</a></div>
+          <div class="dash-browser-actions"><a class="dash-section-action" href="/">Explore The Floor</a><a class="dash-browser-link" href="/threads">Discussions</a></div>
         </div>
         <div class="dash-section-head"><h2>Directory projects</h2></div>
         <div id="account-submissions" aria-live="polite"><p class="fl-status dash-loading">Loading your projects…</p></div>
         </div>
         <div class="dash-link-grid">
-        <a class="dash-link-card" href="/"><span class="dash-link-icon"><UiIcon name="chart" size={18}/></span><span><strong>The Wall</strong><small>See today’s and all-time ranks.</small></span></a>
+        <a class="dash-link-card" href="/"><span class="dash-link-icon"><UiIcon name="chart" size={18}/></span><span><strong>The Floor</strong><small>See today’s and all-time ranks.</small></span></a>
         <a class="dash-link-card" href="/daily"><span class="dash-link-icon"><UiIcon name="calendar" size={18}/></span><span><strong>Daily Archive</strong><small>Each day’s final standings.</small></span></a>
         <a class="dash-link-card" href="/pricing#price-points"><span class="dash-link-icon" data-status-icon><UiIcon name="sparkle" size={18}/></span><span><strong>How points work</strong><small>Buy at $0.10 or earn them free.</small></span></a>
         </div>
@@ -176,7 +176,7 @@ import '../styles/pages/account.css';
           <section class="account-setting-group" aria-labelledby="account-email-title">
             <header><h3 id="account-email-title"><span class="account-setting-icon" aria-hidden="true"><UiIcon name="bell" size={16}/></span>Email and alerts</h3></header>
             <div class="account-setting-row" role="group" aria-labelledby="account-notifications-title">
-              <div class="account-setting-copy"><h4 id="account-notifications-title">Notifications</h4><p>Choose which alerts you get in the app and by email. Wall updates about your listings and payments always arrive.</p></div>
+              <div class="account-setting-copy"><h4 id="account-notifications-title">Notifications</h4><p>Choose which alerts you get in the app and by email. Floor updates about your listings and payments always arrive.</p></div>
               <div class="account-setting-actions">
                 <a class="button primary" href="/notifications#notification-preferences">Manage notifications <UiIcon name="arrow" size={16}/></a>
                 <a class="account-setting-link" href="/notifications#notification-activity">View recent activity</a>

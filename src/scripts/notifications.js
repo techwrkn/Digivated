@@ -60,7 +60,7 @@ function render() {
     empty.append(title,copy); list.append(empty); return;
   }
   const kind = item => item.type === 'wall' ? 'wall' : item.type === 'feedback' || item.type === 'reply' ? 'feedback' : item.type === 'upvote' ? 'votes' : 'system';
-  const groups = filter === 'unread' ? [['', shown]] : [['The Wall', shown.filter(item => kind(item) === 'wall')], ['Feedback', shown.filter(item => kind(item) === 'feedback')], ['Votes', shown.filter(item => kind(item) === 'votes')], ['System', shown.filter(item => kind(item) === 'system')]];
+  const groups = filter === 'unread' ? [['', shown]] : [['The Floor', shown.filter(item => kind(item) === 'wall')], ['Feedback', shown.filter(item => kind(item) === 'feedback')], ['Votes', shown.filter(item => kind(item) === 'votes')], ['System', shown.filter(item => kind(item) === 'system')]];
   for (const [heading, group] of groups) {
     if (!group.length) continue;
     if (heading && groups.some(([, other]) => other !== group && other.length)) { const h = document.createElement('h3'); h.className = 'notifications-group'; h.textContent = heading; list.append(h); }

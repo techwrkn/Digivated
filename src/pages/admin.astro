@@ -21,7 +21,7 @@ import UiIcon from '../components/UiIcon.astro';
 
   <div class="owner-workspace-main">
     <nav class="owner-tabs" aria-label="Dashboard sections">
-      <button type="button" data-owner-panel="wall" aria-pressed="true"><UiIcon name="layers" size={17}/><span>The Wall</span></button>
+      <button type="button" data-owner-panel="wall" aria-pressed="true"><UiIcon name="layers" size={17}/><span>The Floor</span></button>
       <button type="button" data-owner-panel="overview" aria-pressed="false"><UiIcon name="grid" size={17}/><span>Overview</span></button>
       <button type="button" data-kind="accounts" aria-pressed="false"><UiIcon name="profile" size={17}/><span>Accounts</span></button>
       <button type="button" data-kind="submission" aria-pressed="false"><UiIcon name="layers" size={17}/><span>Legacy submissions</span><b class="owner-nav-count" data-nav-count="pending" hidden></b></button>
@@ -38,7 +38,7 @@ import UiIcon from '../components/UiIcon.astro';
     <section id="owner-overview" hidden aria-labelledby="owner-overview-title">
       <header class="owner-section-heading">
         <div><h2 id="owner-overview-title">Legacy launch overview</h2><p id="owner-overview-updated">Loading…</p></div>
-        <div class="owner-heading-actions"><button class="button" id="owner-overview-refresh" type="button">Refresh</button><button class="button" type="button" id="owner-quick-review">Review legacy projects</button><button class="button primary" type="button" id="owner-open-wall">Open The Wall</button></div>
+        <div class="owner-heading-actions"><button class="button" id="owner-overview-refresh" type="button">Refresh</button><button class="button" type="button" id="owner-quick-review">Review legacy projects</button><button class="button primary" type="button" id="owner-open-wall">Open The Floor</button></div>
       </header>
       <p id="owner-overview-status" class="owner-inline-status" role="status" aria-live="polite"></p>
       <div class="owner-metrics">
@@ -70,8 +70,8 @@ import UiIcon from '../components/UiIcon.astro';
 
     <section id="owner-wall" aria-labelledby="owner-wall-title">
       <header class="owner-section-heading">
-        <div><h2 id="owner-wall-title" tabindex="-1">The Wall</h2><p>Monitor current listings, launch dates, badges, and points.</p></div>
-        <a class="button" href="/">View The Wall</a>
+        <div><h2 id="owner-wall-title" tabindex="-1">The Floor</h2><p>Monitor current listings, launch dates, badges, and points.</p></div>
+        <a class="button" href="/">View The Floor</a>
       </header>
       <div class="owner-metrics" id="owner-wall-metrics" hidden>
         <button class="owner-metric" type="button" data-wall-filter="active"><span>Live</span><strong></strong></button>
@@ -80,7 +80,7 @@ import UiIcon from '../components/UiIcon.astro';
         <button class="owner-metric" type="button" data-wall-filter="deleted"><span>Removed</span><strong></strong></button>
       </div>
       <form id="owner-wall-filters" class="owner-toolbar">
-        <label class="owner-search-field">Listing name<input id="owner-wall-search" name="search" type="search" maxlength="100" placeholder="Search The Wall"/></label>
+        <label class="owner-search-field">Listing name<input id="owner-wall-search" name="search" type="search" maxlength="100" placeholder="Search The Floor"/></label>
         <label>Listing status<select id="owner-wall-filter" name="status">
           <option value="">All statuses</option><option value="active">Live</option><option value="queued">Queued</option><option value="paused">Paused</option><option value="deleted">Removed</option>
         </select></label>

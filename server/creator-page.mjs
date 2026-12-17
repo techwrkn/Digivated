@@ -78,7 +78,7 @@ export function makeCreatorPageHandler(deps = {}) {
             }
           }
         }
-        // Not claimed: a name that already has a profile page still resolves, so every @ shown on The Wall opens somewhere.
+        // Not claimed: a name that already has a profile page still resolves, so every @ shown on The Floor opens somewhere.
         if (/^[a-z0-9][a-z0-9-]{0,80}$/.test(handle.replace(/_/g, '-')) && (deps.redis || env.SUBMISSIONS_REDIS_REST_URL)) {
           const redis = deps.redis || redisClient(env);
           const index = await loadCreatorSlugMap(redis);

@@ -9,7 +9,7 @@ const filters = [
 const sponsorSlots = Array.from({ length: 10 }, (_, index) => index + 1);
 ---
 <Wall title="The indie leaderboard" section="wall" wide
-  description="Digivated is the indie leaderboard. List free, go live for $1, and climb with points bought at $0.10 or earned free from reviews, referrals and badges.">
+  description="Digivated is the indie leaderboard. List free, go live for $1, and rise with points bought at $0.10 or earned free from reviews, referrals and badges.">
   <section class="wall-hero" aria-labelledby="wall-title">
     <div class="wall-hero-intro">
       <p class="wall-pulse" data-pulse>
@@ -19,7 +19,7 @@ const sponsorSlots = Array.from({ length: 10 }, (_, index) => index + 1);
         <span data-pulse-extra>$0.10 a point</span>
         <a href="/daily" data-pulse-archive>archive <span aria-hidden="true">↗</span></a>
       </p>
-      <h1 id="wall-title">The indie leaderboard.<span>Buy your rank for dimes, <em>or earn it.</em></span></h1>
+      <h1 id="wall-title">The indie leaderboard.<span>Earn your spot, <em>or speed it up.</em></span></h1>
       <p class="wall-hero-description">A public ranking of independent products. List for <b class="wall-c-free">free</b> and earn your place, or buy points at <b class="wall-c-bought">$0.10 = 1 point</b>. Every visitor your link brings adds <b class="wall-c-earned">+1</b>, or <b class="wall-c-earned">+5</b> if they buy a place.</p>
 
       <form class="wall-claim" id="claim" action="/submit" method="get" data-claim novalidate>
@@ -59,17 +59,17 @@ const sponsorSlots = Array.from({ length: 10 }, (_, index) => index + 1);
       <span class="wall-mini-tag" aria-hidden="true">+30 pts for a site badge</span>
       <div class="wall-mini-card">
         <header class="wall-mini-head">
-          <h2 id="wall-mini-title"><span class="wall-live-dot" aria-hidden="true"></span>The Wall</h2>
-          <span data-mini-caption>how a climb moves</span>
+          <h2 id="wall-mini-title"><span class="wall-live-dot" aria-hidden="true"></span>The Floor</h2>
+          <span data-mini-caption>how ranks move</span>
         </header>
-        <p class="wall-mini-lead"><b>Share your link.</b> Each visitor it brings is +1, and +5 if they buy a place.</p>
+        <p class="wall-mini-lead"><b>Share your link.</b> Each visitor it brings is +1, and +5 if they make a purchase.</p>
         <ol class="wall-mini-list" data-mini-list>
           {[1, 2, 3, 4, 5].map(n => <li class="wall-mini-row is-skeleton" aria-hidden="true"><span class="wall-mini-rank">#{n}</span><span class="wall-icon"></span><span class="wall-mini-body"><i></i><i></i></span></li>)}
         </ol>
         <ol class="wall-mini-steps">
           <li><span>1</span><b>List it, even free</b><small>$0 or $1 live today</small></li>
           <li class="is-active"><span>2</span><b>Share your link</b><small><em class="wall-c-earned">+1</em> per visitor, +5 if one buys</small></li>
-          <li><span>3</span><b>Climb to #1</b><small><em class="wall-c-bought">1 pt</em> per $0.10, never expires</small></li>
+          <li><span>3</span><b>Reach #1</b><small><em class="wall-c-bought">1 pt</em> per $0.10, never expires</small></li>
         </ol>
       </div>
     </aside>

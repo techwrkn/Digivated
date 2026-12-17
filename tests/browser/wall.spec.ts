@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
-// Current public layout: The Wall shell, its light and dark themes, the live
-// visitor pill, the cookie notice and the animated "how a climb moves" preview.
+// Current public layout: The Floor shell, its light and dark themes, the live
+// visitor pill, the cookie notice and the animated "how ranks move" preview.
 const base = 'http://127.0.0.1:4321';
 const listings = [['Fieldnotes', 42], ['Shippy', 30], ['Noro', 18], ['Tamefile', 14], ['Zipora', 9], ['Arogo', 6]].map(([name, points], i) => ({
   id: 'wall-' + i, slug: String(name).toLowerCase(), name, tagline: 'An indie tool', url: 'https://example.com', logo_url: null,
@@ -20,7 +20,7 @@ async function mockWall(page: Page) {
 
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
-for (const width of [320, 390, 1440]) test(`The Wall home fits and explains the climb at ${width}px`, async ({ page }) => {
+for (const width of [320, 390, 1440]) test(`The Floor home fits and explains the rise at ${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height: 900 });
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -149,7 +149,7 @@ test('the cookie notice is small, explains itself and remembers the choice', asy
   await expect(notice).toBeHidden();
 });
 
-test('pricing describes The Wall offers only', async ({ page }) => {
+test('pricing describes The Floor offers only', async ({ page }) => {
   await page.goto(base + '/pricing');
   await expect(page.getByRole('heading', { level: 1, name: /Pricing/ })).toBeVisible();
   const main = page.locator('main');

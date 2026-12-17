@@ -260,7 +260,7 @@ else (async()=>{
  status.textContent = postsStatus;
  const projectTitle = document.getElementById('creator-projects-title');
  const list=document.getElementById('creator-projects');
- // The maker's products on The Wall: rank, points and a link to each product page.
+ // The maker's products on The Floor: rank, points and a link to each product page.
  for(const product of products){const slug=String(product.slug||'');if(!/^[a-z0-9][a-z0-9-]{0,79}$/.test(slug))continue;
  const article=document.createElement('article');article.className='creator-project creator-wall-product';
  const link=document.createElement('a');link.className='creator-project-main';link.href='/p/'+slug;
@@ -282,7 +282,7 @@ else (async()=>{
      list.hidden = !projectsShown;
      projectTitle.hidden = !projectsShown || !products.length;
      status.textContent = projectsShown
-       ? (products.length ? `${products.length} product${products.length === 1 ? '' : 's'} on The Wall` : 'No products on The Wall yet.')
+       ? (products.length ? `${products.length} product${products.length === 1 ? '' : 's'} on The Floor` : 'No products on The Floor yet.')
        : postsStatus;
    });
    tab.disabled = false;

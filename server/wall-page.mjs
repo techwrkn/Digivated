@@ -43,8 +43,8 @@ function setHead(html, { title, description, canonical, schema, indexable }) {
 }
 
 export function renderProductPage(html, product) {
-  if (!product) return setHead(html, { title: 'Product not found · Digivated', description: 'This product is not on The Wall.', canonical: `${origin}/`, indexable: false })
-    .replace(/(<p\b[^>]*data-product-status[^>]*>)[^<]*(<\/p>)/, (_, open, close) => `${open}This product isn’t on The Wall. <a href="/">Browse The Wall →</a>${close}`);
+  if (!product) return setHead(html, { title: 'Product not found · Digivated', description: 'This product is not on The Floor.', canonical: `${origin}/`, indexable: false })
+    .replace(/(<p\b[^>]*data-product-status[^>]*>)[^<]*(<\/p>)/, (_, open, close) => `${open}This product isn’t on The Floor. <a href="/">Browse The Floor →</a>${close}`);
   const canonical = `${origin}/p/${product.slug}`;
   const name = String(product.name || '').trim();
   const tagline = String(product.tagline || '').trim();
@@ -75,14 +75,14 @@ export function renderProductPage(html, product) {
 
 export function renderArchivePage(html, date, snapshot) {
   const canonical = `${origin}/daily/${date}`;
-  if (!snapshot) return setHead(html, { title: `No snapshot for ${date} · Digivated`, description: 'Daily Today LIVE leaderboards from The Wall.', canonical, indexable: false })
+  if (!snapshot) return setHead(html, { title: `No snapshot for ${date} · Digivated`, description: 'Daily Today LIVE leaderboards from The Floor.', canonical, indexable: false })
     .replace(/(<p\b[^>]*data-archive-status[^>]*>)[^<]*(<\/p>)/, (_, open, close) => `${open}No snapshot was recorded for ${escapeHtml(date)}.${close}`);
   const ranked = Array.isArray(snapshot.rankings) ? snapshot.rankings.filter(item => item && validSlug(item.slug)) : [];
   const top = ranked.slice(0, 3).map((item, index) => `#${index + 1} ${item.name}`).join(', ');
   const title = `Top indie products on ${date}`;
   const description = trimText(ranked.length
-    ? `The Wall’s Today LIVE leaderboard for ${date} UTC, frozen at midnight: ${top}.`
-    : `The Wall’s Today LIVE leaderboard for ${date} UTC. No products earned points that day.`, 160);
+    ? `The Floor’s Today LIVE leaderboard for ${date} UTC, frozen at midnight: ${top}.`
+    : `The Floor’s Today LIVE leaderboard for ${date} UTC. No products earned points that day.`, 160);
   const schema = siteSchema({ path: `/daily/${date}`, title, description, canonicalUrl: canonical, pageType: 'CollectionPage', breadcrumb: date, showBreadcrumb: true, socialProfiles });
   if (ranked.length) schema['@graph'].push({
     '@type': 'ItemList', '@id': `${canonical}#list`, name: title, numberOfItems: ranked.length,

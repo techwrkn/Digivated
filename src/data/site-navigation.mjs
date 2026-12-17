@@ -1,7 +1,7 @@
 // One navigation, shared by the desktop sidebar and the phone drawer.
 // Each entry: [href, label, icon] (icons from src/lib/line-icons.mjs).
 export const primaryLinks = [
-  ['/', 'The Wall', 'launches'],
+  ['/', 'The Floor', 'launches'],
   ['/daily', 'Daily Archive', 'calendar'],
   ['/threads', 'Threads', 'threads'],
   ['/news', 'News', 'news'],

@@ -185,7 +185,7 @@ if(state){
    updateOverview();
    list.replaceChildren();
    // Directory projects come from the original launch flow. New products go on
-   // The Wall, so members without any keep a dashboard focused on it.
+   // The Floor, so members without any keep a dashboard focused on it.
    const directory=document.getElementById('dash-directory');
    if(directory)directory.hidden=!submissions.length;
    if(!submissions.length){

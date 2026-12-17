@@ -15,7 +15,7 @@ await writeFile('server/generated/discover.html',await readFile('dist/discover/i
 await writeFile('server/generated/categories.html',await readFile('dist/categories/index.html'));
 await writeFile('server/generated/category.html',await readFile('dist/category-template/index.html'));
 await rm('dist/category-template',{recursive:true});
-// The Wall's product and daily pages are filled in by api/wall-page; the bare templates are not public pages.
+// The Floor's product and daily pages are filled in by api/wall-page; the bare templates are not public pages.
 await writeFile('server/generated/wall-product.html',await readFile('dist/wall-product/index.html'));
 await writeFile('server/generated/wall-archive.html',await readFile('dist/wall-archive/index.html'));
 if (process.env.VERCEL === '1') { await rm('dist/wall-product',{recursive:true}); await rm('dist/wall-archive',{recursive:true}); }

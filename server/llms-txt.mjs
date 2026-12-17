@@ -6,21 +6,21 @@ const link = path => path === '/' ? `${ORIGIN}/` : `${ORIGIN}${path}`;
 
 const money = cents => `$${(cents / 100).toFixed(2).replace(/\.00$/, '')}`;
 const packs = WALL.packs.map(([cents, points]) => `${money(cents)} for ${points}`).join(', ');
-const pricing = `Listing is free through the daily launch queue; a free listing stays on The Wall for ${WALL.freeDays} days. Instant Launch is ${money(WALL.instantLaunchCents)}: it goes live today with ${WALL.instantPoints} permanent points, a dofollow link and no expiry. Extra points cost ${money(WALL.pointCents)} each. Wallet packs: ${packs} points. Always on Today is ${money(WALL.alwaysOnCents)} a month. Sponsor slots are ${money(WALL.sponsorCents)} a week, plus ${money(WALL.sponsorDofollowCents)} for a dofollow link. A streak freeze is ${money(WALL.freezeCents)}. Stripe handles checkout.`;
+const pricing = `Listing is free through the daily launch queue; a free listing stays on The Floor for ${WALL.freeDays} days. Instant Launch is ${money(WALL.instantLaunchCents)}: it goes live today with ${WALL.instantPoints} permanent points, a dofollow link and no expiry. Extra points cost ${money(WALL.pointCents)} each. Wallet packs: ${packs} points. Always on Today is ${money(WALL.alwaysOnCents)} a month. Sponsor slots are ${money(WALL.sponsorCents)} a week, plus ${money(WALL.sponsorDofollowCents)} for a dofollow link. A streak freeze is ${money(WALL.freezeCents)}. Stripe handles checkout.`;
 
 const pages = [
-  ['/', 'The Wall', 'The indie leaderboard. Today LIVE ranks points gained today; All-time ranks total points. Ties go to the earlier listing. Sponsors are labeled and never change ranks.'],
+  ['/', 'The Floor', 'The indie leaderboard. Today LIVE ranks points gained today; All-time ranks total points. Ties go to the earlier listing. Sponsors are labeled and never change ranks.'],
   ['/submit', 'Submit a product', `List a product free in the launch queue, or go live today for ${money(WALL.instantLaunchCents)} with ${WALL.instantPoints} permanent points and a dofollow link. A logo upload is required.`],
   ['/daily', 'Daily Archive', 'Each day’s Today LIVE leaderboard, frozen at midnight UTC. Each date has its own page at /daily/YYYY-MM-DD.'],
-  ['/how-to-launch', 'How to launch', 'The steps to create an account, submit a product, choose free or Instant Launch, and climb The Wall.'],
+  ['/how-to-launch', 'How to launch', 'The steps to create an account, submit a product, choose free or Instant Launch, and move up The Floor.'],
   ['/pricing', 'Pricing', pricing],
-  ['/badges', 'Embed badge', 'One plain link to a product page on The Wall. A verified badge earns 30 points while it stays live; older Digivated badges still count.'],
+  ['/badges', 'Embed badge', 'One plain link to a product page on The Floor. A verified badge earns 30 points while it stays live; older Digivated badges still count.'],
   ['/community', 'Makers', 'Find and follow makers and browsers by name or what they build.'],
   ['/threads', 'Threads', 'Community discussions for makers. Search uses /threads?q=.'],
   ['/tools', 'Tools', 'A curated list of tools and sites for designers, makers and founders. Visitors can upvote a link.'],
   ['/news', 'News', 'Short summaries of AI, tech, markets, security and indie building news. Each item links to its original publisher.'],
   ['/resources/guides', 'Guides', 'Short guides for makers, when articles are published.'],
-  ['/about', 'About', 'What Digivated is, how The Wall ranks products, who runs the site, and the editorial policy.'],
+  ['/about', 'About', 'What Digivated is, how The Floor ranks products, who runs the site, and the editorial policy.'],
   ['/faq', 'FAQ', 'Direct answers about free listings, points, pricing, the Daily Archive, badges and links to a product site.'],
   ['/invstr', 'For investors', 'A page that embeds the Invstr market dashboard.'],
   ['/privacy', 'Privacy', 'What Digivated collects, who handles it, and how to delete an account.'],
@@ -40,7 +40,7 @@ export function renderLlmsTxt() {
   const lines = [
     '# Digivated',
     '',
-    '> Digivated is The Wall, an open leaderboard for indie products. Makers list a product free or go live today for $1, then climb with points bought at $0.10 each or earned free through verified reviews, referrals and badges. Each day’s leaderboard is frozen at midnight UTC in the Daily Archive.',
+    '> Digivated is The Floor, an open leaderboard for indie products. Makers list a product free or go live today for $1, then climb with points bought at $0.10 each or earned free through verified reviews, referrals and badges. Each day’s leaderboard is frozen at midnight UTC in the Daily Archive.',
     '',
     'Digivated (https://digivated.com) publishes this site. Product pages are written by the makers who submit them. News items summarize and link to their original publishers. Digivated does not promise traffic, rankings or sales.',
     '',
@@ -66,7 +66,7 @@ export function renderLlmsTxt() {
     '## More detail',
     '',
     `- [Full description](${ORIGIN}/llms-full.txt): the same facts, plus the FAQ and the launch steps`,
-    `- [Sitemap](${ORIGIN}/sitemap.xml): public URLs, including live Wall products, daily snapshots, threads and news pages`,
+    `- [Sitemap](${ORIGIN}/sitemap.xml): public URLs, including live Floor products, daily snapshots, threads and news pages`,
     '',
   ];
   return lines.join('\n');

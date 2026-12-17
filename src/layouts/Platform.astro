@@ -7,7 +7,7 @@ import { socialProfiles } from '../data/site-navigation.mjs';
 import { sectionNames, siteSchema } from '../lib/site-schema.mjs';
 const { title = 'Tech. AI. Markets. What’s next.', description = 'Discover independent projects, useful tools, and the people building them on Digivated.', canonicalPath, noindex = false, showBreadcrumb = true, faq = [], rail, width = 'content' } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-// Every page shares The Wall's header, footer and theme. Account pages get roomier spacing.
+// Every page shares The Floor's header, footer and theme. Account pages get roomier spacing.
 const accountShell = ['/dashboard', '/notifications', '/emails', '/login', '/saved'].includes(path);
 const wideShell = width === 'wide' || path === '/discover' || path === '/categories' || path.startsWith('/categories/') || path === '/projects' || path === '/community' || path.startsWith('/community/') || path === '/category-template';
 const breadcrumb = sectionNames[path] || title;

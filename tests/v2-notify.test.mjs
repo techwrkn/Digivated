@@ -48,11 +48,11 @@ test('a Wall event notifies and emails the confirmed owner exactly once', async 
   assert.deepEqual(first, { notified: true, emailed: true });
   assert.deepEqual(await notifyWallEvent(db(), 'live', { listing: { ...listing, status: 'active' } }, { redis, env, fetcher }), { notified: false, emailed: false });
   assert.equal(items.length, 1);
-  assert.deepEqual([items[0].type, items[0].href, items[0].actor, items[0].verb], ['wall', '/p/pocketlog', 'Pocketlog', 'is live on The Wall']);
+  assert.deepEqual([items[0].type, items[0].href, items[0].actor, items[0].verb], ['wall', '/p/pocketlog', 'Pocketlog', 'is live on The Floor']);
   assert.equal(sent.length, 1);
   assert.equal(sent[0].url, 'https://api.resend.com/emails');
   assert.deepEqual(sent[0].body.to, ['maker@example.com']);
-  assert.equal(sent[0].body.subject, 'Pocketlog is live on The Wall');
+  assert.equal(sent[0].body.subject, 'Pocketlog is live on The Floor');
   assert.equal(sent[0].key, `digivated-wall-live-${listing.id}`);
   // The founder signature ends every email, in HTML and plain text.
   assert.match(sent[0].body.html, /techwrk-avatar\.png/);

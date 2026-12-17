@@ -152,7 +152,7 @@ export const handlePayment = endpoint('POST', async req => {
   return applyWallEvent(event, config);
 });
 
-// Records a verified Stripe event against the Wall. Every write is keyed by a
+// Records a verified Stripe event against the Floor. Every write is keyed by a
 // unique source_ref in the database, so Stripe retries are harmless.
 export async function applyWallEvent(event, config = paymentConfig()) {
   if (event.livemode !== config.live) throw new V2Error(400, 'Wrong Stripe mode.');

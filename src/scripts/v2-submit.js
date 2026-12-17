@@ -10,7 +10,7 @@ const plan = document.querySelector('[data-climb-plan]');
 const BOOST_KEY = 'digivated:climb-boost';
 let pending;
 
-// The Wall's calculator passes the extra points needed for the chosen rank.
+// The Floor's calculator passes the extra points needed for the chosen rank.
 const requested = Number(query.get('boost'));
 if (Number.isInteger(requested) && requested >= 10 && requested <= 10000) {
   try { sessionStorage.setItem(BOOST_KEY, String(requested)); } catch { /* Storage can be unavailable. */ }
@@ -26,7 +26,7 @@ function showPlan() {
   const instantChoice = new FormData(form).get('launch') === 'instant';
   plan.hidden = !extra || !instantChoice;
   if (!plan.hidden) {
-    plan.replaceChildren(el('b', {}, 'Your climb · ' + money(100 + extra * 10)),
+    plan.replaceChildren(el('b', {}, 'Your spot · ' + money(100 + extra * 10)),
       ' $1 launch now, then add ' + number(extra) + ' points (' + money(extra * 10) + ') from Your listings once it goes live.');
   }
 }
@@ -164,7 +164,7 @@ void api('/api/wall?view=queue').then(({date}) => {
   if (date) form.querySelector('[data-queue-date]').textContent = 'Next free release ' + date + ' UTC.';
 }).catch(() => {});
 
-// Makers without an @handle are offered one before they launch. It shows beside their products on The Wall.
+// Makers without an @handle are offered one before they launch. It shows beside their products on The Floor.
 (async () => {
   const card = document.querySelector('[data-claim-profile]');
   const claim = card?.querySelector('[data-claim-form]');

@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-// @handles: chosen at sign-up, claimed from the submit page, shown on The Wall and on the profile.
+// @handles: chosen at sign-up, claimed from the submit page, shown on The Floor and on the profile.
 const base = 'http://127.0.0.1:4321';
 const userId = '4ad90c9b-5666-482d-899c-d0d3ef41ee46';
 
@@ -114,7 +114,7 @@ test('makers who already have a handle are not asked again', async ({ page }) =>
   await expect(page.locator('[data-claim-profile]')).toBeHidden();
 });
 
-test('The Wall shows each maker as an avatar and @handle that opens their profile', async ({ page }) => {
+test('The Floor shows each maker as an avatar and @handle that opens their profile', async ({ page }) => {
   const listing = (name: string, i: number, maker: object) => ({
     id: 'w' + i, slug: name.toLowerCase(), name, tagline: 'An indie tool', url: 'https://example.com', logo_url: null, rank: i + 1,
     total_points: 20 - i, today_points: 1, purchased: 10, earned: 4, subscription: 0, badge: 0, status: 'active', owned: false, category_slug: 'ai', maker,

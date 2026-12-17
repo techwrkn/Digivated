@@ -15,7 +15,7 @@ const TITLES = {
   upvote: 'You received new upvotes',
   launch: 'A launch you follow is live',
   award: 'Your launch made the weekly podium',
-  wall: 'Update on The Wall',
+  wall: 'Update on The Floor',
 };
 const RETENTION_SECONDS = 90 * 86400;
 export const notificationPreferencesKey = id => `digivated:notifications:preferences:${id}`;
@@ -285,8 +285,8 @@ export async function notifyLaunchScheduled(redis, record) {
     JSON.stringify(item),now,id,RETENTION_SECONDS,0,`${marker}:`]) === 1;
 }
 
-// The Wall's service updates (queued, live, payments, expiry) are always
-// delivered, once per key, like approvals. Links stay inside the Wall.
+// The Floor's service updates (queued, live, payments, expiry) are always
+// delivered, once per key, like approvals. Links stay inside the Floor.
 const WALL_LINK = /^\/(?:p\/[a-z0-9]+(?:-[a-z0-9]+)*|submit|dashboard)(?:#[a-z0-9-]{1,40})?$/;
 export async function notifyWall(redis, { recipientId, key, name, verb, href } = {}) {
   if (!UUID.test(recipientId || '') || !/^[a-z0-9:_-]{1,120}$/.test(key || '') || !WALL_LINK.test(href || '')) return false;

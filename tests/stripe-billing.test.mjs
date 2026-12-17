@@ -309,7 +309,7 @@ test('Wall purchases share the existing Stripe webhook without touching plan sal
   assert.equal((await invoke(wrong, { headers: { 'stripe-signature': sign(wall) }, body: wall })).status, 400);
 });
 
-test('the Wall reuses the existing Stripe keys and Supabase project unless dedicated ones are set', async () => {
+test('the Floor reuses the existing Stripe keys and Supabase project unless dedicated ones are set', async () => {
   const { paymentConfig } = await import('../server/v2-payments.mjs');
   const { v2dbConfig } = await import('../server/v2-store.mjs');
   assert.equal(paymentConfig({ ...env, VERCEL_ENV: 'preview' }).webhook, whsec);

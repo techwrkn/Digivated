@@ -1,7 +1,7 @@
 // Shared layout for transactional emails and the weekly digest.
 // Tables and inline styles keep the hierarchy intact in older email clients.
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
-// The Wall's palette: ink on white, hairline dividers, one blue accent.
+// The Floor's palette: ink on white, hairline dividers, one blue accent.
 const SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
 const MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,'Courier New',monospace";
 const HOME = 'https://digivated.com/';

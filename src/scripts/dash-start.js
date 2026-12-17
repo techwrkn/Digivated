@@ -1,5 +1,5 @@
 // "Get started" checklist on the dashboard. Reads only what the page already shows
-// (project totals, the Wall panel and the header's points count), so it adds no requests.
+// (project totals, the Floor panel and the header's points count), so it adds no requests.
 const box = document.getElementById('dash-start');
 const signedIn = document.getElementById('account-signed-in');
 const totals = document.getElementById('launch-totals');

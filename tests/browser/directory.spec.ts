@@ -125,7 +125,7 @@ test('the retired Rankings route redirects and is absent from the sitemap', asyn
   expect(await sitemap.text()).not.toContain('https://digivated.com/rankings');
 });
 
-test('the Wall header keeps Submit reachable in a short viewport', async ({ page }) => {
+test('the Floor header keeps Submit reachable in a short viewport', async ({ page }) => {
   await page.setViewportSize({ width: 1120, height: 430 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(base + '/badges');
