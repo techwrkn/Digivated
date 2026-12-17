@@ -158,3 +158,25 @@ test('pricing describes The Wall offers only', async ({ page }) => {
   await expect(main).not.toContainText(/Founding member|\$3 Starter|Pro plan/i);
   for (const json of await page.locator('script[type="application/ld+json"]').allTextContents()) expect(() => JSON.parse(json)).not.toThrow();
 });
+
+test('the claim box presents free and paid equally, with Free in green', async ({ page }) => {
+  await mockWall(page);
+  await page.goto(base + '/');
+  const foot = page.locator('[data-claim-foot]');
+  await expect(foot).toContainText('Free listing is always available');
+  await expect(foot).not.toContainText('One-time payment');
+  const green = (selector: string) => page.locator(selector).first().evaluate(node => getComputedStyle(node).color);
+  expect(await green('.wall-launch-modes .wall-c-free')).toBe('rgb(16, 154, 98)');
+  expect(await green('[data-claim-foot] .wall-c-free')).toBe('rgb(16, 154, 98)');
+  await page.locator('.wall-launch-modes input[value=free]').check({ force: true });
+  await expect(foot).toContainText('Free listings are nofollow');
+  await expect(foot.locator('.wall-c-free')).toHaveText('Free');
+});
+
+test('the header wordmark keeps its capital D', async ({ page }) => {
+  await mockWall(page);
+  await page.goto(base + '/');
+  const box = await page.locator('svg.logo').first().boundingBox();
+  expect(box && box.width).toBeGreaterThan(100);
+  await expect(page.locator('svg.logo').first()).toHaveAttribute('aria-label', 'Digivated');
+});

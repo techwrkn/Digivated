@@ -86,13 +86,14 @@ function renderCalculator() {
   if (instant()) {
     cta.textContent = rank && boost ? 'Claim ' + rankText + ' for ' + price(paid) : 'Claim for ' + price(paid);
     summary.textContent = 'Live today with ' + number(points) + ' permanent points and a dofollow link.';
-    foot.textContent = boost
-      ? '$1 launch, then a ' + number(boost) + '-point boost (' + price(boost * 10) + '). Points never expire.'
-      : 'One-time payment. Points never expire.';
+    foot.replaceChildren(boost
+      ? '$1 launch, then a ' + number(boost) + '-point boost (' + price(boost * 10) + '). Points never expire. '
+      : 'Paid places start at $1 and points never expire. ',
+      el('b', { class: 'wall-c-free' }, 'Free'), ' listing is always available.');
   } else {
     cta.textContent = 'Join the free queue';
     summary.textContent = quote?.date ? 'Next free release · ' + formatDay(quote.date) + ' UTC' : 'Launch on the next open day.';
-    foot.textContent = 'Free listings are nofollow and stay up for 30 days. Upgrade to $1 anytime.';
+    foot.replaceChildren(el('b', { class: 'wall-c-free' }, 'Free'), ' listings are nofollow and stay up for 30 days. Upgrade to $1 anytime.');
   }
   claim.classList.toggle('is-free', !instant());
   renderMini();

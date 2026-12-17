@@ -27,7 +27,7 @@ const sponsorSlots = Array.from({ length: 10 }, (_, index) => index + 1);
           <fieldset class="wall-launch-modes">
             <legend class="wall-skip">Launch type</legend>
             <label><input type="radio" name="launch" value="instant" checked/><span>Paid · from $1</span></label>
-            <label><input type="radio" name="launch" value="free"/><span>Free · <i data-free-label>queue</i></span></label>
+            <label><input type="radio" name="launch" value="free"/><span><b class="wall-c-free">Free</b> · <i data-free-label>queue</i></span></label>
           </fieldset>
           <p class="wall-claim-hint" data-launch-summary>Live today with 10 permanent points and a dofollow link.</p>
         </div>
@@ -50,7 +50,7 @@ const sponsorSlots = Array.from({ length: 10 }, (_, index) => index + 1);
           <input id="wall-launch-url" name="url" type="url" autocomplete="url" maxlength="1024" placeholder="yourproduct.com" inputmode="url"/>
           <button type="submit" class="wall-btn wall-primary wall-claim-cta" data-launch-cta>Claim for $1</button>
         </div>
-        <p class="wall-claim-foot" data-claim-foot>One-time payment. Points never expire.</p>
+        <p class="wall-claim-foot" data-claim-foot>Paid places start at $1 and points never expire. <b class="wall-c-free">Free</b> listing is always available.</p>
       </form>
       <p class="wall-live wall-live-hero" data-wall-live hidden><span class="wall-live-dot" aria-hidden="true"></span><span><b data-site-online>0</b> active now</span><span class="wall-live-sep" aria-hidden="true">·</span><span><b data-site-visits>0</b> site visits</span></p>
     </div>

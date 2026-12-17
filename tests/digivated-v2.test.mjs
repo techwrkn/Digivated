@@ -52,7 +52,7 @@ async function migrate(db) {
   await db.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;');
   for (const name of [
     '20261216_digivated_v2', '20261217_digivated_v2_actions',
-    '20261218_digivated_v2_read', '20261219_digivated_v2_launch_quote',
+    '20261218_digivated_v2_read', '20261219_digivated_v2_launch_quote', '20261221_digivated_v2_verify',
   ]) {
     await db.exec(await readFile(new URL('../supabase/migrations/' + name + '.sql', import.meta.url), 'utf8'));
   }
@@ -97,6 +97,15 @@ test('migrations, wallet, reviews, referrals and scheduled rewards run as Postgr
     assert.equal((await scores(first.id)).total_points, 12);
     assert.equal((await scores(second.id)).rating_count, 1);
     await assert.rejects(action('review', bob, { listing:second.id }), /another maker/);
+    const reviewId = (await sql('SELECT id FROM feedback_reviews LIMIT 1'))[0].id;
+    const verify = actor => sql('SELECT digivated_v2_verify($1, $2) AS result', [actor, reviewId]).then(x => x[0].result);
+    await assert.rejects(verify(alice), /own feedback/);
+    await assert.rejects(verify(bob), /Other makers verify/);
+    await assert.rejects(verify(carol), /Launch a product/);
+    await sql("UPDATE listings SET status = 'active' WHERE id = $1", [third.id]);
+    assert.deepEqual(await verify(carol), { verified: 1, added: true });
+    assert.deepEqual(await verify(carol), { verified: 1, added: false });
+    assert.equal((await scores(first.id)).total_points, 13);
     const referralPurchase = await checkout(alice, 'boost', first.id, 100, 10, { visitor:'visitor-test' });
     await paid(referralPurchase, 'checkout:referred');
     assert.equal((await scores(second.id)).total_points, 17);

@@ -8,9 +8,32 @@ const reviewForm = get('[data-review-form]');
 const badgeForm = get('[data-badge-form]');
 let item;
 
+// A small tap from another maker confirms the feedback is genuine; the first one earns its author +1.
+function verifyButton(review) {
+  const label = count => '✓ ' + (count ? 'Verified · ' + count : 'Verify');
+  const button = el('button', { type: 'button', class: 'wall-verify', 'aria-pressed': String(review.verified_by_me),
+    title: review.mine ? 'Other makers can verify your feedback' : 'Confirm this feedback is genuine (+1 point for its author)' }, label(review.verified));
+  button.disabled = review.verified_by_me || review.mine || item?.owned;
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    try {
+      const result = await api('/api/reviews', { auth: true, body: { verify: review.id } });
+      button.textContent = label(result.verified);
+      button.setAttribute('aria-pressed', 'true');
+    } catch (error) {
+      button.disabled = false;
+      button.title = error.message || 'Could not verify right now.';
+      button.textContent = '✓ Verify';
+      get('[data-review-message]').textContent = error.message || 'Could not verify right now.';
+    }
+  });
+  return button;
+}
+
 function showReviews(reviews) {
   get('[data-reviews]').replaceChildren(...(reviews.length ? reviews.map(review => el('li', { class: 'wall-review' },
     el('strong', {}, '★ ' + review.rating + ' / 5'), el('time', { datetime: review.created_at }, review.created_at.slice(0,10)),
+    verifyButton(review),
     el('p', {}, review.body))) : [el('li', { class: 'wall-note' }, 'Be the first to leave verified feedback.')]));
 }
 

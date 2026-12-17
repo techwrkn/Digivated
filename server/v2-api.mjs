@@ -111,11 +111,19 @@ export const handleWall = endpoint('GET', async (req, _res, url) => {
     if (!product || product.status === 'deleted' || (product.status !== 'active' && user?.id !== product.user_id)) {
       throw new V2Error(404, 'Listing not found.');
     }
-    const [[score], reviews] = await Promise.all([
+    const [[score], found] = await Promise.all([
       board(db, 'all', null, slug, 0, user),
-      rows(db.from('feedback_reviews').select('rating,body,created_at').eq('target_listing_id', product.id)
+      rows(db.from('feedback_reviews').select('id,reviewer_user_id,rating,body,created_at').eq('target_listing_id', product.id)
         .eq('is_verified', true).order('created_at', { ascending: false }).limit(100)),
     ]);
+    const marks = found.length ? await rows(db.from('feedback_verifications').select('review_id,verifier_user_id')
+      .in('review_id', found.map(review => review.id))) : [];
+    const reviews = found.map(({ reviewer_user_id: author, ...review }) => ({
+      ...review,
+      verified: marks.filter(mark => mark.review_id === review.id).length,
+      verified_by_me: Boolean(user && marks.some(mark => mark.review_id === review.id && mark.verifier_user_id === user.id)),
+      mine: Boolean(user && author === user.id),
+    }));
     const { user_id: owner, badge_url: badgeUrl, ...publicFields } = product;
     return { product: { ...publicFields, ...score, owned: user?.id === owner, ...(user?.id === owner ? { badge_url: badgeUrl } : {}) }, reviews };
   }
@@ -156,6 +164,10 @@ export const handleSnipe = endpoint('POST', async req => {
 export const handleReviews = endpoint('POST', async req => {
   const user = await account(req);
   const body = await inputBody(req);
+  if (body.verify !== undefined) {
+    if (!UUID.test(body.verify || '')) throw new V2Error(400, 'Choose feedback to verify.');
+    return rows(v2db().rpc('digivated_v2_verify', { actor: user.id, review: body.verify }));
+  }
   if (!UUID.test(body.listing || '')) throw new V2Error(400, 'Choose a listing.');
   return action(v2db(), 'review', user.id, { ...validateReview(body), listing: body.listing, visitor: visitorHash(req) });
 });
