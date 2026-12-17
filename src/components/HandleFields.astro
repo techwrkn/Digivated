@@ -1,0 +1,37 @@
+---
+import { brands } from '../lib/social-brands.mjs';
+
+interface Props {
+  id: string;
+  /** Show the optional social @names under the handle. */
+  socials?: boolean;
+  /** The handle is required here (sign-in claim step) rather than optional (sign-up). */
+  required?: boolean;
+}
+const { id, socials = true, required = false } = Astro.props;
+const networks = [['x', 'X'], ['instagram', 'Instagram'], ['youtube', 'YouTube'], ['tiktok', 'TikTok'], ['github', 'GitHub']] as const;
+---
+<div class="hf" data-handle-fields>
+  <label class="hf-field" for={`${id}-handle`}>
+    <span class="hf-label">Your @handle {!required && <small>Optional</small>}</span>
+    <span class="hf-input">
+      <span class="hf-at" aria-hidden="true">@</span>
+      <input id={`${id}-handle`} name="handle" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="21" placeholder="yourname" required={required} aria-describedby={`${id}-handle-status`} data-handle-input/>
+    </span>
+  </label>
+  <p class="hf-status" id={`${id}-handle-status`} role="status" aria-live="polite" data-handle-status>Your profile lives at digivated.com/@yourname.</p>
+  {socials && (
+    <details class="hf-socials">
+      <summary>Add your socials <small>so people can find you</small></summary>
+      <div class="hf-social-grid">
+        {networks.map(([key, label]) => (
+          <label class="hf-input hf-social">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" focusable="false"><path fill="currentColor" d={brands[key].path}/></svg>
+            <span class="hf-at" aria-hidden="true">@</span>
+            <input name={key} aria-label={`${label} handle`} autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" placeholder={label} data-social-input/>
+          </label>
+        ))}
+      </div>
+    </details>
+  )}
+</div>

@@ -221,21 +221,15 @@ function listingOffer(title, kind, text) {
 const bookSponsor = () => listingOffer('Book a sponsor slot', 'sponsor_slot', 'A week at the top of The Wall for $3. Sponsors sit apart from the rankings and never change them.');
 get('[data-sponsor]').addEventListener('click', bookSponsor);
 
-function showMaker(item) {
-  const profile = item.maker;
-  get('[data-maker-content]').replaceChildren(
-    el('div', { class: 'wall-maker-card' },
-      el('span', { class: 'wall-icon wall-maker-avatar', 'aria-hidden': 'true' }, (profile.name || '?').slice(0, 1).toUpperCase()),
-      el('div', {}, el('h3', {}, profile.name), el('p', { class: 'wall-chip' }, '@' + profile.handle))),
-    el('p', {}, profile.bio || 'Maker of ' + item.name + '.'),
-    el('div', { class: 'wall-maker-product' }, icon(item.name, item.logo_url),
-      el('div', {}, el('a', { href: '/p/' + encodeURIComponent(item.slug) }, item.name), el('small', {}, '#' + number(item.rank) + ' · ' + number(item.total_points) + ' pts'))),
-    ...(profile.url ? [el('a', { class: 'wall-btn', href: profile.url }, 'Open full profile')] : []),
-  );
-  get('#wall-maker').showModal();
-}
-
 /* ---------- Leaderboard ---------- */
+
+// The maker's avatar and @handle. A claimed handle opens that person's profile.
+function makerChip(maker) {
+  const children = [icon(maker.name, maker.logo_url), '@' + maker.handle];
+  return maker.url
+    ? el('a', { class: 'wall-handle', href: maker.url, title: 'See ' + maker.name + '’s profile' }, ...children)
+    : el('span', { class: 'wall-handle' }, ...children);
+}
 
 const value = listing => Number(listing?.[mode === 'today' ? 'today_points' : 'total_points'] || 0);
 const older = (left, right) => !!left && (Date.parse(left.created_at) < Date.parse(right.created_at) ||
@@ -336,7 +330,7 @@ function row(item, scale) {
   const meta = el('p', { class: 'wall-meta' },
     item.category_slug ? el('span', { class: 'wall-meta-cat' }, CATEGORY[item.category_slug] || item.category_slug) : null,
     el('span', {}, ago(item.created_at)),
-    el('button', { type: 'button', class: 'wall-handle', onclick: () => showMaker(item) }, '@' + item.maker.handle),
+    makerChip(item.maker),
     item.rating_count >= 3 ? el('span', {}, '★ ' + Number(item.rating_avg).toFixed(1) + ' (' + number(item.rating_count) + ')') : null,
     el('a', { href: '/p/' + encodeURIComponent(item.slug) }, 'See details'));
   const parts = el('p', { class: 'wall-parts' },

@@ -2,6 +2,7 @@
 import Platform from '../layouts/Platform.astro';
 import Logo from '../components/Logo.astro';
 import Icon from '../components/Icon.astro';
+import HandleFields from '../components/HandleFields.astro';
 import '../styles/pages/account.css';
 ---
 <Platform showBreadcrumb={false} rail={false} width="wide" title="Log in" description="Sign in or create a Digivated account to launch projects and get feedback.">
@@ -32,6 +33,7 @@ import '../styles/pages/account.css';
             <button type="button" id="login-show-password" class="fl-link" aria-controls="login-password" aria-pressed="false">Show</button>
           </div>
           <p id="login-password-hint" class="fl-hint" hidden>At least 10 characters.</p>
+          <div id="login-profile-fields" class="login-profile" hidden><HandleFields id="login"/></div>
           <button class="button primary fl-btn fl-btn-primary" id="login-submit" type="submit">Sign in</button>
         </form>
         <form id="login-code-form" class="fl-form" hidden>

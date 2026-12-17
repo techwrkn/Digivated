@@ -15,6 +15,8 @@ import {addNotification} from './notifications.mjs';
 import {ROLES,roleKey,readRoles} from './member-role.mjs';
 import { earnedMakerBadges } from './maker-badges.mjs';
 import { creatorDisplayDetails } from './creator-display-details.mjs';
+import { normalizeHandle, handleProblem } from '../src/lib/creator-handle.mjs';
+import { claimHandle, handleOwner, mergeSocials } from './creator-handle.mjs';
 
 // Optional maker profile details: headline, location, what they are building, skills,
 // what they are open to, and GitHub / LinkedIn links.
@@ -192,6 +194,14 @@ export function makeCreatorProfileHandler(deps={}){
      .sort((a,b)=>a.name.localeCompare(b.name)).slice(0,100);
     return send(200,{people,total:members.length});
    }
+   if(req.method==='GET'&&url.searchParams.get('action')==='handle'){
+    const handle=normalizeHandle(url.searchParams.get('h')),problem=handleProblem(handle);
+    if(problem)return send(200,{handle,available:false,reason:problem});
+    const owner=await handleOwner(redis,handle);
+    if(!owner)return send(200,{handle,available:true});
+    const viewer=req.headers.authorization?await(deps.verifyAccount||verifiedAccount)(req,env,deps.fetcher||fetch).catch(()=>null):null;
+    return viewer?.id===owner?send(200,{handle,available:true,mine:true}):send(200,{handle,available:false,reason:'That handle is taken.'});
+   }
    if(req.method==='GET'&&url.searchParams.get('id')){
     const id=url.searchParams.get('id');if(!UUID.test(id))return send(404,{error:'Profile not found.'});
     const raw=await redis(['GET',key(id)]);if(!raw)return send(404,{error:'Profile not found.'});
@@ -206,7 +216,7 @@ export function makeCreatorProfileHandler(deps={}){
     const role=(await readRoles(redis,[id])).get(id)||'maker';
     const display=creatorDisplayDetails(id,profile,projects);
     const badges=await earnedMakerBadges(redis,id,projects);
-    return send(200,{profile:{...(reputation ? { reputation } : {}),name:profile.name,bio:display.bio,website:display.website,social:display.social||'',...publicExtras(display),role,...(profile.guest?{claimable:true}:{}),joinedAt:profile.createdAt||profile.updatedAt||'',logoUrl:display.logoUrl,id},projects,followers,followingCount,following,ownProfile:viewer?.id===id,badges});
+    return send(200,{profile:{...(reputation ? { reputation } : {}),name:profile.name,handle:String(profile.handle||''),bio:display.bio,website:display.website,social:display.social||'',...publicExtras(display),role,...(profile.guest?{claimable:true}:{}),joinedAt:profile.createdAt||profile.updatedAt||'',logoUrl:display.logoUrl,id},projects,followers,followingCount,following,ownProfile:viewer?.id===id,badges});
    }
    if(!['GET','POST'].includes(req.method))return send(405,{error:'Method not allowed.'});
    const account=await(deps.verifyAccount||verifiedAccount)(req,env,deps.fetcher||fetch);if(!account)return send(401,{error:'Sign in to manage your profile.'});
@@ -304,6 +314,25 @@ export function makeCreatorProfileHandler(deps={}){
     if(Number(followers)>=0&&body.operation==='follow'&&!JSON.parse(await redis(['GET',key(id)])||'{}').guest)await addNotification(redis,{recipientId:id,type:'follow',actorId:account.id}).catch(()=>{});
     return followers===-1?send(404,{error:'Creator profile not found.'}):send(200,{following:body.operation==='follow',followers:Number(followers)});
    }
+   if(url.searchParams.get('action')==='claim'){
+    // Sign-up and first-visit step: one @handle plus optional @socials. Nothing else on the profile changes.
+    const wanted=normalizeHandle(body?.handle),problem=handleProblem(wanted);
+    if(problem)return send(400,{error:problem});
+    const tries=Number(await redis(['EVAL',"local n=redis.call('INCR',KEYS[1]);if n==1 then redis.call('EXPIRE',KEYS[1],86400) end;return n",1,`digivated:creator:handle-claims:${account.id}`]));
+    if(tries>12)return send(429,{error:'You changed your handle too many times today. Try again tomorrow.'});
+    const previous=await redis(['GET',key(account.id)]);let before={};try{before=previous?JSON.parse(previous):{};}catch{}
+    const socials=body?.socials===undefined?{}:mergeSocials(before,body.socials);
+    if(socials.error)return send(400,{error:socials.error});
+    const name=String(body?.name||'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,60)||String(before.name||'').trim()||wanted;
+    if(!await claimHandle(redis,account.id,wanted,String(before.handle||'')))return send(409,{error:'That handle is taken.'});
+    const now=new Date().toISOString();
+    const profile={...before,name,bio:String(before.bio||''),website:String(before.website||''),social:socials.social??String(before.social||''),
+      ...(socials.socialLinks?{socialLinks:socials.socialLinks}:{}),...(socials.github!==undefined?{github:socials.github}:{}),handle:wanted,
+      public:before.public===false?false:true,hasLogo:!!before.hasLogo,createdAt:before.createdAt||now,updatedAt:now};
+    await redis(['SET',key(account.id),JSON.stringify(profile)]);
+    if(profile.public)await redis(['ZADD',publicIndex,Date.now(),account.id]);
+    return send(200,{profile,id:account.id,handle:wanted});
+   }
    const name=String(body?.name||'').trim(),bio=String(body?.bio||'').trim(),website=String(body?.website||'').trim(),social=String(body?.social||'').trim();
    if(name.length<2||name.length>60||bio.length>240||website.length>300||website&&!safeUrl(website)||social.length>300||social&&!safeUrl(social))return send(400,{error:'Check your name, bio and links.'});
    // Optional profile details. Missing fields stay empty, so older profiles keep working.
@@ -313,7 +342,7 @@ export function makeCreatorProfileHandler(deps={}){
    if(url.searchParams.get('action')==='setup'){
     if(!needsSetup(before))return send(409,{error:'Use your dashboard to edit an existing profile.'});
     const now=new Date().toISOString();
-    const profile={name,bio,website:website?safeUrl(website):'',social:'',public:true,hasLogo:false,createdAt:before.createdAt||now,updatedAt:now};
+    const profile={name,bio,website:website?safeUrl(website):'',social:String(before.social||''),...(before.socialLinks?{socialLinks:before.socialLinks}:{}),...(before.github?{github:before.github}:{}),...(before.handle?{handle:before.handle}:{}),public:true,hasLogo:false,createdAt:before.createdAt||now,updatedAt:now};
     // Do not overwrite a profile saved in a different tab while setup was open.
     const saved=await redis(['EVAL',`
       if (redis.call('GET',KEYS[1]) or '')~=ARGV[1] then return 0 end
@@ -325,7 +354,14 @@ export function makeCreatorProfileHandler(deps={}){
    if(!Object.hasOwn(extra.fields,'socialLinks')&&Array.isArray(before.socialLinks))extra.fields.socialLinks=before.socialLinks;
    // Forms that predate the contact email (or leave it out) keep the saved one.
    if(!Object.hasOwn(body||{},'email'))extra.fields.email=String(before.email||'');
-   const profile={name,bio,website:website?safeUrl(website):'',social:social?safeUrl(social):'',...extra.fields,public:true,hasLogo:!!before.hasLogo,createdAt:before.createdAt||before.updatedAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
+   let handle=String(before.handle||'');
+   if(Object.hasOwn(body||{},'handle')&&normalizeHandle(body.handle)&&normalizeHandle(body.handle)!==handle){
+    const wanted=normalizeHandle(body.handle),problem=handleProblem(wanted);
+    if(problem)return send(400,{error:problem});
+    if(!await claimHandle(redis,account.id,wanted,handle))return send(409,{error:'That handle is taken.'});
+    handle=wanted;
+   }
+   const profile={name,bio,website:website?safeUrl(website):'',social:social?safeUrl(social):'',...extra.fields,...(handle?{handle}:{}),public:true,hasLogo:!!before.hasLogo,createdAt:before.createdAt||before.updatedAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
    await redis(['SET',key(account.id),JSON.stringify(profile)]);
    await redis(['ZADD',publicIndex,Date.now(),account.id]);
    return send(200,{profile,id:account.id});
