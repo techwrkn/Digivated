@@ -2,6 +2,9 @@
 
 Open `/admin` on the Digivated site. This is a private, single-owner dashboard for submissions, articles, and additional products. It does not create community accounts or reuse buyer licenses, payment cookies, or payment environment variables.
 
+Use **The Wall** to monitor current Supabase listings and filter by live, queued, paused, or removed. The view shows paid and badge status, queue or launch dates, and current point totals without modifying them. **Overview** and **Legacy submissions** still use the original launch records; changes there do not edit Wall listings.
+
+
 ## One-time setup
 
 The repository still uses Astro static pages and Vercel Node functions. Dashboard records and sessions use the same dedicated Upstash Redis REST database as submissions. No new production dependencies or framework changes are needed.

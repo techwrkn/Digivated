@@ -2,13 +2,13 @@ import { REPUTATION_AWARDS } from '../lib/reputation.mjs';
 import { freeLaunchDateInput, freeLaunchDay, freeLaunchTime } from '../lib/launch-calendar.mjs';
 import { projectCategories, resourceCategories, normalizeResourceCategory } from '../data/community.mjs';
 const $ = id => document.getElementById(id);
-const state = { csrf: '', kind: 'submission', panel:'overview', items: [], next: null, record: null, dirty: false, busy: false, request: 0, editorRequest: 0, overviewRequest:0 };
+const state = { csrf: '', kind: 'submission', panel:'wall', items: [], next: null, record: null, dirty: false, busy: false, request: 0, editorRequest: 0, overviewRequest:0 };
 const searchableKinds = ['submission', 'archive', 'resource', 'product'];
 const recordKind = kind => kind === 'archive' ? 'submission' : kind;
 const isProject = () => recordKind(state.kind) === 'submission';
 const isBadgeHold = record => record.status === 'pending' && Boolean(record.badgeHold);
 const statusLabel = record => isBadgeHold(record) ? 'Badge hold' : record.status;
-let searchTimer;
+let searchTimer, wallRequest = 0, wallNext = null;
 function clearSearchTimer() { clearTimeout(searchTimer); }
 const labels = { submission: 'Submissions', archive: 'Archives', resource: 'Articles', product: 'Products', comments: 'Comments', threads: 'Threads', accounts: 'Accounts' };
 const stageLabels = {
@@ -60,7 +60,7 @@ function updatedLabel(date = new Date()) {
 const statusOptions = { submission: ['pending','approved','featured','rejected','archived'], archive: [], resource: ['draft','published','archived'], product: ['draft','published','archived'], comments: ['pending','approved','rejected'], threads: ['published','removed'], accounts: ['verified','unverified','blocked'] };
 const element = (tag, text, className) => { const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node; };
 function message(text, editor = false) { const node = $(editor ? 'owner-editor-status' : 'owner-status'); node.textContent = text; }
-function signedOut() { clearSearchTimer(); state.followUpDirty = false; $('owner-follow-up-editor').replaceChildren(); state.request++;state.overviewRequest++; state.csrf = ''; state.items = []; state.record = null; state.dirty = false; $('owner-editor').close(); $('owner-fields').replaceChildren(); $('owner-private-details').replaceChildren(); $('owner-list').replaceChildren();document.querySelectorAll('[data-overview-number]').forEach(n=>n.textContent='0');$('owner-activity-chart').replaceChildren();$('owner-pipeline').replaceChildren(); $('owner-dashboard').hidden = true; $('owner-login').hidden = false; $('owner-logout').hidden = true; }
+function signedOut() { clearSearchTimer(); wallRequest++; wallNext = null; $('owner-wall-list').replaceChildren(); $('owner-wall-metrics').hidden = true; $('owner-wall-more').hidden = true; $('owner-wall-status').textContent = ''; state.followUpDirty = false; $('owner-follow-up-editor').replaceChildren(); state.request++;state.overviewRequest++; state.csrf = ''; state.items = []; state.record = null; state.dirty = false; $('owner-editor').close(); $('owner-fields').replaceChildren(); $('owner-private-details').replaceChildren(); $('owner-list').replaceChildren();document.querySelectorAll('[data-overview-number]').forEach(n=>n.textContent='0');$('owner-activity-chart').replaceChildren();$('owner-pipeline').replaceChildren(); $('owner-dashboard').hidden = true; $('owner-login').hidden = false; $('owner-logout').hidden = true; }
 async function api(path = '', body) {
   let auth = {};
   if (body?.action === 'login') {
@@ -103,10 +103,77 @@ function filters() {
 }
 function panel(name){
  state.panel=name;
- for(const id of ['overview','content','settings'])$('owner-'+id).hidden=id!==name;
+ for(const id of ['overview','wall','content','settings'])$('owner-'+id).hidden=id!==name;
  document.querySelectorAll('[data-owner-panel]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ownerPanel===name)));
  document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',String(name==='content'&&b.dataset.kind===state.kind)));
 }
+const wallStatuses = { active: 'Live', queued: 'Queued', paused: 'Paused', deleted: 'Removed' };
+const wallDay = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+function wallDate(value) {
+  return value && Number.isFinite(Date.parse(value)) ? wallDay.format(new Date(value)) : '';
+}
+function wallRow(record) {
+  const row = element('article', undefined, 'owner-row owner-wall-row');
+  const title = element('div');
+  title.append(element('h2', record.name));
+  const date = record.status === 'queued' ? wallDate(record.queue_release_date) : wallDate(record.launched_at);
+  const timing = date ? (record.status === 'queued' ? 'Queue date: ' : 'Launched: ') + date + ' UTC' : '';
+  title.append(element('p', [wallStatuses[record.status], record.is_paid ? 'Paid' : 'Free',
+    record.badge_active ? 'Badge verified' : 'No active badge', timing].filter(Boolean).join(' · '), 'quiet'));
+  title.append(element('p', Number(record.total_points).toLocaleString() + ' total pts / ' +
+    Number(record.today_points).toLocaleString() + ' today', 'owner-wall-points'));
+  row.append(title);
+  if (record.status === 'active' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(record.slug)) {
+    const link = element('a', 'View listing', 'button small');
+    link.href = '/p/' + encodeURIComponent(record.slug);
+    link.setAttribute('aria-label', 'View listing: ' + record.name);
+    row.append(link);
+  }
+  return row;
+}
+async function refreshWall(page = 1) {
+  const request = ++wallRequest;
+  const more = $('owner-wall-more');
+  const list = $('owner-wall-list');
+  const status = $('owner-wall-status');
+  if (page === 1) {
+    list.replaceChildren();
+    $('owner-wall-metrics').hidden = true;
+    more.hidden = true;
+    wallNext = null;
+  }
+  const params = new URLSearchParams(new FormData($('owner-wall-filters')));
+  params.set('action', 'wall-listings'); params.set('page', String(page));
+  more.disabled = true;
+  status.textContent = 'Loading Wall listings…';
+  try {
+    const data = await api('?' + params.toString());
+    if (request !== wallRequest || !state.csrf) return;
+    const rows = (data.items ?? []).map(wallRow);
+    list.append(...rows);
+    document.querySelectorAll('[data-wall-filter]').forEach(button => {
+      button.querySelector('strong').textContent = Number(data.counts[button.dataset.wallFilter]).toLocaleString();
+      button.setAttribute('aria-pressed', String(params.get('status') === button.dataset.wallFilter));
+    });
+    $('owner-wall-metrics').hidden = false;
+    wallNext = data.next;
+    more.hidden = !wallNext;
+    status.textContent = list.children.length ? '' : 'No Wall listings match these filters.';
+  } catch (error) {
+    if (request === wallRequest) status.textContent = errorText(error);
+  } finally {
+    if (request === wallRequest) more.disabled = false;
+  }
+}
+document.getElementById('owner-wall-filters').addEventListener('submit', event => { event.preventDefault(); refreshWall(); });
+$('owner-wall-filter').addEventListener('change', () => refreshWall());
+$('owner-wall-more').addEventListener('click', () => { if (wallNext) refreshWall(wallNext); });
+document.querySelectorAll('[data-wall-filter]').forEach(button => button.addEventListener('click', () => {
+  $('owner-wall-filter').value = $('owner-wall-filter').value === button.dataset.wallFilter ? '' : button.dataset.wallFilter;
+  refreshWall();
+}));
+function openWall() { panel('wall'); $('owner-wall-title').focus(); refreshWall(); }
+$('owner-open-wall').addEventListener('click', openWall);
 async function refreshOverview(){
  const request=++state.overviewRequest;const button=$('owner-overview-refresh');button.disabled=true;$('owner-overview-status').textContent='Loading workspace totals…';
  try{
@@ -331,7 +398,7 @@ function verificationForm(record) {
   details.append(element('summary', 'Verify contribution'), form);
   return details;
 }
-function signedIn(csrf) { state.csrf = csrf; $('owner-password').value = ''; $('owner-login').hidden = true; $('owner-dashboard').hidden = false; $('owner-logout').hidden = false; message('');panel('overview');return refreshOverview(); }
+function signedIn(csrf) { state.csrf = csrf; $('owner-password').value = ''; $('owner-login').hidden = true; $('owner-dashboard').hidden = false; $('owner-logout').hidden = false; message('');panel('wall');return refreshWall(); }
 const form = $('owner-login-form'); form.querySelector('button').disabled = false;
 form.addEventListener('submit', async event => {
   event.preventDefault(); const button = form.querySelector('button'); button.disabled = true; message('Signing in…');
@@ -347,7 +414,7 @@ document.querySelectorAll('[data-open-kind]').forEach(button => button.addEventL
   selectKind(button.dataset.openKind, button.dataset.openStatus, button.dataset.openStage, button.dataset.openFollowUp);
   $('owner-content-title').focus();
 }));
-document.querySelectorAll('[data-owner-panel]').forEach(button=>button.addEventListener('click',()=>{panel(button.dataset.ownerPanel);if(state.panel==='overview')refreshOverview();}));
+document.querySelectorAll('[data-owner-panel]').forEach(button=>button.addEventListener('click',()=>{if(button.dataset.ownerPanel==='wall')return openWall();panel(button.dataset.ownerPanel);if(state.panel==='overview')refreshOverview();}));
 $('owner-overview-refresh').addEventListener('click',refreshOverview);
 $('owner-quick-review').addEventListener('click', () => {
   selectKind('submission', 'pending', 'review');

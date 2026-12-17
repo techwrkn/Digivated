@@ -423,3 +423,10 @@ html#digivated-root body.owner-desk.owner .analytics-row { border-top-color:#f0f
   width:44px; min-width:44px; height:44px; flex:0 0 44px; padding:0; border-radius:50%;
   font:18px/1 system-ui,sans-serif; box-shadow:none;
 }
+
+#digivated-root .owner-desk .owner-wall-row .owner-wall-points { font-variant-numeric:tabular-nums; }
+#digivated-root .owner-desk #owner-wall-metrics [aria-pressed=true] { outline:2px solid var(--dk-ink); outline-offset:-2px; }
+@media (max-width: 420px) {
+  #digivated-root .owner-desk .owner-wall-row { grid-template-columns:minmax(0,1fr); }
+  #digivated-root .owner-desk .owner-wall-row > a { justify-self:start; }
+}

@@ -3,6 +3,7 @@ import { TECHWRK_ID } from './techwrk.mjs';
 import { verifyContribution } from './reputation-verification.mjs';
 import { moderateThread, listThreadsForAdmin } from './threads.mjs';
 import {listNewsRecords,getNewsRecord,saveNewsRecord,newsStatus,setNewsPaused} from './news-store.mjs';
+import { adminWall } from './admin-wall.mjs';
 import {adminOverview} from './admin-overview.mjs';
 import {adminAnalytics, analyticsPeriods} from './admin-analytics.mjs';
 import { ownerCarouselList, ownerCarouselPreview } from './owner-carousels.mjs';
@@ -120,6 +121,7 @@ export function makeAdminHandler(deps = {}) {
       if(action==='news-record')return send(200,await getNewsRecord(redis,url.searchParams.get('id')));
       if(action==='news-status')return send(200,{...await newsStatus(redis),enabled:env.NEWS_AUTO_PUBLISH_ENABLED==='true'});
       if (action === 'session') return send(200, { authenticated: true, csrf: session.csrf });
+      if (action === 'wall-listings') return send(200, await adminWall({ env, params: url.searchParams, db: deps.wallDb }));
       if (action === 'overview') return send(200, await adminOverview(redis));
       if (action === 'analytics') {
         const days = Number(url.searchParams.get('days') || 28);
