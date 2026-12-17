@@ -29,7 +29,7 @@ jobs:
       - run: node --test --test-concurrency=1 tests/admin.test.mjs tests/admin-accounts.test.mjs tests/admin-overview.test.mjs tests/notifications.test.mjs tests/project-views.test.mjs tests/launch-collections.test.mjs tests/discussions.test.mjs tests/threads.test.mjs tests/feedback-points.test.mjs tests/launch-visibility.test.mjs tests/badge-first-launch.test.mjs tests/project-account.test.mjs tests/plans.test.mjs
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test tests/browser/admin-workspace.spec.ts --workers=1
+      - run: npx playwright test tests/browser/admin-workspace.spec.ts tests/browser/admin-wall.spec.ts --workers=1
       - uses: actions/upload-artifact@v7
         if: always()
         with:

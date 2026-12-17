@@ -48,6 +48,7 @@ for(const width of [375,768,1440])test(`owner workspace, review, library and sig
  await page.setViewportSize({width,height:1000});await page.goto(base+'/admin');
  await expect(page.locator('#owner-dashboard')).toBeHidden();await expect(page.getByLabel('Owner password')).toHaveAttribute('minlength','10');
  await page.getByLabel('Owner password').fill(password);await page.getByRole('button',{name:'Sign in',exact:true}).click();
+ await page.getByRole('button',{name:'Overview',exact:true}).click();
  await expect(page.locator('[data-overview-number=pending]')).toHaveText('26');await expect(page.locator('[data-overview-number=total]')).toHaveText('29');await expect(page.locator('#owner-activity-chart li')).toHaveCount(7);
  await expect(page.locator('#owner-settings')).toBeHidden();await expect(page.locator('#owner-content')).toBeHidden();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

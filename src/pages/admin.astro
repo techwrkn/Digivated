@@ -21,9 +21,10 @@ import UiIcon from '../components/UiIcon.astro';
 
   <div class="owner-workspace-main">
     <nav class="owner-tabs" aria-label="Dashboard sections">
-      <button type="button" data-owner-panel="overview" aria-pressed="true"><UiIcon name="grid" size={17}/><span>Overview</span></button>
+      <button type="button" data-owner-panel="wall" aria-pressed="true"><UiIcon name="layers" size={17}/><span>The Wall</span></button>
+      <button type="button" data-owner-panel="overview" aria-pressed="false"><UiIcon name="grid" size={17}/><span>Overview</span></button>
       <button type="button" data-kind="accounts" aria-pressed="false"><UiIcon name="profile" size={17}/><span>Accounts</span></button>
-      <button type="button" data-kind="submission" aria-pressed="false"><UiIcon name="layers" size={17}/><span>Submissions</span><b class="owner-nav-count" data-nav-count="pending" hidden></b></button>
+      <button type="button" data-kind="submission" aria-pressed="false"><UiIcon name="layers" size={17}/><span>Legacy submissions</span><b class="owner-nav-count" data-nav-count="pending" hidden></b></button>
       <button type="button" data-kind="product" aria-pressed="false"><UiIcon name="save" size={17}/><span>Products</span></button>
       <button type="button" data-kind="comments" aria-pressed="false"><UiIcon name="comment" size={17}/><span>Comments</span><b class="owner-nav-count" data-nav-count="comments" hidden></b></button>
       <button type="button" data-kind="threads" aria-pressed="false"><UiIcon name="message" size={17}/><span>Threads</span></button>
@@ -34,10 +35,10 @@ import UiIcon from '../components/UiIcon.astro';
       <button type="button" data-owner-panel="settings" aria-pressed="false"><UiIcon name="sliders" size={17}/><span>Settings</span></button>
     </nav>
 
-    <section id="owner-overview" aria-labelledby="owner-overview-title">
+    <section id="owner-overview" hidden aria-labelledby="owner-overview-title">
       <header class="owner-section-heading">
-        <div><h2 id="owner-overview-title">Site overview</h2><p id="owner-overview-updated">Loading…</p></div>
-        <div class="owner-heading-actions"><button class="button" id="owner-overview-refresh" type="button">Refresh</button><button class="button primary" type="button" id="owner-quick-review">Review projects</button></div>
+        <div><h2 id="owner-overview-title">Legacy launch overview</h2><p id="owner-overview-updated">Loading…</p></div>
+        <div class="owner-heading-actions"><button class="button" id="owner-overview-refresh" type="button">Refresh</button><button class="button" type="button" id="owner-quick-review">Review legacy projects</button><button class="button primary" type="button" id="owner-open-wall">Open The Wall</button></div>
       </header>
       <p id="owner-overview-status" class="owner-inline-status" role="status" aria-live="polite"></p>
       <div class="owner-metrics">
@@ -65,6 +66,29 @@ import UiIcon from '../components/UiIcon.astro';
         <section class="owner-dashboard-panel"><header><div><h3>By status</h3><p>Current submissions</p></div></header><div id="owner-pipeline" class="owner-pipeline"></div></section>
       </div>
 
+    </section>
+
+    <section id="owner-wall" aria-labelledby="owner-wall-title">
+      <header class="owner-section-heading">
+        <div><h2 id="owner-wall-title" tabindex="-1">The Wall</h2><p>Monitor current listings, launch dates, badges, and points.</p></div>
+        <a class="button" href="/">View The Wall</a>
+      </header>
+      <div class="owner-metrics" id="owner-wall-metrics" hidden>
+        <button class="owner-metric" type="button" data-wall-filter="active"><span>Live</span><strong></strong></button>
+        <button class="owner-metric" type="button" data-wall-filter="queued"><span>Queued</span><strong></strong></button>
+        <button class="owner-metric" type="button" data-wall-filter="paused"><span>Paused</span><strong></strong></button>
+        <button class="owner-metric" type="button" data-wall-filter="deleted"><span>Removed</span><strong></strong></button>
+      </div>
+      <form id="owner-wall-filters" class="owner-toolbar">
+        <label class="owner-search-field">Listing name<input id="owner-wall-search" name="search" type="search" maxlength="100" placeholder="Search The Wall"/></label>
+        <label>Listing status<select id="owner-wall-filter" name="status">
+          <option value="">All statuses</option><option value="active">Live</option><option value="queued">Queued</option><option value="paused">Paused</option><option value="deleted">Removed</option>
+        </select></label>
+        <div class="owner-toolbar-actions"><button type="submit" class="button">Search / Refresh</button></div>
+      </form>
+      <p id="owner-wall-status" class="owner-inline-status" role="status" aria-live="polite"></p>
+      <div id="owner-wall-list" class="owner-list"></div>
+      <button id="owner-wall-more" class="button" type="button" hidden>Load more listings</button>
     </section>
 
     <section id="owner-content" hidden aria-labelledby="owner-content-title">

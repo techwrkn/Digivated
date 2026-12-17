@@ -28,7 +28,8 @@ for(const width of [375,768,1440])test(`owner lifecycle with real Redis and prot
  await page.goto(base+'/discover');await expect(page.locator('[data-project]')).toHaveCount(0);
  await page.goto(base+'/admin');await expect(page.getByRole('heading',{name:'Welcome back.'})).toBeVisible();
  const unauth=await page.evaluate(async()=>{const response=await fetch('/api/admin?action=list&kind=submission');return {status:response.status,body:await response.text()};});expect(unauth.status).toBe(401);expect(unauth.body).not.toContain('private@example.com');
- await page.getByLabel('Owner password').fill(password);await page.getByRole('button',{name:'Sign in',exact:true}).click();await expect(page.locator('#owner-dashboard')).toBeVisible();await expect(page.getByRole('button',{name:'Review project',exact:true})).toBeVisible();
+ await page.getByLabel('Owner password').fill(password);await page.getByRole('button',{name:'Sign in',exact:true}).click();
+ await page.getByRole('button',{name:'Overview',exact:true}).click();await expect(page.locator('#owner-dashboard')).toBeVisible();await expect(page.getByRole('button',{name:'Review project',exact:true})).toBeVisible();
  expect(await page.evaluate(()=>document.cookie)).not.toContain('digivated-admin');expect(await page.evaluate(()=>localStorage.length)).toBe(0);
  await page.screenshot({path:test.info().outputPath(`dashboard-${width}.png`),fullPage:true});
  await page.getByRole('button',{name:'Review project',exact:true}).click();await expect(page.locator('#owner-private-details')).toContainText('private@example.com');await expect(page.getByRole('button',{name:'Make Featured Build'})).toBeDisabled();
