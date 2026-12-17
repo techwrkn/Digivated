@@ -3,6 +3,7 @@ import { accountConnection } from './account-session.js';
 const get = selector => document.querySelector(selector);
 let walletState;
 let walletLoad;
+let pendingSave = Promise.resolve();
 
 export function el(tag, attrs = {}, ...children) {
   const element = document.createElement(tag);
@@ -98,10 +99,24 @@ export async function accountData({ refresh = false } = {}) {
     }
     get('[data-wallet]')?.classList.toggle('is-signed-in', !!walletState);
     if (balance && walletState) balance.textContent = number(walletState.wallet) + ' pts available for one-click overtakes.';
-    if (walletState) void showBell();
+    if (walletState) { void showBell(); pendingSave = savePendingProfile(); }
     return walletState;
   })();
   return walletLoad;
+}
+
+/** Resolves once a handle typed at sign-up has been saved (or there was none). */
+export const profileSaved = () => pendingSave;
+
+// A handle and socials typed at sign-up are saved once there is a session, unless the account already has a handle.
+async function savePendingProfile() {
+  try {
+    if (!localStorage.getItem('digivated:pending-profile:v1')) return;
+    const { applyPending, clearPending } = await import('./handle-fields.js');
+    const { profile } = await api('/api/creator-profile', { auth: true });
+    if (profile?.handle) return clearPending();
+    await applyPending(body => api('/api/creator-profile?action=claim', { auth: true, body }));
+  } catch { /* The claim step on the submit page covers anyone this misses. */ }
 }
 
 // Signed-in members see a bell with their unread count.

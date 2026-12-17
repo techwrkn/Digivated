@@ -1,4 +1,4 @@
-import { accountData, api, busy, buy, el, money, number } from './v2-common.js';
+import { accountData, api, busy, buy, el, money, number, profileSaved } from './v2-common.js';
 
 const form = document.querySelector('[data-submit-form]');
 const button = form.querySelector('[type=submit]');
@@ -163,3 +163,26 @@ void render();
 void api('/api/wall?view=queue').then(({date}) => {
   if (date) form.querySelector('[data-queue-date]').textContent = 'Next free release ' + date + ' UTC.';
 }).catch(() => {});
+
+// Makers without an @handle are offered one before they launch. It shows beside their products on The Wall.
+(async () => {
+  const card = document.querySelector('[data-claim-profile]');
+  const claim = card?.querySelector('[data-claim-form]');
+  if (!card || !(await accountData())) return;
+  await profileSaved();
+  let profile;
+  try { ({ profile } = await api('/api/creator-profile', { auth: true })); } catch { return; }
+  if (profile?.handle) return;
+  const { mountHandleFields } = await import('./handle-fields.js');
+  const fields = mountHandleFields(card);
+  const note = card.querySelector('[data-claim-message]');
+  card.hidden = false;
+  claim.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!fields.handle() || !fields.usable()) { note.textContent = 'Choose a handle that is available.'; fields.focus(); return; }
+    void busy(claim.querySelector('[type=submit]'), note, async () => {
+      const result = await api('/api/creator-profile?action=claim', { auth: true, body: { handle: fields.handle(), socials: fields.socials() } });
+      card.replaceChildren(el('h2', {}, 'You’re @' + result.handle), el('p', {}, 'Your products now carry your handle. ', el('a', { href: '/@' + result.handle }, 'View your profile →')));
+    });
+  });
+})();

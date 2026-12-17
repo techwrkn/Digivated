@@ -3,6 +3,8 @@ import { clipPhrase, creatorPath } from '../src/lib/public-slug.mjs';
 import { idForSlug, loadCreatorSlugMap } from './slug-index.mjs';
 import { readFile } from 'node:fs/promises';
 import { redisClient } from './submissions.mjs';
+import { handleOwner } from './creator-handle.mjs';
+import { normalizeHandle, handleProblem } from '../src/lib/creator-handle.mjs';
 
 const origin = 'https://digivated.com';
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
@@ -56,11 +58,35 @@ export function makeCreatorPageHandler(deps = {}) {
     const url = new URL(req.url, origin);
     const queryId = url.searchParams.get('id') || '';
     const slug = url.searchParams.get('slug') || (/^\/creator\/([^/]+)\/?$/.exec(url.pathname)?.[1] ?? '');
+    // digivated.com/@handle opens that person's profile at its permanent address.
+    const handle = normalizeHandle(url.searchParams.get('handle') || (/^\/@([^/]+)\/?$/.exec(url.pathname)?.[1] ?? ''));
     const env = deps.env || process.env;
     const preview = !deps.redis && env.VERCEL_ENV === 'preview' && !env.SUBMISSIONS_REDIS_REST_TOKEN;
     let profile = null, status = 404, id = queryId, path = '';
     try {
-      if (uuid.test(queryId)) {
+      if (handle) {
+        if (!handleProblem(handle) && (deps.redis || env.SUBMISSIONS_REDIS_REST_URL)) {
+          const redis = deps.redis || redisClient(env);
+          const owner = await handleOwner(redis, handle);
+          if (owner && uuid.test(owner)) {
+            const raw = await redis(['GET', `digivated:creator:profile:${owner}`]);
+            const record = typeof raw === 'string' ? JSON.parse(raw) : null;
+            if (isPublicProfile(record) && record.handle === handle) {
+              let slugs = null;
+              try { slugs = (await loadCreatorSlugMap(redis)).map; } catch { slugs = null; }
+              res.statusCode = 301; res.setHeader('Location', creatorPath({ id: owner, name: record.name }, slugs)); res.setHeader('Cache-Control', 'public, max-age=300'); res.end(); return;
+            }
+          }
+        }
+        // Not claimed: a name that already has a profile page still resolves, so every @ shown on The Wall opens somewhere.
+        if (/^[a-z0-9][a-z0-9-]{0,80}$/.test(handle.replace(/_/g, '-')) && (deps.redis || env.SUBMISSIONS_REDIS_REST_URL)) {
+          const redis = deps.redis || redisClient(env);
+          const index = await loadCreatorSlugMap(redis);
+          const named = idForSlug(index, handle.replace(/_/g, '-'));
+          const record = index.records.find(item => String(item.id) === named);
+          if (record && isPublicProfile(record)) { res.statusCode = 301; res.setHeader('Location', creatorPath(record, index.map)); res.setHeader('Cache-Control', 'public, max-age=300'); res.end(); return; }
+        }
+      } else if (uuid.test(queryId)) {
         let record;
         if (preview) {
           const response = await (deps.fetcher || fetch)(`${origin}/api/creator-profile?id=${encodeURIComponent(queryId)}`, { signal:AbortSignal.timeout(8000), redirect:'error' });

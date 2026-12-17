@@ -4,6 +4,7 @@ import { LISTING_BODY_LIMIT, logoImage, storeLogo } from './v2-logo.mjs';
 import { notifyExpiring, notifyReleased, notifyWallEvent } from './v2-notify.mjs';
 import { redisClient } from './submissions.mjs';
 import { isPublicProfile } from './profile-visibility.mjs';
+import { HANDLE_PATTERN } from '../src/lib/creator-handle.mjs';
 import { account, action, CATEGORIES, endpoint, inputBody, listingFields, rows, safeEqual, SLUG, urlField, UUID, V2Error, v2db, visitorHash } from './v2-store.mjs';
 
 const active = 'id,slug,name,tagline,logo_url,created_at,status,is_paid,is_dofollow,queue_release_date,total_points,today_points';
@@ -22,8 +23,14 @@ async function profileMap(ids) {
         const profile = JSON.parse(record);
         if (!isPublicProfile(profile)) return [];
         const id = unique[index];
-        const handle = profile.handle || profile.slug || profile.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-        return [[id, { handle: handle || 'maker-' + id.slice(0,8), name: profile.name, bio: profile.bio || '', url: '/creator?id=' + id }]];
+        const claimed = typeof profile.handle === 'string' && HANDLE_PATTERN.test(profile.handle) ? profile.handle : '';
+        const handle = claimed || profile.slug || profile.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        return [[id, {
+          handle: handle || 'maker-' + id.slice(0,8), name: profile.name, bio: profile.bio || '',
+          // A claimed handle opens digivated.com/@handle; older profiles open by id.
+          url: claimed ? '/@' + claimed : '/creator?id=' + id,
+          ...(profile.hasLogo ? { logo_url: '/api/creator-profile?logo=' + id } : {}),
+        }]];
       } catch { return []; }
     }));
   } catch { return new Map(); }

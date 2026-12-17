@@ -83,6 +83,7 @@ else (async()=>{
  const paintProfile=p=>{
   document.title=p.name+' · Digivated';const summary=(p.bio||`Projects and posts by ${p.name} on Digivated.`).replace(/\s+/g,' ').slice(0,180);for(const selector of ['meta[name="description"]','meta[property="og:description"]','meta[name="twitter:description"]']){const node=document.querySelector(selector);if(node)node.setAttribute('content',summary);}for(const selector of ['meta[property="og:title"]','meta[name="twitter:title"]']){const node=document.querySelector(selector);if(node)node.setAttribute('content',p.name+' · Digivated');}
   document.getElementById('creator-title').textContent=p.name;const avatar=document.getElementById('creator-avatar');avatar.textContent=p.name.slice(0,1).toUpperCase();if(p.logoUrl){const image=document.createElement('img');image.src=p.logoUrl;image.alt='';showAvatar(avatar,image);}document.getElementById('creator-bio').textContent=p.bio||'Building and sharing on Digivated.';
+  text('creator-handle',p.handle?'@'+p.handle:'');
   text('creator-headline',p.headline);
   text('creator-location',p.location);
   const details=[showCard('creator-skills-card',chipList('creator-skills',Array.isArray(p.skills)?p.skills:[])>0),showCard('creator-opento-card',chipList('creator-opento',Array.isArray(p.openTo)?p.openTo:[],openLabels)>0),showCard('creator-building-card',!!p.building)];

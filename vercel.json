@@ -408,6 +408,7 @@
     { "source": "/inbox/", "destination": "/api/retired-creator-page" },
     { "source": "/creator", "destination": "/api/creator-page" },
     { "source": "/creator/:slug", "destination": "/api/creator-page?slug=:slug" },
+    { "source": "/@:handle", "destination": "/api/creator-page?handle=:handle" },
     { "source": "/p/:slug", "destination": "/api/wall-page?slug=:slug" },
     { "source": "/daily/:date", "destination": "/api/wall-page?date=:date" },
     { "source": "/discover", "has": [{ "type": "query", "key": "category" }], "destination": "/api/category-page" },

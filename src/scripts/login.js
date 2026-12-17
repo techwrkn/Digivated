@@ -1,4 +1,5 @@
 import { accountSession } from './account-session.js';
+import { applyPending, mountHandleFields, rememberPending } from './handle-fields.js';
 
 const form=document.getElementById('login-email-form');
 if(form){
@@ -6,6 +7,16 @@ if(form){
  const tabs=[$('login-tab-signin'),$('login-tab-signup')];
  const status=$('login-status'),submit=$('login-submit'),explanation=$('login-explanation'),password=form.elements.password,email=form.elements.email;
  const params=new URLSearchParams(location.search);
+ // Optional @handle and socials, chosen while creating an account and saved as soon as there is a session.
+ const profileBox=$('login-profile-fields');
+ const profileFields=mountHandleFields(profileBox,{onChange:()=>rememberPending({handle:profileFields.handle(),socials:profileFields.socials()})});
+ profileBox.addEventListener('input',()=>rememberPending({handle:profileFields.handle(),socials:profileFields.socials()}));
+ const saveProfile=token=>applyPending(async body=>{
+  const response=await fetch('/api/creator-profile?action=claim',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(10000)});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw Object.assign(Error(data.error||'Could not save your profile.'),{status:response.status});
+  return data;
+ }).catch(()=>null);
  // Older links may still carry the long page names; send people to the short ones directly.
  const renamed={'/new-launch':'/launch','/submit-project':'/launch','/feedback-points':'/points','/membership':'/pricing'};
  const next=renamed[params.get('next')]||params.get('next');
@@ -40,13 +51,13 @@ if(form){
   $('login-title').textContent=c.title;$('login-subtitle').textContent=launchHost?(mode==='signup'?`Create your free account to launch ${launchHost}.`:`Sign in to launch ${launchHost}.`):c.subtitle;
   explanation.textContent=c.explain;submit.textContent=c.submit;
   $('login-reset').hidden=mode!=='signin';
-  $('login-password-hint').hidden=mode!=='signup';$('login-terms').hidden=mode!=='signup';
+  $('login-password-hint').hidden=mode!=='signup';$('login-terms').hidden=mode!=='signup';$('login-profile-fields').hidden=mode!=='signup';
   $('login-switch').firstChild.textContent=c.switchText;$('login-switch-button').textContent=c.switchAction;
   password.autocomplete=mode==='signin'?'current-password':'new-password';password.minLength=mode==='signin'?1:10;
   document.title=(mode==='signin'?'Log in':'Create account')+' · Digivated';
   if(unavailable)say(unavailable,'error');else say('');
  };
- const setMode=value=>{if(busy)return;hideCode();mode=value;render();const url=new URL(location.href);if(mode==='signup')url.searchParams.set('mode','signup');else url.searchParams.delete('mode');history.replaceState(null,'',url);};
+ const setMode=value=>{if(busy)return;hideCode();mode=value;if(value==='signin')rememberPending({handle:'',socials:{}});render();const url=new URL(location.href);if(mode==='signup')url.searchParams.set('mode','signup');else url.searchParams.delete('mode');history.replaceState(null,'',url);};
  tabs.forEach((tab,index)=>{tab.onclick=()=>setMode(index===0?'signin':'signup');tab.onkeydown=event=>{if(!['ArrowLeft','ArrowRight'].includes(event.key))return;event.preventDefault();const other=tabs[index===0?1:0];other.click();other.focus();};});
  $('login-switch-button').onclick=()=>{setMode(mode==='signin'?'signup':'signin');email.focus();};
  const toggle=$('login-show-password');
@@ -81,6 +92,7 @@ if(form){
   if(pending)return;
   action(submit,async address=>{
    if(mode==='signup'){
+    if(!profileFields.usable())throw Error('That @handle can’t be used. Pick another, or leave it blank.');
     const result=await signupRequest({email:address});
     showCode(result.challenge,address);
     return;
@@ -108,7 +120,7 @@ if(form){
    await signupRequest({email:address,challenge,code:code.value,password:password.value});
    const {data}=await client.auth.signInWithPassword({email:address,password:password.value}).catch(()=>({}));
    password.value='';
-   if(data?.session){location.replace(destination);return;}
+   if(data?.session){await saveProfile(data.session.access_token);location.replace(destination);return;}
    hideCode();mode='signin';render();
    say('Your account is verified. Sign in with your password to continue.', 'ok');
   });

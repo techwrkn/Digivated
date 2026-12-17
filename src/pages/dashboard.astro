@@ -1,5 +1,6 @@
 ---
 import ProfileInterests from '../components/ProfileInterests.astro';
+import HandleFields from '../components/HandleFields.astro';
 import ReputationMark from '../components/ReputationMark.astro';
 import { COMMUNITY_STATUSES } from '../lib/reputation.mjs';
 import UiIcon from '../components/UiIcon.astro';
@@ -119,6 +120,7 @@ import '../styles/pages/account.css';
                 <label>Display name<input name="name" maxlength="60" required placeholder="Your name or studio" autocomplete="nickname"/></label>
                 <label><span class="maker-field-label">Headline <small>Optional</small></span><input name="headline" maxlength="80" placeholder="Founder of Digivated"/></label>
               </div>
+              <HandleFields id="profile" socials={false}/>
               <label><span class="maker-field-label">Location <small>Optional</small></span><input name="location" maxlength="60" placeholder="Indianapolis, US" autocomplete="address-level2"/></label>
             </fieldset>
             <fieldset class="maker-profile-group creator-field-wide">
