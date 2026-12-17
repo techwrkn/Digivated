@@ -82,6 +82,9 @@ export const handleWall = endpoint('GET', async (req, _res, url) => {
     return { listings: scored };
   }
   const user = await account(req, true);
+  // Remember a signed-in maker's device so their own clicks on their product link earn nothing.
+  const device = user ? visitorHash(req) : null;
+  if (device) await db.rpc('digivated_v2_note_visitor', { actor: user.id, visitor: device }).then(() => {}, () => {});
   if (type === 'account') {
     if (!user) throw new V2Error(401, 'Sign in to see your wallet.');
     const [balance, listings, streak] = await Promise.all([
@@ -192,7 +195,7 @@ export const handleReferral = endpoint('GET', async (req, res, url) => {
   const db = v2db();
   const listing = await rows(db.from('listings').select('id,url').eq('slug', slug).eq('status','active').maybeSingle());
   if (!listing) throw new V2Error(404, 'Listing not found.');
-  await action(db, 'referral', null, { listing: listing.id, visitor: visitorHash(req) });
+  await rows(db.rpc('digivated_v2_referral', { target: listing.id, visitor: visitorHash(req) }));
   res.statusCode = 302;
   res.setHeader('Location', urlField(listing.url));
   res.end();

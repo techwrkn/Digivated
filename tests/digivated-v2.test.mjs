@@ -52,7 +52,7 @@ async function migrate(db) {
   await db.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;');
   for (const name of [
     '20261216_digivated_v2', '20261217_digivated_v2_actions',
-    '20261218_digivated_v2_read', '20261219_digivated_v2_launch_quote', '20261221_digivated_v2_verify',
+    '20261218_digivated_v2_read', '20261219_digivated_v2_launch_quote', '20261221_digivated_v2_verify', '20261222_digivated_v2_own_clicks',
   ]) {
     await db.exec(await readFile(new URL('../supabase/migrations/' + name + '.sql', import.meta.url), 'utf8'));
   }
@@ -90,7 +90,13 @@ test('migrations, wallet, reviews, referrals and scheduled rewards run as Postgr
     assert.equal((await sql('SELECT wallet_points FROM digivated_v2_users WHERE id = $1', [bob]))[0].wallet_points, 19);
     assert.equal((await scores(second.id)).total_points, 11);
 
-    for (let i = 0; i < 2; i++) await action('referral', null, { listing:second.id, visitor:'visitor-test' });
+    // Bob's own device (seen while signed in) never earns his product visitor points.
+    await sql('SELECT digivated_v2_note_visitor($1, $2)', [bob, 'bob-device']);
+    const click = (listing, visitor) => sql('SELECT digivated_v2_referral($1, $2) AS result', [listing, visitor]).then(x => x[0].result);
+    assert.deepEqual(await click(second.id, 'bob-device'), { own: true });
+    assert.equal((await scores(second.id)).outbound_clicks, 0);
+    assert.equal((await scores(second.id)).total_points, 11);
+    for (let i = 0; i < 2; i++) await click(second.id, 'visitor-test');
     assert.equal((await scores(second.id)).outbound_clicks, 2);
     assert.equal((await scores(second.id)).total_points, 12);
     await action('review', alice, { listing:second.id, rating:5, body:'A useful tool with clear copy and a thoughtful experience for independent makers.', visitor:'visitor-test' });
