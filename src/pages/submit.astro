@@ -14,7 +14,10 @@ import HandleFields from '../components/HandleFields.astro';
       <p class="wall-note" data-claim-message role="status"></p>
     </form>
   </section>
-  <form class="wall-form wall-section" data-submit-form>
+  <p data-submit-access role="status">Checking your account…</p>
+  <a href="/login?next=%2Fsubmit" data-submit-login hidden>Sign in or create an account</a>
+  <noscript><a href="/login?next=%2Fsubmit">Sign in or create an account to submit</a></noscript>
+  <form class="wall-form wall-section" data-submit-form hidden>
     <label>Product name<input name="name" required maxlength="70" autocomplete="organization"/></label>
     <label>Tagline<input name="tagline" required maxlength="130" placeholder="What does it do in one line?"/></label>
     <label>Website URL<input name="url" type="url" required placeholder="https://yourproduct.com"/></label>
@@ -29,7 +32,7 @@ import HandleFields from '../components/HandleFields.astro';
       <label><input type="radio" name="launch" value="free" checked/><span><b>Free FIFO queue</b><small><span data-queue-date>Launch on the next available date.</span> Free listings expire 30 days after launch.</small></span><strong>Free</strong></label>
       <label><input type="radio" name="launch" value="instant"/><span><b>Instant Launch</b><small>Launch now with 10 permanent points, a dofollow link and no free expiry.</small></span><strong>$1.00</strong></label>
     </fieldset>
-    <div class="wall-form-actions"><button class="wall-btn wall-primary wall-submit-cta" type="submit">Join the free queue</button><a href="/login" data-submit-login hidden>Sign in first →</a></div>
+    <div class="wall-form-actions"><button class="wall-btn wall-primary wall-submit-cta" type="submit">Join the free queue</button></div>
     <p data-submit-message role="status"></p>
   </form>
   <section class="wall-section" aria-labelledby="queued-title" data-listings-section hidden><h2 id="queued-title">Your listings</h2><ul class="wall-list" data-your-listings></ul></section>
