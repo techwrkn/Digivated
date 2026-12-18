@@ -1,3 +1,4 @@
+import { accountConnection } from './account-session.js';
 import { accountData, api, busy, buy, el, money, number, profileSaved } from './v2-common.js';
 
 const form = document.querySelector('[data-submit-form]');
@@ -54,6 +55,10 @@ if (query.get('launch') === 'instant') {
 async function render() {
   let user;
   try {
+    const connection = await accountConnection({ optional: true });
+    const session = connection && await connection.client.auth.getSession();
+    if (session?.error) throw session.error;
+    if (!session?.data.session?.access_token) { requireLogin(); return; }
     user = await api('/api/wall?view=account', { auth: true });
   } catch (error) {
     if (error.status === 401) { requireLogin(); return; }
