@@ -11,7 +11,7 @@ make('supabase-change-email.html', { label: 'DIGIVATED / ACCOUNT', title: 'Confi
 
 // One-off outreach introduction (not sent by the app).
 writeFileSync('email-templates/digivated-builder-introduction.html', renderEmail({
-  label: 'DIGIVATED / THE WALL', title: 'Put your product on The Floor',
+  label: 'DIGIVATED / THE FLOOR', title: 'Put your product on The Floor',
   preheader: 'An open leaderboard for indie products, at $0.10 a point.',
   paragraphs: [
     'Hi, I’m techwrk, the builder behind Digivated. I thought you’d want to hear about The Floor: an open leaderboard for indie products where every place is earned or paid for in the open, at $0.10 a point.',

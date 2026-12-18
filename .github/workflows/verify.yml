@@ -67,6 +67,7 @@ jobs:
           tests/browser/membership-offer.spec.ts
           tests/browser/mobile-stability.spec.ts
           tests/browser/news-paused.spec.ts
+          tests/browser/consistent-directory.spec.ts
           tests/browser/directory.spec.ts
           tests/browser/seo-audit.spec.ts
           tests/browser/sentry.spec.ts

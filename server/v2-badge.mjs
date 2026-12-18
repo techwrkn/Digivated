@@ -5,9 +5,11 @@ import { parse } from 'parse5';
 
 // Resolve each hop ourselves and pin the connection to a public IPv4 answer.
 // Never allow arbitrary ports, URL credentials, or platform proxy headers.
-async function htmlPage(target, hops = 0) {
+const badgeHost = value => new URL(value).hostname.replace(/^www\./, '');
+
+async function htmlPage(target, listingUrl, hops = 0) {
   const url = new URL(target);
-  if (url.protocol !== 'https:' || url.port || url.username || url.password || hops > 3) return '';
+  if (badgeHost(url) !== badgeHost(listingUrl) || url.protocol !== 'https:' || url.port || url.username || url.password || hops > 3) return '';
   const answers = await lookup(url.hostname, { all: true, family: 4 });
   if (!answers.length || answers.some(({address}) => ipaddr.parse(address).range() !== 'unicast')) return '';
   const pinned = answers[0];
@@ -24,7 +26,8 @@ async function htmlPage(target, hops = 0) {
       if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
         res.destroy();
         if (hops === 3) return resolve('');
-        return resolve(htmlPage(new URL(res.headers.location, url).href, hops + 1));
+        try { return resolve(htmlPage(new URL(res.headers.location, url).href, listingUrl, hops + 1)); }
+        catch { return resolve(''); }
       }
       if (res.statusCode !== 200 || !/^text\/html\b/i.test(res.headers['content-type'] || '')) {
         res.destroy();
@@ -66,7 +69,7 @@ export function hasBadge(html, slug, legacyRef = null) {
   return false;
 }
 
-export async function checkBadge(url, slug, legacyRef = null) {
-  try { return hasBadge(await htmlPage(url), slug, legacyRef); }
+export async function checkBadge(url, slug, legacyRef, listingUrl) {
+  try { return hasBadge(await htmlPage(url, listingUrl), slug, legacyRef); }
   catch { return false; }
 }

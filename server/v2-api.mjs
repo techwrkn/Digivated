@@ -186,7 +186,7 @@ export const handleBadge = endpoint('POST', async req => {
   if (new URL(url).hostname.replace(/^www\./, '') !== new URL(listing.url).hostname.replace(/^www\./, '')) {
     throw new V2Error(400, 'Use a badge page on your listing’s website.');
   }
-  return action(db, 'badge', user.id, { listing: listing.id, url, found: await checkBadge(url, listing.slug, listing.legacy_ref) });
+  return action(db, 'badge', user.id, { listing: listing.id, url, found: await checkBadge(url, listing.slug, listing.legacy_ref, listing.url) });
 });
 
 export const handleReferral = endpoint('GET', async (req, res, url) => {
@@ -226,12 +226,12 @@ export async function runCron(job) {
   const since = new Date().toISOString().slice(0,10) + 'T00:00:00Z';
   let checked = 0;
   for (let batch = 0; batch < 30; batch++) {
-    const pending = await rows(db.from('listings').select('id,slug,badge_url,legacy_ref')
+    const pending = await rows(db.from('listings').select('id,slug,url,badge_url,legacy_ref')
       .eq('status','active').eq('badge_active', true).not('badge_url', 'is', null)
       .or('badge_last_checked_at.is.null,badge_last_checked_at.lt.' + since).order('id').limit(12));
     if (!pending.length) break;
     const results = await Promise.all(pending.map(async item => ({
-      listing: item.id, url: item.badge_url, found: await checkBadge(item.badge_url, item.slug, item.legacy_ref),
+      listing: item.id, url: item.badge_url, found: await checkBadge(item.badge_url, item.slug, item.legacy_ref, item.url),
     })));
     for (const result of results) await action(db, 'badge', null, result);
     checked += results.length;
