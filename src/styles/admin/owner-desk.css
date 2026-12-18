@@ -450,7 +450,7 @@ html#digivated-root body.owner-desk.owner .analytics-row { border-top-color:#f0f
 #digivated-root .owner-desk nav.owner-tabs {position:sticky;top:12px;display:grid;grid-template-columns:1fr;gap:18px;padding:14px;background:#172c28;border-radius:14px;color:white;margin:0;max-height:calc(100dvh - 24px);overflow:auto}
 #digivated-root .owner-desk .console-find {position:relative;display:flex;align-items:center;color:#ceebe1}
 #digivated-root .owner-desk .console-find svg {position:absolute;left:9px}
-#digivated-root .owner-desk .console-find input {background:#213c35;border-color:#426055;color:white;margin:0;padding:10px 41px 10px 32px;font-size:12px}
+#digivated-root .owner-desk .console-find input#console-find {background:#213c35;border-color:#426055;color:white;margin:0;padding:10px 41px 10px 32px;font-size:12px}
 #digivated-root .owner-desk .console-find input::placeholder {color:#d0e2da}
 #digivated-root .owner-desk .console-find kbd {position:absolute;right:6px;padding:2px;font-size:9px;background:transparent;color:#c2ded2;border-color:#537264;pointer-events:none}
 #digivated-root .owner-desk .console-group h2 {color:#a6c6b8;font:600 10px/1.4 ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;margin:0 8px 5px}
@@ -486,3 +486,4 @@ html#digivated-root body.owner-desk.owner .analytics-row { border-top-color:#f0f
 #digivated-root .owner-desk #owner-editor .dialog-header {background:#142f27}
 #digivated-root .owner-desk #owner-editor .dialog-header h2 {color:#effbf4}
 #digivated-root .owner-desk .owner-editor-section {border-radius:12px;padding:18px;border-color:#d6e3da}
+#digivated-root .owner-desk .desk-brand img {background:#c2f4d9;padding:3px}
