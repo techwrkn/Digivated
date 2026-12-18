@@ -1,3 +1,4 @@
+import { accountConnection } from './account-session.js';
 import { accountData, api, busy, buy, el, money, number, profileSaved } from './v2-common.js';
 
 const form = document.querySelector('[data-submit-form]');
@@ -9,6 +10,14 @@ const query = new URLSearchParams(location.search);
 const plan = document.querySelector('[data-climb-plan]');
 const BOOST_KEY = 'digivated:climb-boost';
 let pending;
+const access = document.querySelector('[data-submit-access]');
+login.href = '/login?next=' + encodeURIComponent('/submit' + location.search);
+function requireLogin() {
+  form.hidden = true;
+  plan.hidden = true;
+  login.hidden = false;
+  location.replace(login.href);
+}
 
 // The Floor's calculator passes the extra points needed for the chosen rank.
 const requested = Number(query.get('boost'));
@@ -44,8 +53,23 @@ if (query.get('launch') === 'instant') {
 }
 
 async function render() {
-  const user = await accountData({ refresh: true });
-  if (!user) { login.hidden = false; return; }
+  let user;
+  try {
+    const connection = await accountConnection({ optional: true });
+    const session = connection && await connection.client.auth.getSession();
+    if (session?.error) throw session.error;
+    if (!session?.data.session?.access_token) { requireLogin(); return; }
+    user = await api('/api/wall?view=account', { auth: true });
+  } catch (error) {
+    if (error.status === 401) { requireLogin(); return; }
+    form.hidden = true;
+    access.hidden = false;
+    access.textContent = 'Could not check your account. Refresh to try again.';
+    return;
+  }
+  form.hidden = false;
+  access.hidden = true;
+  showPlan();
   login.hidden = true;
   const listings = Array.isArray(user.listings) ? user.listings : [];
   document.querySelector('[data-listings-section]').hidden = !listings.length;
@@ -70,7 +94,6 @@ form.addEventListener('change', () => {
   button.textContent = choice === 'instant' ? 'Continue to $1.00 Checkout' : 'Join the free queue';
   showPlan();
 });
-showPlan();
 // The logo is required and uploaded with the listing. The browser shrinks it to
 // at most 256px first, so the request stays small whatever file is chosen.
 const logoInput = form.querySelector('[data-logo-input]');
@@ -126,6 +149,7 @@ logoInput.addEventListener('change', async () => {
 
 form.addEventListener('submit', event => {
   event.preventDefault();
+  if (form.hidden) return;
   if (!logoData) {
     message.textContent = 'Add your logo to continue.';
     logoInput.focus();
@@ -137,7 +161,12 @@ form.addEventListener('submit', event => {
   void busy(button, message, async () => {
     let listing = pending;
     if (!listing) {
-      ({ listing } = await api('/api/listings', { auth: true, body: fields }));
+      try {
+        ({ listing } = await api('/api/listings', { auth: true, body: fields }));
+      } catch (error) {
+        if (error.status === 401) { requireLogin(); return; }
+        throw error;
+      }
       pending = listing;
     }
     if (listing.status === 'active') {
