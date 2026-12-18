@@ -18,7 +18,7 @@ for(const width of [320,390,768,1440])test(`plain pagination, category filtering
  await page.route('**/api/**',r=>r.fulfill({json:{items,next:null,views:12,ready:false}}));await page.goto(base+'/discover');
  await expect(page.locator('.dg-dir-row')).toHaveCount(24);
  await expect(page.locator('[data-dir-sorts]')).toHaveValue('top');
- await expect(page.locator('.dg-meta span:first-child').first()).toHaveText('Education');
+ await expect(page.locator('.dg-meta .dg-chip').first()).toHaveText('Education');
  await page.getByRole('button',{name:'Show 3 more'}).click();await expect(page.locator('.dg-dir-row')).toHaveCount(27);
  await page.getByRole('combobox',{name:'Category',exact:true}).selectOption('Education');await expect(page.locator('.dg-dir-row')).toHaveCount(1);
  await page.getByRole('button',{name:'Open Project 0',exact:true}).click();await expect(page.locator('.wall-focus-category')).toHaveText('Education');
@@ -31,7 +31,7 @@ for(const width of [320,390,768,1440])test(`plain pagination, category filtering
  await page.screenshot({path:test.info().outputPath(`directory-${width}.png`),fullPage:true});
 });
 for(const width of [320,1440])test(`Resources category and search navigation at ${width}px`,async({page})=>{
- await page.setViewportSize({width,height:900});await page.goto(base+'/tools');
+ await page.setViewportSize({width,height:900});await page.goto(base+'/tool-directory');
  await expect(page.locator('[data-link-group]:visible')).toHaveCount(1);
  await expect(page.locator('a[href="https://60fps.design"]')).toBeVisible();
  if(width<760)await page.locator('[data-link-select]').selectOption('security-privacy');
@@ -49,10 +49,10 @@ test('the current brand mark loads on public pages',async({page})=>{
  await page.route('**/api/**',r=>r.fulfill({json:{items:[],next:null,ready:false}}));
  for(const path of ['/','/login','/discover','/news']){
   await page.goto(base+path);
-  const logo=page.locator('.topbar-brand svg.logo');
+  const logo=page.locator('header .wall-logo svg.logo');
   await expect(logo).toBeVisible();
   const size = await logo.boundingBox();
-  expect(size!.width / size!.height).toBeCloseTo(1020 / 260, 1);
+  expect(size!.width / size!.height).toBeCloseTo(1027 / 260, 1);
   await expect(logo.locator('g path').first()).toHaveAttribute('fill','currentColor');
   await expect(page.locator('link[rel="icon"][type="image/png"]')).toHaveAttribute('href','/digivated-daylight-mark.png');
   await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute('href','/digivated-tab.svg');
