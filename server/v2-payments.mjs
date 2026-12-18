@@ -50,6 +50,8 @@ export function paymentConfig(env = process.env) {
 
 // True for Stripe events that belong to a Wall purchase (points, wallet packs,
 // Always on Today, sponsor slots, streak freezes) rather than a Starter/Pro plan.
+export const isDisputeEvent = event => ['charge.dispute.created', 'charge.dispute.closed'].includes(event?.type);
+
 export function isWallEvent(event) {
   const object = event?.data?.object;
   return UUID.test(object?.metadata?.digivated_v2_checkout || '') ||
@@ -135,9 +137,13 @@ async function syncSubscription(db, config, event, provider, invoice = null) {
   if (invoice && (invoice.currency !== 'usd' || !Number.isInteger(invoice.amount_paid) || invoice.status !== 'paid')) {
     throw new V2Error(400, 'Invalid subscription invoice.');
   }
+  const period = invoice?.lines?.data?.find(line => line.type === 'subscription')?.period;
   return action(db, 'payment', null, {
     checkout, subscription: provider, status: subscription.status, renewal: true,
     version: event.created * 10 + (event.type === 'customer.subscription.deleted' ? 3 : invoice ? 2 : 1),
+    intent: invoice?.payment_intent || null,
+    periodStart: period?.start ? new Date(period.start * 1000).toISOString() : null,
+    grantPeriodEnd: period?.end ? new Date(period.end * 1000).toISOString() : null,
     periodEnd: new Date(subscription.current_period_end * 1000).toISOString(),
     source: invoice ? 'invoice:' + invoice.id : 'stripe-event:' + event.id, amount: invoice?.amount_paid || 0,
   });
@@ -158,11 +164,15 @@ export async function applyWallEvent(event, config = paymentConfig()) {
   if (event.livemode !== config.live) throw new V2Error(400, 'Wrong Stripe mode.');
   const object = event.data?.object;
   if (!object?.id) throw new V2Error(400, 'Invalid Stripe object.');
-  if (event.type === 'checkout.session.completed' && object.mode === 'payment') {
+  if (isDisputeEvent(event)) {
+    if (!object.payment_intent) throw new V2Error(400, 'Missing disputed payment intent.');
+    const outcome = event.type === 'charge.dispute.created' ? 'open' : object.status === 'won' ? 'won' : 'lost';
+    await action(v2db(), 'dispute', null, { intent: object.payment_intent, dispute: object.id, outcome });
+  } else if (event.type === 'checkout.session.completed' && object.mode === 'payment') {
     const checkout = object.metadata?.digivated_v2_checkout;
     if (UUID.test(checkout || '') && object.payment_status === 'paid' && object.currency === 'usd') {
       const db = v2db();
-      const result = await action(db, 'payment', null, { checkout, source: 'checkout:' + object.id, amount: object.amount_total });
+      const result = await action(db, 'payment', null, { checkout, source: 'checkout:' + object.id, intent: object.payment_intent, amount: object.amount_total });
       // Only the first delivery of a payment is announced; Stripe retries come back as duplicates.
       if (result?.ok) await notifyPayment(db, checkout);
     }

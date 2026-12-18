@@ -4,7 +4,7 @@ import { verifiedAccount } from './project-account.mjs';
 import { resolvePlan } from './plans.mjs';
 import { planRank } from '../src/lib/plans.mjs';
 import { BillingError, PAID_PLANS, applyStripeEvent, createCheckoutSession, stripeConfig, verifyStripeSignature } from './stripe-billing.mjs';
-import { applyWallEvent, isWallEvent, paymentConfig } from './v2-payments.mjs';
+import { applyWallEvent, isDisputeEvent, isWallEvent, paymentConfig } from './v2-payments.mjs';
 import { V2Error } from './v2-store.mjs';
 
 const MAX_WEBHOOK_BYTES = 512 * 1024;
@@ -82,7 +82,8 @@ export function makeStripeWebhookHandler(deps = {}) {
       if (!verifyStripeSignature(body, req.headers['stripe-signature'], secret, deps.now)) return send(400, { error: 'Invalid signature.' });
       let event;
       try { event = JSON.parse(body); } catch { return send(400, { error: 'Invalid payload.' }); }
-      if (isWallEvent(event)) {
+      const sharedDispute = isDisputeEvent(event) && (!env.DIGIVATED_V2_STRIPE_WEBHOOK_SECRET || env.DIGIVATED_V2_STRIPE_WEBHOOK_SECRET === secret);
+      if (isWallEvent(event) || sharedDispute) {
         try {
           await (deps.applyWallEvent || applyWallEvent)(event, paymentConfig(env));
         } catch (error) {
@@ -92,7 +93,7 @@ export function makeStripeWebhookHandler(deps = {}) {
           return send(status, { error: status < 500 ? error.message : 'Temporary failure.' });
         }
         console.info(JSON.stringify({ event: 'stripe_webhook', wall: true, type: String(event.type || '').slice(0, 80) }));
-        return send(200, { received: true });
+        if (!sharedDispute || !cfg.enabled) return send(200, { received: true });
       }
       if (!cfg.enabled) return send(503, { error: 'Not configured.' });
       const redis = deps.redis || redisClient(env);

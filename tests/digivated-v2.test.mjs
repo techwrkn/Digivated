@@ -53,7 +53,7 @@ async function migrate(db) {
   await db.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;');
   for (const name of [
     '20261216_digivated_v2', '20261217_digivated_v2_actions',
-    '20261218_digivated_v2_read', '20261219_digivated_v2_launch_quote', '20261221_digivated_v2_verify', '20261222_digivated_v2_own_clicks', '20261223_digivated_v2_verify_limits', '20261224_digivated_v2_visitor_cap',
+    '20261218_digivated_v2_read', '20261219_digivated_v2_launch_quote', '20261221_digivated_v2_verify', '20261222_digivated_v2_own_clicks', '20261223_digivated_v2_verify_limits', '20261224_digivated_v2_visitor_cap', '20261225_digivated_v2_disputes',
   ]) {
     await db.exec(await readFile(new URL('../supabase/migrations/' + name + '.sql', import.meta.url), 'utf8'));
   }
@@ -77,14 +77,14 @@ test('migrations, wallet, reviews, referrals and scheduled rewards run as Postgr
     const third = await submit(carol, 'third');
     assert.ok(first.queue_release_date < second.queue_release_date);
     const launch = await checkout(alice, 'instant_launch', first.id, 100, 10);
-    await paid(launch, 'checkout:first');
-    await paid(launch, 'checkout:first');
+    await paid(launch, 'checkout:first', {intent:'pi_launch'});
+    await paid(launch, 'checkout:first', {intent:'pi_launch'});
     assert.equal((await scores(first.id)).total_points, 10);
     await paid(await checkout(bob, 'instant_launch', second.id, 100, 10), 'checkout:second');
 
     const purchase = await checkout(bob, 'wallet_topup', null, 200, 20);
-    await paid(purchase, 'checkout:wallet');
-    await paid(purchase, 'checkout:wallet');
+    await paid(purchase, 'checkout:wallet', {intent:'pi_wallet'});
+    await paid(purchase, 'checkout:wallet', {intent:'pi_wallet'});
     const snipe = { listing: second.id, competitor:'first', points:1, requestId:crypto.randomUUID() };
     await action('snipe', bob, snipe);
     await action('snipe', bob, snipe);
@@ -129,7 +129,7 @@ test('migrations, wallet, reviews, referrals and scheduled rewards run as Postgr
       VALUES ($1, $2, $3, 4, $4) RETURNING id`, [bob, second.id, third.id, 'y'.repeat(80)]))[0].id;
     await assert.rejects(verify(alice, bobReview), /already verified each other/);
     const referralPurchase = await checkout(alice, 'boost', first.id, 100, 10, { visitor:'visitor-test' });
-    await paid(referralPurchase, 'checkout:referred');
+    await paid(referralPurchase, 'checkout:referred', {intent:'pi_boost'});
     assert.equal((await scores(second.id)).total_points, 17);
 
     await action('badge', bob, { listing:second.id, url:'https://example.com', found:true });
@@ -142,16 +142,16 @@ test('migrations, wallet, reviews, referrals and scheduled rewards run as Postgr
     assert.equal((await sql("SELECT is_revoked FROM point_ledger WHERE bucket = 'badge_bonus'"))[0].is_revoked, true);
 
     const subscription = await checkout(bob, 'always_on_today', second.id, 300);
-    await paid(subscription, 'invoice:daily', { renewal:true, version:2, status:'active', subscription:'sub_daily', periodEnd:new Date(Date.now() + 604800000).toISOString() });
+    await paid(subscription, 'invoice:daily', { renewal:true, intent:'pi_daily', periodStart:new Date(Date.now()-86400000).toISOString(), version:2, status:'active', subscription:'sub_daily', periodEnd:new Date(Date.now() + 604800000).toISOString() });
     await action('daily-subs');
     await action('daily-subs');
     assert.equal((await scores(second.id)).total_points, 18);
     const sponsor = await checkout(bob, 'sponsor_slot', second.id, 500, 0, { dofollow:true });
-    await paid(sponsor, 'invoice:sponsor', { renewal:true, version:2, status:'active', subscription:'sub_sponsor', periodEnd:new Date(Date.now() + 604800000).toISOString() });
+    await paid(sponsor, 'invoice:sponsor', { renewal:true, intent:'pi_sponsor', periodStart:new Date(Date.now()-86400000).toISOString(), version:2, status:'active', subscription:'sub_sponsor', periodEnd:new Date(Date.now() + 604800000).toISOString() });
     assert.equal((await sql('SELECT is_dofollow FROM sponsor_slots'))[0].is_dofollow, true);
     assert.equal((await scores(second.id)).total_points, 18);
     const freeze = await checkout(bob, 'streak_freeze', null, 50);
-    await paid(freeze, 'checkout:freeze');
+    await paid(freeze, 'checkout:freeze', {intent:'pi_freeze'});
     const streak = await action('streak', bob);
     assert.ok(streak.frozen_until);
     assert.ok(streak.assigned_ids.includes(first.id));
@@ -176,6 +176,33 @@ test('migrations, wallet, reviews, referrals and scheduled rewards run as Postgr
     for (let i = 0; i < 101; i++) await click(first.id, 'cap-test-' + i);
     const visitorPoints = await sql("SELECT sum(points)::int AS total FROM point_ledger WHERE listing_id = $1 AND bucket = 'referral_visit'", [first.id]);
     assert.equal(visitorPoints[0].total, 100);
+
+    const change = (kind, outcome) => action('dispute',null,{intent:'pi_'+kind,dispute:'dp_'+kind,outcome});
+    const field = async query => Object.values((await sql(query))[0])[0];
+    for (const [kind,query,held,restored] of [
+      ['launch', "SELECT status FROM listings WHERE slug='first'", 'queued', 'active'],
+      ['daily', "SELECT status FROM daily_subscriptions", 'disputed', 'active'],
+      ['sponsor', "SELECT is_active FROM sponsor_slots", false, true],
+      ['freeze', "SELECT frozen_until IS NULL AS missing FROM discovery_streaks WHERE user_id='"+bob+"'", true, false],
+      ['boost', "SELECT is_revoked FROM point_ledger WHERE bucket='referral_buyer'", true, false],
+    ]) {
+      await change(kind,'open');
+      assert.equal(await field(query),held);
+      await change(kind,'won');
+      assert.equal(await field(query),restored);
+    }
+    const dispute = (outcome) => action('dispute', null, {intent:'pi_wallet', dispute:'dp_wallet', outcome});
+    const walletBalance = async () => (await sql('SELECT wallet_points FROM digivated_v2_users WHERE id=$1',[bob]))[0].wallet_points;
+    const balance = await walletBalance();
+    const beforeHold = (await scores(second.id)).total_points;
+    await dispute('open');
+    assert.equal(await walletBalance(),0);
+    assert.ok((await scores(second.id)).total_points < beforeHold);
+    await dispute('open');
+    await dispute('won');
+    await dispute('open');
+    assert.equal(await walletBalance(),balance);
+    assert.equal((await scores(second.id)).total_points,beforeHold);
 
     await db.exec('SET ROLE anon');
     await assert.rejects(sql('SELECT * FROM wallet_transactions'), /permission denied/);
@@ -301,7 +328,7 @@ test('HTTP checkout, signed payment and snipe share the same persistent ledger',
     const session = sessions.get(id);
     assert.equal(session.cents,cents);
     const event = JSON.stringify({livemode:false,type:'checkout.session.completed',data:{object:{
-      id, mode:'payment', currency:'usd',payment_status:'paid',amount_total:cents,metadata:{digivated_v2_checkout:session.checkout},
+      id, payment_intent:'pi_'+id, mode:'payment', currency:'usd',payment_status:'paid',amount_total:cents,metadata:{digivated_v2_checkout:session.checkout},
     }}});
     const stamp = Math.floor(Date.now()/1000);
     const signature = createHmac('sha256',secret).update(stamp + '.' + event).digest('hex');
@@ -325,6 +352,17 @@ test('HTTP checkout, signed payment and snipe share the same persistent ledger',
     {name:'Second product',status:'active',is_dofollow:true,total_points:11},
     {name:'First product',status:'active',is_dofollow:true,total_points:10},
   ]);
+  assert.equal((await db.query('SELECT wallet_points FROM digivated_v2_users WHERE id=$1',[bob])).rows[0].wallet_points,19);
+  const intent = (await db.query("SELECT intent FROM digivated_v2_payments p JOIN digivated_v2_checkout c ON p.checkout_id=c.id WHERE c.kind='wallet_topup'")).rows[0].intent;
+  async function bankEvent(type,status) {
+    const event = JSON.stringify({livemode:false,type,data:{object:{id:'dp_fixture',payment_intent:intent,status}}});
+    const stamp = Math.floor(Date.now()/1000);
+    const signature = createHmac('sha256',secret).update(stamp + '.' + event).digest('hex');
+    return call('/api/webhooks/payments',{body:event,headers:{'Stripe-Signature':'t='+stamp+',v1='+signature}});
+  }
+  assert.equal((await bankEvent('charge.dispute.created','needs_response')).status,200);
+  assert.equal((await db.query('SELECT wallet_points FROM digivated_v2_users WHERE id=$1',[bob])).rows[0].wallet_points,0);
+  assert.equal((await bankEvent('charge.dispute.closed','won')).status,200);
   assert.equal((await db.query('SELECT wallet_points FROM digivated_v2_users WHERE id=$1',[bob])).rows[0].wallet_points,19);
 });
 
