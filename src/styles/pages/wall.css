@@ -776,8 +776,12 @@ form.wall-section{max-width:none;margin-top:4px}
 
 .wall-score-play {flex:none;border:1px solid var(--wall-line-2);border-radius:999px;background:var(--wall-card);color:var(--wall-muted);padding:6px 10px;font:600 11px/1.3 var(--wall-mono);cursor:pointer}
 .wall-score-play:hover {color:var(--wall-ink);border-color:currentColor}
-.wall-breakdown[data-product-scores] .wall-score-source dd {position:relative}
-.wall-score-bead {pointer-events:none;position:absolute;z-index:1;left:-12px;top:50%;width:6px;height:6px;border-radius:50%;background:var(--tone);box-shadow:0 0 8px var(--tone);opacity:0}
-.wall-breakdown[data-product-scores] .wall-breakdown-total dt {display:grid;flex:1;min-width:0;gap:8px}
-.wall-breakdown[data-product-scores] .wall-score-composition {display:block;width:100%;height:7px}
-.wall-breakdown[data-product-scores] .wall-score-composition>span {display:flex;gap:1px}
+
+.score-flow:not([hidden]) {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;margin:16px 0 8px;padding:12px clamp(8px,2vw,18px);overflow:hidden;border-block:1px solid var(--wall-line-2);background:repeating-linear-gradient(90deg,transparent 0 23px,var(--wall-hair) 24px),var(--wall-soft)}
+.score-flow-labels {display:grid;grid-template-rows:repeat(4,30px);padding-right:8px}
+.score-flow-labels span {display:flex;align-items:center;gap:6px;color:var(--wall-muted);font:600 10px/1 var(--wall-mono);text-transform:uppercase;letter-spacing:.06em}
+.score-flow-labels span::before {content:"";width:7px;height:2px;background:var(--tone)}
+.score-flow svg {display:block;width:100%;height:120px;overflow:hidden}
+.score-flow-output {display:grid;justify-items:end;min-width:4ch;padding-left:10px;font-family:var(--wall-mono);color:var(--wall-muted)}
+.score-flow-output span,.score-flow-output small {font-size:10px;text-transform:uppercase;letter-spacing:.07em}
+.score-flow-output strong {color:var(--wall-ink);font-size:clamp(20px,4vw,38px);line-height:1.15;letter-spacing:-.07em;font-variant-numeric:tabular-nums}
