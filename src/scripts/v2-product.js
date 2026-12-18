@@ -1,4 +1,5 @@
-import { api, breakdown, busy, copyField, el, icon, number } from './v2-common.js';
+import { presentScore } from './v2-score-motion.js';
+import { api, busy, copyField, el, icon, number } from './v2-common.js';
 
 const get = selector => document.querySelector(selector);
 const slug = new URLSearchParams(location.search).get('slug') || location.pathname.split('/').filter(Boolean).at(-1);
@@ -62,7 +63,7 @@ async function render() {
         void fetch('/api/ref/' + item.slug, { redirect: 'manual', keepalive: true }).catch(() => {});
       } : undefined,
     }, 'Visit website ↗'));
-    get('[data-product-scores]').replaceChildren(...breakdown(item).children);
+    presentScore(item);
     get('[data-referral]').value = location.origin + '/api/ref/' + item.slug;
     get('[data-badge-section]').hidden = !item.owned;
     get('[data-badge-code]').value = '<a href="https://digivated.com/p/' + item.slug + '">Find us on Digivated</a>';
