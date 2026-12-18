@@ -158,7 +158,10 @@ export const BUCKETS = [
 
 export function breakdown(item) {
   const total = BUCKETS.reduce((sum, [key]) => sum + Math.max(0, Number(item[key]) || 0), 0);
-  return el('dl', { class: 'wall-breakdown' }, BUCKETS.map(([key, label, hint, tone]) => el('div', {},
+  return el('dl', { class: 'wall-breakdown' }, BUCKETS.map(([key, label, hint, tone], index) => el('div', {
+    class: 'wall-score-source',
+    style: '--share:' + (total ? Math.max(0, Number(item[key]) || 0) / total * 100 : 0) + '%;--tone:var(--wall-' + tone + ');--delay:' + index * 80 + 'ms',
+  },
     el('dt', {}, el('i', { class: 'wall-swatch is-' + tone, 'aria-hidden': 'true' }), el('span', {}, label, el('small', {}, hint))),
     el('dd', {}, number(item[key]) + ' pts'))),
   el('div', { class: 'wall-breakdown-total' }, el('dt', {}, 'Total'), el('dd', {}, number(total) + ' pts')));
