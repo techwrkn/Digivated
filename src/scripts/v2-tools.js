@@ -12,11 +12,21 @@ function urlField(value) {
 for (const form of document.querySelectorAll('[data-tool]')) {
   const result = form.querySelector('[data-tool-result]');
   const notice = form.querySelector('[data-tool-message]');
+  form.addEventListener('input', () => {
+    result.hidden = true;
+    notice.textContent = '';
+  });
   form.addEventListener('submit', event => {
     event.preventDefault();
     result.hidden = true;
     notice.textContent = '';
-    const data = Object.fromEntries(new FormData(form));
+    const data = Object.fromEntries([...new FormData(form)].map(([name, value]) => [name, value.trim()]));
+    const missing = [...form.querySelectorAll('[required]')].find(field => !data[field.name]);
+    if (missing) {
+      notice.textContent = 'Enter a value for ' + missing.labels[0].textContent.trim() + '.';
+      missing.focus();
+      return;
+    }
     let output;
     try {
       const url = urlField(data.url);
@@ -29,7 +39,7 @@ for (const form of document.querySelectorAll('[data-tool]')) {
       }
       if (form.dataset.tool === 'utm') {
         for (const key of ['source','medium','campaign','content','term']) {
-          const value = data[key].trim();
+          const value = data[key];
           if (value) url.searchParams.set('utm_' + key, value);
         }
         output = url.href;
