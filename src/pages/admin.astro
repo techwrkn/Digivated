@@ -16,23 +16,33 @@ import UiIcon from '../components/UiIcon.astro';
 
 <section id="owner-dashboard" hidden>
   <header class="owner-hero">
-    <h1>Admin dashboard</h1>
+    <div class="console-title"><p>Digivated / Owner workspace</p><h1>Admin dashboard</h1></div><div class="console-orbit" aria-hidden="true"></div>
   </header>
 
   <div class="owner-workspace-main">
     <nav class="owner-tabs" aria-label="Dashboard sections">
-      <button type="button" data-owner-panel="wall" aria-pressed="true"><UiIcon name="layers" size={17}/><span>The Floor</span></button>
+      <label class="console-find"><UiIcon name="search" size={16}/><span class="sr-only">Find a section</span><input id="console-find" type="search" placeholder="Find a section" autocomplete="off"/><kbd>⌘ K</kbd></label>
+      <div class="console-group"><h2>Operations</h2>
+<button type="button" data-owner-panel="wall" aria-pressed="true"><UiIcon name="layers" size={17}/><span>The Floor</span></button>
       <button type="button" data-owner-panel="overview" aria-pressed="false"><UiIcon name="grid" size={17}/><span>Overview</span></button>
       <button type="button" data-kind="accounts" aria-pressed="false"><UiIcon name="profile" size={17}/><span>Accounts</span></button>
-      <button type="button" data-kind="submission" aria-pressed="false"><UiIcon name="layers" size={17}/><span>Legacy submissions</span><b class="owner-nav-count" data-nav-count="pending" hidden></b></button>
+      <a href="/admin/analytics"><UiIcon name="chart" size={17}/><span>Analytics</span></a>
+      </div>
+      <div class="console-group"><h2>Publishing</h2>
       <button type="button" data-kind="product" aria-pressed="false"><UiIcon name="save" size={17}/><span>Products</span></button>
+      <button type="button" data-kind="submission" aria-pressed="false"><UiIcon name="layers" size={17}/><span>Legacy submissions</span><b class="owner-nav-count" data-nav-count="pending" hidden></b></button>
+      <button type="button" data-kind="resource" aria-pressed="false"><UiIcon name="book" size={17}/><span>Articles</span></button>
+      <a href="/admin/news"><UiIcon name="bell" size={17}/><span>News desk</span><b class="owner-nav-count" data-nav-count="newsReview" hidden></b></a>
+      </div>
+      <div class="console-group"><h2>Community</h2>
       <button type="button" data-kind="comments" aria-pressed="false"><UiIcon name="comment" size={17}/><span>Comments</span><b class="owner-nav-count" data-nav-count="comments" hidden></b></button>
       <button type="button" data-kind="threads" aria-pressed="false"><UiIcon name="message" size={17}/><span>Threads</span></button>
+      </div>
+      <div class="console-group"><h2>Workspace</h2>
       <button type="button" data-kind="archive" aria-pressed="false"><UiIcon name="clock" size={17}/><span>Archives</span><b class="owner-nav-count" data-nav-count="archives" hidden></b></button>
-      <a href="/admin/news"><UiIcon name="bell" size={17}/><span>News desk</span><b class="owner-nav-count" data-nav-count="newsReview" hidden></b></a>
-      <button type="button" data-kind="resource" aria-pressed="false"><UiIcon name="book" size={17}/><span>Articles</span></button>
-      <a href="/admin/analytics"><UiIcon name="chart" size={17}/><span>Analytics</span></a>
       <button type="button" data-owner-panel="settings" aria-pressed="false"><UiIcon name="sliders" size={17}/><span>Settings</span></button>
+      </div>
+      <p id="console-empty" hidden>No matching sections.</p>
     </nav>
 
     <section id="owner-overview" hidden aria-labelledby="owner-overview-title">
@@ -84,7 +94,7 @@ import UiIcon from '../components/UiIcon.astro';
         <label>Listing status<select id="owner-wall-filter" name="status">
           <option value="">All statuses</option><option value="active">Live</option><option value="queued">Queued</option><option value="paused">Paused</option><option value="deleted">Removed</option>
         </select></label>
-        <div class="owner-toolbar-actions"><button type="submit" class="button">Search / Refresh</button></div>
+        <div class="owner-toolbar-actions"><button type="button" class="button" id="owner-wall-clear">Clear filters</button><button type="submit" class="button primary">Search / Refresh</button></div>
       </form>
       <p id="owner-wall-status" class="owner-inline-status" role="status" aria-live="polite"></p>
       <div id="owner-wall-list" class="owner-list"></div>
@@ -156,4 +166,4 @@ import UiIcon from '../components/UiIcon.astro';
   </div>
 </section>
 <dialog id="owner-editor" class="owner-editor" aria-labelledby="owner-editor-title"><header class="dialog-header"><h2 id="owner-editor-title">Review project</h2><button class="button small" id="owner-close" type="button">Close</button></header><div class="owner-editor-body"><p id="owner-editor-status" role="status" aria-live="polite" tabindex="-1"></p><div id="owner-follow-up-editor"></div><form id="owner-editor-form"><div id="owner-private-details"></div><div id="owner-fields"></div><div class="owner-editor-actions" id="owner-editor-actions"></div></form></div></dialog>
-<script>import '../scripts/admin.js';</script></Admin>
+<script>import '../scripts/admin.js'; import '../scripts/admin-navigation.js';</script></Admin>

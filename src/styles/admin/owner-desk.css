@@ -430,3 +430,59 @@ html#digivated-root body.owner-desk.owner .analytics-row { border-top-color:#f0f
   #digivated-root .owner-desk .owner-wall-row { grid-template-columns:minmax(0,1fr); }
   #digivated-root .owner-desk .owner-wall-row > a { justify-self:start; }
 }
+
+/* Owner console */
+#digivated-root .owner-desk {
+  --dk-canvas:#edf2f1; --dk-line-2:#d4dfdc; --dk-line-hi:#91afa5;
+  --dk-ring:0 0 0 3px #76c7a94a;
+  background:radial-gradient(ellipse at top right,#dcebe5,transparent 55%),var(--dk-canvas);
+}
+#digivated-root .owner-desk .desk-topbar {background:#101e1d;padding-inline:clamp(16px,3vw,54px);border-bottom:1px solid #38514b}
+#digivated-root .owner-desk .desk-brand,#digivated-root .owner-desk .desk-site-link {color:#e5f7ee}
+#digivated-root .owner-desk .desk-brand small {background:#24433c;color:#b3ebd4}
+#digivated-root .owner-desk #owner-dashboard {width:min(100%,1560px);padding:clamp(12px,2vw,32px)}
+#digivated-root .owner-desk .owner-hero {position:relative;isolation:isolate;overflow:hidden;padding:clamp(23px,3.2vw,50px);border-radius:17px;color:#c4ece0;background-color:#102d28;background-image:linear-gradient(90deg,#102a25,transparent),linear-gradient(#92e4b913 1px,transparent 1px),linear-gradient(90deg,#92e4b913 1px,transparent 1px);background-size:auto,28px 28px,28px 28px}
+#digivated-root .owner-desk .console-title p {font:600 11px/1.5 ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase;margin:0 0 12px}
+#digivated-root .owner-desk .owner-hero h1 {color:white;font-size:clamp(32px,4vw,62px);letter-spacing:-.06em}
+.console-orbit {position:absolute;z-index:-1;right:-3%;top:50%;width:42%;aspect-ratio:1;transform:translateY(-50%) rotate(-28deg);border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 23px,#8aebc636 24px 25px,transparent 26px 35px),conic-gradient(from 25deg,transparent 40%,#75eccd29 49%,transparent 50%);border:1px solid #a5ebbf55}
+#digivated-root .owner-desk .owner-workspace-main {display:grid;align-items:start;grid-template-columns:220px minmax(0,1fr);gap:clamp(16px,2vw,32px);background:none;border:0;padding:0}
+#digivated-root .owner-desk .owner-workspace-main > section {grid-column:2;min-width:0;background:#fff;border:1px solid var(--dk-line-2);padding:clamp(18px,2.5vw,36px);border-radius:16px;box-shadow:var(--dk-shadow)}
+#digivated-root .owner-desk nav.owner-tabs {position:sticky;top:12px;display:grid;grid-template-columns:1fr;gap:18px;padding:14px;background:#172c28;border-radius:14px;color:white;margin:0;max-height:calc(100dvh - 24px);overflow:auto}
+#digivated-root .owner-desk .console-find {position:relative;display:flex;align-items:center;color:#ceebe1}
+#digivated-root .owner-desk .console-find svg {position:absolute;left:9px}
+#digivated-root .owner-desk .console-find input {background:#213c35;border-color:#426055;color:white;margin:0;padding:10px 41px 10px 32px;font-size:12px}
+#digivated-root .owner-desk .console-find input::placeholder {color:#d0e2da}
+#digivated-root .owner-desk .console-find kbd {position:absolute;right:6px;padding:2px;font-size:9px;background:transparent;color:#c2ded2;border-color:#537264;pointer-events:none}
+#digivated-root .owner-desk .console-group h2 {color:#a6c6b8;font:600 10px/1.4 ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;margin:0 8px 5px}
+#digivated-root .owner-desk .console-group :is(button,a) {width:100%;display:flex;align-items:center;text-align:left;gap:10px;min-height:37px;padding:8px;border:0;border-radius:6px;color:#e2ede7;background:transparent;font:inherit;font-size:13px;line-height:1.25;font-weight:550;text-decoration:none;cursor:pointer}
+#digivated-root .owner-desk .console-group :is(button,a):hover {background:#29453c}
+#digivated-root .owner-desk .console-group button[aria-pressed=true] {background:#b8f1d3;color:#102b20;font-weight:700}
+#digivated-root .owner-desk .console-group [hidden],#digivated-root .owner-desk .console-group[hidden] {display:none}
+#digivated-root .owner-desk .owner-section-heading {padding-bottom:18px;border-bottom:1px solid #dce5e1}
+#digivated-root .owner-desk #owner-wall-metrics {grid-template-columns:repeat(4,minmax(0,1fr))}
+#digivated-root .owner-desk .owner-metric {border-radius:10px;border:1px solid #d3e2db;background:#f1f7f4;padding:16px;text-align:left}
+#digivated-root .owner-desk .owner-metric strong {font-variant-numeric:tabular-nums;font-size:clamp(23px,3vw,40px);letter-spacing:-.05em}
+#digivated-root .owner-desk .owner-toolbar {background:#f3f6f5;border:1px solid #dce6e0;border-radius:12px;padding:14px}
+#digivated-root .owner-desk .button.primary {background:#195141;border-color:#195141}
+#digivated-root .owner-desk .owner-row {border-color:#d7e1dc;padding-block:16px}
+@media(max-width:850px) {
+  #digivated-root .owner-desk .owner-workspace-main {grid-template-columns:minmax(0,1fr)}
+  #digivated-root .owner-desk .owner-workspace-main > section {grid-column:1}
+  #digivated-root .owner-desk nav.owner-tabs {position:static;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-height:none}
+  #digivated-root .owner-desk .console-find,#console-empty {grid-column:1/-1}
+  #digivated-root .owner-desk .console-group :is(button,a) {font-size:12px}
+}
+@media(max-width:540px) {
+  #digivated-root .owner-desk nav.owner-tabs {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #digivated-root .owner-desk #owner-wall-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+#digivated-root .owner-desk [data-wall-filter] {--meter:#228464;gap:10px}
+#digivated-root .owner-desk [data-wall-filter=queued] {--meter:#98701e}
+#digivated-root .owner-desk [data-wall-filter=paused] {--meter:#597396}
+#digivated-root .owner-desk [data-wall-filter=deleted] {--meter:#936670}
+#digivated-root .owner-desk [data-wall-filter]::after {content:"";width:100%;height:4px;border-radius:4px;background:linear-gradient(to right,var(--meter) var(--listing-share,0%),#d7e2dc var(--listing-share,0%))}
+#digivated-root .owner-desk [data-wall-filter][aria-pressed=true] {outline:2px solid var(--meter);outline-offset:-2px;background:#fcfefd}
+#digivated-root .owner-desk :is(.analytics-heading,.news-owner-intro) {border:1px solid #cbded4;border-left:5px solid #358e6a;border-radius:14px;padding:clamp(18px,3vw,36px);background:linear-gradient(110deg,#e2f2e9,#fff 75%)}
+#digivated-root .owner-desk #owner-editor .dialog-header {background:#142f27}
+#digivated-root .owner-desk #owner-editor .dialog-header h2 {color:#effbf4}
+#digivated-root .owner-desk .owner-editor-section {border-radius:12px;padding:18px;border-color:#d6e3da}

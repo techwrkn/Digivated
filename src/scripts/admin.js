@@ -151,8 +151,11 @@ async function refreshWall(page = 1) {
     if (request !== wallRequest || !state.csrf) return;
     const rows = (data.items ?? []).map(wallRow);
     list.append(...rows);
+    const totalListings = Object.values(data.counts).reduce((sum, count) => sum + Number(count), 0);
     document.querySelectorAll('[data-wall-filter]').forEach(button => {
-      button.querySelector('strong').textContent = Number(data.counts[button.dataset.wallFilter]).toLocaleString();
+      const count = Number(data.counts[button.dataset.wallFilter]);
+      button.querySelector('strong').textContent = count.toLocaleString();
+      button.style.setProperty('--listing-share', (totalListings ? count / totalListings * 100 : 0) + '%');
       button.setAttribute('aria-pressed', String(params.get('status') === button.dataset.wallFilter));
     });
     $('owner-wall-metrics').hidden = false;
@@ -166,6 +169,11 @@ async function refreshWall(page = 1) {
   }
 }
 document.getElementById('owner-wall-filters').addEventListener('submit', event => { event.preventDefault(); refreshWall(); });
+$('owner-wall-clear').addEventListener('click', () => {
+  $('owner-wall-filters').reset();
+  refreshWall();
+  $('owner-wall-search').focus();
+});
 $('owner-wall-filter').addEventListener('change', () => refreshWall());
 $('owner-wall-more').addEventListener('click', () => { if (wallNext) refreshWall(wallNext); });
 document.querySelectorAll('[data-wall-filter]').forEach(button => button.addEventListener('click', () => {
