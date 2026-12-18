@@ -66,6 +66,7 @@ async function render() {
     presentScore(item);
     get('[data-referral]').value = location.origin + '/api/ref/' + item.slug;
     get('[data-badge-section]').hidden = !item.owned;
+    get('[data-badge-guide]').href = '/badges?listing=' + encodeURIComponent(item.slug);
     get('[data-badge-code]').value = '<a href="https://digivated.com/p/' + item.slug + '">Find us on Digivated</a>';
     badgeForm.elements.url.value = item.badge_url || item.url;
     get('[data-badge-message]').textContent = item.badge_active ? 'Verified · +30 points active' : 'Waiting for verification';

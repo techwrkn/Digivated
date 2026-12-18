@@ -1,38 +1,26 @@
 ---
-import Platform from '../layouts/Platform.astro';
-import '../styles/pages/content.css';
+import Wall from '../layouts/Wall.astro';
 const snippet = '<a href="https://digivated.com/p/your-product">Find us on Digivated</a>';
 ---
-<Platform title="Embed badge: +30 points on The Floor" description="Add one Digivated link to your site and your listing on The Floor gets 30 bonus points. Checked daily, no image or script needed.">
-  <article class="badge-gallery wall-badge-page">
-    <header>
-      <h1>Embed badge</h1>
-      <p>Add one link to your site. Your listing gets <strong>+30 points</strong> on The Floor, once, for as long as the link stays up.</p>
-    </header>
-    <section aria-labelledby="badge-code-title">
-      <h2 id="badge-code-title">The code</h2>
-      <p>A plain link to your product page. It takes your site’s own font and colour, so it fits any footer.</p>
-      <pre><code>{snippet}</code></pre>
-      <p class="wall-badge-preview">Looks like: <a href="/">Find us on Digivated</a></p>
-      <h2>How to add it</h2>
-      <ol>
-        <li>Open your product page on The Floor (<code>/p/your-product</code>) while signed in. The badge box there has your exact code.</li>
-        <li>Paste it into your site’s HTML. The footer works well. Keep it in the page’s HTML, not added later by JavaScript.</li>
-        <li>Publish, then choose <strong>Verify</strong> in the badge box. The 30 points appear right away.</li>
-      </ol>
-      <div class="badge-links">
-        <a class="button primary" href="/dashboard">Open your dashboard</a>
+<Wall title="Embed badge: +30 points on The Floor" description="Embed your listing link, publish it on your product website and verify it to earn 30 badge points.">
+  <article class="badge-guide">
+    <header class="wall-page-title"><a href="/">← The Floor</a><h1>Embed badge<span>.</span></h1><p>Turn a link in your footer into 30 points for your listing.</p></header>
+    <aside class="badge-rule"><span class="badge-stamp" aria-hidden="true">+30</span><p><strong>Verification unlocks the bonus.</strong> Keep the link on your registered website. Seven consecutive failed daily checks remove the 30 points. Restore the link and verify again to earn them back.</p></aside>
+    <ol class="badge-steps">
+      <li><h2>Get your listing’s code</h2><p>Paste your live Digivated product URL to personalize the example below. You can find it in <a href="/dashboard">your dashboard</a>.</p>
+        <form class="wall-form" data-badge-builder hidden><label>Digivated product URL<input type="url" required name="listing" placeholder="https://digivated.com/p/your-product"/></label><button class="wall-btn" type="submit">Get embed code</button></form>
+        <pre><code data-guide-code>{snippet}</code></pre><button type="button" class="wall-btn" data-guide-copy hidden>Copy HTML</button><p role="status" data-guide-status></p>
+        <noscript>Replace “your-product” in the example with your listing’s slug, or copy the exact HTML from your product page.</noscript>
+      </li>
+      <li><h2>Publish it in your footer</h2><p>Paste the code into your footer template or a Custom HTML block. Publish the page on your product’s own domain. The link must appear in the published page source so the checker can read it.</p>
+        <div class="badge-proof"><small>Footer preview</small><span data-guide-preview>Find us on Digivated</span></div>
         <a href="/how-to-launch#ai-assisted-badge">Add it with an AI assistant →</a>
-      </div>
-    </section>
-    <details class="extra" open><summary>Already have an older Digivated badge?</summary>
-      <p>It still counts. Badges that link to your old Digivated project page were carried over to The Floor, and sites that already showed one received their 30 points automatically.</p>
-    </details>
-    <details class="extra"><summary>How is it checked?</summary>
-      <p>We read the page you verified once a day. If the link goes missing for a week, the 30 bonus points come off. Put it back and verify again to get them back.</p>
-    </details>
-    <details class="extra"><summary>Badge not found?</summary>
-      <p>Open the page you entered and check its page source for the link. If your site builds pages with JavaScript, include the link in the server-rendered HTML. Publish and verify again.</p>
-    </details>
+      </li>
+      <li><h2>Verify the published page</h2><p>Sign in as the listing owner. In the HTML badge section of your listing, enter the public URL where you installed the link and choose <strong>Verify badge</strong>.</p>
+        <a class="wall-btn wall-primary" href="/dashboard" data-guide-verify>Open your dashboard</a>
+      </li>
+    </ol>
+    <details class="wall-section"><summary>Already have an older Digivated badge?</summary><p>A link to your original Digivated project page still counts for its imported listing.</p></details>
   </article>
-</Platform>
+  <script>import '../scripts/badge-guide.js';</script>
+</Wall>

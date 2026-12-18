@@ -23,9 +23,9 @@ import Wall from '../layouts/Wall.astro';
           <p class="wall-note" data-review-message role="status">Visit the product before writing a review.</p>
         </form>
       </section>
-      <section class="wall-section" data-badge-section hidden>
+      <section class="wall-section" id="site-badge" data-badge-section hidden>
         <div class="wall-section-head"><h2>HTML badge</h2><span class="wall-chip">+30 points</span></div>
-        <p>Place this link on your product site, then verify the page where it appears.</p>
+        <p>Place this link on your product site, then verify the page where it appears. <a data-badge-guide href="/badges">Walk through the installation →</a></p>
         <textarea rows="3" data-badge-code readonly aria-label="HTML badge snippet"></textarea>
         <button type="button" class="wall-btn" data-copy-badge>Copy HTML</button>
         <form class="wall-form" data-badge-form><label>Badge page URL<input name="url" required type="url" placeholder="https://yourproduct.com"/></label><button class="wall-btn wall-primary" type="submit">Verify badge</button><p data-badge-message role="status"></p></form>
