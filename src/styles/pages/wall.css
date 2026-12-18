@@ -749,3 +749,27 @@ form.wall-section{max-width:none;margin-top:4px}
 .wall-verify:disabled{cursor:default;opacity:.8}
 .wall-review time{margin-right:auto;color:var(--wall-faint);font-size:12px}
 @media(prefers-reduced-motion:reduce){.wall-verify{transition:none}}
+
+/* Each source fills the same scale, so short and empty contributions stay legible. */
+.wall-breakdown[data-product-scores] > .wall-score-source {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;
+  gap:7px 14px;padding:12px 0;border-top:0;border-bottom:1px solid var(--wall-line);
+}
+.wall-breakdown[data-product-scores] dt span {display:grid;gap:3px}
+.wall-breakdown[data-product-scores] small {font-size:12px;line-height:1.4}
+.wall-breakdown[data-product-scores] dd {font-weight:650}
+.wall-breakdown[data-product-scores] .wall-score-source::after,
+.wall-breakdown[data-product-scores] .wall-score-source::before {
+  content:"";grid-column:1/-1;grid-row:2;height:4px;border-radius:4px;margin-left:17px;
+}
+.wall-breakdown[data-product-scores] .wall-score-source::before {background:var(--wall-soft-2)}
+.wall-breakdown[data-product-scores] .wall-score-source::after {
+  width:calc(100% - 17px);
+  background:linear-gradient(90deg,var(--tone) var(--share),transparent var(--share));transform-origin:left;
+}
+.wall-breakdown[data-product-scores] > .wall-breakdown-total {border:0;padding-top:16px;align-items:baseline}
+.wall-breakdown[data-product-scores] .wall-breakdown-total dd {font-size:1.25rem}
+@media(prefers-reduced-motion:no-preference) {
+  .wall-breakdown[data-product-scores] .wall-score-source::after {animation:wall-score-fill .65s cubic-bezier(.22,1,.36,1) var(--delay) both}
+  @keyframes wall-score-fill {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+}
