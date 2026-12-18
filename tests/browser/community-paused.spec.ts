@@ -189,6 +189,10 @@ test('signed-in overview keeps launch details and profile within reach', async (
  await page.route('**/api/creator-profile**', route => route.fulfill({
   json: { id: 'fixture-owner', profile: { name: 'Studio North', public: false } },
  }));
+ await page.route('**/api/wall?view=account', route => {
+  expect(route.request().headers().authorization).toBe('Bearer fixture-token');
+  return route.fulfill({ json: { wallet: 0, listings: [] } });
+ });
  let analyticsRequests = 0;
  await page.route('**/api/maker-stats?*', route => {
   analyticsRequests++;
