@@ -345,3 +345,13 @@ test('privacy and terms offer a circular email link with an accessible name', as
     expect(box?.height).toBe(44);
   }
 });
+
+test('guests sign in before accessing the listing form and keep their launch choice',async({page})=>{
+ const target='/submit?launch=instant&url=https%3A%2F%2Fexample.com&boost=20';
+ await page.route('**/api/wall?view=account',route=>route.fulfill({status:401,json:{error:'Sign in'}}));
+ await page.goto('http://127.0.0.1:4321'+target);
+ await expect(page).toHaveURL(url=>url.pathname==='/login'&&url.searchParams.get('next')===target);
+ await expect(page.locator('#login-subtitle')).toHaveText('Sign in to submit your product to The Floor.');
+ await page.locator('#login-tab-signup').click();
+ await expect(page.locator('#login-subtitle')).toHaveText('Create your account to submit your product to The Floor.');
+});
