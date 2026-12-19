@@ -493,6 +493,7 @@ async function fallback(load) {
   if (load !== generation) return;
   renderMini();
   if (!directory.length) {
+    setPulse('Totals temporarily unavailable.');
     status.replaceChildren(el('b', {}, 'The Floor is warming up.'), ' Live scores will appear here shortly. ', el('a', { href: '/projects' }, 'Browse the project directory →'));
     return;
   }
@@ -504,16 +505,25 @@ async function fallback(load) {
 }
 
 function setPulse(listed) {
-  get('[data-pulse-listed]').textContent = listed;
+  const note = get('[data-pulse-listed]');
+  note.textContent = listed;
+  note.hidden = false;
+  get('.wall-pulse-grid').hidden = true;
 }
 
 async function refreshTotals(load) {
   const { stats } = await api('/api/wall?view=stats').catch(() => ({}));
-  if (load !== generation ||
-      ![stats?.products, stats?.clicks, stats?.points].every(Number.isSafeInteger)) return;
-  setPulse(number(stats.products) + ' on the Floor · ' +
-    number(stats.clicks) + ' clicks · ' + number(stats.points) + ' pts in play' +
-    (Number.isSafeInteger(stats.lifetime_points) ? ' · ' + number(stats.lifetime_points) + ' lifetime pts' : ''));
+  if (load !== generation) return;
+  if (![stats?.products, stats?.clicks, stats?.points].every(Number.isSafeInteger)) {
+    if (get('.wall-pulse-grid').hidden) setPulse('Totals temporarily unavailable.');
+    return;
+  }
+  for (const field of document.querySelectorAll('[data-pulse-stat]')) {
+    const value = stats[field.dataset.pulseStat];
+    field.textContent = Number.isSafeInteger(value) ? number(value) : '—';
+  }
+  get('[data-pulse-listed]').hidden = true;
+  get('.wall-pulse-grid').hidden = false;
 }
 
 /* ---------- Loading ---------- */
@@ -575,8 +585,9 @@ async function refresh({ append = false, quiet = false } = {}) {
 }
 
 function setActivity(activity) {
-  get('[data-pulse-extra]').replaceChildren('latest ', el('a', { href: '/p/' + encodeURIComponent(activity.slug) }, activity.name));
-  get('[data-pulse-archive]').hidden = true;
+  const latest = get('[data-pulse-extra]');
+  latest.replaceChildren('Latest launch ', el('a', { href: '/p/' + encodeURIComponent(activity.slug) }, activity.name));
+  latest.hidden = false;
 }
 
 for (const button of document.querySelectorAll('[data-mode]')) {
