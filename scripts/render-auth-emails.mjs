@@ -17,7 +17,7 @@ writeFileSync('email-templates/digivated-builder-introduction.html', renderEmail
     'Hi, I’m techwrk, the builder behind Digivated. I thought you’d want to hear about The Floor: an open leaderboard for indie products where every place is earned or paid for in the open, at $0.10 a point.',
   ],
   list: [
-    { label: 'Launch free', note: 'Join the free queue. One free launch goes live each day and stays up for 30 days.' },
+    { label: 'Launch free', note: 'Join the free queue. Up to five free launches go live each day, and each stays up for 30 days.' },
     { label: 'Instant Launch for $1', note: 'Skip the queue with 10 permanent points and a dofollow link.' },
     { label: 'Earn points without paying', note: 'Referral visitors, verified reviews, your site badge and the 30-day Discovery Streak all add points.' },
   ],

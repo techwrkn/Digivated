@@ -105,6 +105,47 @@ function formatDay(date) {
 }
 
 claim.addEventListener('change', renderCalculator);
+claim.querySelector('[name=launch][value=free]').addEventListener('click', openFreeQueue);
+
+function openFreeQueue() {
+  const date = el('strong', {}, quote?.date ? formatDay(quote.date) + ' UTC' : 'Checking the queue…');
+  const usable = Number.isInteger(quote?.capacity) && quote.capacity > 0 && quote.capacity <= 20 &&
+    Number.isInteger(quote.booked) && quote.booked >= 0 && quote.booked < quote.capacity;
+  const slots = el('div', { class: 'wall-queue-slots', 'aria-hidden': 'true' });
+  const availability = el('small');
+  function update(result) {
+    date.textContent = result?.date ? formatDay(result.date) + ' UTC' : 'Date temporarily unavailable';
+    const {capacity, booked} = result || {};
+    if (!Number.isInteger(capacity) || capacity < 1 || capacity > 20 ||
+        !Number.isInteger(booked) || booked < 0 || booked >= capacity) return;
+    slots.replaceChildren(...Array.from({length: capacity}, (_, index) =>
+      el('i', { class: index < booked ? 'is-booked' : '', style: '--slot:' + index })));
+    availability.textContent = number(capacity - booked) + ' of ' + number(capacity) + ' places open on this date';
+  }
+  if (usable) update(quote);
+  const dismiss = el('button', { type: 'button', class: 'wall-btn wall-primary', onclick: () => {
+    dialog.close();
+    claim.requestSubmit();
+  } }, 'Join the free queue');
+  const paid = el('button', { type: 'button', class: 'wall-btn', onclick: () => {
+    claim.elements.launch.value = 'instant';
+    renderCalculator();
+    dialog.close();
+    get('[data-launch-cta]').focus();
+  } }, 'Choose Instant Launch');
+  openAction('Launch for free', [
+    el('div', { class: 'wall-queue-date' }, el('span', {}, 'Next available launch'), date, slots, availability),
+    el('p', {}, 'Up to five products go live each UTC day in submission order. Your free listing stays on The Floor for 30 days after launch.'),
+    dismiss,
+    el('div', { class: 'wall-queue-alternative' }, el('strong', {}, 'Go live today for $1'),
+      el('p', {}, 'Start with 10 permanent points, a dofollow link, and a listing with no expiry.'), paid),
+  ]);
+  void api('/api/wall?view=queue').then(result => {
+    quote = result;
+    renderCalculator();
+    update(result);
+  }).catch(() => { if (!quote?.date) update(null); });
+}
 claim.addEventListener('input', event => { if (event.target.name === 'url') renderMini(); });
 for (const button of document.querySelectorAll('[data-step]')) {
   button.addEventListener('click', () => {
