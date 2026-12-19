@@ -567,10 +567,7 @@ async function refresh({ append = false, quiet = false } = {}) {
     more.hidden = data.listings.length < 60;
     offset += data.listings.length;
     renderSponsors(data.sponsors);
-    if (!append) {
-      if (data.activity) setActivity(data.activity);
-      void refreshTotals(load);
-    }
+    if (!append) void refreshTotals(load);
     clearTimeout(loadTimer);
     loadTimer = setTimeout(() => {
       if (!document.querySelector('dialog[open], .wall-score[open]') && offset <= 60) void refresh({ quiet: true });
@@ -582,12 +579,6 @@ async function refresh({ append = false, quiet = false } = {}) {
     if (error.status !== 503) status.textContent = error.message;
     void fallback(load);
   }
-}
-
-function setActivity(activity) {
-  const latest = get('[data-pulse-extra]');
-  latest.replaceChildren('Latest launch ', el('a', { href: '/p/' + encodeURIComponent(activity.slug) }, activity.name));
-  latest.hidden = false;
 }
 
 for (const button of document.querySelectorAll('[data-mode]')) {
