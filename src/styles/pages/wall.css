@@ -790,3 +790,17 @@ form.wall-section{max-width:none;margin-top:4px}
 .score-flow-output {display:grid;justify-items:end;min-width:4ch;padding-left:10px;font-family:var(--wall-mono);color:var(--wall-muted)}
 .score-flow-output span,.score-flow-output small {font-size:10px;text-transform:uppercase;letter-spacing:.07em}
 .score-flow-output strong {color:var(--wall-ink);font-size:clamp(20px,4vw,38px);line-height:1.15;letter-spacing:-.07em;font-variant-numeric:tabular-nums}
+
+.wall-queue-date{display:grid;gap:7px;padding:14px;border:1px solid var(--wall-line-2);border-radius:12px;background:var(--wall-soft)}
+.wall-queue-date>span,.wall-queue-date small{color:var(--wall-muted);font-size:12px}
+.wall-queue-date>strong{font:650 23px/1.15 var(--wall-mono);letter-spacing:-.04em}
+.wall-queue-slots{display:flex;gap:4px}
+.wall-queue-slots:empty{display:none}
+.wall-queue-slots i{flex:1;height:5px;border-radius:2px;background:var(--wall-bonus)}
+.wall-queue-slots i.is-booked{background:var(--wall-line-2)}
+@media(prefers-reduced-motion:no-preference){
+  .wall-queue-slots i{transform-origin:left;animation:wall-queue-slot .35s ease-out calc(var(--slot)*65ms) both}
+  @keyframes wall-queue-slot{from{transform:scaleX(0)}}
+}
+.wall-queue-alternative{border-top:1px solid var(--wall-line-2);margin-top:4px;padding-top:12px}
+.wall-queue-alternative p{margin:4px 0 10px}

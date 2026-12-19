@@ -53,11 +53,39 @@ async function migrate(db) {
   await db.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;');
   for (const name of [
     '20261216_digivated_v2', '20261217_digivated_v2_actions',
-    '20261218_digivated_v2_read', '20261219_digivated_v2_launch_quote', '20261221_digivated_v2_verify', '20261222_digivated_v2_own_clicks', '20261223_digivated_v2_verify_limits', '20261224_digivated_v2_visitor_cap', '20261225_digivated_v2_disputes', '20261226_digivated_v2_floor_stats', '20261227_digivated_v2_lifetime_points',
+    '20261218_digivated_v2_read', '20261219_digivated_v2_launch_quote', '20261221_digivated_v2_verify', '20261222_digivated_v2_own_clicks', '20261223_digivated_v2_verify_limits', '20261224_digivated_v2_visitor_cap', '20261225_digivated_v2_disputes', '20261226_digivated_v2_floor_stats', '20261227_digivated_v2_lifetime_points', '20261228_digivated_v2_five_free_launches',
   ]) {
     await db.exec(await readFile(new URL('../supabase/migrations/' + name + '.sql', import.meta.url), 'utf8'));
   }
 }
+
+test('free launches fill five slots per day and a cron retry cannot exceed the cap', async () => {
+  const db = new PGlite();
+  try {
+    await migrate(db);
+    const action = async (op, actor = null, input = {}) =>
+      (await db.query('SELECT digivated_v2_action($1, $2, $3) AS result', [op, actor, JSON.stringify(input)])).rows[0].result;
+    const queue = [];
+    for (let index = 0; index < 6; index++) {
+      queue.push(await action('submit', alice, {
+        name: 'Queue ' + index, slug: 'queue-' + index, tagline: 'Made for makers', url: 'https://example.com', category: 'ai',
+      }));
+    }
+    assert.equal(new Set(queue.slice(0, 5).map(item => item.queue_release_date)).size, 1);
+    assert.ok(queue[5].queue_release_date > queue[4].queue_release_date);
+    const quote = (await db.query('SELECT digivated_v2_launch_quote() AS quote')).rows[0].quote;
+    assert.equal(quote.date, queue[5].queue_release_date);
+    assert.equal(quote.capacity, 5);
+    assert.equal(quote.booked, 1);
+    await db.exec("UPDATE listings SET queue_release_date = (now() AT TIME ZONE 'UTC')::date");
+    assert.equal((await action('release-queue')).released, 5);
+    assert.equal((await action('release-queue')).released, 0);
+    const { rows } = await db.query("SELECT status, count(*)::int AS total FROM listings GROUP BY status ORDER BY status");
+    assert.deepEqual(rows, [{ status: 'queued', total: 1 }, { status: 'active', total: 5 }]);
+  } finally {
+    await db.close();
+  }
+});
 
 test('migrations, wallet, reviews, referrals and scheduled rewards run as Postgres transactions', async () => {
   const db = new PGlite();
@@ -75,7 +103,7 @@ test('migrations, wallet, reviews, referrals and scheduled rewards run as Postgr
     const first = await submit(alice, 'first');
     const second = await submit(bob, 'second');
     const third = await submit(carol, 'third');
-    assert.ok(first.queue_release_date < second.queue_release_date);
+    assert.equal(first.queue_release_date, second.queue_release_date);
     const launch = await checkout(alice, 'instant_launch', first.id, 100, 10);
     await paid(launch, 'checkout:first', {intent:'pi_launch'});
     await paid(launch, 'checkout:first', {intent:'pi_launch'});
@@ -332,7 +360,7 @@ test('HTTP checkout, signed payment and snipe share the same persistent ledger',
   assert.match(uploads[0].path,/^\/storage\/v1\/object\/wall-logos\/[0-9a-f-]{36}\.png$/);
   assert.equal(first.logo_url,'https://db-fixture.supabase.co/storage/v1/object/public' + uploads[0].path.slice('/storage/v1/object'.length));
   const second = await submit(bob, 'Second product');
-  assert.ok(first.queue_release_date < second.queue_release_date);
+  assert.equal(first.queue_release_date, second.queue_release_date);
 
   async function pay(actor, details, cents) {
     const checkout = await call('/api/checkout',{actor,body:{...details,requestId:crypto.randomUUID()}});

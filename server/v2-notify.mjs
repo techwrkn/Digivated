@@ -23,7 +23,7 @@ export const WALL_MESSAGES = {
     key: 'queued:' + listing.id, verb: `is queued for ${day(listing.queue_release_date)}`, href: '/submit',
     subject: `${listing.name} is in the free queue`,
     title: 'You’re in the free queue',
-    paragraphs: [`${listing.name} goes live on The Floor on ${day(listing.queue_release_date)} (UTC). One free launch is released each day, in the order it was submitted.`],
+    paragraphs: [`${listing.name} goes live on The Floor on ${day(listing.queue_release_date)} (UTC). Up to five free launches are released each day in submission order.`],
     list: [instantTip], cta: { label: 'Open your listings', href: SITE + '/submit' },
   }),
   live: ({ listing }) => ({
@@ -116,12 +116,12 @@ export async function notifyPayment(db, checkoutId, deps) {
   } catch (error) { console.warn('Wall payment notice failed', error?.message); return null; }
 }
 
-// After the daily queue release: the listings released today go live.
+// After the daily queue release: include the previous UTC day for retries and manual releases.
 export async function notifyReleased(db, deps, now = new Date()) {
   try {
-    const midnight = now.toISOString().slice(0, 10) + 'T00:00:00Z';
+    const midnight = new Date(+now - 864e5).toISOString().slice(0, 10) + 'T00:00:00Z';
     const { data } = await db.from('listings').select(LISTING).eq('status', 'active').eq('is_paid', false)
-      .not('free_expires_at', 'is', null).gte('launched_at', midnight).limit(10);
+      .not('free_expires_at', 'is', null).gte('launched_at', midnight).order('launched_at', { ascending: false }).limit(20);
     for (const listing of data || []) await notifyWallEvent(db, 'live', { listing }, deps);
     return (data || []).length;
   } catch (error) { console.warn('Wall release notice failed', error?.message); return 0; }
