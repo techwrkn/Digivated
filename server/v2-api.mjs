@@ -61,8 +61,16 @@ function validateReview(body) {
   return { body: text, rating: body.rating, visitor: null };
 }
 
-export const handleWall = endpoint('GET', async (req, _res, url) => {
+export const handleWall = endpoint('GET POST', async (req, _res, url) => {
   const type = url.searchParams.get('view');
+  if (req.method === 'POST') {
+    if (type !== 'sponsor-click') throw new V2Error(405, 'Method not allowed.');
+    const { sponsor } = await inputBody(req, 512);
+    if (typeof sponsor !== 'string' || !UUID.test(sponsor)) throw new V2Error(400, 'Choose a sponsor spot.');
+    const visitor = visitorHash(req);
+    if (visitor) await rows(v2db().rpc('digivated_v2_sponsor_click', { sponsor, visitor }));
+    return { ok: true };
+  }
   if (type === 'directory') return directory();
   const db = v2db();
   if (type === 'queue') return rows(db.rpc('digivated_v2_launch_quote'));
@@ -133,7 +141,7 @@ export const handleWall = endpoint('GET', async (req, _res, url) => {
   const now = new Date().toISOString();
   const [listings, sponsors, activity] = await Promise.all([
     board(db, mode, CATEGORIES.includes(category) ? category : null, null, offset, user),
-    rows(db.from('sponsor_slots').select('slot_position,advertiser_name,tagline,target_url,logo_url,is_dofollow')
+    rows(db.from('sponsor_slots').select('id,slot_position,advertiser_name,tagline,target_url,logo_url,is_dofollow')
       .eq('is_active', true).lte('starts_at', now).gt('ends_at', now).order('slot_position').limit(10)),
     rows(db.from('listings').select('name,slug,launched_at').eq('status', 'active')
       .not('launched_at', 'is', null).order('launched_at', { ascending: false }).limit(1)),

@@ -54,6 +54,7 @@ async function migrate(db) {
   for (const name of [
     '20261216_digivated_v2', '20261217_digivated_v2_actions',
     '20261218_digivated_v2_read', '20261219_digivated_v2_launch_quote', '20261221_digivated_v2_verify', '20261222_digivated_v2_own_clicks', '20261223_digivated_v2_verify_limits', '20261224_digivated_v2_visitor_cap', '20261225_digivated_v2_disputes', '20261226_digivated_v2_floor_stats', '20261227_digivated_v2_lifetime_points', '20261228_digivated_v2_five_free_launches',
+    '20261229_digivated_v2_sponsor_click',
   ]) {
     await db.exec(await readFile(new URL('../supabase/migrations/' + name + '.sql', import.meta.url), 'utf8'));
   }
@@ -178,6 +179,23 @@ test('migrations, wallet, reviews, referrals and scheduled rewards run as Postgr
     await paid(sponsor, 'invoice:sponsor', { renewal:true, intent:'pi_sponsor', periodStart:new Date(Date.now()-86400000).toISOString(), version:2, status:'active', subscription:'sub_sponsor', periodEnd:new Date(Date.now() + 604800000).toISOString() });
     assert.equal((await sql('SELECT is_dofollow FROM sponsor_slots'))[0].is_dofollow, true);
     assert.equal((await scores(second.id)).total_points, 18);
+    const [{ id: sponsorId }] = await sql('SELECT id FROM sponsor_slots');
+    const sponsorClick = visitor => sql('SELECT digivated_v2_sponsor_click($1, $2)', [sponsorId, visitor]);
+    const beforeAd = await scores(second.id);
+    await sponsorClick('bob-device');
+    assert.deepEqual(await scores(second.id), beforeAd);
+    await sponsorClick('ad-visitor');
+    await sponsorClick('ad-visitor');
+    await click(second.id, 'ad-visitor');
+    await sponsorClick('another-ad-visitor');
+    const afterAd = await scores(second.id);
+    assert.equal(afterAd.total_points, beforeAd.total_points + 2);
+    assert.equal(afterAd.outbound_clicks, beforeAd.outbound_clicks + 4);
+    await db.exec('BEGIN');
+    await sql("UPDATE sponsor_slots SET starts_at = now() - interval '2 days', ends_at = now() - interval '1 day' WHERE id = $1", [sponsorId]);
+    await sponsorClick('expired-ad-visitor');
+    assert.deepEqual(await scores(second.id), afterAd);
+    await db.exec('ROLLBACK');
     const freeze = await checkout(bob, 'streak_freeze', null, 50);
     await paid(freeze, 'checkout:freeze', {intent:'pi_freeze'});
     const streak = await action('streak', bob);
