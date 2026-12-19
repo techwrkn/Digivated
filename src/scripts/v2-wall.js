@@ -495,15 +495,23 @@ async function fallback(load) {
     status.replaceChildren(el('b', {}, 'The Floor is warming up.'), ' Live scores will appear here shortly. ', el('a', { href: '/projects' }, 'Browse the project directory →'));
     return;
   }
-  setPulse(directory.length + (directory.length >= 25 ? '+' : '') + ' products listed', null);
+  setPulse(directory.length + (directory.length >= 25 ? '+' : '') + ' products listed');
   status.replaceChildren(el('b', {}, 'Live scores are syncing.'), ' Here are the latest launches in the meantime. Claim your place now: the first paid listings take the top spots.');
   const items = directory.slice(0, 20);
   list.replaceChildren(...items.map(directoryRow), slotInvite());
   if (directory.length > 20) list.append(el('li', { class: 'wall-invite is-link' }, el('a', { href: '/projects' }, 'See all ' + number(directory.length) + (directory.length >= 25 ? '+' : '') + ' products →')));
 }
 
-function setPulse(listed, clicks) {
-  get('[data-pulse-listed]').textContent = listed + (Number.isSafeInteger(clicks) ? ' · ' + number(clicks) + ' clicks' : '');
+function setPulse(listed) {
+  get('[data-pulse-listed]').textContent = listed;
+}
+
+async function refreshTotals(load) {
+  const { stats } = await api('/api/wall?view=stats').catch(() => ({}));
+  if (load !== generation ||
+      ![stats?.products, stats?.clicks, stats?.points].every(Number.isSafeInteger)) return;
+  setPulse(number(stats.products) + ' on the Floor · ' +
+    number(stats.clicks) + ' clicks · ' + number(stats.points) + ' pts in play');
 }
 
 /* ---------- Loading ---------- */
@@ -518,12 +526,7 @@ async function loadLeaders() {
   const firstToday = price(cents(boostFor((Number(todayLeaders[0]?.today_points) || 0) + 1)));
   get('[data-all-caption]').textContent = number(leaders.length) + (leadersFull ? '+' : '') + ' products · #1 costs ' + firstAll;
   get('[data-today-caption]').textContent = ' · #1 costs ' + firstToday;
-  setPulse(number(leaders.length) + (leadersFull ? '+' : '') + ' on the Floor');
   renderCalculator();
-  const { stats } = await api('/api/wall?view=stats').catch(() => ({}));
-  if (Number.isSafeInteger(stats?.products) && Number.isSafeInteger(stats.clicks)) {
-    setPulse(number(stats.products) + ' on the Floor', stats.clicks);
-  }
 }
 
 async function refresh({ append = false, quiet = false } = {}) {
@@ -552,7 +555,10 @@ async function refresh({ append = false, quiet = false } = {}) {
     more.hidden = data.listings.length < 60;
     offset += data.listings.length;
     renderSponsors(data.sponsors);
-    if (data.activity && !append) setActivity(data.activity);
+    if (!append) {
+      if (data.activity) setActivity(data.activity);
+      void refreshTotals(load);
+    }
     clearTimeout(loadTimer);
     loadTimer = setTimeout(() => {
       if (!document.querySelector('dialog[open], .wall-score[open]') && offset <= 60) void refresh({ quiet: true });

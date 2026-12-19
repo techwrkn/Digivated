@@ -38,6 +38,35 @@ function showReviews(reviews) {
     el('p', {}, review.body))) : [el('li', { class: 'wall-note' }, 'Be the first to leave verified feedback.')]));
 }
 
+function listingStats(product) {
+  return el('p', { class: 'wall-product-stats' },
+    el('span', {}, el('b', {}, '#' + number(product.rank)), ' all-time'),
+    el('span', {}, el('b', {}, number(product.total_points)), ' pts'),
+    el('span', {}, el('b', {}, number(product.outbound_clicks)), ' clicks'));
+}
+
+let refreshingStats = false;
+async function refreshStats() {
+  if (item?.status !== 'active' || refreshingStats || document.hidden) return;
+  const previous = item;
+  refreshingStats = true;
+  try {
+    const { product } = await api(path, { auth: true });
+    if (item !== previous || product?.status !== 'active' || !product.rank) return;
+    get('.wall-product-stats')?.replaceWith(listingStats(product));
+    if (['purchased', 'subscription', 'earned', 'badge'].some(key => previous[key] !== product[key])) {
+      presentScore(product);
+    }
+    item = product;
+  } catch {
+    // Keep the last successful stats visible if a background refresh fails.
+  } finally {
+    refreshingStats = false;
+  }
+}
+window.addEventListener('focus', refreshStats);
+window.addEventListener('pageshow', event => { if (event.persisted) void refreshStats(); });
+
 async function render() {
   try {
     const { product, reviews } = await api(path, { auth: true });
@@ -45,10 +74,7 @@ async function render() {
     // The server already wrote a full search title; only fill in the bare template's.
     if (/^Product\b/.test(document.title)) document.title = item.name + ' · Digivated';
     get('[data-product-heading]').replaceChildren(icon(item.name, item.logo_url), el('div', {}, el('h1', {}, item.name),
-      item.rank ? el('p', { class: 'wall-product-stats' },
-        el('span', {}, el('b', {}, '#' + number(item.rank)), ' all-time'),
-        el('span', {}, el('b', {}, number(item.total_points)), ' pts'),
-        el('span', {}, el('b', {}, number(item.outbound_clicks)), ' clicks')) : null,
+      item.rank ? listingStats(item) : null,
       item.maker?.url ? el('p', { class: 'wall-product-maker' }, 'Made by ', el('a', { href: item.maker.url }, item.maker.name)) : null));
     status.textContent = item.tagline || '';
     if (item.status !== 'active') {
