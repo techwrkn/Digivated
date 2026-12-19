@@ -9,14 +9,34 @@ const listings = [['Fieldnotes', 42], ['Shippy', 30], ['Noro', 18], ['Tamefile',
   status: 'active', maker: { handle: 'maker', name: 'Maker' }, owned: false, category_slug: 'ai',
 }));
 
-async function mockWall(page: Page) {
+async function mockWall(page: Page, sponsors: object[] = []) {
   await page.route('**/api/**', route => {
     const url = new URL(route.request().url());
     if (url.pathname === '/api/wall' && url.searchParams.get('view') === 'queue') return route.fulfill({ json: [{ release_date: '2026-12-18', queued: 2 }] });
-    if (url.pathname === '/api/wall' && !url.searchParams.get('view')) return route.fulfill({ json: { listings, sponsors: [], activity: [] } });
+    if (url.pathname === '/api/wall' && !url.searchParams.get('view')) return route.fulfill({ json: { listings, sponsors, activity: [] } });
     return route.fulfill({ status: 404, json: {} });
   });
 }
+
+test('a sponsored link records the click without routing through a redirect', async ({ page, context }) => {
+  const id = '10000000-0000-4000-8000-000000000001';
+  const target_url = 'https://example.com/sponsor-project';
+  await mockWall(page, [{ id, slot_position: 1, advertiser_name: 'Sponsor Project', tagline: 'Project site', target_url, is_dofollow: true }]);
+  await page.route('**/api/wall?view=sponsor-click', route => route.fulfill({ json: { ok: true } }));
+  await context.route(target_url, route => route.fulfill({ body: 'Sponsor destination' }));
+  await page.goto(base + '/');
+  const link = page.getByRole('link', { name: /Sponsor Project/ });
+  await expect(link).toHaveAttribute('href', target_url);
+  await expect(link).toHaveAttribute('rel', 'noopener');
+  const [request, popup] = await Promise.all([
+    page.waitForRequest(req => req.url().endsWith('/api/wall?view=sponsor-click')),
+    page.waitForEvent('popup'),
+    link.click(),
+  ]);
+  await expect(popup).toHaveURL(target_url);
+  expect(request.method()).toBe('POST');
+  expect(request.postDataJSON()).toEqual({ sponsor: id });
+});
 
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 

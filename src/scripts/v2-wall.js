@@ -260,7 +260,7 @@ function listingOffer(title, kind, text) {
     actionButton('Continue to checkout', () => buy(kind, { listing: picker.value, dofollow: follow.checked })),
   ].filter(Boolean));
 }
-const bookSponsor = () => listingOffer('Book a sponsor slot', 'sponsor_slot', 'A week at the top of The Floor for $3. Sponsors sit apart from the rankings and never change them.');
+const bookSponsor = () => listingOffer('Book a sponsor slot', 'sponsor_slot', 'A week above The Floor for $3. Each eligible visitor from your ad earns your project a point for 30 days.');
 get('[data-sponsor]').addEventListener('click', bookSponsor);
 
 /* ---------- Leaderboard ---------- */
@@ -448,10 +448,23 @@ function renderSponsors(sponsors) {
       open.addEventListener('click', bookSponsor);
       return open;
     }
-    return el('a', {
-      class: 'wall-sponsor-slot', href: webUrl(sponsor.target_url) || '#', title: sponsor.tagline,
+    const destination = webUrl(sponsor.target_url);
+    const link = el('a', {
+      class: 'wall-sponsor-slot', href: destination || '#', title: sponsor.tagline,
       rel: sponsor.is_dofollow ? 'noopener' : 'sponsored nofollow noopener', target: '_blank',
     }, icon(sponsor.advertiser_name, sponsor.logo_url), el('b', {}, sponsor.advertiser_name), el('small', {}, sponsor.tagline));
+    if (destination && sponsor.id) {
+      const recordClick = event => {
+        if (!event.isTrusted || event.defaultPrevented || event.button > 1) return;
+        void fetch('/api/wall?view=sponsor-click', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sponsor: sponsor.id }), keepalive: true,
+        }).catch(() => {});
+      };
+      link.addEventListener('click', recordClick);
+      link.addEventListener('auxclick', recordClick);
+    }
+    return link;
   }));
 }
 

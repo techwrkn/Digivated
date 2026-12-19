@@ -10,7 +10,7 @@ export const faq = [
   {
     id: 'what-is',
     question: 'What is Digivated?',
-    answer: 'Digivated is The Floor: an open leaderboard for indie products. Every place is earned or paid for in the open at $0.10 a point, ties go to the earlier listing, and sponsors never change ranks. Digivated also runs Threads for maker discussions, a News digest and free tools.',
+    answer: 'Digivated is The Floor: an open leaderboard for indie products. Makers can earn points or buy them at $0.10 each, and ties go to the earlier listing. Sponsor spots are labeled, and eligible clicks from them earn referral points. Digivated also runs Threads for maker discussions, a News digest and free tools.',
   },
   {
     id: 'free-place',

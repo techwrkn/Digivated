@@ -6,7 +6,7 @@
 - **Direct Checkout Floor:** `$1.00` (`10 pts` minimum for direct card/checkout payments).
 - **Prepaid Point Wallet:** Users can top up packs (`$2 -> 20 pts`, `$5 -> 55 pts`, `$10 -> 120 pts`) and spend as little as `1 pt` (`$0.10`) for 1-click "Snipe" overtakes when a competitor is less than `10 pts` ahead.
 - **Always on Today Subscription:** `$3.00/mo` (credits `+1` permanent point daily at `00:01 UTC`, ensuring daily presence on Today LIVE + `dofollow`).
-- **Sponsor Slots:** Up to 10 fixed slots at `$3.00/wk` (`+$2.00/wk` for `dofollow`). Completely separate from leaderboard math.
+- **Sponsor Slots:** Up to 10 fixed slots at `$3.00/wk` (`+$2.00/wk` for `dofollow`). Booking buys placement. Eligible clicks earn the project standard referred visitor points.
 - **Earned & Conditional Points:**
   - Unique referred visitor: `+1 pt` (expires in 30d).
   - Referred buyer conversion: `+5 pts` (expires in 180d).
