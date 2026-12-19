@@ -12,13 +12,20 @@ const sponsorSlots = Array.from({ length: 10 }, (_, index) => index + 1);
   description="Digivated is the indie leaderboard. List free, go live for $1, and rise with points bought at $0.10 or earned free from reviews, referrals and badges.">
   <section class="wall-hero" aria-labelledby="wall-title">
     <div class="wall-hero-intro">
-      <p class="wall-pulse" data-pulse>
-        <span class="wall-live-dot" aria-hidden="true"></span>
-        <span data-pulse-listed>Live leaderboard</span>
-        <span class="wall-pulse-sep" aria-hidden="true">·</span>
-        <span data-pulse-extra>$0.10 a point</span>
-        <a href="/daily" data-pulse-archive>archive <span aria-hidden="true">↗</span></a>
-      </p>
+      <div class="wall-pulse" data-pulse>
+        <header class="wall-pulse-head">
+          <span class="wall-pulse-title"><span class="wall-live-dot" aria-hidden="true"></span>Floor stats</span>
+          <a href="/daily">Daily archive <span aria-hidden="true">↗</span></a>
+        </header>
+        <dl class="wall-pulse-grid" aria-label="Floor totals" hidden>
+          <div><dt>Projects</dt><dd data-pulse-stat="products">—</dd></div>
+          <div><dt>Outbound clicks</dt><dd data-pulse-stat="clicks">—</dd></div>
+          <div><dt>Points in play</dt><dd data-pulse-stat="points">—</dd></div>
+          <div><dt>Lifetime points</dt><dd data-pulse-stat="lifetime_points">—</dd></div>
+        </dl>
+        <p class="wall-pulse-note" data-pulse-listed>Loading leaderboard totals…</p>
+        <p class="wall-pulse-note" data-pulse-extra hidden></p>
+      </div>
       <h1 id="wall-title">The indie leaderboard.<span>Earn your spot, <em>or speed it up.</em></span></h1>
       <p class="wall-hero-description">A public ranking of independent products. List for <b class="wall-c-free">free</b> and earn your place, or buy points at <b class="wall-c-bought">$0.10 = 1 point</b>. Every visitor your link brings adds <b class="wall-c-earned">+1</b>, or <b class="wall-c-earned">+5</b> if they buy a place.</p>
 
