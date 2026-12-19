@@ -53,7 +53,7 @@ async function migrate(db) {
   await db.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;');
   for (const name of [
     '20261216_digivated_v2', '20261217_digivated_v2_actions',
-    '20261218_digivated_v2_read', '20261219_digivated_v2_launch_quote', '20261221_digivated_v2_verify', '20261222_digivated_v2_own_clicks', '20261223_digivated_v2_verify_limits', '20261224_digivated_v2_visitor_cap', '20261225_digivated_v2_disputes',
+    '20261218_digivated_v2_read', '20261219_digivated_v2_launch_quote', '20261221_digivated_v2_verify', '20261222_digivated_v2_own_clicks', '20261223_digivated_v2_verify_limits', '20261224_digivated_v2_visitor_cap', '20261225_digivated_v2_disputes', '20261226_digivated_v2_floor_stats',
   ]) {
     await db.exec(await readFile(new URL('../supabase/migrations/' + name + '.sql', import.meta.url), 'utf8'));
   }
@@ -172,6 +172,15 @@ test('migrations, wallet, reviews, referrals and scheduled rewards run as Postgr
     const result = await sql("SELECT digivated_v2_board('all', NULL, NULL, 0) AS board");
     assert.equal(result[0].board[0].slug, 'first');
     assert.equal(result[0].board[1].rank, 2);
+
+    // Even if a stored score lags expiry, the public totals follow the live board.
+    await sql('UPDATE listings SET total_points = 999 WHERE id = $1', [first.id]);
+    const [{ stats }] = await sql('SELECT digivated_v2_floor_stats() AS stats');
+    assert.deepEqual(stats, {
+      products: 2, makers: 2,
+      points: result[0].board.reduce((sum, item) => sum + item.total_points, 0),
+      clicks: result[0].board.reduce((sum, item) => sum + item.outbound_clicks, 0),
+    });
 
     for (let i = 0; i < 101; i++) await click(first.id, 'cap-test-' + i);
     const visitorPoints = await sql("SELECT sum(points)::int AS total FROM point_ledger WHERE listing_id = $1 AND bucket = 'referral_visit'", [first.id]);
