@@ -503,7 +503,7 @@ async function fallback(load) {
 }
 
 function setPulse(listed, clicks) {
-  get('[data-pulse-listed]').textContent = listed + (clicks ? ' · ' + number(clicks) + ' clicks' : '');
+  get('[data-pulse-listed]').textContent = listed + (Number.isSafeInteger(clicks) ? ' · ' + number(clicks) + ' clicks' : '');
 }
 
 /* ---------- Loading ---------- */
@@ -518,9 +518,12 @@ async function loadLeaders() {
   const firstToday = price(cents(boostFor((Number(todayLeaders[0]?.today_points) || 0) + 1)));
   get('[data-all-caption]').textContent = number(leaders.length) + (leadersFull ? '+' : '') + ' products · #1 costs ' + firstAll;
   get('[data-today-caption]').textContent = ' · #1 costs ' + firstToday;
-  const clicks = leaders.reduce((sum, item) => sum + (Number(item.outbound_clicks) || 0), 0);
-  setPulse(number(leaders.length) + (leadersFull ? '+' : '') + ' on the Floor', clicks);
+  setPulse(number(leaders.length) + (leadersFull ? '+' : '') + ' on the Floor');
   renderCalculator();
+  const { stats } = await api('/api/wall?view=stats').catch(() => ({}));
+  if (Number.isSafeInteger(stats?.products) && Number.isSafeInteger(stats.clicks)) {
+    setPulse(number(stats.products) + ' on the Floor', stats.clicks);
+  }
 }
 
 async function refresh({ append = false, quiet = false } = {}) {

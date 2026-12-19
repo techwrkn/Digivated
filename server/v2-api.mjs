@@ -66,10 +66,7 @@ export const handleWall = endpoint('GET', async (req, _res, url) => {
   if (type === 'directory') return directory();
   const db = v2db();
   if (type === 'queue') return rows(db.rpc('digivated_v2_launch_quote'));
-  if (type === 'stats') {
-    const live = await rows(db.from('listings').select('user_id,total_points').eq('status', 'active').limit(20000));
-    return { stats: { products: live.length, makers: new Set(live.map(item => item.user_id)).size, points: live.reduce((sum, item) => sum + (item.total_points || 0), 0) } };
-  }
+  if (type === 'stats') return { stats: await rows(db.rpc('digivated_v2_floor_stats')) };
   if (type === 'maker') {
     const maker = url.searchParams.get('id') || '';
     if (!UUID.test(maker)) throw new V2Error(400, 'Choose a maker.');
