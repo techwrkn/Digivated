@@ -6,7 +6,7 @@
 .about-intro h1 { margin: 0 0 10px; }
 .about-intro p { margin: 0 0 8px; color: var(--muted); font-size: 1.0313rem; line-height: 1.6; }
 .about-intro a { color: var(--ink); font-weight: 600; }
-.about-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 22px; border: 1px dashed var(--line-dash); border-radius: 16px; overflow: hidden; }
+.about-facts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0 0 22px; border: 1px dashed var(--line-dash); border-radius: 16px; overflow: hidden; }
 .about-facts > div { padding: 14px 18px; }
 .about-facts > div + div { border-left: 1px solid var(--line); }
 .about-facts dt { color: var(--muted); font-size: .78rem; }
