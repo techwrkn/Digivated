@@ -336,6 +336,7 @@ function row(item, scale) {
     el('a', { href: '/p/' + encodeURIComponent(item.slug) }, 'See details'));
   const parts = el('p', { class: 'wall-parts' },
     el('span', { class: 'wall-part' }, el('b', {}, number(item.outbound_clicks)), ' clicks'),
+    item.lifetime_points > item.total_points ? el('span', { class: 'wall-part' }, el('b', {}, number(item.lifetime_points)), ' lifetime pts') : null,
     el('span', { class: 'wall-part is-bought' }, el('b', {}, number(item.purchased)), ' bought'),
     Number(item.subscription) ? el('span', { class: 'wall-part is-daily' }, el('b', {}, number(item.subscription)), ' daily') : null,
     el('span', { class: 'wall-part is-earned' }, el('b', {}, number(item.earned)), ' earned', expires ? el('small', {}, ' −' + number(expires) + ' in 7d') : null),
@@ -511,7 +512,8 @@ async function refreshTotals(load) {
   if (load !== generation ||
       ![stats?.products, stats?.clicks, stats?.points].every(Number.isSafeInteger)) return;
   setPulse(number(stats.products) + ' on the Floor · ' +
-    number(stats.clicks) + ' clicks · ' + number(stats.points) + ' pts in play');
+    number(stats.clicks) + ' clicks · ' + number(stats.points) + ' pts in play' +
+    (Number.isSafeInteger(stats.lifetime_points) ? ' · ' + number(stats.lifetime_points) + ' lifetime pts' : ''));
 }
 
 /* ---------- Loading ---------- */

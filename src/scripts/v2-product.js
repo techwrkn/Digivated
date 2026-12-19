@@ -41,7 +41,8 @@ function showReviews(reviews) {
 function listingStats(product) {
   return el('p', { class: 'wall-product-stats' },
     el('span', {}, el('b', {}, '#' + number(product.rank)), ' all-time'),
-    el('span', {}, el('b', {}, number(product.total_points)), ' pts'),
+    el('span', {}, el('b', {}, number(product.total_points)), ' pts in play'),
+    Number.isSafeInteger(product.lifetime_points) ? el('span', {}, el('b', {}, number(product.lifetime_points)), ' lifetime pts') : null,
     el('span', {}, el('b', {}, number(product.outbound_clicks)), ' clicks'));
 }
 
