@@ -499,7 +499,7 @@ html#digivated-root body.owner-desk.owner .analytics-row { border-top-color:#f0f
   padding:16px 20px; border-bottom:1px solid var(--dk-line); background:#142f27; color:#effbf4;
 }
 #digivated-root .owner-desk .owner-queue-header p { margin:0; font-size:.78rem; color:#b5cebf; }
-#digivated-root .owner-desk .owner-queue-header h2 { margin:3px 0 0; font-size:1.2rem; overflow-wrap:anywhere; }
+#digivated-root .owner-desk .owner-queue-header h2 { margin:3px 0 0; font-size:1.2rem; color:#effbf4; overflow-wrap:anywhere; }
 #digivated-root .owner-desk .owner-queue-body { padding:16px 20px; }
 #digivated-root .owner-desk #owner-queue-status:empty { display:none; }
 #digivated-root .owner-desk #owner-queue-form:not([hidden]) { display:grid; gap:13px; }
