@@ -487,3 +487,28 @@ html#digivated-root body.owner-desk.owner .analytics-row { border-top-color:#f0f
 #digivated-root .owner-desk #owner-editor .dialog-header h2 {color:#effbf4}
 #digivated-root .owner-desk .owner-editor-section {border-radius:12px;padding:18px;border-color:#d6e3da}
 #digivated-root .owner-desk .desk-brand img {background:#c2f4d9;padding:3px}
+
+#digivated-root .owner-desk .owner-queue-editor {
+  width:min(600px, calc(100% - 24px)); max-height:calc(100dvh - 24px);
+  padding:0; border:1px solid var(--dk-line); border-radius:16px;
+  background:#fafcfb; color:var(--dk-ink);
+}
+#digivated-root .owner-desk .owner-queue-editor::backdrop { background:rgba(16,29,23,.42); }
+#digivated-root .owner-desk .owner-queue-header {
+  display:flex; justify-content:space-between; align-items:center; gap:16px;
+  padding:16px 20px; border-bottom:1px solid var(--dk-line); background:#142f27; color:#effbf4;
+}
+#digivated-root .owner-desk .owner-queue-header p { margin:0; font-size:.78rem; color:#b5cebf; }
+#digivated-root .owner-desk .owner-queue-header h2 { margin:3px 0 0; font-size:1.2rem; color:#effbf4; overflow-wrap:anywhere; }
+#digivated-root .owner-desk .owner-queue-body { padding:16px 20px; }
+#digivated-root .owner-desk #owner-queue-status:empty { display:none; }
+#digivated-root .owner-desk #owner-queue-form:not([hidden]) { display:grid; gap:13px; }
+#digivated-root .owner-desk #owner-queue-form label { display:grid; gap:5px; font-weight:650; }
+#digivated-root .owner-desk #owner-queue-form :is(input,textarea,select) { width:100%; min-width:0; }
+#digivated-root .owner-desk .owner-queue-summary { display:grid; gap:8px; margin:0 0 4px; padding:0 0 12px; border-bottom:1px solid var(--dk-line); }
+#digivated-root .owner-desk .owner-queue-summary div { display:grid; grid-template-columns:84px minmax(0,1fr); gap:10px; }
+#digivated-root .owner-desk .owner-queue-summary dt { color:var(--dk-muted); }
+#digivated-root .owner-desk .owner-queue-summary dd { margin:0; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+#digivated-root .owner-desk .owner-queue-actions { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding-top:12px; border-top:1px solid var(--dk-line); }
+#digivated-root .owner-desk .owner-queue-actions p { margin:0; max-width:32ch; font-size:.82rem; color:var(--dk-muted); }
+#digivated-root .owner-desk .owner-wall-row > button { justify-self:start; white-space:nowrap; }

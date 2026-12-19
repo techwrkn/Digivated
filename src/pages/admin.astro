@@ -80,7 +80,7 @@ import UiIcon from '../components/UiIcon.astro';
 
     <section id="owner-wall" aria-labelledby="owner-wall-title">
       <header class="owner-section-heading">
-        <div><h2 id="owner-wall-title" tabindex="-1">The Floor</h2><p>Monitor current listings, launch dates, badges, and points.</p></div>
+        <div><h2 id="owner-wall-title" tabindex="-1">The Floor</h2><p>View listings and edit queued submissions before they go live.</p></div>
         <a class="button" href="/">View The Floor</a>
       </header>
       <div class="owner-metrics" id="owner-wall-metrics" hidden>
@@ -165,5 +165,32 @@ import UiIcon from '../components/UiIcon.astro';
     </section>
   </div>
 </section>
+<dialog id="owner-queue-editor" class="owner-queue-editor" aria-labelledby="owner-queue-title">
+  <header class="owner-queue-header">
+    <div><p>Launch queue</p><h2 id="owner-queue-title">Listing details</h2></div>
+    <button type="button" class="button small" id="owner-queue-close">Close</button>
+  </header>
+  <div class="owner-queue-body">
+    <p id="owner-queue-status" class="owner-inline-status" role="status" aria-live="polite"></p>
+    <form id="owner-queue-form" hidden>
+      <dl class="owner-queue-summary">
+        <div><dt>Launch date</dt><dd id="owner-queue-date"></dd></div>
+        <div><dt>Website</dt><dd id="owner-queue-url"></dd></div>
+      </dl>
+      <label>Product name<input name="name" required maxlength="70" /></label>
+      <label>Tagline<input name="tagline" required maxlength="130" /></label>
+      <label>Category<select name="category_slug">
+        <option value="ai">AI</option><option value="developer-tools">Developer tools</option>
+        <option value="productivity">Productivity</option><option value="design">Design</option>
+        <option value="marketing">Marketing</option><option value="business">Business</option><option value="other">Other</option>
+      </select></label>
+      <label>Description<textarea name="description" rows="5" maxlength="4000"></textarea></label>
+      <div class="owner-queue-actions">
+        <p>Saving details won’t change the launch date or queue position.</p>
+        <button type="submit" class="button primary" disabled>Save changes</button>
+      </div>
+    </form>
+  </div>
+</dialog>
 <dialog id="owner-editor" class="owner-editor" aria-labelledby="owner-editor-title"><header class="dialog-header"><h2 id="owner-editor-title">Review project</h2><button class="button small" id="owner-close" type="button">Close</button></header><div class="owner-editor-body"><p id="owner-editor-status" role="status" aria-live="polite" tabindex="-1"></p><div id="owner-follow-up-editor"></div><form id="owner-editor-form"><div id="owner-private-details"></div><div id="owner-fields"></div><div class="owner-editor-actions" id="owner-editor-actions"></div></form></div></dialog>
 <script>import '../scripts/admin.js'; import '../scripts/admin-navigation.js';</script></Admin>

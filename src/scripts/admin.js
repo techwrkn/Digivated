@@ -60,7 +60,7 @@ function updatedLabel(date = new Date()) {
 const statusOptions = { submission: ['pending','approved','featured','rejected','archived'], archive: [], resource: ['draft','published','archived'], product: ['draft','published','archived'], comments: ['pending','approved','rejected'], threads: ['published','removed'], accounts: ['verified','unverified','blocked'] };
 const element = (tag, text, className) => { const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node; };
 function message(text, editor = false) { const node = $(editor ? 'owner-editor-status' : 'owner-status'); node.textContent = text; }
-function signedOut() { clearSearchTimer(); wallRequest++; wallNext = null; $('owner-wall-list').replaceChildren(); $('owner-wall-metrics').hidden = true; $('owner-wall-more').hidden = true; $('owner-wall-status').textContent = ''; state.followUpDirty = false; $('owner-follow-up-editor').replaceChildren(); state.request++;state.overviewRequest++; state.csrf = ''; state.items = []; state.record = null; state.dirty = false; $('owner-editor').close(); $('owner-fields').replaceChildren(); $('owner-private-details').replaceChildren(); $('owner-list').replaceChildren();document.querySelectorAll('[data-overview-number]').forEach(n=>n.textContent='0');$('owner-activity-chart').replaceChildren();$('owner-pipeline').replaceChildren(); $('owner-dashboard').hidden = true; $('owner-login').hidden = false; $('owner-logout').hidden = true; }
+function signedOut() { resetQueueEditor(); clearSearchTimer(); wallRequest++; wallNext = null; $('owner-wall-list').replaceChildren(); $('owner-wall-metrics').hidden = true; $('owner-wall-more').hidden = true; $('owner-wall-status').textContent = ''; state.followUpDirty = false; $('owner-follow-up-editor').replaceChildren(); state.request++;state.overviewRequest++; state.csrf = ''; state.items = []; state.record = null; state.dirty = false; $('owner-editor').close(); $('owner-fields').replaceChildren(); $('owner-private-details').replaceChildren(); $('owner-list').replaceChildren();document.querySelectorAll('[data-overview-number]').forEach(n=>n.textContent='0');$('owner-activity-chart').replaceChildren();$('owner-pipeline').replaceChildren(); $('owner-dashboard').hidden = true; $('owner-login').hidden = false; $('owner-logout').hidden = true; }
 async function api(path = '', body) {
   let auth = {};
   if (body?.action === 'login') {
@@ -128,9 +128,104 @@ function wallRow(record) {
     link.href = '/p/' + encodeURIComponent(record.slug);
     link.setAttribute('aria-label', 'View listing: ' + record.name);
     row.append(link);
+  } else if (record.status === 'queued' && record.id) {
+    const button = element('button', 'View / edit', 'button small');
+    button.type = 'button';
+    button.setAttribute('aria-label', 'View or edit listing: ' + record.name);
+    button.addEventListener('click', () => openQueueEditor(record, button));
+    row.append(button);
   }
   return row;
 }
+const queueDialog = $('owner-queue-editor');
+const queueForm = $('owner-queue-form');
+const queueSave = queueForm.querySelector('[type=submit]');
+const queueStatus = $('owner-queue-status');
+const queueKeys = ['name', 'tagline', 'category_slug', 'description'];
+let queueEditor = null;
+const readQueue = () => Object.fromEntries(queueKeys.map(key => [key, queueForm.elements[key].value.trim()]));
+const queueChanges = () => Object.fromEntries(Object.entries(readQueue()).filter(([key,value]) => value !== queueEditor.initial[key]));
+
+function resetQueueEditor() {
+  queueEditor = null;
+  queueForm.reset();
+  queueForm.hidden = true;
+  queueStatus.textContent = '';
+  $('owner-queue-url').textContent = '';
+  $('owner-queue-date').textContent = '';
+  $('owner-queue-title').textContent = 'Listing details';
+  $('owner-queue-close').disabled = false;
+  queueSave.disabled = true;
+  if (queueDialog.open) queueDialog.close();
+}
+
+async function openQueueEditor(record, trigger) {
+  if (queueDialog.open) return;
+  const edit = { id: record.id, trigger };
+  queueEditor = edit;
+  queueStatus.textContent = 'Loading listing details…';
+  queueForm.hidden = true;
+  $('owner-queue-title').textContent = record.name;
+  queueDialog.showModal();
+  try {
+    const data = await api('?action=wall-queue-detail&id=' + encodeURIComponent(record.id));
+    if (queueEditor !== edit) return;
+    for (const key of queueKeys) queueForm.elements[key].value = data.record[key] ?? '';
+    edit.initial = readQueue();
+    edit.revision = data.revision;
+    $('owner-queue-title').textContent = data.record.name;
+    $('owner-queue-date').textContent = wallDate(data.record.queue_release_date) ? wallDate(data.record.queue_release_date) + ' UTC' : 'Not scheduled';
+    $('owner-queue-url').textContent = data.record.url;
+    queueForm.hidden = false;
+    queueSave.disabled = true;
+    queueStatus.textContent = '';
+  } catch (error) {
+    if (queueEditor === edit) queueStatus.textContent = errorText(error);
+  }
+}
+
+function closeQueueEditor() {
+  if (queueEditor?.busy) return;
+  if (queueEditor?.initial && Object.keys(queueChanges()).length && !confirm('Discard your unsaved listing edits?')) return;
+  const trigger = queueEditor?.trigger;
+  resetQueueEditor();
+  trigger?.focus();
+}
+$('owner-queue-close').addEventListener('click', closeQueueEditor);
+queueDialog.addEventListener('cancel', event => { event.preventDefault(); closeQueueEditor(); });
+queueForm.addEventListener('input', () => {
+  if (queueEditor?.initial && !queueEditor.busy) queueSave.disabled = !Object.keys(queueChanges()).length;
+});
+queueForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const edit = queueEditor;
+  if (!edit?.initial || edit.busy) return;
+  const patch = queueChanges();
+  if (!Object.keys(patch).length) return;
+  edit.busy = true;
+  for (const key of queueKeys) queueForm.elements[key].disabled = true;
+  queueSave.disabled = true;
+  $('owner-queue-close').disabled = true;
+  queueStatus.textContent = 'Saving changes…';
+  try {
+    const data = await api('', { action: 'wall-queue-save', id: edit.id, revision: edit.revision, patch });
+    if (queueEditor !== edit) return;
+    resetQueueEditor();
+    $('owner-wall-title').focus();
+    message(data.record.name + ' saved. Launch date unchanged.');
+    await refreshWall();
+  } catch (error) {
+    if (queueEditor !== edit) return;
+    queueStatus.textContent = errorText(error);
+  } finally {
+    for (const key of queueKeys) queueForm.elements[key].disabled = false;
+    if (queueEditor === edit) {
+      edit.busy = false;
+      $('owner-queue-close').disabled = false;
+      queueSave.disabled = false;
+    }
+  }
+});
 async function refreshWall(page = 1) {
   const request = ++wallRequest;
   const more = $('owner-wall-more');
