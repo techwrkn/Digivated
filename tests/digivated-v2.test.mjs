@@ -54,7 +54,7 @@ async function migrate(db) {
   for (const name of [
     '20261216_digivated_v2', '20261217_digivated_v2_actions',
     '20261218_digivated_v2_read', '20261219_digivated_v2_launch_quote', '20261221_digivated_v2_verify', '20261222_digivated_v2_own_clicks', '20261223_digivated_v2_verify_limits', '20261224_digivated_v2_visitor_cap', '20261225_digivated_v2_disputes', '20261226_digivated_v2_floor_stats', '20261227_digivated_v2_lifetime_points', '20261228_digivated_v2_five_free_launches',
-    '20261229_digivated_v2_sponsor_click',
+    '20261229_digivated_v2_sponsor_click', '20261230_digivated_v2_earliest_free_slot',
   ]) {
     await db.exec(await readFile(new URL('../supabase/migrations/' + name + '.sql', import.meta.url), 'utf8'));
   }
@@ -66,21 +66,35 @@ test('free launches fill five slots per day and a cron retry cannot exceed the c
     await migrate(db);
     const action = async (op, actor = null, input = {}) =>
       (await db.query('SELECT digivated_v2_action($1, $2, $3) AS result', [op, actor, JSON.stringify(input)])).rows[0].result;
+    const submit = index => action('submit', alice, {
+      name: 'Queue ' + index, slug: 'queue-' + index, tagline: 'Made for makers', url: 'https://example.com', category: 'ai',
+    });
+    const launchQuote = async () => (await db.query('SELECT digivated_v2_launch_quote() AS quote')).rows[0].quote;
     const queue = [];
-    for (let index = 0; index < 6; index++) {
-      queue.push(await action('submit', alice, {
-        name: 'Queue ' + index, slug: 'queue-' + index, tagline: 'Made for makers', url: 'https://example.com', category: 'ai',
-      }));
-    }
+    for (let index = 0; index < 6; index++) queue.push(await submit(index));
     assert.equal(new Set(queue.slice(0, 5).map(item => item.queue_release_date)).size, 1);
     assert.ok(queue[5].queue_release_date > queue[4].queue_release_date);
-    const quote = (await db.query('SELECT digivated_v2_launch_quote() AS quote')).rows[0].quote;
+    const quote = await launchQuote();
     assert.equal(quote.date, queue[5].queue_release_date);
     assert.equal(quote.capacity, 5);
     assert.equal(quote.booked, 1);
+
+    await db.exec('BEGIN');
+    // A later booking must not hide an opening on an earlier release date.
+    await db.query('UPDATE listings SET queue_release_date = queue_release_date + 3 WHERE id = $1', [queue[4].id]);
+    assert.equal((await launchQuote()).date, queue[0].queue_release_date);
+    assert.equal((await launchQuote()).booked, 4);
+    assert.equal((await submit(6)).queue_release_date, queue[0].queue_release_date);
+    assert.equal((await launchQuote()).date, queue[5].queue_release_date);
+    await db.exec('ROLLBACK');
+
     await db.exec("UPDATE listings SET queue_release_date = (now() AT TIME ZONE 'UTC')::date");
+    assert.equal((await launchQuote()).date, queue[5].queue_release_date);
+    assert.equal((await launchQuote()).booked, 1);
     assert.equal((await action('release-queue')).released, 5);
     assert.equal((await action('release-queue')).released, 0);
+    assert.equal((await launchQuote()).date, queue[0].queue_release_date);
+    assert.equal((await launchQuote()).booked, 1);
     const { rows } = await db.query("SELECT status, count(*)::int AS total FROM listings GROUP BY status ORDER BY status");
     assert.deepEqual(rows, [{ status: 'queued', total: 1 }, { status: 'active', total: 5 }]);
   } finally {

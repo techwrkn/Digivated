@@ -135,7 +135,7 @@ function openFreeQueue() {
   } }, 'Choose Instant Launch');
   openAction('Launch for free', [
     el('div', { class: 'wall-queue-date' }, el('span', {}, 'Next available launch'), date, slots, availability),
-    el('p', {}, 'Up to five products go live each UTC day in submission order. Your free listing stays on The Floor for 30 days after launch.'),
+    el('p', {}, 'Five free spots open each UTC day. If a day fills up, we’ll automatically book the next available date. Your listing stays on The Floor for 30 days after launch.'),
     dismiss,
     el('div', { class: 'wall-queue-alternative' }, el('strong', {}, 'Go live today for $1'),
       el('p', {}, 'Start with 10 permanent points, a dofollow link, and a listing with no expiry.'), paid),
