@@ -85,8 +85,10 @@ for _,key in ipairs(KEYS) do
       local source=comment and record('digivated:card:comment:'..comment)
       if row.actorId==ARGV[1] or href=='/creator?id='..ARGV[1] or (source and source.accountId==ARGV[1]) then
         if type(row.recipientId)=='string' and type(row.id)=='string' then
-          redis.call('ZREM','digivated:notifications:index:'..row.recipientId,row.id)
-          redis.call('SREM','digivated:notifications:unread:'..row.recipientId,row.id)
+          local index='digivated:notifications:index:'..row.recipientId
+          local unread='digivated:notifications:unread:'..row.recipientId
+          if redis.call('TYPE',index).ok=='zset' then redis.call('ZREM',index,row.id) end
+          if redis.call('TYPE',unread).ok=='set' then redis.call('SREM',unread,row.id) end
         end
         redis.call('DEL',key)
       end

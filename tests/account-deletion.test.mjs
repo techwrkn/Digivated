@@ -102,6 +102,7 @@ test('deleting an account clears its data, removes launches and authored content
   await redis(['ZADD','digivated:notifications:index:'+B,1,'reply']);
   await redis(['SADD','digivated:notifications:unread:'+B,'reply']);
   await redis(['SET','digivated:notifications:item:legacy',JSON.stringify({actorId:A,href:null})]);
+  await redis(['SET','digivated:notifications:item:legacy-index',JSON.stringify({id:'legacy-index',actorId:A,recipientId:A})]);
   await redis(['SET','digivated:notifications:item:unreadable','legacy']);
   await redis(['SADD','digivated:thread:voters:t-b',A,B]);
   const deleted = [];
@@ -135,6 +136,7 @@ test('deleting an account clears its data, removes launches and authored content
   assert.equal(mine, null);
   assert.equal(await redis(['GET','digivated:notifications:item:reply']),null);
   assert.equal(await redis(['GET','digivated:notifications:item:legacy']),null);
+  assert.equal(await redis(['GET','digivated:notifications:item:legacy-index']),null);
   assert.equal(await redis(['GET','digivated:notifications:item:unreadable']),'legacy');
   assert.equal(await redis(['SCARD','digivated:notifications:unread:'+B]),0);
   assert.deepEqual(await redis(['SMEMBERS','digivated:thread:voters:t-b']),[B]);
