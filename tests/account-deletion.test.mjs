@@ -177,7 +177,7 @@ test('deletion removes only the uploader’s files and stops before deleting aut
   await assert.rejects(deleteAccount({account:{id:A},storage:{from:()=>({list:async()=>({error:true})})},deleteUser:()=>assert.fail()}),/list account uploads/);
 });
 
-test('real Redis: deletion crosses the first 100 launches without claiming someone else’s project', { skip: !live }, async () => {
+test('real Redis: deletion retries rejected read batches and leaves other projects alone', { skip: !live }, async () => {
   const redis = testRedis(13);
   await redis(['FLUSHDB']);
   await redis(['EVAL', `
@@ -189,9 +189,18 @@ test('real Redis: deletion crosses the first 100 launches without claiming someo
       }))
     end
     return 1`, 0, A, B, account.email]);
+  let rejected = 0;
+  const boundedRedis = async command => {
+    if (command[0] === 'MGET' && command.length > 5) {
+      rejected++;
+      throw new Error('Fixture response exceeds the storage limit');
+    }
+    return redis(command);
+  };
   const result = await deleteAccount({
-    redis, secret, account: { ...account, mailboxVerified: false }, deleteUser: async () => ({}),
+    redis: boundedRedis, secret, account: { ...account, mailboxVerified: false }, deleteUser: async () => ({}),
   });
+  assert.ok(rejected > 0);
   assert.equal(result.removedLaunches, 101);
   assert.deepEqual(await redis(['ZRANGE', 'digivated:submissions', 0, -1]), ['fixture-102', 'fixture-103']);
 });
