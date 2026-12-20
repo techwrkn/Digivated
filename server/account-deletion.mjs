@@ -66,25 +66,33 @@ async function eraseLaunches(redis, account, secret) {
 // Remove references while the authored records are still available. Never
 // attribute a notification or a reply using a display name shared by others.
 const CLEAR_REFERENCES = `
+local function record(key)
+  local raw=redis.call('GET',key)
+  if not raw then return nil end
+  local ok,row=pcall(cjson.decode,raw)
+  if ok and type(row)=='table' then return row end
+  return nil
+end
 for _,key in ipairs(KEYS) do
   local kind=redis.call('TYPE',key).ok
   if kind=='set' then
     redis.call('SREM',key,ARGV[1])
   elseif kind=='string' then
-    local raw=redis.call('GET',key)
-    local row=cjson.decode(raw)
-    if string.find(key,'^digivated:notifications:item:') then
-      local href=row.href or ''
+    local row=record(key)
+    if row and string.find(key,'^digivated:notifications:item:') then
+      local href=type(row.href)=='string' and row.href or ''
       local comment=string.match(href,'#comment%-([%w%-]+)$')
-      local source=comment and redis.call('GET','digivated:card:comment:'..comment)
-      if row.actorId==ARGV[1] or href=='/creator?id='..ARGV[1] or (source and cjson.decode(source).accountId==ARGV[1]) then
-        redis.call('ZREM','digivated:notifications:index:'..row.recipientId,row.id)
-        redis.call('SREM','digivated:notifications:unread:'..row.recipientId,row.id)
+      local source=comment and record('digivated:card:comment:'..comment)
+      if row.actorId==ARGV[1] or href=='/creator?id='..ARGV[1] or (source and source.accountId==ARGV[1]) then
+        if type(row.recipientId)=='string' and type(row.id)=='string' then
+          redis.call('ZREM','digivated:notifications:index:'..row.recipientId,row.id)
+          redis.call('SREM','digivated:notifications:unread:'..row.recipientId,row.id)
+        end
         redis.call('DEL',key)
       end
-    elseif row.replyToId and row.replyTo then
-      local parent=redis.call('GET','digivated:card:comment:'..row.replyToId)
-      if parent and cjson.decode(parent).accountId==ARGV[1] then
+    elseif row and type(row.replyToId)=='string' and row.replyTo then
+      local parent=record('digivated:card:comment:'..row.replyToId)
+      if parent and parent.accountId==ARGV[1] then
         row.replyTo=nil
         row.replyToId=nil
         redis.call('SET',key,cjson.encode(row),'KEEPTTL')

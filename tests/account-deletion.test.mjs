@@ -101,6 +101,8 @@ test('deleting an account clears its data, removes launches and authored content
   await redis(['SET','digivated:notifications:item:reply',JSON.stringify({id:'reply',recipientId:B,href:'/threads/topic#comment-c-a',excerpt:'Nice'})]);
   await redis(['ZADD','digivated:notifications:index:'+B,1,'reply']);
   await redis(['SADD','digivated:notifications:unread:'+B,'reply']);
+  await redis(['SET','digivated:notifications:item:legacy',JSON.stringify({actorId:A,href:null})]);
+  await redis(['SET','digivated:notifications:item:unreadable','legacy']);
   await redis(['SADD','digivated:thread:voters:t-b',A,B]);
   const deleted = [];
   const result = await deleteAccount({ redis, account, secret, deleteUser: async id => { deleted.push(id); return {}; } });
@@ -132,6 +134,8 @@ test('deleting an account clears its data, removes launches and authored content
   const mine = JSON.parse(await redis(['GET', 'digivated:card:comment:c-a']));
   assert.equal(mine, null);
   assert.equal(await redis(['GET','digivated:notifications:item:reply']),null);
+  assert.equal(await redis(['GET','digivated:notifications:item:legacy']),null);
+  assert.equal(await redis(['GET','digivated:notifications:item:unreadable']),'legacy');
   assert.equal(await redis(['SCARD','digivated:notifications:unread:'+B]),0);
   assert.deepEqual(await redis(['SMEMBERS','digivated:thread:voters:t-b']),[B]);
   assert.equal(JSON.parse(await redis(['GET', 'digivated:card:comment:c-b'])).name, 'Other');

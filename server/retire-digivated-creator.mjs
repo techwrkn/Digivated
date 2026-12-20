@@ -10,7 +10,7 @@ export async function retireDigivatedCreator(env, redis) {
   if (v2dbConfig(env)?.url !== projectUrl) throw new Error('Unexpected production database');
   if (await redis(['EXISTS', completed])) return;
   // Leave time for the current run to finish before a later cron retries.
-  if (await redis(['SET', completed + ':running', '1', 'NX', 'EX', 600]) !== 'OK') return;
+  if (await redis(['SET', completed + ':retry', '1', 'NX', 'EX', 240]) !== 'OK') return;
 
   const db = v2db(env);
   const [listings, checkouts, wallet] = await Promise.all([
@@ -27,13 +27,25 @@ export async function retireDigivatedCreator(env, redis) {
     if (user.id !== retiredId || !user.email || !env.SUBMISSIONS_REDIS_REST_TOKEN) {
       throw new Error('Could not verify retired account');
     }
-    await deleteAccount({
-      redis,
-      account: { id: retiredId, email: user.email.trim().toLowerCase(), mailboxVerified: false },
-      secret: env.SUBMISSIONS_REDIS_REST_TOKEN,
-      deleteUser: id => db.auth.admin.deleteUser(id),
-      storage: db.storage,
-    });
+    let operation = 'storage';
+    try {
+      await deleteAccount({
+        redis: command => {
+          operation = command[0];
+          return redis(command);
+        },
+        account: { id: retiredId, email: user.email.trim().toLowerCase(), mailboxVerified: false },
+        secret: env.SUBMISSIONS_REDIS_REST_TOKEN,
+        deleteUser: id => {
+          operation = 'sign-in';
+          return db.auth.admin.deleteUser(id);
+        },
+        storage: db.storage,
+      });
+    } catch (error) {
+      console.error('Digivated creator retirement failed during', operation, error.name);
+      throw error;
+    }
   }
   const remaining = await redis(['EXISTS', `digivated:creator:profile:${retiredId}`, `digivated:creator:followers:${retiredId}`]);
   if (Number(remaining) !== 0) throw new Error('Retired creator cleanup is incomplete');
