@@ -8,7 +8,7 @@ import { accountPlanKey } from './plans.mjs';
 import { accountSalesKey } from './stripe-billing.mjs';
 import { clearNotifications, launchWatchersKey, launchWatchingKey } from './notifications.mjs';
 import { pointsLedgerKey, pointsTotalKey, removeReputation } from './reputation-store.mjs';
-import { AUTO_FOLLOW_DONE, TECHWRK_DONE } from './auto-follow.mjs';
+import { TECHWRK_DONE } from './auto-follow.mjs';
 import { commentKey, commentIndex } from './card-interactions.mjs';
 import { emailSubscriberId, stopWeeklyEmail } from './weekly-subscriptions.mjs';
 import { clearReminder } from './return-reminders.mjs';
@@ -179,7 +179,8 @@ async function eraseCreatorContent(redis, id) {
     await redis(['DEL',prefix+'unread:'+id+':'+pair,prefix+'unread:'+other+':'+pair]);
   }
   await redis(['DEL',inbox,prefix+'author:'+id,prefix+'saved:'+id,prefix+'blocked:'+id]);
-  for (const set of [AUTO_FOLLOW_DONE,TECHWRK_DONE]) await redis(['SREM',set,id]);
+  await redis(['SREM', TECHWRK_DONE, id]);
+  await redis(['SREM', 'digivated:auto-follow:done', id]);
 }
 
 // Uploads use flat UUID folders. Removing the first page repeatedly also
