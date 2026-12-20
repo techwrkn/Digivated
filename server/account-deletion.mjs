@@ -180,7 +180,6 @@ async function eraseCreatorContent(redis, id) {
   }
   await redis(['DEL',inbox,prefix+'author:'+id,prefix+'saved:'+id,prefix+'blocked:'+id]);
   await redis(['SREM', TECHWRK_DONE, id]);
-  await redis(['SREM', 'digivated:auto-follow:done', id]);
 }
 
 // Uploads use flat UUID folders. Removing the first page repeatedly also

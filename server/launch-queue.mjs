@@ -305,12 +305,6 @@ export function makeBadgeCheckHandler(deps={}){
   try{
    const result=await checkPendingBadges(deps.redis||redisClient(env),{now:(deps.now||Date.now)(),...(deps.readSite?{readSite:deps.readSite}:{}),...(deps.mail?{mail:deps.mail}:{}),...(silent?{silent:true,maxChecks:80,budgetMs:100_000,mail:async()=>'skipped'}:{})});
    console.info('Badge check run',{waiting:result.waiting,verified:result.verified,reminded:result.reminded,errors:result.errors,silent});
-   if(!deps.redis) {
-    try {
-     const { retireDigivatedCreator } = await import('./retire-digivated-creator.mjs');
-     await retireDigivatedCreator(env,redisClient(env));
-    } catch { console.error('Digivated creator retirement could not finish'); }
-   }
    // Reconcile the Techwrk follow after the badge work.
    if(!deps.redis)await syncAutoFollows(env,redisClient(env)).then(r=>r.followed&&console.info('Auto-follow',r)).catch(()=>{});
    return send(200,result);
