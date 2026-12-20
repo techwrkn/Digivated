@@ -376,7 +376,7 @@ function row(item, scale) {
     item.rating_count >= 3 ? el('span', {}, '★ ' + Number(item.rating_avg).toFixed(1) + ' (' + number(item.rating_count) + ')') : null,
     el('a', { href: '/p/' + encodeURIComponent(item.slug) }, 'See details'));
   const parts = el('p', { class: 'wall-parts' },
-    el('span', { class: 'wall-part' }, el('b', {}, number(item.outbound_clicks)), ' clicks'),
+    el('span', { class: 'wall-part' }, el('b', {}, number(item.outbound_clicks)), Number(item.outbound_clicks) === 1 ? ' click' : ' clicks'),
     item.lifetime_points > item.total_points ? el('span', { class: 'wall-part' }, el('b', {}, number(item.lifetime_points)), ' lifetime pts') : null,
     el('span', { class: 'wall-part is-bought' }, el('b', {}, number(item.purchased)), ' bought'),
     Number(item.subscription) ? el('span', { class: 'wall-part is-daily' }, el('b', {}, number(item.subscription)), ' daily') : null,

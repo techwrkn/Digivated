@@ -43,7 +43,7 @@ function listingStats(product) {
     el('span', {}, el('b', {}, '#' + number(product.rank)), ' all-time'),
     el('span', {}, el('b', {}, number(product.total_points)), ' pts in play'),
     Number.isSafeInteger(product.lifetime_points) ? el('span', {}, el('b', {}, number(product.lifetime_points)), ' lifetime pts') : null,
-    el('span', {}, el('b', {}, number(product.outbound_clicks)), ' clicks'));
+    el('span', {}, el('b', {}, number(product.outbound_clicks)), Number(product.outbound_clicks) === 1 ? ' click' : ' clicks'));
 }
 
 let refreshingStats = false;

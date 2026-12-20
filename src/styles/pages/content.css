@@ -44,6 +44,7 @@
 .launch-ai-prompt { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
 .launch-ai-prompt > summary { color: var(--ink); font-weight: 600; font-size: .875rem; padding: 6px 0; }
 .launch-ai-prompt p { margin: 8px 0 10px; padding: 12px; border-radius: 10px; background: var(--surface-2); color: var(--text); font-family: var(--font-mono); font-size: .78rem; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-wrap; }
+.guide-shortcuts { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; }
 .guide-copy { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 9px; background: var(--btn); color: var(--btn-ink); font-size: .78rem; font-weight: 600; }
 .launch-ai-prompt [role="status"] { margin-left: 8px; color: var(--muted); font-size: .78rem; }
 #ai-assisted-launch, #ai-assisted-badge { scroll-margin-top: calc(var(--top-h) + 16px); }

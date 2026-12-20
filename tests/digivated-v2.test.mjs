@@ -54,7 +54,7 @@ async function migrate(db) {
   for (const name of [
     '20261216_digivated_v2', '20261217_digivated_v2_actions',
     '20261218_digivated_v2_read', '20261219_digivated_v2_launch_quote', '20261221_digivated_v2_verify', '20261222_digivated_v2_own_clicks', '20261223_digivated_v2_verify_limits', '20261224_digivated_v2_visitor_cap', '20261225_digivated_v2_disputes', '20261226_digivated_v2_floor_stats', '20261227_digivated_v2_lifetime_points', '20261228_digivated_v2_five_free_launches',
-    '20261229_digivated_v2_sponsor_click', '20261230_digivated_v2_earliest_free_slot',
+    '20261229_digivated_v2_sponsor_click', '20261230_digivated_v2_earliest_free_slot', '20261231_digivated_v2_legacy_taglines',
   ]) {
     await db.exec(await readFile(new URL('../supabase/migrations/' + name + '.sql', import.meta.url), 'utf8'));
   }
@@ -462,4 +462,13 @@ test('visitors are identified by network range, not the exact address', () => {
   assert.equal(networkPrefix('2001:db8::1'), '2001:0db8:0000:0000::/64');
   assert.equal(networkPrefix('not an ip'), null);
   assert.equal(networkPrefix(undefined), null);
+});
+
+test('imported taglines end at a whole word', async () => {
+  const { shortTagline } = await import('../server/v2-import.mjs');
+  assert.equal(shortTagline('Short and complete.'), 'Short and complete.');
+  const long = 'Block Reels, Shorts and short videos inside Instagram, YouTube, Facebook, X and other iPhone apps. Choose any app to block. Free and open source.';
+  const cut = shortTagline(long);
+  assert.ok(cut.length <= 130 && cut.endsWith('…'));
+  assert.equal(cut, 'Block Reels, Shorts and short videos inside Instagram, YouTube, Facebook, X and other iPhone apps. Choose any app to block. Free…');
 });
