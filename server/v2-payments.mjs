@@ -50,7 +50,8 @@ export function paymentConfig(env = process.env) {
 
 // True for Stripe events that belong to a Wall purchase (points, wallet packs,
 // Always on Today, sponsor slots, streak freezes) rather than a Starter/Pro plan.
-export const isDisputeEvent = event => ['charge.dispute.created', 'charge.dispute.closed'].includes(event?.type);
+// Disputes and refunds carry no checkout metadata, so they are matched by payment intent.
+export const isDisputeEvent = event => ['charge.dispute.created', 'charge.dispute.closed', 'charge.refunded'].includes(event?.type);
 
 export function isWallEvent(event) {
   const object = event?.data?.object;
@@ -164,7 +165,12 @@ export async function applyWallEvent(event, config = paymentConfig()) {
   if (event.livemode !== config.live) throw new V2Error(400, 'Wrong Stripe mode.');
   const object = event.data?.object;
   if (!object?.id) throw new V2Error(400, 'Invalid Stripe object.');
-  if (isDisputeEvent(event)) {
+  if (event.type === 'charge.refunded') {
+    // A full refund is final, so it is held like a lost dispute. A partial refund keeps the purchase.
+    if (object.refunded === true && object.payment_intent) {
+      await action(v2db(), 'dispute', null, { intent: object.payment_intent, dispute: 'refund:' + object.id, outcome: 'lost' });
+    }
+  } else if (isDisputeEvent(event)) {
     if (!object.payment_intent) throw new V2Error(400, 'Missing disputed payment intent.');
     const outcome = event.type === 'charge.dispute.created' ? 'open' : object.status === 'won' ? 'won' : 'lost';
     await action(v2db(), 'dispute', null, { intent: object.payment_intent, dispute: object.id, outcome });

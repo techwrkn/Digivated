@@ -438,6 +438,20 @@ test('HTTP checkout, signed payment and snipe share the same persistent ledger',
   assert.equal((await db.query('SELECT wallet_points FROM digivated_v2_users WHERE id=$1',[bob])).rows[0].wallet_points,0);
   assert.equal((await bankEvent('charge.dispute.closed','won')).status,200);
   assert.equal((await db.query('SELECT wallet_points FROM digivated_v2_users WHERE id=$1',[bob])).rows[0].wallet_points,19);
+  async function refundEvent(refunded) {
+    const event = JSON.stringify({livemode:false,type:'charge.refunded',data:{object:{id:'ch_fixture',payment_intent:intent,refunded}}});
+    const stamp = Math.floor(Date.now()/1000);
+    const signature = createHmac('sha256',secret).update(stamp + '.' + event).digest('hex');
+    return call('/api/webhooks/payments',{body:event,headers:{'Stripe-Signature':'t='+stamp+',v1='+signature}});
+  }
+  // A partial refund keeps the pack; a full refund removes what is left of it, once.
+  assert.equal((await refundEvent(false)).status,200);
+  assert.equal((await db.query('SELECT wallet_points FROM digivated_v2_users WHERE id=$1',[bob])).rows[0].wallet_points,19);
+  assert.equal((await refundEvent(true)).status,200);
+  assert.equal((await refundEvent(true)).status,200);
+  assert.equal((await db.query('SELECT wallet_points FROM digivated_v2_users WHERE id=$1',[bob])).rows[0].wallet_points,0);
+  assert.equal((await bankEvent('charge.dispute.closed','won')).status,200);
+  assert.equal((await db.query('SELECT wallet_points FROM digivated_v2_users WHERE id=$1',[bob])).rows[0].wallet_points,0);
 });
 
 test('visitors are identified by network range, not the exact address', () => {
