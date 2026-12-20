@@ -13,13 +13,28 @@ import { commentKey, commentIndex } from './card-interactions.mjs';
 import { emailSubscriberId, stopWeeklyEmail } from './weekly-subscriptions.mjs';
 import { clearReminder } from './return-reminders.mjs';
 
+const ACCOUNT_READ_BATCH = 20;
+
+async function readRecords(redis, keys) {
+  if (keys.length === 1) return [await redis(['GET', keys[0]])];
+  try {
+    const records = await redis(['MGET', ...keys]);
+    if (!Array.isArray(records) || records.length !== keys.length) throw new Error('Incomplete account records');
+    return records;
+  } catch {
+    // Launch records can include large images. Shrink a rejected batch and
+    // stop on a failed single read so deletion can safely retry.
+    const middle = Math.ceil(keys.length / 2);
+    return [...await readRecords(redis, keys.slice(0, middle)), ...await readRecords(redis, keys.slice(middle))];
+  }
+}
+
 async function scan(redis, indexKey, recordKey, visit) {
   const ids = await redis(['ZRANGE', indexKey, 0, -1]);
   if (!Array.isArray(ids)) throw new Error('Missing account index');
-  for (let offset = 0; offset < ids.length; offset += 100) {
-    const page = ids.slice(offset, offset + 100);
-    const rows = await redis(['MGET', ...page.map(recordKey)]);
-    if (!Array.isArray(rows) || rows.length !== page.length) throw new Error('Incomplete account records');
+  for (let offset = 0; offset < ids.length; offset += ACCOUNT_READ_BATCH) {
+    const page = ids.slice(offset, offset + ACCOUNT_READ_BATCH);
+    const rows = await readRecords(redis, page.map(recordKey));
     for (let i = 0; i < page.length; i++) {
       const row = rows[i] && JSON.parse(rows[i]);
       if (row) await visit(page[i], row);
@@ -150,10 +165,10 @@ async function eraseCreatorContent(redis, id) {
   const prefix = 'digivated:creator:';
   let cursor = '0';
   do {
-    const [next, keys] = await redis(['SCAN',cursor,'MATCH',prefix+'post:*','COUNT',500]);
+    const [next, keys] = await redis(['SCAN',cursor,'MATCH',prefix+'post:*','COUNT',ACCOUNT_READ_BATCH]);
     cursor = String(next);
     if (!keys.length) continue;
-    const rows = await redis(['MGET', ...keys]);
+    const rows = await readRecords(redis, keys);
     for (const [i, raw] of rows.entries()) {
       if (!raw) continue;
       const post = JSON.parse(raw);
