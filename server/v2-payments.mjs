@@ -51,6 +51,7 @@ export function paymentConfig(env = process.env) {
 // True for Stripe events that belong to a Wall purchase (points, wallet packs,
 // Always on Today, sponsor slots, streak freezes) rather than a Starter/Pro plan.
 export function isWallEvent(event) {
+  if (event?.type === 'charge.refunded' || event?.type === 'charge.dispute.created') return true;
   const object = event?.data?.object;
   return UUID.test(object?.metadata?.digivated_v2_checkout || '') ||
     UUID.test(object?.subscription_details?.metadata?.digivated_v2_checkout || '');
@@ -172,6 +173,19 @@ export async function applyWallEvent(event, config = paymentConfig()) {
       const db = v2db();
       const result = await syncSubscription(db, config, event, object.subscription, object);
       if (result?.ok && object.billing_reason === 'subscription_create') await notifyPayment(db, checkout);
+    }
+  } else if (event.type === 'charge.refunded' || event.type === 'charge.dispute.created') {
+    // A refund or chargeback takes back what the payment bought. Stripe's charge has no checkout
+    // metadata, so the session is found through its payment intent.
+    const intent = object.payment_intent;
+    const full = event.type === 'charge.dispute.created' || object.refunded === true || object.amount_refunded >= object.amount;
+    if (full && /^pi_[A-Za-z0-9]+$/.test(intent || '')) {
+      const sessions = await stripe(config, '/checkout/sessions?limit=1&payment_intent=' + intent);
+      const checkout = sessions.data?.[0]?.metadata?.digivated_v2_checkout;
+      if (UUID.test(checkout || '')) {
+        const { error } = await v2db().rpc('digivated_v2_revoke', { checkout_id: checkout, reference: event.type + ':' + object.id });
+        if (error) throw new V2Error(503, 'Refund could not be applied yet.');
+      }
     }
   } else if (['customer.subscription.updated', 'customer.subscription.deleted'].includes(event.type)) {
     if (UUID.test(object.metadata?.digivated_v2_checkout || '')) {

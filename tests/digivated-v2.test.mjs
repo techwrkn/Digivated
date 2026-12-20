@@ -53,7 +53,7 @@ async function migrate(db) {
   await db.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;');
   for (const name of [
     '20261216_digivated_v2', '20261217_digivated_v2_actions',
-    '20261218_digivated_v2_read', '20261219_digivated_v2_launch_quote', '20261221_digivated_v2_verify', '20261222_digivated_v2_own_clicks', '20261223_digivated_v2_verify_limits',
+    '20261218_digivated_v2_read', '20261219_digivated_v2_launch_quote', '20261221_digivated_v2_verify', '20261222_digivated_v2_own_clicks', '20261223_digivated_v2_verify_limits', '20261224_digivated_v2_refunds_cap',
   ]) {
     await db.exec(await readFile(new URL('../supabase/migrations/' + name + '.sql', import.meta.url), 'utf8'));
   }
@@ -128,6 +128,33 @@ test('migrations, wallet, reviews, referrals and scheduled rewards run as Postgr
     const bobReview = (await sql(`INSERT INTO feedback_reviews(reviewer_user_id, reviewer_listing_id, target_listing_id, rating, body)
       VALUES ($1, $2, $3, 4, $4) RETURNING id`, [bob, second.id, third.id, 'y'.repeat(80)]))[0].id;
     await assert.rejects(verify(alice, bobReview), /already verified each other/);
+
+    // A refund or chargeback takes back what the payment bought, once, by flagging ledger rows.
+    const revoke = (order, ref) => sql('SELECT digivated_v2_revoke($1, $2) AS result', [order.id, ref]).then(x => x[0].result);
+    const pointsBefore = (await scores(second.id)).total_points;
+    const boost = await checkout(bob, 'boost', second.id, 200, 20);
+    await paid(boost, 'checkout:boost');
+    assert.equal((await scores(second.id)).total_points, pointsBefore + 20);
+    assert.equal((await revoke(boost, 'charge.refunded:ch_1')).ok, true);
+    assert.deepEqual(await revoke(boost, 'charge.refunded:ch_1'), { duplicate: true });
+    assert.equal((await scores(second.id)).total_points, pointsBefore);
+    assert.equal((await sql("SELECT count(*)::int AS n FROM point_ledger WHERE source_ref = 'checkout:boost' AND is_revoked"))[0].n, 1);
+    const pack = await checkout(bob, 'wallet_topup', null, 200, 20);
+    await paid(pack, 'checkout:pack');
+    const wallet = async () => (await sql('SELECT wallet_points FROM digivated_v2_users WHERE id = $1', [bob]))[0].wallet_points;
+    const walletBefore = await wallet();
+    await revoke(pack, 'charge.dispute.created:dp_1');
+    assert.equal(await wallet(), walletBefore - 20);
+    assert.deepEqual(await revoke({ id: crypto.randomUUID() }, 'charge.refunded:ch_x'), { ignored: true });
+
+    // Visitor points per listing stop at 100 a day; clicks still count.
+    await sql(`INSERT INTO point_ledger(listing_id, bucket, points, amount_cents, source_ref)
+      SELECT $1, 'referral_visit', 1, 0, 'cap-fixture:' || g FROM generate_series(1, 100) g`, [third.id]);
+    await sql('SELECT recalculate_listing_scores($1)', [third.id]);
+    const capped = await scores(third.id);
+    await click(third.id, 'cap-visitor');
+    assert.equal((await scores(third.id)).total_points, capped.total_points);
+    assert.equal((await scores(third.id)).outbound_clicks, capped.outbound_clicks + 1);
     const referralPurchase = await checkout(alice, 'boost', first.id, 100, 10, { visitor:'visitor-test' });
     await paid(referralPurchase, 'checkout:referred');
     assert.equal((await scores(second.id)).total_points, 17);
