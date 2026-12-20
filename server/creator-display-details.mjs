@@ -14,11 +14,10 @@ function launchDefaults(profile,projects){
  return fill;
 }
 
-// Temporarily hide the owner's LinkedIn across Techwrk and both Digivated profiles.
+// Hide the owner's LinkedIn on both of their creator profiles.
 const HIDE_PUBLIC_LINKEDIN = new Set([
  '3e8db551-84e8-4776-b1f1-7a14a0d7d740',
  'ee178701-c930-4193-b809-01174a1433aa',
- 'f93275da-b86c-4bba-8d98-846c2e780f3a',
 ]);
 
 const blank = value => !String(value ?? '').trim();
