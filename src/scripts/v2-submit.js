@@ -10,6 +10,11 @@ const query = new URLSearchParams(location.search);
 const plan = document.querySelector('[data-climb-plan]');
 const BOOST_KEY = 'digivated:climb-boost';
 let pending;
+// Queue dates are UTC calendar days, shown the same way as the dashboard.
+const day = value => {
+  const time = Date.parse(String(value).slice(0, 10) + 'T00:00:00Z');
+  return Number.isFinite(time) ? new Date(time).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }) + ' UTC' : value + ' UTC';
+};
 const access = document.querySelector('[data-submit-access]');
 login.href = '/login?next=' + encodeURIComponent('/submit' + location.search);
 function requireLogin() {
@@ -84,7 +89,7 @@ async function render() {
     }));
     return el('li', { class: 'wall-archive-row' },
       item.status === 'active' ? el('a', { href: '/p/' + item.slug }, item.name) : el('strong', {}, item.name),
-      el('span', { class: 'wall-chip' + (item.status === 'active' ? ' is-live' : '') }, item.status === 'queued' ? 'Queued · ' + item.queue_release_date + ' UTC' : 'Live · ' + number(item.total_points) + ' pts'),
+      el('span', { class: 'wall-chip' + (item.status === 'active' ? ' is-live' : '') }, item.status === 'queued' ? 'Queued · ' + day(item.queue_release_date) : 'Live · ' + number(item.total_points) + ' pts'),
       item.status === 'queued' ? instant : item.status === 'active' && extra ? boost : null);
   }));
 }
@@ -177,21 +182,26 @@ form.addEventListener('submit', event => {
       await buy('instant_launch', { listing: listing.id });
       return;
     }
-    message.textContent = listing.name + ' is queued for ' + listing.queue_release_date + ' UTC.';
+    message.textContent = listing.name + ' is queued for ' + day(listing.queue_release_date) + '.';
     form.reset();
     clearLogo();
     button.textContent = 'Join the free queue';
     pending = null;
     await render();
+    loadQueueDate();
   });
 });
 if (query.get('payment') === 'success') message.textContent = 'Checkout complete. Your listing will go live after Stripe confirms payment.';
 if (query.get('payment') === 'canceled') message.textContent = 'Checkout canceled. You can resume from Your listings.';
 void render();
 
-void api('/api/wall?view=queue').then(({date}) => {
-  if (date) form.querySelector('[data-queue-date]').textContent = 'Next free release ' + date + ' UTC.';
-}).catch(() => {});
+// Reloaded after each free submit, since that listing may have filled the day.
+function loadQueueDate() {
+  void api('/api/wall?view=queue').then(({date}) => {
+    if (date) form.querySelector('[data-queue-date]').textContent = 'Next free release ' + day(date) + '.';
+  }).catch(() => {});
+}
+loadQueueDate();
 
 // Makers without an @handle are offered one before they launch. It shows beside their products on The Floor.
 (async () => {
