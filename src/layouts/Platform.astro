@@ -21,8 +21,8 @@ const socialTitle = `${title} · Digivated`;
 const shareCards: Record<string,string> = { '/community':'community', '/threads':'threads', '/threads/thread':'thread', '/projects':'projects', '/news':'news', '/news/story':'news', '/creator':'creator', '/launch-template':'launch' };
 const shareCard = path === '/' ? '' : (shareCards[path] || 'default');
 const usesBrandedSocialCard = path === '/' || path === '/launch';
-const socialImage = usesBrandedSocialCard ? 'https://digivated.com/digivated-social-card-v6.png' : `https://digivated.com/share/${shareCard}.png`;
-const socialImageAlt = path === '/community' ? 'Digivated Community. Meet the people behind the products.' : 'Digivated: Launch your product and get seen by makers. Launch free every day and earn Feedback Points by helping other makers.';
+const socialImage = usesBrandedSocialCard ? 'https://digivated.com/digivated-social-card-v7.png' : `https://digivated.com/share/${shareCard}.png`;
+const socialImageAlt = path === '/community' ? 'Digivated Community. Meet the people behind the products.' : 'Digivated: Launch your product and climb The Floor. List free and earn points through reviews and referrals, or launch for $1 and start with 10 points.';
 const structuredData = siteSchema({
   path, title, description, canonicalUrl, pageType, breadcrumb, faq,
   showBreadcrumb: showBreadcrumb && path !== '/',
