@@ -571,6 +571,14 @@ form.wall-section{max-width:none;margin-top:4px}
 .dash-wall-tags em.is-queued{background:var(--wall-tint);color:var(--wall-strong)}
 .dash-wall-manage{font-size:13px;font-weight:500;color:var(--wall-ink-2);text-decoration:none;padding:6px 10px;border-radius:8px}
 .dash-wall-manage:hover{background:var(--wall-soft)}
+.wall-launch-action{display:grid;justify-items:start;gap:4px;max-width:100%}
+.wall-launch-action .wall-btn{min-height:36px;padding:6px 12px;font-size:13px}
+.wall-launch-message{max-width:24ch;color:var(--wall-ink-2);font-size:13px;overflow-wrap:anywhere}
+.wall-launch-message:empty{display:none}
+@media(max-width:480px){
+  .dash-wall-row:has(.wall-launch-action){flex-wrap:wrap}
+  .dash-wall-row .wall-launch-action{flex-basis:100%;margin-inline-start:48px}
+}
 .dash-wall-empty{margin:10px 0 0;font-size:14px;color:var(--wall-muted)}
 .dash-wall-empty a{color:var(--wall-ink);font-weight:500}
 @media (max-width:560px){.dash-wall-tags{display:none}.dash-wall-stats dd{font-size:17px}.dash-wall-topup{position:static;margin-top:6px}}

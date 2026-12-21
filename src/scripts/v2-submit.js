@@ -1,5 +1,5 @@
 import { accountConnection } from './account-session.js';
-import { accountData, api, busy, buy, el, money, number, profileSaved } from './v2-common.js';
+import { accountData, api, busy, buy, el, money, number, profileSaved, queuedLaunchAction } from './v2-common.js';
 
 const form = document.querySelector('[data-submit-form]');
 const button = form.querySelector('[type=submit]');
@@ -80,8 +80,6 @@ async function render() {
   document.querySelector('[data-listings-section]').hidden = !listings.length;
   const extra = plannedBoost();
   list.replaceChildren(...listings.map(item => {
-    const instant = el('button', { class: 'wall-btn', type: 'button' }, 'Instant Launch · $1.00');
-    instant.addEventListener('click', () => busy(instant, message, () => buy('instant_launch', { listing: item.id })));
     const boost = el('button', { class: 'wall-btn wall-primary', type: 'button' }, 'Add ' + number(extra) + ' pts · ' + money(extra * 10));
     boost.addEventListener('click', () => busy(boost, message, async () => {
       try { sessionStorage.removeItem(BOOST_KEY); } catch { /* Ignore. */ }
@@ -90,7 +88,7 @@ async function render() {
     return el('li', { class: 'wall-archive-row' },
       item.status === 'active' ? el('a', { href: '/p/' + item.slug }, item.name) : el('strong', {}, item.name),
       el('span', { class: 'wall-chip' + (item.status === 'active' ? ' is-live' : '') }, item.status === 'queued' ? 'Queued · ' + day(item.queue_release_date) : 'Live · ' + number(item.total_points) + ' pts'),
-      item.status === 'queued' ? instant : item.status === 'active' && extra ? boost : null);
+      item.status === 'queued' ? queuedLaunchAction(item) : item.status === 'active' && extra ? boost : null);
   }));
 }
 

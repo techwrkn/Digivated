@@ -149,6 +149,21 @@ export async function busy(button, message, task) {
   } finally { button.disabled = false; }
 }
 
+export function queuedLaunchAction(item) {
+  const message = el('small', { class: 'wall-launch-message', role: 'status' });
+  const button = el('button', {
+    type: 'button',
+    class: 'wall-btn wall-primary',
+    'aria-label': 'Launch now for $1 · ' + item.name,
+  }, 'Launch now · $1');
+  button.addEventListener('click', () => busy(button, message, async () => {
+    button.textContent = 'Opening checkout…';
+    try { await buy('instant_launch', { listing: item.id }); }
+    finally { button.textContent = 'Launch now · $1'; }
+  }));
+  return el('div', { class: 'wall-launch-action' }, button, message);
+}
+
 export const BUCKETS = [
   ['purchased', 'Bought', 'Launch, boosts and wallet snipes', 'bought'],
   ['subscription', 'Daily', 'Always on Today, +1 a day', 'daily'],
