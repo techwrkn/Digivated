@@ -152,7 +152,7 @@ export async function busy(button, message, task) {
 export const BUCKETS = [
   ['purchased', 'Bought', 'Launch, boosts and wallet snipes', 'bought'],
   ['subscription', 'Daily', 'Always on Today, +1 a day', 'daily'],
-  ['earned', 'Earned', 'Visitors, buyers, reviews, streaks', 'earned'],
+  ['earned', 'Earned', 'Upvotes, visitors, reviews, streaks', 'earned'],
   ['badge', 'Bonus', 'Verified site badge', 'bonus'],
 ];
 

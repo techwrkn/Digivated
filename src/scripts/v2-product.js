@@ -1,4 +1,5 @@
 import { presentScore } from './v2-score-motion.js';
+import { upvoteButton } from './v2-upvote.js';
 import { api, busy, copyField, el, icon, number } from './v2-common.js';
 
 const get = selector => document.querySelector(selector);
@@ -89,7 +90,7 @@ async function render() {
       onclick: item.is_dofollow ? () => {
         void fetch('/api/ref/' + item.slug, { redirect: 'manual', keepalive: true }).catch(() => {});
       } : undefined,
-    }, 'Visit website ↗'));
+    }, 'Visit website ↗'), upvoteButton(item, { onChange: () => void refreshStats() }) || '');
     presentScore(item);
     get('[data-referral]').value = location.origin + '/api/ref/' + item.slug;
     get('[data-badge-section]').hidden = !item.owned;

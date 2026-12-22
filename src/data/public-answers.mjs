@@ -30,7 +30,7 @@ export const faq = [
   {
     id: 'earn-points',
     question: 'Can I earn points without paying?',
-    answer: 'Yes. Each unique visitor from your referral link adds 1 point for 30 days, and a referred purchase adds 5 points for 180 days. A verified review of another product adds 2 points for 30 days, up to 5 reviews a day. A verified Digivated badge on your site adds 30 points while it stays up. The 30-day Discovery Streak adds a bonus when you finish it.',
+    answer: 'Yes. Each upvote on your product adds 1 point for as long as it stays. Each unique visitor from your referral link adds 1 point for 30 days, and a referred purchase adds 5 points for 180 days. A verified review of another product adds 2 points for 30 days, up to 5 reviews a day. A verified Digivated badge on your site adds 30 points while it stays up. The 30-day Discovery Streak adds a bonus when you finish it.',
   },
   {
     id: 'snipe',

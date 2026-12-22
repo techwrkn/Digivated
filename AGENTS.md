@@ -8,6 +8,7 @@
 - **Always on Today Subscription:** `$3.00/mo` (credits `+1` permanent point daily at `00:01 UTC`, ensuring daily presence on Today LIVE + `dofollow`).
 - **Sponsor Slots:** Up to 10 fixed slots at `$3.00/wk` (`+$2.00/wk` for `dofollow`). Booking buys placement. Eligible clicks earn the project standard referred visitor points.
 - **Earned & Conditional Points:**
+  - Upvote: `+1 pt` while the upvote stays (one per signed-in account and product, never your own; max 30 new upvotes per account per day; taking it back revokes the point).
   - Unique referred visitor: `+1 pt` (expires in 30d).
   - Referred buyer conversion: `+5 pts` (expires in 180d).
   - Verified feedback review on another product: `+2 pts` (max 5 reviews / 10 pts per day; expires in 30d).

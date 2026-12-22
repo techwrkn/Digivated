@@ -43,11 +43,24 @@ async function directory() {
   return { items: (items ?? []).slice(0, 8).map(({name,description,image,pageUrl}) => ({name,description,image,pageUrl})) };
 }
 
+/** Which of these listings the viewer has upvoted. A failed lookup never hides the board. */
+async function upvotedBy(db, user, ids) {
+  if (!user || !ids.length) return new Set();
+  try {
+    const { data } = await db.from('digivated_v2_upvotes').select('listing_id').eq('user_id', user.id).eq('is_active', true).in('listing_id', ids);
+    return new Set((data || []).map(vote => vote.listing_id));
+  } catch { return new Set(); }
+}
+
 async function board(db, mode, category, slug = null, offset = 0, user = null) {
   const result = await rows(db.rpc('digivated_v2_board', { mode, category, product_slug: slug, page_offset: offset }));
-  const profiles = await profileMap(result.map(item => item.user_id));
+  const [profiles, voted] = await Promise.all([
+    profileMap(result.map(item => item.user_id)),
+    upvotedBy(db, user, result.map(item => item.id)),
+  ]);
   return result.map(({user_id: id, ...item}) => ({
     ...item,
+    upvoted: voted.has(item.id),
     owned: user?.id === id,
     maker: profiles.get(id) || { handle: 'maker-' + id.slice(0, 8), name: 'Digivated maker', bio: '' },
   }));
@@ -64,6 +77,12 @@ function validateReview(body) {
 export const handleWall = endpoint('GET POST', async (req, _res, url) => {
   const type = url.searchParams.get('view');
   if (req.method === 'POST') {
+    if (type === 'upvote') {
+      const user = await account(req);
+      const { listing, upvote } = await inputBody(req, 512);
+      if (typeof listing !== 'string' || !UUID.test(listing) || typeof upvote !== 'boolean') throw new V2Error(400, 'Choose a product to upvote.');
+      return rows(v2db().rpc('digivated_v2_upvote', { actor: user.id, target: listing, wanted: upvote, visitor: visitorHash(req) }));
+    }
     if (type !== 'sponsor-click') throw new V2Error(405, 'Method not allowed.');
     const { sponsor } = await inputBody(req, 512);
     if (typeof sponsor !== 'string' || !UUID.test(sponsor)) throw new V2Error(400, 'Choose a sponsor spot.');

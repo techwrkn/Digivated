@@ -1,4 +1,5 @@
 import { accountData, ago, api, bar, breakdown, busy, buy, domain, el, icon, money, number, price, webUrl } from './v2-common.js';
+import { upvoteButton } from './v2-upvote.js';
 
 const get = selector => document.querySelector(selector);
 const list = get('[data-leaderboard]');
@@ -388,8 +389,20 @@ function row(item, scale) {
       el('strong', {}, number(points)), el('span', {}, ' pts')),
     el('div', { class: 'wall-pop' }, el('p', {}, 'Score breakdown'), breakdown(item)));
   const paid = Number(item.purchased) * 10;
+  // An upvote is one earned point: move this row's own numbers now, the ranks follow on the next refresh.
+  const upvote = upvoteButton(item, { onChange: result => {
+    item.earned = Number(item.earned) + Number(result.upvotes) - Number(item.upvotes);
+    Object.assign(item, result);
+    const total = score.querySelector('strong');
+    total.textContent = number(value(item));
+    total.classList.remove('is-bump'); void total.offsetWidth; total.classList.add('is-bump');
+    score.querySelector('summary').setAttribute('aria-label', number(value(item)) + ' points. Show score breakdown.');
+    score.querySelector('.wall-breakdown').replaceWith(breakdown(item));
+    parts.querySelector('.is-earned b').textContent = number(item.earned);
+    line.querySelector('.wall-bar').replaceWith(bar(item, scale));
+  } });
 
-  return el('li', { class: 'wall-row' + (item.rank <= 3 && mode === 'all' && !category ? ' is-top is-top-' + item.rank : '') + (item.owned ? ' is-own' : '') },
+  const line = el('li', { class: 'wall-row' + (item.rank <= 3 && mode === 'all' && !category ? ' is-top is-top-' + item.rank : '') + (item.owned ? ' is-own' : '') },
     el('span', { class: 'wall-rank' }, '#' + number(item.rank)),
     icon(item.name, item.logo_url),
     el('div', { class: 'wall-row-body' }, title,
@@ -397,11 +410,12 @@ function row(item, scale) {
       meta, parts, bar(item, scale)),
     el('div', { class: 'wall-row-side' }, score,
       el('span', { class: 'wall-paid' }, paid ? price(paid) + ' paid' : '$0 paid'),
-      commerce(item)),
+      commerce(item), upvote),
     expires > 0 ? el('p', { class: 'wall-expiry' },
       el('span', { 'aria-hidden': 'true' }, '◷ '),
       '−' + number(expires) + ' pts expire within 7 days',
       item.owned ? ' · defend to keep your place' : el('span', {}, ' · pass it then for ', el('b', {}, money(pass * 10)), ' (' + money(passNow * 10) + ' now)')) : null);
+  return line;
 }
 
 function check() {
