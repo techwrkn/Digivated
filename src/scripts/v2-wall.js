@@ -572,12 +572,15 @@ async function refreshTotals(load) {
     if (get('.wall-pulse-grid').hidden) setPulse('Totals temporarily unavailable.');
     return;
   }
-  for (const field of document.querySelectorAll('[data-pulse-stat]')) {
-    const value = stats[field.dataset.pulseStat];
-    field.textContent = Number.isSafeInteger(value) ? number(value) : '—';
-  }
   get('[data-pulse-listed]').hidden = true;
   get('.wall-pulse-grid').hidden = false;
+  document.querySelectorAll('[data-pulse-stat]').forEach((field, index) => {
+    const value = number(stats[field.dataset.pulseStat]);
+    if (field.textContent === value) return;
+    field.textContent = value;
+    // Only a number that changed settles into place.
+    if (!reduceMotion.matches) field.animate?.([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 900, delay: index * 140, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+  });
 }
 
 /* ---------- Loading ---------- */
