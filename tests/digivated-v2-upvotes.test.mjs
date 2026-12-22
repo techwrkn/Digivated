@@ -70,3 +70,17 @@ test('the upvote endpoint requires an account', async () => {
   assert.equal(res.statusCode, 401);
   assert.match(body.error, /Sign in/);
 });
+
+test('restored upvotes count once, stay off Today and add to new votes', async t => {
+  const { db, add, vote, board } = await database();
+  t.after(() => db.close());
+  const target = await add('maczentra');
+  await db.query("UPDATE listings SET legacy_ref = '0964eafb-d233-4a85-8b7f-cdfbf4999d24', created_at = now() - interval '30 days' WHERE id = $1", [target]);
+  const restore = await readFile(new URL('20270103_digivated_v2_restore_upvotes.sql', folder), 'utf8');
+  await db.exec(restore);
+  await db.exec(restore);
+  const live = await board('maczentra');
+  assert.deepEqual([live.upvotes, live.earned, live.total_points, live.today_points], [9, 9, 9, 0]);
+  assert.deepEqual(await vote(fan, target), { upvoted: true, upvotes: 10, total_points: 10, today_points: 1 });
+  assert.equal((await vote(fan, target, false)).upvotes, 9);
+});

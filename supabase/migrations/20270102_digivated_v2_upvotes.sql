@@ -60,7 +60,8 @@ BEGIN
 
   RETURN (
     SELECT jsonb_build_object('upvoted', wanted, 'total_points', l.total_points, 'today_points', l.today_points,
-      'upvotes', (SELECT count(*) FROM public.digivated_v2_upvotes u WHERE u.listing_id = target AND u.is_active))
+      'upvotes', (SELECT coalesce(sum(p.points), 0) FROM public.point_ledger p
+        WHERE p.listing_id = target AND p.bucket = 'upvote' AND NOT p.is_revoked))
     FROM public.listings l WHERE l.id = target
   );
 END;
