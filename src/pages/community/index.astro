@@ -23,7 +23,7 @@ const topics = [
           </div>
           <div class="people-crowd" data-people-crowd hidden>
             <span class="people-faces" data-people-faces aria-hidden="true"></span>
-            <span data-people-count></span>
+            <span><span data-people-count></span><span data-people-floor hidden></span></span>
           </div>
         </div>
       </div>
@@ -33,7 +33,7 @@ const topics = [
         <div class="people-section-title">
           <h2 id="member-heading">Members</h2>
           <label class="people-sort"><span class="sr-only">Sort members</span>
-            <select data-people-sort><option value="new">Newest</option><option value="name">Name A–Z</option></select>
+            <select data-people-sort><option value="active">Active makers</option><option value="new">Newest</option><option value="name">Name A–Z</option></select>
             <UiIcon name="chevron" size={14}/>
           </label>
         </div>
@@ -54,6 +54,10 @@ const topics = [
             <button type="button" data-people-rotate aria-label="Show other makers" title="Show other makers" hidden><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10a8 8 0 0 0-14-4L3 9m0-5v5h5m-4 5a8 8 0 0 0 14 4l3-3m0 5v-5h-5"/></svg></button>
           </div>
           <ul class="people-spot-row" data-people-spot-list aria-live="polite"></ul>
+        </section>
+        <section class="people-latest" aria-labelledby="latest-heading" data-people-latest hidden>
+          <div class="people-section-title"><h2 id="latest-heading">Latest threads</h2></div>
+          <ul data-people-latest-list></ul>
         </section>
         <section class="people-topics" aria-labelledby="topic-heading">
           <div class="people-section-title"><h2 id="topic-heading">Join a conversation</h2></div>

@@ -489,7 +489,7 @@ form.wall-section{max-width:none;margin-top:4px}
   .wall-mini{max-width:560px;padding-left:0}
   .wall-sponsor-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
-@media(max-width:860px){
+@media(max-width:1100px){
   .wall-head{grid-template-columns:auto 1fr;gap:12px}
   .wall-main-nav{display:none}
   .wall-account{justify-self:end}

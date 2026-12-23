@@ -285,7 +285,9 @@ for (const width of [390, 1280]) test(`People spotlights makers with a photo, in
  await expect(page.locator('[data-people-count]')).toHaveText('7 people on Digivated');
  await expect(page.locator('.people-face')).toHaveCount(5);
  const neutral = page.locator('.people-card').filter({ hasText: 'Maker 6' });
- await expect(neutral.locator('.people-about')).toHaveText('Community member');
+ // An empty profile shows only its name: no filler line and no Maker label.
+ await expect(neutral.locator('.people-about')).toHaveCount(0);
+ await expect(neutral.locator('.people-role')).toHaveCount(0);
  await expect.poll(() => neutral.locator('img').evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
  await page.getByRole('button', { name: 'Show other makers' }).click();
  await expect(page.locator('.people-spot').filter({ hasText: 'Maker 6' })).toHaveCount(0);
@@ -411,4 +413,33 @@ for(const scheme of ['dark','light'] as const) test(`Community photos stay cente
  }
  const cutout=page.locator('.wall-top .wall-logo .logo g path').nth(1);
  expect(await cutout.evaluate(el=>getComputedStyle(el).stroke===getComputedStyle(el).fill && getComputedStyle(el).stroke!==getComputedStyle(el).color)).toBe(true);
+});
+
+for (const width of [390, 1280]) test(`Community leads with makers on The Floor, stays readable and is in the menu at ${width}px`, async ({ page }) => {
+ await page.setViewportSize({ width, height: 900 });
+ const id = (n: number) => `${n}`.repeat(8) + '-1111-4111-8111-111111111111';
+ const creators = [
+  { id: id(1), name: 'emptyaccount', headline: 'Community member', bio: 'Part of the Digivated community.', role: 'maker', logoUrl: '/community-avatar.svg' },
+  { id: id(2), name: 'Filled Profile', headline: 'Building a planner', bio: '', role: 'maker', logoUrl: '' },
+  { id: id(3), name: 'Rajkumar Thirunavukkarasu', headline: 'Maker of Third', bio: '', role: 'maker', logoUrl: '' },
+  { id: id(4), name: 'handlemaker', handle: 'HandleMaker', headline: 'Community member', bio: 'Part of the Digivated community.', role: 'maker', logoUrl: '/community-avatar.svg' },
+ ];
+ const listing = (rank: number, name: string, url: string) => ({ id: name, slug: name.toLowerCase(), name, rank, total_points: 60 - rank, logo_url: '', created_at: '2026-12-14T00:00:00Z', maker: { name: 'x', url } });
+ await page.route('**/api/creator-profile?action=discover*', route => route.fulfill({ json: { creators } }));
+ await page.route('**/api/wall?mode=all', route => route.fulfill({ json: { listings: [listing(1, 'First', '/@handlemaker'), listing(3, 'Third', '/creator?id=' + id(3)), listing(9, 'Ninth', '/creator?id=' + id(3))] } }));
+ await page.route('**/api/threads?sort=new', route => route.fulfill({ json: { threads: [{ slug: 'hello-1', title: 'Hello there', comments: 2, author: { name: 'Ada' } }] } }));
+ await page.goto(base + '/community');
+ const cards = page.locator('.people-card');
+ await expect(cards.locator('.people-name strong')).toHaveText(['handlemaker', 'Rajkumar Thirunavukkarasu', 'Filled Profile', 'emptyaccount']);
+ await expect(cards.nth(1).locator('.people-product')).toHaveText('Third#3 · 57 pts');
+ await expect(cards.nth(1).locator('.people-product')).toHaveAttribute('href', '/p/third');
+ await expect(page.locator('[data-people-floor]')).toHaveText(' · 2 on The Floor', { useInnerText: false });
+ await expect(page.locator('[data-people-latest] a')).toHaveAttribute('href', '/threads/hello-1');
+ // A maker's name is never squeezed out by the label or the Follow button.
+ expect(await cards.locator('.people-name strong').evaluateAll(names => names.every(name => name.getBoundingClientRect().width > 60))).toBe(true);
+ await page.locator('[data-people-sort]').selectOption('new');
+ await expect(cards.first()).toContainText('emptyaccount');
+ if (width < 1100) await page.getByRole('button', { name: 'Open navigation' }).click();
+ await expect(page.locator('.wall-head nav:visible').getByRole('link', { name: 'Community' })).toHaveAttribute('aria-current', 'page');
+ expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

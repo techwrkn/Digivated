@@ -194,3 +194,27 @@ html[data-theme="dark"] .people-art { filter: invert(1); opacity: .08; }
   .creator-project { flex-direction: column; align-items: stretch; }
   .people-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Community keeps its two-column layout inside The Floor's narrower frame. */
+[data-path="/community"].wall-editorial .wall-community-main { width: min(100% - 40px, 1080px); }
+.people-card .people-name strong { white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.3; }
+.people-main { flex: 1; min-width: 0; display: grid; gap: 5px; }
+.people-product { justify-self: start; max-width: 100%; display: inline-flex; align-items: center; gap: 6px; margin-left: 50px; color: var(--muted); font-size: .75rem; text-decoration: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.people-product img { width: 16px; height: 16px; flex: none; border-radius: 4px; object-fit: contain; }
+.people-product b { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text); font-weight: 600; }
+.people-product span { flex: none; }
+.people-product:hover b { text-decoration: underline; }
+.people-spot .people-product { margin-left: 54px; }
+.people-spot .people-avatar.is-large { width: 44px; height: 44px; }
+.people-spot-name { align-self: end; min-width: 0; color: var(--ink); font-size: .875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.people-spot .people-about { align-self: start; }
+.people-latest { padding: 14px; border: 1px solid var(--line); border-radius: 14px; }
+.people-latest ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.people-latest a { display: grid; gap: 1px; padding: 8px 6px; border-radius: 9px; text-decoration: none; }
+.people-latest a:hover { background: var(--surface-2); }
+.people-latest strong { color: var(--ink); font-size: .875rem; overflow-wrap: anywhere; }
+.people-latest span { color: var(--muted); font-size: .78rem; }
+.people-art { -webkit-mask-image: linear-gradient(to top, #000 45%, transparent); mask-image: linear-gradient(to top, #000 45%, transparent); }
+@media (min-width: 1101px) { .people-jump { display: none; } }
+@media (max-width: 760px) { .people-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { [data-path="/community"].wall-editorial .wall-community-main { width: calc(100% - 28px); } }

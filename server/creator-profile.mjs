@@ -131,7 +131,7 @@ export function makeCreatorProfileHandler(deps={}){
     // Each person's real address (/creator/name), so links skip the /creator?id= redirect.
     const slugs=ids.length?await loadCreatorSlugMap(redis).then(index=>index.map).catch(()=>null):null;
     const displays=await creatorDisplays(redis,ids,rows.map(raw=>{try{return JSON.parse(raw);}catch{return null;}}));
-    const creators=rows.flatMap((raw,index)=>{try{const p=JSON.parse(raw);return isPublicProfile(p)&&!UNLISTED_FROM_PEOPLE.has(ids[index])?[{id:ids[index],name:p.name,...(slugs?.has(ids[index])?{path:creatorPath({id:ids[index],name:p.name},slugs)}:{}),bio:displays.get(ids[index]).bio,headline:String(displays.get(ids[index]).headline||'').slice(0,80),role:roles.get(ids[index])||'maker',logoUrl:displays.get(ids[index]).logoUrl}]:[];}catch{return[];}});
+    const creators=rows.flatMap((raw,index)=>{try{const p=JSON.parse(raw);return isPublicProfile(p)&&!UNLISTED_FROM_PEOPLE.has(ids[index])?[{id:ids[index],name:p.name,...(slugs?.has(ids[index])?{path:creatorPath({id:ids[index],name:p.name},slugs)}:{}),...(/^[a-z0-9_-]{1,40}$/i.test(p.handle||'')?{handle:p.handle}:{}),bio:displays.get(ids[index]).bio,headline:String(displays.get(ids[index]).headline||'').slice(0,80),role:roles.get(ids[index])||'maker',logoUrl:displays.get(ids[index]).logoUrl}]:[];}catch{return[];}});
     return send(200,{creators,...(ids.length===100?{next:offset+100}:{})});
    }
    if(req.method==='GET'&&url.searchParams.get('action')==='posts'){
