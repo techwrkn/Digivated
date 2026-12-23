@@ -1,6 +1,6 @@
 // The dashboard's "On The Floor" panel: wallet balance and the member's Wall
 // listings, from the same account view the Floor header uses.
-import { accountData, el, icon, number } from './v2-common.js';
+import { accountData, el, icon, number, queuedLaunchAction } from './v2-common.js';
 
 const panel = document.getElementById('dash-wall');
 const day = value => new Date(value + 'T00:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
@@ -18,7 +18,7 @@ function row(item) {
     el('span', { class: 'dash-wall-tags' },
       el('em', { class: live ? 'is-live' : 'is-queued' }, live ? 'Live' : 'Queued'),
       item.is_paid ? el('em', {}, 'Permanent') : null),
-    el('a', { class: 'dash-wall-manage', href: live ? '/p/' + item.slug : '/submit' }, live ? 'View' : 'Manage'));
+    item.status === 'queued' ? queuedLaunchAction(item) : el('a', { class: 'dash-wall-manage', href: live ? '/p/' + item.slug : '/submit' }, live ? 'View' : 'Manage'));
 }
 
 async function render() {
