@@ -18,6 +18,10 @@ The monitor reads `qa/mode.json` on `main` as its switch. The previous repositor
 
 Screenshots are stored in `qa/monitor.spec.ts-snapshots/`. Only update them after checking an intentional visual change, using `npx playwright test --config=qa/playwright.config.ts --update-snapshots`. The run artifact includes the actual screenshots and is retained for seven days. The baseline stays in Git.
 
+## Keeping requests low
+
+Every request the monitor makes counts toward the site's CDN allowance. Each browser worker downloads a script, style, font or logo once and reuses it for later pages (`qa/asset-cache.mjs`); pages and live data always come from the site, and a retry starts with an empty cache. A timed run is skipped when the live site passed within the last four hours and nothing has failed since. Runs after a deployment and manual runs are never skipped.
+
 ## Activation and controls
 
 The `Digivated QA control` workflow accepts `STOP`, `PAUSE`, or `RESUME`. It commits the mode to `qa/mode.json` on `main` with `contents: write`. STOP and PAUSE close that gate before canceling running and queued checks with `actions: write`; RESUME reopens it. Every monitor run reads the current gate from `main`, even when testing a preview branch. No repository-variable permission or personal token is required. GitHub's workflow token cannot edit repository variables or enable/disable workflows in this repository, so those APIs are deliberately avoided. Control runs are serialized.

@@ -117,6 +117,9 @@ export function makeCreatorProfileHandler(deps={}){
     const profile=JSON.parse(raw);
     if(!isPublicProfile(profile)){const owner=req.headers.authorization?await(deps.verifyAccount||verifiedAccount)(req,env,deps.fetcher||fetch):null;if(owner?.id!==id)return send(404,{error:'Logo not found.'});}
     const image=await redis(['GET',logoKey(id)]);if(!image)return send(404,{error:'Logo not found.'});
+    // Public photos repeat on every page, so a visitor's own browser may keep one for ten minutes.
+    // The CDN still never stores them, and a private profile's photo is never kept anywhere.
+    if(isPublicProfile(profile))res.setHeader('Cache-Control','private, max-age=600');
     return sendLogo(image);
    }
    if(req.method==='GET'&&url.searchParams.get('action')==='discover'){

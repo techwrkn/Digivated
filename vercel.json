@@ -131,6 +131,14 @@
       ]
     },
     {
+      "source": "/media/project-logos/:file([a-f0-9-]{36}\\.[a-z0-9]+)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=600" }]
+    },
+    {
+      "source": "/media/project-logos/:file([a-f0-9-]{36}\\.[a-f0-9]{12}\\.[a-z0-9]+)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }]
+    },
+    {
       "source": "/speculation-rules.json",
       "headers": [
         { "key": "Content-Type", "value": "application/speculationrules+json" },

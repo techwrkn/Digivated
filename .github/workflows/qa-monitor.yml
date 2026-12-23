@@ -40,6 +40,20 @@ jobs:
             echo "::notice::Preview checks skipped: add the VERCEL_AUTOMATION_BYPASS_SECRET repository secret to enable them."
             active=false
           fi
+          # A timed run is a safety net. Skip it when the live site passed within the last four hours
+          # and nothing has failed since. Any doubt, including a failed lookup, runs the full check.
+          if [ "$EVENT" = schedule ] && [ "$active" = true ]; then
+            passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=digivated-qa-live-pass&per_page=20" \
+              --jq '[.artifacts[] | select(.expired | not) | .created_at] | max // ""' || true)
+            failed=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/qa-monitor.yml/runs?status=failure&per_page=1" \
+              --jq '.workflow_runs[0].updated_at // "none"' || true)
+            cutoff=$(date -u -d '4 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+            if [[ "$passed" =~ ^20[0-9-]+T && "$passed" > "$cutoff" && -n "$failed" ]] &&
+               [[ "$failed" = none || "$failed" < "$passed" ]]; then
+              echo "::notice::Skipped: the live site passed these checks at $passed."
+              active=false
+            fi
+          fi
           echo "active=$active" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
         if: steps.switch.outputs.active == 'true'
@@ -73,3 +87,12 @@ jobs:
             test-results/qa/
             test-results/qa-report.json
           retention-days: 7
+      - name: Note that the live site passed
+        if: steps.browser.outcome == 'success' && (github.event_name != 'deployment_status' || github.event.deployment.environment == 'Production')
+        run: date -u +%Y-%m-%dT%H:%M:%SZ > qa-live-pass.txt
+      - uses: actions/upload-artifact@v7
+        if: steps.browser.outcome == 'success' && (github.event_name != 'deployment_status' || github.event.deployment.environment == 'Production')
+        with:
+          name: digivated-qa-live-pass
+          path: qa-live-pass.txt
+          retention-days: 1

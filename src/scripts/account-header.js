@@ -162,7 +162,11 @@ if(link&&!(location.pathname.replace(/\/$/,'')==='/dashboard'&&location.hash.inc
   }
  };
  document.addEventListener('digivated:notifications-updated',()=>update());
- document.addEventListener('digivated:profile-logo-updated',()=>update(false,true));
+ document.addEventListener('digivated:profile-logo-updated',async()=>{
+  update(false,true);
+  // Browsers keep profile photos for a few minutes; replace this one so its owner never sees the old photo.
+  try{const {session}=await accountSession({optional:true});if(session?.user?.id)await fetch('/api/creator-profile?logo='+encodeURIComponent(session.user.id),{cache:'reload',keepalive:true});}catch{/* The old photo expires by itself. */}
+ });
  update();
  window.addEventListener('pageshow',event=>{if(event.persisted)update(true);});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)update(true);});

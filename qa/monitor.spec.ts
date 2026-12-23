@@ -1,5 +1,15 @@
-import { test, expect } from '@playwright/test';
+import { test as base, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { reuseAssets } from './asset-cache.mjs';
+
+const test = base.extend<object, { assetCache: Map<string, unknown> }>({
+  // eslint-disable-next-line no-empty-pattern
+  assetCache: [async ({}, use) => { await use(new Map()); }, { scope: 'worker' }],
+  context: async ({ context, baseURL, assetCache }, use) => {
+    await reuseAssets(context, baseURL as string, assetCache);
+    await use(context);
+  },
+});
 
 // Read-only public checks. Do not submit forms, cast votes, verify purchases, or
 // call authenticated endpoints from the monitor.

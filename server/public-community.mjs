@@ -8,6 +8,7 @@ import { withProjectBoosts } from './feedback-points.mjs';
 import { redisClient } from './submissions.mjs';
 import { publicRecords, validId, storageKey, projectPublic, contentPublic } from './admin-store.mjs';
 import { loadProjectSlugMap } from './slug-index.mjs';
+import { projectLogoVersion } from './project-display-logo.mjs';
 // Upvote and comment counts for a whole page of projects in one round trip.
 // ARGV: number of period starts, now, start1…startN, id1, id2, …
 // Per id returns {likes, count in each period, comments}.
@@ -126,8 +127,10 @@ export function makePublicHandler(type, deps = {}) {
           } catch { /* The original upload still answers if resizing is unavailable. */ }
         }
         res.setHeader('Content-Type', match[1]); res.setHeader('Content-Disposition', 'inline');
-        // Logos repeat on every page; let browsers and the CDN reuse them briefly.
-        res.setHeader('Cache-Control', 'public, max-age=600, stale-while-revalidate=86400');
+        // Logos repeat on every page; let browsers and the CDN reuse them briefly. An address
+        // carrying this exact logo's version changes with the logo, so browsers may keep it a week.
+        const current = kind === 'submission' && url.searchParams.get('v') === projectLogoVersion(record);
+        res.setHeader('Cache-Control', current ? 'public, max-age=604800' : 'public, max-age=600, stale-while-revalidate=86400');
         res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=600, stale-while-revalidate=86400');
         res.statusCode = 200; return res.end(Buffer.from(match[2], 'base64'));
       }
