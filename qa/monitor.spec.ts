@@ -95,8 +95,10 @@ for (const viewport of viewports) {
       await expect(page.locator('[data-news-category="markets"]')).toHaveAttribute('aria-pressed', 'true');
       await page.goto('/pricing');
       await expect(page.locator('h1').first()).toContainText('Pricing');
+      // Submitting needs an account, so a guest must land on sign-in with the way back kept.
       await page.goto('/submit');
-      await expect(page.locator('input[name="url"], input[type="url"]').first()).toBeVisible();
+      await expect(page).toHaveURL(/\/login\?next=%2Fsubmit$/, { timeout: 8000 });
+      await expect(page.locator('input[type="email"]').first()).toBeVisible();
     });
   });
 }
