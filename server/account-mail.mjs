@@ -13,7 +13,7 @@ const updates = {
   approved: record => ({
     subject: `${record.name || 'Your project'} is live on Digivated`,
     label: 'DIGIVATED / LIVE', title: 'Your project is live',
-    paragraphs: [`${record.name || 'Your project'} is now public in the Digivated directory.`, 'Share your listing with people who’d try it. Upvotes and comments help more people find it.'],
+    paragraphs: [`${record.name || 'Your project'} is now public on Digivated.`, 'Share your listing with people who’d try it. Upvotes and comments help more people find it.'],
     cta: { label: 'View your listing', href: listing(record) },
     after: ['Your dashboard shows views, visits, upvotes and comments as they come in.'],
   }),
@@ -102,9 +102,9 @@ export function awardEmail(record, rank, weekStart) {
     ...renderEmail({
       label: 'DIGIVATED / WEEKLY PODIUM', title: `You placed ${place} this week`,
       preheader: `${record.name || 'Your project'} finished ${place} in the week of ${week}.`,
-      paragraphs: [`${record.name || 'Your project'} finished ${place} in Digivated’s launches for the week of ${week}. See the result in Last week’s launches.`, 'Your dashboard has an award badge you can add to your site.'],
+      paragraphs: [`${record.name || 'Your project'} finished ${place} in Digivated’s launches for the week of ${week}. Nice work.`, 'Your dashboard has an award badge you can add to your site.'],
       cta: { label: 'Get your award badge', href: ACCOUNT },
-      footer: [{ label: 'Last week’s launches', href: 'https://digivated.com/#last-week' }, ...footer],
+      footer,
     }),
     idempotencyKey: `digivated-award-${record.id}-${new Date(weekStart).toISOString().slice(0, 10)}`,
   };
@@ -130,9 +130,9 @@ const badgeTip = {
 };
 const badgeWhen = record => freeLaunchTime(record) > Date.now() ? `is booked for ${launchDay(record)}` : 'is waiting to go live';
 const badgeSteps = [
-  { label: '1. Open your project', note: 'Use the button below and copy the badge HTML for this project.' },
-  { label: '2. Add it to your site', note: 'Paste the code unchanged into a Custom HTML block in the visible footer of the page you submitted. Or use the AI prompt below.' },
-  { label: '3. Publish and check', note: 'Publish the page, then return to your project and select “Check my website”.' },
+  { step: true, label: 'Open your project', note: 'Use the button below and copy the badge HTML for this project.' },
+  { step: true, label: 'Add it to your site', note: 'Paste the code unchanged into a Custom HTML block in the visible footer of the page you submitted. Or use the AI prompt below.' },
+  { step: true, label: 'Publish and check', note: 'Publish the page, then return to your project and select “Check my website”.' },
 ];
 const badgeCheck = 'We check automatically every 5 minutes. If you just published the badge, you can leave the rest to us.';
 const badgeMessages = {
@@ -143,9 +143,9 @@ const badgeMessages = {
       `Hi, we couldn’t find the Digivated badge for ${record.name || 'your project'} on the page you submitted. Here’s how to finish setting up your listing.`,
     ],
     list: [
-      { label: 'Copy your badge', note: 'Open your project below and copy its badge code.' },
-      { label: 'Put it on your website', note: 'Paste the code into a Custom HTML block in the footer of the page you submitted. Publish the page.' },
-      { label: 'Check the page', note: 'Go back to Digivated and choose “Check my website”. If you already added the badge, start here.' },
+      { step: true, label: 'Copy your badge', note: 'Open your project below and copy its badge code.' },
+      { step: true, label: 'Put it on your website', note: 'Paste the code into a Custom HTML block in the footer of the page you submitted. Publish the page.' },
+      { step: true, label: 'Check the page', note: 'Go back to Digivated and choose “Check my website”. If you already added the badge, start here.' },
     ],
     cta: { label: 'Open your project', href: `${ACCOUNT}#project-${encodeURIComponent(record.id)}` },
     after: ['If you get stuck, reply to this email and tell us which website builder you use.'],

@@ -108,7 +108,7 @@ export function makeReturnReminderHandler(deps = {}) {
             title: 'See what makers are building',
             preheader: 'Find something new from independent makers.',
             paragraphs: ['It’s been a little while. If you’re curious what indie makers have been building, come take a look.'],
-            cta: { label: 'Browse new projects', href: 'https://digivated.com/discover' },
+            cta: { label: 'See The Floor', href: 'https://digivated.com/' },
             footer: ['You asked for a reminder after time away from Digivated.', env.WEEKLY_EMAIL_POSTAL_ADDRESS, { label: 'Unsubscribe from reminders', href: unsubscribe }],
           });
           const response = await (deps.fetcher || fetch)('https://api.resend.com/emails', {

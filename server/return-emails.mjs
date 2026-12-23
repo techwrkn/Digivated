@@ -9,8 +9,15 @@ import { clearReminder, enableReminder, readReminder, remindersAvailable, unsubs
 import { projectDisplayLogo } from './project-display-logo.mjs';
 import { weeklyMembers as MEMBERS, weeklyPreference as preference, emailSubscriberId, isEmailSubscriber, weeklyOptOut, stopWeeklyEmail } from './weekly-subscriptions.mjs';
 
-// Small on-theme pages for the unsubscribe link.
-const page=(title,body,form='')=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>${title}</title></head><body style="margin:0;background:#0b0b0b;color:#e7e7e7"><main style="max-width:520px;margin:12vh auto;padding:24px;font:16px/1.6 Arial,Helvetica,sans-serif"><p style="margin:0 0 18px;color:#bfc2c5;font:700 12px/1.5 'Courier New',monospace;letter-spacing:1.5px">[ DIGIVATED / EMAIL ]</p><h1 style="margin:0 0 12px;font-size:26px;line-height:1.25">${title}</h1><p style="margin:0 0 22px;color:#c8c8c8">${body}</p>${form}<p style="margin:26px 0 0"><a href="https://digivated.com" style="color:#c8c8c8">Back to Digivated &rarr;</a></p></main></body></html>`;
+// Small on-theme pages for the unsubscribe link, in the same light look as the emails.
+const page=(title,body,form='')=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="color-scheme" content="light"><title>${title}</title><style>
+body{margin:0;background:#f7f7f9;color:#0e1116;font:16px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}
+main{box-sizing:border-box;width:min(440px,calc(100% - 28px));margin:14vh auto 40px;padding:30px 28px 26px;border:1px solid #eaebee;border-radius:14px;background:#fff}
+.bar{display:flex;gap:3px;margin:0 0 18px}.bar i{height:4px;border-radius:2px;background:#2f5bea;width:26px}.bar i+i{background:#e7701b;width:15px}.bar i+i+i{background:#109a62;width:9px}
+h1{margin:0 0 10px;font-size:26px;line-height:1.2;letter-spacing:-.4px}p{margin:0 0 20px;color:#363c48}
+button{min-height:44px;padding:0 22px;border:0;border-radius:999px;background:#0e1116;color:#fff;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #9fb0f0;outline-offset:2px}form{margin:0 0 22px}a{color:#646b78;font-size:14px}
+</style></head><body><main><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><h1>${title}</h1><p>${body}</p>${form}<a href="https://digivated.com">Back to Digivated</a></main></body></html>`;
 
 const tokenKey=token=>`digivated:weekly:confirm:${token}`;
 const sign=(id,secret)=>createHmac('sha256',secret).update(`weekly-unsubscribe:${id}`).digest('hex');
@@ -46,7 +53,7 @@ async function sendConfirmation(redis, { id, email }, mailer, fetcher, logger) {
  await redis(['SET', key, JSON.stringify({ id, email }), 'EX', 86400]);
  const message = renderEmail({
   label: 'DIGIVATED / WEEKLY', title: 'Confirm your weekly email',
-  paragraphs: ['Get a short roundup of new indie projects every Monday. Confirm below to get the next issue.'],
+  paragraphs: ['A short roundup of new indie products, every Monday. Confirm below to get the next one.'],
   cta: { label: 'Confirm subscription', href: `https://digivated.com/emails?token=${token}` },
   after: ['If you didn’t request this, ignore this email. The link expires in 24 hours.'],
  });
@@ -78,15 +85,15 @@ export function makeReturnEmailHandler(deps={}){return async(req,res)=>{
    if (req.method === 'POST') await unsubscribeReminder(redis, url.searchParams);
    res.statusCode=200;res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Cache-Control','no-store');
    return res.end(req.method === 'GET'
-    ? page('Digivated reminders','Stop receiving emails that invite you back to Digivated?','<form method="post"><button type="submit">Unsubscribe from reminders</button></form>')
-    : page('You are unsubscribed.','You will not receive return reminders.'));
+    ? page('Stop reminders?','You won’t get emails inviting you back to Digivated.','<form method="post"><button type="submit">Unsubscribe from reminders</button></form>')
+    : page('You’re unsubscribed','You won’t get return reminders anymore.'));
   }
   if (!mailer.apiKey || !mailer.from) return json(res,503,{error:'Email preferences are temporarily unavailable.'});
   if(req.method==='GET'&&action==='unsubscribe'){
    const id=url.searchParams.get('id'),signature=url.searchParams.get('signature');
    if(!id||!valid(signature,sign(id,env.SUBMISSIONS_REDIS_REST_TOKEN)))return json(res,400,{error:'Invalid unsubscribe link.'});
    // GET only displays a confirmation page. Email scanners cannot unsubscribe someone.
-   res.statusCode=200;res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Cache-Control','no-store');return res.end(page('Digivated weekly emails','Stop receiving the weekly project email?','<form method="post"><button style="padding:12px 20px;border:1px solid #ececec;background:#ececec;color:#0a0a0a;font:700 14px Arial,Helvetica,sans-serif;cursor:pointer">Unsubscribe</button></form>'));
+   res.statusCode=200;res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Cache-Control','no-store');return res.end(page('Unsubscribe?','You’ll stop getting the Monday roundup of new products. Emails about your own account and listings aren’t affected.','<form method="post"><button type="submit">Unsubscribe</button></form>'));
   }
   if(req.method==='POST'&&action==='unsubscribe'){
    const id=url.searchParams.get('id'),signature=url.searchParams.get('signature');
@@ -94,7 +101,7 @@ export function makeReturnEmailHandler(deps={}){return async(req,res)=>{
    const record = isEmailSubscriber(id) ? null : JSON.parse(await redis(['GET', preference(id)]) || 'null');
    const emailId = isEmailSubscriber(id) ? id : record?.email ? emailSubscriberId(record.email,env.SUBMISSIONS_REDIS_REST_TOKEN) : null;
    await stopWeeklyEmail(redis,id,emailId);
-   res.statusCode=200;res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Cache-Control','no-store');return res.end(page('You are unsubscribed.','You will not receive the weekly project email.'));
+   res.statusCode=200;res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Cache-Control','no-store');return res.end(page('You’re unsubscribed','You won’t get the weekly email anymore.'));
   }
   if(req.method==='POST'&&action==='confirm'){
    if(!sameSite(req))return json(res,403,{error:'Open Digivated to confirm.'});
@@ -171,7 +178,7 @@ export function makeReturnEmailHandler(deps={}){return async(req,res)=>{
  }catch{return json(res,503,{error:'Email preferences are temporarily unavailable.'});}
 };}
 
-const directoryUrl = 'https://digivated.com/discover';
+const floorUrl = 'https://digivated.com/';
 
 const notificationsUrl = 'https://digivated.com/notifications';
 const announcementIssue = '2026-11-15';
@@ -207,7 +214,7 @@ function digestProject({ id, project }) {
 }
 
 function digestContent(projects, unsubscribe, address, announce = false) {
- const projectIntro = 'A short list of indie projects that went live this week.';
+ const projectIntro = 'A few indie products that just went live.';
  return renderEmail({
   label: 'DIGIVATED / WEEKLY',
   title: announce ? announcementTitle : 'New this week',
@@ -216,7 +223,7 @@ function digestContent(projects, unsubscribe, address, announce = false) {
   links: announce ? [{ label: 'Open Notifications', href: notificationsUrl }] : [],
   listTitle: announce ? 'New this week' : undefined,
   list: projects,
-  cta: { label: 'Browse the directory', href: directoryUrl },
+  cta: { label: 'See The Floor', href: floorUrl },
   footer: [address, { label: 'Unsubscribe', href: unsubscribe }],
  });
 }

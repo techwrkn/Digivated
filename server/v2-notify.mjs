@@ -93,7 +93,7 @@ export async function notifyWallEvent(db, event, context, deps = {}) {
         const to = await ownerEmail(db, userId);
         if (to) {
           const { subject, key, title, paragraphs, list, cta, after } = message;
-          const { html, text } = renderEmail({ label: 'DIGIVATED / THE WALL', preheader: paragraphs[0], footer, title, paragraphs, list, cta, after });
+          const { html, text } = renderEmail({ label: 'DIGIVATED / THE FLOOR', preheader: paragraphs[0], footer, title, paragraphs, list, cta, after });
           emailed = await sendEmail(mailEnv, deps.fetcher || fetch, { to, subject, html, text, idempotencyKey: 'digivated-wall-' + key.replace(/:/g, '-') });
         }
       }
