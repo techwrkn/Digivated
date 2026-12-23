@@ -29,14 +29,17 @@
 
 /* ---------- Header ---------- */
 .wall-top{position:sticky;top:0;z-index:30;background:var(--wall-header);backdrop-filter:saturate(1.6) blur(10px);-webkit-backdrop-filter:saturate(1.6) blur(10px);border-bottom:1px solid var(--wall-line)}
-.wall-head{width:min(100% - 40px,1080px);margin-inline:auto;height:60px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:28px}
+.wall-head{width:min(100% - 40px,1080px);margin-inline:auto;height:60px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:20px}
 .wall-logo{display:inline-flex;align-items:center;color:var(--wall-ink);--logo-cut:var(--wall-bg);text-decoration:none}
 .wall-logo .logo{display:block;width:124px;height:auto}
 .wall-main-nav{display:flex;align-items:center;gap:2px;height:100%}
-.wall-main-nav a{position:relative;display:flex;align-items:center;height:100%;padding-inline:11px;font-size:14px;color:var(--wall-muted);text-decoration:none;white-space:nowrap;transition:color .15s}
+.wall-main-nav a{position:relative;display:flex;align-items:center;gap:5px;height:100%;padding-inline:8px;font-size:14px;color:var(--wall-muted);text-decoration:none;white-space:nowrap;transition:color .15s}
 .wall-main-nav a:hover{color:var(--wall-ink)}
+:is(.wall-main-nav,.wall-mobile-menu,.wall-account) .duo{flex:none}
+.wall-head:has(.wall-wallet.is-signed-in) .wall-if-out,.wall-head:not(:has(.wall-wallet.is-signed-in)) .wall-if-in{display:none}
+@media(min-width:1101px) and (max-width:1139px){.wall-head .wall-main-nav a{padding-inline:6px;gap:4px}}
 .wall-main-nav a[aria-current=page]{color:var(--wall-ink);font-weight:600}
-.wall-main-nav a[aria-current=page]::after{content:'';position:absolute;left:11px;right:11px;bottom:-1px;height:2px;border-radius:2px;background:var(--wall-ink)}
+.wall-main-nav a[aria-current=page]::after{content:'';position:absolute;left:8px;right:8px;bottom:-1px;height:2px;border-radius:2px;background:var(--wall-ink)}
 .wall-account{display:flex;align-items:center;gap:6px}
 .wall-wallet,.wall-signin{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:999px;font:inherit;font-size:13px;font-weight:500;color:var(--wall-ink-2);text-decoration:none;white-space:nowrap;cursor:pointer;background:none;border:1px solid transparent;font-variant-numeric:tabular-nums;transition:background .15s,border-color .15s}
 .wall-wallet{border-color:var(--wall-line-2);background:var(--wall-card)}
@@ -496,7 +499,8 @@ form.wall-section{max-width:none;margin-top:4px}
   .wall-menu-trigger{display:grid;place-content:center;gap:4px;width:36px;height:36px;border:1px solid var(--wall-line-2);border-radius:50%;background:var(--wall-card);cursor:pointer;padding:0}
   .wall-menu-trigger span{display:block;width:14px;height:1.5px;background:var(--wall-ink);border-radius:2px}
   .wall-mobile-menu:popover-open{display:grid;position:fixed;inset:66px 14px auto auto;width:min(280px,calc(100vw - 28px));margin:0;padding:8px;background:var(--wall-card);color:var(--wall-ink);border:1px solid var(--wall-line-2);border-radius:14px;box-shadow:var(--wall-shadow-lg)}
-  .wall-mobile-menu>a,.wall-mobile-account>a:not(.wall-btn){padding:11px 12px;border-radius:9px;text-decoration:none;color:var(--wall-ink);font-size:15px}
+  .wall-mobile-menu>a,.wall-mobile-account>a:not(.wall-btn){display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:9px;text-decoration:none;color:var(--wall-ink);font-size:15px}
+  .wall-mobile-menu>a:not(:hover,[aria-current=page]) .duo{color:var(--wall-muted)}
   .wall-mobile-menu>a:hover,.wall-mobile-menu>a[aria-current=page]{background:var(--wall-soft);font-weight:600}
   .wall-mobile-account{margin-top:6px;padding-top:8px;border-top:1px solid var(--wall-line);display:flex;align-items:center;justify-content:space-between}
 }
@@ -656,6 +660,8 @@ form.wall-section{max-width:none;margin-top:4px}
 :is([data-theme=dark] .wall-body,[data-theme=dark] .wall-editorial) :is(.wall-chip.is-live,.dash-wall-tags em.is-live){background:#0f2219;color:#6fdca6}
 /* Narrow phones: the signed-in header keeps logo, balance and menu on one line. */
 .wall-wallet-more{display:inline}
+/* Beside the full menu there is only room for the balance; the wallet window has the top-up packs. */
+@media(min-width:1101px){.wall-wallet-more{display:none}}
 @media(max-width:420px){
   .wall-head{gap:8px}
   .wall-logo .logo{width:96px}

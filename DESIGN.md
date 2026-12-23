@@ -161,3 +161,7 @@ Owner direction: make the homepage art and icons as calm, sleek and polished as 
 - **Launch yard (`RiseField.astro`):** a white tiled cloud floor replaces the navy block skyline. Shaded pixel rockets (white body cooling to the right, blue nose and fins, round glass porthole with a glint, warm two-length flame) rest on small pads, rumble, lift off with smoke puffs, fade into the sky and settle back. The launch keyframe profile, `.rise-field`/`.rise-svg`/`.rise-rocket` hooks, off-screen pausing and reduced-motion stillness are unchanged.
 - **Headline:** a white app-icon tile with the approved mark above "Launch it. Get seen."; "seen" in solid #2b78c2 with a thin pale underline. Hero copy settles in with a short blur-to-focus rise.
 - **Launch buttons:** the homepage button and sidebar/drawer New Launch share one primary style: a calm solid blue (#3080cf to #2169b6, #1f66b2 border) with a white label and the illustrated rocket retinted white. The phone tab bar's launch tile stays pale blue with the navy rocket.
+
+## Duotone main menu — December 23, 2026
+
+The Floor's main menu (`WallNav.astro`) uses `DuoIcon`: the site's line icon over one soft tone (20%) of the same colour, drawn in `src/lib/duo-icons.mjs`. Icons follow their label: grey at rest, ink on hover and on the current page. The wallet button shows only the balance beside the full desktop menu; the top-up packs are in the wallet window it opens.
