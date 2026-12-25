@@ -1,6 +1,6 @@
 .bench { padding:clamp(14px,3vw,38px) 0 50px; color:var(--wall-ink) }
 .bench [hidden] { display:none!important }
-.bench h1 { font-size:clamp(42px,6vw,72px); letter-spacing:-.065em; line-height:1.04; margin:0; font-weight:740; outline:none }
+.bench :is(h1,[data-studio-title]) { font-size:clamp(42px,6vw,72px); letter-spacing:-.065em; line-height:1.04; margin:0; font-weight:740; outline:none }
 .bench h1 span,.bench a.bench-back,.bench-work a { color:var(--wall-accent) }
 .bench-head { display:flex; align-items:end; justify-content:space-between; flex-wrap:wrap; gap:18px }
 .bench-head p,[data-studio-description] { margin:14px 0 0; color:var(--wall-muted); font-size:17px; line-height:1.5 }
@@ -40,7 +40,7 @@
 }
 .bench-tool:hover>span { color:var(--wall-accent) }
 .bench-back { display:inline-block; margin-bottom:24px }
-.bench [data-studio] h1 { font-size:clamp(34px,5vw,52px) }
+.bench [data-studio] [data-studio-title] { font-size:clamp(34px,5vw,52px) }
 .bench .kit,.bench .kit-find,.bench-work { margin-top:32px }
 .bench .kit>header { display:none }
 .bench [data-workspace=tool-directory]>header { display:block }

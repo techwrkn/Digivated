@@ -46,7 +46,7 @@ test('sign-in returns members to Community and preserves the introduction prompt
     await page.goto(base + '/login?next=' + encodeURIComponent(next));
     await expect(page).toHaveURL(base + next);
   }
-  await expect(page.locator('textarea[name="title"]')).toHaveValue('Hi, I am building ');
+  await expect(page.locator('textarea[name="title"]')).toHaveValue('Here’s what I’m building and who I’d love to meet');
 });
 
 test('verified account keeps notifications, menu, welcome, and sign-out usable at both layouts', async ({ page }) => {

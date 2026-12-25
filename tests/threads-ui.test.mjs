@@ -13,10 +13,10 @@ test('topic forums keep their slugs and each has one icon', () => {
 });
 
 test('starter prompts are labeled and only open the composer', () => {
-  assert.equal(starters.length, 3);
+  assert.equal(new Set(starters.map(starter => starter.id)).size, starters.length);
   assert.equal(starterById('nope'), null);
   assert.equal(starterPath('show-shipped'), '/threads/new?forum=show&starter=show-shipped');
-  assert.match(starterById('intro-hello').detail, /Opens/);
+  for (const starter of starters) assert.ok(starter.label && starter.title && starter.detail);
 });
 
 test('today strip keeps only real items from today', () => {

@@ -45,6 +45,10 @@ test('Queue editor only updates allowed content on a still-queued row', async ()
   const row = { id, name: 'Orbit', tagline: 'Original', description: null, category_slug: 'other', status: 'queued', queue_release_date: '2026-12-20', created_at: '2026-12-01' };
   let update; let ops = []; let released = false;
   const db = { from(table) {
+    if (table === 'owner_listing_history') {
+      const past = { select: () => past, eq: () => past, order: () => past, limit: () => ({ data: [] }) };
+      return past;
+    }
     assert.equal(table, 'listings');
     let writing = false;
     const q = {

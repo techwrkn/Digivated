@@ -195,14 +195,14 @@ test('the claim box presents free and paid equally, with Free in green', async (
   await mockWall(page);
   await page.goto(base + '/');
   const foot = page.locator('[data-claim-foot]');
-  await expect(foot).toContainText('Free listing is always available');
+  await expect(foot).toContainText('Free queue for 3 projects. Then $5 each.');
   await expect(foot).not.toContainText('One-time payment');
   const green = (selector: string) => page.locator(selector).first().evaluate(node => getComputedStyle(node).color);
-  expect(await green('.wall-launch-modes .wall-c-free')).toBe('rgb(16, 154, 98)');
-  expect(await green('[data-claim-foot] .wall-c-free')).toBe('rgb(16, 154, 98)');
+  expect(await green('.wall-launch-modes .wall-c-free')).toBe('rgb(32, 132, 115)');
+  expect(await green('[data-claim-foot] .wall-c-free')).toBe('rgb(32, 132, 115)');
   await page.locator('.wall-launch-modes input[value=free]').check({ force: true });
-  await expect(foot).toContainText('Free listings are nofollow');
-  await expect(foot.locator('.wall-c-free')).toHaveText('Free');
+  await expect(foot).toContainText('you’ll get the next open day');
+  await expect(page.locator('[data-launch-summary]')).toContainText('nofollow link');
 });
 
 test('each card says where its points come from, and an upvote moves its earned figure', async ({ page }) => {
