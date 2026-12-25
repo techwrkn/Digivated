@@ -9,12 +9,13 @@
 .wall-stage-say h1{margin:0;font-size:clamp(34px,5.9cqi,62px);line-height:1;letter-spacing:-.054em;font-weight:740;color:var(--wall-ink)}
 .wall-stage-say p{margin:clamp(14px,2cqi,22px) 0 0;max-width:37ch;font-size:clamp(15px,1.65cqi,17px);line-height:1.5;color:var(--wall-muted);text-wrap:pretty}
 /* Everyone on the ground. Their logos look out of the windows. */
-.wall-ds span{position:absolute;bottom:calc(var(--d)*-.18);left:calc((var(--n) + var(--skip,0))*var(--slot) + (var(--slot) - var(--d))/2);width:var(--d);transition:transform .5s var(--ease)}
-.wall-ds span:nth-child(n+7){--skip:1}
+.wall-ds>span{position:absolute;bottom:calc(var(--d)*-.18);left:calc((var(--n) + var(--skip,0))*var(--slot) + (var(--slot) - var(--d))/2);width:var(--d);transition:transform .5s var(--ease)}
+.wall-ds>span:nth-child(n+7){--skip:1}
 .wall-ds svg{position:relative;display:block;width:100%;fill:var(--wall-d)}
-.wall-ds .wall-icon{position:absolute;left:31.6%;top:29.4%;width:36.8%;height:auto;aspect-ratio:1;border-radius:50%;font-size:calc(var(--d)*.17);opacity:0;transition:opacity .5s}
+.wall-ds .wall-icon{position:absolute;left:29%;top:26.5%;width:42%;height:auto;aspect-ratio:1;border-radius:50%;font-size:calc(var(--d)*.17);opacity:0;transition:opacity .5s}
+.wall-ds .wall-icon>img{object-fit:cover;border-radius:50%}
 .wall-ds .wall-icon.is-here{opacity:1}
-@media(hover:hover){.wall-ds span:hover{transform:translateY(calc(var(--d)*-.12))}}
+@media(hover:hover){.wall-ds>span:hover{transform:translateY(calc(var(--d)*-.12))}}
 /* The levels: the live top of the board */
 .wall-climb{position:absolute;z-index:2;inset:0;--at:calc(var(--pad)*var(--slot) + (var(--slot) - var(--d))/2);--read:calc((var(--pad) + 1)*var(--slot) + 1.4cqi);pointer-events:none}
 :is(.wall-level,.wall-climber){--below:0;position:absolute;top:calc(var(--top) + (4 - var(--s))*var(--level) + var(--below)*(var(--here) - var(--level)));display:flex;align-items:center;height:var(--level);font-size:14px;font-style:normal}
@@ -32,6 +33,7 @@
 .wall-land{position:absolute;left:var(--read);right:3cqi;top:0;height:var(--here);display:grid;align-content:center;justify-items:start;transition:opacity .4s}
 .wall-land p{margin:0;font-size:14px;font-weight:560;color:var(--wall-muted)}
 .wall-land .rankmark{--rankmark:clamp(64px,8.4cqi,88px);margin:2px 0 0 -.04em}
+.wall-land .rankmark.is-plain .rankmark-d{padding-inline:.055em .1em}
 .wall-land-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600;letter-spacing:-.01em;color:var(--wall-accent)}
 .wall-land-name:empty{display:none}
 .wall-land-date{display:none;font-size:clamp(40px,4.9vw,58px);line-height:1;font-weight:720;letter-spacing:-.05em}
@@ -222,7 +224,7 @@ a.wall-take{display:inline-flex;align-items:center}
   .wall-tile{padding:24px 22px}
   .wall-stage{--slot:20cqi;--pad:0;--level:36px;--here:120px;--top:22px;height:auto;padding-bottom:calc(var(--top) + var(--level)*4 + var(--here) + var(--ground))}
   .wall-climb{top:auto;height:calc(var(--top) + var(--level)*4 + var(--here) + var(--ground));--read:calc(var(--slot) + 12px)}
-  .wall-ds span{--skip:1!important}.wall-ds span:nth-child(n+5){display:none}
+  .wall-ds>span{--skip:1!important}.wall-ds>span:nth-child(n+5){display:none}
   .wall-stage-say{width:auto;padding:26px 22px 0}
   .wall-stage-say h1{font-size:clamp(32px,11.2cqi,58px)}
   .wall-stage-say p{max-width:38ch;font-size:15.5px}
