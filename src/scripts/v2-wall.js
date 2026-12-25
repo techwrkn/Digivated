@@ -612,7 +612,7 @@ function directoryRow(item) {
 }
 
 async function fallback(load) {
-  const directory = await loadDirectory().catch(() => []);
+  const directory = await withDeadline(loadDirectory(), 5000).catch(() => []);
   if (load !== generation) return;
   if (!directory.length) {
     setPulse('Totals are unavailable right now.');
@@ -660,19 +660,42 @@ async function loadLeaders() {
   renderCalculator();
 }
 
+// Bound read-only requests, including the wait for a session.
+async function withDeadline(request, ms) {
+  let timer;
+  try {
+    return await Promise.race([request, new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error('Request timed out.')), ms);
+    })]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function scheduleRefresh() {
+  clearTimeout(loadTimer);
+  if (offset > 60) return;
+  loadTimer = setTimeout(() => {
+    if (document.hidden || document.querySelector('dialog[open], .wall-score[open]')) scheduleRefresh();
+    else void refresh({ quiet: true });
+  }, 60000);
+}
+
 async function refresh({ append = false, quiet = false } = {}) {
   const load = ++generation;
-  if (!append) offset = 0;
+  clearTimeout(loadTimer);
+  more.disabled = true;
+  if (!append && !quiet) offset = 0;
   list.classList.toggle('is-busy', !quiet && !append);
   if (!quiet && !append && !list.querySelector('[data-slug]')) {
     list.replaceChildren(...Array.from({ length: 4 }, () => el('li', { class: 'wall-row is-skeleton', 'aria-hidden': 'true' }, el('span', { class: 'wall-rank' }), el('span', { class: 'wall-icon' }), el('div', { class: 'wall-row-body' }, el('i'), el('i')))));
     status.hidden = true;
   }
-  if (!append) more.hidden = true;
+  if (!append && !quiet) more.hidden = true;
   list.classList.toggle('is-quiet', quiet);
-  const query = new URLSearchParams({ mode, category, offset: String(offset) });
+  const query = new URLSearchParams({ mode, category, offset: String(append ? offset : 0) });
   try {
-    const [data, current] = await Promise.all([api('/api/wall?' + query, { auth: true }), accountData({ refresh: !append })]);
+    const [data, current] = await withDeadline(Promise.all([api('/api/wall?' + query, { auth: true }), accountData({ refresh: !append })]), 8000);
     if (load !== generation) return;
     list.classList.remove('is-busy');
     user = current;
@@ -680,27 +703,33 @@ async function refresh({ append = false, quiet = false } = {}) {
     renderStreak();
     renderRows(data.listings, append);
     status.hidden = append || data.listings.length > 0;
-    if (!status.hidden) {
+    if (!status.hidden && category) {
+      status.textContent = 'No products in ' + CATEGORY[category] + (mode === 'today' ? ' today.' : '.') + ' Try another category.';
+    } else if (!status.hidden) {
       status.replaceChildren(...(mode === 'today'
         ? [el('b', {}, 'Nobody has scored today yet.'), ' The first point takes #1. ']
         : [el('b', {}, 'The Floor is open.'), ' Be the first product on it. ']),
       el('a', { href: '#claim' }, 'Claim #1 for $1'));
     }
     more.hidden = data.listings.length < 60;
-    offset += data.listings.length;
+    offset = (append ? offset : 0) + data.listings.length;
     renderSponsors(data.sponsors);
     if (!append) void refreshTotals(load);
-    clearTimeout(loadTimer);
-    loadTimer = setTimeout(() => {
-      if (!document.querySelector('dialog[open], .wall-score[open]') && offset <= 60) void refresh({ quiet: true });
-    }, 60000);
-  } catch (error) {
+    scheduleRefresh();
+  } catch {
     if (load !== generation) return;
     list.classList.remove('is-busy');
     status.hidden = false;
+    if ((append || quiet) && list.querySelector('[data-slug]')) {
+      status.textContent = append ? 'Could not load more products. Select Show more to retry.' : 'Showing previous rankings. Retrying in a minute.';
+      if (quiet) scheduleRefresh();
+      return;
+    }
     list.replaceChildren();
-    if (error.status !== 503) status.textContent = error.message;
+    status.textContent = 'Live scores are unavailable. Checking the directory…';
     void fallback(load);
+  } finally {
+    if (load === generation) more.disabled = false;
   }
 }
 
