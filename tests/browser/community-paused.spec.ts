@@ -42,8 +42,8 @@ for (const width of [390, 1440]) {
   await expect(approvals.getByRole('link',{name:/Studio Notes/})).toHaveAttribute('href',href);
   const notification = page.getByRole('region',{name:'Recent activity'}).getByRole('link',{name:/Studio Notes is live on Digivated/});
   await expect(notification).toHaveAttribute('href',href);
-  expect(await notification.evaluate(node => getComputedStyle(node).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)'); // unread rows are tinted
-  await expect(page.getByText('1 unread · 1 recent')).toBeVisible();
+  expect(await notification.evaluate(node => getComputedStyle(node, '::before').backgroundColor)).not.toBe('rgba(0, 0, 0, 0)'); // unread rows are tinted
+  await expect(page.getByText('1 unread of 1 recent')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
  });
 }
@@ -116,14 +116,14 @@ for (const width of [390, 1440]) test(`free launch can verify the badge and subm
  const badgePanel = page.locator('#badge-first');
  await expect(badgePanel).toHaveCSS('border-top-style', 'dashed');
  for (const step of await badgePanel.locator('.dg-badge-first-steps li').all()) {
-  await expect(step.locator('strong')).toHaveCSS('color', 'rgb(14, 17, 22)');
-  await expect(step.locator(':scope > span')).toHaveCSS('background-color', 'rgb(14, 17, 22)');
+  await expect(step.locator('strong')).toHaveCSS('color', 'rgb(10, 11, 13)');
+  await expect(step.locator(':scope > span')).toHaveCSS('background-color', 'rgb(10, 11, 13)');
   await expect(step.locator(':scope > span')).toHaveCSS('color', 'rgb(255, 255, 255)');
  }
  const disclosures = badgePanel.locator('summary:visible');
  await expect(disclosures).toHaveCount(1);
  for (const disclosure of await disclosures.all()) {
-  await expect(disclosure).toHaveCSS('color', 'rgb(14, 17, 22)');
+  await expect(disclosure).toHaveCSS('color', 'rgb(10, 11, 13)');
  }
 
  await expect(page.locator('#badge-first-later, #badge-first-later-note')).toHaveCount(0);

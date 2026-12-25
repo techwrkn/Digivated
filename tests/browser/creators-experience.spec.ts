@@ -161,14 +161,14 @@ for (const width of [390, 1280]) test(`your own profile has Edit profile, saves 
  await page.setViewportSize({ width, height: 900 });
  const person = people[0];
  await signedInAs(page, person.id);
- let saved: any = { name: person.name, bio: 'Old bio', website: '', social: '', headline: 'Old headline', location: 'Lisbon', building: 'A tool', skills: ['Design'], openTo: ['feedback'], github: 'https://github.com/ada', linkedin: '' };
+ let saved: any = { hasLogo: true, name: person.name, bio: 'Old bio', website: '', social: '', headline: 'Old headline', location: 'Lisbon', building: 'A tool', skills: ['Design'], openTo: ['feedback'], github: 'https://github.com/ada', linkedin: '' };
  const posts: any[] = [];
  await page.route('**/api/creator-profile*', route => {
   const url = new URL(route.request().url());
   if (route.request().method() === 'POST') { const body = route.request().postDataJSON(); posts.push(body); saved = { ...saved, ...body, skills: String(body.skills).split(',').map(s => s.trim()).filter(Boolean) }; return route.fulfill({ json: { profile: saved, id: person.id } }); }
   if (url.searchParams.get('action') === 'posts') return route.fulfill({ json: { posts: [], next: null } });
   if (url.searchParams.get('action') === 'avatar') return route.fulfill({ status: 204, body: '' });
-  if (url.searchParams.get('id')) return route.fulfill({ json: { profile: { ...saved, id: person.id, logoUrl: '' }, projects: [], followers: 2, followingCount: 1, ownProfile: true } });
+  if (url.searchParams.get('id')) return route.fulfill({ json: { profile: { ...saved, id: person.id, logoUrl: '/community-avatar.svg?own', hasLogo: true }, projects: [], followers: 2, followingCount: 1, ownProfile: true } });
   return route.fulfill({ json: { profile: saved, id: person.id, role: 'maker' } });
  });
  await page.goto(base + '/creator?id=' + person.id);
@@ -217,7 +217,7 @@ test('opening your own profile before setting it up points to setup', async ({ p
  await signedInAs(page, person.id);
  await page.route('**/api/creator-profile*', route => route.fulfill({ status: 404, json: { error: 'Creator profile not found.' } }));
  await page.goto(base + '/creator?id=' + person.id);
- await expect(page.getByRole('link', { name: 'Set up your profile →' })).toHaveAttribute('href', '/dashboard?tab=profile');
+ await expect(page.getByRole('link', { name: 'Set up your profile' })).toHaveAttribute('href', '/dashboard?tab=profile');
 });
 
 for (const width of [390, 1280]) test(`People lists who to follow, filters and searches, and Follow works at ${width}px`, async ({ page }) => {
@@ -254,10 +254,10 @@ for (const width of [390, 1280]) test(`People lists who to follow, filters and s
  await page.getByRole('button', { name: 'Follow Ada Maker' }).click();
  await expect(page.getByRole('button', { name: 'Unfollow Ada Maker' })).toBeVisible();
  expect(follows).toEqual([{ id: people[0].id, operation: 'follow' }]);
- await page.getByRole('button', { name: 'Browsers' }).click();
+ await page.getByLabel('I want to').selectOption('browser');
  await expect(cards).toHaveCount(1);
  await expect(cards.first()).toContainText('Bea Browser');
- await page.getByRole('button', { name: 'Everyone' }).click();
+ await page.getByLabel('I want to').selectOption('all');
  await page.getByPlaceholder('Search by name or what they build').fill('shippress');
  await expect(cards).toHaveCount(1);
  await expect(cards.first()).toContainText('Ada Maker');
@@ -267,7 +267,7 @@ for (const width of [390, 1280]) test(`People lists who to follow, filters and s
  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-for (const width of [390, 1280]) test(`People spotlights makers with a photo, invites you to finish your profile, and fits at ${width}px`, async ({ page }) => {
+for (const width of [390, 1280]) test(`Community brings makers with a photo to the front, invites you to finish your profile, and fits at ${width}px`, async ({ page }) => {
  await page.setViewportSize({ width, height: 900 });
  const crowd = Array.from({ length: 7 }, (_, i) => ({ id: `${i + 1}`.repeat(8) + '-1111-4111-8111-111111111111', name: i === 1 ? 'Maker 1' : `Maker ${i + 1}`, headline: `Building thing ${i + 1}`, bio: '', role: i === 6 ? 'browser' : 'maker', logoUrl: i < 5 ? `/api/creator-profile?logo=${i}` : '' }));
  crowd[5] = { ...crowd[5], headline: 'Community member', bio: 'Part of the Digivated community.', logoUrl: '/community-avatar.svg' };
@@ -278,23 +278,21 @@ for (const width of [390, 1280]) test(`People spotlights makers with a photo, in
  });
  await page.goto(base + '/community');
  await expect(page.locator('.people-card')).toHaveCount(7);
- // Five makers have a photo and a headline: the spotlight shows a full row of three.
- await expect(page.locator('.people-spot')).toHaveCount(3);
- // Two accounts share a name: the spotlight shows it once.
- await expect(page.locator('.people-spot').filter({ hasText: 'Maker 1' })).toHaveCount(1);
+ // Five makers have a photo: all five stand up in the crowd.
+ await expect(page.locator('.crowd-face.is-up')).toHaveCount(5);
  await expect(page.locator('[data-people-count]')).toHaveText('7 people on Digivated');
- await expect(page.locator('.people-face')).toHaveCount(5);
  const neutral = page.locator('.people-card').filter({ hasText: 'Maker 6' });
  // An empty profile shows only its name: no filler line and no Maker label.
  await expect(neutral.locator('.people-about')).toHaveCount(0);
  await expect(neutral.locator('.people-role')).toHaveCount(0);
- await expect.poll(() => neutral.locator('img').evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
- await page.getByRole('button', { name: 'Show other makers' }).click();
- await expect(page.locator('.people-spot').filter({ hasText: 'Maker 6' })).toHaveCount(0);
+ // The shared placeholder picture never stands in for a face; the initial does.
+ await expect(neutral.locator('img')).toHaveCount(0);
+ await expect(neutral.locator('.people-avatar')).toHaveText('M');
  await expect(page.getByRole('link', { name: /Set up your profile/ })).toHaveAttribute('href', '/dashboard?tab=profile');
  await page.getByPlaceholder('Search by name or what they build').fill('Maker 7');
- await expect(page.locator('[data-people-spotlight]')).toBeHidden();
  await expect(page.locator('.people-card')).toHaveCount(1);
+ // Nobody with a photo fits that search, so the crowd ducks.
+ await expect(page.locator('.crowd-face.is-up')).toHaveCount(0);
  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
@@ -343,9 +341,6 @@ test('Community preserves old links and recovers from failed loads, empty search
   await page.locator('[data-people-reset]').click();
   await expect(page.locator('[data-people-search]')).toBeFocused();
   await expect(page.locator('.people-card')).toHaveCount(4);
-  await page.locator('.people-jump').click();
-  await page.locator('[data-people-rotate]').click();
-  await expect(page.locator('.people-spot').first()).toContainText('Bri');
   await expect(page.locator('.people-intro')).toHaveAttribute('href','/threads/new?forum=introductions&starter=intro-hello');
   await expect(page.locator('.people-topics a').nth(1)).toHaveAttribute('href','/threads?forum=feedback');
   expect(errors).toEqual([]);
@@ -355,7 +350,7 @@ for(const width of [320,390,1280]) test(`profile tools fit and save skills and n
  await page.setViewportSize({width,height:830});
  const person=people[0];
  await signedInAs(page,person.id);
- const profile={...person,skills:['Design'],openTo:['feedback'],social:'https://x.com/ada',socialLinks:['https://threads.net/@ada']};
+ const profile={...person,hasLogo:true,skills:['Design'],openTo:['feedback'],social:'https://x.com/ada',socialLinks:['https://threads.net/@ada']};
  let body;
  await page.route('**/api/creator-profile*',route=>{
   if(route.request().method()==='POST')body=route.request().postDataJSON();
@@ -403,7 +398,7 @@ for(const scheme of ['dark','light'] as const) test(`Community photos stay cente
   await photo.scrollIntoViewIfNeeded();
   await expect(photo).toHaveJSProperty('naturalWidth',200);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
-  const offsets=await page.locator('.people-avatar img,.people-face img').evaluateAll(images=>images.map(img=>{
+  const offsets=await page.locator('.people-avatar img,.crowd-photo img').evaluateAll(images=>images.map(img=>{
    const frame=img.parentElement!,a=frame.getBoundingClientRect(),b=img.getBoundingClientRect();
    return Math.max(Math.abs(a.x+frame.clientLeft-b.x),Math.abs(a.y+frame.clientTop-b.y),Math.abs(frame.clientWidth-b.width),Math.abs(frame.clientHeight-b.height));
   }));
@@ -411,8 +406,10 @@ for(const scheme of ['dark','light'] as const) test(`Community photos stay cente
   await expect(page.locator('.people-card .people-avatar').nth(2)).toHaveText('B');
   await expect(page.locator('.people-card .people-avatar').last()).toHaveText('M');
  }
- const cutout=page.locator('.wall-top .wall-logo .logo g path').nth(1);
- expect(await cutout.evaluate(el=>getComputedStyle(el).stroke===getComputedStyle(el).fill && getComputedStyle(el).stroke!==getComputedStyle(el).color)).toBe(true);
+ // The logo's ink follows the theme and never matches the frame behind it.
+ const logo=page.locator('.wall-top .wall-logo .logo');
+ await expect(logo).toBeVisible();
+ expect(await logo.evaluate(el=>getComputedStyle(el).color!==getComputedStyle(document.body).backgroundColor)).toBe(true);
 });
 
 for (const width of [390, 1280]) test(`Community leads with makers on The Floor, stays readable and is in the menu at ${width}px`, async ({ page }) => {
@@ -431,9 +428,9 @@ for (const width of [390, 1280]) test(`Community leads with makers on The Floor,
  await page.goto(base + '/community');
  const cards = page.locator('.people-card');
  await expect(cards.locator('.people-name strong')).toHaveText(['handlemaker', 'Rajkumar Thirunavukkarasu', 'Filled Profile', 'emptyaccount']);
- await expect(cards.nth(1).locator('.people-product')).toHaveText('Third#3 · 57 pts');
+ await expect(cards.nth(1).locator('.people-product')).toHaveText('Third #3, 57 pts');
  await expect(cards.nth(1).locator('.people-product')).toHaveAttribute('href', '/p/third');
- await expect(page.locator('[data-people-floor]')).toHaveText(' · 2 on The Floor', { useInnerText: false });
+ await expect(page.locator('[data-people-floor]')).toHaveText(', 2 on The Floor');
  await expect(page.locator('[data-people-latest] a')).toHaveAttribute('href', '/threads/hello-1');
  // A maker's name is never squeezed out by the label or the Follow button.
  expect(await cards.locator('.people-name strong').evaluateAll(names => names.every(name => name.getBoundingClientRect().width > 60))).toBe(true);

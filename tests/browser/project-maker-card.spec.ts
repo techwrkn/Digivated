@@ -64,7 +64,7 @@ test('projects without a public maker profile keep the plain byline', async ({ p
   const html = await renderLaunch({ id: 'x', path, name: 'Plain', creator: 'Someone', category: 'Apps', description: 'A project.', ctaUrl: 'https://example.com', ctaLabel: 'Visit project', date, gallery: [] },
     { template: readFileSync('server/generated/project.html', 'utf8') });
   expect(html).not.toContain('data-launch-maker');
-  expect(html).toMatch(/<p class="launch-byline">By Someone<span aria-hidden="true">·<\/span>/);
+  expect(html).toMatch(/<p class="launch-byline">By Someone(?: <span class="launch-domain">|<\/p>)/);
   expect(html).toContain('launch-maker--guest');
   expect(html).toContain('Not on Digivated yet');
 });

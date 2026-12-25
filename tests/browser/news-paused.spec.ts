@@ -43,7 +43,7 @@ for(const width of [320,390,1440])test(`News access, categories and layout at ${
  await expect(page.locator('#news-title')).toBeVisible();
  await expect(page.locator('.news-editorial')).toContainText('Microsoft');
  await expect(page.locator('[data-news-refresh] svg')).toHaveCount(0);
- expect(await page.locator('.news-filters').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+ expect(await page.locator('.news-filters').evaluate(el=>el.getBoundingClientRect().right<=innerWidth)).toBe(true); // the row itself slides sideways on phones
  await expect(page.locator('[data-news-page] a[href^="https://www.microsoft.com"]').first()).toHaveAttribute('rel',/noopener/);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.locator('[data-news-category="markets"]').click();
@@ -86,7 +86,7 @@ test('refresh and pagination failures preserve the visible briefing and can be r
  await expect(story).toBeVisible();
  unavailable=false;
  await more.click();
- await expect(page.getByRole('link',{name:'Older verified AI reporting'})).toBeVisible();
+ await expect(page.getByRole('link',{name:'Older verified AI reporting',exact:true})).toBeVisible();
  await expect(page.locator('[data-news-more-status]')).toBeHidden();
 });
 test('members can load older stories and jump back to News navigation',async({page})=>{

@@ -28,11 +28,11 @@ for(const [w,h] of [[1440,900],[390,844]]) test(`comments and thread pages let y
   await expect(page.getByText('Start with the communities')).toBeVisible();
   await page.waitForTimeout(600);
   await expect(page.locator('.dg-follow:visible')).toHaveCount(3);   // thread author + Ava's comment + Marcus; never yourself
-  const marcusBtn=page.locator('.dg-d-item',{hasText:'Marcus Bell'}).locator('.dg-follow');
+  const marcusBtn=page.locator('.talk-item',{hasText:'Marcus Bell'}).locator('.dg-follow');
   await marcusBtn.click();await page.waitForTimeout(300);
   await expect(marcusBtn).toHaveAttribute('aria-pressed','true');
   await page.mouse.move(0,0);await marcusBtn.hover();await page.waitForTimeout(200);
-  await page.locator('.dg-thread-byline .dg-follow').click();await page.waitForTimeout(300);
+  await page.locator('.talk-byline .dg-follow').click();await page.waitForTimeout(300);
   await expect(page.locator('.dg-follow[aria-label*="Ava Chen"]').first()).toHaveAttribute('aria-pressed','false');
   await expect(page.locator('.dg-follow[aria-label*="Ava Chen"]').nth(1)).toHaveAttribute('aria-pressed','false');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

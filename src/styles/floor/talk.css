@@ -155,7 +155,7 @@
 .wall-editorial .wall-main .notifications-card{padding:0;border:0;border-radius:0;background:none}
 .wall-editorial .notifications-layout:not([hidden]){grid-template-columns:minmax(0,1fr) 288px;gap:0 76px}
 .wall-editorial .notifications-settings{top:28px;padding-top:12px!important}
-.wall-editorial .notifications-jumps{display:none!important}
+@media(min-width:1001px){.wall-editorial .notifications-jumps{display:none!important}}.wall-editorial .notifications-jumps{margin-bottom:20px}
 .notifications-page .notifications-section-head{align-items:baseline;margin:0;padding:12px 0 0}
 .notifications-page :is(.notifications-section-head,.notifications-settings-head) h2{font-size:19px;font-weight:680;letter-spacing:-.025em}
 .notifications-page :is(.notifications-section-head,.notifications-settings-head) p{margin-top:3px;font-size:14.5px;color:var(--wall-muted)}

@@ -46,7 +46,7 @@ test('sign-in returns members to Community and preserves the introduction prompt
     await page.goto(base + '/login?next=' + encodeURIComponent(next));
     await expect(page).toHaveURL(base + next);
   }
-  await expect(page.locator('input[name="title"]')).toHaveValue('Hi, I am building ');
+  await expect(page.locator('textarea[name="title"]')).toHaveValue('Hi, I am building ');
 });
 
 test('verified account keeps notifications, menu, welcome, and sign-out usable at both layouts', async ({ page }) => {
@@ -334,18 +334,15 @@ test('Google login can restart after a cancelled callback and preserves the requ
   expect(query.get('redirect_to')).toBe(base+'/login?next=%2Flaunch');
 });
 
-test('privacy and terms offer a circular email link with an accessible name', async ({page})=>{
+test('privacy and terms offer a readable email link', async ({page})=>{
   await page.setViewportSize({width:320,height:800});
   await page.route('**/api/**',route=>route.fulfill({json:{ready:false}}));
   for (const path of ['/privacy','/terms']) {
     await page.goto('http://127.0.0.1:4321'+path);
-    const link=page.getByRole('link',{name:'Email Digivated at techwrk@outlook.com'});
+    const link=page.locator('.read-end').getByRole('link',{name:'techwrk@outlook.com'});
     await expect(link).toHaveAttribute('href','mailto:techwrk@outlook.com');
-    await expect(link).toHaveCSS('border-radius','50%');
-    await expect(link.locator('svg')).toBeVisible();
-    const box=await link.boundingBox();
-    expect(box?.width).toBe(44);
-    expect(box?.height).toBe(44);
+    await expect(link).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   }
 });
 
