@@ -3,6 +3,7 @@ import { humanError } from '../lib/human-error.mjs';
 import { forumBySlug, forums, starterById, THREAD_TITLE_MAX } from '../data/forums.mjs';
 import { titleRepeats } from '../lib/community-feed.mjs';
 import { discussPath } from '../lib/threads-ui.mjs';
+import { accountSession } from './account-session.js';
 import { takeDraft } from './helper.js';
 import { api, avatar, mountDiscussion, personName, session, signInPrompt, timeAgo } from './discussion.js';
 import { act, grow, meter, paintVote, shareLink } from './talk.js';
@@ -182,12 +183,13 @@ async function newPage() {
   const nameField = $('[data-new-name]');
   try { const me = await showMe(); nameField.hidden = Boolean(me?.name); } catch { nameField.hidden = false; }
   gate.hidden = true; form.hidden = false;
-  const draftKey = 'digivated:thread-draft:v1' + (newsId ? ':' + newsId : params.get('from') === 'pilot' ? ':pilot' : starter ? ':' + starter.id : preset || params.get('title') ? ':' + location.search : '');
+  const pilotOwner = params.get('from') === 'pilot' ? (await accountSession()).session?.user?.id : null;
+  const draftKey = 'digivated:thread-draft:v1' + (newsId ? ':' + newsId : params.get('from') === 'pilot' ? ':pilot:' + pilotOwner : starter ? ':' + starter.id : preset || params.get('title') ? ':' + location.search : '');
   const presetTitle = field.title.value;
   field.title.value = '';
   const draft = rememberForm(form, draftKey, { skip: ['company', 'newsId'] });
   if (!field.title.value) field.title.value = presetTitle;
-  const written = takeDraft('thread');
+  const written = pilotOwner && takeDraft('thread', pilotOwner);
   if (written) {
     if (forumBySlug[written.forum]) field.forum.value = written.forum;
     field.title.value = String(written.title || '').slice(0, THREAD_TITLE_MAX);

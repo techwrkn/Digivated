@@ -90,6 +90,15 @@ test('a mobile maker can remember preferences, forget them and follow a walkthro
     await pilot.getByRole('button', { name: 'Actions', exact: true }).click();
   }
   await open();
+  const allowed = await pilot.locator('[data-d-jobs]').evaluate(section => {
+    const touch = (name: string, y: number) => section.dispatchEvent(new TouchEvent(name, {
+      touches: [new Touch({ identifier: 1, target: section, clientY: y })], bubbles: true, cancelable: true,
+    }));
+    section.scrollTop = 0;
+    touch('touchstart', 500);
+    return touch('touchmove', 300);
+  });
+  expect(allowed).toBe(true);
   await pilot.getByLabel('Preferred product').selectOption('demo');
   const goal = pilot.getByLabel('Goal and preferences');
   await goal.fill('Free growth');
@@ -146,4 +155,42 @@ test('a streamed answer stays readable through a lookup, completion and reload',
   await page.reload();
   await open();
   await expect(answer.locator('p')).toHaveText(['Here is your answer.', 'The second paragraph.']);
+});
+
+test('long mobile answers open at the first day, even with a large card', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 640 });
+  await page.route('**/api/agent', route => route.fulfill({ body: [
+    { type: 'card', card: { kind: 'drafts', drafts: [{ label: 'Draft', text: 'Long text. '.repeat(200) }] } },
+    { type: 'done', text: Array.from({length:7}, (_,i) => '**Day ' + (i+1) + '** — ' + 'Do this today. '.repeat(12)).join('\n\n') },
+  ].map(item => JSON.stringify(item)).join('\n') }));
+  await page.goto('http://127.0.0.1:4321/pricing');
+  await page.getByRole('button', { name: 'Open navigation' }).click();
+  await page.locator('#wall-mobile-menu [data-helper-open]').click();
+  await page.locator('#pilot-text').fill('give me a 7 day plan');
+  await page.locator('#pilot-text').press('Enter');
+  await expect(page.getByText('Day 1', { exact: true })).toBeInViewport();
+  await expect(page.locator('[data-d-down]')).toBeVisible();
+  await page.locator('[data-d-down]').click();
+  await expect(page.locator('.pilot-tools')).toBeInViewport();
+});
+
+test('a different account cannot restore the previous maker’s chat or drafts', async ({ page }) => {
+  await page.addInitScript(() => {
+    const chat = { id: 'one', at: Date.now(), title: 'Private conversation', turns: [{ role: 'maker', text: 'Private question' }] };
+    localStorage.setItem('digivated:pilot:v2', JSON.stringify({owner:'other', open:'one', chats:[chat]}));
+    localStorage.setItem('sb-fixture-auth-token', JSON.stringify({ access_token:'fixture', refresh_token:'fixture', expires_at:Date.now()/1000+3600, user:{id:'current'} }));
+    sessionStorage.setItem('digivated:listing-draft', JSON.stringify({ task:'listing', owner:'other', expires:Date.now()+50000, name:'Private launch' }));
+  });
+  await page.route('**/api/**', route => {
+    const url = new URL(route.request().url());
+    if (url.searchParams.get('action') === 'config') return route.fulfill({ json: { ready:true, url:'https://fixture.supabase.co', key:'fixture' } });
+    return route.fulfill({json:{listings:[],profile:{name:'Current',handle:'current',hasLogo:true}}});
+  });
+  await page.goto('http://127.0.0.1:4321/submit');
+  await expect(page.locator('#submit-form [name=name]')).toBeVisible();
+  await expect(page.locator('#submit-form [name=name]')).toHaveValue('');
+  await page.locator('.wall-ask:visible').first().click();
+  await expect(page.locator('[data-d-start]')).toBeVisible();
+  await expect(page.locator('[data-d-history] li')).toHaveCount(0);
+  await expect(page.getByText('Private question')).toHaveCount(0);
 });

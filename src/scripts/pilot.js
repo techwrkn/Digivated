@@ -39,21 +39,38 @@ function start() {
     if (running) { box.value = prompt; grow(box); ready(); }
     else void ask(prompt);
   });
-  let chats = [], chat = null, turns = [], running = null;
+  let chats = [], chat = null, turns = [], running = null, owner;
 
   /* ---------- Kept on this device, so a page change or a new day never loses a chat ---------- */
   const keep = () => {
+    if (owner === undefined) return;
     if (chat && turns.length) { chat.turns = turns.slice(-40); chat.at = Date.now(); chats = [chat, ...chats.filter(item => item !== chat)].slice(0, 20); }
-    try { localStorage.setItem(KEEP, JSON.stringify({ open: chat?.id || '', chats })); } catch { /* It still works for this page. */ }
+    try { localStorage.setItem(KEEP, JSON.stringify({ owner, open: chat?.id || '', chats })); } catch { /* It still works for this page. */ }
   };
   const title = text => { const line = text.replace(/\s+/g, ' ').trim(); return line.length > 46 ? line.slice(0, 45).replace(/\s+\S*$/, '') + '…' : line; };
-  try {
-    const kept = JSON.parse(localStorage.getItem(KEEP));
-    chats = (Array.isArray(kept?.chats) ? kept.chats : []).filter(item => item && Array.isArray(item.turns)).map(item => ({ ...item, title: String(item.title || 'Chat'), turns: item.turns.filter(turn => turn && ['maker', 'd'].includes(turn.role)) }));
-    // A chat left open today carries on. An older one waits in the list.
-    chat = chats.find(item => item.id === kept.open && Date.now() - Number(item.at) < 6 * 3600e3) || null;
-    turns = chat?.turns || [];
-  } catch { /* Start fresh. */ }
+  function switchOwner(id) {
+    if (id === owner) return;
+    halt();
+    owner = id;
+    chats = [];
+    chat = null;
+    turns = [];
+    box.value = '';
+    list.replaceChildren();
+    find('history').replaceChildren();
+    status.textContent = '';
+    menu(false);
+    void jobs.load(id);
+    try {
+      const kept = JSON.parse(localStorage.getItem(KEEP));
+      // Older histories have no owner. Never attribute one to the next person signing in.
+      if (!kept || kept.owner !== owner) return;
+      chats = (Array.isArray(kept?.chats) ? kept.chats : []).filter(item => item && Array.isArray(item.turns)).map(item => ({ ...item, title: String(item.title || 'Chat'), turns: item.turns.filter(turn => turn && ['maker', 'd'].includes(turn.role)) }));
+      // A chat left open today carries on. An older one waits in the list.
+      chat = chats.find(item => item.id === kept.open && Date.now() - Number(item.at) < 6 * 3600e3) || null;
+      turns = chat?.turns || [];
+    } catch { /* Start fresh. */ }
+  }
 
   /* ---------- Cards ---------- */
   const go = (label, onclick, main = false) => el('button', { type: 'button', class: main ? 'wall-btn wall-primary' : 'pilot-quiet', onclick }, label);
@@ -69,7 +86,7 @@ function start() {
         try {
           await api('/api/listings', { auth: true, body: body(undo ? card.now : card.next) });
           card.saved = !undo; keep(); paint();
-          note.textContent = undo ? 'Back to how it was.' : 'Saved. It is live now.';
+          note.textContent = undo ? 'Back to how it was.' : 'Listing changes saved.';
           document.dispatchEvent(new CustomEvent('digivated:listing-saved', { detail: { id: card.id } }));
         } catch (error) { note.textContent = error.message; }
         save.disabled = false;
@@ -80,11 +97,11 @@ function start() {
         el('dl', {}, row('Tagline', card.now.tagline, card.next.tagline), row('Description', card.now.description, card.next.description), row('Category', CATEGORY[card.now.category], CATEGORY[card.next.category])),
         el('footer', {}, save), note);
     },
-    launch: card => launchCard(card, CATEGORY[card.category], keep),
+    launch: card => launchCard(card, CATEGORY[card.category], keep, owner),
     profile: card => el('section', { class: 'pilot-card', 'aria-label': 'Profile draft' }, el('h3', {}, 'Your profile'), el('dl', {}, row('Name', '', card.name), row('Website', '', card.url), row('Social', '', card.social), row('GitHub', '', card.github), row('LinkedIn', '', card.linkedin), row('Headline', '', card.headline), row('Bio', '', card.bio), row('Building', '', card.building), row('Skills', '', card.skills.join(', '))),
-      el('footer', {}, go('Open in my profile', () => handOver('profile', { ...card, ai: true }, '/dashboard?tab=profile'), true))),
+      el('footer', {}, go('Open in my profile', () => handOver('profile', { ...card, ai: true }, '/dashboard?tab=profile', owner), true))),
     thread: card => el('section', { class: 'pilot-card', 'aria-label': 'Thread draft' }, el('h3', {}, card.title), el('p', { class: 'pilot-copy' }, card.body),
-      el('footer', {}, go('Open in the composer', () => handOver('thread', card, '/threads/new?from=pilot'), true))),
+      el('footer', {}, go('Open in the composer', () => handOver('thread', card, '/threads/new?from=pilot', owner), true))),
     drafts: card => el('section', { class: 'pilot-card pilot-drafts', 'aria-label': 'Drafts' }, card.drafts.map(draft => {
       const field = el('textarea', { 'aria-label': draft.label, rows: 1 });
       field.value = draft.text;
@@ -147,10 +164,17 @@ function start() {
   }
   const ready = () => { send.disabled = !running && !box.value.trim(); };
   function halt() { running?.abort(); running = null; panel.classList.remove('is-reading', 'is-busy'); send.setAttribute('aria-label', 'Send'); }
-  function openChat(next) { jobs.show(false); halt(); chat = next; turns = next?.turns || []; menu(false); keep(); ideas(); redraw(); toEnd(); if (!next) box.focus({ preventScroll: true }); }
+  function openChat(next) { jobs.show(false); halt(); chat = next; turns = next?.turns || []; menu(false); keep(); ideas(); redraw(); reveal(list.lastElementChild); if (!next) box.focus({ preventScroll: true }); }
   function menu(open) { panel.classList.toggle('has-menu', open); find('menu').setAttribute('aria-expanded', String(open)); }
   const nearEnd = () => log.scrollHeight - log.scrollTop - log.clientHeight < 90;
-  const toEnd = () => { log.scrollTop = log.scrollHeight; };
+  const toEnd = () => { log.scrollTop = log.scrollHeight; find('down').hidden = true; };
+  // Keep the start of a long reply in view instead of jumping past it to the last card.
+  const reveal = node => {
+    if (!node || !log.clientHeight) { find('down').hidden = true; return; }
+    const top = node.getBoundingClientRect().top - log.getBoundingClientRect().top + log.scrollTop;
+    log.scrollTop = Math.max(0, top - 12);
+    find('down').hidden = nearEnd();
+  };
 
   // What Pilot is told about its own earlier turns, with the pieces it made and whether they were used.
   const spoken = turn => turn.role === 'maker' ? turn.text : [turn.text, ...(turn.cards || []).map(card => ({
@@ -161,12 +185,11 @@ function start() {
     drafts: () => card.drafts.map(draft => `[Draft for ${draft.label}: ${draft.text.slice(0, 900)}]`).join('\n'),
   }[card.kind]?.() || ''))].filter(Boolean).join('\n\n') || '[No answer]';
 
-  async function token() {
+  async function currentSession() {
     try {
       const connection = await accountConnection({ optional: true });
       const session = connection && (await connection.client.auth.getSession()).data.session;
-      void jobs.load(session?.user?.id);
-      return session?.access_token;
+      return session || null;
     } catch { return null; }
   }
 
@@ -188,7 +211,13 @@ function start() {
     send.setAttribute('aria-label', 'Stop');
     status.textContent = 'Pilot is working on it.';
     keep(); frame(); toEnd();
-    const follow = draw => { const stick = nearEnd(); draw(); if (stick) toEnd(); };
+    const follow = draw => {
+      const before = log.scrollTop;
+      const stick = nearEnd() && running === stop;
+      draw();
+      if (stick) reveal(view.node);
+      else if (running === stop && log.scrollTop !== before) log.scrollTop = before;
+    };
     let finished = false, access = null, slow = false;
     window.addEventListener('pagehide', keep);
     const timer = setTimeout(() => { slow = true; stop.abort(); }, 125000);
@@ -225,14 +254,25 @@ function start() {
           else if (final && !shown.endsWith(final) && !shown.startsWith(final)) reply.text += '\n\n' + final;
           if (!reply.text.trim() && !reply.cards.length) throw Error('No answer came through. Please try again.');
           finished = true;
-          if (paint || shown !== reply.text.trim()) flush();
+          if (paint || shown !== reply.text.trim()) {
+            cancelAnimationFrame(paint);
+            paint = 0;
+            view.words();
+          }
           if (event.basic) { reply.basic = true; view.note(); }
         } else if (event.type === 'error') throw Error(event.text);
       });
       keep();
     };
     try {
-      access = await token();
+      const session = await currentSession();
+      if (running !== stop) return;
+      if ((session?.user?.id || null) !== owner) {
+        switchOwner(session?.user?.id || null);
+        panel.close();
+        return;
+      }
+      access = session?.access_token;
       const response = await fetch('/api/agent', { method: 'POST', cache: 'no-store', signal: stop.signal,
         headers: { 'Content-Type': 'application/json', ...(access ? { Authorization: 'Bearer ' + access } : {}) }, body: JSON.stringify({ turns: sent.slice(-16), page: location.pathname, tool: location.pathname.startsWith('/tools') ? location.hash.slice(1) : '', preference: jobs.preference(), tab: new URLSearchParams(location.search).get('tab') }) });
       if (!response.ok) throw Error((await response.json().catch(() => ({}))).error || 'I could not start on that. Try again in a moment.');
@@ -289,22 +329,39 @@ function start() {
   panel.addEventListener('touchmove', event => {
     if (event.touches.length > 1 || !event.cancelable) return;
     const down = event.touches[0].clientY > touchY;
-    const canMove = [box, log, find('chats')].some(area => area.contains(event.target) && (down ? area.scrollTop > 0 : area.scrollTop + area.clientHeight < area.scrollHeight - 1));
+    const canMove = [event.target.closest?.('textarea'), log, find('jobs'), find('chats')].some(area => area?.contains(event.target) && (down ? area.scrollTop > 0 : area.scrollTop + area.clientHeight < area.scrollHeight - 1));
     if (!canMove) event.preventDefault();
   }, { passive: false });
-  function open(prompt) {
+  // Check the session before drawing history or forwarding a prompt to the server.
+  async function open(prompt) {
     jobs.show(false);
     document.getElementById('wall-mobile-menu')?.hidePopover?.();
+    const session = await currentSession();
+    switchOwner(session?.user?.id || null);
     if (!list.childElementCount && turns.length) redraw();
     frame(); ideas();
-    void token().then(access => { find('guest').hidden = Boolean(access); find('member').hidden = !access; find('signin').href = '/login?next=' + encodeURIComponent(location.pathname + location.search); });
+    find('guest').hidden = Boolean(session);
+    find('member').hidden = !session;
+    find('signin').href = '/login?next=' + encodeURIComponent(location.pathname + location.search);
     if (!panel.open) panel.showModal();
     for (const field of panel.querySelectorAll('textarea')) grow(field);
-    toEnd();
+    reveal(list.lastElementChild);
     if (prompt) { if (running) { box.value = prompt; grow(box); } else void ask(prompt); }
     // Without this the first button opens with a focus ring around it.
     (!prompt && matchMedia('(hover:hover)').matches ? box : log).focus({ preventScroll: true });
   }
+  async function checkAccount() {
+    if (owner === undefined) return;
+    const id = (await currentSession())?.user?.id || null;
+    if (id !== owner) {
+      panel.close();
+      switchOwner(id);
+    }
+  }
+  window.addEventListener('storage', event => {
+    if (!event.key || /^sb-.+-auth-token$/.test(event.key)) void checkAccount();
+  });
+  window.addEventListener('pageshow', event => { if (event.persisted) void checkAccount(); });
   document.addEventListener('click', event => {
     const trigger = event.target.closest?.('[data-helper-open]');
     if (!trigger) return;
@@ -325,7 +382,7 @@ function start() {
   function widen(on) { panel.classList.toggle('is-wide', on); find('wide').setAttribute('aria-pressed', String(on)); try { localStorage.setItem(WIDE, on ? '1' : ''); } catch { /* For this page only. */ } }
   try { if (localStorage.getItem(WIDE)) widen(true); } catch { /* Normal width. */ }
   box.addEventListener('input', () => { grow(box); ready(); });
-  box.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); if (!running) form.requestSubmit(); } });
+  box.addEventListener('keydown', event => { if (!event.isComposing && event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); if (!running) form.requestSubmit(); } });
   form.addEventListener('submit', event => {
     event.preventDefault();
     if (running) { running.abort(); return; }

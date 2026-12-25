@@ -90,7 +90,7 @@ export function profileAssist(form, { key, photo, links, repaint }) {
       }
       draft.resume();
       measure();
-      const waiting = takeDraft('profile');
+      const waiting = takeDraft('profile', key.split(':').at(-1));
       if (waiting) void use(waiting);
       return Boolean(extra);
     },
