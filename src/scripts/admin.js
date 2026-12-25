@@ -59,7 +59,12 @@ function updatedLabel(date = new Date()) {
 }
 const statusOptions = { submission: ['pending','approved','featured','rejected','archived'], archive: [], resource: ['draft','published','archived'], product: ['draft','published','archived'], comments: ['pending','approved','rejected'], threads: ['published','removed'], accounts: ['verified','unverified','blocked'] };
 const element = (tag, text, className) => { const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node; };
-function message(text, editor = false) { const node = $(editor ? 'owner-editor-status' : 'owner-status'); node.textContent = text; }
+let noticeTimer;
+function message(text, editor = false) {
+  if(!editor){
+    clearTimeout(noticeTimer);
+    if(state.panel==='wall' && state.csrf && text)noticeTimer=setTimeout(()=>{if($('owner-status').textContent===text)$('owner-status').textContent='';},6000);
+  } const node = $(editor ? 'owner-editor-status' : 'owner-status'); node.textContent = text; }
 function signedOut() { resetQueueEditor(); clearSearchTimer(); wallRequest++; clearDesk(); $('owner-wall-list').replaceChildren(); $('owner-wall-metrics').hidden = true;  $('owner-wall-status').textContent = ''; state.followUpDirty = false; $('owner-follow-up-editor').replaceChildren(); state.request++;state.overviewRequest++; state.csrf = ''; state.items = []; state.record = null; state.dirty = false; $('owner-editor').close(); $('owner-fields').replaceChildren(); $('owner-private-details').replaceChildren(); $('owner-list').replaceChildren();document.querySelectorAll('[data-overview-number]').forEach(n=>n.textContent='0');$('owner-activity-chart').replaceChildren();$('owner-pipeline').replaceChildren(); $('owner-dashboard').hidden = true; $('owner-login').hidden = false; $('owner-logout').hidden = true; }
 async function api(path = '', body) {
   let auth = {};
@@ -122,7 +127,8 @@ function renderDesk() {
   const queued=roster.filter(x=>x.status==='queued').sort((a,b)=>String(a.queue_release_date).localeCompare(String(b.queue_release_date)));
   const brief=$('flight-brief');
   const checks=queued.filter(x=>issues(x).length);
-  const repeated=new Set(queued.filter(x=>queued.some(y=>y.id!==x.id&&y.user_id===x.user_id)).map(x=>x.user_id));
+  const seen=new Set(), repeated=new Set();
+  for(const item of queued){if(seen.has(item.user_id))repeated.add(item.user_id);seen.add(item.user_id);}
   brief.hidden=lane!=='queued';
   brief.replaceChildren(element('b','Queue brief'),element('span',checks.length+' to check. '+repeated.size+' makers have multiple launches queued.'),deskButton(checks.length?'Review next →':'Open first →',()=>{const r=checks[0]||queued[0];if(r)openQueueEditor(r,brief.querySelector('button'));}));
   if(!queued.length)brief.hidden=true;

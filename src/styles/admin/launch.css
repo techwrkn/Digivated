@@ -90,3 +90,10 @@ body:has(#owner-queue-editor[open]){overflow:hidden}
 #flight-brief b{color:#136db3}
 #digivated-root #owner-wall #flight-brief button{white-space:nowrap;font-size:13px}
 @media(max-width:680px){#flight-brief{flex-wrap:wrap;gap:5px}#flight-brief span{min-width:150px}.sky svg{flex:none}}
+
+#digivated-root #owner-dashboard #desk-sections .console-find input#console-find{background:#fff;color:#212e40;border:0;border-radius:10px}
+#digivated-root body:has(#flight-menu) .desk-topbar{background:#10151d;border-color:#242e39}
+#digivated-root body:has(#flight-menu) .desk-brand small{color:#c8e8ff;background:#23364a}
+#digivated-root body:has(#flight-menu) .desk-brand img{border-color:#79c3ff}
+#digivated-root #owner-wall .flight-row{scroll-margin-top:68px}
+#digivated-root #owner-wall #owner-wall-metrics button:focus-visible{outline:2px solid #117bbe;outline-offset:-2px}
