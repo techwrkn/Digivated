@@ -6,6 +6,8 @@ import { ownedSubmissions } from './project-account.mjs';
 import { projectPublic } from './admin-store.mjs';
 import { readStats } from './launch-score.mjs';
 import { listThreads } from './threads.mjs';
+import { UNLISTED_FROM_PEOPLE } from './creator-profile.mjs';
+import { readiness } from '../src/lib/pilot-readiness.mjs';
 import { isPublicProfile } from './profile-visibility.mjs';
 import { CATEGORIES, rows, SLUG, urlField, V2Error } from './v2-store.mjs';
 import { resourceGroups } from '../src/data/link-resources.mjs';
@@ -24,6 +26,8 @@ const words = html => String(html).replace(/<(script|style|noscript|svg|template
   .replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;/g, '&').replace(/&#39;|&rsquo;/g, '’').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
 
 export const PAGES = {
+  '/tools#audit': 'Audit your website', '/tools#rank': 'Calculate a rank', '/tools#post': 'Build a launch post',
+  '/tools#tagline': 'Work on a tagline', '/community?view=makers': 'Meet makers', '/news': 'Read News',
   '/submit': 'Launch a product', '/submit?launch=instant': 'Start an Instant Launch', '/dashboard': 'Open your dashboard', '/dashboard?tab=analytics': 'Open your analytics',
   '/dashboard?tab=profile': 'Edit your profile', '/pricing': 'See pricing', '/community': 'Open Community', '/tools': 'Open Free Tools', '/daily': 'Open the Daily Archive', '/': 'See The Floor', '/how-to-launch': 'Read the launch guide',
 };
@@ -126,7 +130,7 @@ export const TOOLS = [
     schema: object({}),
     async run(ctx) {
       const { wallet, listings } = await mine(ctx);
-      return { wallet_points: wallet, products: listings.map(item => ({ ...live(item), description: item.description || '', has_logo: Boolean(item.logo_url), status: item.status, goes_live: item.queue_release_date || null,
+      return { wallet_points: wallet, products: listings.map(item => ({ ...live(item), readiness: readiness({ ...item, category: item.category_slug, has_logo: item.logo_url }), description: item.description || '', has_logo: Boolean(item.logo_url), status: item.status, goes_live: item.queue_release_date || null,
         points_by_source: { bought: Number(item.purchased) || 0, daily_plan: Number(item.subscription) || 0, earned: Number(item.earned) || 0, badge: Number(item.badge) || 0 }, clicks_to_site: Number(item.outbound_clicks) || 0, upvotes: Number(item.upvotes) || 0 })) };
     },
   },
@@ -226,6 +230,30 @@ export const TOOLS = [
     },
   },
   {
+    name: 'search_creators', step: () => 'Finding makers with related interests',
+    description: 'Match public maker bios and headlines by topic, excluding the viewer. Shows links. Never assume availability or willingness to collaborate.',
+    schema: object({ query: text('Specific topics or skills, or empty for recent makers.') }),
+    async run(ctx, { query }) {
+      const redis = ctx.redis();
+      const ids = (await redis(['ZREVRANGE', 'digivated:creator:public', 0, 99]) || [])
+        .filter(id => id !== ctx.user?.id && !UNLISTED_FROM_PEOPLE.has(id));
+      const profiles = ids.length ? await redis(['MGET', ...ids.map(id => 'digivated:creator:profile:' + id)]) : [];
+      const terms = line(query, 100).toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
+      const creators = profiles.flatMap((raw, i) => {
+        let p;
+        try { p = JSON.parse(raw); } catch { return []; }
+        if (!isPublicProfile(p)) return [];
+        const note = line([p.headline, p.bio].filter(Boolean).join(' '), 250);
+        const score = terms.filter(t => (p.name + ' ' + note).toLowerCase().includes(t)).length;
+        if (terms.length && !score) return [];
+        const href = /^[\w-]{1,40}$/.test(p.handle || '') ? '/@' + p.handle : '/creator?id=' + encodeURIComponent(ids[i]);
+        return [{ name: line(p.name, 60), note, href, score }];
+      }).sort((a, b) => b.score - a.score).slice(0, 5);
+      if (creators.length) card(ctx, { kind: 'links', title: 'Makers to meet', links: creators });
+      return { creators };
+    },
+  },
+  {
     name: 'search_threads', step: ({ query }) => query ? `Looking through Threads for “${line(query, 40)}”` : 'Looking through Threads',
     description: 'Finds maker discussions on Digivated. An empty query returns what people are talking about now.',
     schema: object({ query: text('One to four words, or empty.') }),
@@ -264,7 +292,7 @@ export const TOOLS = [
       const url = urlField(input.url);
       if (!ctx.pages.has(pageKey(url))) throw new V2Error(400, 'Ask for the product URL first.');
       if (!line(input.name, 70) || !line(input.tagline, 130)) throw new V2Error(400, 'Ask for the product name and tagline.');
-      return card(ctx, { kind: 'launch', url, name: line(input.name, 70), tagline: line(input.tagline, 130), description: clip(input.description, 1200), category: CATEGORIES.includes(input.category) ? input.category : 'other' });
+      return card(ctx, { kind: 'launch', url, ...(ctx.launchLogo ? { logo: ctx.launchLogo } : {}), name: line(input.name, 70), tagline: line(input.tagline, 130), description: clip(input.description, 1200), category: CATEGORIES.includes(input.category) ? input.category : 'other' });
     },
   },
   {

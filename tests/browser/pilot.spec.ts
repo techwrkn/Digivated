@@ -70,3 +70,40 @@ test('Ask Pilot uses the profile tab and hands off an undoable profile draft', a
   await expect(form.locator('[name=github]')).toHaveValue('');
   expect(writes).toBe(0);
 });
+
+test('a mobile maker can remember preferences, forget them and follow a walkthrough', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => localStorage.setItem('sb-fixture-auth-token', JSON.stringify({
+    access_token: 'fixture', refresh_token: 'fixture', expires_at: Date.now() / 1000 + 3600, user: { id: 'mobile' },
+  })));
+  await page.route('**/api/**', route => {
+    const url = new URL(route.request().url());
+    if (url.searchParams.get('action') === 'config') return route.fulfill({ json: { ready: true, url: 'https://fixture.supabase.co', key: 'fixture' } });
+    return route.fulfill({ json: { profile: { name: 'Sam' }, listings: [{ slug: 'demo', name: 'Demo' }] } });
+  });
+  await page.goto('http://127.0.0.1:4321/pricing');
+  const pilot = page.locator('#wall-pilot');
+  async function open() {
+    await page.getByRole('button', { name: 'Open navigation' }).click();
+    await page.locator('#wall-mobile-menu [data-helper-open]').click();
+    await pilot.getByRole('button', { name: /Complete your profile/ }).waitFor();
+    await pilot.getByRole('button', { name: 'Actions', exact: true }).click();
+  }
+  await open();
+  await pilot.getByLabel('Preferred product').selectOption('demo');
+  const goal = pilot.getByLabel('Goal and preferences');
+  await goal.fill('Free growth');
+  await pilot.getByText('Save preferences', { exact: true }).click();
+  await page.reload();
+  await open();
+  await expect(goal).toHaveValue('Free growth');
+  await expect(pilot.getByLabel('Preferred product')).toHaveValue('demo');
+  await pilot.getByText('Forget', { exact: true }).click();
+  await expect(goal).toHaveValue('');
+  await pilot.getByRole('link', { name: 'Compare prices' }).click();
+  await expect(page.locator('#price-free')).toHaveClass(/pilot-target/);
+  await page.locator('.pilot-guide').getByText('Next').click();
+  await expect(page.locator('#price-instant')).toHaveClass(/pilot-target/);
+  await page.locator('.pilot-guide').getByText('Close').click();
+  await expect(page.locator('.pilot-target')).toHaveCount(0);
+});
