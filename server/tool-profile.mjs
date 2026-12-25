@@ -32,12 +32,13 @@ export function extractProfile(html, url) {
       let value = '';
       while (nodes.length && value.length < 600) {
         const n = nodes.pop();
+        if (n.attrs?.some(a=>a.name==='aria-hidden' && a.value==='true')) continue;
         if (n.nodeName === '#text') value += n.value;
         else if (!['svg','script','style'].includes(n.tagName)) nodes.push(...(n.childNodes || []).slice().reverse());
       }
       value = clean(value);
       if (value && !text.has(tag)) text.set(tag,value);
-      if (!cta && ['a','button'].includes(tag) && /^(try|join|start|get started|download|sign up|create|book|launch|install|request|subscribe|take a spot)\b/i.test(value)) cta = value.slice(0,90);
+      if (!cta && !/^try again/i.test(value) && ['a','button'].includes(tag) && /^(try|join|start|get started|download|sign up|create|book|launch|install|request|subscribe|take a spot)\b/i.test(value)) cta = value.slice(0,90);
     }
     for (let i=(node.childNodes?.length || 0)-1;i>=0;i--) pending.push(node.childNodes[i]);
   }
@@ -51,9 +52,17 @@ export function extractProfile(html, url) {
   const brand = tags.get('og:site_name') || tags.get('application-name') || siteExtras(html,url).name;
   const product = clean(brand && brand.length <= 55 ? brand : host,70);
   const pitch = description || ogDescription || heading;
-  const audience = pitch.match(/\bfor (?!free\b|just\b|only\b|a limited\b)([a-z][^.!?;,:]{2,54})(?=[,.!?;:]|$)/i)?.[1] || '';
-  const benefit = pitch.match(/\b(?:helps?|lets?) [^.!?]{1,60}? (?:to )?((?:build|create|launch|track|manage|save|find|automate|grow|ship|share|discover|design|write|sell|turn|make)\b[^.!?]*)/i)?.[1] ||
+  const people = /\b(?:founders?|developers?|makers?|teams?|businesses|students?|teachers?|designers?|creators?|builders?|startups?|marketers?|agencies|freelancers?|engineers?|writers?|owners?|managers?|professionals?|entrepreneurs?|researchers?|customers?|users?|parents?|companies|artists?|sellers?|recruiters?|musicians?|photographers?|coaches|retailers?|doctors?|consultants?|educators?|shops?|restaurants?)\b/i;
+  const audience = [pitch,heading,title,ogDescription].flatMap(line => [...line.matchAll(/\b(?:for|helps?|lets?|enables?)\s+([a-z][a-z &-]{1,58})/gi)])
+    .map(match=>match[1].match(new RegExp('^.*?' + people.source,'i'))?.[0])
+    .find(value=>value && value.split(' ').length <= 6) || '';
+  let benefit = pitch.match(/\b(?:helps?|lets?) [^.!?]{1,60}? (?:to )?((?:build|create|launch|track|manage|save|find|automate|grow|ship|share|discover|design|write|sell|turn|make)\b[^.!?]*)/i)?.[1] ||
     [heading,pitch].find(line => /^(build|create|launch|track|manage|save|find|automate|grow|ship|share|discover|design|write|sell|turn|make)\b/i.test(line))?.split(/[.!?]/)[0] || '';
+  if (audience && benefit.toLowerCase().endsWith(' for ' + audience.toLowerCase())) benefit = benefit.slice(0,-audience.length-5);
+  if (!benefit) {
+    const tagline = title.split(/\s+[|·–—-]\s+/).find(part=>part.length>9 && !part.toLowerCase().includes(product.toLowerCase()));
+    benefit = tagline && /^(manage|design|launch|track|save|build|create|sell|find|grow|share|make|plan|automate|edit|organize|generate)\b/i.test(tagline) ? tagline : '';
+  }
   return { url, product, title, description, ogTitle, ogDescription, image, heading, cta, canonical,
     ogImage: absolute(tags.get('og:image'),url), card: tags.get('twitter:card') || '',
     audience:clean(audience,100), benefit:clean(benefit,180).replace(/^[A-Z]/,letter=>letter.toLowerCase()) };

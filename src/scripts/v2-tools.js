@@ -96,7 +96,7 @@ const paint = {
     const tags = Object.entries({ type: 'website', title, description, url: link?.href, image: picture?.href }).filter(([, value]) => value);
     output('page', link && title && description ? tags.map(([key, value]) => `<meta property="og:${key}" content="${attribute(value)}">`).join('\n') : '', 'Your tags appear here once there’s a page, a title and a description.', 'Copy the tags');
   },
-  utm(values) {
+  utm(values, form) {
     const link = publicUrl(values.url);
     if (link) for (const key of ['source', 'medium', 'campaign', 'content', 'term']) if (values[key]) link.searchParams.set('utm_' + key, values[key]);
     const batch = get('[data-campaigns]');
@@ -256,18 +256,26 @@ function compose(form) {
   const box = form.querySelector('[data-copy-results]');
   const values = Object.fromEntries([...new FormData(form)].map(([key,value]) => [key,value.trim()]));
   const { product, audience, benefit, link, limit } = values;
-  if (!product || !benefit) { box.textContent = 'Add a product name and benefit to see drafts.'; return; }
+  if (!product || (!benefit && !(active?.fields.product === product && active.fields.description))) { box.textContent = 'Add a product name and benefit to see drafts.'; return; }
   let url = '';
   try { if (link) url = publicUrl(link).href; }
   catch { box.textContent = 'Check your launch link.'; return; }
+  const imported = active?.fields.product === product ? active.fields : null;
+  const summary = imported?.description?.trim() || '';
+  const shortTitle = imported?.title?.split(/\s+[|·–—-]\s+/).find(part=>part.length>6 && !part.toLowerCase().includes(product.toLowerCase()));
   const action = benefit.replace(/[.!?]+$/, '');
   const sentence = action.charAt(0).toUpperCase() + action.slice(1);
   const who = audience ? ' for ' + audience : '';
   const oneLine = audience ? product + ' helps ' + audience + ' ' + action : product + ' — ' + sentence;
-  const drafts = limit ? [oneLine, sentence + ' with ' + product, sentence + who, ...(audience ? [product + who] : []), sentence]
-    : [oneLine + '.\n' + url,
-      'Meet ' + product + '.\n\n' + sentence + ' with ' + product + '.\n\nWhat would you want to try first?\n' + url,
-      'I’m looking for feedback on ' + product + '.\n\n' + oneLine + '.\n\nIs it clear what the product does when you open the page?\n' + url];
+  const lead = benefit ? oneLine + '.' : summary;
+  const variants = benefit ? [oneLine, sentence + ' with ' + product, sentence + who, sentence] : [];
+  if (audience) variants.push(product + who);
+  if (shortTitle) variants.push(shortTitle);
+  if (summary) variants.push(summary.split(/[.!?]\s/)[0]);
+  const drafts = limit ? variants
+    : [lead + '\n' + url,
+      'Meet ' + product + '.\n\n' + (summary || lead) + '\n\nWhat would you want to try first?\n' + url,
+      'I’m looking for feedback on ' + product + '.\n\n' + lead + '\n\nIs it clear what the product does when you open the page?\n' + url];
   const usable = [...new Set(drafts)].filter(line => !limit || [...line].length <= Number(limit));
   box.replaceChildren(...usable.map((line,i) => {
     const field = el('textarea', { rows:limit ? 2 : 5, 'aria-label':'Draft ' + (i+1) });
@@ -347,6 +355,7 @@ function showBrief(data) {
 
 function applyProfile(data, restoring = false) {
   active = data;
+  importer.classList.toggle('has-brief', Boolean(active));
   candidate = null;
   entry.value = data?.url || '';
   showBrief(data);
@@ -358,7 +367,7 @@ function applyProfile(data, restoring = false) {
     if (form.elements.link) form.elements.link.value = data?.url || '';
     compose(form);
   }
-  for (const form of [page,utm]) {
+  for (const form of restoring ? [] : [page,utm]) {
     form.elements.url.value = data?.url || '';
     if (form === page) {
       for (const key of ['title','description','image']) form.elements[key].value = copy[key] || '';
@@ -380,6 +389,7 @@ function cancelScan() {
   pendingScan = null;
   scan.querySelector('button').disabled = false;
   scan.querySelector('button').textContent = 'Scan site ↗';
+  importer.classList.toggle('has-brief', Boolean(active && entry.value.trim() === active.url));
   if (candidate) { showBrief(active?.fields); renderReport(active?.source); }
   candidate = null;
 }
@@ -411,15 +421,22 @@ scan.onsubmit = async event => {
     if (!response.ok || !data.url) throw Error(data.error || 'Could not read the site.');
     const {preview,...source} = data;
     candidate = {url:data.url,source:{...source,scanned:true,previewAvailable:Boolean(preview)},preview};
+    const existing = active || profileFields.some(field=>field.value) ||
+      [...document.querySelectorAll('[data-workspace=post] input,[data-workspace=tagline] input,[data-tool=page] input,[data-tool=page] textarea,#utm-url')].some(field=>field.value);
     const fields = {...data,title:data.title || data.ogTitle,description:data.description || data.ogDescription};
     showBrief(fields);
     renderReport(candidate.source);
     disclosure.open = true;
     statusLine.textContent = 'Review these suggestions. Applying replaces the product fields and generated drafts.';
     entry.value = data.url;
+    if (!existing) {
+      const values = Object.fromEntries(new FormData(brief));
+      applyProfile({...candidate,fields:values});
+      statusLine.textContent = values.product + ' · Autofilled. Review your details before sharing.';
+    }
     if (location.hash === '#audit') {
-      disclosure.open = false;
-      get('[data-report]').scrollIntoView({block:'start'});
+      disclosure.open = Boolean(existing);
+      if (!existing) get('[data-report]').scrollIntoView({block:'start'});
     }
   } catch (error) {
     if (pendingScan !== controller) return;
@@ -446,15 +463,30 @@ brief.onsubmit = event => {
   const origin = candidate || (active?.url === url ? active : null);
   applyProfile({...origin,url,fields});
 };
+get('[data-export-kit]').onclick = () => {
+  const lines = [active.fields.product,active.url,'',active.fields.description,'','TAGLINES'];
+  for (const field of document.querySelectorAll('[data-workspace=tagline] textarea')) lines.push(field.value);
+  lines.push('','LAUNCH POSTS');
+  for (const field of document.querySelectorAll('[data-workspace=post] textarea')) lines.push('',field.value);
+  lines.push('','CAMPAIGN LINKS');
+  for (const field of document.querySelectorAll('[data-campaigns] input')) lines.push(field.value);
+  lines.push('','SOCIAL TAGS',get('[data-output=page] textarea')?.value || '','CHECKLIST');
+  for (const check of checks) lines.push((check.checked ? '[x] ' : '[ ] ') + check.parentElement.textContent);
+  const href = URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}));
+  const anchor = el('a',{href,download:'launch-kit.txt'});
+  anchor.click();
+  setTimeout(()=>URL.revokeObjectURL(href),30000);
+};
 get('[data-forget]').onclick = () => { cancelScan(); applyProfile(null); };
 get('[data-tool-read]').onclick = () => {
+  disclosure.open = true;
   if (page.elements.url.value) entry.value = page.elements.url.value;
   if (entry.value) scan.requestSubmit();
   entry.focus();
 };
 try {
   const saved = JSON.parse(sessionStorage.getItem(productKey));
-  if (saved?.fields && saved.url) applyProfile(saved,true);
+  if (saved?.fields && saved.url) applyProfile(saved,page.elements.url.value === saved.url && utm.elements.url.value === saved.url);
 } catch { /* Optional tab storage. */ }
 if (!active) renderReport(null);
 
