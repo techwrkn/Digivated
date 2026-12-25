@@ -67,7 +67,7 @@ function rankBadge(rank, ink, paper, still) {
 }
 
 function eyesBadge(ink, paper, still) {
-  const eye = x => `<circle cx="${x}" cy="13.6" r="4.6" fill="${paper}"/><circle class="p" cx="${x + 1.6}" cy="12" r="2.3" fill="${ink}"/>`;
+  const eye = x => `<circle cx="${x}" cy="13.6" r="4.6" fill="${paper}"/><circle class="p" cx="${round(x + 1.6)}" cy="12" r="2.3" fill="${ink}"/>`;
   return {
     width: 29.5 + 3.4 + WORDMARK[1], height: 38,
     css: still ? '' : '.p{animation:p 6s ease-in-out infinite}.e{transform-box:fill-box;transform-origin:center;animation:e 6s linear infinite}'
