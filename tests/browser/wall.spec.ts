@@ -76,6 +76,23 @@ test('the climb shows where a launch lands, and moves up as points are added', a
   await expect(page.locator('[data-land]')).toHaveText('#5');
 });
 
+test('the top products on the steps open their pages, and only #1 gets the leader treatment', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await mockWall(page);
+  await page.goto(base + '/');
+  const steps = page.locator('.wall-climb a.wall-climber');
+  await expect(steps).toHaveCount(4);
+  await expect(steps.first()).toHaveAccessibleName('Fieldnotes, #1 on The Floor');
+  await expect(page.locator('.wall-climber.is-lead')).toHaveAttribute('href', '/p/fieldnotes');
+  // Your own launch taking #1 takes the treatment with it.
+  await page.locator('[data-presets] button', { hasText: '#1' }).click();
+  await expect(page.locator('.wall-climber.is-lead')).toHaveCount(0);
+  await page.locator('[data-presets] button').first().click();
+  await expect(page.locator('.wall-climber.is-lead')).toHaveCount(1);
+  await steps.nth(2).click();
+  await expect(page).toHaveURL(/\/p\/noro$/);
+});
+
 test('nothing keeps moving when the visitor asks for less motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await mockWall(page);

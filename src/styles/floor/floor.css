@@ -22,10 +22,43 @@
 .wall-level{left:var(--read);gap:10px;color:var(--wall-faint);font-variant-numeric:tabular-nums;transition:top 1.3s cubic-bezier(.3,.6,.1,1),opacity .5s}
 .wall-level.is-here{opacity:0}
 .wall-level b{font-weight:560;letter-spacing:-.01em}
-.wall-climber{left:calc(var(--read) + 34px);right:3cqi;gap:10px;color:var(--wall-ink-2);font-weight:560;opacity:0;transition:top .8s var(--ease),opacity .5s}
-.wall-climber.is-here{opacity:1}
+.wall-climber{left:calc(var(--read) + 34px);max-width:calc(100% - var(--read) - 34px - 3cqi);gap:10px;color:var(--wall-ink-2);font-weight:560;text-decoration:none;opacity:0;transition:top .8s var(--ease),opacity .5s,color .2s}
+.wall-climber.is-here{opacity:1;pointer-events:auto}
+.wall-climber:focus-visible{outline:2px solid var(--wall-accent);outline-offset:2px;border-radius:9px}
+.wall-climber .wall-icon{transition:transform .35s var(--ease)}
+.wall-climber:active .wall-icon{transform:scale(.9)}
+@media(hover:hover){.wall-climber:hover{color:var(--wall-accent)}.wall-climber:not(.is-lead):hover .wall-icon{transform:translateY(-3px) rotate(-6deg)}}
 .wall-climber .wall-icon{width:26px;height:26px;border-radius:7px;font-size:11px}
-.wall-climber>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.01em}
+.wall-climber-hop{position:relative;flex:none;display:grid;place-items:center;width:26px;transform-origin:50% 100%}
+.wall-climber-name{min-width:0;padding-block:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.01em}
+.wall-climber-name i{display:inline-block;font-style:normal;white-space:pre}
+/* Moving letters lose the ellipsis, so a long leader fades out instead. Short names never reach the faded padding. */
+.is-lead>.wall-climber-name{padding-right:18px;text-overflow:clip;mask-image:linear-gradient(to left,transparent,#000 18px)}
+/* The leader never sits still for long: it lifts off on its own flame, flips, and the landing runs through its name. */
+.wall-level.is-lead{color:var(--wall-accent)}.wall-level.is-lead b{font-weight:740}
+.wall-climber.is-lead{color:var(--wall-ink);font-weight:700}
+.is-lead>.wall-climber-hop::after{content:"";position:absolute;top:calc(100% + 2px);left:50%;width:14px;height:16px;margin-left:-7px;background:var(--wall-flame);clip-path:path("M0 0H14C14 7 9.7 10 7 16 4.3 10 0 7 0 0Z");transform:scaleY(0);transform-origin:50% 0}
+@media(hover:hover){.wall-climber.is-lead:hover{color:var(--wall-accent)}}
+@media(prefers-reduced-motion:no-preference){
+  .is-lead.is-here>.wall-climber-hop{animation:lead-hop 6s 1.6s infinite}
+  .is-lead.is-here>.wall-climber-hop::after{animation:lead-flame 6s 1.6s infinite}
+  .is-lead.is-here .wall-icon{animation:lead-flip 6s 1.6s infinite}
+  .is-lead.is-here .wall-climber-name i{animation:lead-ripple 6s calc(1.6s + var(--i)*38ms) infinite}
+  .wall-climber.is-lead:is(:hover,:focus-visible) *,.wall-climber.is-lead:is(:hover,:focus-visible)>.wall-climber-hop::after{animation-play-state:paused}
+}
+@keyframes lead-hop{
+  0%{transform:none;animation-timing-function:ease-out}
+  5%{transform:scale(1.16,.78);animation-timing-function:cubic-bezier(.2,.7,.3,1)}
+  12%{transform:translateY(-20px) scale(.95,1.07);animation-timing-function:ease-in-out}
+  17%{transform:translateY(-17px);animation-timing-function:ease-in-out}
+  21%{transform:translateY(-20px);animation-timing-function:cubic-bezier(.6,0,.9,.5)}
+  25%{transform:scale(1.2,.74);animation-timing-function:ease-out}
+  28.5%{transform:translateY(-4px) scale(.96,1.06);animation-timing-function:ease-in}
+  32%,100%{transform:none}
+}
+@keyframes lead-flame{0%,5%{transform:scaleY(0)}9%{transform:scaleY(1.25)}12%{transform:scaleY(.8)}15%{transform:scaleY(1.1)}18%{transform:scaleY(.75)}21%{transform:scaleY(.95)}24%,100%{transform:scaleY(0)}}
+@keyframes lead-flip{0%,10%{transform:perspective(160px) rotateY(0);animation-timing-function:cubic-bezier(.5,0,.2,1)}21%,100%{transform:perspective(160px) rotateY(360deg)}}
+@keyframes lead-ripple{0%,24.5%{transform:none;color:inherit;animation-timing-function:ease-out}27%{transform:translateY(-6px);color:var(--wall-accent);animation-timing-function:ease-in-out}30%{transform:translateY(1.5px)}35%,100%{transform:none;color:inherit}}
 .wall-climb-you{position:absolute;left:0;right:0;bottom:0;top:calc(var(--top) + (4 - var(--s))*var(--level));transition:top 1.4s cubic-bezier(.3,.6,.1,1)}
 .wall-flight{position:absolute;left:var(--at);top:18px;bottom:-4px;display:flex;flex-direction:column;width:var(--d);transition:translate 1.4s cubic-bezier(.3,.6,.1,1)}
 .wall-flight .d-eyes{flex:none;width:100%}.wall-flight .d-ship{transform-origin:50px 97.7px}

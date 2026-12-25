@@ -152,21 +152,31 @@ function climb(rank, label) {
     step.parentElement.classList.toggle('is-here', here);
     step.parentElement.style.setProperty('--below', index < 4 - above ? '1' : '0');
     step.textContent = here ? label : boardLive && top[place - (place > above ? 2 : 1)] ? '#' + place : '';
+    step.parentElement.classList.toggle('is-lead', place === 1 && !here);
   });
   nameLanding();
   for (const [slug, mark] of climbers) if (!top.some(item => item.slug === slug)) { mark.remove(); climbers.delete(slug); }
   top.forEach((item, index) => {
     if (!climbers.has(item.slug)) {
-      const mark = el('span', { class: 'wall-climber', 'aria-hidden': 'true' }, icon(item.name, item.logo_url), el('span', {}, item.name));
+      const mark = el('a', { class: 'wall-climber', href: '/p/' + encodeURIComponent(item.slug) },
+        el('span', { class: 'wall-climber-hop', 'aria-hidden': 'true' }, icon(item.name, item.logo_url)),
+        el('span', { class: 'wall-climber-name', 'aria-hidden': 'true' }, ...letters(item.name)));
       climbers.set(item.slug, mark);
       field.append(mark);
       void arrive(mark, 300 + index * 90);
     }
     const passed = index >= above, mark = climbers.get(item.slug);
+    mark.classList.toggle('is-lead', index === 0 && !passed);
+    mark.setAttribute('aria-label', item.name + ', #' + (index + 1) + ' on The Floor');
     mark.style.setProperty('--s', String(4 - index - (passed ? 1 : 0)));
     mark.style.setProperty('--below', passed ? '1' : '0');
   });
   crowd(leaders.slice(4));
+}
+/** One span per letter, so the name can ripple when #1 lands. Scripts that join or stack their letters stay whole. */
+function letters(name) {
+  if (!/^[\u0020-\u024f]+$/.test(name)) return [name];
+  return [...name].map((letter, index) => el('i', { style: '--i:' + index }, letter));
 }
 /** The products further down look out of the windows of the Ds on the ground. */
 function crowd(items) {
@@ -186,7 +196,8 @@ async function arrive(mark, delay) {
   const img = mark.querySelector('img'), frame = mark.matches('.wall-icon') ? mark : mark.querySelector('.wall-icon');
   const pause = ms => new Promise(done => setTimeout(done, ms));
   if (img) { img.loading = 'eager'; await Promise.race([img.decode().catch(() => {}), pause(2500)]); }
-  if (frame.classList.contains('is-loading')) frame.replaceChildren(frame.dataset.letter);
+  // decode() can finish just before the load event, so ask the picture itself whether it is there.
+  if (frame.classList.contains('is-loading') && !img?.naturalWidth) frame.replaceChildren(frame.dataset.letter);
   if (!reduceMotion.matches) await pause(delay);
   mark.classList.add('is-here');
 }
