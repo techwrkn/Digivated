@@ -77,8 +77,6 @@
 /* Account pages */
 .wall-editorial .wall-main :is(.fl-card,.notifications-card){border-color:var(--wall-line);border-radius:var(--r-card);box-shadow:none}
 .wall-editorial #account-sign-in{border:0;border-radius:var(--r-tile);background:var(--wall-soft)}
-.wall-editorial .dash-preview{border:0;box-shadow:none}
-.wall-editorial .dash-preview-label{font-size:13px;letter-spacing:0;text-transform:none;color:var(--wall-muted)}
 .wall-editorial .saved-workspace{grid-template-columns:228px minmax(0,1fr);gap:52px}
 .wall-editorial .saved-empty-panel:is(div):not([hidden]){justify-items:start;padding:8px 0 40px;border:0;background:none;text-align:left}.wall-editorial .saved-empty-panel h3:is(h3){font-size:24px;font-weight:700;letter-spacing:-.035em}.wall-editorial .saved-empty-panel p:is(p){font-size:16px}.wall-editorial .saved-empty-panel .actions{justify-content:start;gap:22px;margin-top:10px}
 .wall-editorial #new-collection{justify-content:start;justify-self:start}
@@ -101,5 +99,4 @@
 /* Small corrections */
 .wall-editorial .fl-password .fl-link{top:50%;height:32px;padding:0 6px;transform:translateY(-50%)}
 .wall-editorial #account-signed-in>*+*{margin-top:18px}
-.wall-editorial .dash-wall-head{margin-bottom:14px}
 .wall-badge-tools,.wall-badge-picker{margin-top:16px}

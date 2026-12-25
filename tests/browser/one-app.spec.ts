@@ -73,6 +73,42 @@ for (const path of ['/wall-product?slug=fieldnotes', '/dashboard']) test(`a list
   expect(saved[0].body).toMatchObject({ edit: listing.id, tagline: 'Notes that work anywhere', description: listing.description, category: 'productivity' });
 });
 
+for (const width of [390, 1280]) test(`D shows its work, and saves only when asked at ${width}px`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 900 });
+  const saved = await signedIn(page);
+  const now = { tagline: listing.tagline, description: listing.description, category: 'productivity' };
+  const lines = [{ type: 'step', id: 1, text: 'Looking at your products' }, { type: 'step', id: 1, ok: true },
+    { type: 'card', card: { kind: 'listing', id: listing.id, slug: listing.slug, name: listing.name, now, next: { ...now, tagline: 'Notes that survive the field' } } },
+    { type: 'card', card: { kind: 'thread', forum: 'feedback', title: 'Would you trust offline notes?', body: 'I built Fieldnotes. What would stop you?' } },
+    { type: 'done', ai: true, text: 'You are #3.\n\n1. Save the new tagline.\n2. Post the thread. <b>x</b>' }];
+  let sent: { turns: { role: string; text: string }[] } | undefined;
+  await page.route('**/api/agent', route => { sent = route.request().postDataJSON(); return route.fulfill({ contentType: 'application/x-ndjson', body: lines.map(line => JSON.stringify(line)).join('\n') }); });
+  await page.goto(base + '/dashboard');
+  await page.locator('[data-moves-ask]').click();
+  const panel = page.locator('[data-helper]');
+  await expect(panel).toContainText('Looking at your products');
+  await expect(panel.locator('.askd-steps li')).toHaveCount(2);
+  await expect(panel).toContainText('<b>x</b>');
+  expect(sent?.turns.at(-1)?.text).toContain('plan my next seven days');
+  expect(saved).toEqual([]);
+  await panel.getByRole('button', { name: 'Save to Fieldnotes' }).click();
+  await expect(panel).toContainText('Saved. It is live now.');
+  expect(saved[0].body).toMatchObject({ edit: listing.id, tagline: 'Notes that survive the field' });
+  await panel.getByRole('button', { name: 'Undo' }).click();
+  await expect(panel).toContainText('Back to how it was.');
+  expect(saved[1].body).toMatchObject({ edit: listing.id, tagline: listing.tagline });
+  // The conversation is still there on the next page, and a follow-up carries it along.
+  await page.goto(base + '/pricing');
+  await page.evaluate(() => document.dispatchEvent(new CustomEvent('digivated:ask-d', { detail: { prompt: 'Shorter please' } })));
+  await expect(panel.locator('.askd-me')).toHaveCount(2);
+  await expect.poll(() => sent?.turns.length).toBe(3);
+  expect(sent?.turns[1].text).toContain('Notes that survive the field');
+  expect(await panel.locator('[data-d-log]').evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(0);
+  await panel.getByRole('button', { name: 'Open in the composer' }).last().click();
+  await expect(page.locator('[name=title]')).toHaveValue('Would you trust offline notes?');
+  await expect(page.locator('[name=body]')).toHaveValue('I built Fieldnotes. What would stop you?');
+});
+
 test('when a page cannot be read, the maker keeps what they typed and can carry on', async ({ page }) => {
   await signedIn(page);
   await page.goto(base + '/submit');

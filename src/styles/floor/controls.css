@@ -223,31 +223,16 @@
 :is(.wall-body,.wall-editorial) .wall-field-go input:is(*,:focus,:focus-visible){flex:1;width:auto;min-width:0;height:100%;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;outline:0;color:var(--wall-ink);font:inherit;font-size:16px}
 .wall-field-go .wall-btn{height:40px}
 
-/* Ask D panel: a sheet from the right, or from the bottom on a phone */
+/* A sheet from the right, or from the bottom on a phone */
 .wall-helper{margin:10px 10px 10px auto;width:min(440px,calc(100% - 20px));height:calc(100dvh - 20px);max-height:none;padding:22px}
 .wall-helper[open]{animation:wall-helper .34s var(--ease)}
 @keyframes wall-helper{from{opacity:0;transform:translateX(28px)}}
-.wall-helper-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:start;margin-bottom:20px}
-.wall-helper-head .d-eyes{width:46px;margin-top:2px}
-.wall-helper-head p{margin:5px 0 0}
-.wall-helper-form{display:grid;gap:12px}
-.wall-helper-note{margin:12px 2px 0;min-height:21px}
-.wall-helper-note a{color:var(--wall-accent);font-weight:600}
-.wall-helper-result{display:grid;gap:14px;margin-top:10px}
-.wall-helper-card{display:flex;gap:14px;align-items:center;padding:4px 0}
-.wall-helper-card b{font-size:16px}.wall-helper-card p{margin:2px 0 4px}.wall-helper-card small{color:var(--wall-muted)}
-.wall-helper .wall-helper-text{margin:0}
-.wall-helper-draft header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
-.wall-helper-draft h3{margin:0;font-size:13.5px;font-weight:650}
-.wall-helper-draft .wall-btn{height:30px;font-size:13px}
-.wall-helper-draft textarea{display:block;width:100%;box-sizing:border-box;padding:2px 0 2px 16px;border:0;border-left:3px solid var(--wall-flame);border-radius:0;background:none;color:var(--wall-ink);font:inherit;font-size:15.5px;line-height:1.55;resize:vertical}
-.wall-helper-check{margin:0;display:grid;gap:14px}.wall-helper-check dt{font-size:13px;color:var(--wall-muted)}.wall-helper-check dd{margin:3px 0 0;font-size:15px;font-weight:600;overflow-wrap:anywhere}.wall-helper-check small{display:block;margin-top:3px;font-weight:400;font-size:13px;color:var(--wall-muted)}
 /* While D reads, its eyes run along the lines. */
 .is-reading .d-pupil{animation:d-read 1.1s ease-in-out infinite}
 @keyframes d-read{0%,100%{transform:translate(-1.9px,.8px)}70%{transform:translate(1.9px,.8px)}}
 @media(max-width:640px){.wall-helper{margin:auto 0 0;width:100%;max-width:100%;height:auto;max-height:90dvh;border-radius:22px 22px 0 0;padding-bottom:calc(22px + env(safe-area-inset-bottom))}@keyframes wall-helper{from{transform:translateY(40px);opacity:0}}}
 
-/* Edit listing: the same sheet as Ask D */
+/* Edit listing */
 .wall-editor .wall-form{max-width:none;margin:0;gap:18px}
 .wall-editor-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;margin-bottom:18px}
 .wall-editor-head h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -276,32 +261,10 @@
 .wall-editorial :is(.launch-byline,.launch-maker-line){gap:4px 14px}
 .wall-editorial .dg-meta{gap:4px 14px}.wall-editorial .dg-meta>*+*{margin-left:0}
 
-/* Ask D */
-.wall-helper.wall-dialog { width:min(490px,calc(100% - 20px)); box-sizing:border-box; padding:24px; background:linear-gradient(165deg,color-mix(in srgb,var(--wall-accent) 9%,var(--wall-card)),var(--wall-card) 210px) }
-.wall-helper .wall-helper-head { align-items:center; margin-bottom:14px }
-.wall-helper .wall-helper-head p { margin:0; font-size:14px }
-.wall-helper .wall-helper-head h2 { font-size:26px; letter-spacing:-.05em; margin:0 }
+/* The edit sheet */
+.wall-helper.wall-dialog { width:min(490px,calc(100% - 20px)); box-sizing:border-box; padding:24px }
 .wall-helper button { cursor:pointer }
 .wall-helper [hidden] { display:none!important }
-.d-tabs,.d-actions,.d-rank { display:flex; align-items:center; justify-content:space-between; gap:8px }
-.d-tabs { border-bottom:1px solid var(--wall-line-2); margin-bottom:18px }
-.wall-helper :is(.d-tabs button,[data-d-options] button,[data-reset-d],.d-rank button,.wall-helper-result>button:not(.wall-btn)) {
-  background:none; color:var(--wall-muted); border:0; padding:10px 0; font:inherit; font-size:14px; font-weight:600; text-align:left
-}
-.d-tabs button { flex:1; text-align:center!important }
-.wall-helper .d-tabs [aria-pressed=true] { box-shadow:inset 0 -3px var(--wall-accent); color:var(--wall-ink) }
-[data-d-options] { display:grid }
-.wall-helper [data-d-options] button { display:flex; justify-content:space-between; align-items:center; padding:12px 4px; color:var(--wall-ink); border-bottom:1px solid var(--wall-line-2) }
-[data-d-options] button::after { content:'↗'; color:var(--wall-accent); font-size:18px }
-[data-d-options] button[aria-pressed=true]::after { content:'✓' }
-.wall-helper [data-d-options] button:is(:hover,[aria-pressed=true]),.wall-helper .d-rank button,.wall-helper .wall-helper-result>a,.wall-helper .wall-helper-result>button:not(.wall-btn) { color:var(--wall-accent) }
-.wall-helper-form :is(input,textarea) { box-sizing:border-box; width:100%; min-width:0; padding:13px 14px; border:1px solid var(--wall-line-2); background:var(--wall-card); font:inherit; font-size:16px; line-height:1.45; color:var(--wall-ink); border-radius:13px; resize:vertical }
-.wall-helper-form { grid-template-columns:minmax(0,1fr) }
-.d-answer { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.6; margin:0; border-left:3px solid var(--wall-accent); padding-left:14px }
-.d-rank { font-variant-numeric:tabular-nums; border-bottom:1px solid var(--wall-line-2); padding-bottom:12px }
-.d-rank b { width:42px; font-size:20px; letter-spacing:-.05em }
-.d-rank span { flex:1; min-width:0; overflow-wrap:anywhere }
-.wall-helper-result small { display:block; color:var(--wall-muted); font-size:13px; margin-top:3px }
 @media(max-width:640px){.wall-helper.wall-dialog{width:100%;padding:18px 18px calc(22px + env(safe-area-inset-bottom));max-height:92dvh}}
 @media(prefers-reduced-motion:reduce){.wall-helper[open]{animation:none}}
 

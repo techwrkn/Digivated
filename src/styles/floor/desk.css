@@ -1,6 +1,4 @@
 /* A maker's own desk: the dashboard, its tabs, the profile form and the lists of what they launched. */
-.wall-editorial .fl-dash-bar{padding:0 0 18px;border:0;border-bottom:1px solid var(--wall-line);border-radius:0;background:none}
-.wall-editorial .fl-dash-bar p{font-size:15px}.wall-editorial .fl-dash-bar .fl-link{font-size:14.5px;font-weight:600;color:var(--wall-muted)}.wall-editorial .fl-dash-bar .fl-link:hover{color:var(--wall-ink)}
 
 /* Tabs are words on a line, like every other switch on the site. */
 .wall-editorial .maker-navigation{align-items:center;gap:14px 28px}
@@ -11,52 +9,12 @@
 .wall-editorial .maker-nav-thumb{height:2px;top:0;transform:translate(var(--thumb-x,0),42px);border-radius:1px;background:var(--wall-flame);box-shadow:none}
 .wall-editorial .maker-navigation-sections[data-glide]::before{display:none}
 
-/* First steps */
-.wall-editorial .dash-start:not([hidden]){gap:6px;padding:0;border:0}
-.wall-editorial .dash-start-head h2{font-size:20px;letter-spacing:-.03em}.wall-editorial .dash-start-count{color:var(--wall-muted)}
-.wall-editorial .dash-start-hide:hover{background:none}
-.wall-editorial .dash-start-steps{gap:0 36px}
-.wall-editorial .dash-start-steps li{gap:14px;padding:18px 0;border:0;border-top:1px solid var(--wall-line);border-radius:0;background:none}
-.wall-editorial .dash-start-check{width:26px;height:23px;border:0;border-radius:3px 12px 12px 3px;background:var(--wall-line);color:transparent}
-.wall-editorial .dash-start-steps .is-done .dash-start-check{background:var(--wall-flame);color:var(--wall-on-flame)}
-.wall-editorial .dash-start-copy a{font-size:16px;font-weight:640;letter-spacing:-.018em}.wall-editorial .dash-start-copy a:hover{color:var(--wall-accent);text-decoration:none}
-.wall-editorial .dash-start-copy small{font-size:14px;line-height:1.45}.wall-editorial .dash-start-steps .is-done .dash-start-copy a{text-decoration:none;font-weight:560}
-
-/* Numbers first, then the listings */
-.dash-wall{margin:0 0 32px}.wall-editorial .dash-section-head h2{font-size:20px;letter-spacing:-.03em}
-.dash-wall-stats{display:flex;flex-wrap:wrap;gap:20px 56px;margin:16px 0 22px}
-.dash-wall-stats>div{display:grid;grid-template-columns:auto auto;align-items:baseline;gap:4px 16px}
-.dash-wall-stats dt{grid-row:2;font-size:14.5px;color:var(--wall-muted)}
-.dash-wall-stats dd{grid-row:1;margin:0;font-size:clamp(34px,4.4vw,48px);font-weight:720;line-height:1;letter-spacing:-.06em;font-variant-numeric:tabular-nums;color:var(--wall-ink)}
-.dash-wall-topup{grid-area:2/2;justify-self:start;padding:0;border:0;background:none;font:inherit;font-size:14.5px;font-weight:620;color:var(--wall-accent);cursor:pointer}.dash-wall-topup:hover{text-decoration:underline;text-underline-offset:.28em}
-.dash-wall-list{margin:0;padding:0;list-style:none}
-.dash-wall-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:16px 0;border-top:1px solid var(--wall-hair)}
-.dash-wall-row .wall-icon{width:44px;height:44px;margin-right:-6px}
-.dash-wall-copy{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 180px}
-.dash-wall-copy :is(a,b){font-size:17px;font-weight:660;letter-spacing:-.022em;color:var(--wall-ink)!important;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:color .2s}
-.dash-wall-copy a:hover{color:var(--wall-accent)!important}
-.dash-wall-copy small{font-size:14px;color:var(--wall-muted);font-variant-numeric:tabular-nums}
-.dash-wall-tags{display:flex;gap:16px}.dash-wall-tags em{font-style:normal;font-size:14px;font-weight:600;color:var(--wall-muted)}.dash-wall-tags .is-live{color:var(--wall-ok)}.dash-wall-tags .is-queued{color:var(--wall-accent)}
-.dash-wall-manage{padding:6px 0;border:0;background:none;font:inherit;font-size:14.5px;font-weight:620;color:var(--wall-ink);text-decoration:underline;text-decoration-color:var(--wall-line-2);text-decoration-thickness:1.5px;text-underline-offset:.4em;cursor:pointer;transition:text-decoration-color .2s}.dash-wall-manage:hover{text-decoration-color:var(--wall-flame)}
-.dash-wall-empty{margin:10px 0 0;font-size:15.5px;color:var(--wall-muted)}.dash-wall-empty a{color:var(--wall-accent);font-weight:600}
-
-/* Where to next, and the settings */
-.wall-editorial .dash-link-grid{gap:0 36px}
-.wall-editorial .dash-link-card{gap:14px;padding:18px 0;border:0;border-top:1px solid var(--wall-line);border-radius:0;background:none}
-.wall-editorial .dash-link-card:hover{transform:none}.wall-editorial .dash-link-card strong{font-size:16px;letter-spacing:-.018em;transition:color .2s}.wall-editorial .dash-link-card:hover strong{color:var(--wall-accent)}.wall-editorial .dash-link-card small{font-size:14px}
-.wall-editorial :is(.dash-link-icon,.account-setting-icon,.dash-stat-icon,.dash-role-icon){width:auto;height:auto;padding-top:2px;background:none;color:var(--wall-faint);transition:color .2s,transform .3s var(--ease)}.wall-editorial .dash-link-card:hover .dash-link-icon{color:var(--wall-flame);transform:translateX(3px)}
-.wall-editorial .account-settings-grid{gap:44px}.wall-editorial .account-setting-group{padding:0;border:0;border-radius:0;background:none}
-.wall-editorial .account-setting-group>header{padding:0 0 10px}.wall-editorial .account-setting-group h3{font-size:20px;letter-spacing:-.03em}
-.wall-editorial .account-setting-row:not([hidden]){padding:18px 0;border-top:1px solid var(--wall-hair)}.wall-editorial .account-setting-copy{flex:1 1 300px}.wall-editorial .account-setting-copy h4{font-size:16px}.wall-editorial .account-setting-copy p{max-width:58ch;font-size:14.5px;line-height:1.5}
-.wall-editorial .account-delete .account-setting-icon{color:var(--wall-bad)}
-
 /* Choosing how you use the site */
 .wall-editorial .maker-role-switch{gap:0 32px}
 .wall-editorial .maker-role-option>span{position:relative;padding:12px 0 12px 18px;border:0;border-radius:0;background:none;box-shadow:none;transition:color .2s}
 .wall-editorial .maker-role-option>span::before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:1px 4px 4px 1px;background:var(--wall-flame);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
 .wall-editorial .maker-role-option input:checked+span{border:0;background:none;box-shadow:none}.wall-editorial .maker-role-option input:checked+span::before{transform:none}
 .wall-editorial .maker-role-option strong{font-size:16px}.wall-editorial .maker-role-option small{font-size:14px}.wall-editorial .maker-role-option:not(:hover) input:not(:checked)+span strong{color:var(--wall-muted)}
-.wall-editorial .dash-role-option{padding:18px 0;border:0;border-top:1px solid var(--wall-line);border-radius:0;background:none}.wall-editorial .dash-role-option:hover{border-color:var(--wall-flame);box-shadow:none}
 
 /* Skills and links in the profile form */
 .wall-editorial .pe-title small{padding:0;background:none;font-size:14px;font-weight:500}
@@ -72,22 +30,7 @@
 
 @media(max-width:760px){
   .wall-editorial .maker-navigation-sections{display:flex;flex:1 1 100%;justify-content:space-between;gap:0 16px;overflow:auto hidden;border-bottom:1px solid var(--wall-hair)}
-  .wall-editorial .maker-navigation-launch{width:auto}.wall-editorial .dash-start-steps li,.wall-editorial .dash-link-card{padding:15px 0}
-  .dash-wall-stats{gap:18px 34px}.dash-wall-row{gap:4px 20px}.dash-wall-row:has(>.wall-icon){position:relative;padding-left:60px}.dash-wall-row .wall-icon{position:absolute;left:0;top:16px}.dash-wall-copy{flex-basis:100%}.dash-wall-row>.dash-wall-tags~.dash-wall-manage{margin-left:0}
+  .wall-editorial .maker-navigation-launch{width:auto}
 }
-@media(prefers-reduced-motion:reduce){.wall-editorial :is(.maker-nav-thumb,.maker-role-option *,.pe-action,.dash-link-icon){transition:none}}
-.wall-editorial .account-delete-open{min-height:38px;padding:0;border:0;border-radius:0;background:none;color:var(--wall-bad);font-size:15px;font-weight:620;text-decoration:underline 1.5px color-mix(in srgb,var(--wall-bad) 35%,transparent);text-underline-offset:.35em}.wall-editorial .account-delete-open:hover{background:none;text-decoration-color:var(--wall-bad)}.wall-editorial .account-delete-open svg{display:none}
+@media(prefers-reduced-motion:reduce){.wall-editorial :is(.maker-nav-thumb,.maker-role-option *,.pe-action){transition:none}}
 
-/* Analytics: each product's numbers, then its points by source */
-.dash-scores{margin:0;padding:0;list-style:none}.dash-scores>li{padding:30px 0 34px;border-top:1px solid var(--wall-line)}
-.dash-scores:not([hidden])+.maker-analytics-content:has(.maker-empty-state,.dash-loading){display:none}
-.dash-scores h3{display:flex;align-items:center;gap:14px;margin:0;font-size:22px;font-weight:700;letter-spacing:-.035em}.dash-scores h3 a:is(a){color:var(--wall-ink);text-decoration:none}.dash-scores h3 a:hover{color:var(--wall-accent)}
-.dash-figures{display:flex;flex-wrap:wrap;gap:22px 48px;margin:24px 0 26px}.dash-figures div{display:grid;gap:5px}
-.dash-figures dd{grid-row:1;margin:0;font-size:clamp(34px,4.4vw,48px);font-weight:720;line-height:1;letter-spacing:-.06em;font-variant-numeric:tabular-nums}.dash-figures dt{font-size:14.5px;color:var(--wall-muted)}
-.dash-scores .wall-bar{height:14px;border-radius:2px 14px 14px 2px}.dash-scores .wall-bar>span{border-radius:0;transform-origin:left}
-.dash-sources{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 32px;margin:18px 0 0;padding:0;list-style:none}
-.dash-sources li{display:grid;align-content:start;gap:3px;padding-left:15px;position:relative}.dash-sources li::before{content:"";position:absolute;left:0;top:4px;width:6px;height:15px;border-radius:1px 6px 6px 1px;background:var(--tone)}.dash-sources .is-empty::before{background:var(--wall-line-2)}
-.dash-sources b{font-size:15.5px;font-weight:650;letter-spacing:-.018em}.dash-sources span{font-size:13.5px;line-height:1.4;color:var(--wall-muted)}.dash-sources strong{margin-top:4px;font-size:17px;font-weight:680;font-variant-numeric:tabular-nums}.dash-sources .is-empty :is(b,strong){color:var(--wall-muted)}
-@media(max-width:760px){.dash-sources{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dash-figures{gap:20px 34px}}
-@media(prefers-reduced-motion:no-preference){.dash-scores .wall-bar>span{animation:dash-fill .9s var(--ease) both}@keyframes dash-fill{from{transform:scaleX(0)}}}
-.wall-editorial .maker-empty-state{justify-items:start;padding:26px 0;border:0;border-top:1px solid var(--wall-line);border-radius:0;background:none;text-align:left}.wall-editorial .maker-empty-state>img{display:none}

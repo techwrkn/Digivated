@@ -1,22 +1,26 @@
 ---
 import Rocket from './Rocket.astro';
 ---
-<dialog class="wall-dialog wall-helper" id="wall-helper" aria-labelledby="wall-helper-title" data-helper>
-  <div class="wall-helper-head">
+<dialog class="wall-dialog askd" id="wall-helper" aria-labelledby="wall-helper-title" data-helper>
+  <header class="askd-head">
     <Rocket/>
-    <div><h2 id="wall-helper-title">Ask D</h2><p>Your launch assistant</p></div>
+    <h2 id="wall-helper-title">Ask D</h2>
+    <button class="askd-new" type="button" data-d-new hidden>New chat</button>
     <form method="dialog"><button class="wall-close" aria-label="Close Ask D">×</button></form>
+  </header>
+  <div class="askd-log" data-d-log tabindex="-1">
+    <section class="askd-start" data-d-start>
+      <p class="askd-hello">What can I take off your hands?</p>
+      <p>I look things up, read your site and do the writing. You check it, and nothing is saved or posted until you press the button.</p>
+      <ul data-d-ideas></ul>
+    </section>
+    <ol class="askd-turns" data-d-turns></ol>
   </div>
-  <div class="d-tabs" role="group" aria-label="Assistant mode">
-    {['Ask','Draft','Rank','Tools'].map(mode => <button type="button" data-mode-d={mode}>{mode}</button>)}
-  </div>
-  <form class="wall-helper-form" data-helper-form novalidate>
-    <div data-d-options></div>
-    <input id="wall-helper-url" name="url" type="text" aria-label="Product website" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" maxlength="500" placeholder="Product website (optional)"/>
-    <textarea name="note" aria-label="Ask D" rows="3" maxlength="600" placeholder="What are you working on?"></textarea>
-    <div class="d-actions"><button type="button" data-reset-d>Start over</button><button class="wall-btn wall-primary" data-helper-go>Ask D</button></div>
+  <p class="sr-only" role="status" data-d-status></p>
+  <form class="askd-write" data-d-form novalidate>
+    <label class="sr-only" for="askd-text">Message D</label>
+    <textarea id="askd-text" name="ask" rows="1" maxlength="4000" placeholder="Ask, or paste a link"></textarea>
+    <button class="askd-send" type="submit" aria-label="Send" data-d-send><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="askd-arrow" d="M12 19V5M6 11l6-6 6 6"/><path class="askd-stop" d="M8 8h8v8H8z"/></svg></button>
   </form>
-  <p class="wall-helper-note" data-helper-note role="status"></p>
-  <div class="wall-helper-result" data-helper-result hidden></div>
 </dialog>
-<script>import '../scripts/helper.js';</script>
+<script>import '../scripts/ask-d.js';</script>

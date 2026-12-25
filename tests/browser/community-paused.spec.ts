@@ -206,7 +206,8 @@ test('signed-in overview keeps launch details and profile within reach', async (
  await expect(project.getByRole('link', { name: 'View project and feedback' })).toHaveAttribute('href', '/projects/listing/studio-notes');
  expect(analyticsRequests).toBe(0);
  await page.getByRole('tab', { name: 'Analytics' }).click();
- await expect(page.getByRole('region', { name: 'Launch stats for Studio Notes' }).getByText('Views')).toBeVisible();
+ await expect(page.locator('#analytics-result').getByRole('heading', { name: 'Studio Notes' })).toBeVisible();
+ await expect(page.getByRole('region', { name: 'What people did' }).getByRole('group', { name: 'Measure' })).toContainText('page opens');
  expect(analyticsRequests).toBe(1);
  await page.getByRole('tab', { name: 'Profile' }).click();
  await expect(page.getByLabel('Display name')).toHaveValue('Studio North');

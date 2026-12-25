@@ -2,6 +2,7 @@
 import { humanError } from '../lib/human-error.mjs';
 import { forumBySlug, forums, starterById, starters, THREAD_TITLE_MAX } from '../data/forums.mjs';
 import { discussPath, launchFromToday, starterPath, storyFromToday } from '../lib/threads-ui.mjs';
+import { takeDraft } from './helper.js';
 import { api, avatar, mountDiscussion, personName, session, signInPrompt, timeAgo } from './discussion.js';
 import { act, grow, meter, paintVote, shareLink } from './talk.js';
 import { followButton } from './follow-controls.js';
@@ -339,11 +340,18 @@ async function newPage() {
   const nameField = $('[data-new-name]');
   try { const me = await showMe(); nameField.hidden = Boolean(me?.name); } catch { nameField.hidden = false; }
   gate.hidden = true; form.hidden = false;
-  const draftKey = 'digivated:thread-draft:v1' + (newsId ? ':' + newsId : starter ? ':' + starter.id : preset || params.get('title') ? ':' + location.search : '');
+  const draftKey = 'digivated:thread-draft:v1' + (newsId ? ':' + newsId : params.get('from') === 'ask-d' ? ':ask-d' : starter ? ':' + starter.id : preset || params.get('title') ? ':' + location.search : '');
   const presetTitle = field.title.value;
   field.title.value = '';
   const draft = rememberForm(form, draftKey, { skip: ['company', 'newsId'] });
   if (!field.title.value) field.title.value = presetTitle;
+  const written = takeDraft('thread');
+  if (written) {
+    if (forumBySlug[written.forum]) field.forum.value = written.forum;
+    field.title.value = String(written.title || '').slice(0, THREAD_TITLE_MAX);
+    field.body.value = String(written.body || '');
+    form.dispatchEvent(new Event('input', { bubbles: true }));
+  }
   if (!forumBySlug[field.forum.value]) field.forum.value = 'general';
   const topics = $('[data-topics]');
   const buttons = [...topics.querySelectorAll('[data-topic]')];

@@ -151,7 +151,7 @@
   @keyframes floor-in{from{opacity:0}}
 }
 @media(prefers-reduced-motion:reduce){
-  .wall-body *,.wall-body *::before,.wall-body *::after,.wall-editorial :is(.wall-top,.wall-footer,.wall-dock,.wall-helper) :is(*,*::before,*::after){animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
+  .wall-body *,.wall-body *::before,.wall-body *::after,.wall-editorial :is(.wall-top,.wall-footer,.wall-dock,.wall-helper,.askd) :is(*,*::before,*::after){animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
 }
 
 /* The uploaded liftoff wordmark keeps the static logo's layout and accessible name. */

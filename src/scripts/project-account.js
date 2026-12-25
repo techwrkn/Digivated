@@ -5,7 +5,8 @@ import { fitFile } from './fit-image.js';
 import { humanError } from '../lib/human-error.mjs';
 import { celebrate } from './celebrate.js';
 import { accountSession } from './account-session.js';
-import { statsPanel } from './maker-stats-panel.js';
+import { showProjects } from './desk.js';
+import { domain, icon } from './v2-common.js';
 import { projectStage, trackerElement, badgeSteps, nextStepCopy, badgeLater } from './launch-tracker.js';
 
 const state=document.getElementById('account-state');
@@ -25,11 +26,10 @@ if(state){
  const recovering=callback.get('type')==='recovery'||new URLSearchParams(location.search).get('reset')==='password';
  const show=message=>{state.textContent=message;};
  const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- function setupTabs(onSelect){
+ function setupTabs(){
   const tabs=[...document.querySelectorAll('[data-account-tab]')];
   const select=(name,focus=false)=>{
    for(const tab of tabs){const on=tab.dataset.accountTab===name;tab.setAttribute('aria-selected',String(on));tab.tabIndex=on?0:-1;document.getElementById(tab.getAttribute('aria-controls')).hidden=!on;if(on&&focus)tab.focus();}
-   onSelect(name);
    document.dispatchEvent(new CustomEvent('dg:account-tab',{detail:name}));
    const url=new URL(location.href);if(name==='projects')url.searchParams.delete('tab');else url.searchParams.set('tab',name);history.replaceState(null,'',url.pathname+url.search+url.hash);
   };
@@ -61,7 +61,7 @@ if(state){
    };
    return;
   }
-  document.getElementById('account-sign-out').onclick=async()=>{const {error}=await client.auth.signOut();if(error){show('Could not sign out. Please try again.');return;}location.replace('/login');};
+  document.getElementById('account-sign-out').onclick=async()=>{const {error}=await client.auth.signOut();if(error){show('Could not sign out. Please try again.');return;}try{sessionStorage.removeItem('digivated:ask-d:v1');}catch{}location.replace('/login');};
   if(authState==='signed-out'||authState==='unverified'){
    form.hidden=false;
    show(callbackError?'That link has expired or was already used. Request a new one below.':authState==='unverified'?'Use an emailed sign-in link to finish verifying this account.':'Sign in to view your projects. You can browse the site without an account.');
@@ -70,34 +70,14 @@ if(state){
   panel.hidden=false;
   document.getElementById('account-email').textContent=email||session?.user?.email||'';
   const projects = new Map();
-  const statsCache = new Map();
-  const selector = document.getElementById('analytics-project');
-  const result = document.getElementById('analytics-result');
-  function showAnalytics() {
-   if (!panel.querySelector('#account-panel-analytics').hidden && projects.has(selector.value)) {
-    const id = selector.value;
-    if (!statsCache.has(id)) statsCache.set(id, statsPanel(projects.get(id), session));
-    result.replaceChildren(statsCache.get(id));
-   }
-  }
-  selector.onchange = showAnalytics;
-  function updateOverview() {
-   const items = [...projects.values()];
-   const live = items.filter(item => projectStage(item).key === 'live');
-   const counts = {total: items.length, live: live.length, scheduled: items.filter(item => projectStage(item).key === 'scheduled').length};
-   const totals = document.getElementById('launch-totals');
-   totals.hidden = false;
-   for (const field of totals.querySelectorAll('[data-count]')) field.textContent = counts[field.dataset.count];
-   const selected = selector.value;
-   selector.replaceChildren(...live.map(item => new Option(item.name, item.id)));
-   if (live.some(item => item.id === selected)) selector.value = selected;
-   document.getElementById('analytics-picker').hidden = live.length < 2;
-   if (!live.length) {
-    result.replaceChildren(emptyLaunchState('No live launches yet', 'Analytics appear after your first launch goes live.'));
-   }
-   else showAnalytics();
-  }
-  setupTabs(name => { if (name === 'analytics') showAnalytics(); });
+  const updateOverview = failed => {
+   const items = [...projects.values()].map(item => {
+    const { key } = projectStage(item);
+    return { ...item, live: key === 'live', waiting: ['scheduled', 'badge', 'review', 'payment'].includes(key) };
+   });
+   showProjects(items, session, failed === true);
+  };
+  setupTabs();
   // Delete account: open, type DELETE, confirm. The server clears site data, then removes the sign-in.
   const deleteOpen=document.getElementById('account-delete-open'),deleteForm=document.getElementById('account-delete-form'),deleteInput=document.getElementById('account-delete-confirm'),deleteStatus=document.getElementById('account-delete-status');
   if(deleteOpen&&deleteForm){
@@ -130,7 +110,7 @@ if(state){
   if(arrivingFromEmail){location.replace('/');return;}
   show(`You're logged in as ${email}.`);
   document.dispatchEvent(new CustomEvent('dg:account-ready',{detail:{email}}));
-  state.hidden=true; // The dashboard bar already shows who is signed in.
+  state.hidden=true; // Settings shows who is signed in.
   void loadSubmissions();
   void loadPlan();
   // Upload plan: Free 1 project, Starter 3, Membership unlimited. Display only.
@@ -145,86 +125,43 @@ if(state){
     if(!['free','starter','member'].includes(plan?.plan)||typeof plan.name!=='string'||plan.checkFailed)throw Error();
     const used=Number(plan.used)||0;
     const slots=plan.limit?`${Math.min(used,plan.limit)} of ${plan.limit} project${plan.limit===1?'':'s'} used.`:`${used} project${used===1?'':'s'}, no limit.`;
-    note.querySelector('[data-plan-tag]').textContent=plan.name;
-    copy.replaceChildren(`${slots} `,plan.instant?'Publish instantly or choose your launch date.':'Launch instantly after badge verification or choose a date.');
-    if(plan.plan!=='member'){const more=document.createElement('a');more.href='/pricing';more.textContent=plan.plan==='free'?'Get more projects →':'Go unlimited →';copy.append(' ',more);}
-   }catch{copy.textContent='Plan details are temporarily unavailable.';}
-  }
-  function emptyLaunchState(title, description, { guide = false } = {}) {
-   const card = document.createElement('div');
-   card.className = 'maker-empty-state' + (guide ? ' maker-empty-guide' : '');
-   const mark = document.createElement('img');
-   mark.src = '/digivated-daylight-mark.png';
-   mark.width = 34;
-   mark.height = 34;
-   mark.alt = '';
-   const heading = document.createElement('h3');
-   heading.textContent = title;
-   const copy = document.createElement('p');
-   copy.textContent = description;
-   const action = document.createElement('a');
-   action.className = 'button primary';
-   action.href = '/launch';
-   action.textContent = 'Submit launch';
-   card.append(mark, heading, copy, action);
-   if (guide) {
-    // A short path for a first launch, so an empty dashboard says what to do next.
-    const steps = document.createElement('ol');
-    steps.className = 'maker-empty-steps';
-    for (const [label, hint] of [['Paste your link', 'We fill in your listing.'], ['Add your badge', 'Optional on Starter and Pro.'], ['Go live', 'Publish now or pick a date.']]) {
-     const step = document.createElement('li');
-     step.append(Object.assign(document.createElement('b'), { textContent: label }), Object.assign(document.createElement('small'), { textContent: hint }));
-     steps.append(step);
-    }
-    const more = Object.assign(document.createElement('a'), { className: 'maker-empty-more', href: '/how-to-launch', textContent: 'See how a launch works' });
-    card.append(steps, more);
-   }
-   return card;
+    note.querySelector('[data-plan-tag]').textContent=plan.name+'.';
+    note.hidden=false;copy.replaceChildren(`${slots} `,plan.instant?'Publish instantly or choose your launch date.':'Launch instantly after badge verification or choose a date.');
+    if(plan.plan!=='member'){const more=document.createElement('a');more.href='/pricing';more.textContent=plan.plan==='free'?'Get more projects':'Go unlimited';copy.append(' ',more);}
+   }catch{note.hidden=true;}
   }
   function renderSubmissions(submissions){
    projects.clear();
    for (const item of submissions) projects.set(item.id, item);
+   list.replaceChildren(...submissions.map(projectCard));
    updateOverview();
-   list.replaceChildren();
-   // Directory projects come from the original launch flow. New products go on
-   // The Floor, so members without any keep a dashboard focused on it.
-   const directory=document.getElementById('dash-directory');
-   if(directory)directory.hidden=!submissions.length;
-   if(!submissions.length){
-    list.append(emptyLaunchState('No launches yet', 'Start with your product link. Track your launches here.', { guide: true }));
-    return;
-   }
-   for(const item of submissions)list.append(projectCard(item));
   }
   function projectCard(item){
    const stage=projectStage(item);
-   const card=document.createElement('article');card.className='account-item fl-card fl-project';card.dataset.stage=stage.key;card.id='project-'+item.id;
+   const card=document.createElement('article');card.className='desk-product account-item';card.dataset.stage=stage.key;card.dataset.host=domain(item.url||'');card.id='project-'+item.id;
    const head=document.createElement('header');head.className='fl-project-head';
    const title=document.createElement('h3');title.textContent=item.name;
-   const pill=document.createElement('span');pill.className='fl-pill';pill.dataset.tone=stage.tone;pill.setAttribute('data-submission-state','');pill.textContent=stage.label;
-   const meta=document.createElement('p');meta.className='quiet fl-project-meta';
-   meta.textContent=(item.shared?'Shared ':'Submitted ')+new Date(item.date).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
-   if(item.url){try{const host=new URL(item.url).hostname.replace(/^www\./,'');meta.append(', ');const link=Object.assign(document.createElement('a'),{href:item.url,target:'_blank',rel:'noopener noreferrer',textContent:host});meta.append(link);}catch{}}
+   const label=document.createElement('strong');label.className='desk-wait';label.dataset.tone=stage.tone;label.setAttribute('data-submission-state','');label.textContent=stage.label;
+   const meta=document.createElement('p');
+   meta.textContent=[domain(item.url||''),(item.shared?'shared ':'submitted ')+new Date(item.date).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})].filter(Boolean).join(', ');
+   if(item.shared)meta.append('. You shared this one, you’re not its maker.');
    const titleWrap=document.createElement('div');titleWrap.append(title,meta);
-   const avatar=document.createElement('span');avatar.className='fl-project-avatar';avatar.setAttribute('aria-hidden','true');avatar.textContent=(String(item.name||'?').trim()[0]||'?').toUpperCase();
-   const ident=document.createElement('div');ident.className='fl-project-ident';ident.append(avatar,titleWrap);
-   const remove=document.createElement('button');remove.type='button';remove.className='fl-project-delete';remove.setAttribute('aria-label',`Delete ${item.name}`);remove.title='Delete project';
-   remove.innerHTML='<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+   const remove=Object.assign(document.createElement('button'),{type:'button',className:'button desk-danger',textContent:'Delete'});remove.setAttribute('aria-label',`Delete ${item.name}`);
    remove.onclick=()=>openDeleteConfirm(item,card,remove);
-   if(item.shared){const tag=Object.assign(document.createElement('span'),{className:'fl-shared-tag',textContent:'Shared by you',title:'You shared this product. It shows as “Submitted by” you, not as the maker.'});titleWrap.append(tag);}
-   head.append(ident,pill);card.append(remove,head,trackerElement(stage));
+   head.append(icon(item.name,item.image),titleWrap,label);card.append(head);
+   if(stage.key!=='live')card.append(trackerElement(stage));
    const message=nextStepCopy(stage,item);
    if(stage.key==='badge')card.append(badgeSteps(item,{onVerify:verifyBadge}));
    else if(message){const next=document.createElement('p');next.className='fl-next-copy'+(stage.key==='scheduled'?' account-launch':'');next.textContent=message;card.append(next);}
-   const actions=document.createElement('div');actions.className='fl-actions';
-   if(['approved','featured'].includes(item.status)){const view=Object.assign(document.createElement('a'),{className:'button primary',href:item.pageUrl||'/projects/listing/'+encodeURIComponent(item.id),textContent:'View project and feedback'});const edit=Object.assign(document.createElement('a'),{className:'button',href:(item.pageUrl||'/projects/listing/'+encodeURIComponent(item.id))+'?edit=1',textContent:'Edit listing'});edit.dataset.editListing=item.id;actions.append(view,edit);}
+   const actions=document.createElement('div');actions.className='desk-actions';
+   if(['approved','featured'].includes(item.status)){const view=Object.assign(document.createElement('a'),{className:'button',href:item.pageUrl||'/projects/listing/'+encodeURIComponent(item.id),textContent:'View project and feedback'});const edit=Object.assign(document.createElement('a'),{className:'button',href:(item.pageUrl||'/projects/listing/'+encodeURIComponent(item.id))+'?edit=1',textContent:'Edit directory page'});edit.dataset.editListing=item.id;actions.append(view,edit);}
    if(item.awaitingInstantPayment){const finish=Object.assign(document.createElement('a'),{className:'button primary',href:'/launch?resume='+encodeURIComponent(item.id),textContent:'Finish publishing'});const cancel=Object.assign(document.createElement('button'),{type:'button',className:'button',textContent:'Cancel checkout'});cancel.dataset.cancelInstant=item.id;cancel.onclick=()=>cancelInstant(item,cancel);actions.append(finish,cancel);}
-   if(actions.childElementCount)card.append(actions);
+   actions.append(remove);card.append(actions);
    if(stage.key==='scheduled' && typeof item.scheduledDescription==='string') card.append(scheduledEditor(item));
    const later=badgeLater(item,stage);if(later)card.append(later);
    if (item.feedback) {
     const feedback = document.createElement('div');
-    feedback.className = 'review-feedback fl-feedback';
+    feedback.className = 'desk-feedback';
     const label = document.createElement('strong');
     label.textContent = 'Review feedback';
     const body = document.createElement('p');
@@ -241,7 +178,7 @@ if(state){
    const field = Object.assign(document.createElement('textarea'), { id: 'launch-copy-'+item.id, rows: 6, maxLength: 600, minLength: 20, required: true, value: item.scheduledDescription });
    const label = Object.assign(document.createElement('label'), { htmlFor: field.id, textContent: 'Launch description' });
    const help = Object.assign(document.createElement('p'), { className: 'fl-hint', textContent: 'Your launch date and badge stay the same.' });
-   const save = Object.assign(document.createElement('button'), { type: 'submit', className: 'fl-btn', textContent: 'Save description' });
+   const save = Object.assign(document.createElement('button'), { type: 'submit', className: 'button', textContent: 'Save description' });
    const status = Object.assign(document.createElement('p'), { className: 'fl-status' });
    status.setAttribute('role','status');
    const count = document.createElement('span');
@@ -250,7 +187,7 @@ if(state){
    heading.append(label, count);
    help.id = field.id + '-help';
    field.setAttribute('aria-describedby', help.id);
-   const reset = Object.assign(document.createElement('button'), { type: 'button', className: 'fl-btn', textContent: 'Revert changes' });
+   const reset = Object.assign(document.createElement('button'), { type: 'button', className: 'button', textContent: 'Revert changes' });
    const actions = document.createElement('div');
    actions.className = 'launch-editor-actions';
    actions.append(reset, save);
@@ -308,16 +245,16 @@ if(state){
   // project's name and presses Delete. Nothing happens on the first click.
   function openDeleteConfirm(item,card,opener){
    if(card.querySelector('.fl-delete-confirm'))return card.querySelector('.fl-delete-confirm input').focus();
-   const panel=document.createElement('form');panel.className='fl-delete-confirm';panel.noValidate=true;
-   const heading=document.createElement('strong');heading.textContent=`Delete “${item.name}”?`;
-   const copy=document.createElement('p');copy.textContent=['approved','featured'].includes(item.status)?'Its page comes off Digivated and it leaves Your projects. This can’t be undone from here.':'It leaves the launch queue and Your projects. This can’t be undone from here.';
+   const panel=document.createElement('form');panel.className='fl-delete-confirm desk-fields desk-confirm';panel.noValidate=true;
+   const heading=document.createElement('h4');heading.textContent=`Delete “${item.name}”?`;
+   const copy=document.createElement('p');copy.textContent=['approved','featured'].includes(item.status)?'Its page comes off Digivated and it leaves your dashboard. This can’t be undone from here.':'It leaves the launch queue and your dashboard. This can’t be undone from here.';
    const inputId='delete-confirm-'+item.id;
    const label=document.createElement('label');label.htmlFor=inputId;label.append('Type ',Object.assign(document.createElement('b'),{textContent:item.name}),' to confirm');
    const input=Object.assign(document.createElement('input'),{id:inputId,type:'text',autocomplete:'off',spellcheck:false});input.setAttribute('autocapitalize','off');
    const status=document.createElement('p');status.className='fl-status';status.setAttribute('role','status');
-   const confirm=Object.assign(document.createElement('button'),{type:'submit',className:'button fl-delete-go',textContent:'Delete project',disabled:true});
+   const confirm=Object.assign(document.createElement('button'),{type:'submit',className:'button desk-danger',textContent:'Delete project',disabled:true});
    const cancel=Object.assign(document.createElement('button'),{type:'button',className:'button',textContent:'Cancel'});
-   const buttons=document.createElement('div');buttons.className='fl-delete-buttons';buttons.append(cancel,confirm);
+   const buttons=document.createElement('div');buttons.className='fl-actions';buttons.append(cancel,confirm);
    const normalize=value=>String(value||'').replace(/\s+/g,' ').trim().toLowerCase();
    input.oninput=()=>{confirm.disabled=normalize(input.value)!==normalize(item.name);};
    const close=()=>{panel.remove();opener.hidden=false;opener.focus();};
@@ -333,8 +270,7 @@ if(state){
      const result=await response.json().catch(()=>({}));
      if(!response.ok||!result.deleted)throw Error(result.error||'This project could not be deleted. Please try again.');
      const done=document.createElement('p');done.className='fl-status';done.dataset.tone='ok';done.setAttribute('role','status');done.tabIndex=-1;done.textContent=`Deleted “${item.name}”.`;
-     card.replaceWith(done);projects.delete(item.id);statsCache.delete(item.id);updateOverview();done.focus();
-     if(!projects.size)setTimeout(()=>{if(!projects.size)renderSubmissions([]);},2500);
+     card.replaceWith(done);projects.delete(item.id);updateOverview();done.focus();
      void loadPlan();
      document.dispatchEvent(new CustomEvent('digivated:notifications-updated'));
     }catch(error){status.dataset.tone='error';status.textContent=humanError(error)||'This project could not be deleted. Please try again.';cancel.disabled=input.disabled=false;input.oninput();}
@@ -351,7 +287,7 @@ if(state){
    const card=document.getElementById('project-'+item.id),replacement=projectCard(updated);
    if(result.pageUrl)celebrate('Your project is live');
    const note=document.createElement('p');note.className='fl-status';note.dataset.tone='ok';note.setAttribute('role','status');note.textContent=result.pageUrl?'Badge verified. Your project is live!':item.launch.instant?'Badge verified. Publishing now.':'Badge verified. Your launch is scheduled.';
-   replacement.querySelector('.fl-tracker').after(note);
+   replacement.querySelector('header').after(note);
    card.replaceWith(replacement);projects.set(updated.id,updated);updateOverview();note.focus?.();
    document.dispatchEvent(new CustomEvent('digivated:notifications-updated'));
   }
@@ -388,14 +324,14 @@ if(state){
     message.textContent = error instanceof DOMException ? 'Your projects could not be loaded.' : humanError(error);
     const retry = document.createElement('button');
     retry.type = 'button';
-    retry.className = 'fl-btn';
+    retry.className = 'button';
     retry.textContent = 'Retry loading projects';
     retry.onclick = loadSubmissions;
     const failure = document.createElement('div');
-    failure.className = 'maker-empty-state';
+    failure.className = 'desk-empty';
     failure.append(message, retry);
     list.replaceChildren(failure);
-    result.textContent = 'Launch analytics could not be loaded. Try loading your projects again from Overview.';
+    updateOverview(true);
    }
   }
   const profileForm=document.getElementById('creator-profile-form'),profileStatus=document.getElementById('creator-profile-status'),profileLink=document.getElementById('creator-profile-link');
@@ -431,7 +367,6 @@ if(state){
   const showProfile=async({profile,id})=>{savedProfile={profile,id};savedPhoto='';profileSaved=!!profile?.name;profileForm.elements.name.value=profile?.name||'';profileForm.elements.bio.value=profile?.bio||'';profileForm.elements.website.value=profile?.website||'';profileForm.elements.social.value=profile?.social||'';if(handleFields){handleFields.input.value=profile?.handle||'';if(profile?.handle)void handleFields.check();}for(const field of ['headline','location','building','github','linkedin','email'])if(profileForm.elements[field])profileForm.elements[field].value=profile?.[field]||'';profileForm.elements.skills.value=Array.isArray(profile?.skills)?profile.skills.join(', '):'';for(const box of profileForm.querySelectorAll('input[name=openTo]'))box.checked=Array.isArray(profile?.openTo)&&profile.openTo.includes(box.value);editor.load(profile);openMore();updatePreview();profileLink.href=profile?.handle?'/@'+profile.handle:'/creator?id='+encodeURIComponent(id);profileLink.hidden=!profile?.name;if(profile?.hasLogo){try{const response=await fetch('/api/creator-profile?logo='+encodeURIComponent(id),{headers:profileHeaders,cache:'no-store',signal:AbortSignal.timeout(8000)});if(response.ok){savedPhoto=URL.createObjectURL(await response.blob());setLogo(savedPhoto,profile.name);return;}}catch{}}setLogo('',profile?.name);};
   // Maker / Browser: chosen once after signup, switchable from the profile editor.
   const roleChoice=document.getElementById('dash-role-choice'),roleChoiceStatus=document.getElementById('dash-role-status'),roleStatus=document.getElementById('maker-role-status'),browserNote=document.getElementById('dash-browser-note');
-  const dashTitle=document.getElementById('dash-title'),dashLede=document.getElementById('dash-lede');
   let currentRole=null;
   function applyRole(role){
    currentRole=role;const shown=role||'maker';
@@ -439,8 +374,6 @@ if(state){
    const pill=preview?.querySelector('[data-preview-role]');if(pill){pill.textContent=shown==='browser'?'Browser':'Maker';pill.dataset.role=shown;pill.hidden=false;}
    if(roleChoice)roleChoice.hidden=role!==null;
    if(browserNote)browserNote.hidden=shown!=='browser';
-   if(dashTitle)dashTitle.textContent=shown==='browser'?'Your dashboard':'My launches';
-   if(dashLede)dashLede.textContent=shown==='browser'?'Follow makers, give feedback and manage your profile and settings.':'Manage your projects, profile, and settings.';
   }
   async function saveRole(role){
    const response=await fetch('/api/creator-profile?action=role',{method:'POST',headers:{...profileHeaders,'Content-Type':'application/json'},body:JSON.stringify({role})});

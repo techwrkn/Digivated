@@ -1,6 +1,6 @@
 import { accountConnection } from './account-session.js';
 import { accountData, api, busy, buy, el, money, number } from './v2-common.js';
-import { askD, takeDraft } from './helper.js';
+import { askD, openD, takeDraft } from './helper.js';
 import { setRank } from './rank-mark.js';
 import { fitFile, fitImage } from './fit-image.js';
 import { keepDraft } from './keep-draft.js';
@@ -326,9 +326,7 @@ function showDone(listing, url) {
   const done = document.querySelector('[data-done]');
   done.querySelector('[data-done-title]').textContent = listing.name + ' is queued for ' + day(listing.queue_release_date) + '.';
   done.querySelector('[data-done-posts]').onclick = () => {
-    document.querySelector('[data-helper-form]').elements.url.value = url;
-    document.querySelector('[data-helper-open]').click();
-    document.querySelector('[data-helper-form]').elements.task.value = 'posts';
+    openD(`Write my launch posts for ${listing.name}: ${url}`);
   };
   done.querySelector('[data-done-more]').onclick = () => { done.hidden = true; stage.classList.remove('is-done'); form.elements.url.focus(); };
   done.hidden = false;

@@ -112,7 +112,7 @@ if(menu&&trigger&&panel){
  document.addEventListener('click',event=>{if(!menu.contains(event.target))close();});
  menu.addEventListener('focusout',event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))close();});
  document.getElementById('header-sign-out')?.addEventListener('click',async()=>{
-  try{const {client}=await accountSession();const {error}=await client.auth.signOut();if(error)throw error;location.replace('/login');}
+  try{const {client}=await accountSession();const {error}=await client.auth.signOut();if(error)throw error;try{sessionStorage.removeItem('digivated:ask-d:v1');}catch{}location.replace('/login');}
   catch{close(true);alert('Could not sign out. Please try again.');}
  });
 }
