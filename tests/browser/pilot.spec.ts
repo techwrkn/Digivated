@@ -1,0 +1,109 @@
+import { test, expect } from '@playwright/test';
+
+test('Pilot checks a free launch, waits for confirmation and remembers the result', async ({ page }) => {
+  const card = { kind: 'launch', name: 'Fieldnotes', url: 'https://fieldnotes.app/', tagline: 'Quiet notes', description: 'A quiet notebook.', category: 'productivity' };
+  const submissions: Record<string, unknown>[] = [];
+  let spots = 3;
+  await page.route('**/api/**', route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/api/agent') return route.fulfill({ body: [{ type: 'card', card }, { type: 'done', text: 'Review your launch.' }].map(item => JSON.stringify(item)).join('\n') });
+    if (path === '/api/creator-profile') return route.fulfill({ json: { profile: { name: 'Sam', handle: 'sam', hasLogo: true } } });
+    if (path === '/api/wall') return route.fulfill({ json: { listings: Array(spots).fill({}) } });
+    if (path === '/api/helper') return route.fulfill({ json: { logo: null } });
+    if (path === '/api/listings') {
+      submissions.push(route.request().postDataJSON());
+      return route.fulfill({ json: { listing: { status: 'queued' } } });
+    }
+    return route.fulfill({ json: {} });
+  });
+  await page.goto('http://127.0.0.1:4321/pricing');
+  await page.locator('[data-helper-open]:visible').first().click();
+  await page.getByRole('button', { name: 'Submit my product' }).click();
+  const review = page.getByRole('button', { name: 'Review free submission' });
+  await review.click();
+  await expect(page.getByText(/All three included spots/)).toBeVisible();
+  spots = 1;
+  await review.click();
+  await page.getByLabel('Choose launch logo').setInputFiles({ name: 'icon.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64') });
+  await expect(page.getByText(/Submit as @sam/)).toBeVisible();
+  expect(submissions).toHaveLength(0);
+  await page.getByRole('button', { name: 'Confirm free submission' }).click();
+  await expect(page.getByText('Your product is in the free queue.')).toBeVisible();
+  expect(submissions).toHaveLength(1);
+  expect(submissions[0]).toMatchObject({ url: card.url, launch: 'free', name: card.name });
+  await page.reload();
+  await page.locator('[data-helper-open]:visible').first().click();
+  await expect(page.getByText('Your product is in the free queue.')).toBeVisible();
+  await expect(review).toHaveCount(0);
+});
+
+test('Ask Pilot uses the profile tab and hands off an undoable profile draft', async ({ page }) => {
+  const user = { id: 'fixture', email: 'maker@example.com' };
+  await page.addInitScript(user => localStorage.setItem('sb-fixture-auth-token', JSON.stringify({
+    access_token: 'fixture', refresh_token: 'fixture', expires_at: Date.now() / 1000 + 3600, user,
+  })), user);
+  let tab, writes = 0;
+  await page.route('**/api/**', route => {
+    const request = route.request(), url = new URL(request.url());
+    if (url.pathname === '/api/agent') {
+      tab = request.postDataJSON().tab;
+      const card = { kind: 'profile', name: 'New name', bio: 'I make notebooks.', skills: ['Design'], github: 'https://github.com/sam' };
+      return route.fulfill({ body: [{ type: 'card', card }, { type: 'done', text: 'Review the draft.' }].map(item => JSON.stringify(item)).join('\n') });
+    }
+    if (url.pathname === '/api/creator-profile') {
+      if (request.method() === 'POST') writes++;
+      return route.fulfill({ json: { id: user.id, profile: { name: 'Sam', bio: 'Old bio' } } });
+    }
+    if (url.searchParams.get('action') === 'config') return route.fulfill({ json: { ready: true, url: 'https://fixture.supabase.co', key: 'fixture' } });
+    return route.fulfill({ json: { email: user.email, projects: [], listings: [] } });
+  });
+  await page.goto('http://127.0.0.1:4321/dashboard?tab=profile');
+  const form = page.locator('#creator-profile-form');
+  await form.getByRole('button', { name: 'Ask Pilot' }).click();
+  await page.getByRole('button', { name: 'Open in my profile' }).click();
+  await expect(form.locator('[name=bio]')).toHaveValue('I make notebooks.');
+  expect(tab).toBe('profile');
+  await expect(form.locator('[name=name]')).toHaveValue('Sam');
+  await expect(form.locator('[name=github]')).toHaveValue('https://github.com/sam');
+  await form.getByRole('button', { name: 'Undo' }).click();
+  await expect(form.locator('[name=bio]')).toHaveValue('Old bio');
+  await expect(form.locator('[name=github]')).toHaveValue('');
+  expect(writes).toBe(0);
+});
+
+test('a mobile maker can remember preferences, forget them and follow a walkthrough', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => localStorage.setItem('sb-fixture-auth-token', JSON.stringify({
+    access_token: 'fixture', refresh_token: 'fixture', expires_at: Date.now() / 1000 + 3600, user: { id: 'mobile' },
+  })));
+  await page.route('**/api/**', route => {
+    const url = new URL(route.request().url());
+    if (url.searchParams.get('action') === 'config') return route.fulfill({ json: { ready: true, url: 'https://fixture.supabase.co', key: 'fixture' } });
+    return route.fulfill({ json: { profile: { name: 'Sam' }, listings: [{ slug: 'demo', name: 'Demo' }] } });
+  });
+  await page.goto('http://127.0.0.1:4321/pricing');
+  const pilot = page.locator('#wall-pilot');
+  async function open() {
+    await page.getByRole('button', { name: 'Open navigation' }).click();
+    await page.locator('#wall-mobile-menu [data-helper-open]').click();
+    await pilot.getByRole('button', { name: /Complete your profile/ }).waitFor();
+    await pilot.getByRole('button', { name: 'Actions', exact: true }).click();
+  }
+  await open();
+  await pilot.getByLabel('Preferred product').selectOption('demo');
+  const goal = pilot.getByLabel('Goal and preferences');
+  await goal.fill('Free growth');
+  await pilot.getByText('Save preferences', { exact: true }).click();
+  await page.reload();
+  await open();
+  await expect(goal).toHaveValue('Free growth');
+  await expect(pilot.getByLabel('Preferred product')).toHaveValue('demo');
+  await pilot.getByText('Forget', { exact: true }).click();
+  await expect(goal).toHaveValue('');
+  await pilot.getByRole('link', { name: 'Compare prices' }).click();
+  await expect(page.locator('#price-free')).toHaveClass(/pilot-target/);
+  await page.locator('.pilot-guide').getByText('Next').click();
+  await expect(page.locator('#price-instant')).toHaveClass(/pilot-target/);
+  await page.locator('.pilot-guide').getByText('Close').click();
+  await expect(page.locator('.pilot-target')).toHaveCount(0);
+});

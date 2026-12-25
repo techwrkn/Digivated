@@ -1,8 +1,10 @@
 // The conversation with Pilot. The server (server/agent.mjs) streams what it is looking at, finished
 // pieces as cards, then the answer. Saving, posting and paying always start with a click here.
 import { accountConnection } from './account-session.js';
-import { api, copyField, domain, el } from './v2-common.js';
+import { api, copyField, el } from './v2-common.js';
 import { handOver } from './helper.js';
+import { actions, guideLink } from './pilot-actions.js';
+import { launchCard } from './pilot-launch.js';
 import { richText } from './rich-text.js';
 
 const KEEP = 'digivated:pilot:v2', WIDE = 'digivated:pilot-wide';
@@ -12,12 +14,18 @@ const panel = document.querySelector('[data-helper]');
 const icon = path => { const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); for (const [key, value] of Object.entries({ viewBox: '0 0 24 24', width: 18, height: 18, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.75, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) svg.setAttribute(key, value); const shape = document.createElementNS(svg.namespaceURI, 'path'); shape.setAttribute('d', path); svg.append(shape); return svg; };
 const COPY = 'M9 9h10v10H9zM5 15V5h10', DONE = 'm5 12.5 4.5 4.5L19 7.5', AGAIN = 'M19 12a7 7 0 1 1-2.05-4.95L19 9M19 4.5V9h-4.5', REMOVE = 'm7 7 10 10M17 7 7 17', CHEVRON = 'm7 10 5 5 5-5';
 const PROMPTS = {
+  kit: ['Prepare a launch kit', 'Prepare my launch kit.', 'M3 6h18v15H3zM8 6V3h8v3M3 12h18'],
+  people: ['Find collaborators', 'Find creators and discover products and discussions matching my interests.', 'M4 20v-3a6 6 0 0112 0v3M14 6a4 4 0 11-8 0 4 4 0 018 0'],
+  daily: ['What should I do today?', 'What should I do today? Check my traffic and launch readiness.', 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4'],
+  tools: ['Find the right tool', 'Find tools for my launch and explain how to use the one on this page.', 'M3 4h18v16H3zM9 4v16'],
+  price: ['Compare launch costs', 'Compare free and instant launch pricing and recommend the cheapest fit for my goal.', 'M4 6h16v12H4zM4 10h16'],
   grow: ['Grow my rank', 'Look at how my product is doing and plan my next seven days.', 'M4 18l6-6 4 4 6-9M20 7h-4.5M20 7v4.5'],
   site: ['Review my website', 'Review my website like a first-time visitor. Tell me what to fix first.', 'M4 6h16v12H4zM4 10h16'],
   posts: ['Write launch posts', 'Write launch posts for X, LinkedIn and Reddit about my product.', 'M5 19h14M7 15l.8-3.2L15.5 4 18 6.5l-7.7 7.7z'],
   listing: ['Improve my listing', 'Rewrite my tagline and description from my website.', 'M5 6h14M5 11h14M5 16h8'],
   free: ['Climb for free', 'How do I climb without paying?', 'M12 19V6M6 12l6-6 6 6'],
-  launch: ['Fill in my launch', 'Read my website and fill in the launch form.', 'M5 5h14v14H5zM9 12h6M12 9v6'],
+  profile: ['Fill in my profile', 'Help me complete my creator profile using my verified details and website.', 'M5 21v-3a7 7 0 0114 0v3M16 6a4 4 0 11-8 0 4 4 0 018 0'],
+  launch: ['Submit my product', 'Read my website and fill in the launch form.', 'M5 5h14v14H5zM9 12h6M12 9v6'],
   plan: ['Free or $1 launch?', 'Should I use the free queue or an Instant Launch?', 'M12 4v16M5 8h14M5 8l-2 6h4zM19 8l-2 6h4z'],
   thread: ['Draft a thread', 'Draft a thread asking for feedback on my product.', 'M5 5h14v10H11l-4 4v-4H5z'],
   talk: ['What’s being discussed?', 'What are makers talking about right now?', 'M4 6h12v8H9l-3 3v-3H4zM19 10v7h-2v2.5L14.5 17H12'],
@@ -27,6 +35,10 @@ const PROMPTS = {
 function start() {
   const find = name => panel.querySelector('[data-d-' + name + ']');
   const form = find('form'), box = form.elements.ask, log = find('log'), list = find('turns'), status = find('status'), send = find('send');
+  const jobs = actions(panel, prompt => {
+    if (running) { box.value = prompt; grow(box); ready(); }
+    else void ask(prompt);
+  });
   let chats = [], chat = null, turns = [], running = null;
 
   /* ---------- Kept on this device, so a page change or a new day never loses a chat ---------- */
@@ -68,10 +80,8 @@ function start() {
         el('dl', {}, row('Tagline', card.now.tagline, card.next.tagline), row('Description', card.now.description, card.next.description), row('Category', CATEGORY[card.now.category], CATEGORY[card.next.category])),
         el('footer', {}, save), note);
     },
-    launch: card => el('section', { class: 'pilot-card', 'aria-label': 'Launch draft' }, el('h3', {}, card.name), el('p', { class: 'pilot-lead' }, card.tagline), card.description && card.description !== card.tagline ? el('p', {}, card.description) : null,
-      el('p', { class: 'pilot-note' }, domain(card.url) + ' in ' + CATEGORY[card.category]),
-      el('footer', {}, go('Put this in the launch form', () => handOver('listing', { ...card, ai: true }, '/submit?url=' + encodeURIComponent(card.url)), true))),
-    profile: card => el('section', { class: 'pilot-card', 'aria-label': 'Profile draft' }, el('h3', {}, 'Your profile'), el('dl', {}, row('Headline', '', card.headline), row('Bio', '', card.bio), row('Building', '', card.building), row('Skills', '', card.skills.join(', '))),
+    launch: card => launchCard(card, CATEGORY[card.category], keep),
+    profile: card => el('section', { class: 'pilot-card', 'aria-label': 'Profile draft' }, el('h3', {}, 'Your profile'), el('dl', {}, row('Name', '', card.name), row('Website', '', card.url), row('Social', '', card.social), row('GitHub', '', card.github), row('LinkedIn', '', card.linkedin), row('Headline', '', card.headline), row('Bio', '', card.bio), row('Building', '', card.building), row('Skills', '', card.skills.join(', '))),
       el('footer', {}, go('Open in my profile', () => handOver('profile', { ...card, ai: true }, '/dashboard?tab=profile'), true))),
     thread: card => el('section', { class: 'pilot-card', 'aria-label': 'Thread draft' }, el('h3', {}, card.title), el('p', { class: 'pilot-copy' }, card.body),
       el('footer', {}, go('Open in the composer', () => handOver('thread', card, '/threads/new?from=pilot'), true))),
@@ -86,7 +96,7 @@ function start() {
       const outside = !link.href.startsWith('/');
       return el('li', {}, el('a', { href: link.href, ...(outside ? { target: '_blank', rel: 'noopener noreferrer' } : {}) }, link.name), el('span', {}, link.note));
     }))),
-    page: card => el('p', { class: 'pilot-page' }, el('a', { href: card.href }, card.label)),
+    page: card => el('p', { class: 'pilot-page' }, guideLink(card.href, card.label, () => panel.close())),
   };
   const safeHref = href => typeof href === 'string' && (/^\/(?!\/)/.test(href) || /^https:\/\//.test(href));
   const draw = card => Object.hasOwn(cards, card?.kind) && !(card.links || (card.href ? [card] : [])).some(link => !safeHref(link.href)) ? cards[card.kind](card) : null;
@@ -109,6 +119,7 @@ function start() {
     });
     const tools = el('div', { class: 'pilot-tools' }, copy, again);
     const node = el('li', { class: 'pilot-d' }, work, text, made, tools);
+    let rendered = 0;
     const view = {
       node, text,
       steps() {
@@ -119,7 +130,7 @@ function start() {
         work.hidden = !working && !steps.length;
       },
       words() { text.replaceChildren(...richText(turn.text || '')); },
-      cards() { made.replaceChildren(...(turn.cards || []).map(draw).filter(Boolean)); made.querySelectorAll('textarea').forEach(grow); },
+      cards() { made.append(...(turn.cards || []).slice(rendered).map(draw).filter(Boolean)); rendered = turn.cards?.length || 0; made.querySelectorAll('textarea').forEach(grow); },
       note() { if (turn.basic) text.append(el('p', { class: 'pilot-note' }, 'This is a quick answer. The full assistant couldn’t be reached, so try again in a few minutes for more.')); },
     };
     list.append(node);
@@ -136,7 +147,7 @@ function start() {
   }
   const ready = () => { send.disabled = !running && !box.value.trim(); };
   function halt() { running?.abort(); running = null; panel.classList.remove('is-reading', 'is-busy'); send.setAttribute('aria-label', 'Send'); }
-  function openChat(next) { halt(); chat = next; turns = next?.turns || []; menu(false); keep(); ideas(); redraw(); toEnd(); if (!next) box.focus({ preventScroll: true }); }
+  function openChat(next) { jobs.show(false); halt(); chat = next; turns = next?.turns || []; menu(false); keep(); ideas(); redraw(); toEnd(); if (!next) box.focus({ preventScroll: true }); }
   function menu(open) { panel.classList.toggle('has-menu', open); find('menu').setAttribute('aria-expanded', String(open)); }
   const nearEnd = () => log.scrollHeight - log.scrollTop - log.clientHeight < 90;
   const toEnd = () => { log.scrollTop = log.scrollHeight; };
@@ -144,8 +155,8 @@ function start() {
   // What Pilot is told about its own earlier turns, with the pieces it made and whether they were used.
   const spoken = turn => turn.role === 'maker' ? turn.text : [turn.text, ...(turn.cards || []).map(card => ({
     listing: () => `[Suggested wording for ${card.name}. Tagline: ${card.next.tagline} Description: ${card.next.description} ${card.saved ? 'The maker saved it.' : 'Not saved yet.'}]`,
-    launch: () => `[Filled in the launch form for ${card.name}: ${card.tagline}]`,
-    profile: () => `[Suggested profile. Headline: ${card.headline} Bio: ${card.bio}]`,
+    launch: () => `[Launch draft for ${card.name} (${card.url}): ${card.tagline}. ${card.result || "Awaiting review"}]`,
+    profile: () => `[Suggested profile for ${card.name || ""} ${card.url || ""}. Headline: ${card.headline} Bio: ${card.bio}]`,
     thread: () => `[Drafted a thread titled ${card.title}: ${card.body.slice(0, 600)}]`,
     drafts: () => card.drafts.map(draft => `[Draft for ${draft.label}: ${draft.text.slice(0, 900)}]`).join('\n'),
   }[card.kind]?.() || ''))].filter(Boolean).join('\n\n') || '[No answer]';
@@ -153,12 +164,15 @@ function start() {
   async function token() {
     try {
       const connection = await accountConnection({ optional: true });
-      return connection && (await connection.client.auth.getSession()).data.session?.access_token;
+      const session = connection && (await connection.client.auth.getSession()).data.session;
+      void jobs.load(session?.user?.id);
+      return session?.access_token;
     } catch { return null; }
   }
 
   async function ask(prompt) {
     if (running || !prompt.trim()) return;
+    jobs.show(false);
     chat ||= { id: String(Date.now()), title: title(prompt), turns: [] };
     menu(false);
     const stop = new AbortController(), mine = { role: 'maker', text: prompt.trim() }, reply = { role: 'd', text: '', steps: [], cards: [] };
@@ -192,7 +206,7 @@ function start() {
     try {
       access = await token();
       const response = await fetch('/api/agent', { method: 'POST', cache: 'no-store', signal: stop.signal,
-        headers: { 'Content-Type': 'application/json', ...(access ? { Authorization: 'Bearer ' + access } : {}) }, body: JSON.stringify({ turns: sent.slice(-16), page: location.pathname }) });
+        headers: { 'Content-Type': 'application/json', ...(access ? { Authorization: 'Bearer ' + access } : {}) }, body: JSON.stringify({ turns: sent.slice(-16), page: location.pathname, tool: location.pathname.startsWith('/tools') ? location.hash.slice(1) : '', preference: jobs.preference(), tab: new URLSearchParams(location.search).get('tab') }) });
       if (!response.ok) throw Error((await response.json().catch(() => ({}))).error || 'I could not start on that. Try again in a moment.');
       const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
       let rest = '';
@@ -227,9 +241,16 @@ function start() {
 
   /* ---------- Opening, and what to ask first ---------- */
   function ideas() {
-    const path = location.pathname;
-    const keys = path === '/submit' ? ['launch', 'plan', 'site', 'posts'] : path.startsWith('/threads') || path.startsWith('/community') ? ['talk', 'thread', 'posts', 'free']
-      : path.startsWith('/p/') ? ['compare', 'grow', 'listing', 'free'] : path === '/dashboard' ? ['grow', 'listing', 'site', 'posts'] : ['free', 'site', 'posts', 'grow'];
+    const path = location.pathname.replace(/\/$/, '') || '/';
+    const profile = path.startsWith('/@') || path === '/creator' || (path === '/dashboard' && new URLSearchParams(location.search).get('tab') === 'profile');
+    const keys = profile ? ['profile', 'kit', 'site', 'people']
+      : path === '/submit' ? ['launch', 'kit', 'plan', 'site']
+      : path.startsWith('/threads') || path.startsWith('/community') ? ['talk', 'people', 'thread', 'posts']
+      : path.startsWith('/p/') ? ['compare', 'grow', 'listing', 'people']
+      : path === '/dashboard' ? ['daily', 'listing', 'profile', 'kit']
+      : path === '/pricing' ? ['price', 'free', 'launch', 'grow']
+      : path.startsWith('/tools') ? ['tools', 'site', 'posts', 'kit']
+      : ['launch', 'profile', 'kit', 'people'];
     find('ideas').replaceChildren(...keys.map(key => PROMPTS[key]).map(([label, prompt, path]) => el('li', {}, el('button', { type: 'button', onclick: () => void ask(prompt) }, icon(path), el('span', {}, label)))));
   }
   // A drag only ever moves the conversation or a long message. Safari would pass the rest on to the page underneath.
@@ -242,6 +263,7 @@ function start() {
     if (!canMove) event.preventDefault();
   }, { passive: false });
   function open(prompt) {
+    jobs.show(false);
     document.getElementById('wall-mobile-menu')?.hidePopover?.();
     if (!list.childElementCount && turns.length) redraw();
     frame(); ideas();
@@ -253,7 +275,16 @@ function start() {
     // Without this the first button opens with a focus ring around it.
     (!prompt && matchMedia('(hover:hover)').matches ? box : log).focus({ preventScroll: true });
   }
-  for (const button of document.querySelectorAll('[data-helper-open]')) button.addEventListener('click', () => open());
+  document.addEventListener('click', event => {
+    const trigger = event.target.closest?.('[data-helper-open]');
+    if (!trigger) return;
+    event.preventDefault();
+    menu(false);
+    const task = trigger.dataset.helperTask;
+    const link = trigger.closest('[data-profile-fill], [data-fill]')?.querySelector('input')?.value.trim();
+    const prompt = Object.hasOwn(PROMPTS, task) ? PROMPTS[task][1] + (link ? ' ' + link : '') : trigger.dataset.helperPrompt;
+    open(prompt);
+  });
   document.addEventListener('digivated:pilot', event => open(event.detail?.prompt));
   panel.addEventListener('click', event => { if (event.target === panel) panel.close(); });
   for (const button of panel.querySelectorAll('[data-d-new]')) button.addEventListener('click', () => openChat(null));

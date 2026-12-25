@@ -17,7 +17,7 @@ import { account, CATEGORIES, endpoint, inputBody, urlField, V2Error } from './v
 
 export const HELPER_DAILY_LIMIT = 30;
 const MODEL = 'claude-opus-5-6';
-const TASKS = ['coach', 'listing', 'profile', 'posts', 'title', 'intro', 'thread', 'tools'];
+const TASKS = ['logo', 'coach', 'listing', 'profile', 'posts', 'title', 'intro', 'thread', 'tools'];
 const PLACES = ['X', 'LinkedIn', 'Reddit'];
 const PLACE_LIMIT = { X: 270, LinkedIn: 900, Reddit: 1200 };
 
@@ -81,10 +81,17 @@ const SCHEMAS = {
   thread: object({ title: text('The title, one line, 8 to 90 characters. A question when they are asking something.'), body: text('The post. Short paragraphs, at most 1200 characters. Ends with one question that is easy to answer.') }),
   tools: object({ picks: { type: 'array', items: object({ site: text('The site, exactly as it is written in the directory.'), why: text('What it does for this job, in at most 12 words.') }), description: 'Three to six sites, best first. Empty if none fit.' } }),
 };
+// Private to the agent workflow. Generate the whole kit in one call from one page.
+SCHEMAS.kit = object({
+  listing: SCHEMAS.listing, profile: SCHEMAS.profile, posts: SCHEMAS.posts,
+  email: text('Short personal feedback request with subject and product link. No invented relationship.'),
+  days: { type: 'array', items: text('One concrete launch task for this product, under 160 characters.'), description: 'Seven tasks in order, one per day.' },
+});
 // The whole directory, one line per category. It never changes between requests, so it is cached.
 const DIRECTORY = 'The directory:\n' + resourceGroups.map(group => `${group.title}: ${group.links.map(link => link.label).join(' ')}`).join('\n');
 const SITES = new Map(resourceGroups.flatMap(group => group.links.map(link => [link.label, { link, group }])));
 const ASK = {
+  kit: 'Prepare a launch kit based on this page. Write a listing, a short profile for the maker without guessing identity, three distinct first-person posts and an email including the product link, and seven free growth tasks specific to the audience. Do not assume the product is already live. Do not include third-party links.',
   coach: 'Answer the latest maker question. Use the supplied website only if relevant. If revising copy, return the finished copy. Ask a short clarification if essential.',
 
   listing: 'Write this product’s listing for a public leaderboard of indie products.',
@@ -257,6 +264,7 @@ export async function runHelper(input, deps = {}) {
   catch (error) { throw new V2Error(400, error.message || 'That website could not be read.'); }
   const url = site.url || address;
   const base = siteDetails(site.html), extra = siteExtras(site.html, url);
+  if (task === 'logo') return { logo: await firstLogo(extra.icons, deps.readImage || readPublicImage) };
   const page = { url, name: clip(extra.name || base.name, 70), title: pageTitle(site.html), description: base.description, text: pageText(site.html) };
   const written = await (deps.ask || askClaude)(task, page, deps.env);
   const ai = Boolean(written);

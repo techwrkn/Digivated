@@ -6,7 +6,7 @@ const { id } = Astro.props;
 <div class="wall-fill profile-fill" data-profile-fill>
   <Rocket/>
   <h3>Paste a link, get a profile</h3>
-  <p>Your site or your product’s. Pilot writes a first version for you to edit.</p>
+  <p>Your site or your product’s. Pilot writes a first version for you to edit. <button type="button" class="wall-text-btn" data-helper-open data-helper-task="profile" aria-haspopup="dialog">Ask Pilot</button></p>
   <div class="wall-field-go">
     <label class="wall-sr" for={id + '-fill'}>Link for Pilot to read</label>
     <input id={id + '-fill'} type="text" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="500" placeholder="yoursite.com" data-profile-url/>

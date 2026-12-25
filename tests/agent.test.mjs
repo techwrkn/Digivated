@@ -149,3 +149,82 @@ test('the Vercel connection stays off until it is switched on, and an Anthropic 
   assert.equal(on.model, 'anthropic/claude-haiku-5.5');
   assert.equal(connect({ ASK_D_AI: 'vercel', ANTHROPIC_API_KEY: 'key' }, headers).model, undefined);
 });
+
+test('guided submission waits for the intended product and accepts a follow-up URL', async () => {
+  const question = 'Read my website and fill in the launch form.';
+  const first = await call(question);
+  assert.match(first.done.text, /product URL/);
+  const { cards, db } = await call([{ role: 'maker', text: question }, { role: 'd', text: first.done.text }, { role: 'maker', text: 'newproduct.app' }]);
+  assert.equal(cards[0].kind, 'launch');
+  assert.equal(cards[0].url, 'https://newproduct.app/');
+  assert.equal(db.calls.writes, 0);
+});
+
+test('guided creator draft carries the supplied link without guessing identity', async () => {
+  const { cards } = await call('Fill in my creator profile from mysite.app');
+  assert.equal(cards[0].kind, 'profile');
+  assert.equal(cards[0].url, 'https://mysite.app/');
+  assert.equal(cards[0].name, '');
+  assert.equal(cards[0].bio, 'A quiet place for your notes.');
+});
+
+test('profile cards only carry social URLs from the maker and reject invented links', async () => {
+  const client = fakeClient(reply('tool_use', want('suggest_profile', { name: 'Sam', github: 'https://github.com/sam', linkedin: 'https://linkedin.com/in/invented', bio: 'I build tools.' })), reply('end_turn', say('Review the draft.')));
+  const { cards } = await call('I am Sam. Fill my profile with https://github.com/sam', { client });
+  assert.equal(cards[0].github, 'https://github.com/sam');
+  assert.equal(cards[0].linkedin, '');
+});
+
+test('one website produces a launch kit without writing anything', async () => {
+  let reads = 0;
+  const { cards, done, db } = await call([{ role: 'maker', text: 'Prepare my launch kit.' }, { role: 'd', text: 'Send a link.' }, { role: 'maker', text: 'newproduct.app' }], {
+    readSite: async url => { reads++; return { html, url }; },
+  });
+  assert.deepEqual(cards.map(c => c.kind), ['launch', 'profile', 'drafts']);
+  assert.equal(cards[1].name, '');
+  assert.equal(cards[2].drafts.length, 4);
+  assert.match(done.text, /7\. Compare/);
+  assert.equal(reads, 1);
+  assert.equal(db.calls.writes, 0);
+});
+
+test('daily brief uses real listing data and offers analytics', async () => {
+  const { done, cards } = await call('What should I do today?');
+  assert.match(done.text, /Fieldnotes/);
+  assert.match(done.text, /9 more points/);
+  assert.equal(cards[0].href, '/dashboard?tab=analytics');
+});
+
+test('batch optimization produces individually reviewable edits', async () => {
+  const { cards, db } = await call('Optimize all my listings.');
+  assert.equal(cards[0].kind, 'listing');
+  assert.equal(db.calls.writes, 0);
+});
+
+test('discovery excludes merged creators, self, hidden accounts and private fields', async () => {
+  const tool = TOOLS.find(t => t.name === 'search_creators');
+  const profiles = [{name:'Merged', mergedInto:'other'}, {name:'Ava', headline:'Design', email:'private'}];
+  const result = await tool.run({ user:{id:'me'}, card() {}, redis: () => async ([cmd,...rest]) => {
+    if (cmd === 'ZREVRANGE') return ['me','ee178701-c930-4193-b809-01174a1433aa','old','ava'];
+    assert.equal(rest.length, 2);
+    return profiles.map(p => JSON.stringify(p));
+  } }, {query:'design'});
+  assert.equal(result.creators.length, 1);
+  assert.equal(result.creators[0].name, 'Ava');
+  assert.ok(!JSON.stringify(result).includes('private'));
+});
+
+test('a single pasted URL includes the site logo and separates suggestions from submission', async () => {
+  const { cards, db } = await call('acme.example', {
+    readImage: async () => ({ type: 'image/png', data: 'YWJj' }),
+    readSite: async url => ({ url, html: '<link rel="icon" href="/icon.png">' + html }),
+  });
+  assert.equal(cards[0].logo, 'data:image/png;base64,YWJj');
+  assert.equal(db.calls.writes, 0);
+});
+
+test('a product page comparison looks up the current slug', async () => {
+  const { done } = await call('', { inputBody: async () => ({ page: '/p/big/', turns: [{role:'maker',text:'Compare with mine'}] }) });
+  assert.match(done.text, /Big one/);
+  assert.match(done.text, /Point gap: 8/);
+});
