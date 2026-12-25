@@ -194,3 +194,32 @@ test('a different account cannot restore the previous maker’s chat or drafts',
   await expect(page.locator('[data-d-history] li')).toHaveCount(0);
   await expect(page.getByText('Private question')).toHaveCount(0);
 });
+
+test('a buffered answer grows before the first draft card appears', async ({ page }) => {
+  const text = 'Start with a clear goal. '.repeat(20).trim();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.route('**/api/agent', route => route.fulfill({ body: [
+    { type: 'card', card: { kind: 'drafts', drafts: [{ label: 'Draft', text: 'Launch post' }] } },
+    { type: 'text', text }, { type: 'done', text },
+  ].map(event => JSON.stringify(event)).join('\n') }));
+  await page.goto('http://127.0.0.1:4321/pricing');
+  await page.locator('[data-helper-open]:visible').first().click();
+  await page.locator('#pilot-text').fill('Plan my launch');
+  const samples = await page.evaluate(async () => {
+    const seen: { words: string, card: boolean }[] = [];
+    const observer = new MutationObserver(() => {
+      const words = document.querySelector('.pilot-text')?.textContent || '';
+      const card = !!document.querySelector('.pilot-made > *');
+      if (words || card) seen.push({ words, card });
+    });
+    observer.observe(document.querySelector('[data-helper]')!, { childList: true, subtree: true });
+    document.querySelector<HTMLTextAreaElement>('#pilot-text')!.form!.requestSubmit();
+    while (!seen.at(-1)?.card) await new Promise(requestAnimationFrame);
+    observer.disconnect();
+    return seen;
+  });
+  expect(samples[0].words.length).toBeGreaterThan(0);
+  expect(samples[0].words.length).toBeLessThan(text.length);
+  expect(samples.at(-1)).toEqual({ words: text, card: true });
+  expect(samples.every((sample, i) => sample.words.startsWith(samples[i - 1]?.words || '') && (!sample.card || sample.words === text))).toBe(true);
+});

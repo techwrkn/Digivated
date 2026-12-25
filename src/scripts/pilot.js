@@ -39,7 +39,7 @@ function start() {
     if (running) { box.value = prompt; grow(box); ready(); }
     else void ask(prompt);
   });
-  let chats = [], chat = null, turns = [], running = null, owner;
+  let chats = [], chat = null, turns = [], running = null, followLatest = false, owner;
 
   /* ---------- Kept on this device, so a page change or a new day never loses a chat ---------- */
   const keep = () => {
@@ -146,7 +146,14 @@ function start() {
         more.disabled = !steps.length;
         work.hidden = !working && !steps.length;
       },
-      words() { text.replaceChildren(...richText(turn.text || '')); },
+      words() {
+        const blocks = richText(turn.text || '');
+        // Leave completed paragraphs and links in place while the tail grows.
+        let i = 0;
+        while (i < blocks.length && text.childNodes[i]?.isEqualNode(blocks[i])) i++;
+        while (text.childNodes.length > i) text.lastChild.remove();
+        text.append(...blocks.slice(i));
+      },
       cards() { made.append(...(turn.cards || []).slice(rendered).map(draw).filter(Boolean)); rendered = turn.cards?.length || 0; made.querySelectorAll('textarea').forEach(grow); },
       note() { if (turn.basic) text.append(el('p', { class: 'pilot-note' }, 'This is a quick answer. The full assistant couldn’t be reached, so try again in a few minutes for more.')); },
     };
@@ -200,6 +207,7 @@ function start() {
     menu(false);
     const stop = new AbortController(), mine = { role: 'maker', text: prompt.trim() }, reply = { role: 'd', text: '', steps: [], cards: [] };
     running = stop;
+    followLatest = false;
     turns.push(mine);
     const sent = turns.map(turn => ({ role: turn.role, text: spoken(turn) }));
     show(mine);
@@ -215,26 +223,58 @@ function start() {
       const before = log.scrollTop;
       const stick = nearEnd() && running === stop;
       draw();
-      if (stick) reveal(view.node);
+      if (running === stop && followLatest) toEnd();
+      else if (stick) reveal(view.node);
       else if (running === stop && log.scrollTop !== before) log.scrollTop = before;
+      if (running === stop) find('down').hidden = nearEnd();
     };
     let finished = false, access = null, slow = false;
     window.addEventListener('pagehide', keep);
     const timer = setTimeout(() => { slow = true; stop.abort(); }, 125000);
-    // Render at most once per frame. Flush synchronously on completion, even in a background tab.
-    let paint = 0, boundary = false;
-    const flush = () => {
+    // Network chunks can contain a whole turn. Keep one visible prefix and
+    // attach tool results only after the last word, even for a done-only reply.
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const cards = [];
+    let paint = 0, boundary = false, answer = '', last = 0, basic = false;
+    let settle;
+    const drained = new Promise(resolve => { settle = resolve; });
+    const flush = now => {
       cancelAnimationFrame(paint);
       paint = 0;
-      follow(() => view.words());
+      if (running !== stop || stop.signal.aborted) return settle();
+      const instant = motion.matches || document.hidden || !panel.open;
+      if (!instant && last && now - last < 30) {
+        paint = requestAnimationFrame(flush);
+        return;
+      }
+      last = now;
+      const start = reply.text.length;
+      let end = instant ? answer.length : Math.min(answer.length, start + Math.max(4, Math.ceil(answer.length / 75)));
+      if (end < answer.length && /[\uD800-\uDBFF]/.test(answer[end - 1])) end++;
+      const complete = finished && end === answer.length;
+      follow(() => {
+        if (end > start) {
+          reply.text = answer.slice(0, end);
+          view.words();
+        }
+      });
+      if (complete) settle();
+      else if (end < answer.length) paint = requestAnimationFrame(flush);
     };
+    const schedule = () => {
+      if (document.hidden || motion.matches) flush(performance.now());
+      else if (!paint) paint = requestAnimationFrame(flush);
+    };
+    const background = () => { if (document.hidden) flush(performance.now()); };
+    document.addEventListener('visibilitychange', background);
+    stop.signal.addEventListener('abort', settle, { once: true });
     const take = event => {
       if (finished || running !== stop) return;
       if (event.type === 'text') {
         if (!event.text) return;
-        reply.text += (boundary && reply.text ? '\n\n' : '') + event.text;
+        answer += (boundary && answer ? '\n\n' : '') + event.text;
         boundary = false;
-        if (!paint) paint = requestAnimationFrame(flush);
+        schedule();
         return;
       }
       // An older server may mark a tool boundary with "clear". Keep the visible answer.
@@ -245,21 +285,16 @@ function start() {
           if (step) step.ok = event.ok; else { reply.steps.push({ id: event.id, text: event.text }); status.textContent = event.text; }
           view.steps();
         } else if (event.type === 'card') {
-          reply.cards.push(event.card);
-          view.cards();
+          cards.push(event.card);
         } else if (event.type === 'done') {
           const final = event.text?.trim() || '';
-          const shown = reply.text.trim();
-          if (final && (!shown || final.startsWith(shown))) reply.text = final;
-          else if (final && !shown.endsWith(final) && !shown.startsWith(final)) reply.text += '\n\n' + final;
-          if (!reply.text.trim() && !reply.cards.length) throw Error('No answer came through. Please try again.');
+          const shown = answer.trim();
+          if (final && (!shown || final.startsWith(shown))) answer = final;
+          else if (final && !shown.endsWith(final) && !shown.startsWith(final)) answer += '\n\n' + final;
+          if (!answer.trim() && !cards.length) throw Error('No answer came through. Please try again.');
           finished = true;
-          if (paint || shown !== reply.text.trim()) {
-            cancelAnimationFrame(paint);
-            paint = 0;
-            view.words();
-          }
-          if (event.basic) { reply.basic = true; view.note(); }
+          basic = event.basic;
+          schedule();
         } else if (event.type === 'error') throw Error(event.text);
       });
       keep();
@@ -286,11 +321,23 @@ function start() {
         if (done || finished) break;
       }
       if (!finished) throw Error('The connection dropped before I finished. Ask me again and I will pick it up.');
+      clearTimeout(timer);
+      await drained;
+      stop.signal.throwIfAborted();
+      if (running !== stop) return;
+      follow(() => {
+        reply.cards.push(...cards);
+        view.cards();
+        if (basic) { reply.basic = true; view.note(); }
+      });
     } catch (error) {
+      if (running !== stop) return;
+      if (!stop.signal.aborted) reply.text = answer;
       const message = slow ? 'That took too long. Try a smaller piece of it.' : stop.signal.aborted ? 'Stopped.' : error instanceof TypeError || error instanceof SyntaxError ? 'I lost the connection. Try again in a moment.' : error.message;
       reply.text = [reply.text, message].filter(Boolean).join('\n\n');
       follow(() => { view.words(); if (slow || !stop.signal.aborted) view.text.append(el('p', { class: 'pilot-page' }, go('Try again', () => { if (running) return; turns.splice(turns.indexOf(mine)); redraw(); void ask(prompt); }))); });
     } finally {
+      document.removeEventListener('visibilitychange', background);
       window.removeEventListener('pagehide', keep);
       clearTimeout(timer);
       cancelAnimationFrame(paint);
@@ -298,6 +345,7 @@ function start() {
       view.node.classList.remove('is-working');
       view.steps();
       if (running === stop) {
+        if (followLatest) toEnd();
         running = null;
         panel.classList.remove('is-reading', 'is-busy');
         send.setAttribute('aria-label', 'Send');
@@ -377,8 +425,11 @@ function start() {
   for (const button of panel.querySelectorAll('[data-d-new]')) button.addEventListener('click', () => openChat(null));
   find('menu').addEventListener('click', () => menu(!panel.classList.contains('has-menu')));
   find('wide').addEventListener('click', () => widen(!panel.classList.contains('is-wide')));
-  find('down').addEventListener('click', () => log.scrollTo({ top: log.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
-  log.addEventListener('scroll', () => { find('down').hidden = nearEnd(); }, { passive: true });
+  find('down').addEventListener('click', () => {
+    if (running) { followLatest = true; toEnd(); return; }
+    log.scrollTo({ top: log.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+  log.addEventListener('scroll', () => { if (!nearEnd()) followLatest = false; find('down').hidden = nearEnd(); }, { passive: true });
   function widen(on) { panel.classList.toggle('is-wide', on); find('wide').setAttribute('aria-pressed', String(on)); try { localStorage.setItem(WIDE, on ? '1' : ''); } catch { /* For this page only. */ } }
   try { if (localStorage.getItem(WIDE)) widen(true); } catch { /* Normal width. */ }
   box.addEventListener('input', () => { grow(box); ready(); });
