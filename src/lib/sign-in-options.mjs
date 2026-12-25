@@ -4,7 +4,7 @@
 export const SIGN_IN_OPTIONS = [
   { id: 'google', name: 'Google' },
   { id: 'github', name: 'GitHub' },
-  { id: 'twitter', name: 'X' },
+  { id: 'x', name: 'X' },
   { id: 'linkedin_oidc', name: 'LinkedIn' },
   { id: 'discord', name: 'Discord' },
 ];

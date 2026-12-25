@@ -357,13 +357,14 @@ test('guests sign in before accessing the listing form and keep their launch cho
 });
 
 test('sign-in buttons follow what is switched on, and a link can be emailed instead', async ({ page }) => {
-  await page.route('**/api/project-account?action=config', route => route.fulfill({ json: { ready: true, url: 'https://fixture.supabase.co', key: 'k', google: true } }));
-  await page.route('https://fixture.supabase.co/auth/v1/settings', route => route.fulfill({ json: { external: { github: true, discord: false, azure: true } } }));
+  await page.route('**/api/project-account?action=config', route => route.fulfill({ json: { ready: true, url: 'https://fixture.supabase.co', key: 'k', google: true, x: true } }));
+  await page.route('https://fixture.supabase.co/auth/v1/settings', route => route.fulfill({ json: { external: { github: true, twitter: true, discord: false, azure: true } } }));
   let sent: any;
   await page.route('https://fixture.supabase.co/auth/v1/otp**', route => { sent = route.request().postDataJSON(); return route.fulfill({ json: {} }); });
   await page.goto('http://127.0.0.1:4321/login');
   await expect(page.getByRole('button', { name: 'Continue with GitHub' })).toBeVisible();
-  await expect(page.locator('[data-provider]:visible')).toHaveCount(2);
+  await expect(page.getByRole('button', { name: 'Continue with X' })).toHaveAttribute('data-provider', 'x');
+  await expect(page.locator('[data-provider]:visible')).toHaveCount(3);
   await page.locator('#login-email').fill('maker@example.invalid');
   await page.getByRole('button', { name: 'Email me a sign-in link instead' }).click();
   await expect(page.locator('#login-status')).toContainText('sign-in link is on its way');

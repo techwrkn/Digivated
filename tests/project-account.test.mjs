@@ -95,7 +95,7 @@ test('signing in with Google, GitHub or another account counts only when it veri
  assert.deepEqual(await verifiedAccount(req,env,user([{provider:'google',identity_data:{email:account.email,email_verified:true}}])),account);
  assert.equal(await verifiedAccount(req,env,user([{provider:'google',identity_data:{email:account.email,email_verified:false}}])),null);
  assert.equal(await verifiedAccount(req,env,user([{provider:'google',identity_data:{email:'someone-else@example.com',email_verified:true}}])),null);
- for(const provider of ['github','twitter','linkedin_oidc','discord'])for(const verified of [true,false,undefined])
+ for(const provider of ['github','x','linkedin_oidc','discord'])for(const verified of [true,false,undefined])
   assert.deepEqual(await verifiedAccount(req,env,user([{provider,identity_data:{email:account.email,email_verified:verified}}])),verified?account:null,provider+' '+verified);
  assert.equal(await verifiedAccount(req,env,user([{provider:'azure',identity_data:{email:account.email,email_verified:true}}])),null);
  assert.equal(await verifiedAccount(req,env,user(undefined)),null);

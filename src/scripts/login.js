@@ -150,9 +150,10 @@ if(form){
   let last='';try{last=localStorage.getItem(LAST);}catch{}
   for(const button of open)button.querySelector('[data-last]').hidden=button.dataset.provider!==last||open.length<2;
  }
- // Supabase says which providers have their keys saved. If it doesn't answer, Google and email still work.
+ // Supabase says which providers have their keys saved, but leaves X off its list, so X and Google come from our own settings.
+ // If Supabase doesn't answer, those two and email still work.
  async function showProviders(config){
-  const on=new Set(config?.google?['google']:[]);
+  const on=new Set(['google','x'].filter(id=>config?.[id]===true));
   show(on);
   if(!config?.url)return;
   try{

@@ -226,7 +226,7 @@ export function makeProjectAccountHandler(deps={}) {
         }
       }
       if(req.method!=='GET'){res.setHeader('Allow','GET, POST');return send(405,{error:'Method not allowed.'});}
-      if(url.searchParams.get('action')==='config')return send(200,{ready:!!cfg,...(cfg?{url:cfg.url,key:cfg.key,...(env.COMMUNITY_GOOGLE_ENABLED==='true'?{google:true}:{})}:{})});
+      if(url.searchParams.get('action')==='config')return send(200,{ready:!!cfg,...(cfg?{url:cfg.url,key:cfg.key,...(env.COMMUNITY_GOOGLE_ENABLED==='true'?{google:true}:{}),...(env.SIGN_IN_X_ENABLED==='true'?{x:true}:{})}:{})});
       const accountStatus=url.searchParams.get('action')==='me';
       if([...url.searchParams.keys()].some(key=>key!=='route'&&!(accountStatus&&key==='action')))return send(400,{error:'Invalid request.'});
       if(!cfg)return send(503,{error:'Accounts are temporarily unavailable.'});
