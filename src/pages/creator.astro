@@ -1,4 +1,5 @@
 ---
+import ProfileFill from '../components/ProfileFill.astro';
 import ProfileInterests from '../components/ProfileInterests.astro';
 import UiIcon from '../components/UiIcon.astro';
 import Platform from '../layouts/Platform.astro';
@@ -6,7 +7,6 @@ import '../styles/pages/people.css';
 ---
 <Platform showBreadcrumb={false} title="Creator profile" description="Meet builders and explore their published projects on Digivated.">
   <section class="creator-public creator-public--v2" aria-labelledby="creator-title" data-creator-id="" data-creator-path="">
-    <a class="creator-back" href="/">← The Floor</a>
     <div class="creator-hero">
       <div class="creator-cover" aria-hidden="true"><span></span></div>
       <div class="creator-public-intro">
@@ -58,6 +58,7 @@ import '../styles/pages/people.css';
         <div class="creator-edit-body">
           <fieldset class="creator-edit-fields" data-edit-fields>
             <legend class="sr-only">Your public profile</legend>
+            <ProfileFill id="creator-edit"/>
             <div class="creator-edit-photo">
               <span class="creator-edit-avatar" data-edit-avatar aria-hidden="true"></span>
               <label class="creator-edit-photo-button"><span>Change photo</span><input type="file" accept="image/png,image/jpeg,image/webp" data-edit-photo/></label>

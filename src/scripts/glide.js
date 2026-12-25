@@ -1,0 +1,26 @@
+// The marker behind a chosen tab or filter slides to the next one instead of jumping.
+// Styled in src/styles/floor/motion.css. It only reads which option is on, so each switch keeps its own logic.
+const GROUPS = '.wall-seg,.wall-categories,.dg-forum-sort,.people-filter,.creator-tabs,.press-mode,.rl-sorts,.login-tabs,.creator-connections-tabs,.news-filters';
+const ON = '[aria-pressed=true],[aria-selected=true],[aria-current=page],.active,label:has(input:checked)';
+
+function place(group) {
+  const on = group.querySelector(ON);
+  const box = on?.getBoundingClientRect();
+  if (!box?.width) { delete group.dataset.glide; return; }
+  const frame = group.getBoundingClientRect();
+  group.style.setProperty('--gx', box.left - frame.left - group.clientLeft + group.scrollLeft + 'px');
+  group.style.setProperty('--gy', box.top - frame.top - group.clientTop + 'px');
+  group.style.setProperty('--gw', box.width + 'px');
+  group.style.setProperty('--gh', box.height + 'px');
+  group.dataset.glide = '';
+}
+
+for (const group of document.querySelectorAll(GROUPS)) {
+  const update = () => place(group);
+  update();
+  new MutationObserver(update).observe(group, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-pressed', 'aria-selected', 'aria-current', 'class', 'hidden'] });
+  group.addEventListener('change', update);
+  const size = new ResizeObserver(update);
+  size.observe(group);
+  for (const child of group.children) size.observe(child);
+}

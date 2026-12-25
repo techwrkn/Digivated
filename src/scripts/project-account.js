@@ -1,5 +1,7 @@
 import {profileEditor} from './profile-editor.js';
 import { mountHandleFields } from './handle-fields.js';
+import { profileAssist } from './profile-assist.js';
+import { fitFile } from './fit-image.js';
 import { humanError } from '../lib/human-error.mjs';
 import { celebrate } from './celebrate.js';
 import { accountSession } from './account-session.js';
@@ -397,7 +399,7 @@ if(state){
    }
   }
   const profileForm=document.getElementById('creator-profile-form'),profileStatus=document.getElementById('creator-profile-status'),profileLink=document.getElementById('creator-profile-link');
-  const logoInput=document.getElementById('creator-logo-input'),logoPreview=document.getElementById('creator-logo-preview');let profileSaved=false;
+  const logoInput=document.getElementById('creator-logo-input'),logoPreview=document.getElementById('creator-logo-preview');let profileSaved=false,newPhoto='',savedPhoto='',savedProfile=null;
   const profileHeaders={Authorization:`Bearer ${session.access_token}`};
   const setLogo=(src,name)=>{logoPreview.replaceChildren();if(src){const image=document.createElement('img');image.src=src;image.alt='';logoPreview.append(image);}else logoPreview.textContent=(name||'D').slice(0,1).toUpperCase();updatePreview();};
   // Live preview beside the editor, so makers see their card while typing.
@@ -419,7 +421,14 @@ if(state){
   profileForm?.addEventListener('input',updatePreview);
   const editor=profileForm && profileEditor(profileForm);
   const handleFields=profileForm&&mountHandleFields(profileForm.querySelector('[data-handle-fields]'));
-  const showProfile=async({profile,id})=>{profileSaved=!!profile?.name;profileForm.elements.name.value=profile?.name||'';profileForm.elements.bio.value=profile?.bio||'';profileForm.elements.website.value=profile?.website||'';profileForm.elements.social.value=profile?.social||'';if(handleFields){handleFields.input.value=profile?.handle||'';if(profile?.handle)void handleFields.check();}for(const field of ['headline','location','building','github','linkedin','email'])if(profileForm.elements[field])profileForm.elements[field].value=profile?.[field]||'';profileForm.elements.skills.value=Array.isArray(profile?.skills)?profile.skills.join(', '):'';for(const box of profileForm.querySelectorAll('input[name=openTo]'))box.checked=Array.isArray(profile?.openTo)&&profile.openTo.includes(box.value);editor.load(profile);updatePreview();profileLink.href=profile?.handle?'/@'+profile.handle:'/creator?id='+encodeURIComponent(id);profileLink.hidden=!profile?.name;if(profile?.hasLogo){try{const response=await fetch('/api/creator-profile?logo='+encodeURIComponent(id),{headers:profileHeaders,cache:'no-store',signal:AbortSignal.timeout(8000)});if(response.ok){setLogo(URL.createObjectURL(await response.blob()),profile.name);return;}}catch{}}setLogo('',profile?.name);};
+  const assist=profileForm&&profileAssist(profileForm,{key:'digivated:profile-draft:'+session.user?.id,
+   photo:{get:()=>newPhoto,has:()=>!!savedPhoto,set:src=>{newPhoto=src;setLogo(src||savedPhoto,profileForm.elements.name.value);}},
+   links:{get:()=>editor.links(),set:socialLinks=>editor.load({socialLinks})},
+   repaint:()=>{editor.load({socialLinks:editor.links()});if(handleFields?.input.value)void handleFields.check();openMore();updatePreview();}});
+  // Anything already filled in is never hidden behind "More about you".
+  const more=profileForm?.querySelector('[data-profile-more]');
+  const openMore=()=>{if(more&&['location','building','skills','github','linkedin','email'].some(name=>profileForm.elements[name].value.trim())||editor.links().length)more.open=true;};
+  const showProfile=async({profile,id})=>{savedProfile={profile,id};savedPhoto='';profileSaved=!!profile?.name;profileForm.elements.name.value=profile?.name||'';profileForm.elements.bio.value=profile?.bio||'';profileForm.elements.website.value=profile?.website||'';profileForm.elements.social.value=profile?.social||'';if(handleFields){handleFields.input.value=profile?.handle||'';if(profile?.handle)void handleFields.check();}for(const field of ['headline','location','building','github','linkedin','email'])if(profileForm.elements[field])profileForm.elements[field].value=profile?.[field]||'';profileForm.elements.skills.value=Array.isArray(profile?.skills)?profile.skills.join(', '):'';for(const box of profileForm.querySelectorAll('input[name=openTo]'))box.checked=Array.isArray(profile?.openTo)&&profile.openTo.includes(box.value);editor.load(profile);openMore();updatePreview();profileLink.href=profile?.handle?'/@'+profile.handle:'/creator?id='+encodeURIComponent(id);profileLink.hidden=!profile?.name;if(profile?.hasLogo){try{const response=await fetch('/api/creator-profile?logo='+encodeURIComponent(id),{headers:profileHeaders,cache:'no-store',signal:AbortSignal.timeout(8000)});if(response.ok){savedPhoto=URL.createObjectURL(await response.blob());setLogo(savedPhoto,profile.name);return;}}catch{}}setLogo('',profile?.name);};
   // Maker / Browser: chosen once after signup, switchable from the profile editor.
   const roleChoice=document.getElementById('dash-role-choice'),roleChoiceStatus=document.getElementById('dash-role-status'),roleStatus=document.getElementById('maker-role-status'),browserNote=document.getElementById('dash-browser-note');
   const dashTitle=document.getElementById('dash-title'),dashLede=document.getElementById('dash-lede');
@@ -462,6 +471,7 @@ if(state){
     applyRole(data.role === 'browser' || data.role === 'maker' ? data.role : null);
     profileStatus.textContent = '';
     profileForm.hidden = false;
+    assist.ready(() => void showProfile(savedProfile).then(assist.measure));
    } catch {
     profileStatus.textContent = 'Your profile could not be loaded.';
     retryProfile.hidden = false;
@@ -469,9 +479,25 @@ if(state){
   }
   retryProfile.onclick = loadProfile;
   void loadProfile();
-  const uploadLogo=async file=>{if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>2_000_000)throw Error('Choose a PNG, JPG or WebP under 2 MB.');const image=await createImageBitmap(file),canvas=document.createElement('canvas');canvas.width=canvas.height=256;const context=canvas.getContext('2d');context.clearRect(0,0,256,256);const scale=Math.min(256/image.width,256/image.height),width=image.width*scale,height=image.height*scale;context.drawImage(image,(256-width)/2,(256-height)/2,width,height);image.close();const dataUri=canvas.toDataURL('image/webp',.82);const response=await fetch('/api/creator-profile?action=logo',{method:'POST',headers:{...profileHeaders,'Content-Type':'application/json'},body:JSON.stringify({image:dataUri})}),data=await response.json();if(!response.ok)throw Error(data.error||'Could not upload logo.');setLogo(dataUri,profileForm.elements.name.value);logoInput.value='';document.dispatchEvent(new Event('digivated:profile-logo-updated'));};
-  logoInput.onchange=async()=>{if(!logoInput.files?.[0])return;if(!profileSaved){profileStatus.textContent='Save your profile, then upload your logo.';return;}profileStatus.textContent='Uploading logo…';logoInput.disabled=true;try{await uploadLogo(logoInput.files[0]);profileStatus.textContent='Logo updated.';}catch(error){profileStatus.textContent=humanError(error);}finally{logoInput.disabled=false;}};
-  profileForm.onsubmit=async event=>{event.preventDefault();const button=profileForm.querySelector('button[type=submit]');if(handleFields&&!handleFields.usable()){profileStatus.textContent='Choose a handle that is available, or clear the box to keep your current one.';handleFields.focus();return;}button.disabled=true;profileStatus.textContent='Saving profile…';try{const response=await fetch('/api/creator-profile',{method:'POST',headers:{...profileHeaders,'Content-Type':'application/json'},body:JSON.stringify({socialLinks:editor.links(),name:profileForm.elements.name.value,handle:handleFields?handleFields.handle():'',bio:profileForm.elements.bio.value,website:profileForm.elements.website.value,social:profileForm.elements.social.value,headline:profileForm.elements.headline.value,location:profileForm.elements.location.value,building:profileForm.elements.building.value,skills:profileForm.elements.skills.value,github:profileForm.elements.github.value,linkedin:profileForm.elements.linkedin.value,...(profileForm.elements.email?{email:profileForm.elements.email.value}:{}),openTo:[...profileForm.querySelectorAll('input[name=openTo]:checked')].map(box=>box.value)})}),data=await response.json();if(!response.ok)throw Error(data.error||'Profile could not be saved.');await showProfile(data);if(logoInput.files?.[0])await uploadLogo(logoInput.files[0]);profileStatus.textContent='Profile saved. It’s live on your public profile.';}catch(error){profileStatus.textContent=humanError(error);}finally{button.disabled=false;}};
+  // The photo is shrunk here and shown at once. It is uploaded with the first save, or right away on a saved profile.
+  const uploadLogo=async image=>{
+   const response=await fetch('/api/creator-profile?action=logo',{method:'POST',headers:{...profileHeaders,'Content-Type':'application/json'},body:JSON.stringify({image})}),data=await response.json().catch(()=>({}));
+   if(!response.ok)throw Error(data.error||'Could not upload that photo.');
+   savedPhoto=image;newPhoto='';setLogo(image,profileForm.elements.name.value);
+   document.dispatchEvent(new Event('digivated:profile-logo-updated'));
+  };
+  logoInput.onchange=async()=>{
+   const file=logoInput.files?.[0];if(!file)return;
+   logoInput.disabled=true;
+   try{
+    newPhoto=await fitFile(file);setLogo(newPhoto,profileForm.elements.name.value);
+    assist.keep();assist.measure();
+    if(!profileSaved)profileStatus.textContent='Photo ready. It goes live when you save.';
+    else{profileStatus.textContent='Uploading photo…';await uploadLogo(newPhoto);assist.keep();assist.measure();profileStatus.textContent='Photo updated.';}
+   }catch(error){profileStatus.textContent=humanError(error);}
+   finally{logoInput.disabled=false;logoInput.value='';}
+  };
+  profileForm.onsubmit=async event=>{event.preventDefault();const button=profileForm.querySelector('button[type=submit]');if(handleFields&&!handleFields.usable()){profileStatus.textContent='Choose a handle that is available, or clear the box to keep your current one.';handleFields.focus();return;}button.disabled=true;profileStatus.textContent='Saving profile…';try{const response=await fetch('/api/creator-profile',{method:'POST',headers:{...profileHeaders,'Content-Type':'application/json'},body:JSON.stringify({socialLinks:editor.links(),name:profileForm.elements.name.value,handle:handleFields?handleFields.handle():'',bio:profileForm.elements.bio.value,website:profileForm.elements.website.value,social:profileForm.elements.social.value,headline:profileForm.elements.headline.value,location:profileForm.elements.location.value,building:profileForm.elements.building.value,skills:profileForm.elements.skills.value,github:profileForm.elements.github.value,linkedin:profileForm.elements.linkedin.value,...(profileForm.elements.email?{email:profileForm.elements.email.value}:{}),openTo:[...profileForm.querySelectorAll('input[name=openTo]:checked')].map(box=>box.value)})}),data=await response.json();if(!response.ok)throw Error(data.error||'Profile could not be saved.');await showProfile(data);if(newPhoto)await uploadLogo(newPhoto);assist?.saved();profileStatus.textContent='Profile saved. It’s live on your public profile.';}catch(error){profileStatus.textContent=humanError(error);}finally{button.disabled=false;}};
   const reminder = document.getElementById('return-reminder');
   const reminderToggle = document.getElementById('return-reminder-toggle');
   const reminderStatus = document.getElementById('return-reminder-status');

@@ -1,40 +1,28 @@
-/* Page loader: if a page or navigation is taking longer than a moment, show a small lattice loader over a soft
+/* Page loader: if a page or navigation is taking longer than a moment, show the D over a soft
    backdrop, and fade it out the instant the page is ready. Fast loads never show it. No effect without JS. */
 (() => {
   const SHOW_AFTER = 280, FAILSAFE = 12000;
-  const ring = [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2], [2, 1], [2, 0], [1, 0]];
-  const trail = [1, 0.55, 0.3];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let box = null, timer = 0, wait = 0, fail = 0;
+  let box = null, wait = 0, fail = 0;
 
   function show() {
     if (box || !document.body) return;
     box = document.createElement('div');
     box.setAttribute('aria-hidden', 'true');
     box.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:'+(document.documentElement.getAttribute('data-theme')==='dark'?'rgba(9,9,11,.72)':'rgba(255,255,255,.78)')+';-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);opacity:0;transition:opacity .18s ease;pointer-events:none';
-    const grid = document.createElement('div');
-    grid.style.cssText = 'display:grid;grid-template-columns:repeat(3,9px);gap:4px;color:'+(document.documentElement.getAttribute('data-theme')==='dark'?'#f5f5f6':'#0a0a0b');
-    const cells = [];
-    for (let i = 0; i < 9; i += 1) {
-      const c = document.createElement('span');
-      c.style.cssText = 'width:9px;height:9px;border-radius:50%;background:currentColor;opacity:.15;transition:opacity .14s ease';
-      cells.push(c); grid.append(c);
-    }
-    box.append(grid); document.body.append(box);
+    // The D from the logo, reading while you wait.
+    box.innerHTML = '<svg viewBox="0 2 29.5 26" width="64" style="overflow:visible"><path fill="#2443d8" d="M0 2H16.5A13 13 0 0 1 16.5 28H0Z"/><g fill="#fff"><circle cx="8.7" cy="13.6" r="4.6"/><circle cx="19.5" cy="13.6" r="4.6"/></g><g fill="#0d1117"><circle cx="8.7" cy="13.6" r="2.3"/><circle cx="19.5" cy="13.6" r="2.3"/></g></svg>';
+    document.body.append(box);
     requestAnimationFrame(() => { if (box) box.style.opacity = '1'; });
-    let tick = 0;
-    const paint = () => {
-      cells.forEach((c) => { c.style.opacity = '.15'; });
-      trail.forEach((o, i) => { const [r, k] = ring[(tick - i + 64) % 8]; cells[r * 3 + k].style.opacity = String(o); });
-      tick += 1;
-    };
-    paint();
-    if (!reduce) timer = setInterval(paint, 90);
+    if (!reduce && box.animate) {
+      box.firstChild.lastChild.animate([{ transform: 'translate(-1.9px,.6px)' }, { transform: 'translate(1.9px,.6px)', offset: .7 }, { transform: 'translate(-1.9px,.6px)' }], { duration: 1100, iterations: Infinity, easing: 'ease-in-out' });
+      box.firstChild.animate([{ transform: 'none' }, { transform: 'translateY(-5px)' }, { transform: 'none' }], { duration: 1650, iterations: Infinity, easing: 'ease-in-out' });
+    }
     fail = setTimeout(hide, FAILSAFE);
   }
 
   function hide() {
-    clearTimeout(wait); clearTimeout(fail); clearInterval(timer);
+    clearTimeout(wait); clearTimeout(fail);
     const el = box; box = null;
     if (!el) return;
     el.style.opacity = '0';

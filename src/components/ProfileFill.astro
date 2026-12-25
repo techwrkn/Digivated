@@ -1,0 +1,16 @@
+---
+// The top of every profile form: paste one link and D writes a first version. See src/scripts/profile-assist.js.
+import DEyes from './DEyes.astro';
+const { id } = Astro.props;
+---
+<div class="wall-fill profile-fill" data-profile-fill>
+  <DEyes/>
+  <h3>Paste a link, get a profile</h3>
+  <p>Your site or your product’s. D writes the first version and you fix what’s off.</p>
+  <div class="wall-field-go">
+    <label class="wall-sr" for={id + '-fill'}>Link for D to read</label>
+    <input id={id + '-fill'} type="text" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="500" placeholder="yoursite.com" data-profile-url/>
+    <button class="wall-btn wall-primary" type="button" data-profile-ask>Write it for me</button>
+  </div>
+  <p class="wall-note wall-fill-note" data-profile-note role="status"></p>
+</div>

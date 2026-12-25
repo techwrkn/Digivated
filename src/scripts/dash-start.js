@@ -1,5 +1,5 @@
 // "Get started" checklist on the dashboard. Reads only what the page already shows
-// (project totals, the Floor panel and the header's points count), so it adds no requests.
+// (project totals, the Floor panel, the profile form and the header's points count), so it adds no requests.
 const box = document.getElementById('dash-start');
 const signedIn = document.getElementById('account-signed-in');
 const totals = document.getElementById('launch-totals');
@@ -9,12 +9,13 @@ const KEY = 'digivated:dash-start:hidden';
 if (box && signedIn && totals) {
   const number = node => { const value = Number(String(node?.textContent || '').replace(/[^\d]/g, '')); return Number.isFinite(value) ? value : 0; };
   const dismissed = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } };
+  let profile = 0;
   const update = () => {
     const ready = !signedIn.hidden && !(browserNote && !browserNote.hidden) && !dismissed();
     const wall = name => number(document.querySelector(`[data-wall-stat="${name}"]`));
     const done = {
       launch: number(totals.querySelector('[data-count="total"]')) > 0 || wall('live') + wall('queued') > 0,
-      live: number(totals.querySelector('[data-count="live"]')) > 0 || wall('live') > 0,
+      profile: profile >= 80,
       feedback: number(document.getElementById('header-menu-points')) > 0,
     };
     let count = 0;
@@ -33,6 +34,7 @@ if (box && signedIn && totals) {
     try { localStorage.setItem(KEY, '1'); } catch { /* still hides for this visit */ }
     box.hidden = true;
   });
+  document.addEventListener('digivated:profile-progress', event => { profile = event.detail; update(); });
   const observer = new MutationObserver(update);
   const watch = (node, options) => node && observer.observe(node, options);
   watch(signedIn, { attributes: true, attributeFilter: ['hidden'] });

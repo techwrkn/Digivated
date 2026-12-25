@@ -7,7 +7,7 @@ function apply(pref) {
   root.setAttribute('data-theme', dark ? 'dark' : 'light');
   root.setAttribute('data-theme-pref', pref);
   root.style.colorScheme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#09090b' : '#ffffff');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#09090b' : '#eef0f4');
   for (const button of document.querySelectorAll('[data-theme-value]')) button.setAttribute('aria-checked', String(button.getAttribute('data-theme-value') === pref));
   const label = dark ? 'Switch to light mode' : 'Switch to dark mode';
   for (const toggle of document.querySelectorAll('[data-theme-toggle]')) { toggle.setAttribute('aria-label', label); toggle.title = label; }

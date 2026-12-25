@@ -1,6 +1,8 @@
 ---
 import ProfileInterests from '../components/ProfileInterests.astro';
 import HandleFields from '../components/HandleFields.astro';
+import ProfileFill from '../components/ProfileFill.astro';
+import EditListing from '../components/EditListing.astro';
 import ReputationMark from '../components/ReputationMark.astro';
 import { COMMUNITY_STATUSES } from '../lib/reputation.mjs';
 import UiIcon from '../components/UiIcon.astro';
@@ -44,7 +46,7 @@ import '../styles/pages/account.css';
         <div class="dash-start-head"><h2 id="dash-start-title">Get started</h2><span class="dash-start-count" data-start-count></span><button type="button" class="dash-start-hide" data-start-dismiss aria-label="Hide the getting started checklist"><UiIcon name="close" size={16}/></button></div>
         <ol class="dash-start-steps">
           <li data-start-step="launch"><span class="dash-start-check" aria-hidden="true"><UiIcon name="check" size={14}/></span><span class="dash-start-copy"><a href="/submit">Put your product on The Floor</a><small>Join the free queue, or go live now for $1.</small></span><span class="sr-only" data-start-state>Not done</span></li>
-          <li data-start-step="live"><span class="dash-start-check" aria-hidden="true"><UiIcon name="check" size={14}/></span><span class="dash-start-copy"><a href="/submit">Go live and start moving up</a><small>Free launches go live in queue order, one a day.</small></span><span class="sr-only" data-start-state>Not done</span></li>
+          <li data-start-step="profile"><span class="dash-start-check" aria-hidden="true"><UiIcon name="check" size={14}/></span><span class="dash-start-copy"><a href="/dashboard?tab=profile">Finish your profile</a><small>Paste a link and D writes the first version.</small></span><span class="sr-only" data-start-state>Not done</span></li>
           <li data-start-step="feedback"><span class="dash-start-check" aria-hidden="true"><UiIcon name="check" size={14}/></span><span class="dash-start-copy"><a href="/">Review other products to earn points</a><small>Each verified review adds 2 points to your listing.</small></span><span class="sr-only" data-start-state>Not done</span></li>
         </ol>
       </section>
@@ -98,54 +100,51 @@ import '../styles/pages/account.css';
         <div class="maker-profile-layout">
         <section class="creator-profile-editor fl-card fl-panel-pad" aria-labelledby="creator-profile-title">
           <form id="creator-profile-form" class="fl-form creator-profile-grid" hidden>
-            <fieldset class="maker-profile-group creator-field-wide maker-role-group">
-              <legend><UiIcon name="layers" size={15}/>How you use Digivated</legend>
-              <div class="maker-role-switch" role="radiogroup" aria-label="Member type">
-                <label class="maker-role-option"><input type="radio" name="role" value="maker"/><span><strong>Maker</strong><small>Builds and launches projects</small></span></label>
-                <label class="maker-role-option"><input type="radio" name="role" value="browser"/><span><strong>Browser</strong><small>Explores, gives feedback and joins discussions</small></span></label>
-              </div>
-              <p class="maker-role-status" id="maker-role-status" role="status" aria-live="polite"></p>
-            </fieldset>
+            <ProfileFill id="profile"/>
             <fieldset class="maker-profile-group creator-field-wide">
-              <legend><UiIcon name="profile" size={15}/>Basics</legend>
+              <legend class="sr-only">The essentials</legend>
               <div class="creator-logo-editor">
                 <span class="creator-avatar" id="creator-logo-preview" aria-hidden="true">D</span>
                 <div class="maker-photo-details">
-                  <label for="creator-logo-input">Profile logo</label>
-                  <small id="creator-logo-help">Square PNG, JPG, or WebP. Up to 2 MB.</small>
+                  <label for="creator-logo-input">Your photo or logo</label>
+                  <small id="creator-logo-help">Any square PNG, JPG or WebP. We resize it for you.</small>
                   <input id="creator-logo-input" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="creator-logo-help"/>
                 </div>
               </div>
               <div class="maker-profile-row">
                 <label>Display name<input name="name" maxlength="60" required placeholder="Your name or studio" autocomplete="nickname"/></label>
-                <label><span class="maker-field-label">Headline <small>Optional</small></span><input name="headline" maxlength="80" placeholder="Founder of Digivated"/></label>
+                <HandleFields id="profile" socials={false}/>
               </div>
-              <HandleFields id="profile" socials={false}/>
-              <label><span class="maker-field-label">Location <small>Optional</small></span><input name="location" maxlength="60" placeholder="Indianapolis, US" autocomplete="address-level2"/></label>
-            </fieldset>
-            <fieldset class="maker-profile-group creator-field-wide">
-              <legend><UiIcon name="comment" size={15}/>About</legend>
+              <label><span class="maker-field-label">Headline <small>One line under your name</small></span><input name="headline" maxlength="80" placeholder="Founder of Digivated"/></label>
               <label><span class="maker-field-label">Short bio <small data-count-for="bio">Up to 240 characters</small></span><textarea name="bio" maxlength="240" rows="3" placeholder="What do you build?"></textarea></label>
-              <label><span class="maker-field-label">Currently building <small>Optional</small></span><input name="building" maxlength="120" placeholder="A launch platform for indie makers"/></label>
-              <label><span class="maker-field-label">Skills <small>Up to 8, separated by commas</small></span><input name="skills" maxlength="240" placeholder="Design, Astro, Supabase, Growth"/></label>
+              <div class="maker-profile-row">
+                <label>Website<input name="website" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="https://your-site.com"/></label>
+                <label>Main social<input name="social" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="https://x.com/yourname"/></label>
+              </div>
             </fieldset>
-            <fieldset class="maker-profile-group creator-field-wide maker-open-to">
-              <legend><UiIcon name="sparkle" size={15}/>Open to</legend>
-              <ProfileInterests/>
-            </fieldset>
-            <fieldset class="maker-profile-group creator-field-wide">
-              <legend><UiIcon name="external" size={15}/>Links</legend>
-              <div class="maker-profile-row">
-                <label><span class="maker-field-label">Website <small>Optional</small></span><input name="website" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="https://your-site.com"/></label>
-                <label><span class="maker-field-label">Primary social <small>Optional</small></span><input name="social" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="https://x.com/yourname"/></label>
+            <details class="maker-profile-more" data-profile-more>
+              <summary>More about you <small>Skills, what you’re open to, more links</small></summary>
+              <div class="maker-profile-group">
+                <div class="maker-profile-row">
+                  <label>Location<input name="location" maxlength="60" placeholder="Indianapolis, US" autocomplete="address-level2"/></label>
+                  <label>Currently building<input name="building" maxlength="120" placeholder="A launch platform for indie makers"/></label>
+                </div>
+                <label><span class="maker-field-label">Skills <small>Up to 8, separated by commas</small></span><input name="skills" maxlength="240" placeholder="Design, Astro, Supabase, Growth"/></label>
+                <fieldset class="maker-open-to"><legend>Open to</legend><ProfileInterests/></fieldset>
+                <div class="maker-profile-row">
+                  <label>GitHub<input name="github" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="https://github.com/yourname"/></label>
+                  <label>LinkedIn<input name="linkedin" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="https://linkedin.com/in/yourname"/></label>
+                </div>
+                <label><span class="maker-field-label">Contact email <small>Shown on your profile</small></span><input name="email" type="email" maxlength="120" autocomplete="email" placeholder="hello@yourproduct.com"/></label>
               </div>
-              <div class="maker-profile-row">
-                <label><span class="maker-field-label">GitHub <small>Optional</small></span><input name="github" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="https://github.com/yourname"/></label>
-                <label><span class="maker-field-label">LinkedIn <small>Optional</small></span><input name="linkedin" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="https://linkedin.com/in/yourname"/></label>
+            </details>
+            <fieldset class="maker-role-group">
+              <legend>How you use Digivated</legend>
+              <div class="maker-role-switch" role="radiogroup" aria-label="Member type">
+                <label class="maker-role-option"><input type="radio" name="role" value="maker"/><span><strong>Maker</strong><small>Builds and launches projects</small></span></label>
+                <label class="maker-role-option"><input type="radio" name="role" value="browser"/><span><strong>Browser</strong><small>Explores and gives feedback</small></span></label>
               </div>
-              <div class="maker-profile-row">
-                <label><span class="maker-field-label">Contact email <small>Optional · shown on your profile</small></span><input name="email" type="email" maxlength="120" autocomplete="email" placeholder="hello@yourproduct.com"/></label>
-              </div>
+              <p class="maker-role-status" id="maker-role-status" role="status" aria-live="polite"></p>
             </fieldset>
             <div class="creator-profile-actions fl-actions creator-field-wide">
               <button class="button primary" type="submit">Save profile</button>
@@ -156,7 +155,7 @@ import '../styles/pages/account.css';
           <button id="creator-profile-retry" class="fl-btn" type="button" hidden>Retry loading profile</button>
         </section>
         <aside class="maker-profile-preview" aria-label="Profile preview" data-profile-preview hidden>
-          <p class="maker-preview-kicker">Preview</p>
+          <div class="profile-meter" data-profile-meter><span class="profile-meter-d" aria-hidden="true"></span><span><strong>Your profile is <b data-meter-value>0%</b> done</strong><button type="button" data-meter-next></button></span></div>
           <div class="maker-preview-card">
             <div class="maker-preview-cover" aria-hidden="true"></div>
             <span class="maker-preview-avatar" data-preview-avatar>D</span>
@@ -229,5 +228,6 @@ import '../styles/pages/account.css';
   <template id="dashboard-status-icons">
     {COMMUNITY_STATUSES.map((tier,index) => <span data-status-name={tier.name}><ReputationMark tier={index} size={24}/></span>)}
   </template>
+  <EditListing/>
   <script>import '../scripts/project-account.js';import '../scripts/dashboard-shell.js';import '../scripts/dash-start.js';import '../scripts/dash-wall.js';</script>
 </Platform>

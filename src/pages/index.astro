@@ -1,123 +1,114 @@
 ---
 import Wall from '../layouts/Wall.astro';
+import DEyes from '../components/DEyes.astro';
+import RankMark from '../components/RankMark.astro';
 
 const filters = [
   ['', 'All'], ['ai', 'AI'], ['developer-tools', 'Developer'],
   ['productivity', 'Productivity'], ['design', 'Design'], ['marketing', 'Marketing'],
   ['business', 'Business'], ['other', 'Other'],
 ];
-const sponsorSlots = Array.from({ length: 10 }, (_, index) => index + 1);
+const ways = [
+  ['earned', 'An upvote or a new visitor from your link', '+1'],
+  ['earned', 'Someone you sent buys a place', '+5'],
+  ['earned', 'Review another product', '+2'],
+  ['bonus', 'Our badge on your site', '+30'],
+  ['daily', 'Always on Today, $3 a month', '+1 a day'],
+  ['bought', 'Buy points', '$0.10 each'],
+];
 ---
-<Wall title="The indie leaderboard" section="wall" wide
+<Wall title="The indie leaderboard" section="wall"
   description="Digivated is the indie leaderboard. List free, go live for $1, and rise with points bought at $0.10 or earned free from reviews, referrals and badges.">
   <section class="wall-hero" aria-labelledby="wall-title">
-    <div class="wall-hero-intro">
-      <div class="wall-pulse" data-pulse>
+    <div class="wall-tile wall-tile-say">
+      <h1 id="wall-title"><span>Launch your product.</span> <span>Climb The Floor.</span></h1>
+      <p>The indie leaderboard. Start free or for $1, then move up with every visitor, upvote and review you earn.</p>
+      <div class="wall-climb" data-climb aria-hidden="true">
+        {[0, 1, 2, 3, 4].map(step => <i style={`--s:${step}`}><b data-climb-rank></b></i>)}
+        <span class="wall-climb-you" data-climb-you style="--s:0"><DEyes/></span>
+      </div>
+    </div>
+    <div class="wall-tile wall-tile-land" data-land-tile>
+      <p data-land-label>Launch now and you land at</p>
+      <RankMark rank="1" data-land-mark aria-hidden="true"/>
+      <span class="wall-land-date" data-land-date aria-hidden="true"></span>
+      <strong class="wall-sr" data-land aria-live="polite">#1</strong>
+    </div>
+    <div class="wall-tile wall-tile-live">
+      <DEyes/>
+      <div data-pulse>
+        <p class="wall-live wall-live-hero" data-wall-live hidden><span class="wall-live-dot" aria-hidden="true"></span><span><b data-site-online>0</b> active now</span><span class="wall-sr"><b data-site-visits>0</b> site visits</span></p>
         <dl class="wall-pulse-grid" aria-label="Floor totals" hidden>
-          <div><dt>projects</dt><dd data-pulse-stat="products">—</dd></div>
-          <div><dt>clicks</dt><dd data-pulse-stat="clicks">—</dd></div>
+          <div><dt>products</dt><dd data-pulse-stat="products">—</dd></div>
+          <div><dt>clicks sent</dt><dd data-pulse-stat="clicks">—</dd></div>
           <div><dt>points</dt><dd data-pulse-stat="points">—</dd></div>
         </dl>
-        <p class="wall-pulse-note" data-pulse-listed>Loading leaderboard totals…</p>
+        <p class="wall-pulse-note" data-pulse-listed>Counting the board…</p>
       </div>
-      <h1 id="wall-title">The indie leaderboard.<span>Earn your spot, <em>or speed it up.</em></span></h1>
-      <p class="wall-hero-description">A public ranking of independent products. List for <b class="wall-c-free">free</b> and earn your place, or buy points at <b class="wall-c-bought">$0.10 = 1 point</b>. Every visitor your link brings adds <b class="wall-c-earned">+1</b>, or <b class="wall-c-earned">+5</b> if they buy a place.</p>
-
-      <form class="wall-claim" id="claim" action="/submit" method="get" data-claim novalidate>
-        <div class="wall-claim-top">
-          <fieldset class="wall-launch-modes">
-            <legend class="wall-skip">Launch type</legend>
-            <label><input type="radio" name="launch" value="instant" checked/><span>Paid · from $1</span></label>
-            <label><input type="radio" name="launch" value="free"/><span><b class="wall-c-free">Free</b> · <i data-free-label>queue</i></span></label>
-          </fieldset>
-          <p class="wall-claim-hint" data-launch-summary>Live today with 10 permanent points and a dofollow link.</p>
-        </div>
-
-        <div class="wall-calc" data-calc>
-          <div class="wall-calc-pay">
-            <span class="wall-calc-label">You pay</span>
-            <button type="button" class="wall-step" data-step="-1" aria-label="Pay less">−</button>
-            <output class="wall-calc-amount" data-amount aria-live="polite">$1.00</output>
-            <button type="button" class="wall-step" data-step="1" aria-label="Pay more">+</button>
-          </div>
-          <p class="wall-calc-land"><span>you land</span> <strong data-land>#1</strong></p>
-        </div>
-        <div class="wall-presets" data-presets role="group" aria-label="Price to reach a rank"></div>
-
-        <input type="hidden" name="boost" value="" data-boost-field disabled/>
-        <div class="wall-launch-field">
-          <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.75 10h14.5M10 2.75c2 2.1 3 4.5 3 7.25s-1 5.15-3 7.25c-2-2.1-3-4.5-3-7.25s1-5.15 3-7.25Z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-          <label class="wall-skip" for="wall-launch-url">Product website</label>
-          <input id="wall-launch-url" name="url" type="url" autocomplete="url" maxlength="1024" placeholder="yourproduct.com" inputmode="url"/>
-          <button type="submit" class="wall-btn wall-primary wall-claim-cta" data-launch-cta>Claim for $1</button>
-        </div>
-        <p class="wall-claim-foot" data-claim-foot>Paid places start at $1 and points never expire. <b class="wall-c-free">Free</b> listing is always available.</p>
-      </form>
-      <p class="wall-live wall-live-hero" data-wall-live hidden><span class="wall-live-dot" aria-hidden="true"></span><span><b data-site-online>0</b> active now</span><span class="wall-live-sep" aria-hidden="true">·</span><span><b data-site-visits>0</b> site visits</span></p>
     </div>
 
-    <aside class="wall-mini" aria-labelledby="wall-mini-title">
-      <span class="wall-mini-tag" aria-hidden="true">+30 pts for a site badge</span>
-      <div class="wall-mini-card">
-        <header class="wall-mini-head">
-          <h2 id="wall-mini-title"><span class="wall-live-dot" aria-hidden="true"></span>The Floor</h2>
-          <span data-mini-caption>how ranks move</span>
-        </header>
-        <p class="wall-mini-lead"><b>Share your link.</b> Each visitor it brings is +1, and +5 if they make a purchase.</p>
-        <ol class="wall-mini-list" data-mini-list>
-          {[1, 2, 3, 4, 5].map(n => <li class="wall-mini-row is-skeleton" aria-hidden="true"><span class="wall-mini-rank">#{n}</span><span class="wall-icon"></span><span class="wall-mini-body"><i></i><i></i></span></li>)}
-        </ol>
-        <ol class="wall-mini-steps">
-          <li><span>1</span><b>List it, even free</b><small>$0 or $1 live today</small></li>
-          <li class="is-active"><span>2</span><b>Share your link</b><small><em class="wall-c-earned">+1</em> per visitor, +5 if one buys</small></li>
-          <li><span>3</span><b>Reach #1</b><small><em class="wall-c-bought">1 pt</em> per $0.10, never expires</small></li>
-        </ol>
+    <form class="wall-tile wall-claim" id="claim" action="/submit" method="get" data-claim novalidate>
+      <div class="wall-claim-top">
+        <fieldset class="wall-seg wall-launch-modes">
+          <legend class="wall-sr">Launch type</legend>
+          <label><input type="radio" name="launch" value="instant" checked/><span>Live today</span></label>
+          <label><input type="radio" name="launch" value="free"/><span><b class="wall-c-free">Free</b> <i data-free-label>queue</i></span></label>
+        </fieldset>
+        <p class="wall-claim-hint" data-launch-summary>10 permanent points and a dofollow link.</p>
       </div>
-    </aside>
+      <input type="hidden" name="boost" value="" data-boost-field disabled/>
+      <div class="wall-field-go wall-launch-field">
+        <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.75 10h14.5M10 2.75c2 2.1 3 4.5 3 7.25s-1 5.15-3 7.25c-2-2.1-3-4.5-3-7.25s1-5.15 3-7.25Z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        <label class="wall-sr" for="wall-launch-url">Product website</label>
+        <input id="wall-launch-url" name="url" type="url" autocomplete="url" maxlength="1024" placeholder="yourproduct.com" inputmode="url"/>
+        <button type="submit" class="wall-btn wall-primary wall-claim-cta" data-launch-cta>Launch for $1</button>
+      </div>
+      <div class="wall-claim-foot-row">
+        <div class="wall-calc" data-calc>
+          <button type="button" class="wall-step" data-step="-1" aria-label="Pay less">−</button>
+          <output class="wall-calc-amount" data-amount aria-live="polite">$1.00</output>
+          <button type="button" class="wall-step" data-step="1" aria-label="Pay more">+</button>
+          <div class="wall-presets" data-presets role="group" aria-label="Price to reach a rank"></div>
+        </div>
+        <p class="wall-claim-foot" data-claim-foot><b class="wall-c-free">Free</b> listing is always available.</p>
+      </div>
+    </form>
   </section>
 
-  <section class="wall-sponsors" aria-labelledby="sponsors-title">
-    <header>
-      <h2 id="sponsors-title">Sponsors <span class="wall-ad">AD</span></h2>
-      <button class="wall-link-btn" type="button" data-sponsor>Advertise from $3/week</button>
-    </header>
-    <div class="wall-sponsor-grid" data-sponsors>
-      {sponsorSlots.map(slot => <button type="button" class="wall-sponsor-slot is-open" data-sponsor-slot={slot}><span aria-hidden="true">+</span>Your ad here</button>)}
-    </div>
+  <section class="wall-sponsors" aria-label="Sponsors">
+    <div class="wall-sponsor-grid" data-sponsors></div>
+    <button class="wall-sponsor-open" type="button" data-sponsor><span aria-hidden="true">+</span><b>Your product here</b><small data-sponsor-left>Sponsor spot, $3 a week</small></button>
   </section>
 
   <div class="wall-column">
-    <details class="wall-streak">
-      <summary>
-        <span class="wall-streak-icon" aria-hidden="true">
-          <svg viewBox="0 0 20 20" width="16" height="16"><path d="M10.6 2.2c.4 2.6-.6 4.1-1.9 5.4-1.2 1.2-2.4 2.4-2.4 4.6A3.7 3.7 0 0 0 10 16a3.8 3.8 0 0 0 3.9-3.9c0-1.2-.4-2-.9-2.8.9.3 1.8 1 2.3 1.9.4.7.6 1.5.6 2.4A5.9 5.9 0 0 1 10 19.4a5.9 5.9 0 0 1-5.9-5.8c0-3.1 1.8-5 3.2-6.4 1.4-1.4 2.6-2.7 3.3-5Z" fill="currentColor"/></svg>
-        </span>
-        <strong>30-Day Discovery Streak</strong>
-        <span class="wall-streak-progress" data-streak-progress>5 products a day · bonus points</span>
-      </summary>
-      <div class="wall-streak-body" data-streak-body><a href="/login">Sign in to get today’s five products →</a></div>
-    </details>
-
     <section class="wall-board" id="leaderboard" aria-labelledby="leaderboard-title">
-      <h2 id="leaderboard-title" class="wall-skip">Leaderboard</h2>
-      <div class="wall-switch" role="group" aria-label="Ranking period">
-        <button type="button" data-mode="all" aria-pressed="true">
-          <span class="wall-switch-icon" aria-hidden="true"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M6 3.5h8v3.2a4 4 0 0 1-8 0V3.5Zm0 1.3H3.5v1.4A2.6 2.6 0 0 0 6 8.8m8-4H16.5v1.4A2.6 2.6 0 0 1 14 8.8M10 10.7v3.3m-3 2.5h6M8 14h4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <span><strong>All-time</strong><small data-all-caption>Ranked by total points</small></span>
-        </button>
-        <button type="button" data-mode="today" aria-pressed="false">
-          <span class="wall-switch-icon" aria-hidden="true"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M11.2 2.5 4.6 11h5l-1 6.5 6.8-8.6h-5l.8-6.4Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></span>
-          <span><strong>Today <em class="wall-live-pill">LIVE</em></strong><small>resets in <span data-countdown>00:00:00</span><span data-today-caption></span></small></span>
-        </button>
-      </div>
+      <header class="wall-board-head">
+        <div><h2 id="leaderboard-title">The Floor</h2><p><span data-all-caption>Ranked by total points</span><span data-today-caption hidden>Points gained today. Resets in <span data-countdown>00:00:00</span><span data-today-price></span></span></p></div>
+        <div class="wall-seg" role="group" aria-label="Ranking period">
+          <button type="button" data-mode="all" aria-pressed="true">All-time</button>
+          <button type="button" data-mode="today" aria-pressed="false"><span class="wall-live-dot" aria-hidden="true"></span>Today</button>
+        </div>
+      </header>
       <div class="wall-categories" role="group" aria-label="Filter by category">
         {filters.map(([value, label]) => <button type="button" data-category={value} aria-pressed={value === '' ? 'true' : 'false'}>{label}</button>)}
       </div>
-
       <p class="wall-board-note" data-board-status role="status">Loading the leaderboard…</p>
       <ol class="wall-list wall-rows" data-leaderboard></ol>
       <button class="wall-btn wall-more" type="button" data-more hidden>Show more</button>
     </section>
+
+    <aside class="wall-rail" aria-label="More on The Floor">
+      <section class="wall-streak" aria-labelledby="streak-title">
+        <h2 id="streak-title">Daily five</h2>
+        <p class="wall-streak-progress" data-streak-progress>Visit five products a day. Finish 30 days for bonus points.</p>
+        <div class="wall-streak-body" data-streak-body><a class="wall-btn" href="/login?next=/">Sign in to start</a></div>
+      </section>
+      <section class="wall-ways" aria-labelledby="ways-title">
+        <h2 id="ways-title">Ways to move up</h2>
+        <ul>{ways.map(([tone, label, gain]) => <li><i class={`wall-swatch is-${tone}`} aria-hidden="true"></i><span>{label}</span><b>{gain}</b></li>)}</ul>
+        <a href="/pricing">Pricing and rules</a>
+      </section>
+    </aside>
   </div>
 
   <dialog class="wall-dialog" id="wall-action" aria-labelledby="wall-action-title"><div class="wall-dialog-head"><h2 id="wall-action-title" data-action-title></h2><form method="dialog"><button class="wall-close" aria-label="Close">×</button></form></div><div class="wall-dialog-body" data-action-body></div><p class="wall-note" data-action-message role="status"></p></dialog>

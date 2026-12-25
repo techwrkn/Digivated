@@ -30,6 +30,7 @@ import { makeReturnEmailHandler } from './return-emails.mjs';
 import { makeSiteActivityHandler } from './site-activity.mjs';
 import { makeBadgeHandler } from './badge.mjs';
 import { makeWallPageHandler, wallTarget } from './wall-page.mjs';
+import { makeHelperHandler } from './helper.mjs';
 
 // Share one deployment entry point; each handler retains its validation and response.
 // Carousel routes stay on this router so the deployment does not add a serverless function.
@@ -69,6 +70,7 @@ export function defaultPublicHandlers(overrides = {}) {
     notifications: makeNotificationsHandler(),
     'return-emails': makeReturnEmailHandler(),
     badge: makeBadgeHandler(),
+    helper: makeHelperHandler(),
     'wall-page': makeWallPageHandler(),
     ...overrides,
   };

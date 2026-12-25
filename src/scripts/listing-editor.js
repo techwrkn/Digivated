@@ -1,0 +1,103 @@
+import { api, busy, domain, el, icon } from './v2-common.js';
+import { askD } from './helper.js';
+import { fitFile } from './fit-image.js';
+import { keepDraft } from './keep-draft.js';
+
+const dialog = document.querySelector('[data-listing-editor]');
+const find = name => dialog.querySelector('[data-editor-' + name + ']');
+const form = dialog && find('form');
+let item, logo = '', draft, done, undo = null;
+
+const fields = () => ({ tagline: form.elements.tagline.value.trim(), description: form.elements.description.value.trim(), category: form.elements.category.value });
+const say = (text, ...more) => find('note').replaceChildren(text, ...more);
+
+function paint() {
+  const frame = find('logo');
+  if (logo) frame.replaceChildren(el('img', { src: logo, alt: '' }));
+  else frame.replaceChildren(...icon(item.name, item.logo_url).childNodes);
+  const left = 130 - form.elements.tagline.value.length;
+  find('count').textContent = left < 40 ? left + ' left' : '';
+}
+
+function write({ tagline, description, category }) {
+  form.elements.tagline.value = tagline || '';
+  form.elements.description.value = description || '';
+  form.elements.category.value = category || 'other';
+}
+
+const changed = () => Boolean(logo) || JSON.stringify(fields()) !== JSON.stringify({ tagline: (item.tagline || '').trim(), description: (item.description || '').trim(), category: item.category_slug || 'other' });
+
+/** Opens the editor on one of the signed-in maker's own listings. `onSaved` gets the new values. */
+export function editListing(listing, onSaved) {
+  item = listing;
+  done = onSaved;
+  logo = '';
+  undo = null;
+  find('name').textContent = item.name;
+  find('url').textContent = domain(item.url);
+  write({ tagline: item.tagline, description: item.description, category: item.category_slug });
+  const key = 'digivated:listing-edit:' + item.id;
+  // One form serves every listing, so the previous listing's draft must stop listening first.
+  draft?.pause();
+  draft = keepDraft(form, key, { extra: () => ({ logo }), onKept: () => { if (changed()) say('Kept on this device. Save to publish.'); } });
+  const extra = draft.restore();
+  if (extra?.logo) logo = extra.logo;
+  const unsaved = Boolean(extra) && changed();
+  if (extra && !unsaved) draft.clear();
+  find('kept').hidden = !unsaved;
+  say('');
+  paint();
+  dialog.showModal();
+  form.elements.tagline.focus();
+}
+
+if (dialog) {
+  form.addEventListener('input', paint);
+  find('discard').addEventListener('click', () => {
+    draft.clear();
+    logo = '';
+    write({ tagline: item.tagline, description: item.description, category: item.category_slug });
+    find('kept').hidden = true;
+    say('');
+    paint();
+  });
+  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener('close', () => { if (changed()) draft.save(); else draft.clear(); });
+  find('file').addEventListener('change', async event => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try { logo = await fitFile(file); draft.save(); paint(); }
+    catch (error) { say(error.message); }
+    event.target.value = '';
+  });
+  find('ask').addEventListener('click', async event => {
+    const button = event.currentTarget, target = item;
+    button.disabled = true;
+    dialog.classList.add('is-reading');
+    say('Reading ' + domain(item.url) + '…');
+    try {
+      const fresh = await askD('listing', item.url);
+      if (item !== target) return;
+      undo = fields();
+      write({ tagline: fresh.tagline || undo.tagline, description: fresh.description || undo.description, category: undo.category });
+      paint();
+      draft.save();
+      say(fresh.ai ? 'Written by AI from your page. Check it, then save. ' : 'Taken from your page. Check it, then save. ',
+        el('button', { type: 'button', class: 'wall-text-btn', onclick: () => { write(undo); paint(); draft.save(); say(''); } }, 'Undo'));
+    } catch (error) { say(error.message); }
+    finally { button.disabled = false; dialog.classList.remove('is-reading'); }
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!form.elements.tagline.value.trim()) { say('Add a tagline first.'); form.elements.tagline.focus(); return; }
+    if (!changed()) { dialog.close(); return; }
+    void busy(form.querySelector('[type=submit]'), find('note'), async () => {
+      const { listing } = await api('/api/listings', { auth: true, body: { edit: item.id, ...fields(), ...(logo ? { logoImage: logo } : {}) } });
+      item = { ...item, ...listing };
+      logo = '';
+      draft.clear();
+      dialog.close();
+      done?.(item);
+    });
+  });
+}

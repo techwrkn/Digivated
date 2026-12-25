@@ -1,4 +1,5 @@
 import {profileEditor} from './profile-editor.js';
+import {profileAssist} from './profile-assist.js';
 import { humanError } from '../lib/human-error.mjs';
 import {accountSession} from './account-session.js';
 import {paintMakerBadges} from './maker-badges-view.js';
@@ -155,6 +156,11 @@ else (async()=>{
    const paintPhoto=src=>{photo.replaceChildren();if(src){const image=document.createElement('img');image.src=src;image.alt='';photo.append(image);}else photo.textContent=(form.elements.name.value.trim()||profile.name||'D').slice(0,1).toUpperCase();};
    const fill=p=>{setTimeout(()=>paintLinkIcons());for(const name of names)form.elements[name].value=name==='skills'?(Array.isArray(p.skills)?p.skills.join(', '):''):String(p[name]||'');for(const box of form.querySelectorAll('input[name=openTo]'))box.checked=Array.isArray(p.openTo)&&p.openTo.includes(box.value);count.textContent=`${form.elements.bio.value.length}/240`;editor.load(p);};
    const say=message=>{editStatus.textContent=message||'';};
+   const assist=profileAssist(form,{key:'digivated:profile-draft:'+id,
+    photo:{get:()=>newPhoto,has:()=>!!currentPhoto,set:src=>{newPhoto=src;paintPhoto(src||currentPhoto);}},
+    links:{get:()=>editor.links(),set:socialLinks=>editor.load({socialLinks})},
+    repaint:()=>{editor.load({socialLinks:editor.links()});paintLinkIcons();count.textContent=`${form.elements.bio.value.length}/240`;}});
+   const show=()=>{newPhoto='';fill(saved);paintPhoto(currentPhoto);snapshot=values();fields.disabled=false;save.disabled=false;assist.ready(()=>fill(saved));};
    // Each link field shows the brand it points to as you type (X, Threads, GitHub…), or a globe / mail mark.
    const paintLinkIcons=()=>{for(const slot of form.querySelectorAll('[data-edit-link-icon]')){const name=slot.dataset.editLinkIcon,value=form.elements[name]?.value||'';slot.innerHTML=linkIconSvg(name,name==='email'?value:link(value),18);slot.classList.toggle('is-brand',!!(name!=='email'&&value&&brandFor(link(value))));}};
    for(const slot of form.querySelectorAll('[data-edit-link-icon]'))form.elements[slot.dataset.editLinkIcon]?.addEventListener('input',paintLinkIcons);
@@ -165,17 +171,17 @@ else (async()=>{
     try{
      const response=await fetch('/api/creator-profile',{headers,cache:'no-store',signal:AbortSignal.timeout(10000)}),reply=await response.json().catch(()=>({}));
      if(!response.ok)throw Error(reply.error||'Your profile could not be loaded.');
-     saved=reply.profile||{};fill(saved);paintPhoto(currentPhoto);snapshot=values();say('');fields.disabled=false;save.disabled=false;
+     saved=reply.profile||{};say('');show();
     }catch(error){say(humanError(error));}
    };
    const openEditor=()=>{
     newPhoto='';photoInput.value='';say('');
     if(typeof dialog.showModal==='function'){if(!dialog.open)dialog.showModal();}else dialog.setAttribute('open','');
-    if(saved){fill(saved);paintPhoto(currentPhoto);snapshot=values();fields.disabled=false;save.disabled=false;}
+    if(saved)show();
     else void load();
    };
-   // Closing with unsaved changes asks first, like the big apps do.
-   const leave=()=>!saved||busy?!busy:values()===snapshot||confirm('Discard your changes?');
+   // Closing never loses anything: unsaved changes are kept and come back the next time this opens.
+   const leave=()=>{if(busy)return false;if(saved){if(values()===snapshot)assist.saved();else assist.keep();}return true;};
    const closeEditor=()=>{if(!leave())return;dialog.close?.();if(dialog.hasAttribute('open')&&!dialog.close)dialog.removeAttribute('open');};
    openButton.onclick=openEditor;
    form.querySelector('[data-edit-close]').onclick=closeEditor;
@@ -190,7 +196,7 @@ else (async()=>{
     context.drawImage(image,(image.width-side)/2,(image.height-side)/2,side,side,0,0,256,256);image.close?.();
     return canvas.toDataURL('image/webp',.85);
    };
-   photoInput.onchange=async()=>{const file=photoInput.files?.[0];if(!file)return;try{newPhoto=await squarePhoto(file);paintPhoto(newPhoto);say('');}catch(error){newPhoto='';photoInput.value='';paintPhoto(currentPhoto);say(humanError(error));}};
+   photoInput.onchange=async()=>{const file=photoInput.files?.[0];if(!file)return;try{newPhoto=await squarePhoto(file);paintPhoto(newPhoto);assist.keep();say('');}catch(error){newPhoto='';photoInput.value='';paintPhoto(currentPhoto);say(humanError(error));}};
    const link=value=>{const text=String(value||'').trim();return !text||/^[a-z][a-z0-9+.-]*:\/\//i.test(text)?text:/^[^\s/]+\.[^\s]+/.test(text)?'https://'+text:text;};
    form.onsubmit=async event=>{
     event.preventDefault();if(busy||!saved)return;
@@ -211,6 +217,7 @@ else (async()=>{
       for(const face of document.querySelectorAll('.creator-post-avatar')){const image=document.createElement('img');image.src=currentPhoto;image.alt='';showAvatar(face,image);}
       document.dispatchEvent(new Event('digivated:profile-logo-updated'));
      }
+     assist.saved();
      // A new name means a new profile address; the server sends the page to it.
      if(saved.name!==profile.name){busy=false;location.replace('/creator?id='+encodeURIComponent(id));return;}
      const fresh=await fetch('/api/creator-profile?id='+encodeURIComponent(id),{headers,cache:'no-store',signal:AbortSignal.timeout(10000)}).then(r=>r.ok?r.json():null).catch(()=>null);

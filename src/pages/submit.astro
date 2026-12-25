@@ -1,10 +1,68 @@
 ---
 import Wall from '../layouts/Wall.astro';
+import PageHead from '../components/PageHead.astro';
+import DEyes from '../components/DEyes.astro';
+import RankMark from '../components/RankMark.astro';
 import HandleFields from '../components/HandleFields.astro';
+import EditListing from '../components/EditListing.astro';
 ---
 <Wall title="Submit your product to The Floor" description="Put your product on The Floor. List it free in the launch queue, or go live today for $1 with 10 permanent points and a dofollow link.">
-  <header class="wall-page-title"><a href="/">← The Floor</a><h1>Take a spot<span>.</span></h1><p>List your product free, or go live today for $1 with 10 permanent points and a dofollow link.</p></header>
-  <p class="wall-plan" data-climb-plan hidden></p>
+  <PageHead title="Launch your product">Paste your link, check what it says, choose a day. That’s it.</PageHead>
+  <p data-submit-access role="status" class="wall-note">Checking your account…</p>
+  <a class="wall-btn wall-primary" href="/login?next=%2Fsubmit" data-submit-login hidden style="width:max-content">Sign in or create an account</a>
+  <noscript><a href="/login?next=%2Fsubmit">Sign in or create an account to submit</a></noscript>
+  <div class="wall-launch" data-submit-stage hidden>
+    <aside class="wall-launch-side" aria-label="Preview">
+      <div class="wall-land-card is-date" data-land-tile>
+        <p data-land-label>Goes live on</p>
+        <RankMark rank="1" data-land-mark aria-hidden="true"/>
+        <span class="wall-land-date" data-land-date>the next open day</span>
+        <strong class="wall-sr" data-land></strong>
+      </div>
+      <div class="wall-live-row">
+        <span class="wall-icon" data-preview-logo aria-hidden="true">?</span>
+        <div><b data-preview-name>Your product</b><p data-preview-tagline>What it does, in one line.</p><small data-preview-category>AI</small></div>
+      </div>
+      <p class="wall-side-note">This is how it will look on The Floor.</p>
+    </aside>
+    <section class="wall-fill" aria-labelledby="fill-title" data-fill>
+      <DEyes/>
+      <h2 id="fill-title">Start with your link</h2>
+      <p>D reads your site and fills in the rest. You can change every word.</p>
+      <div class="wall-field-go">
+        <label class="wall-sr" for="submit-url">Website URL</label>
+        <input id="submit-url" name="url" type="url" form="submit-form" required maxlength="1024" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="yourproduct.com"/>
+        <button class="wall-btn wall-primary" type="button" data-fill-go>Fill it in for me</button>
+      </div>
+      <p class="wall-note wall-fill-note" data-fill-note role="status"></p>
+    </section>
+    <form class="wall-form wall-launch-form" id="submit-form" data-submit-form hidden>
+      <div class="wall-pair">
+        <label>Product name<input name="name" required maxlength="70" autocomplete="organization"/></label>
+        <label>Category<select name="category"><option value="ai">AI</option><option value="developer-tools">Developer tools</option><option value="productivity">Productivity</option><option value="design">Design</option><option value="marketing">Marketing</option><option value="business">Business</option><option value="other">Other</option></select></label>
+      </div>
+      <label><span>Tagline <span class="wall-count" data-count="tagline"></span></span><input name="tagline" required maxlength="130" placeholder="What does it do, and for whom?"/></label>
+      <div class="wall-logo-field">
+        <span class="wall-icon wall-logo-preview" data-logo-preview aria-hidden="true">+</span>
+        <label><span>Logo <small>Square PNG, JPG or WebP</small></span><input name="logoFile" type="file" accept="image/png,image/jpeg,image/webp" required data-logo-input/></label>
+      </div>
+      <label><span>Description <small>Optional</small></span><textarea name="description" rows="4" maxlength="4000"></textarea></label>
+      <fieldset class="wall-options">
+        <legend>When should it go live?</legend>
+        <label><input type="radio" name="launch" value="free" checked/><span><b>Free</b><small><span data-queue-date>On the next open day.</span> Stays up for 30 days.</small></span><strong>$0</strong></label>
+        <label><input type="radio" name="launch" value="instant"/><span><b>Today</b><small>10 permanent points, a dofollow link, no expiry.</small></span><strong>$1</strong></label>
+      </fieldset>
+      <p class="wall-plan" data-climb-plan hidden style="margin:0"></p>
+      <div class="wall-form-actions"><button class="wall-btn wall-primary wall-submit-cta" type="submit">Join the free queue</button><p class="wall-kept" data-draft-kept hidden>Kept on this device. <button type="button" class="wall-text-btn" data-draft-clear>Start over</button></p></div>
+      <p class="wall-note" data-submit-message role="status"></p>
+    </form>
+    <section class="wall-done" data-done tabindex="-1" aria-labelledby="done-title" hidden>
+      <DEyes/>
+      <h2 id="done-title" data-done-title></h2>
+      <p>You’ll get an email when it’s live. Until then, get people ready.</p>
+      <div class="wall-form-actions"><button class="wall-btn wall-primary" type="button" data-done-posts>Write my launch posts</button><a class="wall-btn" href="/dashboard?tab=profile">Finish my profile</a><button class="wall-text-btn" type="button" data-done-more>Launch another</button></div>
+    </section>
+  </div>
   <section class="wall-section wall-handle-card" data-claim-profile aria-labelledby="claim-title" hidden>
     <h2 id="claim-title">Claim your @handle</h2>
     <p>Your @ appears next to your products on The Floor and opens your maker profile.</p>
@@ -14,27 +72,7 @@ import HandleFields from '../components/HandleFields.astro';
       <p class="wall-note" data-claim-message role="status"></p>
     </form>
   </section>
-  <p data-submit-access role="status">Checking your account…</p>
-  <a href="/login?next=%2Fsubmit" data-submit-login hidden>Sign in or create an account</a>
-  <noscript><a href="/login?next=%2Fsubmit">Sign in or create an account to submit</a></noscript>
-  <form class="wall-form wall-section" data-submit-form hidden>
-    <label>Product name<input name="name" required maxlength="70" autocomplete="organization"/></label>
-    <label>Tagline<input name="tagline" required maxlength="130" placeholder="What does it do in one line?"/></label>
-    <label>Website URL<input name="url" type="url" required placeholder="https://yourproduct.com"/></label>
-    <div class="wall-logo-field">
-      <span class="wall-icon wall-logo-preview" data-logo-preview aria-hidden="true">+</span>
-      <label>Logo <small>PNG, JPG or WebP · square works best</small><input name="logoFile" type="file" accept="image/png,image/jpeg,image/webp" required data-logo-input/></label>
-    </div>
-    <label>Category<select name="category"><option value="ai">AI</option><option value="developer-tools">Developer tools</option><option value="productivity">Productivity</option><option value="design">Design</option><option value="marketing">Marketing</option><option value="business">Business</option><option value="other">Other</option></select></label>
-    <label>Description <small>Optional</small><textarea name="description" rows="5" maxlength="4000"></textarea></label>
-    <fieldset class="wall-options">
-      <legend>Choose how to launch</legend>
-      <label><input type="radio" name="launch" value="free" checked/><span><b>Free launch queue</b><small><span data-queue-date>Launch on the next available date.</span> Free listings expire 30 days after launch.</small></span><strong>Free</strong></label>
-      <label><input type="radio" name="launch" value="instant"/><span><b>Instant Launch</b><small>Launch now with 10 permanent points, a dofollow link and no free expiry.</small></span><strong>$1.00</strong></label>
-    </fieldset>
-    <div class="wall-form-actions"><button class="wall-btn wall-primary wall-submit-cta" type="submit">Join the free queue</button></div>
-    <p data-submit-message role="status"></p>
-  </form>
   <section class="wall-section" aria-labelledby="queued-title" data-listings-section hidden><h2 id="queued-title">Your listings</h2><ul class="wall-list" data-your-listings></ul></section>
+  <EditListing/>
   <script>import '../scripts/v2-submit.js';</script>
 </Wall>

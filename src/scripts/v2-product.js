@@ -1,6 +1,7 @@
 import { presentScore } from './v2-score-motion.js';
 import { upvoteButton } from './v2-upvote.js';
 import { api, busy, copyField, el, icon, number } from './v2-common.js';
+import { editListing } from './listing-editor.js';
 import { showBadgesFor } from './floor-badge-picker.js';
 
 const get = selector => document.querySelector(selector);
@@ -48,6 +49,23 @@ function listingStats(product) {
     el('span', {}, el('b', {}, number(product.outbound_clicks)), Number(product.outbound_clicks) === 1 ? ' click' : ' clicks'));
 }
 
+// What a finished listing has, with the one thing to do for each. Only its owner sees this.
+function showOwner() {
+  const bar = get('[data-owner]');
+  bar.hidden = !item.owned;
+  if (!item.owned) return;
+  const edit = () => editListing(item, saved => { Object.assign(item, saved); void render(); });
+  const steps = [
+    [item.logo_url, 'Logo', edit], [item.description, 'Description', edit],
+    [item.badge_active, 'Badge, +30 points', () => get('#badge').scrollIntoView()],
+  ].filter(([, , go], index) => index < 2 || (item.status === 'active' && go));
+  const left = steps.filter(([done]) => !done).length;
+  get('[data-owner-note]').textContent = left ? left + (left === 1 ? ' thing' : ' things') + ' left to finish it.' : 'Everything is filled in.';
+  get('[data-owner-steps]').replaceChildren(...steps.map(([done, label, go]) => el('li', {},
+    done ? el('span', { class: 'is-done' }, label) : el('button', { type: 'button', onclick: go }, 'Add ' + label.toLowerCase()))));
+  get('[data-owner-edit]').onclick = edit;
+}
+
 let refreshingStats = false;
 async function refreshStats() {
   if (item?.status !== 'active' || refreshingStats || document.hidden) return;
@@ -80,12 +98,15 @@ async function render() {
       item.rank ? listingStats(item) : null,
       item.maker?.url ? el('p', { class: 'wall-product-maker' }, 'Made by ', el('a', { href: item.maker.url }, item.maker.name)) : null));
     status.textContent = item.tagline || '';
+    showOwner();
     if (item.status !== 'active') {
       status.replaceChildren('This listing is still in the free launch queue. ', el('a', { href: '/submit' }, 'Manage your listing →'));
       return;
     }
     get('[data-product-details]').hidden = false;
-    get('[data-description]').textContent = item.description || item.tagline;
+    // The tagline is already under the name; only a real description is worth a second read.
+    get('[data-description]').textContent = item.description || '';
+    get('[data-description]').hidden = !item.description || item.description.trim() === (item.tagline || '').trim();
     get('[data-product-links]').replaceChildren(el('a', { class: 'wall-btn wall-primary', href: item.is_dofollow ? item.url : '/api/ref/' + item.slug,
       target: '_blank', rel: item.is_dofollow ? 'noopener' : 'nofollow noopener',
       onclick: item.is_dofollow ? () => {

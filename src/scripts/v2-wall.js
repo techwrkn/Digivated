@@ -1,4 +1,6 @@
 import { accountData, ago, api, bar, breakdown, busy, buy, domain, el, icon, money, number, price, webUrl } from './v2-common.js';
+import { setRank } from './rank-mark.js';
+import { burst } from './burst.js';
 import { upvoteButton } from './v2-upvote.js';
 
 const get = selector => document.querySelector(selector);
@@ -29,11 +31,10 @@ let previousDay;
 let unlock = null;
 let loadTimer = 0;
 let quote;
-let leaders = [];        // All-time, uncategorised: powers the calculator and the mini wall.
+let leaders = [];        // All-time, uncategorised: powers the calculator.
 let todayLeaders = [];
 let leadersFull = false; // The first page was full, so ranks past it are unknown.
 let boardLive = false;
-let directory = [];
 let boost = 0;
 
 /* ---------- Pricing ---------- */
@@ -63,7 +64,14 @@ function renderCalculator() {
   const rankText = rank ? '#' + number(rank) : '#' + number(scores.length) + '+';
 
   get('[data-amount]').textContent = price(paid);
-  get('[data-land]').textContent = rankText;
+  // Free launches join the queue, so the tile shows the day they go live instead of a rank.
+  const day = !instant() && quote?.date ? formatDay(quote.date) : '';
+  get('[data-land-label]').textContent = instant() ? 'Launch now and you land at' : 'Your free launch goes live on';
+  get('[data-land]').textContent = instant() ? rankText : day || 'the next open day';
+  get('[data-land-tile]').classList.toggle('is-date', !instant());
+  get('[data-land-date]').textContent = day || 'The next open day';
+  if (instant()) setRank(get('[data-land-mark]'), rankText);
+  climb(instant() ? rank : null, instant() ? rankText : '');
   get('[data-step="-1"]').disabled = boost === 0;
 
   const boostField = get('[data-boost-field]');
@@ -85,19 +93,43 @@ function renderCalculator() {
   const summary = get('[data-launch-summary]');
   const foot = get('[data-claim-foot]');
   if (instant()) {
-    cta.textContent = rank && boost ? 'Claim ' + rankText + ' for ' + price(paid) : 'Claim for ' + price(paid);
-    summary.textContent = 'Live today with ' + number(points) + ' permanent points and a dofollow link.';
+    cta.textContent = 'Launch for ' + price(paid);
+    summary.textContent = number(points) + ' permanent points and a dofollow link.';
     foot.replaceChildren(boost
-      ? '$1 launch, then a ' + number(boost) + '-point boost (' + price(boost * 10) + '). Points never expire. '
-      : 'Paid places start at $1 and points never expire. ',
+      ? '$1 launch plus ' + number(boost) + ' points at ' + price(boost * 10) + '. '
+      : '',
       el('b', { class: 'wall-c-free' }, 'Free'), ' listing is always available.');
   } else {
     cta.textContent = 'Join the free queue';
-    summary.textContent = quote?.date ? 'Next free release · ' + formatDay(quote.date) + ' UTC' : 'Launch on the next open day.';
+    summary.textContent = 'Five free launches go live each day.';
     foot.replaceChildren(el('b', { class: 'wall-c-free' }, 'Free'), ' listings are nofollow and stay up for 30 days. Upgrade to $1 anytime.');
   }
   claim.classList.toggle('is-free', !instant());
-  renderMini();
+}
+
+/* The stairs in the hero: the products at the top, and the D standing where this launch would land.
+   Paying more moves it up a step and the products it passes move down one. */
+const climbers = new Map();
+function climb(rank, label) {
+  const stage = get('[data-climb]');
+  const steps = [...stage.querySelectorAll('[data-climb-rank]')];
+  const above = Math.min((rank ?? Infinity) - 1, 4);
+  get('[data-climb-you]').style.setProperty('--s', String(4 - above));
+  const top = leaders.slice(0, 4);
+  steps.forEach((step, index) => {
+    const place = 5 - index;
+    step.textContent = index === 4 - above ? label || 'You' : boardLive && top[place - (place > above ? 2 : 1)] ? '#' + place : '';
+  });
+  for (const [slug, icon] of climbers) if (!top.some(item => item.slug === slug)) { icon.remove(); climbers.delete(slug); }
+  top.forEach((item, index) => {
+    if (!climbers.has(item.slug)) {
+      const mark = icon(item.name, item.logo_url);
+      mark.classList.add('wall-climber');
+      climbers.set(item.slug, mark);
+      stage.append(mark);
+    }
+    climbers.get(item.slug).style.setProperty('--s', String(4 - index - (index >= above ? 1 : 0)));
+  });
 }
 
 function formatDay(date) {
@@ -147,7 +179,6 @@ function openFreeQueue() {
     update(result);
   }).catch(() => { if (!quote?.date) update(null); });
 }
-claim.addEventListener('input', event => { if (event.target.name === 'url') renderMini(); });
 for (const button of document.querySelectorAll('[data-step]')) {
   button.addEventListener('click', () => {
     const direction = Number(button.dataset.step);
@@ -166,49 +197,6 @@ claim.addEventListener('submit', event => {
     field.reportValidity();
   }
 });
-
-/* ---------- Hero: the mini wall ---------- */
-
-function typedDomain() {
-  const raw = claim.elements.url.value.trim();
-  return (raw && (domain(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw) || raw)) || 'yourproduct.com';
-}
-
-function renderMini() {
-  const target = get('[data-mini-list]');
-  const points = LAUNCH_POINTS + (instant() ? boost : 0);
-  const ghost = rank => el('li', { class: 'wall-mini-row is-ghost' },
-    el('span', { class: 'wall-mini-rank' }, rank ? '#' + number(rank) : 'next'),
-    el('span', { class: 'wall-icon wall-icon-plus', 'aria-hidden': 'true' }, '+'),
-    el('span', { class: 'wall-mini-body' }, el('b', {}, typedDomain()), el('small', {}, instant() ? 'launching now' : 'free queue')),
-    el('span', { class: 'wall-mini-pts' }, instant() ? number(points) + ' pts' : 'queued'));
-
-  if (boardLive) {
-    const scores = scoresOf(leaders);
-    const rank = instant() ? landing(scores, points, leadersFull) : null;
-    const top = leaders.slice(0, 5);
-    const scale = Math.max(scores[0] || 0, points, 1);
-    // Rows the preview would pass move down one place, so ranks never repeat.
-    const rows = top.map(item => el('li', { class: 'wall-mini-row' },
-      el('span', { class: 'wall-mini-rank' }, '#' + number(rank && item.rank >= rank ? item.rank + 1 : item.rank)),
-      icon(item.name, item.logo_url),
-      el('span', { class: 'wall-mini-body' }, el('a', { href: '/p/' + encodeURIComponent(item.slug) }, item.name), bar(item, scale)),
-      el('span', { class: 'wall-mini-pts' }, number(item.total_points) + ' pts')));
-    const at = rank && rank <= 5 ? rank - 1 : rows.length;
-    rows.splice(at, 0, ghost(rank));
-    target.replaceChildren(...rows.slice(0, 6));
-    get('[data-mini-caption]').textContent = 'live · all-time';
-    return;
-  }
-  const recent = directory.slice(0, 4).map(item => el('li', { class: 'wall-mini-row' },
-    el('span', { class: 'wall-mini-rank' }, 'new'),
-    icon(item.name, item.image),
-    el('span', { class: 'wall-mini-body' }, el('a', { href: webUrl(item.pageUrl) || '/' }, item.name), el('small', {}, item.category || 'Just listed')),
-    el('span', { class: 'wall-mini-pts' }, ago(item.publishedAt || item.date))));
-  if (!recent.length) return;
-  target.replaceChildren(ghost(1), ...recent);
-  get('[data-mini-caption]').textContent = 'latest launches';
-}
 
 /* ---------- Countdown ---------- */
 
@@ -266,12 +254,13 @@ get('[data-sponsor]').addEventListener('click', bookSponsor);
 
 /* ---------- Leaderboard ---------- */
 
-// The maker's avatar and @handle. A claimed handle opens that person's profile.
+// The maker's @handle with a small photo, the size of the text beside it. A claimed handle opens that person's profile.
 function makerChip(maker) {
-  const children = [icon(maker.name, maker.logo_url), '@' + maker.handle];
+  const photo = maker.logo_url ? el('img', { src: webUrl(maker.logo_url), alt: '', width: 16, height: 16, loading: 'lazy', decoding: 'async' }) : null;
+  photo?.addEventListener('error', () => photo.remove(), { once: true });
   return maker.url
-    ? el('a', { class: 'wall-handle', href: maker.url, title: 'See ' + maker.name + '’s profile' }, ...children)
-    : el('span', { class: 'wall-handle' }, ...children);
+    ? el('a', { class: 'wall-handle', href: maker.url, title: 'See ' + maker.name + '’s profile' }, photo, '@' + maker.handle)
+    : el('span', { class: 'wall-handle' }, photo, '@' + maker.handle);
 }
 
 const value = listing => Number(listing?.[mode === 'today' ? 'today_points' : 'total_points'] || 0);
@@ -293,7 +282,7 @@ function commerce(item) {
   const newcomerCents = cents(boostFor(itemValue + 1));
 
   if (isDefense) {
-    control.textContent = 'Defend your place';
+    control.textContent = 'Defend';
     control.classList.add('is-own');
     control.addEventListener('click', () => {
       const points = el('input', { type: 'number', value: 10, min: 10, max: 10000, step: 1, 'aria-label': 'Defense points' });
@@ -312,7 +301,7 @@ function commerce(item) {
       ].filter(Boolean));
     });
   } else if (canSnipe) {
-    control.textContent = 'Snipe +' + needed + ' pts';
+    control.textContent = 'Pass for ' + needed + (needed === 1 ? ' pt' : ' pts');
     control.classList.add('is-snipe');
     control.addEventListener('click', () => {
       unlock = crypto.randomUUID();
@@ -334,7 +323,7 @@ function commerce(item) {
     control.addEventListener('click', () => location.assign('/p/' + encodeURIComponent(item.slug)));
   } else {
     const label = own ? money(directAmount * 10) : price(newcomerCents);
-    control.textContent = (item.rank === 1 ? 'Take #1 · ' : 'Pass #' + number(item.rank) + ' · ') + label;
+    control.textContent = (item.rank === 1 ? 'Take #1 for ' : 'Pass for ') + label;
     control.addEventListener('click', () => {
       if (!own) {
         boost = boostFor(itemValue + 1);
@@ -358,37 +347,35 @@ function commerce(item) {
   return control;
 }
 
-function row(item, scale) {
+function row(item, index) {
   const points = value(item);
   const expires = Number(item.expiring_7d_points) || 0;
   const pass = Math.max(10, Number(item.total_points) - expires - Number(own?.total_points || 0) + (older(own, item) ? 0 : 1));
   const passNow = Math.max(10, Number(item.total_points) - Number(own?.total_points || 0) + (older(own, item) ? 0 : 1));
-  const subscribed = Number(item.subscription) > 0;
 
   const title = el('h3', {},
     el('a', { href: '/p/' + encodeURIComponent(item.slug) }, item.name),
     Number(item.badge) > 0 ? el('span', { class: 'wall-verified', title: 'Verified site badge' }, check()) : null,
-    item.is_founding_maker ? el('span', { class: 'wall-chip is-founder' }, 'Founding Maker') : null,
-    subscribed ? el('span', { class: 'wall-chip is-daily' }, 'Always on Today') : null);
+    Number(item.subscription) > 0 ? el('span', { class: 'wall-chip is-daily' }, 'Always on') : null);
+  const clicks = Number(item.outbound_clicks) || 0;
   const meta = el('p', { class: 'wall-meta' },
-    item.category_slug ? el('span', { class: 'wall-meta-cat' }, CATEGORY[item.category_slug] || item.category_slug) : null,
-    el('span', {}, ago(item.created_at)),
+    item.category_slug ? el('span', {}, CATEGORY[item.category_slug] || item.category_slug) : null,
     makerChip(item.maker),
+    clicks ? el('span', {}, number(clicks) + (clicks === 1 ? ' click' : ' clicks')) : null,
     item.rating_count >= 3 ? el('span', {}, '★ ' + Number(item.rating_avg).toFixed(1) + ' (' + number(item.rating_count) + ')') : null,
-    el('a', { href: '/p/' + encodeURIComponent(item.slug) }, 'See details'));
-  const parts = el('p', { class: 'wall-parts' },
-    el('span', { class: 'wall-part' }, el('b', {}, number(item.outbound_clicks)), Number(item.outbound_clicks) === 1 ? ' click' : ' clicks'),
-    item.lifetime_points > item.total_points ? el('span', { class: 'wall-part' }, el('b', {}, number(item.lifetime_points)), ' lifetime pts') : null,
-    el('span', { class: 'wall-part is-bought' }, el('b', {}, number(item.purchased)), ' bought'),
-    Number(item.subscription) ? el('span', { class: 'wall-part is-daily' }, el('b', {}, number(item.subscription)), ' daily') : null,
-    el('span', { class: 'wall-part is-earned' }, el('b', {}, number(item.earned)), ' earned', expires ? el('small', {}, ' −' + number(expires) + ' in 7d') : null),
-    Number(item.badge) ? el('span', { class: 'wall-part is-bonus' }, el('b', {}, number(item.badge)), ' bonus') : null);
+    expires > 0 ? el('span', { class: 'wall-expiry' }, number(expires) + (expires === 1 ? ' point expires' : ' points expire') + ' this week') : null);
 
+  const facts = () => el('p', { class: 'wall-facts' }, [
+    'Listed ' + ago(item.created_at),
+    item.is_founding_maker ? 'Founding Maker' : '',
+    item.lifetime_points > item.total_points ? number(item.lifetime_points) + ' lifetime points' : '',
+  ].filter(Boolean).join(' · ') + '.',
+  expires > 0 ? ' ' + number(expires) + ' points expire within 7 days' + (item.owned ? '. Defend to keep your place.'
+    : ', so passing costs ' + money(passNow * 10) + ' now or ' + money(pass * 10) + ' then.') : '');
   const score = el('details', { class: 'wall-score' },
     el('summary', { 'aria-label': number(points) + ' points. Show score breakdown.' },
       el('strong', {}, number(points)), el('span', {}, ' pts')),
-    el('div', { class: 'wall-pop' }, el('p', {}, 'Score breakdown'), breakdown(item)));
-  const paid = Number(item.purchased) * 10;
+    el('div', { class: 'wall-pop' }, el('p', {}, 'Where these points come from'), bar(item, Number(item.total_points) || 1), breakdown(item), facts()));
   // An upvote is one earned point: move this row's own numbers now, the ranks follow on the next refresh.
   const upvote = upvoteButton(item, { onChange: result => {
     item.earned = Number(item.earned) + Number(result.upvotes) - Number(item.upvotes);
@@ -398,24 +385,15 @@ function row(item, scale) {
     total.classList.remove('is-bump'); void total.offsetWidth; total.classList.add('is-bump');
     score.querySelector('summary').setAttribute('aria-label', number(value(item)) + ' points. Show score breakdown.');
     score.querySelector('.wall-breakdown').replaceWith(breakdown(item));
-    parts.querySelector('.is-earned b').textContent = number(item.earned);
-    line.querySelector('.wall-bar').replaceWith(bar(item, scale));
+    score.querySelector('.wall-bar').replaceWith(bar(item, Number(item.total_points) || 1));
   } });
 
-  const line = el('li', { class: 'wall-row' + (item.rank <= 3 && mode === 'all' && !category ? ' is-top is-top-' + item.rank : '') + (item.owned ? ' is-own' : '') },
-    el('span', { class: 'wall-rank' }, '#' + number(item.rank)),
+  return el('li', { class: 'wall-row' + (item.owned ? ' is-own' : ''), style: '--n:' + index, 'data-slug': item.slug },
+    el('span', { class: 'wall-rank' + (item.rank === 1 ? ' is-lead' : item.rank <= 3 ? ' is-podium' : '') }, '#' + number(item.rank)),
     icon(item.name, item.logo_url),
     el('div', { class: 'wall-row-body' }, title,
-      item.tagline ? el('p', { class: 'wall-tagline' }, item.tagline) : null,
-      meta, parts, bar(item, scale)),
-    el('div', { class: 'wall-row-side' }, score,
-      el('span', { class: 'wall-paid' }, paid ? price(paid) + ' paid' : '$0 paid'),
-      commerce(item), upvote),
-    expires > 0 ? el('p', { class: 'wall-expiry' },
-      el('span', { 'aria-hidden': 'true' }, '◷ '),
-      '−' + number(expires) + ' pts expire within 7 days',
-      item.owned ? ' · defend to keep your place' : el('span', {}, ' · pass it then for ', el('b', {}, money(pass * 10)), ' (' + money(passNow * 10) + ' now)')) : null);
-  return line;
+      item.tagline ? el('p', { class: 'wall-tagline' }, item.tagline) : null, meta),
+    el('div', { class: 'wall-row-side' }, score, upvote, commerce(item)));
 }
 
 function check() {
@@ -428,40 +406,40 @@ function check() {
   return svg;
 }
 
-function divider(label) {
-  return el('li', { class: 'wall-divider', role: 'presentation' }, el('span', {}, label));
-}
-
 function slotInvite() {
-  return el('li', { class: 'wall-invite' }, el('a', { href: '#claim' }, el('span', { 'aria-hidden': 'true' }, '+'), ' Your product here · from ', el('b', {}, '$1')));
+  return el('li', { class: 'wall-invite' }, el('a', { href: '#claim' }, 'Your product could be here, from $1', el('span', { 'aria-hidden': 'true' }, '→')));
 }
 
 function renderRows(items, append) {
-  const scale = Math.max(1, ...items.map(value), ...(append ? [] : [0]));
   const nodes = [];
-  for (const item of items) {
-    nodes.push(row(item, mode === 'all' ? Math.max(scale, Number(leaders[0]?.total_points) || 0) : scale));
-    if (!category) {
-      if (item.rank === 3 && items.length > 3) nodes.push(divider('Top 3'));
-      if (item.rank === 10) nodes.push(divider('Top 10'), slotInvite());
-    }
-  }
+  items.forEach((item, index) => {
+    nodes.push(row(item, index));
+    if (!category && item.rank === 10) nodes.push(slotInvite());
+  });
   if (!append && items.length && items.length < 10) nodes.push(slotInvite());
-  if (!append) list.replaceChildren(...nodes);
-  else list.append(...nodes);
+  if (append) { list.append(...nodes); return; }
+  // Products that were already on screen slide from their old place to the new one; new ones fade in.
+  const before = new Map([...list.querySelectorAll('[data-slug]')].map(node => [node.dataset.slug, node.getBoundingClientRect().top]));
+  list.replaceChildren(...nodes);
+  if (!before.size || reduceMotion.matches) return;
+  const moves = nodes.filter(node => before.has(node.dataset.slug)).map(node => [node, before.get(node.dataset.slug) - node.getBoundingClientRect().top]);
+  for (const [node, distance] of moves) {
+    node.classList.add('is-kept');
+    if (Math.abs(distance) > 1) node.animate?.([{ transform: `translateY(${distance}px)` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }
 }
 
 /* ---------- Sponsors ---------- */
 
+const SPONSOR_SLOTS = 10;
+
 function renderSponsors(sponsors) {
-  const bySlot = new Map(sponsors.map(sponsor => [Number(sponsor.slot_position), sponsor]));
-  get('[data-sponsors]').replaceChildren(...Array.from({ length: 10 }, (_, index) => {
-    const sponsor = bySlot.get(index + 1);
-    if (!sponsor) {
-      const open = el('button', { type: 'button', class: 'wall-sponsor-slot is-open' }, el('span', { 'aria-hidden': 'true' }, '+'), 'Your ad here');
-      open.addEventListener('click', bookSponsor);
-      return open;
-    }
+  const booked = sponsors.filter(sponsor => Number(sponsor.slot_position) >= 1 && Number(sponsor.slot_position) <= SPONSOR_SLOTS)
+    .sort((a, b) => a.slot_position - b.slot_position);
+  const open = SPONSOR_SLOTS - booked.length;
+  get('[data-sponsor]').hidden = open < 1;
+  get('[data-sponsor-left]').textContent = open + (open === 1 ? ' sponsor spot' : ' sponsor spots') + ' open, $3 a week';
+  get('[data-sponsors]').replaceChildren(...booked.map(sponsor => {
     const destination = webUrl(sponsor.target_url);
     const link = el('a', {
       class: 'wall-sponsor-slot', href: destination || '#', title: sponsor.tagline,
@@ -553,23 +531,22 @@ function directoryRow(item) {
         item.url ? el('span', { class: 'wall-domain' }, domain(item.url)) : null,
         item.creator ? el('span', {}, 'by ' + item.creator) : null)),
     el('div', { class: 'wall-row-side' },
-      el('a', { class: 'wall-take is-quiet', href }, 'View ↗')));
+      el('a', { class: 'wall-take is-quiet', href }, 'View')));
 }
 
 async function fallback(load) {
-  directory = await loadDirectory().catch(() => []);
+  const directory = await loadDirectory().catch(() => []);
   if (load !== generation) return;
-  renderMini();
   if (!directory.length) {
-    setPulse('Totals temporarily unavailable.');
-    status.replaceChildren(el('b', {}, 'The Floor is warming up.'), ' Live scores will appear here shortly. ', el('a', { href: '/projects' }, 'Browse the project directory →'));
+    setPulse('Totals are unavailable right now.');
+    status.replaceChildren(el('b', {}, 'Live scores are unavailable right now.'), ' Try again in a minute, or ', el('a', { href: '/projects' }, 'browse the project directory'), '.');
     return;
   }
   setPulse(directory.length + (directory.length >= 25 ? '+' : '') + ' products listed');
-  status.replaceChildren(el('b', {}, 'Live scores are syncing.'), ' Here are the latest launches in the meantime. Claim your place now: the first paid listings take the top spots.');
+  status.replaceChildren(el('b', {}, 'Live scores are syncing.'), ' Here are the latest launches in the meantime.');
   const items = directory.slice(0, 20);
   list.replaceChildren(...items.map(directoryRow), slotInvite());
-  if (directory.length > 20) list.append(el('li', { class: 'wall-invite is-link' }, el('a', { href: '/projects' }, 'See all ' + number(directory.length) + (directory.length >= 25 ? '+' : '') + ' products →')));
+  if (directory.length > 20) list.append(el('li', { class: 'wall-invite is-link' }, el('a', { href: '/projects' }, 'See all ' + number(directory.length) + (directory.length >= 25 ? '+' : '') + ' products', el('span', { 'aria-hidden': 'true' }, '→'))));
 }
 
 function setPulse(listed) {
@@ -583,7 +560,7 @@ async function refreshTotals(load) {
   const { stats } = await api('/api/wall?view=stats').catch(() => ({}));
   if (load !== generation) return;
   if (![stats?.products, stats?.clicks, stats?.points].every(Number.isSafeInteger)) {
-    if (get('.wall-pulse-grid').hidden) setPulse('Totals temporarily unavailable.');
+    if (get('.wall-pulse-grid').hidden) setPulse('Totals are unavailable right now.');
     return;
   }
   get('[data-pulse-listed]').hidden = true;
@@ -607,23 +584,26 @@ async function loadLeaders() {
   boardLive = true;
   const firstAll = price(cents(boostFor(pointsToReach(scoresOf(leaders), 1))));
   const firstToday = price(cents(boostFor((Number(todayLeaders[0]?.today_points) || 0) + 1)));
-  get('[data-all-caption]').textContent = number(leaders.length) + (leadersFull ? '+' : '') + ' products · #1 costs ' + firstAll;
-  get('[data-today-caption]').textContent = ' · #1 costs ' + firstToday;
+  get('[data-all-caption]').textContent = 'Ranked by total points. #1 costs ' + firstAll + ' to pass.';
+  get('[data-today-price]').textContent = '. #1 costs ' + firstToday + '.';
   renderCalculator();
 }
 
 async function refresh({ append = false, quiet = false } = {}) {
   const load = ++generation;
   if (!append) offset = 0;
-  if (!quiet && !append) {
+  list.classList.toggle('is-busy', !quiet && !append);
+  if (!quiet && !append && !list.querySelector('[data-slug]')) {
     list.replaceChildren(...Array.from({ length: 4 }, () => el('li', { class: 'wall-row is-skeleton', 'aria-hidden': 'true' }, el('span', { class: 'wall-rank' }), el('span', { class: 'wall-icon' }), el('div', { class: 'wall-row-body' }, el('i'), el('i')))));
     status.hidden = true;
   }
   if (!append) more.hidden = true;
+  list.classList.toggle('is-quiet', quiet);
   const query = new URLSearchParams({ mode, category, offset: String(offset) });
   try {
     const [data, current] = await Promise.all([api('/api/wall?' + query, { auth: true }), accountData({ refresh: !append })]);
     if (load !== generation) return;
+    list.classList.remove('is-busy');
     user = current;
     own = user?.listings?.filter(item => item.status === 'active').sort((a, b) => value(b) - value(a) || Date.parse(a.created_at) - Date.parse(b.created_at))[0];
     renderStreak();
@@ -631,9 +611,9 @@ async function refresh({ append = false, quiet = false } = {}) {
     status.hidden = append || data.listings.length > 0;
     if (!status.hidden) {
       status.replaceChildren(...(mode === 'today'
-        ? [el('b', {}, 'Nobody has scored today yet.'), ' The first point after midnight UTC takes #1. ']
+        ? [el('b', {}, 'Nobody has scored today yet.'), ' The first point takes #1. ']
         : [el('b', {}, 'The Floor is open.'), ' Be the first product on it. ']),
-      el('a', { href: '#claim' }, 'Claim #1 for $1 →'));
+      el('a', { href: '#claim' }, 'Claim #1 for $1'));
     }
     more.hidden = data.listings.length < 60;
     offset += data.listings.length;
@@ -645,6 +625,7 @@ async function refresh({ append = false, quiet = false } = {}) {
     }, 60000);
   } catch (error) {
     if (load !== generation) return;
+    list.classList.remove('is-busy');
     status.hidden = false;
     list.replaceChildren();
     if (error.status !== 503) status.textContent = error.message;
@@ -656,6 +637,8 @@ for (const button of document.querySelectorAll('[data-mode]')) {
   button.addEventListener('click', () => {
     mode = button.dataset.mode;
     for (const tab of document.querySelectorAll('[data-mode]')) tab.setAttribute('aria-pressed', String(tab === button));
+    get('[data-all-caption]').hidden = mode !== 'all';
+    get('[data-today-caption]').hidden = mode === 'all';
     void refresh();
   });
 }
@@ -674,6 +657,7 @@ if (payment) {
     ? 'Checkout complete. Your listing or wallet updates as soon as the payment is confirmed.'
     : 'Checkout was canceled. Nothing was charged.');
   get('.wall-hero').before(toast);
+  if (payment === 'success') burst(toast);
 }
 
 renderCalculator();
@@ -685,131 +669,9 @@ void api('/api/wall?view=queue').then(result => {
 void loadLeaders().catch(() => { /* The leaderboard request shows the fallback. */ });
 void refresh();
 
-/* ---------- Hero: animated walkthrough ----------
-   Plays on the "yourproduct.com" preview row only: bonus points pop in, the
-   score ticks up and the row overtakes the ones above it. Real rows are never
-   changed, and the card resets to the live preview after each loop. */
-const motionOk = matchMedia('(prefers-reduced-motion: no-preference)');
-const miniCard = get('.wall-mini-card');
-const miniSteps = [...document.querySelectorAll('.wall-mini-steps li')];
-const miniLead = get('.wall-mini-lead');
-const leadText = [
-  ['List it.', ' Free in the daily queue, or $1 to go live today.'],
-  ['Share your link.', ' Each visitor it brings is +1, and +5 if they make a purchase.'],
-  ['Climb.', ' Points stack up and your row overtakes the one above.'],
-];
-let demoRun = 0, demoVisible = false, demoIdle;
-const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
-const ptsOf = row => Number((row?.querySelector('.wall-mini-pts')?.textContent || '').replace(/\D/g, '')) || 0;
-
-function demoStep(index) {
-  miniSteps.forEach((li, n) => li.classList.toggle('is-active', n === index));
-  if (!miniLead) return;
-  miniLead.classList.add('is-swapping');
-  setTimeout(() => {
-    miniLead.replaceChildren(el('b', {}, leadText[index][0]), leadText[index][1]);
-    miniLead.classList.remove('is-swapping');
-  }, 180);
-}
-
-function fly(row, label, kind = '') {
-  const chip = el('span', { class: 'wall-chip-fly ' + kind, 'aria-hidden': 'true' }, label);
-  chip.addEventListener('animationend', () => chip.remove());
-  row.append(chip);
-}
-
-function tween(node, from, to, ms) {
-  node.classList.remove('is-bump'); void node.offsetWidth; node.classList.add('is-bump');
-  return new Promise(resolve => {
-    const start = performance.now();
-    const frame = now => {
-      const t = Math.min(1, (now - start) / ms);
-      node.textContent = number(Math.round(from + (to - from) * (1 - (1 - t) ** 3))) + ' pts';
-      if (t < 1) requestAnimationFrame(frame); else resolve();
-    };
-    requestAnimationFrame(frame);
-  });
-}
-
-// FLIP: swap the preview row with the row above it, then glide both into place.
-function overtake(row, above) {
-  const rows = [row, above], before = rows.map(r => r.getBoundingClientRect().top);
-  row.parentNode.insertBefore(row, above);
-  const rankA = row.querySelector('.wall-mini-rank'), rankB = above.querySelector('.wall-mini-rank');
-  [rankA.textContent, rankB.textContent] = [rankB.textContent, rankA.textContent];
-  rows.forEach((r, i) => { r.classList.remove('is-moving'); r.style.transform = `translateY(${before[i] - r.getBoundingClientRect().top}px)`; });
-  void row.offsetWidth;
-  rows.forEach(r => { r.classList.add('is-moving'); r.style.transform = ''; });
-  setTimeout(() => rows.forEach(r => r.classList.remove('is-moving')), 650);
-}
-
-async function playDemo() {
-  const run = ++demoRun;
-  const alive = () => run === demoRun && demoVisible && motionOk.matches && !document.hidden;
-  await pause(1400);
-  while (alive()) {
-    const row = get('[data-mini-list] .is-ghost');
-    const pts = row?.querySelector('.wall-mini-pts');
-    if (!row || !pts) { await pause(1500); continue; }
-    demoStep(0);
-    row.classList.add('is-spot');
-    await pause(1700); if (!alive()) break;
-    demoStep(1);
-    let score = ptsOf(row);
-    for (const [gain, label, kind] of [[1, '+1 visitor'], [1, '+1 visitor'], [5, '+5 referred buy', 'is-big'], [2, '+2 review', 'is-review']]) {
-      fly(row, label, kind);
-      await tween(pts, score, score += gain, 420);
-      await pause(520); if (!alive()) break;
-    }
-    if (!alive()) break;
-    demoStep(2);
-    for (let climbs = 0; climbs < 2 && alive(); climbs += 1) {
-      const above = row.previousElementSibling;
-      if (!above || above.classList.contains('is-skeleton') || !above.querySelector('.wall-mini-rank')) break;
-      const need = ptsOf(above) + 1 - score;
-      if (need > 0) {
-        fly(row, `+${number(need)} pts · ${price(need * 10)}`, 'is-bought');
-        await tween(pts, score, score += need, 650);
-      }
-      overtake(row, above);
-      await pause(1400);
-    }
-    await pause(1600); if (!alive()) break;
-    row.classList.remove('is-spot');
-    renderMini();
-    demoStep(1);
-    await pause(3200);
-  }
-  // Left mid-story (scrolled away, tab hidden): put the live preview back.
-  if (get('[data-mini-list] .is-ghost.is-spot')) { renderMini(); demoStep(1); }
-}
-
-function stopDemo(restart = true) {
-  const playing = get('[data-mini-list] .is-ghost.is-spot');
-  if (playing) renderMini();
-  demoRun += 1;
-  if (playing || !miniSteps[1].classList.contains('is-active')) demoStep(1);
-  clearTimeout(demoIdle);
-  if (restart) demoIdle = setTimeout(() => { if (demoVisible) void playDemo(); }, 8000);
-}
-
-if (miniCard && miniSteps.length === 3 && 'IntersectionObserver' in window) {
-  new IntersectionObserver(([entry]) => {
-    const was = demoVisible;
-    demoVisible = entry.isIntersecting;
-    if (demoVisible && !was) void playDemo();
-    if (!demoVisible) demoRun += 1;
-  }, { threshold: 0.4 }).observe(miniCard);
-  for (const type of ['input', 'focusin', 'pointerdown']) claim.addEventListener(type, () => stopDemo());
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && demoVisible) void playDemo(); });
-}
-
-/* ---------- Gentle scroll reveals ---------- */
-if (motionOk.matches && 'IntersectionObserver' in window) {
-  const reveal = new IntersectionObserver(entries => {
-    for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.add('is-in'); reveal.unobserve(entry.target); }
-  }, { rootMargin: '0px 0px -8% 0px' });
-  for (const node of document.querySelectorAll('.wall-sponsors, .wall-streak, .wall-board')) {
-    if (node.getBoundingClientRect().top > innerHeight) { node.classList.add('wall-reveal'); reveal.observe(node); }
-  }
-}
+// The product's icon travels with the click: it becomes the icon on the product page.
+list.addEventListener('click', event => {
+  const link = event.target.closest('h3 a');
+  if (link && !event.metaKey && !event.ctrlKey) link.closest('.wall-row').querySelector('.wall-icon').style.viewTransitionName = 'floor-product';
+});
+addEventListener('pageshow', event => { if (event.persisted) for (const mark of list.querySelectorAll('.wall-icon')) mark.style.viewTransitionName = ''; });

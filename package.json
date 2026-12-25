@@ -18,6 +18,7 @@
     "lint": "npm run check:syntax && eslint ."
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
     "@sentry/astro": "11.16.0",
     "@sentry/browser": "11.16.0",
     "@sentry/node": "11.16.0",

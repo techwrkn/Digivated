@@ -1,5 +1,7 @@
 ---
 import DuoIcon from './DuoIcon.astro';
+import DEyes from './DEyes.astro';
+import Helper from './Helper.astro';
 import Logo from './Logo.astro';
 
 const { section = '' } = Astro.props;
@@ -11,13 +13,16 @@ const links = [
   ['news', '/news', 'News', 'news'],
   ['tools', '/tools', 'Tools', 'tools'],
 ];
+const dock = key => links.find(link => link[0] === key);
 ---
 <header class="wall-top" data-wall-header>
   <div class="wall-head">
     <a class="wall-logo" href="/" aria-label="Digivated home"><Logo width={124}/></a>
+    <a class="wall-btn wall-dark wall-submit-link" href="/#claim">Take a spot</a>
     <nav aria-label="Main navigation" class="wall-main-nav">
-      {links.map(([key, href, label, icon]) => <a href={href} aria-current={section === key ? 'page' : undefined}><DuoIcon name={icon} size={17}/>{label}</a>)}
+      {links.map(([key, href, label, icon]) => <a href={href} aria-current={section === key ? 'page' : undefined}>{section === key && <i class="wall-nav-mark" aria-hidden="true"></i>}<DuoIcon name={icon} size={18}/>{label}</a>)}
     </nav>
+    <button class="wall-ask" type="button" data-helper-open aria-haspopup="dialog"><DEyes/><span><b>Ask D</b><small>Fills forms, writes posts</small></span></button>
     <div class="wall-account">
       <button class="wall-theme" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode">
         <DuoIcon name="moon" class="wall-to-dark"/>
@@ -28,20 +33,20 @@ const links = [
         <span class="wall-bell-count" data-wall-bell-count hidden></span>
       </a>
       <button class="wall-wallet" type="button" data-wallet aria-haspopup="dialog">
-        <DuoIcon name="wallet" size={17}/>
+        <DuoIcon name="wallet"/>
         <span data-wallet-label>Wallet</span>
       </button>
       <a class="wall-signin" href="/login" data-wall-signin>
-        <DuoIcon name="login" size={17} class="wall-if-out"/>
+        <DuoIcon name="login" class="wall-if-out"/><DuoIcon name="dashboard" class="wall-if-in"/>
         <span>Sign in</span>
       </a>
-      <a class="wall-btn wall-dark wall-submit-link" href="/#claim">Take a spot</a>
       <button class="wall-menu-trigger" type="button" popovertarget="wall-mobile-menu" aria-label="Open navigation">
         <span aria-hidden="true"></span><span aria-hidden="true"></span>
       </button>
     </div>
     <nav class="wall-mobile-menu" id="wall-mobile-menu" popover aria-label="Mobile navigation">
       {links.map(([key, href, label, icon]) => <a href={href} aria-current={section === key ? 'page' : undefined}><DuoIcon name={icon}/>{label}</a>)}
+      <button class="wall-ask" type="button" data-helper-open aria-haspopup="dialog"><DEyes/><span><b>Ask D</b><small>Fills forms, writes posts</small></span></button>
       <div class="wall-mobile-account">
         <a href="/login" data-wall-signin><DuoIcon name="login" class="wall-if-out"/><DuoIcon name="dashboard" class="wall-if-in"/><span>Sign in</span></a>
         <a class="wall-btn wall-dark" href="/#claim">Take a spot</a>
@@ -49,6 +54,11 @@ const links = [
     </nav>
   </div>
 </header>
+<nav class="wall-dock" aria-label="Quick navigation">
+  {['wall', 'threads'].map(dock).map(([key, href, label, icon]) => <a href={href} aria-current={section === key ? 'page' : undefined}><DuoIcon name={icon} size={22}/>{label.replace('The ', '')}</a>)}
+  <a class="wall-dock-go" href="/submit" aria-label="Launch a product"><span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span></a>
+  {['news', 'community'].map(dock).map(([key, href, label, icon]) => <a href={href} aria-current={section === key ? 'page' : undefined}><DuoIcon name={icon} size={22}/>{label}</a>)}
+</nav>
 <dialog class="wall-dialog" id="wall-wallet" aria-labelledby="wall-wallet-title">
   <div class="wall-dialog-head"><h2 id="wall-wallet-title">Prepaid wallet</h2><form method="dialog"><button class="wall-close" aria-label="Close wallet">×</button></form></div>
   <p data-wallet-balance>Top up once, then overtake with one click. Snipes start at 1 point ($0.10).</p>
@@ -59,4 +69,5 @@ const links = [
   </div>
   <p class="wall-note" data-wallet-message role="status"></p>
 </dialog>
-<script>import '../scripts/v2-common.js'; import '../scripts/theme-switch.js';</script>
+<Helper/>
+<script>import '../scripts/v2-common.js'; import '../scripts/theme-switch.js'; import '../scripts/d-eyes.js'; import '../scripts/glide.js';</script>

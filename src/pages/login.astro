@@ -1,7 +1,7 @@
 ---
 import Platform from '../layouts/Platform.astro';
 import Logo from '../components/Logo.astro';
-import Icon from '../components/Icon.astro';
+import DEyes from '../components/DEyes.astro';
 import HandleFields from '../components/HandleFields.astro';
 import '../styles/pages/account.css';
 ---
@@ -50,13 +50,13 @@ import '../styles/pages/account.css';
       </div>
     </div>
     <aside class="login-aside" aria-label="What you get">
-      <p class="eyebrow">Free account</p>
+      <DEyes/>
       <h2>Everything you need to launch</h2>
       <ul class="login-perks">
-        <li><span class="login-perk-icon" aria-hidden="true"><Icon name="rocket" size={18}/></span><span><b>Launch for free</b>Your product on the weekly board with a page and a dofollow backlink.</span></li>
-        <li><span class="login-perk-icon" aria-hidden="true"><Icon name="upvote" size={18}/></span><span><b>Upvote and comment</b>Back the launches you like and talk to the makers.</span></li>
-        <li><span class="login-perk-icon" aria-hidden="true"><Icon name="hand" size={18}/></span><span><b>Share what you find</b>Submit products you didn’t make. You’re credited as the one who shared it.</span></li>
-        <li><span class="login-perk-icon" aria-hidden="true"><Icon name="bookmark" size={18}/></span><span><b>Save and follow</b>Keep a list of tools and follow the people building them.</span></li>
+        <li><span><b>Launch for free</b>Your product on the weekly board with a page and a dofollow backlink.</span></li>
+        <li><span><b>Upvote and comment</b>Back the launches you like and talk to the makers.</span></li>
+        <li><span><b>Share what you find</b>Submit products you didn’t make. You’re credited as the one who shared it.</span></li>
+        <li><span><b>Save and follow</b>Keep a list of tools and follow the people building them.</span></li>
       </ul>
       <p class="login-browse">Just looking around? <a href="/">See The Floor</a></p>
     </aside>

@@ -1,2 +1,3 @@
+import { previewSafe } from '../server/preview-mirror.mjs';
 import { makePublicRouter } from '../server/public-router.mjs';
-export default makePublicRouter();
+export default previewSafe(makePublicRouter());

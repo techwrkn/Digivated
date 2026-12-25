@@ -1,5 +1,6 @@
 ---
 import Wall from '../layouts/Wall.astro';
+import PageHead from '../components/PageHead.astro';
 import { WALL, faq } from '../data/public-answers.mjs';
 const money = (cents: number) => `$${(cents / 100).toFixed(2).replace(/\.00$/, '')}`;
 const questions = faq.filter(item => ['price', 'free-place', 'earn-points', 'how-ranked', 'backlink'].includes(item.id));
@@ -17,7 +18,7 @@ const schema = [{
 ---
 <Wall title="Pricing: list free, go live for $1, rise at $0.10" section="pricing" faq={questions} schema={schema}
   description={`List free, go live today for ${money(WALL.instantLaunchCents)}, and rise at ${money(WALL.pointCents)} a point. Wallet packs start at ${money(WALL.packs[0][0])} and larger packs add bonus points. Point packs are one-time purchases.`}>
-  <header class="wall-page-title"><a href="/">← The Floor</a><h1>Pricing<span>.</span></h1><p>Every place on The Floor is earned or paid for in the open. Free gets you on the board; a dollar gets you there today.</p></header>
+  <PageHead title="Pricing">Every place on The Floor is earned or paid for in the open. Free gets you on the board; a dollar gets you there today.</PageHead>
 
   <div class="wall-price-grid">
     <section class="wall-price-card" aria-labelledby="price-free">
@@ -51,7 +52,7 @@ const schema = [{
     </section>
   </div>
 
-  <section class="wall-section" aria-labelledby="price-extras">
+  <section class="wall-block wall-split" aria-labelledby="price-extras">
     <h2 id="price-extras">Extras</h2>
     <dl class="wall-price-extras">
       <div><dt>Always on Today</dt><dd>{money(WALL.alwaysOnCents)} a month. Your listing stays on the Today LIVE board and doesn’t expire while you’re subscribed.</dd></div>
@@ -61,9 +62,9 @@ const schema = [{
     <p class="wall-note">Payments run through Stripe Checkout. Prices are in US dollars. Purchases are final except where a refund is required by law.</p>
   </section>
 
-  <section class="wall-section" aria-labelledby="price-faq">
+  <section class="wall-block wall-split" aria-labelledby="price-faq">
     <h2 id="price-faq">Questions</h2>
-    {questions.map(item => <details class="wall-price-faq"><summary>{item.question}</summary><p>{item.answer}</p></details>)}
+    <div>{questions.map(item => <details class="wall-price-faq"><summary>{item.question}</summary><p>{item.answer}</p></details>)}</div>
     <p class="wall-note">More answers on the <a href="/faq">FAQ</a> and in <a href="/how-to-launch">How to launch</a>.</p>
   </section>
 </Wall>

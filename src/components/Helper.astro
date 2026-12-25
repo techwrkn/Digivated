@@ -1,0 +1,31 @@
+---
+// "Ask D": one panel, four jobs, on every page. See src/scripts/helper.js and server/helper.mjs.
+import DEyes from './DEyes.astro';
+const tasks = [
+  ['listing', 'Fill in my listing', 'Name, tagline, category and logo from your site'],
+  ['profile', 'Write my maker profile', 'Headline, bio and photo from your site'],
+  ['posts', 'Write my launch posts', 'One each for X, LinkedIn and Reddit'],
+  ['title', 'Fix my page title', 'Clearer title and description for search'],
+];
+---
+<dialog class="wall-dialog wall-helper" id="wall-helper" aria-labelledby="wall-helper-title" data-helper>
+  <div class="wall-helper-head">
+    <DEyes/>
+    <div><h2 id="wall-helper-title">What should I do for you?</h2><p>I read your site and write a draft. You check it before anything goes live.</p></div>
+    <form method="dialog"><button class="wall-close" aria-label="Close helper">×</button></form>
+  </div>
+  <form class="wall-helper-form" data-helper-form novalidate>
+    <fieldset class="wall-helper-tasks">
+      <legend class="wall-sr">Job</legend>
+      {tasks.map(([value, label, hint], index) => <label><input type="radio" name="task" value={value} checked={index === 0}/><span><b>{label}</b><small>{hint}</small></span></label>)}
+    </fieldset>
+    <label class="wall-sr" for="wall-helper-url">Your website</label>
+    <div class="wall-field-go">
+      <input id="wall-helper-url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" maxlength="500" placeholder="yourproduct.com" required/>
+      <button class="wall-btn wall-primary" data-helper-go>Go</button>
+    </div>
+  </form>
+  <p class="wall-helper-note" data-helper-note role="status"></p>
+  <div class="wall-helper-result" data-helper-result hidden></div>
+</dialog>
+<script>import '../scripts/helper.js';</script>

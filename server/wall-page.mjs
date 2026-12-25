@@ -70,7 +70,7 @@ export function renderProductPage(html, product) {
   return setHead(html, { title: `${title} · Digivated`, description, canonical, schema, indexable: true })
     .replace(/(<div\b[^>]*data-product-heading[^>]*>)\s*<h1\b[^>]*>[^<]*<\/h1>/, (_, open) => `${open}<h1>${escapeHtml(product.name)}</h1>`)
     .replace(/(<p\b[^>]*data-product-status[^>]*>)[^<]*(<\/p>)/, (_, open, close) => open + escapeHtml(product.tagline) + close)
-    .replace(/(<p\b[^>]*data-description[^>]*>)(<\/p>)/, (_, open, close) => open + escapeHtml(product.description || product.tagline) + close);
+    .replace(/(<p\b[^>]*data-description[^>]*>)(<\/p>)/, (_, open, close) => open + escapeHtml(product.description || '') + close);
 }
 
 export function renderArchivePage(html, date, snapshot) {
@@ -89,10 +89,10 @@ export function renderArchivePage(html, date, snapshot) {
     itemListElement: ranked.slice(0, 50).map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: item.name, url: `${origin}/p/${item.slug}` })),
   });
   const list = ranked.length
-    ? `<ol class="wall-list">${ranked.map((item, index) => `<li class="wall-archive-row"><span>#${index + 1}</span><a href="/p/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a><strong>${Number(item.points) || 0} pts</strong></li>`).join('')}</ol>`
+    ? `<ol class="wall-list">${ranked.map((item, index) => `<li class="wall-archive-row"><span class="wall-rank${index ? index < 3 ? ' is-podium' : '' : ' is-lead'}">${index + 1}</span><a href="/p/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a><strong>${Number(item.points) || 0} pts</strong></li>`).join('')}</ol>`
     : '<p class="wall-note">No products earned points on this date.</p>';
   return setHead(html, { title: `${title} · Digivated`, description, canonical, schema, indexable: true })
-    .replace(/(<h1\b[^>]*>)Daily Archive(<span)/, (_, open, rest) => `${open}${escapeHtml(date)}${rest}`)
+    .replace(/(<h1\b[^>]*>)Daily Archive(?=<)/, (_, open) => open + escapeHtml(date))
     .replace(/(<div\b[^>]*data-archive-results[^>]*>)(<\/div>)/, (_, open, close) => open + list + close);
 }
 

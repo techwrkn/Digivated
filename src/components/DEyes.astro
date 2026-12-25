@@ -1,0 +1,5 @@
+---
+// The D from the Eyes badge. Its pupils follow the pointer (src/scripts/d-eyes.js) and it blinks in CSS.
+const { class: className = '' } = Astro.props;
+---
+<svg class:list={['d-eyes', className]} viewBox="0 2 29.5 26" data-d-eyes aria-hidden="true" focusable="false"><path class="d-body" d="M0 2H16.5A13 13 0 0 1 16.5 28H0Z"/><g class="d-lids"><circle class="d-ball" cx="8.7" cy="13.6" r="4.6"/><circle class="d-ball" cx="19.5" cy="13.6" r="4.6"/><circle class="d-pupil" cx="8.7" cy="13.6" r="2.3"/><circle class="d-pupil" cx="19.5" cy="13.6" r="2.3"/></g></svg>

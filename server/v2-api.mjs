@@ -7,7 +7,7 @@ import { isPublicProfile } from './profile-visibility.mjs';
 import { HANDLE_PATTERN } from '../src/lib/creator-handle.mjs';
 import { account, action, CATEGORIES, endpoint, inputBody, listingFields, rows, safeEqual, SLUG, urlField, UUID, V2Error, v2db, visitorHash } from './v2-store.mjs';
 
-const active = 'id,slug,name,tagline,logo_url,created_at,status,is_paid,is_dofollow,queue_release_date,total_points,today_points';
+const active = 'id,slug,name,tagline,description,url,category_slug,logo_url,created_at,status,is_paid,is_dofollow,queue_release_date,total_points,today_points';
 const cronJobs = new Set(['daily-snapshot','daily-subs','release-queue','prune-expired','verify-badges','reap-free']);
 const noStore = { accept: 'application/json' };
 const slugOk = slug => slug && slug.length <= 80 && SLUG.test(slug);
@@ -168,9 +168,27 @@ export const handleWall = endpoint('GET POST', async (req, _res, url) => {
   return { listings, sponsors, activity: activity[0] || null };
 });
 
+/**
+ * A maker changing their own listing. The name, link, slug, points and dates stay as they are,
+ * so an edit can never move a listing, rename it or point its links somewhere else.
+ */
+export async function editListing(db, user, body, store = storeLogo) {
+  if (!UUID.test(body.edit || '')) throw new V2Error(400, 'Choose a listing to edit.');
+  const current = await rows(db.from('listings').select('id,slug,name,url,status').eq('id', body.edit).eq('user_id', user.id).in('status', ['queued', 'active']).maybeSingle());
+  if (!current) throw new V2Error(404, 'Choose a listing you own.');
+  const { tagline, description, category } = listingFields({ ...body, name: current.name, slug: current.slug, url: current.url, logo: undefined });
+  const image = body.logoImage ? logoImage(body.logoImage) : null;
+  const changes = { tagline, description, category_slug: category, ...(image ? { logo_url: await store(db, image) } : {}) };
+  const listing = await rows(db.from('listings').update(changes).eq('id', current.id).eq('user_id', user.id)
+    .select('id,slug,name,url,tagline,description,category_slug,logo_url,status').maybeSingle());
+  if (!listing) throw new V2Error(404, 'Choose a listing you own.');
+  return { listing };
+}
+
 export const handleListings = endpoint('POST', async req => {
   const user = await account(req);
   const body = await inputBody(req, LISTING_BODY_LIMIT);
+  if (body.edit !== undefined) return editListing(v2db(), user, body);
   // Text first, so a bad field never leaves an orphaned upload behind.
   const fields = listingFields({ ...body, logo: undefined });
   const image = logoImage(body.logoImage);

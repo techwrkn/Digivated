@@ -7,7 +7,7 @@ import { siteSchema } from '../lib/site-schema.mjs';
 import '../styles/pages/wall.css';
 const {
   title, description = 'The indie leaderboard. Launch free or for $1, rise at $0.10 a point, or earn points free.',
-  section, wide = false, canonicalPath, noindex = false, faq = [], schema = [], pageType = 'WebPage',
+  section, canonicalPath, noindex = false, faq = [], schema = [], pageType = 'WebPage',
 } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const canonicalUrl = new URL(canonicalPath || path, 'https://digivated.com').href;
@@ -17,7 +17,7 @@ const structured = siteSchema({ path, title, description, canonicalUrl, pageType
 structured['@graph'].push(...schema);
 ---
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-preview={process.env.VERCEL_ENV === 'preview' ? '' : undefined}>
   <head>
     <meta charset="utf-8"/>
     <script is:inline src="/theme.js?v=1"></script>
@@ -26,7 +26,7 @@ structured['@graph'].push(...schema);
     <meta name="description" content={description}/>
     {noindex && <meta name="robots" content="noindex,follow"/>}
     <link rel="canonical" href={canonicalUrl}/>
-    <meta name="theme-color" content="#ffffff"/>
+    <meta name="theme-color" content="#eef0f4"/>
     <link rel="icon" href="/digivated-daylight-mark.png" type="image/png" sizes="96x96"/>
     <link rel="icon" href="/digivated-tab.svg" type="image/svg+xml" sizes="any"/>
     <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
@@ -49,12 +49,13 @@ structured['@graph'].push(...schema);
     <meta name="twitter:image:alt" content="Digivated: Launch your product and climb The Floor. List free and earn points through reviews and referrals, or launch for $1 and start with 10 points."/>
     <script type="application/ld+json" set:html={JSON.stringify(structured).replace(/</g, '\\u003c')}/>
     <link rel="preload" href="/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
+    <script is:inline src="/page-loader.js?v=3"></script>
     <script is:inline src="/account-callback.js"></script>
   </head>
   <body class="wall-body">
     <a class="wall-skip" href="#main">Skip to content</a>
     <WallNav section={section}/>
-    <main class:list={['wall-main', wide ? 'wall-wide' : 'wall-wrap']} id="main"><slot/></main>
+    <main class="wall-main" id="main"><slot/></main>
     <WallFooter/>
     <CookieConsent/>
     <script is:inline defer src="/analytics.js?v=3"></script>

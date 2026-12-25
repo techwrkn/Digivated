@@ -1,0 +1,6 @@
+---
+// "[#22]igivated": the Rank badge, live. src/scripts/rank-mark.js rolls the number.
+import { WORDMARK } from '../../server/floor-badge-art.mjs';
+const { rank = '1', class: className = '', ...rest } = Astro.props;
+---
+<span class:list={['rankmark', className]} {...rest}><span class="rankmark-d"><span class="rankmark-n" data-rank-digits><span><i>#</i></span>{String(rank).split('').map(digit => <span><i>{digit}</i></span>)}</span></span><svg viewBox={`0 0 ${WORDMARK[1]} 38`} aria-hidden="true" focusable="false"><path d={String(WORDMARK[0])}/></svg></span>
