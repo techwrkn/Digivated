@@ -107,3 +107,43 @@ test('a mobile maker can remember preferences, forget them and follow a walkthro
   await page.locator('.pilot-guide').getByText('Close').click();
   await expect(page.locator('.pilot-target')).toHaveCount(0);
 });
+
+test('a streamed answer stays readable through a lookup, completion and reload', async ({ page }) => {
+  await page.addInitScript(() => {
+    const fetchPage = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      if (input !== '/api/agent') return fetchPage(input, init);
+      return new Response(new ReadableStream({
+        start(controller) {
+          const send = (event: object) => controller.enqueue(new TextEncoder().encode(JSON.stringify(event) + '\n'));
+          send({ type: 'text', text: 'Here is your answer.' });
+          window.addEventListener('lookup', () => {
+            send({ type: 'clear' });
+            send({ type: 'step', id: 1, text: 'Looking up data' });
+          });
+          window.addEventListener('finish', () => {
+            send({ type: 'text', text: 'The second paragraph.' });
+            send({ type: 'done', text: '' });
+            controller.close();
+          });
+        },
+      }));
+    };
+  });
+  await page.goto('http://127.0.0.1:4321/pricing');
+  const open = () => page.locator('[data-helper-open]:visible').first().click();
+  await open();
+  const box = page.locator('#pilot-text');
+  await box.fill('Check my position');
+  await box.press('Enter');
+  const answer = page.locator('.pilot-text');
+  await expect(answer).toHaveText('Here is your answer.');
+  await page.evaluate(() => window.dispatchEvent(new Event('lookup')));
+  await expect(page.locator('.pilot-now')).toHaveText('Looking up data');
+  await expect(answer).toHaveText('Here is your answer.');
+  await page.evaluate(() => window.dispatchEvent(new Event('finish')));
+  await expect(answer.locator('p')).toHaveText(['Here is your answer.', 'The second paragraph.']);
+  await page.reload();
+  await open();
+  await expect(answer.locator('p')).toHaveText(['Here is your answer.', 'The second paragraph.']);
+});

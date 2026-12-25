@@ -2,7 +2,7 @@
 // finished pieces. The reply is a stream of JSON lines:
 //   {type:'step'}   something Pilot is looking at, sent when it starts and again when it is done
 //   {type:'card'}   a finished piece the maker can save, copy or open (see agent-tools.mjs)
-//   {type:'text'}   more of the answer          {type:'clear'}  drop the text so far
+//   {type:'text'}   more of the answer
 //   {type:'done'}   the whole answer
 // Pilot reads and prepares. Only the maker's own click saves or posts anything.
 //
@@ -66,9 +66,6 @@ function echo(content) {
   return last < 0 ? content : content.filter((block, index) => index >= last || block.type === 'text' || block.type === 'fallback');
 }
 const said = content => content.filter(block => block.type === 'text').map(block => block.text).join('').trim();
-const tidy = value => clipText(value, 9000);
-const clipText = (value, max) => { const text = String(value).trim(); return text.length > max ? text.slice(0, max).replace(/\s+\S*$/, '') + '…' : text; };
-
 /** Runs one tool. A failure is told to Pilot in words, so it can try another way. */
 async function use(ctx, name, input) {
   const tool = toolByName.get(name);
@@ -102,16 +99,26 @@ export async function think(ctx, turns, client) {
     system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
     tools: definitions, messages,
   };
+  // The visible answer spans all model calls, including text before a tool.
+  let transcript = '';
+  const interrupted = () => transcript.trimEnd() + '\n\nThe connection was interrupted. Ask me to continue.';
   let again = false, mended = false;
   for (let step = 1; step <= MAX_STEPS;) {
     const left = ctx.deadline - ctx.now();
     if (left < 4000) break;
-    let reply;
+    let reply, segment = '';
     try {
       const stream = client.beta.messages.stream({ ...request, messages: [...messages] }, { signal: ctx.signal, timeout: left, maxRetries: 1 });
-      stream.on('text', delta => ctx.emit({ type: 'text', text: delta }));
+      stream.on('text', delta => {
+        if (!delta) return;
+        const text = (!segment && transcript ? '\n\n' : '') + delta;
+        segment += delta;
+        transcript += text;
+        ctx.emit({ type: 'text', text });
+      });
       reply = await stream.finalMessage();
     } catch (error) {
+      if (transcript.trim() && !ctx.signal?.aborted) return interrupted();
       // The configured model may be missing on this key, or the key may not have the beta. Try the plain way once.
       if (mended || step > 1 || !(error instanceof Anthropic.APIError) || ![400, 404].includes(error.status)) throw error;
       mended = true;
@@ -129,8 +136,17 @@ export async function think(ctx, turns, client) {
       continue;
     }
     const text = said(reply.content);
+    // Some gateways supply a final block without deltas, or only a partial snapshot.
+    if (text && !segment.trim()) {
+      const addition = (transcript ? '\n\n' : '') + text;
+      transcript += addition;
+      ctx.emit({ type: 'text', text: addition });
+    } else if (text && text.startsWith(segment.trimStart()) && text.length > segment.trimStart().length) {
+      const suffix = text.slice(segment.trimStart().length);
+      transcript += suffix;
+      ctx.emit({ type: 'text', text: suffix });
+    }
     if (reply.stop_reason === 'tool_use') {
-      if (text) ctx.emit({ type: 'clear' });
       messages.push({ role: 'assistant', content: echo(reply.content) });
       const calls = echo(reply.content).filter(block => block.type === 'tool_use');
       const results = await Promise.all(calls.map(async call => {
@@ -142,12 +158,14 @@ export async function think(ctx, turns, client) {
       messages.push({ role: 'user', content: results });
       continue;
     }
-    if (reply.stop_reason === 'schema_enforcement_failed' && !again) { again = true; ctx.emit({ type: 'clear' }); continue; }
-    if (reply.stop_reason === 'refusal') { ctx.emit({ type: 'clear' }); return 'I can’t help with that one. Ask me about your product, your launch or The Floor.'; }
-    if (['end_turn', 'max_tokens', 'stop_sequence'].includes(reply.stop_reason) && (text || ctx.cards)) return tidy(text) || 'Here it is. Check it over, then use what you like.';
+    if (reply.stop_reason === 'schema_enforcement_failed' && !again && !text && !segment.trim()) { again = true; continue; }
+    if (reply.stop_reason === 'refusal') return transcript.trim() || 'I can’t help with that one. Ask me about your product, your launch or The Floor.';
+    if (transcript.trim()) return transcript.trim();
+    if (ctx.cards) return 'Here it is. Check it over, then use what you like.';
     break;
   }
-  if (ctx.cards) { ctx.emit({ type: 'clear' }); return 'Here is what I finished. Ask me to carry on if you want more.'; }
+  if (transcript.trim()) return interrupted();
+  if (ctx.cards) return 'Here is what I finished. Ask me to carry on if you want more.';
   return null;
 }
 
@@ -313,7 +331,6 @@ export async function answer(ctx, turns, client) {
       if (!(error instanceof Anthropic.APIError) && !(error instanceof Anthropic.AnthropicError)) throw error;
       console.error('Pilot ran without AI', error.status || error.name);
     }
-    ctx.emit({ type: 'clear' });
     if (ctx.cards) return { ai: true, text: 'I was cut off, but this part is finished. Ask me again for the rest.' };
   }
   const recovered = client && ctx.user && await workflow(ctx, turns, (name, input) => use(ctx, name, input), true);
