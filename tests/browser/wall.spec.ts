@@ -451,6 +451,7 @@ test('live totals stay aligned at phone and desktop widths with large counts and
   await expect(strip.locator('[data-pulse-stat]')).toHaveText(['9,876', '1.23M', '236K']);
   for (const width of [320, 390, 768, 1440, 320]) {
     await page.setViewportSize({ width, height: 800 });
+    await expect.poll(async () => (await strip.boundingBox())?.height).toBeLessThanOrEqual(60);
     const layout = await strip.evaluate(root => {
       const labels = [...root.querySelectorAll('.caption')];
       const boxes = labels.map(label => label.getBoundingClientRect());
