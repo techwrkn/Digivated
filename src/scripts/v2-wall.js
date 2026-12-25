@@ -1,4 +1,4 @@
-import { accountData, ago, api, bar, breakdown, busy, buy, domain, el, icon, money, number, price, webUrl } from './v2-common.js';
+import { accountData, ago, api, bar, breakdown, BUCKETS, busy, buy, domain, el, icon, money, number, price, webUrl } from './v2-common.js';
 import { setRank } from './rank-mark.js';
 import { burst } from './burst.js';
 import { roll } from './text-motion.js';
@@ -395,7 +395,34 @@ function commerce(item) {
   return control;
 }
 
-function row(item, index) {
+/** Where a score comes from, on the card itself: a trail of fuel as long as the product has flown towards #1, and the figures in words. */
+function fuelTrail(item, peak) {
+  const points = key => Math.max(0, Number(item[key]) || 0);
+  const sources = BUCKETS.map(([key, label, , tone]) => ({
+    key, burn: el('i', { style: `--tone:var(--wall-${tone})` }), figure: el('b'),
+    word: el('span', { style: `--tone:var(--wall-${tone})` }), label: label.toLowerCase(),
+  }));
+  const track = el('span', { class: 'fuel-track', 'aria-hidden': 'true' }, el('span', {}, sources.map(source => source.burn)));
+  const node = el('div', { class: 'wall-fuel' }, track, el('p', {}, mode === 'today' ? 'All-time' : null, sources.map(source => source.word)));
+  for (const source of sources) source.word.append(source.figure, ' ' + source.label);
+  const paint = () => {
+    const total = sources.reduce((sum, source) => sum + points(source.key), 0);
+    track.firstChild.style.width = total ? Math.max(6, Math.min(100, total / Math.max(peak, total) * 100)).toFixed(1) + '%' : '0';
+    for (const { key, burn, figure, word } of sources) {
+      burn.style.flexGrow = points(key);
+      burn.hidden = !points(key);
+      // Bought and earned are always told; daily and bonus only once a product has them.
+      word.hidden = !points(key) && (key === 'subscription' || key === 'badge');
+      word.classList.toggle('is-none', !points(key));
+      if (figure.textContent) roll(figure, number(points(key))); else figure.textContent = number(points(key));
+    }
+  };
+  paint();
+  return { node, paint };
+}
+
+function row(item, index, peak) {
+  const fuel = fuelTrail(item, peak);
   const points = value(item);
   const expires = Number(item.expiring_7d_points) || 0;
   const pass = Math.max(10, Number(item.total_points) - expires - Number(own?.total_points || 0) + (older(own, item) ? 0 : 1));
@@ -434,6 +461,7 @@ function row(item, index) {
     score.querySelector('summary').setAttribute('aria-label', number(value(item)) + ' points. Show score breakdown.');
     score.querySelector('.wall-breakdown').replaceWith(breakdown(item));
     score.querySelector('.wall-bar').replaceWith(bar(item, Number(item.total_points) || 1));
+    fuel.paint();
   } });
 
   return el('li', { class: 'wall-row' + (item.owned ? ' is-own' : ''), style: '--n:' + index, 'data-slug': item.slug },
@@ -441,7 +469,7 @@ function row(item, index) {
     icon(item.name, item.logo_url),
     el('div', { class: 'wall-row-body' }, title,
       item.tagline ? el('p', { class: 'wall-tagline' }, item.tagline) : null, meta),
-    el('div', { class: 'wall-row-side' }, score, upvote, commerce(item)));
+    el('div', { class: 'wall-row-side' }, score, upvote, commerce(item)), fuel.node);
 }
 
 function check() {
@@ -460,8 +488,9 @@ function slotInvite() {
 
 function renderRows(items, append) {
   const nodes = [];
+  const peak = Math.max(1, ...[...leaders, ...items].map(item => Number(item.total_points) || 0));
   items.forEach((item, index) => {
-    nodes.push(row(item, index));
+    nodes.push(row(item, index, peak));
     if (!category && item.rank === 10) nodes.push(slotInvite());
   });
   if (!append && items.length && items.length < 10) nodes.push(slotInvite());

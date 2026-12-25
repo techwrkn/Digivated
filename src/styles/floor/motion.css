@@ -65,6 +65,9 @@
   .letters-ghost i{animation:text-out .7s cubic-bezier(.5,0,.75,.4) calc(var(--n)*35ms) both}
   .roll-in i{animation:text-in .8s var(--ease) calc(80ms + var(--n)*26ms) backwards}
   .roll-out i{animation:text-out .55s cubic-bezier(.5,0,.75,.4) calc(var(--n)*18ms) both}
+  /* Each trail burns out from the left, a moment after its row lands. */
+  .wall-rows:not(.is-quiet)>li:not(.is-kept) .fuel-track>span{animation:fuel-burn-in 1.3s cubic-bezier(.3,.6,.1,1) calc(260ms + min(var(--n,0),9)*60ms) backwards}
+  @keyframes fuel-burn-in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
   /* A page settles into place from the top down. */
   .wall-main>:not(dialog,script,style,template,[popover],[hidden]){animation:wall-settle .5s var(--ease) backwards}
   .wall-main>:nth-child(2){animation-delay:.05s}.wall-main>:nth-child(3){animation-delay:.1s}.wall-main>:nth-child(n+4){animation-delay:.14s}

@@ -205,6 +205,29 @@ test('the claim box presents free and paid equally, with Free in green', async (
   await expect(foot.locator('.wall-c-free')).toHaveText('Free');
 });
 
+test('each card says where its points come from, and an upvote moves its earned figure', async ({ page }) => {
+  await mockWall(page);
+  const scored = [
+    { ...listings[0], purchased: 10, subscription: 12, earned: 2, badge: 30, total_points: 54, upvotes: 1, upvoted: false },
+    { ...listings[1], purchased: 0, subscription: 0, earned: 3, badge: 0, total_points: 3, upvotes: 0, upvoted: false },
+    { ...listings[2], purchased: 0, subscription: 0, earned: 0, badge: 0, total_points: 0, upvotes: 0, upvoted: false },
+  ];
+  await page.route(url => url.pathname === '/api/wall' && !url.searchParams.get('view'), route => route.fulfill({ json: { listings: scored, sponsors: [], activity: [] } }));
+  await page.route('**/api/wall?view=upvote', route => route.fulfill({ json: { upvoted: true, upvotes: 2, total_points: 55, today_points: 1 } }));
+  for (const width of [1280, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(base + '/');
+    const told = (index: number) => page.locator('.wall-row .wall-fuel').nth(index).locator('p>span:visible');
+    await expect(told(0)).toHaveText(['10 bought', '12 daily', '2 earned', '30 bonus']);
+    await expect(told(1)).toHaveText(['0 bought', '3 earned']);
+    await expect(told(2)).toHaveText(['0 bought', '0 earned']);
+    await expect(page.locator('.wall-row .fuel-track').nth(2).locator('i:visible')).toHaveCount(0);
+    expect(await sideways(page)).toBeLessThanOrEqual(0);
+  }
+  await page.locator('.wall-row .wall-up').first().click();
+  await expect(page.locator('.wall-row .wall-fuel').first().locator('p>span:visible').nth(2)).toHaveText('3 earned');
+});
+
 test('on a phone an open sponsor spot stays in view beside a booked one', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const ad = { slot_position: 1, advertiser_name: 'Pack To Reality', tagline: 'A long line that says what this product does and for whom. '.repeat(3), target_url: 'https://example.com/', is_dofollow: false };

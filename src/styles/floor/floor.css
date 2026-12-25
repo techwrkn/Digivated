@@ -133,6 +133,20 @@ a.wall-take{display:inline-flex;align-items:center}
 .wall-take:hover,.wall-row:hover .wall-take:hover{color:var(--wall-ink);text-decoration-color:var(--wall-flame);text-underline-offset:.28em}
 .wall-row .wall-chip{flex:none}
 
+/* The fuel trail: what a score is made of, burning left to right and ending in the logo's D. */
+.wall-fuel{grid-column:3;grid-row:2;min-width:0;margin-top:11px}
+.wall-row:has(.wall-fuel) .wall-row-side{grid-row:1/3;grid-column:4}
+.fuel-track{display:block;height:5px;border-radius:1px 5px 5px 1px;background:var(--wall-soft-2)}
+.fuel-track>span{display:flex;gap:2px;height:100%;border-radius:inherit;overflow:hidden;transition:width .9s var(--ease)}
+.fuel-track i{flex:1 0 3px;background:var(--tone);transition:flex-grow .9s var(--ease)}
+.fuel-track i[hidden]{display:none}
+.wall-fuel p{display:flex;flex-wrap:wrap;gap:2px 18px;margin:8px 0 0;font-size:12.5px;line-height:1.4;color:var(--wall-muted);font-variant-numeric:tabular-nums}
+.wall-fuel p span[hidden]{display:none}
+.wall-fuel p>span{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}
+.wall-fuel p>span::before{content:'';align-self:center;width:4px;height:11px;margin-right:3px;border-radius:1px 4px 4px 1px;background:var(--tone)}
+.wall-fuel p b{font-weight:650;color:var(--wall-ink)}
+.wall-fuel p>.is-none::before{background:var(--wall-line-2)}.wall-fuel p>.is-none b{font-weight:500;color:inherit}
+
 /* Upvote: a quiet arrow that lifts off, then lands filled. */
 .wall-up-wrap{position:relative;display:inline-flex}
 .wall-up{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0;border:0;background:none;color:var(--wall-muted);font:600 13.5px/20px var(--wall-sans);font-variant-numeric:tabular-nums;cursor:pointer;transition:color .2s,border-color .2s,background .2s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -162,7 +176,7 @@ a.wall-take{display:inline-flex;align-items:center}
 .wall-invite a:hover{background:color-mix(in srgb,var(--wall-tint) 70%,var(--wall-accent) 12%)}
 .wall-invite a>span{margin-left:auto;transition:transform .25s var(--ease)}.wall-invite a:hover>span{transform:translateX(3px)}
 .wall-rank.is-new{font-size:12px;letter-spacing:0;font-weight:600}
-.wall-row.is-skeleton{min-height:78px}
+.wall-row.is-skeleton{min-height:122px}
 .wall-row.is-skeleton :is(.wall-rank,.wall-icon,i){display:block;background:var(--wall-soft-2);box-shadow:none;animation:wall-breathe 1.6s ease-in-out infinite alternate}
 .wall-row.is-skeleton i{height:12px;width:38%;border-radius:6px}.wall-row.is-skeleton i+i{margin-top:9px;width:66%}
 .wall-row.is-skeleton:hover{background:none}
@@ -229,6 +243,8 @@ a.wall-take{display:inline-flex;align-items:center}
   .wall-row>.wall-icon{width:44px;height:44px;align-self:start;margin-bottom:12px}
   .wall-row{align-items:start}
   .wall-tagline{-webkit-line-clamp:2}
+  .wall-fuel{grid-column:2/-1}.wall-fuel p{column-gap:11px}
+  .wall-row:has(.wall-fuel) .wall-row-side{grid-row:1;grid-column:3}
   .wall-row-side{grid-template-columns:auto;gap:8px}
   .wall-take{grid-column:auto;order:3}
   .wall-row .wall-chip{display:none}
