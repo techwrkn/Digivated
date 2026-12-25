@@ -95,7 +95,33 @@
 
 /* Icons, points and bars */
 .wall-icon{height:48px;width:48px;flex:none;display:grid;place-items:center;background:var(--wall-soft-2);border-radius:12px;color:var(--wall-muted);font-weight:650;font-size:16px;overflow:hidden;box-shadow:inset 0 0 0 1px #0a0b0d0f}
-.wall-icon img{width:100%;height:100%;object-fit:cover;display:block;background:#fff;transition:opacity .25s}
+/* One frame for existing and future product marks. Keep the ring above the artwork. */
+.wall-icon:has(>img) {
+  grid-template: minmax(0,1fr) / minmax(0,1fr);
+  border-radius: 25%;
+  background: #fff;
+  box-shadow: 0 0 0 1px #10182812;
+}
+.wall-icon > img {
+  grid-area: 1 / 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #fff;
+  transition: opacity .25s;
+}
+.wall-icon:has(>img)::after {
+  content: '';
+  grid-area: 1 / 1;
+  place-self: stretch;
+  z-index: 1;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 var(--logo-ring,2px) #fff;
+  pointer-events: none;
+}
+:is(.wall-ds,.wall-climber,.wall-handle,.wall-sponsor-slot,.wall-archive-row) .wall-icon { --logo-ring: 1px }
+.wall-product-heading .wall-icon { --logo-ring: 3px }
 .wall-icon.is-loading img{opacity:0}
 .wall-bar{display:block;height:4px;border-radius:4px;background:var(--wall-soft-2);overflow:hidden}
 .wall-bar>span{display:flex;height:100%;gap:1px;border-radius:4px;overflow:hidden;transition:width .6s var(--ease)}
