@@ -176,6 +176,7 @@ export const handleWall = endpoint('GET POST', async (req, _res, url) => {
       author: authors.get(review.id) || null,
       verified: marks.filter(mark => mark.review_id === review.id).length,
       verified_by_me: Boolean(user && marks.some(mark => mark.review_id === review.id && mark.verifier_user_id === user.id)),
+      verified_by_maker: marks.some(mark => mark.review_id === review.id && mark.verifier_user_id === product.user_id),
       mine: Boolean(user && author === user.id),
     }));
     const { user_id: owner, badge_url: badgeUrl, ...publicFields } = product;

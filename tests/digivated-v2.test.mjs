@@ -54,7 +54,7 @@ async function migrate(db) {
   for (const name of [
     '20261216_digivated_v2', '20261217_digivated_v2_actions',
     '20261218_digivated_v2_read', '20261219_digivated_v2_launch_quote', '20261221_digivated_v2_verify', '20261222_digivated_v2_own_clicks', '20261223_digivated_v2_verify_limits', '20261224_digivated_v2_visitor_cap', '20261225_digivated_v2_disputes', '20261226_digivated_v2_floor_stats', '20261227_digivated_v2_lifetime_points', '20261228_digivated_v2_five_free_launches',
-    '20261229_digivated_v2_sponsor_click', '20261230_digivated_v2_earliest_free_slot', '20261231_digivated_v2_legacy_taglines',
+    '20261229_digivated_v2_sponsor_click', '20261230_digivated_v2_earliest_free_slot', '20261231_digivated_v2_legacy_taglines', '20270104_digivated_v2_owner_confirms',
   ]) {
     await db.exec(await readFile(new URL('../supabase/migrations/' + name + '.sql', import.meta.url), 'utf8'));
   }
@@ -152,13 +152,14 @@ test('migrations, wallet, reviews, referrals and scheduled rewards run as Postgr
     const verify = (actor, id = reviewId, created = days(10)) =>
       sql('SELECT digivated_v2_verify($1, $2, $3) AS result', [actor, id, created]).then(x => x[0].result);
     await assert.rejects(verify(alice), /own feedback/);
-    await assert.rejects(verify(bob), /Other makers verify/);
+    // The product's own maker can confirm it, and the reviewer still earns one point only once.
+    assert.deepEqual(await verify(bob), { verified: 1, added: true });
     await assert.rejects(verify(carol), /Launch a product/);
     await sql("UPDATE listings SET status = 'active' WHERE id = $1", [third.id]);
     await assert.rejects(verify(carol, reviewId, days(1)), /3 days old/);
     await assert.rejects(verify(carol, reviewId, null), /3 days old/);
-    assert.deepEqual(await verify(carol), { verified: 1, added: true });
-    assert.deepEqual(await verify(carol), { verified: 1, added: false });
+    assert.deepEqual(await verify(carol), { verified: 2, added: true });
+    assert.deepEqual(await verify(carol), { verified: 2, added: false });
     assert.equal((await scores(first.id)).total_points, 13);
     // Any two makers can verify at most two pieces of each other's feedback a month, both ways.
     const extra = id => sql(`INSERT INTO feedback_reviews(reviewer_user_id, reviewer_listing_id, target_listing_id, rating, body)
@@ -166,8 +167,8 @@ test('migrations, wallet, reviews, referrals and scheduled rewards run as Postgr
     const onFirst = await extra(first.id);
     const onThird = await extra(third.id);
     await verify(bob, onFirst);
-    await verify(bob, onThird);
-    assert.equal((await verify(bob, onThird)).added, false);
+    await assert.rejects(verify(bob, onThird), /already verified each other/);
+    assert.equal((await verify(bob, onFirst)).added, false);
     const bobReview = (await sql(`INSERT INTO feedback_reviews(reviewer_user_id, reviewer_listing_id, target_listing_id, rating, body)
       VALUES ($1, $2, $3, 4, $4) RETURNING id`, [bob, second.id, third.id, 'y'.repeat(80)]))[0].id;
     await assert.rejects(verify(alice, bobReview), /already verified each other/);

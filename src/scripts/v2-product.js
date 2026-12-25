@@ -17,11 +17,13 @@ const reviewForm = get('[data-review-form]');
 const badgeForm = get('[data-badge-form]');
 let item;
 
-// A small tap from another maker confirms the feedback is genuine; the first one earns its author +1.
+// A small tap confirms a review is genuine, from another maker or from the maker of the product.
+// The page says when it was the product's own maker, so readers can weigh it. The first one earns its author +1.
 function verifyButton(review) {
   let count = Number(review.verified) || 0, byMe = Boolean(review.verified_by_me);
   const makers = total => `${number(total)} ${total === 1 ? 'maker' : 'makers'}`;
-  const words = () => byMe ? (count > 1 ? `Confirmed by you and ${number(count - 1)} ${count === 2 ? 'other' : 'others'}` : 'Confirmed by you')
+  const words = () => review.verified_by_maker && !byMe ? 'Confirmed by the maker' + (count > 1 ? ` and ${number(count - 1)} ${count === 2 ? 'other' : 'others'}` : '')
+    : byMe ? (count > 1 ? `Confirmed by you and ${number(count - 1)} ${count === 2 ? 'other' : 'others'}` : 'Confirmed by you')
     : count ? `Confirmed by ${makers(count)}` : '';
   const note = el('span', { class: 'wall-verify-note', role: 'status' });
   const seal = el('span', { class: 'wall-verify-done' });
@@ -29,8 +31,8 @@ function verifyButton(review) {
   const line = el('div', { class: 'wall-verify' });
   const paint = () => { seal.lastChild.textContent = words(); seal.hidden = !words(); };
   paint();
-  // The people it concerns see where it stands, never a button that cannot work for them.
-  if (review.mine || item?.owned) {
+  // Whoever wrote it sees where it stands, never a button that cannot work for them.
+  if (review.mine) {
     if (!count) note.textContent = 'Not confirmed yet. Another maker can do that.';
     line.append(seal, note);
     return line;

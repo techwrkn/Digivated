@@ -374,13 +374,22 @@ test('a refused confirmation says why beside the review, with the way forward', 
 });
 
 test('nobody gets a confirm button that cannot work for them', async ({ page }) => {
-  for (const state of [{ owned: true }, { mine: true }]) {
-    const line = await openReview(page, state);
-    await expect(line).toHaveText('Not confirmed yet. Another maker can do that.');
-    await expect(line.getByRole('button')).toHaveCount(0);
-    await page.unrouteAll({ behavior: 'ignoreErrors' });
-  }
+  const line = await openReview(page, { mine: true });
+  await expect(line).toHaveText('Not confirmed yet. Another maker can do that.');
+  await expect(line.getByRole('button')).toHaveCount(0);
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
   await expect(await openReview(page, { verified: 1, verified_by_me: true })).toContainText('Confirmed by you');
+});
+
+test('the maker of a product can confirm its reviews, and readers see that it was them', async ({ page }) => {
+  const line = await openReview(page, { owned: true });
+  await page.route('**/api/reviews', route => route.fulfill({ json: { verified: 1, added: true } }));
+  await line.getByRole('button', { name: 'Confirm this is genuine' }).click();
+  await expect(line).toContainText('Confirmed by you');
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
+  await expect(await openReview(page, { verified: 1, verified_by_maker: true })).toContainText('Confirmed by the maker');
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
+  await expect(await openReview(page, { verified: 3, verified_by_maker: true })).toContainText('Confirmed by the maker and 2 others');
 });
 
 test('the header wordmark keeps its capital D', async ({ page }) => {
