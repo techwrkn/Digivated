@@ -112,6 +112,8 @@
 .wall-row h3 a:focus-visible{outline:0}.wall-row h3 a:focus-visible::after{outline:2px solid var(--wall-accent);outline-offset:-2px}
 .wall-row h3 .wall-verified{flex:none}
 .wall-row :is(.wall-handle,.wall-score,.wall-take,.wall-up-wrap){position:relative;z-index:1}
+/* An open score panel sits above the rest of its own card. */
+.wall-row .wall-score[open]{z-index:3}
 .wall-tagline{margin:2px 0 0;font-size:14px;line-height:1.45;color:var(--wall-ink-2);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .wall-meta{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin:5px 0 0;font-size:12.5px;line-height:1.5;color:var(--wall-muted);font-variant-numeric:tabular-nums}
 .wall-meta>*+*{margin-left:0}

@@ -29,6 +29,7 @@
 :is(.wall-wallet,.wall-signin){display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:0;border-radius:var(--r-control);background:none;color:var(--wall-ink-2);font:inherit;font-size:13.5px;font-weight:500;text-decoration:none;white-space:nowrap;cursor:pointer;font-variant-numeric:tabular-nums;transition:background .15s,color .15s}
 :is(.wall-wallet,.wall-signin):hover{background:color-mix(in srgb,var(--wall-ink) 6%,transparent);color:var(--wall-ink)}
 .wall-wallet.is-signed-in{color:var(--wall-ink);font-weight:600}
+.wall-wallet [data-wallet-label]{display:inline-flex;gap:7px}
 .wall-wallet-more{color:var(--wall-muted);font-weight:500}
 :is(.wall-bell,.wall-theme){position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;padding:0;border:0;border-radius:var(--r-control);background:none;color:var(--wall-ink-2);text-decoration:none;cursor:pointer;transition:background .15s,color .15s}
 :is(.wall-bell,.wall-theme):hover{background:color-mix(in srgb,var(--wall-ink) 6%,transparent);color:var(--wall-ink)}
@@ -97,7 +98,7 @@
 @media(max-width:640px){
   .wall-head{height:56px;padding:0 14px 0 20px}
   .wall-logo .logo{width:122px}
-  .wall-account .wall-signin,.wall-head>.wall-submit-link{display:none}
+  .wall-account .wall-signin,.wall-head>.wall-submit-link,.wall-wallet-more{display:none}
 }
 /* A signed-in header keeps logo, balance and menu on one line. */
 @media(max-width:420px){
@@ -106,7 +107,6 @@
   .wall-account{gap:0}
   .wall-theme,.wall-bell{width:32px}
   .wall-wallet{padding:0 8px}
-  .wall-wallet-more{display:none}
   :is(.wall-body,.wall-editorial){--gutter:16px}
 }
 @media(max-width:340px){.wall-wallet.is-signed-in>svg{display:none}}

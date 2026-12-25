@@ -228,6 +228,43 @@ test('each card says where its points come from, and an upvote moves its earned 
   await expect(page.locator('.wall-row .wall-fuel').first().locator('p>span:visible').nth(2)).toHaveText('3 earned');
 });
 
+for (const width of [320, 440, 700, 1280]) test(`the open score panel covers its card and the signed-in header stays apart at ${width}px`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 900 });
+  await mockWall(page);
+  await page.route('**/api/wall?view=account', route => route.fulfill({ json: { wallet: 0, listings: [], assigned: [], streak: { current_day: 1, visited_today_ids: [], rated_today_ids: [] } } }));
+  await page.goto(base + '/');
+  await expect(page.locator('[data-wallet]')).toHaveClass(/is-signed-in/);
+  const row = page.locator('.wall-row').first();
+  await row.locator('.wall-score summary').click();
+  const panel = row.locator('.wall-pop');
+  await expect(panel).toBeVisible();
+  // Nothing from the card may be painted over the panel, at any point of it.
+  const over = await panel.evaluate(async node => {
+    await Promise.all(node.getAnimations().map(animation => animation.finished));
+    node.scrollIntoView({ block: 'center' });
+    const box = node.getBoundingClientRect(), found = [];
+    for (let x = box.left + 12; x < box.right - 12; x += 8) for (let y = box.top + 12; y < box.bottom - 12; y += 8) {
+      const hit = document.elementFromPoint(x, y);
+      if (hit && !node.contains(hit)) found.push(hit.getAttribute('class') || hit.tagName);
+    }
+    return { found: [...new Set(found)], left: box.left, right: innerWidth - box.right };
+  });
+  expect(over.found).toEqual([]);
+  expect(over.left).toBeGreaterThanOrEqual(0);
+  expect(over.right).toBeGreaterThanOrEqual(0);
+  // Each source keeps its own small mark; none of them stretches along the panel.
+  await expect(panel.locator('.wall-swatch:visible')).toHaveCount(4);
+  expect(await panel.locator('.wall-score-source').evaluateAll(rows => rows.map(node => getComputedStyle(node, '::before').content))).toEqual(Array(4).fill('none'));
+  const gap = await page.locator('[data-wallet-label]').evaluate(label => {
+    const more = label.querySelector('.wall-wallet-more')!, range = document.createRange();
+    if (!more.getClientRects().length) return 99;
+    range.selectNode(label.firstChild!);
+    return more.getBoundingClientRect().left - range.getBoundingClientRect().right;
+  });
+  expect(gap).toBeGreaterThanOrEqual(4);
+  expect(await sideways(page)).toBeLessThanOrEqual(0);
+});
+
 test('on a phone an open sponsor spot stays in view beside a booked one', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const ad = { slot_position: 1, advertiser_name: 'Pack To Reality', tagline: 'A long line that says what this product does and for whom. '.repeat(3), target_url: 'https://example.com/', is_dofollow: false };

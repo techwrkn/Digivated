@@ -119,12 +119,12 @@ form.wall-launch-form{margin:0}
 .fuel-total strong{font-size:clamp(58px,7vw,80px);font-weight:740;line-height:.95;letter-spacing:-.07em;color:var(--wall-ink);font-variant-numeric:tabular-nums}
 .fuel-total>span{font-size:14.5px;line-height:1.35;color:var(--wall-muted)}
 .wall-breakdown[data-product-scores]>.wall-score-source{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;padding:13px 0 13px 18px;border-top:1px solid var(--wall-hair);cursor:default}
-.wall-score-source::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:5px;border-radius:1px 5px 5px 1px;background:var(--tone);transition:width .35s var(--ease)}
-.wall-score-source.is-on::before{width:10px}.wall-score-source.is-empty::before{background:var(--wall-line-2)}
-.wall-score-source .wall-swatch{display:none}
-.wall-breakdown[data-product-scores] dt{transition:transform .35s var(--ease)}.wall-score-source.is-on dt{transform:translateX(5px)}
+[data-product-scores] .wall-score-source::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:5px;border-radius:1px 5px 5px 1px;background:var(--tone);transition:width .35s var(--ease)}
+[data-product-scores] .wall-score-source.is-on::before{width:10px}[data-product-scores] .wall-score-source.is-empty::before{background:var(--wall-line-2)}
+[data-product-scores] .wall-score-source .wall-swatch{display:none}
+.wall-breakdown[data-product-scores] dt{transition:transform .35s var(--ease)}[data-product-scores] .wall-score-source.is-on dt{transform:translateX(5px)}
 .wall-breakdown[data-product-scores] dt span{gap:2px;font-size:16px;letter-spacing:-.018em}.wall-breakdown[data-product-scores] dt small{font-size:13.5px;letter-spacing:0}
-.wall-breakdown[data-product-scores] dd{font-size:17px;font-weight:680;letter-spacing:-.025em}.wall-score-source.is-empty :is(dt span,dd){color:var(--wall-muted)}
+.wall-breakdown[data-product-scores] dd{font-size:17px;font-weight:680;letter-spacing:-.025em}[data-product-scores] .wall-score-source.is-empty :is(dt span,dd){color:var(--wall-muted)}
 .wall-breakdown[data-product-scores]>.wall-breakdown-total{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
 @media(prefers-reduced-motion:no-preference){
   .fuel-ship{animation:fuel-lift 1.7s var(--ease) backwards}
