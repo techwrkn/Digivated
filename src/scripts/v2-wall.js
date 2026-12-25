@@ -21,6 +21,31 @@ const LAUNCH_POINTS = 10;
 const LAUNCH_CENTS = 100;
 const MIN_BOOST = 10;
 const STEP = 5;
+const MAX_BOOST = 10000;
+const amount = get('[data-amount]');
+
+function typedBoost() {
+  const text = amount.value.trim().replace(',', '.');
+  if (!/^\d+(?:\.\d{0,2})?$/.test(text)) return null;
+  const total = Math.round(Number(text) * 100);
+  const extra = (total - LAUNCH_CENTS) / 10;
+  return Number.isInteger(extra) && (extra === 0 || (extra >= MIN_BOOST && extra <= MAX_BOOST)) ? extra : null;
+}
+
+function syncAmount() {
+  amount.value = (cents(boost) / 100).toFixed(2);
+  amount.setCustomValidity('');
+}
+
+function updateTypedAmount() {
+  const extra = typedBoost();
+  amount.setCustomValidity(extra === null ? 'Enter $1.00, or $2.00 to $1,001.00 in $0.10 increments.' : '');
+  if (extra !== null) {
+    boost = extra;
+    renderCalculator();
+  }
+}
+
 
 let mode = 'all';
 let category = '';
@@ -64,7 +89,7 @@ function renderCalculator() {
   const paid = cents(boost);
   const rankText = rank ? '#' + number(rank) : '#' + number(scores.length) + '+';
 
-  roll(get('[data-amount]'), price(paid));
+  if (document.activeElement !== amount && amount.validity.valid) syncAmount();
   // Free launches join the queue, so the tile shows the day they go live instead of a rank.
   const day = !instant() && quote?.date ? formatDay(quote.date) : '';
   get('[data-land-label]').textContent = instant() ? 'Launch now and you land at' : 'Your free launch goes live on';
@@ -86,7 +111,7 @@ function renderCalculator() {
   const seen = new Set();
   get('[data-presets]').replaceChildren(...presets.filter(([, extra]) => !seen.has(extra) && seen.add(extra)).map(([label, extra]) => {
     const button = el('button', { type: 'button', 'aria-pressed': String(extra === boost) }, el('b', {}, price(cents(extra))), ' ' + label);
-    button.addEventListener('click', () => { boost = extra; renderCalculator(); });
+    button.addEventListener('click', () => { boost = extra; syncAmount(); renderCalculator(); });
     return button;
   }));
 
@@ -231,13 +256,27 @@ function openFreeQueue() {
 for (const button of document.querySelectorAll('[data-step]')) {
   button.addEventListener('click', () => {
     const direction = Number(button.dataset.step);
-    if (direction > 0) boost = boost === 0 ? MIN_BOOST : boost + STEP;
+    if (direction > 0) boost = boost === 0 ? MIN_BOOST : Math.min(MAX_BOOST, boost + STEP);
     else boost = boost <= MIN_BOOST ? 0 : boost - STEP;
+    syncAmount();
     if (!instant()) claim.elements.launch.value = 'instant';
     renderCalculator();
   });
 }
+amount.addEventListener('input', updateTypedAmount);
+amount.addEventListener('blur', () => {
+  if (amount.validity.valid) syncAmount();
+  else amount.reportValidity();
+});
+
 claim.addEventListener('submit', event => {
+  if (instant()) {
+    updateTypedAmount();
+    if (!amount.reportValidity()) {
+      event.preventDefault();
+      return;
+    }
+  }
   const field = claim.elements.url;
   const raw = field.value.trim();
   if (raw && !/^https?:\/\//i.test(raw)) field.value = 'https://' + raw;

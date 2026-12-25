@@ -63,6 +63,8 @@
 .wall-step{width:34px;height:34px;border:0;background:none;color:var(--wall-muted);font:inherit;font-size:22px;font-weight:400;line-height:1;cursor:pointer;transition:color .2s,transform .15s var(--ease)}
 .wall-step:hover:not(:disabled){color:var(--wall-accent)}.wall-step:active:not(:disabled){transform:scale(.92)}.wall-step:disabled{color:var(--wall-line-2);cursor:default}
 .wall-calc-amount{min-width:62px;text-align:center;font-size:16px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.wall-calc-amount{display:inline-flex;align-items:center;justify-content:center;gap:2px}
+.wall-calc-amount input{box-sizing:border-box;width:7ch;min-width:0;padding:4px;border:1px solid var(--wall-line-2);border-radius:6px;background:var(--wall-card);color:inherit;font:inherit;font-variant-numeric:inherit}
 .wall-presets{display:flex;flex-wrap:wrap;gap:2px 18px;margin-left:16px}
 .wall-presets button{position:relative;height:34px;padding:0;border:0;background:none;color:var(--wall-muted);font:inherit;font-size:14px;cursor:pointer;font-variant-numeric:tabular-nums;transition:background .15s,color .15s}
 .wall-presets button b{color:var(--wall-ink);font-weight:650}

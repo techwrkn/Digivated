@@ -65,7 +65,7 @@ const ways = [
       <div class="wall-claim-foot-row">
         <div class="wall-calc" data-calc>
           <button type="button" class="wall-step" data-step="-1" aria-label="Pay less">−</button>
-          <output class="wall-calc-amount" data-amount aria-live="polite">$1.00</output>
+          <label class="wall-calc-amount"><span aria-hidden="true">$</span><input type="text" inputmode="decimal" maxlength="8" value="1.00" aria-label="Launch price in US dollars" data-amount/></label>
           <button type="button" class="wall-step" data-step="1" aria-label="Pay more">+</button>
           <div class="wall-presets" data-presets role="group" aria-label="Price to reach a rank"></div>
         </div>
