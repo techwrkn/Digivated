@@ -1,7 +1,7 @@
 ---
 import Wall from '../layouts/Wall.astro';
 import PageHead from '../components/PageHead.astro';
-import DEyes from '../components/DEyes.astro';
+import Rocket from '../components/Rocket.astro';
 import RankMark from '../components/RankMark.astro';
 import Cta from '../components/Cta.astro';
 import MakerStep from '../components/MakerStep.astro';
@@ -32,7 +32,7 @@ import EditListing from '../components/EditListing.astro';
       <p class="wall-side-note">This is how it will look on The Floor.</p>
     </aside>
     <section class="wall-fill" aria-labelledby="fill-title" data-fill>
-      <DEyes/>
+      <Rocket/>
       <h2 id="fill-title">Start with your link</h2>
       <p>D reads your site and fills in the rest. You can change every word.</p>
       <div class="wall-field-go">
@@ -63,7 +63,7 @@ import EditListing from '../components/EditListing.astro';
       <p class="wall-note" data-submit-message role="status"></p>
     </form>
     <section class="wall-done" data-done tabindex="-1" aria-labelledby="done-title" hidden>
-      <DEyes/>
+      <Rocket flame/>
       <h2 id="done-title" data-done-title></h2>
       <p>You’ll get an email when it’s live. Until then, get people ready.</p>
       <div class="wall-form-actions"><button class="wall-btn wall-primary" type="button" data-done-posts>Write my launch posts</button><a class="wall-btn" href="/dashboard?tab=profile">Finish my profile</a><button class="wall-text-btn" type="button" data-done-more>Launch another</button></div>

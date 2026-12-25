@@ -1,6 +1,6 @@
 ---
 // "Ask D": one panel, four jobs, on every page. See src/scripts/helper.js and server/helper.mjs.
-import DEyes from './DEyes.astro';
+import Rocket from './Rocket.astro';
 const tasks = [
   ['listing', 'Fill in my listing', 'Name, tagline, category and logo from your site'],
   ['profile', 'Write my maker profile', 'Headline, bio and photo from your site'],
@@ -10,7 +10,7 @@ const tasks = [
 ---
 <dialog class="wall-dialog wall-helper" id="wall-helper" aria-labelledby="wall-helper-title" data-helper>
   <div class="wall-helper-head">
-    <DEyes/>
+    <Rocket/>
     <div><h2 id="wall-helper-title">What should I do for you?</h2><p>I read your site and write a draft. You check it before anything goes live.</p></div>
     <form method="dialog"><button class="wall-close" aria-label="Close helper">×</button></form>
   </div>

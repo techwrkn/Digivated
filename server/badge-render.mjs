@@ -1,10 +1,10 @@
 import { BADGE_TEXT, badgeStyle, isCountedBadge, BADGE_WIDTH as W, BADGE_HEIGHT as H } from './badge-snippets.mjs';
-import { BADGE_LOGO, BADGE_DAYLIGHT_LOGO } from './badge-logo.mjs';
+import { markBody } from '../src/lib/brand.mjs';
 
 // Pure SVG drawing for embed badges. No Node APIs, so the browser picker can
 // draw exact previews without a network request.
 // The current Digivated logo in a dark tile, so its light glyphs read on any badge background.
-const mark = tile => `<g transform="translate(11 10)"><rect x=".5" y=".5" width="33" height="33" rx="7" fill="#0d0d0d" stroke="${tile}"/><image href="${BADGE_LOGO}" x="1" y="1" width="32" height="32"/></g>`;
+const mark = tile => `<g transform="translate(11 10)"><rect x=".5" y=".5" width="33" height="33" rx="7" fill="#0d0d0d" stroke="${tile}"/><g transform="translate(10.8 6.8)scale(.123)">${markBody('#fff')}</g></g>`;
 const SANS = "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
 const MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace";
 export const BADGE_THEMES = {
@@ -57,7 +57,7 @@ function renderCountedBadge(theme, votes) {
   const labelX = dark ? 48 : 14;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}"><title>${title}</title>`
     + `<rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="8" fill="${background}" stroke="#111111"/>`
-    + (dark ? `<circle cx="25" cy="27" r="14" fill="#fff"/><image href="${BADGE_DAYLIGHT_LOGO}" x="15" y="17" width="20" height="20"/>` : '')
+    + (dark ? `<circle cx="25" cy="27" r="14" fill="#fff"/><g transform="translate(19.5 17.6)scale(.11)">${markBody()}</g>` : '')
     + `<text x="${labelX}" y="32" fill="${ink}" font-family="${SANS}" font-size="14">Listed on Digivated</text>`
     + (count === null ? '' : `<path d="M182 14v26" stroke="${dark ? '#777' : '#ccc'}"/><path d="M193 26l4-4 4 4m-4-4v11" fill="none" stroke="${ink}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><text x="206" y="32" fill="${ink}" font-family="${SANS}" font-size="12">${count}</text>`)
     + '</svg>';

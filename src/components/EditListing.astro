@@ -1,6 +1,6 @@
 ---
 // Edit your listing in place: on the product page, the dashboard and the launch page. See src/scripts/listing-editor.js.
-import DEyes from './DEyes.astro';
+import Rocket from './Rocket.astro';
 const categories = [['ai', 'AI'], ['developer-tools', 'Developer tools'], ['productivity', 'Productivity'], ['design', 'Design'], ['marketing', 'Marketing'], ['business', 'Business'], ['other', 'Other']];
 ---
 <dialog class="wall-dialog wall-helper wall-editor" id="listing-editor" aria-labelledby="listing-editor-title" data-listing-editor>
@@ -11,7 +11,7 @@ const categories = [['ai', 'AI'], ['developer-tools', 'Developer tools'], ['prod
   </div>
   <p class="wall-editor-kept" data-editor-kept hidden><span>We kept your unsaved changes.</span> <button type="button" data-editor-discard>Discard them</button></p>
   <form class="wall-form" data-editor-form novalidate>
-    <div class="wall-editor-ask"><DEyes/><p><b>Want a fresh draft?</b> D rereads your site and rewrites the text.</p><button class="wall-btn" type="button" data-editor-ask>Rewrite</button></div>
+    <div class="wall-editor-ask"><Rocket/><p><b>Want a fresh draft?</b> D rereads your site and rewrites the text.</p><button class="wall-btn" type="button" data-editor-ask>Rewrite</button></div>
     <label><span>Tagline <span class="wall-count" data-editor-count></span></span><textarea name="tagline" rows="2" maxlength="130" required></textarea></label>
     <label><span>Description <small>What it does, who it is for, what makes it different</small></span><textarea name="description" rows="7" maxlength="4000"></textarea></label>
     <label>Category<select name="category">{categories.map(([value, label]) => <option value={value}>{label}</option>)}</select></label>

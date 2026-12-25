@@ -1,7 +1,7 @@
 ---
 import Wall from '../layouts/Wall.astro';
 import PageHead from '../components/PageHead.astro';
-import DEyes from '../components/DEyes.astro';
+import Rocket from '../components/Rocket.astro';
 import MakerStep from '../components/MakerStep.astro';
 ---
 <Wall title="Set up your maker profile" description="Add a photo, a name and your @handle. They sit beside everything you launch on Digivated." noindex>
@@ -10,7 +10,7 @@ import MakerStep from '../components/MakerStep.astro';
   <div class="wall-launch" data-welcome hidden>
     <aside class="wall-launch-side" aria-label="Preview">
       <div class="maker-card">
-        <span class="maker-card-photo" data-card-photo aria-hidden="true"><DEyes/></span>
+        <span class="maker-card-photo" data-card-photo aria-hidden="true"><Rocket/></span>
         <strong data-card-name>Your name</strong>
         <span class="maker-card-handle">@<span data-card-handle>yourname</span></span>
         <p data-card-bio>What you make, in a line or two.</p>
@@ -21,7 +21,7 @@ import MakerStep from '../components/MakerStep.astro';
       <a class="wall-text-btn" href="/dashboard" data-welcome-later>Do this later</a>
     </MakerStep>
     <section class="wall-done" data-done tabindex="-1" aria-labelledby="done-title" hidden>
-      <DEyes/>
+      <Rocket flame/>
       <h2 id="done-title" data-done-title></h2>
       <p data-done-text>Your profile is live. Next, put something on The Floor.</p>
       <div class="wall-form-actions"><a class="wall-btn wall-primary" href="/submit" data-done-next>Launch your product</a><a class="wall-btn" href="/dashboard?tab=profile" data-done-profile>See my profile</a></div>

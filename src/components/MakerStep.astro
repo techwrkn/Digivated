@@ -2,7 +2,7 @@
 // The profile step: a photo, a name and an @handle. It follows sign-up (/welcome) and sits above a first launch (/submit).
 // See src/scripts/maker-step.js.
 import { D_FACES, faceSvg } from '../lib/d-faces.mjs';
-import DEyes from './DEyes.astro';
+import Rocket from './Rocket.astro';
 import HandleFields from './HandleFields.astro';
 
 interface Props {
@@ -16,7 +16,7 @@ const { id, action, full = false } = Astro.props;
 <form class="wall-form maker-step" data-maker-step novalidate>
   <div class="maker-photo">
     <label class="maker-photo-pick" title="Choose a photo">
-      <span class="maker-photo-face" data-step-face aria-hidden="true"><DEyes/></span>
+      <span class="maker-photo-face" data-step-face aria-hidden="true"><Rocket/></span>
       <input class="wall-sr" type="file" accept="image/png,image/jpeg,image/webp" required aria-label="Profile photo" aria-describedby={`${id}-photo-note`} data-step-photo/>
     </label>
     <div>

@@ -1,6 +1,7 @@
 ---
-// "[#22]igivated": the Rank badge, live. src/scripts/rank-mark.js rolls the number.
+// The logo with a live number where D's window is: "[#22]igivated". src/scripts/rank-mark.js rolls the number.
+// `plain` keeps only the number, for scenes that already have a D.
 import { WORDMARK } from '../../server/floor-badge-art.mjs';
-const { rank = '1', class: className = '', ...rest } = Astro.props;
+const { rank = '1', plain = false, class: className = '', ...rest } = Astro.props;
 ---
-<span class:list={['rankmark', className]} {...rest}><span class="rankmark-d"><span class="rankmark-n" data-rank-digits><span><i>#</i></span>{String(rank).split('').map(digit => <span><i>{digit}</i></span>)}</span></span><svg viewBox={`0 0 ${WORDMARK[1]} 38`} aria-hidden="true" focusable="false"><path d={String(WORDMARK[0])}/></svg></span>
+<span class:list={['rankmark', plain && 'is-plain', className]} {...rest}>{!plain && <svg class="rankmark-fire" viewBox="0 0 15.4 26" aria-hidden="true" focusable="false"><path d="M15.4 6.2V19.8C8.6 19.8 5.6 15.7 0 13 5.6 10.3 8.6 6.2 15.4 6.2Z"/></svg>}<span class="rankmark-d"><span class="rankmark-n" data-rank-digits><span><i>#</i></span>{String(rank).split('').map(digit => <span><i>{digit}</i></span>)}</span></span>{!plain && <svg class="rankmark-word" viewBox={`0 0 ${WORDMARK[1]} 38`} aria-hidden="true" focusable="false"><path d={String(WORDMARK[0])}/></svg>}</span>

@@ -108,70 +108,77 @@ function renderCalculator() {
   claim.classList.toggle('is-free', !instant());
 }
 
-/* The stairs in the hero: the products at the top, and the D standing where this launch would land.
-   Paying more walks it up, one step at a time, and the products it passes move down one. */
+/* The hero is the logo's own story: a row of Ds, each one a product, and yours lifting off to the rank it would take.
+   The levels beside it are the live top of The Floor. Paying more flies it higher, and what it passes makes room below. */
 const climbers = new Map();
+const stage = get('[data-stage]');
 const yourName = () => domain(webUrl(claim.elements.url.value.trim().replace(/^(?!https?:\/\/)/i, 'https://')) || '');
+const nameLanding = () => { get('[data-climb-name]').textContent = yourName(); };
 function climb(rank, label) {
-  const stage = get('[data-climb]');
+  const field = get('[data-climb]');
   const you = get('[data-climb-you]');
-  const steps = [...stage.querySelectorAll('[data-climb-rank]')];
   const above = Math.min((rank ?? Infinity) - 1, 4);
-  walk(you, Number(you.style.getPropertyValue('--s')), 4 - above);
-  get('[data-stage]').style.setProperty('--rise', String(4 - above));
+  const from = stage.classList.contains('is-parked') ? -1 : Number(you.style.getPropertyValue('--s'));
+  you.style.setProperty('--s', String(4 - above));
+  if (boardLive) { stage.classList.remove('is-parked'); if (label) fly(you, 4 - above - from); }
   const top = leaders.slice(0, 4);
-  steps.forEach((step, index) => {
-    const place = 5 - index, item = top[place - (place > above ? 2 : 1)], here = index === 4 - above;
-    step.textContent = here ? label || 'You' : boardLive && item ? '#' + place : '';
-    step.nextElementSibling.textContent = here ? yourName() || (label ? 'You' : '') : boardLive && item ? item.name : '';
+  field.querySelectorAll('[data-climb-rank]').forEach((step, index) => {
+    const place = 5 - index, here = index === 4 - above;
+    step.parentElement.classList.toggle('is-here', here);
+    step.parentElement.style.setProperty('--below', index < 4 - above ? '1' : '0');
+    step.textContent = here ? label : boardLive && top[place - (place > above ? 2 : 1)] ? '#' + place : '';
   });
+  nameLanding();
   for (const [slug, mark] of climbers) if (!top.some(item => item.slug === slug)) { mark.remove(); climbers.delete(slug); }
   top.forEach((item, index) => {
     if (!climbers.has(item.slug)) {
-      const mark = icon(item.name, item.logo_url);
-      mark.classList.add('wall-climber');
+      const mark = el('span', { class: 'wall-climber', 'aria-hidden': 'true' }, icon(item.name, item.logo_url), el('span', {}, item.name));
       climbers.set(item.slug, mark);
-      stage.append(mark);
-      void arrive(mark, index);
+      field.append(mark);
+      void arrive(mark, 300 + index * 90);
     }
-    climbers.get(item.slug).style.setProperty('--s', String(4 - index - (index >= above ? 1 : 0)));
+    const passed = index >= above, mark = climbers.get(item.slug);
+    mark.style.setProperty('--s', String(4 - index - (passed ? 1 : 0)));
+    mark.style.setProperty('--below', passed ? '1' : '0');
+  });
+  crowd(leaders.slice(4));
+}
+/** The products further down look out of the windows of the Ds on the ground. */
+function crowd(items) {
+  document.querySelectorAll('[data-ds]>span').forEach((d, index) => {
+    const item = items[index], key = item ? item.slug : '';
+    if (d.dataset.slug === key) return;
+    d.dataset.slug = key;
+    d.querySelector('.wall-icon')?.remove();
+    if (!item) return;
+    const mark = icon(item.name, item.logo_url);
+    d.prepend(mark);
+    void arrive(mark, 500 + index * 60);
   });
 }
-/** A product steps on once its picture is ready, so nobody sees an empty square. */
-async function arrive(mark, index) {
-  const img = mark.querySelector('img');
+/** A product appears once its picture is ready, so nobody sees an empty square. */
+async function arrive(mark, delay) {
+  const img = mark.querySelector('img'), frame = mark.matches('.wall-icon') ? mark : mark.querySelector('.wall-icon');
   const pause = ms => new Promise(done => setTimeout(done, ms));
   if (img) { img.loading = 'eager'; await Promise.race([img.decode().catch(() => {}), pause(2500)]); }
-  if (mark.classList.contains('is-loading')) mark.replaceChildren(mark.dataset.letter);
-  if (!reduceMotion.matches) await pause(Math.max(0, 700 - performance.now()) + (3 - index) * 110);
+  if (frame.classList.contains('is-loading')) frame.replaceChildren(frame.dataset.letter);
+  if (!reduceMotion.matches) await pause(delay);
   mark.classList.add('is-here');
 }
-/** The D takes the stairs: a small hop for each one. */
-function walk(you, from, to) {
-  you.style.setProperty('--s', String(to));
-  const hops = Math.abs(to - from);
-  if (!hops || reduceMotion.matches || !you.animate) return;
-  const time = 240 * hops;
-  you.style.transition = `transform ${time}ms linear`;
-  const arc = [{ transform: 'none' }, { transform: 'translateY(-20px) scale(.97,1.04)', offset: .45 }, { transform: 'scale(1.06,.92)', offset: .92 }, { transform: 'none' }];
-  you.firstElementChild.animate(arc, { duration: time / hops, iterations: hops, easing: 'ease-out' });
-  document.querySelectorAll('.wall-sun-rings i').forEach((ring, index) => ring.animate([{}, { transform: 'scale(1.045)' }, {}], { duration: 1100, delay: time * .6 + (2 - index) * 90, easing: 'ease-in-out' }));
+/** The D crouches, stretches as it goes, and settles where it lands. */
+function fly(you, levels) {
+  const ship = you.querySelector('.d-ship');
+  if (!levels || reduceMotion.matches || !ship.animate) return;
+  const up = levels > 0;
+  ship.animate([
+    { transform: 'none' },
+    { transform: up ? 'scale(1.1,.86)' : 'scale(.95,1.06)', offset: .16, easing: 'cubic-bezier(.3,0,.2,1)' },
+    { transform: up ? 'scale(.92,1.09)' : 'scale(1.02,.98)', offset: .45 },
+    { transform: 'scale(1.05,.95)', offset: .8 },
+    { transform: 'none' },
+  ], { duration: 950, easing: 'ease-out' });
 }
-claim.elements.url.addEventListener('input', () => {
-  const step = [...document.querySelectorAll('[data-climb-rank]')][Number(get('[data-climb-you]').style.getPropertyValue('--s'))];
-  step.nextElementSibling.textContent = yourName() || (instant() ? 'You' : '');
-});
-
-/* The scene shifts a little with the pointer, the D more than the stairs. */
-if (!reduceMotion.matches && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-  const stage = get('[data-stage]');
-  const lean = (x, y) => { stage.style.setProperty('--px', x.toFixed(2)); stage.style.setProperty('--py', y.toFixed(2)); };
-  stage.addEventListener('pointermove', event => {
-    const box = stage.getBoundingClientRect();
-    lean((event.clientX - box.left) / box.width * 2 - 1, (event.clientY - box.top) / box.height * 2 - 1);
-  }, { passive: true });
-  stage.addEventListener('pointerleave', () => lean(0, 0));
-}
+claim.elements.url.addEventListener('input', nameLanding);
 
 function formatDay(date) {
   const time = Date.parse(date + 'T00:00:00Z');

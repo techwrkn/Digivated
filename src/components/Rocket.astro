@@ -1,0 +1,7 @@
+---
+// The mark as a character: D's window is an eye that follows the pointer (src/scripts/d-eyes.js) and blinks in CSS.
+import { FLAME, MARK_BOX, ROCKET } from '../lib/brand.mjs';
+interface Props { flame?: boolean; class?: string }
+const { flame = false, class: className = '' } = Astro.props;
+---
+<svg class:list={['d-eyes', flame && 'has-flame', className]} viewBox={`0 0 100 ${flame ? MARK_BOX[1] : 97.7}`} data-d-eyes aria-hidden="true" focusable="false">{flame && <path class="d-flame" d={FLAME}/>}<g class="d-ship"><path class="d-body" d={ROCKET}/><g class="d-lids"><circle class="d-pupil" cx="50" cy="46.4" r="7.6"/></g></g></svg>

@@ -1,4 +1,4 @@
-/* Page loader: if a page or navigation is taking longer than a moment, show the D over a soft
+/* Page loader: if a page or navigation is taking longer than a moment, show the logo hovering over a soft
    backdrop, and fade it out the instant the page is ready. Fast loads never show it. No effect without JS. */
 (() => {
   const SHOW_AFTER = 280, FAILSAFE = 12000;
@@ -10,13 +10,17 @@
     box = document.createElement('div');
     box.setAttribute('aria-hidden', 'true');
     box.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:'+(document.documentElement.getAttribute('data-theme')==='dark'?'rgba(9,9,11,.72)':'rgba(255,255,255,.78)')+';-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);opacity:0;transition:opacity .18s ease;pointer-events:none';
-    // The D from the logo, reading while you wait.
-    box.innerHTML = '<svg viewBox="0 2 29.5 26" width="64" style="overflow:visible"><path fill="#2443d8" d="M0 2H16.5A13 13 0 0 1 16.5 28H0Z"/><g fill="#fff"><circle cx="8.7" cy="13.6" r="4.6"/><circle cx="19.5" cy="13.6" r="4.6"/></g><g fill="#0e1116"><circle cx="8.7" cy="13.6" r="2.3"/><circle cx="19.5" cy="13.6" r="2.3"/></g></svg>';
+    // The logo, hovering while you wait: the flame flickers and the air rushes past.
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    box.innerHTML = '<svg viewBox="-60 -20 220 240" width="132" style="overflow:hidden"><g stroke="' + (dark ? '#fff' : '#0a0b0d') + '" stroke-opacity=".14" stroke-width="5" stroke-linecap="round"><path d="M-38 -60v44"/><path d="M132 -60v60"/><path d="M-12 -60v30"/><path d="M112 -60v36"/></g><g><path fill="#1d9bf0" d="M23.8 109.6H76.2C76.2 136.6 60.2 148.6 50 171.4 39.8 148.6 23.8 136.6 23.8 109.6Z"/><path fill="' + (dark ? '#fff' : '#0a0b0d') + '" d="M0 50A50 50 0 0 1 100 50V92.8Q100 97.7 95 97.7H5Q0 97.7 0 92.8ZM50 29.7A16.7 16.7 0 1 0 50 63.1 16.7 16.7 0 1 0 50 29.7Z"/></g></svg>';
     document.body.append(box);
     requestAnimationFrame(() => { if (box) box.style.opacity = '1'; });
     if (!reduce && box.animate) {
-      box.firstChild.lastChild.animate([{ transform: 'translate(-1.9px,.6px)' }, { transform: 'translate(1.9px,.6px)', offset: .7 }, { transform: 'translate(-1.9px,.6px)' }], { duration: 1100, iterations: Infinity, easing: 'ease-in-out' });
-      box.firstChild.animate([{ transform: 'none' }, { transform: 'translateY(-5px)' }, { transform: 'none' }], { duration: 1650, iterations: Infinity, easing: 'ease-in-out' });
+      const [air, ship] = box.firstChild.children, loop = { iterations: Infinity, easing: 'ease-in-out' };
+      ship.animate([{ transform: 'none' }, { transform: 'translateY(-7px)' }, { transform: 'none' }], { duration: 1700, ...loop });
+      ship.firstChild.style.transformOrigin = '50px 109.6px';
+      ship.firstChild.animate([{ transform: 'none' }, { transform: 'scaleY(.72)' }, { transform: 'scaleY(1.2)' }, { transform: 'none' }], { duration: 620, ...loop });
+      [...air.children].forEach((line, index) => line.animate([{ transform: 'none' }, { transform: 'translateY(330px)' }], { duration: 720 + index * 130, delay: index * 210, iterations: Infinity, easing: 'linear' }));
     }
     fail = setTimeout(hide, FAILSAFE);
   }

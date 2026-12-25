@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { ROCKET } from '../src/lib/brand.mjs';
 import { makeBadgeHandler, renderBadge, compactCount } from '../server/badge.mjs';
 import { BADGE_STYLES, badgeSnippet, badgeSnippets } from '../server/badge-snippets.mjs';
 import { hasProjectBadge } from '../server/project-site.mjs';
@@ -92,7 +93,7 @@ test('monochrome embeds verify and display only public, unmasked upvote counts',
     assert.match(snippet, new RegExp('/badge/' + id + '\\?theme=' + theme));
     const response = await call(makeBadgeHandler({ redis }), `/badge/${id}?theme=${theme}`);
     assert.match(response.body, /24 upvotes/);
-    assert.equal(response.body.includes('<image href="data:image/png;base64,'), theme === 'minimal-dark');
+    assert.equal(response.body.includes(`d="${ROCKET}"`), theme === 'minimal-dark');
     assert.equal(response.status, 200);
   }
   assert.equal(calls.filter(args => args[1].includes(':likes:')).length, 2);

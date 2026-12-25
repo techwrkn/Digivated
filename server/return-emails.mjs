@@ -11,12 +11,12 @@ import { weeklyMembers as MEMBERS, weeklyPreference as preference, emailSubscrib
 
 // Small on-theme pages for the unsubscribe link, in the same light look as the emails.
 const page=(title,body,form='')=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="color-scheme" content="light"><title>${title}</title><style>
-body{margin:0;background:#f7f7f9;color:#0e1116;font:16px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}
+body{margin:0;background:#f7f7f9;color:#0a0b0d;font:16px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}
 main{box-sizing:border-box;width:min(440px,calc(100% - 28px));margin:14vh auto 40px;padding:30px 28px 26px;border:1px solid #eaebee;border-radius:14px;background:#fff}
-.bar{display:flex;gap:3px;margin:0 0 18px}.bar i{height:4px;border-radius:2px;background:#2f5bea;width:26px}.bar i+i{background:#e7701b;width:15px}.bar i+i+i{background:#109a62;width:9px}
+.bar{display:flex;gap:3px;margin:0 0 18px}.bar i{height:4px;border-radius:2px;background:#1d9bf0;width:26px}.bar i+i{background:#e7701b;width:15px}.bar i+i+i{background:#109a62;width:9px}
 h1{margin:0 0 10px;font-size:26px;line-height:1.2;letter-spacing:-.4px}p{margin:0 0 20px;color:#363c48}
-button{min-height:44px;padding:0 22px;border:0;border-radius:999px;background:#0e1116;color:#fff;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
-button:focus-visible,a:focus-visible{outline:3px solid #9fb0f0;outline-offset:2px}form{margin:0 0 22px}a{color:#646b78;font-size:14px}
+button{min-height:44px;padding:0 22px;border:0;border-radius:10px;background:#0a0b0d;color:#fff;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #79c2f6;outline-offset:2px}form{margin:0 0 22px}a{color:#646b78;font-size:14px}
 </style></head><body><main><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><h1>${title}</h1><p>${body}</p>${form}<a href="https://digivated.com">Back to Digivated</a></main></body></html>`;
 
 const tokenKey=token=>`digivated:weekly:confirm:${token}`;
