@@ -1,3 +1,4 @@
+import { ruleAnswer } from '../lib/ask-d-rules.mjs';
 import { api, copyField, el, icon } from './v2-common.js';
 
 const DRAFT = 'digivated:listing-draft';
@@ -104,8 +105,8 @@ if (panel) {
     if (mode === 'Ask') {
       options.append(...prompts.map(prompt => choice(prompt, () => {
         question.value = prompt;
-        if (prompt === prompts[1] && !url.value.trim()) url.focus();
-        else question.focus();
+        if (prompt !== prompts[0]) (prompt === prompts[1] && !url.value.trim() ? url : question).focus();
+        else form.requestSubmit();
       })));
     } else if (mode === 'Draft') {
       for (const [key, label] of Object.entries(drafts)) {
@@ -197,8 +198,9 @@ if (panel) {
     note.textContent = mode === 'Rank' ? 'Checking The Floor…' : mode === 'Tools' ? 'Searching the directory…' : site ? 'Reading your website…' : 'Thinking…';
     let timer;
     try {
-      const work = mode === 'Rank' ? api('/api/wall?mode=all') : mode === 'Draft' ? askD(task, site)
-        : api('/api/helper', { auth: true, body: mode === 'Tools' ? { task: 'tools', note: prompt } : { task: 'coach', note: prompt, history, url: site } });
+      const local = mode === 'Ask' ? ruleAnswer(prompt) : null;
+      const work = local || (mode === 'Rank' ? api('/api/wall?mode=all') : mode === 'Draft' ? askD(task, site)
+        : api('/api/helper', { auth: true, body: mode === 'Tools' ? { task: 'tools', note: prompt } : { task: 'coach', note: prompt, history, url: site } }));
       const data = await Promise.race([work, new Promise((_, reject) => {
         timer = setTimeout(() => reject(new Error('That took too long. Try again.')), mode === 'Rank' ? 10000 : 55000);
       })]);
@@ -212,14 +214,14 @@ if (panel) {
         note.textContent = nodes.length ? 'From the Digivated directory' : 'Try a broader search.';
       } else if (mode === 'Ask') {
         nodes = answer(data, prompt);
-        note.textContent = 'D replied';
+        note.textContent = data.source || 'D replied';
       } else {
         nodes = show[task](data).filter(Boolean);
         note.textContent = data.ai ? 'AI draft. Review before using.' : 'From your website';
       }
       result.replaceChildren(...nodes);
       result.hidden = false;
-      if (panel.open) note.scrollIntoView({ block: 'nearest' });
+      if (panel.open && result.getBoundingClientRect().bottom > panel.getBoundingClientRect().bottom) note.scrollIntoView({ block: 'start' });
     } catch (error) {
       if (request !== generation) return;
       note.textContent = error.status === 401 ? 'Sign in to use D. The rank planner is open to everyone.' : error.message;
