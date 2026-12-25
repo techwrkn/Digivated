@@ -7,7 +7,7 @@ export function returnPath(requested) {
   const community = next === '/community' || /^\/threads\/new\?forum=[a-z0-9-]{1,60}&starter=[a-z0-9-]{1,60}$/.test(next);
   const safe = Boolean(next) && (next === '/admin' || submit || community ||
     /^\/dashboard\?tab=(analytics|profile|settings)$/.test(next) || /^\/dashboard#project-[a-z0-9_-]{1,100}$/i.test(next) || /^\/creator\?id=[a-f0-9-]{36}$/i.test(next) ||
-    /^\/(?:launch|new-launch|submit-project|notifications|dashboard|account|saved|pricing|membership|points|feedback-points|welcome)$/.test(next) ||
+    /^\/(?:p\/[a-z0-9][a-z0-9-]{0,79}|launch|new-launch|submit-project|notifications|dashboard|account|saved|pricing|membership|points|feedback-points|welcome)$/.test(next) ||
     /^\/(?:threads(?:\/(?:new|[a-z0-9][a-z0-9-]{0,99}))?(?:\?(?:forum|view|q|sort)=[a-z0-9 %-]{0,60})?|projects\/(?:listing\/)?[a-z0-9][a-z0-9-]{0,99})?(?:#(?:feedback|launching-next|comment-[a-f0-9-]{36}))?$/.test(next));
   return { path: safe ? next : '', submit, community };
 }

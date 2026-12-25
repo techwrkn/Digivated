@@ -59,12 +59,12 @@
   @keyframes logo-hop{0%,100%{transform:none}12%{transform:scale(1.08,.88)}45%{transform:translateY(-46px)}76%{transform:scale(1.1,.84)}88%{transform:translateY(-3px)}}
   @keyframes logo-give{0%,60%,100%{transform:none}78%{transform:translateY(4px)}}
   /* The headline climbs in, one letter a step behind the last. */
-  .letters i{animation:text-climb .7s cubic-bezier(.2,1.1,.3,1) calc(var(--n)*22ms) backwards}
+  .letters i{animation:text-climb 1s cubic-bezier(.2,1,.3,1) calc(var(--n)*32ms) backwards}
   @keyframes text-climb{from{opacity:0;transform:translateY(.62em) rotate(5deg)}}
-  .is-swapping>i{animation:text-in .5s var(--ease) calc(60ms + var(--n)*28ms) backwards}
-  .letters-ghost i{animation:text-out .38s cubic-bezier(.5,0,.8,.4) calc(var(--n)*20ms) both}
-  .roll-in i{animation:text-in .42s var(--ease) calc(var(--n)*20ms) backwards}
-  .roll-out i{animation:text-out .3s cubic-bezier(.5,0,.8,.4) calc(var(--n)*12ms) both}
+  .is-swapping>i{animation:text-in .95s var(--ease) calc(140ms + var(--n)*45ms) backwards}
+  .letters-ghost i{animation:text-out .7s cubic-bezier(.5,0,.75,.4) calc(var(--n)*35ms) both}
+  .roll-in i{animation:text-in .8s var(--ease) calc(80ms + var(--n)*26ms) backwards}
+  .roll-out i{animation:text-out .55s cubic-bezier(.5,0,.75,.4) calc(var(--n)*18ms) both}
   /* A page settles into place from the top down. */
   .wall-main>:not(dialog,script,style,template,[popover],[hidden]){animation:wall-settle .5s var(--ease) backwards}
   .wall-main>:nth-child(2){animation-delay:.05s}.wall-main>:nth-child(3){animation-delay:.1s}.wall-main>:nth-child(n+4){animation-delay:.14s}

@@ -176,7 +176,7 @@ function fly(you, levels) {
     { transform: up ? 'scale(.92,1.09)' : 'scale(1.02,.98)', offset: .45 },
     { transform: 'scale(1.05,.95)', offset: .8 },
     { transform: 'none' },
-  ], { duration: 950, easing: 'ease-out' });
+  ], { duration: 1450, easing: 'ease-out' });
 }
 claim.elements.url.addEventListener('input', nameLanding);
 
@@ -486,7 +486,7 @@ function renderSponsors(sponsors) {
     .sort((a, b) => a.slot_position - b.slot_position);
   const open = SPONSOR_SLOTS - booked.length;
   get('[data-sponsor]').hidden = open < 1;
-  get('[data-sponsor-left]').textContent = open + (open === 1 ? ' sponsor spot' : ' sponsor spots') + ' open, $3 a week';
+  get('[data-sponsor-left]').textContent = open + (open === 1 ? ' spot' : ' spots') + ' open, $3 a week';
   get('[data-sponsors]').replaceChildren(...booked.map(sponsor => {
     const destination = webUrl(sponsor.target_url);
     const link = el('a', {

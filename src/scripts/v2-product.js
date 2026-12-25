@@ -19,24 +19,47 @@ let item;
 
 // A small tap from another maker confirms the feedback is genuine; the first one earns its author +1.
 function verifyButton(review) {
-  const label = count => count ? `Confirmed by ${count} ${count === 1 ? 'maker' : 'makers'}` : 'Confirm this is genuine';
-  const button = el('button', { type: 'button', class: 'wall-verify', 'aria-pressed': String(review.verified_by_me),
-    title: review.mine ? 'Other makers can confirm your feedback' : 'Confirm this feedback is genuine (+1 point for its author)' }, label(review.verified));
-  button.disabled = review.verified_by_me || review.mine || item?.owned;
+  let count = Number(review.verified) || 0, byMe = Boolean(review.verified_by_me);
+  const makers = total => `${number(total)} ${total === 1 ? 'maker' : 'makers'}`;
+  const words = () => byMe ? (count > 1 ? `Confirmed by you and ${number(count - 1)} ${count === 2 ? 'other' : 'others'}` : 'Confirmed by you')
+    : count ? `Confirmed by ${makers(count)}` : '';
+  const note = el('span', { class: 'wall-verify-note', role: 'status' });
+  const seal = el('span', { class: 'wall-verify-done' });
+  seal.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path pathLength="1" d="m3 8.6 3.3 3.2L13 4.8"/></svg><span></span>';
+  const line = el('div', { class: 'wall-verify' });
+  const paint = () => { seal.lastChild.textContent = words(); seal.hidden = !words(); };
+  paint();
+  // The people it concerns see where it stands, never a button that cannot work for them.
+  if (review.mine || item?.owned) {
+    if (!count) note.textContent = 'Not confirmed yet. Another maker can do that.';
+    line.append(seal, note);
+    return line;
+  }
+  const button = el('button', { type: 'button', title: 'Adds 1 point for the person who wrote it' }, 'Confirm this is genuine');
+  button.hidden = byMe;
+  line.append(seal, button, note);
   button.addEventListener('click', async () => {
-    button.disabled = true;
+    if (button.getAttribute('aria-disabled')) return;
+    button.setAttribute('aria-disabled', 'true');
+    note.replaceChildren();
     try {
       const result = await api('/api/reviews', { auth: true, body: { verify: review.id } });
-      button.textContent = label(result.verified);
-      button.setAttribute('aria-pressed', 'true');
+      count = Math.max(1, Number(result.verified) || 0);
+      byMe = true;
+      paint();
+      line.classList.add('is-fresh');
+      // Focus moves on before the button goes, so a keyboard keeps its place.
+      seal.tabIndex = -1;
+      if (document.activeElement === button) seal.focus({ preventScroll: true });
+      button.hidden = true;
+      note.replaceChildren(el('span', { class: 'wall-sr' }, 'Thank you. This review is confirmed.'));
     } catch (error) {
-      button.disabled = false;
-      button.title = error.message || 'Could not verify right now.';
-      button.textContent = label(review.verified);
-      get('[data-review-message]').textContent = error.message || 'Could not verify right now.';
-    }
+      if (error.status === 401) note.replaceChildren(el('a', { href: '/login?next=' + encodeURIComponent('/p/' + slug) }, 'Sign in'), ' to confirm it.');
+      else if (/^Launch a product/.test(error.message)) note.replaceChildren('Only makers with a live product can confirm. ', el('a', { href: '/submit' }, 'Launch yours'));
+      else note.textContent = error.message || 'That did not go through. Please try again.';
+    } finally { button.removeAttribute('aria-disabled'); }
   });
-  return button;
+  return line;
 }
 
 function showReviews(reviews) {

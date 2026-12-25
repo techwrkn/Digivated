@@ -205,6 +205,70 @@ test('the claim box presents free and paid equally, with Free in green', async (
   await expect(foot.locator('.wall-c-free')).toHaveText('Free');
 });
 
+test('on a phone an open sponsor spot stays in view beside a booked one', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const ad = { slot_position: 1, advertiser_name: 'Pack To Reality', tagline: 'A long line that says what this product does and for whom. '.repeat(3), target_url: 'https://example.com/', is_dofollow: false };
+  for (const sponsors of [[], [ad], [ad, { ...ad, slot_position: 2 }, { ...ad, slot_position: 3 }]]) {
+    await mockWall(page, sponsors);
+    await page.goto(base + '/');
+    await expect(page.locator('.wall-sponsor-slot')).toHaveCount(sponsors.length);
+    const open = page.getByRole('button', { name: /Your product here/ });
+    await expect(open).toContainText(`${10 - sponsors.length} spots open, $3 a week`);
+    const box = (await open.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
+    expect(await sideways(page)).toBeLessThanOrEqual(0);
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+  }
+});
+
+const review = { id: '44444444-4444-4444-8444-444444444444', rating: 4, body: 'Clear, quick and fun to use.', created_at: '2026-12-19T21:04:39Z', author: null, verified: 0, verified_by_me: false, mine: false };
+async function openReview(page: Page, { owned = false, ...changes }: Record<string, unknown> = {}) {
+  await mockWall(page);
+  const product = { ...listings[4], rank: 12, slug: 'zipora', owned, description: 'An indie tool', badge_active: false, badge_url: null, outbound_clicks: 0 };
+  await page.route('**/api/wall?view=product*', route => route.fulfill({ json: { product, reviews: [{ ...review, ...changes }] } }));
+  await page.goto(base + '/wall-product?slug=zipora');
+  await expect(page.locator('.review')).toHaveCount(1);
+  return page.locator('.review .wall-verify');
+}
+
+test('confirming a review sends it once and shows it is confirmed', async ({ page }) => {
+  const sent: unknown[] = [];
+  const line = await openReview(page, { verified: 2 });
+  await page.route('**/api/reviews', route => { sent.push(route.request().postDataJSON()); return route.fulfill({ json: { verified: 3, added: true } }); });
+  await expect(line).toContainText('Confirmed by 2 makers');
+  await line.getByRole('button', { name: 'Confirm this is genuine' }).dblclick();
+  await expect(line).toContainText('Confirmed by you and 2 others');
+  await expect(line.getByRole('button')).toHaveCount(0);
+  expect(sent).toEqual([{ verify: review.id }]);
+});
+
+test('a refused confirmation says why beside the review, with the way forward', async ({ page }) => {
+  let answer = { status: 401, json: { error: 'Sign in to Digivated to continue.' } };
+  const line = await openReview(page);
+  await page.route('**/api/reviews', route => route.fulfill(answer));
+  const button = line.getByRole('button', { name: 'Confirm this is genuine' });
+  await button.click();
+  await expect(line.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login?next=%2Fp%2Fzipora');
+  answer = { status: 409, json: { error: 'Launch a product to verify feedback.' } };
+  await button.click();
+  await expect(line.getByRole('link', { name: 'Launch yours' })).toHaveAttribute('href', '/submit');
+  answer = { status: 409, json: { error: 'You can verify feedback once your account is 3 days old.' } };
+  await button.click();
+  await expect(line).toContainText('once your account is 3 days old');
+  await expect(button).toBeEnabled();
+});
+
+test('nobody gets a confirm button that cannot work for them', async ({ page }) => {
+  for (const state of [{ owned: true }, { mine: true }]) {
+    const line = await openReview(page, state);
+    await expect(line).toHaveText('Not confirmed yet. Another maker can do that.');
+    await expect(line.getByRole('button')).toHaveCount(0);
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+  }
+  await expect(await openReview(page, { verified: 1, verified_by_me: true })).toContainText('Confirmed by you');
+});
+
 test('the header wordmark keeps its capital D', async ({ page }) => {
   await mockWall(page);
   await page.goto(base + '/');

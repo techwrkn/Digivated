@@ -137,7 +137,16 @@
 .review-by :is(a,strong){color:var(--wall-ink);font-weight:650;text-decoration:none}.review-by a:hover{color:var(--wall-accent)}
 .review-by span a{font-weight:560}
 .review-body{margin:7px 0 0;max-width:64ch;font-size:15px;line-height:1.6;color:var(--wall-ink-2);overflow-wrap:anywhere;white-space:pre-line}
-.review .wall-verify{margin-top:8px}
+/* Another maker vouches for a review: one quiet line, a tick that draws itself, and any answer right beside it. */
+.wall-verify{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;min-height:40px;margin-top:4px;font-size:14px;line-height:1.45;color:var(--wall-muted)}
+.wall-verify [hidden]{display:none}
+.wall-verify button{min-height:40px;padding:0;border:0;background:none;color:var(--wall-ink);font:inherit;font-weight:620;text-decoration:underline;text-decoration-color:var(--wall-line-2);text-decoration-thickness:1.5px;text-underline-offset:5px;cursor:pointer;transition:text-decoration-color .3s,opacity .3s}
+.wall-verify button:hover{text-decoration-color:var(--wall-flame)}
+.wall-verify button[aria-disabled]{opacity:.5;cursor:progress}
+.wall-verify-done{display:inline-flex;align-items:center;gap:7px;font-weight:620;color:var(--wall-ink);outline:0}
+.wall-verify-done svg{width:16px;height:16px;fill:none;stroke:var(--wall-flame);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1}
+.wall-verify-note a{color:var(--wall-ink);font-weight:620;text-underline-offset:4px}
+@media(prefers-reduced-motion:no-preference){.is-fresh .wall-verify-done{animation:verify-in .6s var(--ease)}.is-fresh .wall-verify-done path{animation:verify-tick .8s .15s cubic-bezier(.5,0,.2,1) backwards}@keyframes verify-in{from{opacity:0;transform:translateY(6px)}}@keyframes verify-tick{from{stroke-dashoffset:1}}}
 .review-none{margin:0;padding:18px 0;font-size:15px;color:var(--wall-muted)}
 
 /* Writing one: raise as many heads as it earned */

@@ -38,8 +38,8 @@ export function roll(node, next) {
   arriving.className = 'roll-in';
   box.append(leaving, arriving);
   node.replaceChildren(next.slice(0, same), box);
-  node.animate([{ width: from + 'px' }, { width: to + 'px' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
-  const timer = setTimeout(() => end(), 420 + 22 * Math.max(now.length, next.length));
+  node.animate([{ width: from + 'px' }, { width: to + 'px' }], { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)' });
+  const timer = setTimeout(() => end(), 900 + 26 * Math.max(now.length, next.length));
   function end() {
     clearTimeout(timer);
     rolling.delete(node);
@@ -55,13 +55,15 @@ if (title && !still.matches) {
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) lean(title);
 }
 
-/** One word tries on a few others, then settles back. Short enough never to need a pause button. */
+/** One word tries on a few others, unhurried, then settles back. Tapping or typing anywhere brings it home. */
 async function swapWords(word) {
   if (!word) return;
   const home = word.textContent;
-  await wait(1500);
+  let stop = false;
+  for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => { stop = true; }, { once: true, passive: true });
+  await wait(2400);
   for (const next of [...word.dataset.swap.split(','), home]) {
-    if (document.hidden || still.matches) break;
+    if (stop || document.hidden || still.matches) break;
     const from = word.offsetWidth;
     const old = [...word.children];
     const incoming = [...layer(next, 0).children];
@@ -73,11 +75,11 @@ async function swapWords(word) {
     ghost.append(...old);
     word.append(ghost);
     word.classList.add('is-swapping');
-    word.animate([{ width: from + 'px' }, { width: to + 'px' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
-    await wait(700);
+    word.animate([{ width: from + 'px' }, { width: to + 'px' }], { duration: 850, easing: 'cubic-bezier(.4,0,.2,1)' });
+    await wait(1450);
     ghost.remove();
     word.classList.remove('is-swapping');
-    await wait(next === home ? 0 : 350);
+    await wait(next === home ? 0 : 1500);
   }
   if (word.textContent !== home) word.replaceChildren(...layer(home, 0).children);
 }

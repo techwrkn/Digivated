@@ -11,8 +11,9 @@
 /* The loud one, shaped like the D. The arrow climbs out of the top and a second one follows it in. */
 :is(.wall-body,.wall-editorial) .wall-cta{gap:12px;height:44px;padding:0 5px 0 18px;border-radius:9px 22px 22px 9px;font-size:14.5px;font-weight:650;letter-spacing:-.015em;white-space:nowrap}
 .wall-cta-label{display:inline-block;flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
-.wall-cta-arrow{display:block;flex:none;height:34px;width:34px;margin-left:auto;overflow:hidden;border-radius:7px 17px 17px 7px;background:color-mix(in srgb,currentColor 15%,transparent);transition:background .25s}
-.wall-cta-arrow svg{display:block;width:16px;height:68px;margin:0 auto;transition:transform .42s var(--ease)}
+.wall-cta-arrow{display:block;flex:none;height:34px;width:34px;margin-left:auto;overflow:hidden;border-radius:7px 17px 17px 7px;background:color-mix(in srgb,currentColor 15%,transparent);transition:background .6s}
+/* An unhurried lift-off: it eases away, then settles. */
+.wall-cta-arrow svg{display:block;width:16px;height:68px;margin:0 auto;transition:transform 1.1s cubic-bezier(.5,0,.15,1)}
 @media(hover:hover){.wall-cta:hover:not(:disabled) .wall-cta-arrow{background:color-mix(in srgb,currentColor 24%,transparent)}.wall-cta:hover:not(:disabled) .wall-cta-arrow svg{transform:translateY(-34px)}}
 .wall-link-btn{border:0;background:none;padding:0;font:inherit;font-size:13px;color:var(--wall-muted);cursor:pointer;text-decoration:underline;text-decoration-color:var(--wall-line-2);text-underline-offset:3px}
 .wall-link-btn:hover{color:var(--wall-ink)}
@@ -91,10 +92,6 @@
 .wall-categories button{flex:none;height:40px;padding:0;border:0;background:none;font:inherit;font-size:14px;font-weight:560;color:var(--wall-muted);cursor:pointer;transition:color .2s}
 .wall-categories button:is(:hover,[aria-pressed=true]){color:var(--wall-ink)}
 .wall-verified{display:inline-flex;color:var(--wall-bonus)}
-.wall-verify{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0;border:0;background:none;color:var(--wall-muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:color .15s}
-.wall-verify svg{width:15px;height:15px}
-.wall-verify:is(:hover:not(:disabled),[aria-pressed=true]){color:var(--wall-ok)}
-.wall-verify:disabled{cursor:default}
 
 /* Icons, points and bars */
 .wall-icon{height:48px;width:48px;flex:none;display:grid;place-items:center;background:var(--wall-soft-2);border-radius:12px;color:var(--wall-muted);font-weight:650;font-size:16px;overflow:hidden;box-shadow:inset 0 0 0 1px #0a0b0d0f}
@@ -133,7 +130,7 @@
 .rankmark-n{display:inline-flex;height:1em;font-size:.6em;font-weight:720;letter-spacing:-.045em;color:var(--rankmark-paper,var(--wall-card));font-variant-numeric:tabular-nums}
 .rankmark-n>span{display:block;height:1em;overflow:visible}
 .rankmark-n i{display:block;height:2em;font-style:normal;line-height:1}
-.rankmark-n .is-roll{transition:transform .6s cubic-bezier(.3,1.25,.4,1);transform:translateY(calc(var(--n)*-2em))}
+.rankmark-n .is-roll{transition:transform 1.2s cubic-bezier(.3,.8,.2,1);transform:translateY(calc(var(--n)*-2em))}
 .rankmark-word{flex:none;height:1.4615em;width:auto;margin-left:.1em;fill:currentColor;margin-top:-.077em}
 .rankmark.is-plain .rankmark-d{min-width:0;padding:0;border-radius:0;background:none}
 .rankmark.is-plain .rankmark-n{height:1em;font-size:1em;letter-spacing:-.065em;color:inherit}
