@@ -151,6 +151,6 @@ test('news category metadata uses the same URL in the page head and structured d
  assert.ok(html.includes(`href="${canonical}"`));
  assert.equal(graph[1].url,canonical);
  assert.equal(graph[1]['@id'],`${canonical}#webpage`);
- assert.equal(graph[1].name,'Indie Building news · Digivated');
+ assert.equal(graph[1].name,'Indie Building news | Digivated');
  assert.deepEqual(graph[0],data['@graph'][0]);
 });

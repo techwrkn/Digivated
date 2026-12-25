@@ -1,28 +1,34 @@
 ---
 import Platform from '../layouts/Platform.astro';
-import '../styles/pages/content.css';
+import Reading from '../components/Reading.astro';
+import Answer from '../components/Answer.astro';
 import UiIcon from '../components/UiIcon.astro';
 import { faq } from '../data/public-answers.mjs';
+const plan: [string, string, string[]][] = [
+  ['start', 'Getting listed', ['what-is', 'share-product', 'free-place', 'when', 'ai-assisted-launch']],
+  ['points', 'Points and places', ['how-ranked', 'earn-points', 'snipe', 'badge']],
+  ['money', 'Price and links', ['price', 'backlink']],
+];
+const placed = new Set(plan.flatMap(([, , ids]) => ids));
+// A new question that nobody has sorted yet still shows up here.
+const groups = [...plan, ['more', 'Makers and feedback', faq.map(item => item.id).filter(id => !placed.has(id))] as [string, string, string[]]];
+const byId = new Map(faq.map(item => [item.id, item]));
 ---
 <Platform
   title="FAQ: The Floor, points and pricing"
   description="How The Floor ranks indie products, what launching costs, how to earn points free, snipes, badges and backlinks on Digivated."
   faq={faq}
 >
-  <article class="about-page" aria-labelledby="faq-title">
-    <header class="about-intro">
-      <h1 id="faq-title">Questions about Digivated</h1>
-      <p>For a walkthrough, see <a href="/how-to-launch">how to launch</a>.</p>
-    </header>
-    <div class="about-sections">
-      {faq.map(item => (
-        <section id={item.id} aria-labelledby={`faq-${item.id}`}>
-          <h2 id={`faq-${item.id}`}><span class="about-icon"><UiIcon name="message" size={16}/></span>{item.question}</h2>
-          <p>{item.answer}</p>
-          {item.id === 'ai-assisted-launch' && <p><a href="/how-to-launch#ai-assisted-launch">Use the AI-assisted launch guide</a></p>}
-        </section>
-      ))}
-    </div>
-    <p class="about-more">Related: <a href="/about">About</a> <a href="/pricing">Pricing</a> <a href="/daily">Daily Archive</a> <a href="/submit">Submit a product</a></p>
-  </article>
+  <Reading title="Questions about Digivated" titleId="faq-title" sections={groups.map(([id, label]) => [`about-${id}`, label])}>
+    <Fragment slot="lede">For a walkthrough, see <a href="/how-to-launch">how to launch</a>.</Fragment>
+    <label slot="top" class="read-search talk-search"><UiIcon name="search" size={19}/><span class="sr-only">Search the answers</span><input type="search" data-answer-search maxlength="90" placeholder="What do you want to know?" autocomplete="off"/></label>
+    {groups.map(([id, label, ids], at) => <section data-answer-group aria-labelledby={`about-${id}`}>
+      <h2 id={`about-${id}`}>{label}</h2>
+      {ids.map((key, index) => { const item = byId.get(key)!; return <Answer id={item.id} question={item.question} open={at === 0 && index === 0}>
+        <p>{item.answer}</p>
+        {item.id === 'ai-assisted-launch' && <p><a href="/how-to-launch#ai-assisted-launch">Use the AI-assisted launch guide</a></p>}
+      </Answer>; })}
+    </section>)}
+    <p class="read-none" data-answer-none hidden>Nothing here covers that yet. <a href="/threads/new?forum=help" data-answer-ask>Ask it in Threads</a> and someone who has done it can answer.</p>
+  </Reading>
 </Platform>

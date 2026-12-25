@@ -37,7 +37,7 @@ function renderSearch() {
   $('#clear-discovery-search').hidden=!input.value;
   $('#unified-search-empty').hidden=items.length>0||loading;
   const title=browsing?(scope==='resource'?'Latest guides':'Recently added projects'):(total>items.length?`Showing ${items.length} of ${total} results`:`${total} result${total===1?'':'s'}`);
-  $('#unified-search-status').textContent=waiting?'Searching…':title+(projectsUnavailable?' · Some content could not be loaded.':'');
+  $('#unified-search-status').textContent=waiting?'Searching…':title+(projectsUnavailable?'. Some content could not be loaded.':'');
   if(!items.length&&!loading){$('#unified-search-empty h3').textContent=projectsUnavailable?'Search is temporarily limited':browsing?'More to discover soon':'No matches found';$('#unified-search-empty p').textContent=projectsUnavailable?'Some results may be missing. Clear your search to browse projects and guides.':browsing?'Explore projects and guides, or search for a topic.':'Try a different name, builder, or a broader topic.';}
   for(const button of search.querySelectorAll('[data-search-type]'))button.setAttribute('aria-pressed',String(button.dataset.searchType===scope));
 }

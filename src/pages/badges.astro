@@ -1,42 +1,42 @@
 ---
 import Platform from '../layouts/Platform.astro';
 import FloorBadgePicker from '../components/FloorBadgePicker.astro';
-import '../styles/pages/content.css';
+import Answer from '../components/Answer.astro';
+import PageHead from '../components/PageHead.astro';
 ---
 <Platform title="Embed badge: +30 points on The Floor" description="Add a Digivated badge to your site, with your live rank or without it, and your listing on The Floor gets 30 bonus points. One line of HTML.">
-  <article class="badge-gallery wall-badge-page">
-    <header>
-      <h1>Embed badge</h1>
-      <p>Add a badge to your site. Your listing gets <strong>+30 points</strong> on The Floor, once, for as long as it stays up.</p>
-    </header>
+  <article class="badge-page">
+    <PageHead title="Embed badge">Add a badge to your site. Your listing gets <strong>+30 points</strong> on The Floor, once, for as long as it stays up.</PageHead>
     <section aria-labelledby="badge-code-title">
       <h2 id="badge-code-title">Pick a badge</h2>
       <FloorBadgePicker/>
       <h2>How to add it</h2>
-      <ol>
-        <li>Open your product page on The Floor (<code>/p/your-product</code>) while signed in. The badge box there has your exact code and shows your real rank.</li>
-        <li>Paste it into your site’s HTML. The footer works well. Keep it in the page’s HTML, not added later by JavaScript.</li>
-        <li>Publish, then choose <strong>Verify</strong> in the badge box. The 30 points appear right away.</li>
+      <ol class="flight">
+        <li><h3>Copy your own code</h3><p>Open your product page on The Floor (<code>/p/your-product</code>) while signed in. The badge box there has your exact code and shows your real rank.</p></li>
+        <li><h3>Paste it</h3><p>Paste it into your site’s HTML. The footer works well. Keep it in the page’s HTML, not added later by JavaScript.</p></li>
+        <li><h3>Verify</h3><p>Publish, then choose <strong>Verify</strong> in the badge box. The 30 points appear right away.</p></li>
       </ol>
       <div class="badge-links">
-        <a class="button primary" href="/dashboard">Open your dashboard</a>
-        <a href="/how-to-launch#ai-assisted-badge">Add it with an AI assistant →</a>
+        <a class="wall-btn wall-primary" href="/dashboard">Open your dashboard</a>
+        <a class="wall-btn" href="/how-to-launch#ai-assisted-badge">Add it with an AI assistant</a>
       </div>
     </section>
-    <details class="extra" open><summary>Already have an older Digivated badge?</summary>
+    <section class="badge-questions" aria-labelledby="badge-questions"><h2 id="badge-questions">Good to know</h2>
+    <Answer question="Already have an older Digivated badge?" open>
       <p>It still counts, plain text links included. Badges that link to your old Digivated project page were carried over to The Floor, and sites that already showed one received their 30 points automatically.</p>
-    </details>
-    <details class="extra"><summary>Does the rank update by itself?</summary>
+    </Answer>
+    <Answer question="Does the rank update by itself?">
       <p>Yes. Rank and Climb read your spot on The Floor and usually catch up within a few minutes. If you don’t have a rank yet, the badge shows without a number.</p>
-    </details>
-    <details class="extra"><summary>How is it checked?</summary>
+    </Answer>
+    <Answer question="How is it checked?">
       <p>We read the page you verified once a day. If the link goes missing for a week, the 30 bonus points come off. Put it back and verify again to get them back.</p>
-    </details>
-    <details class="extra"><summary>Badge not found?</summary>
+    </Answer>
+    <Answer question="Badge not found?">
       <p>Open the page you entered and check its page source for the link. If your site builds pages with JavaScript, include the link in the server-rendered HTML. Publish and verify again.</p>
-    </details>
-    <details class="extra"><summary>The badge image doesn’t show up?</summary>
+    </Answer>
+    <Answer question="The badge image doesn’t show up?">
       <p>Some site builders block images from other sites. Pick Text instead. It’s a plain link and earns the same 30 points.</p>
-    </details>
+    </Answer>
+    </section>
   </article>
 </Platform>

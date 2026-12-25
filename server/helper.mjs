@@ -3,15 +3,20 @@
 // submits themselves; nothing here writes to a listing, posts anywhere or reviews a product.
 //
 // It works without an AI key (drafts come straight from the page). With ANTHROPIC_API_KEY set,
-// Claude writes them.
+// Claude writes them. The 'intro' task drafts a first message to another maker, and 'thread' words a
+// post from the maker's rough notes. 'tools' picks from the site's own directory. None of them reads a page.
 import Anthropic from '@anthropic-ai/sdk';
 import { readProjectSite, readPublicImage, siteDetails, siteExtras } from './project-site.mjs';
+import { introDraft, reasonById } from '../src/lib/reasons.mjs';
+import { forumBySlug, THREAD_TITLE_MAX } from '../src/data/forums.mjs';
+import { resourceGroups } from '../src/data/link-resources.mjs';
+import { matchTools } from '../src/lib/tool-match.mjs';
 import { redisClient } from './submissions.mjs';
 import { account, CATEGORIES, endpoint, inputBody, urlField, V2Error } from './v2-store.mjs';
 
 export const HELPER_DAILY_LIMIT = 30;
 const MODEL = 'claude-opus-5-6';
-const TASKS = ['listing', 'profile', 'posts', 'title'];
+const TASKS = ['listing', 'profile', 'posts', 'title', 'intro', 'thread', 'tools'];
 const PLACES = ['X', 'LinkedIn', 'Reddit'];
 const PLACE_LIMIT = { X: 270, LinkedIn: 900, Reddit: 1200 };
 
@@ -67,12 +72,21 @@ const SCHEMAS = {
   }),
   posts: object(Object.fromEntries(PLACES.map(place => [place, text(`A launch post for ${place}. At most ${Math.round(PLACE_LIMIT[place] * .8)} characters including the link.`)]))),
   title: object({ options: { type: 'array', items: object({ title: text('Page title, 30 to 60 characters.'), description: text('Meta description, 110 to 155 characters.') }), description: 'Exactly three options, each with a different angle.' } }),
+  intro: object({ message: text('The message, ready to send. At most 700 characters. Greeting, two to four short sentences, one clear question, sign-off.') }),
+  thread: object({ title: text('The title, one line, 8 to 90 characters. A question when they are asking something.'), body: text('The post. Short paragraphs, at most 1200 characters. Ends with one question that is easy to answer.') }),
+  tools: object({ picks: { type: 'array', items: object({ site: text('The site, exactly as it is written in the directory.'), why: text('What it does for this job, in at most 12 words.') }), description: 'Three to six sites, best first. Empty if none fit.' } }),
 };
+// The whole directory, one line per category. It never changes between requests, so it is cached.
+const DIRECTORY = 'The directory:\n' + resourceGroups.map(group => `${group.title}: ${group.links.map(link => link.label).join(' ')}`).join('\n');
+const SITES = new Map(resourceGroups.flatMap(group => group.links.map(link => [link.label, { link, group }])));
 const ASK = {
   listing: 'Write this product’s listing for a public leaderboard of indie products.',
   profile: 'Write a short public maker profile for the person or studio behind this page. If the page is about a product, describe them as its maker. Do not guess anything personal.',
   posts: 'Write launch posts the maker can publish under their own name, in the first person, one per network. Put the product link in each post. The Reddit post should read like a person asking for feedback, not an ad.',
   title: 'Write three better options for this page’s title and meta description, for search results.',
+  intro: 'Write a first message from one independent maker to another. Say who is writing, why this person, and end with one question that is easy to answer. Keep every fact from the sender’s notes. If the sender’s name is missing, leave the sign-off without one.',
+  thread: 'Turn these rough notes into one forum post in the maker’s own voice, in the first person. Keep every fact, link and name from the notes and add none.',
+  tools: 'Pick the sites from the directory that best help this maker do what they describe. Pick only sites that are in the directory and that you know well enough to describe truthfully. Prefer ones a small team can start with today.',
 };
 const SYSTEM = `You help independent makers with the tedious writing around a launch.
 Write the way a careful maker talks: plain words, specific, short sentences. No hype words, no emoji, no hashtags, no exclamation marks.
@@ -90,8 +104,8 @@ export async function askClaude(task, page, env = process.env, client = null) {
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
       output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMAS[task] } },
-      system: SYSTEM,
-      messages: [{ role: 'user', content: `${ASK[task]}\n\nLink: ${page.url}\nCurrent title: ${page.title}\nCurrent description: ${page.description}\n\n<page>\n${page.text}\n</page>` }],
+      system: task === 'tools' ? [{ type: 'text', text: SYSTEM }, { type: 'text', text: DIRECTORY, cache_control: { type: 'ephemeral' } }] : SYSTEM,
+      messages: [{ role: 'user', content: page.facts ? `${ASK[task]}\n\n<page>\n${page.facts}\n</page>` : `${ASK[task]}\n\nLink: ${page.url}\nCurrent title: ${page.title}\nCurrent description: ${page.description}\n\n<page>\n${page.text}\n</page>` }],
     });
     if (response.stop_reason !== 'end_turn') return null;
     return JSON.parse(response.content.filter(block => block.type === 'text').at(-1)?.text || 'null');
@@ -112,9 +126,53 @@ function plainPosts(page) {
   };
 }
 
+/** A first message to another maker. Both sides are described by what the client shows publicly. */
+async function writeIntro(input, deps) {
+  const reason = reasonById(input.reason);
+  if (!reason) throw new V2Error(400, 'Choose what the message is about.');
+  const pick = (from, limits) => Object.fromEntries(Object.entries(limits).map(([key, max]) => [key, typeof from?.[key] === 'string' ? clip(from[key], max) : '']));
+  const person = pick(input.person, { name: 60, headline: 80, building: 120, product: 70 });
+  const me = pick(input.me, { name: 60, product: 70 });
+  const note = typeof input.note === 'string' ? clip(input.note, 400) : '';
+  const facts = [`Reason for writing: ${reason.to} (${reason.about})`, `Writing to: ${person.name || 'a maker'}`, person.headline && `About them: ${person.headline}`,
+    person.building && `They are building: ${person.building}`, person.product && `Their product: ${person.product}`,
+    me.name && `Sender: ${me.name}`, me.product && `Sender’s product: ${me.product}`, note && `Sender’s notes: ${note}`].filter(Boolean).join('\n');
+  const written = await (deps.ask || askClaude)('intro', { facts }, deps.env);
+  return { ai: Boolean(written?.message), message: clip(written?.message || introDraft({ reason: reason.id, person, me, note }), 900) };
+}
+
+/** Rough notes in, a title and a post out. Without a key the notes are only sorted, never reworded. */
+async function writeThread(input, deps) {
+  const forum = forumBySlug[input.forum] || forumBySlug.general;
+  const note = typeof input.note === 'string' ? clip(input.note, 3000) : '';
+  if (note.length < 12) throw new V2Error(400, 'Write a few rough words first.');
+  const written = await (deps.ask || askClaude)('thread', { facts: `Topic: ${forum.name} (${forum.description})\nNotes:\n${note}` }, deps.env);
+  const first = note.split(/\n|(?<=[.?!])\s/)[0].trim();
+  const title = clip(String(written?.title || first).replace(/\s+/g, ' '), THREAD_TITLE_MAX);
+  const rest = first.length <= THREAD_TITLE_MAX ? note.slice(note.indexOf(first) + first.length).trim() : note;
+  return { ai: Boolean(written?.title && written?.body), title, body: clip(written?.body || rest || note, 3900) };
+}
+
+/** A job in a sentence, a few tools from our own directory out. */
+async function pickTools(input, deps) {
+  const note = typeof input.note === 'string' ? clip(input.note, 300) : '';
+  if (note.length < 4) throw new V2Error(400, 'Say what you want to do first.');
+  const written = await (deps.ask || askClaude)('tools', { facts: `They want to: ${note}` }, deps.env);
+  const picks = [];
+  for (const { site, why } of Array.isArray(written?.picks) ? written.picks : []) {
+    const found = SITES.get(String(site).toLowerCase().trim());
+    if (!found || picks.some(pick => pick.id === found.link.id)) continue;
+    picks.push({ id: found.link.id, name: found.link.label, href: found.link.href, category: found.group.title, slug: found.group.slug, why: clip(why, 110) });
+  }
+  return picks.length ? { ai: true, picks: picks.slice(0, 6) } : { ai: false, picks: matchTools(note, resourceGroups) };
+}
+
 export async function runHelper(input, deps = {}) {
   const task = TASKS.includes(input.task) ? input.task : null;
   if (!task) throw new V2Error(400, 'Choose what you need help with.');
+  if (task === 'intro') return writeIntro(input, deps);
+  if (task === 'thread') return writeThread(input, deps);
+  if (task === 'tools') return pickTools(input, deps);
   const address = urlField(/^https?:\/\//i.test(input.url || '') ? input.url : 'https://' + String(input.url || '').trim());
   let site;
   try { site = await (deps.readSite || readProjectSite)(address.replace(/^http:/, 'https:')); }

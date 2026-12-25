@@ -169,7 +169,7 @@ function renderList(target, items) {
     const query = (search?.value || '').trim().toLowerCase();
     const visible = browseCarousels(items, query, sort?.value);
     target.replaceChildren(...visible.map(card));
-    if (status) status.textContent = visible.length ? `${visible.length} ${visible.length === 1 ? 'carousel' : 'carousels'} · ${sort?.value === 'title' ? 'Title A–Z' : 'Newest first'}` : 'No matching carousels. Try another search.';
+    if (status) status.textContent = visible.length ? `${visible.length} ${visible.length === 1 ? 'carousel' : 'carousels'}, ${sort?.value === 'title' ? 'Title A–Z' : 'Newest first'}` : 'No matching carousels. Try another search.';
     bindCarouselViews(visible.map(item => item.slug));
   };
   search?.addEventListener('input', update);
@@ -250,7 +250,7 @@ function readingCard(slide, slug) {
 
 function renderDetail(root, payload) {
   const item = payload.item;
-  document.title = `${item.title} · Digivated`;
+  document.title = `${item.title} | Digivated`;
   const heading = document.getElementById('carousel-title');
   const summary = document.getElementById('carousel-summary');
   const status = document.getElementById('carousel-status');

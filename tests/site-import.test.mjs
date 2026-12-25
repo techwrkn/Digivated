@@ -4,7 +4,7 @@ import { siteExtras, readPublicImage } from '../server/project-site.mjs';
 import { guessCategory } from '../src/lib/project-taxonomy.mjs';
 
 test('website import finds a clean name, the X handle and icon candidates', () => {
-  const html = '<title>Indie Project Directory &amp; Weekly Launches · Digivated</title><meta name="twitter:site" content="@digivatedx"><link rel="icon" href="/fav.svg" type="image/svg+xml"><link rel="apple-touch-icon" sizes="180x180" href="https://cdn.example.com/touch.png"><link rel="icon" href="http://insecure.test/x.png">';
+  const html = '<title>Indie Project Directory &amp; Weekly Launches | Digivated</title><meta name="twitter:site" content="@digivatedx"><link rel="icon" href="/fav.svg" type="image/svg+xml"><link rel="apple-touch-icon" sizes="180x180" href="https://cdn.example.com/touch.png"><link rel="icon" href="http://insecure.test/x.png">';
   const extra = siteExtras(html, 'https://www.digivated.com/');
   assert.equal(extra.name, 'Digivated');
   assert.equal(extra.social, '@digivatedx on X');

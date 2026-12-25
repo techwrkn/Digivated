@@ -36,13 +36,14 @@
 .pe-item .pe-action { background:none; border:0; padding:4px; min-width:30px; }
 .pe-item .pe-action:hover { background:var(--surface-2); }
 .pe-item .pe-action:last-child { font-size:1.15rem; }
-.pe-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(149px,100%),1fr)); gap:8px; }
-.pe-options label.pe-choice { position:relative; display:flex; gap:9px; align-items:center; min-height:62px; height:auto; padding:10px; border:1px solid var(--line); border-radius:13px; cursor:pointer; color:var(--text); margin:0; }
-.pe-choice:has(:checked) { background:var(--surface-2); border-color:var(--ink)!important; }
+.pe-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr)); gap:0 32px; }
+.pe-options label.pe-choice { position:relative; display:flex; gap:12px; align-items:center; min-height:62px; height:auto; padding:10px 0; border:0; border-top:1px solid var(--line); border-radius:0; background:none; cursor:pointer; color:var(--text); margin:0; }
+.pe-options .pe-choice > svg { flex:none; color:var(--muted); transition:color .2s; }
+.pe-options .pe-choice:has(:checked) > svg, .pe-options .pe-choice:hover > svg { color:var(--wall-flame); }
 .pe-choice:focus-within,.pe-action:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
-.pe-choice > span { display:grid; flex:1; font-size:.85rem; font-weight:600; }
-.pe-choice small { color:var(--muted); font-size:.74rem; font-weight:400; }
-.pe-options .pe-choice input[type=checkbox] { appearance:auto; width:16px; height:16px; margin:0; accent-color:var(--ink); }
+.pe-choice > span { display:grid; flex:1; font-size:.98rem; font-weight:600; letter-spacing:-.012em; }
+.pe-choice small { color:var(--muted); font-size:.86rem; font-weight:400; letter-spacing:0; }
+.pe-options .pe-choice input[type=checkbox] { appearance:auto; width:18px; height:18px; margin:0; accent-color:var(--ink); }
 .creator-edit-open-to .pe-options { width:100%; }
 .creator-profile-links a { max-width:100%; }
 .creator-profile-links [data-link-label] { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -50,8 +51,3 @@
 .pe-tools button[hidden] { display:none; }
 .pe-tools > button { justify-self:start; }
 .maker-photo-details input[type=file]::file-selector-button { border:0; background:var(--surface-2); color:var(--ink); font:inherit; padding:6px; border-radius:7px; cursor:pointer; }
-@container (max-width:360px) {
- .pe-options label.pe-choice { display:grid; grid-template-columns:1fr auto; gap:5px; align-content:start; }
- .pe-choice > span { grid-column:1 / -1; grid-row:2; }
- .pe-choice input { grid-column:2; grid-row:1; }
-}

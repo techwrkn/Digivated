@@ -23,32 +23,34 @@ const { slug = 'your-product', rank = 5 } = Astro.props;
   </div>
   <pre tabindex="0" aria-label="Badge HTML"><code data-badge-code>{floorBadgeSnippet(slug, { style: 'rank' })}</code></pre>
   <div class="badge-copy" data-badge-copy-row hidden>
-    <button type="button" class="wall-btn" data-copy-badge>Copy HTML</button>
+    <button type="button" class="wall-btn wall-primary" data-copy-badge>Copy HTML</button>
     <span role="status" data-badge-copied></span>
   </div>
 </div>
 <script>import '../scripts/floor-badge-picker.js';</script>
 <style>
-  .badge-pick { margin: 0 0 16px; }
-  fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; min-width: 0; margin: 0; padding: 0; border: 0; }
+  .badge-pick { margin: 22px 0 16px; }
+  fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 40px; min-width: 0; margin: 0; padding: 0; border: 0; }
   legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .badge-choice { position: relative; display: flex; flex-direction: column; min-width: 0; margin: 0; overflow: hidden; border: 1px solid var(--wall-line-2); border-radius: 14px; background: var(--wall-card); cursor: pointer; transition: border-color .15s, box-shadow .15s; }
-  .badge-choice:hover { border-color: var(--wall-faint); }
-  .badge-choice:has(input:checked) { border-color: var(--wall-ink); box-shadow: 0 0 0 1px var(--wall-ink); }
-  .badge-choice:has(input:focus-visible) { outline: 2px solid var(--wall-accent); outline-offset: 2px; }
+  .badge-choice { position: relative; display: block; min-width: 0; margin: 0; cursor: pointer; }
+  .badge-choice::after { content: ''; position: absolute; inset: auto 0 0; height: 3px; border-radius: 1px 3px 3px 1px; background: var(--wall-flame); transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease); }
+  .badge-choice:has(input:checked)::after { transform: none; }
+  .badge-choice:has(input:focus-visible) { outline: 2px solid var(--wall-accent); outline-offset: 6px; border-radius: 4px; }
   .badge-choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
   /* The stage is the visitor's site, not ours, so its colors ignore the Digivated theme. */
-  .badge-stage { display: grid; place-items: center; height: 104px; padding: 0 12px; background: #fff; color: #0a0b0d; border-bottom: 1px solid var(--wall-line); font-size: 15px; transition: background .2s, color .2s; }
+  .badge-stage { display: grid; place-items: center; height: 124px; padding: 0 12px; border-radius: 4px 30px 30px 4px; background: #f5f6f8; color: #0a0b0d; font-size: 15px; transition: background .2s, color .2s; }
   .badge-pick.is-dark .badge-stage { background: #0a0b0d; color: #fff; }
+  .badge-stage > * { transition: transform .4s var(--ease); }
+  .badge-choice:hover .badge-stage > * { transform: translateY(-3px) scale(1.04); }
   .badge-stage img { display: block; max-width: 100%; height: auto; }
-  .badge-name { display: grid; gap: 2px; padding: 11px 14px 13px; font-size: 14px; line-height: 1.4; color: var(--wall-ink); }
-  .badge-name b { font-weight: 600; }
-  .badge-name small { font-size: 13px; color: var(--wall-muted); }
-  .badge-tweaks { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 12px 0 0; }
-  .badge-tweaks label { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; margin: 0; font-size: 14px; font-weight: 500; color: var(--wall-ink-2); cursor: pointer; }
-  .badge-tweaks input { width: 16px; height: 16px; margin: 0; accent-color: var(--wall-ink); }
+  .badge-name { display: block; padding: 12px 0 14px; font-size: 15px; line-height: 1.45; color: var(--wall-ink); }
+  .badge-name b { display: block; font-size: 17px; font-weight: 650; letter-spacing: -.02em; }
+  .badge-name small { font-size: 14.5px; color: var(--wall-muted); }
+  .badge-tweaks { display: flex; flex-wrap: wrap; gap: 4px 26px; margin: 22px 0 0; }
+  .badge-tweaks label { display: inline-flex; align-items: center; gap: 9px; min-height: 36px; margin: 0; font-size: 15px; font-weight: 500; color: var(--wall-ink-2); cursor: pointer; }
+  .badge-tweaks input { width: 17px; height: 17px; margin: 0; accent-color: var(--wall-ink); }
   .badge-tweaks.is-off { opacity: .5; }
-  .badge-pick pre { margin: 12px 0; padding: 14px; border: 1px solid var(--wall-line-2); border-radius: 12px; background: var(--wall-soft); color: var(--wall-ink-2); font-family: var(--wall-mono); font-size: 13px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .badge-copy { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--wall-muted); }
-  @media (max-width: 480px) { fieldset { grid-template-columns: minmax(0, 1fr); } .badge-stage { height: 80px; } }
+  .badge-pick pre { margin: 14px 0 18px; padding: 2px 0 2px 20px; border: 0; border-left: 3px solid var(--wall-flame); border-radius: 0; background: none; color: var(--wall-ink-2); font-family: var(--wall-mono); font-size: 13.5px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .badge-copy { display: flex; align-items: center; gap: 18px; font-size: 14.5px; color: var(--wall-muted); }
+  @media (max-width: 480px) { fieldset { grid-template-columns: minmax(0, 1fr); } .badge-stage { height: 96px; } .badge-pick.is-dark .badge-stage { background: #0a0b0d; } }
 </style>

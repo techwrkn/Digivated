@@ -39,7 +39,7 @@ export function projectStage(item, now = Date.now()) {
     const steps = [
       saved,
       { label: launch.planApprovedAt ? 'Plan verified' : launch.ownerApprovedAt ? (shared ? 'Reviewed' : 'Owner approved') : shared ? 'In review' : 'Badge verified', state: verified || live ? 'done' : 'current', detail: verified ? formatDate(launch.badgeVerifiedAt || launch.ownerApprovedAt || launch.planApprovedAt) : live ? '' : shared ? 'Quick check by Digivated' : 'Action needed' },
-      { label: launch.instant ? 'Publishing' : 'Launch day', state: live ? 'done' : verified ? 'current' : 'todo', detail: launch.instant ? 'Instant' : when ? `${when} at 9:00 AM Eastern${!live && days > 0 ? ` · ${relativeDays(days)}` : ''}` : '' },
+      { label: launch.instant ? 'Publishing' : 'Launch day', state: live ? 'done' : verified ? 'current' : 'todo', detail: launch.instant ? 'Instant' : when ? `${when} at 9:00 AM Eastern${!live && days > 0 ? `, ${relativeDays(days)}` : ''}` : '' },
       { label: 'Live', state: live ? 'done' : 'todo', detail: live ? 'On Digivated' : '' },
     ];
     if (live) return { key: 'live', label: item.status === 'featured' ? 'Pro' : 'Live', tone: 'ok', steps };

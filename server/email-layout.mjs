@@ -82,7 +82,7 @@ ${renderRows(list, listTitle)}${button}${after.map(paragraph).join('')}${aside}
 </td></tr>
 ${signature ? `<tr><td style="padding:8px 28px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="padding-top:18px;border-top:1px solid ${LINE}">${signatureHtml}</td></tr></table></td></tr>` : '<tr><td style="padding:0 0 18px"></td></tr>'}
 </table>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px"><tr><td align="center" style="padding:16px 12px 4px;color:${MUTED};font:12px/1.7 ${SANS}">${foot ? `${foot}<br>` : ''}<a href="${HOME}" style="color:${MUTED};text-decoration:none">Digivated</a> · The indie leaderboard</td></tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px"><tr><td align="center" style="padding:16px 12px 4px;color:${MUTED};font:12px/1.7 ${SANS}">${foot ? `${foot}<br>` : ''}<a href="${HOME}" style="color:${MUTED};text-decoration:none">Digivated</a>, the indie leaderboard</td></tr></table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr></table></body></html>`;
   const text = [

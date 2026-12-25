@@ -294,7 +294,7 @@ function listingOffer(title, kind, text) {
   const follow = el('input', { type: 'checkbox' });
   openAction(title, [
     el('p', {}, text), picker,
-    kind === 'sponsor_slot' ? el('label', { class: 'wall-check' }, follow, ' Add a dofollow link · +$2/week') : null,
+    kind === 'sponsor_slot' ? el('label', { class: 'wall-check' }, follow, ' Add a dofollow link for $2 more a week') : null,
     actionButton('Continue to checkout', () => buy(kind, { listing: picker.value, dofollow: follow.checked })),
   ].filter(Boolean));
 }
@@ -338,7 +338,7 @@ function commerce(item) {
       points.addEventListener('input', () => { total.textContent = money(Math.max(10, Number(points.value) || 10) * 10); });
       openAction('Defend ' + item.name, [
         el('p', {}, 'Add permanent points at $0.10 each. Direct boosts start at 10 points.'),
-        el('div', { class: 'wall-inline-field' }, points, el('span', {}, 'pts · '), total),
+        el('div', { class: 'wall-inline-field' }, points, el('span', {}, 'pts for'), total),
         actionButton('Buy points', () => buy('boost', { listing: item.id, points: Number(points.value) })),
         el('div', { class: 'wall-upsell' },
           el('div', {}, el('b', {}, 'Always on Today'), el('small', {}, '+1 permanent point every day at 00:01 UTC')),
@@ -355,14 +355,14 @@ function commerce(item) {
       unlock = crypto.randomUUID();
       openAction('Pass ' + item.name, [
         el('p', {}, 'Spend ' + needed + ' pts from your wallet to move ' + own.name + ' ahead of #' + item.rank + '.'),
-        actionButton('Spend ' + needed + ' pts · ' + money(needed * 10), async () => {
+        actionButton('Spend ' + needed + ' pts, worth ' + money(needed * 10), async () => {
           await api('/api/wallet/snipe', { auth: true, body: {
             listing: own.id, competitor: item.slug, points: needed, today: mode === 'today', requestId: unlock,
           } });
           dialog.close();
           await refresh();
         }),
-        actionButton('Pay by card instead · ' + money(directAmount * 10), () => buy('boost', { listing: own.id, points: directAmount }), 'wall-btn'),
+        actionButton('Pay ' + money(directAmount * 10) + ' by card instead', () => buy('boost', { listing: own.id, points: directAmount }), 'wall-btn'),
       ]);
     });
   } else if (alreadyAhead) {
@@ -417,7 +417,7 @@ function row(item, index) {
     'Listed ' + ago(item.created_at),
     item.is_founding_maker ? 'Founding Maker' : '',
     item.lifetime_points > item.total_points ? number(item.lifetime_points) + ' lifetime points' : '',
-  ].filter(Boolean).join(' · ') + '.',
+  ].filter(Boolean).join(', ') + '.',
   expires > 0 ? ' ' + number(expires) + ' points expire within 7 days' + (item.owned ? '. Defend to keep your place.'
     : ', so passing costs ' + money(passNow * 10) + ' now or ' + money(pass * 10) + ' then.') : '');
   const score = el('details', { class: 'wall-score' },
@@ -535,7 +535,7 @@ function renderStreak() {
       } catch (error) { feedback.textContent = error.message; }
     });
     const stars = el('select', { 'aria-label': 'Rate ' + product.name },
-      el('option', { value: '' }, 'Rate it · +1 pt'), ...[5, 4, 3, 2, 1].map(n => el('option', { value: n }, '★ ' + n)));
+      el('option', { value: '' }, 'Rate it for +1 pt'), ...[5, 4, 3, 2, 1].map(n => el('option', { value: n }, '★ ' + n)));
     stars.addEventListener('change', () => busy(stars, feedback, async () => {
       if (!stars.value) return;
       await api('/api/discovery-streak', { auth: true, body: { listing: product.id, mode: 'rating', rating: Number(stars.value) } });
@@ -545,7 +545,7 @@ function renderStreak() {
     return el('li', { class: visitedProduct ? 'is-done' : '' }, el('i', { 'aria-hidden': 'true' }, visitedProduct ? '✓' : ''), visit,
       visitedProduct && (rated.includes(product.id) ? el('small', {}, 'Rated') : stars));
   });
-  const freeze = el('button', { class: 'wall-btn', type: 'button', onclick: () => busy(freeze, feedback, () => buy('streak_freeze')) }, 'Freeze 7 days · $0.50');
+  const freeze = el('button', { class: 'wall-btn', type: 'button', onclick: () => busy(freeze, feedback, () => buy('streak_freeze')) }, 'Freeze 7 days for $0.50');
   area.replaceChildren(
     items.length ? el('ul', {}, items) : el('p', {}, 'Your five daily products appear once other makers have live listings.'),
     el('div', { class: 'wall-streak-foot' },

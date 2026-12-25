@@ -36,6 +36,21 @@ async function profileMap(ids) {
   } catch { return new Map(); }
 }
 
+// Reviews carry their author's name only when the author posted them under it. Older ones stay unnamed.
+const namedKey = (listing, author) => `digivated:review:named:${listing}:${author}`;
+async function reviewAuthors(reviews) {
+  if (!reviews.length) return new Map();
+  try {
+    const marks = await redisClient()(['MGET', ...reviews.map(review => namedKey(review.target_listing_id, review.reviewer_user_id))]);
+    const named = reviews.filter((_, index) => marks[index]);
+    const people = await profileMap(named.map(review => review.reviewer_user_id));
+    return new Map(named.flatMap(review => {
+      const author = people.get(review.reviewer_user_id);
+      return author ? [[review.id, { name: author.name, url: author.url, logo_url: author.logo_url || '' }]] : [];
+    }));
+  } catch { return new Map(); }
+}
+
 async function directory() {
   const response = await fetch('https://digivated.com/api/projects', { headers: noStore, signal: AbortSignal.timeout(5000), redirect: 'error' });
   if (!response.ok) throw new V2Error(503, 'The project directory is temporarily unavailable.');
@@ -101,9 +116,16 @@ export const handleWall = endpoint('GET POST', async (req, _res, url) => {
     const scored = await Promise.all(listings.map(async item => {
       if (item.status !== 'active') return { slug: item.slug, name: item.name, tagline: item.tagline, logo_url: item.logo_url, category_slug: item.category_slug, queued: true };
       const [live] = await board(db, 'all', null, item.slug);
-      return { slug: item.slug, name: item.name, tagline: item.tagline, logo_url: item.logo_url, category_slug: item.category_slug, rank: live?.rank ?? null, total_points: live?.total_points ?? 0, today_points: live?.today_points ?? 0 };
+      return { slug: item.slug, name: item.name, tagline: item.tagline, logo_url: item.logo_url, category_slug: item.category_slug, rank: live?.rank ?? null, total_points: live?.total_points ?? 0, today_points: live?.today_points ?? 0, rating_avg: live?.rating_avg ?? null, rating_count: live?.rating_count ?? 0 };
     }));
-    return { listings: scored };
+    const live = listings.filter(item => item.status === 'active');
+    const found = live.length ? await rows(db.from('feedback_reviews').select('id,reviewer_user_id,target_listing_id,rating,body,created_at')
+      .in('target_listing_id', live.map(item => item.id)).eq('is_verified', true).order('created_at', { ascending: false }).limit(20)).catch(() => []) : [];
+    const authors = await reviewAuthors(found);
+    return { listings: scored, reviews: found.map(({ id, rating, body, created_at, target_listing_id: target }) => {
+      const product = live.find(item => item.id === target);
+      return { id, rating, body, created_at, author: authors.get(id) || null, product: { slug: product.slug, name: product.name } };
+    }) };
   }
   const user = await account(req, true);
   // Remember a signed-in maker's device so their own clicks on their product link earn nothing.
@@ -140,19 +162,21 @@ export const handleWall = endpoint('GET POST', async (req, _res, url) => {
     }
     const [[score], found] = await Promise.all([
       board(db, 'all', null, slug, 0, user),
-      rows(db.from('feedback_reviews').select('id,reviewer_user_id,rating,body,created_at').eq('target_listing_id', product.id)
+      rows(db.from('feedback_reviews').select('id,reviewer_user_id,target_listing_id,rating,body,created_at').eq('target_listing_id', product.id)
         .eq('is_verified', true).order('created_at', { ascending: false }).limit(100)),
     ]);
     const marks = found.length ? await rows(db.from('feedback_verifications').select('review_id,verifier_user_id')
       .in('review_id', found.map(review => review.id))) : [];
-    const reviews = found.map(({ reviewer_user_id: author, ...review }) => ({
+    const authors = await reviewAuthors(found);
+    const reviews = found.map(({ reviewer_user_id: author, target_listing_id: _target, ...review }) => ({
       ...review,
+      author: authors.get(review.id) || null,
       verified: marks.filter(mark => mark.review_id === review.id).length,
       verified_by_me: Boolean(user && marks.some(mark => mark.review_id === review.id && mark.verifier_user_id === user.id)),
       mine: Boolean(user && author === user.id),
     }));
     const { user_id: owner, badge_url: badgeUrl, ...publicFields } = product;
-    return { product: { ...publicFields, ...score, owned: user?.id === owner, ...(user?.id === owner ? { badge_url: badgeUrl } : {}) }, reviews };
+    return { product: { ...publicFields, ...score, ...(score?.maker?.url ? { maker: { ...score.maker, id: owner } } : {}), owned: user?.id === owner, ...(user?.id === owner ? { badge_url: badgeUrl } : {}) }, reviews };
   }
   const category = url.searchParams.get('category');
   const mode = url.searchParams.get('mode') === 'today' ? 'today' : 'all';
@@ -214,7 +238,10 @@ export const handleReviews = endpoint('POST', async req => {
     return rows(v2db().rpc('digivated_v2_verify', { actor: user.id, review: body.verify, account_created: user.createdAt ?? null }));
   }
   if (!UUID.test(body.listing || '')) throw new V2Error(400, 'Choose a listing.');
-  return action(v2db(), 'review', user.id, { ...validateReview(body), listing: body.listing, visitor: visitorHash(req) });
+  const result = await action(v2db(), 'review', user.id, { ...validateReview(body), listing: body.listing, visitor: visitorHash(req) });
+  // The review is saved either way; without this mark it only shows without a name.
+  if (body.named === true) try { await redisClient()(['SET', namedKey(body.listing, user.id), '1']); } catch { /* Shown without a name. */ }
+  return result;
 });
 
 export const handleBadge = endpoint('POST', async req => {

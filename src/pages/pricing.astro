@@ -1,6 +1,8 @@
 ---
 import Wall from '../layouts/Wall.astro';
 import PageHead from '../components/PageHead.astro';
+import Answer from '../components/Answer.astro';
+import RankMark from '../components/RankMark.astro';
 import { WALL, faq } from '../data/public-answers.mjs';
 const money = (cents: number) => `$${(cents / 100).toFixed(2).replace(/\.00$/, '')}`;
 const questions = faq.filter(item => ['price', 'free-place', 'earn-points', 'how-ranked', 'backlink'].includes(item.id));
@@ -20,10 +22,10 @@ const schema = [{
   description={`List free, go live today for ${money(WALL.instantLaunchCents)}, and rise at ${money(WALL.pointCents)} a point. Wallet packs start at ${money(WALL.packs[0][0])} and larger packs add bonus points. Point packs are one-time purchases.`}>
   <PageHead title="Pricing">Every place on The Floor is earned or paid for in the open. Free gets you on the board; a dollar gets you there today.</PageHead>
 
-  <div class="wall-price-grid">
-    <section class="wall-price-card" aria-labelledby="price-free">
+  <div class="prices">
+    <section aria-labelledby="price-free">
       <h2 id="price-free">Free listing</h2>
-      <p class="wall-price"><b>$0</b></p>
+      <p class="price"><b>$0</b></p>
       <ul>
         <li>Joins the daily launch queue, first come first served</li>
         <li>Live for {WALL.freeDays} days once it launches</li>
@@ -31,9 +33,9 @@ const schema = [{
       </ul>
       <a class="wall-btn" href="/submit">List free</a>
     </section>
-    <section class="wall-price-card wall-price-pick" aria-labelledby="price-instant">
+    <section class="is-pick" aria-labelledby="price-instant">
       <h2 id="price-instant">Instant Launch</h2>
-      <p class="wall-price"><b>{money(WALL.instantLaunchCents)}</b> once</p>
+      <p class="price"><b>{money(WALL.instantLaunchCents)}</b> once</p>
       <ul>
         <li>Skips the queue and goes live today</li>
         <li>{WALL.instantPoints} permanent points to start</li>
@@ -41,9 +43,9 @@ const schema = [{
       </ul>
       <a class="wall-btn wall-primary" href="/submit">Launch for {money(WALL.instantLaunchCents)}</a>
     </section>
-    <section class="wall-price-card" aria-labelledby="price-points">
+    <section aria-labelledby="price-points">
       <h2 id="price-points">Points</h2>
-      <p class="wall-price"><b>{money(WALL.pointCents)}</b> a point</p>
+      <p class="price"><b>{money(WALL.pointCents)}</b> a point</p>
       <ul>
         {WALL.packs.map(([cents, points]) => <li>{money(cents)} wallet pack: {points} points</li>)}
         <li>Spend them on any listing, any time</li>
@@ -51,6 +53,14 @@ const schema = [{
       <a class="wall-btn" href="/">See The Floor</a>
     </section>
   </div>
+
+  <section class="spend" data-spend hidden aria-labelledby="spend-title">
+    <h2 id="spend-title">Where would a new product land today?</h2>
+    <div class="spend-line"><p>Spend <output for="spend-range" data-spend-price>$1</output> and enter at</p><RankMark rank="1" plain data-spend-mark/></div>
+    <label class="sr-only" for="spend-range">What you spend, in dollars</label>
+    <input id="spend-range" type="range" min="1" max="30" step="1" value="1"/>
+    <p class="wall-note" data-spend-note></p>
+  </section>
 
   <section class="wall-block wall-split" aria-labelledby="price-extras">
     <h2 id="price-extras">Extras</h2>
@@ -64,7 +74,8 @@ const schema = [{
 
   <section class="wall-block wall-split" aria-labelledby="price-faq">
     <h2 id="price-faq">Questions</h2>
-    <div>{questions.map(item => <details class="wall-price-faq"><summary>{item.question}</summary><p>{item.answer}</p></details>)}</div>
+    <div>{questions.map(item => <Answer question={item.question}><p>{item.answer}</p></Answer>)}</div>
     <p class="wall-note">More answers on the <a href="/faq">FAQ</a> and in <a href="/how-to-launch">How to launch</a>.</p>
   </section>
+  <script>import '../scripts/spend.js';</script>
 </Wall>

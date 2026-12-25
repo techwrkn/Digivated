@@ -16,7 +16,7 @@ const record = {
   url: 'https://tldw.example/start?plan=free', date: '2026-02-02T00:00:00.000Z', pagePublished: true, page: { consent: true, ctaUrl: 'https://app.tldw.example/' },
   description: 'Watch a long video as a short brief you can skim in under a minute, with timestamps for every key point.',
 };
-const template = '<html><head><title>LAUNCH_TITLE · Digivated</title><meta name="description" content="LAUNCH_DESCRIPTION"><link rel="canonical" href="https://digivated.com/launch-template"></head><body><!--LAUNCH_BODY--></body></html>';
+const template = '<html><head><title>LAUNCH_TITLE | Digivated</title><meta name="description" content="LAUNCH_DESCRIPTION"><link rel="canonical" href="https://digivated.com/launch-template"></head><body><!--LAUNCH_BODY--></body></html>';
 const redis = async ([op, key]) => {
   if (op === 'ZCARD') return 1;
   if (op === 'ZREVRANGE') return [record.id];
@@ -88,7 +88,7 @@ test('titles and descriptions end on whole phrases and fit search results', () =
   assert.equal(cut, 'Watch a long video as a short brief you can skim');
   const headline = launchHeadline(record);
   assert.equal(headline, 'TLDW: Watch a long video as a short brief you can skim');
-  assert.ok(`${headline} · Digivated`.length <= 70);
+  assert.ok(`${headline} | Digivated`.length <= 70);
   assert.equal(launchHeadline({ name: 'Fieldnotes', description: 'Fieldnotes keeps research tidy.' }), 'Fieldnotes keeps research tidy.');
   assert.equal(launchHeadline({ name: 'X'.repeat(50), description: 'Something useful.' }), 'X'.repeat(50));
   const short = projectMetaDescription({ description: 'Voice notes that turn into tasks', creator: 'Ana' }, 'Productivity');

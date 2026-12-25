@@ -24,6 +24,6 @@ const { asOfIso, asOfLabel } = Astro.props;
       <div><dt class="sr-only">Browsing now</dt><dd><span class="live-dot" aria-hidden="true"></span><b data-site-online data-home-metric data-loading role="img" aria-label="Browsing count loading">—</b> browsing now</dd></div>
       <div><dt class="sr-only">Site visits</dt><dd><b data-site-visits data-home-metric data-loading role="img" aria-label="Site visits loading">—</b> visits</dd></div>
     </dl>
-    <p class="home-stats-source">Live · <time datetime={asOfIso} data-stats-asof>{asOfLabel}</time> · <a href="/privacy#privacy-analytics">How we count</a></p>
+    <p class="home-stats-source">Live since <time datetime={asOfIso} data-stats-asof>{asOfLabel}</time>. <a href="/privacy#privacy-analytics">How we count</a></p>
   </div>
 </section>

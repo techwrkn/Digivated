@@ -28,7 +28,7 @@ function renderLaunchVote(button, count, liked){
  total.textContent=showTotal?String(count):'';
  return true;
 }
-function refreshLikes(type,id,count,liked=localLiked(type,id)){likeCounts.set(key(type,id),count);document.querySelectorAll('[data-like-id]').forEach(button=>{if(button.dataset.likeType!==type||button.dataset.likeId!==id)return;button.setAttribute('aria-pressed',String(liked));if(renderLaunchVote(button,count,liked))return;button.setAttribute('aria-label',liked?'Remove upvote':'Upvote this project or resource');button.querySelector('[data-like-count]').textContent=count==null?(button.hasAttribute('data-show-zero')?'·':''):count>0 || button.hasAttribute('data-show-zero') ? String(count) : '';if(count==null)button.title='Upvote counts for this week’s launches show from Tuesday 14:00 UTC.';});}
+function refreshLikes(type,id,count,liked=localLiked(type,id)){likeCounts.set(key(type,id),count);document.querySelectorAll('[data-like-id]').forEach(button=>{if(button.dataset.likeType!==type||button.dataset.likeId!==id)return;button.setAttribute('aria-pressed',String(liked));if(renderLaunchVote(button,count,liked))return;button.setAttribute('aria-label',liked?'Remove upvote':'Upvote this project or resource');button.querySelector('[data-like-count]').textContent=count==null?(button.hasAttribute('data-show-zero')?'–':''):count>0 || button.hasAttribute('data-show-zero') ? String(count) : '';if(count==null)button.title='Upvote counts for this week’s launches show from Tuesday 14:00 UTC.';});}
 function refreshFeedbackCount(type,id,count){feedbackCounts.set(key(type,id),count);document.querySelectorAll('[data-comment-id]').forEach(button=>{if(button.dataset.commentType!==type||button.dataset.commentId!==id)return;const badge=button.querySelector('.card-feedback-count');if(badge)badge.textContent=String(count);button.setAttribute('aria-label',`Feedback for this project, ${count} comment${count===1?'':'s'}`);});}
 // Signed-in upvotes weigh more in the launch score, so votes carry the session when there is one.
 let voteToken;
@@ -72,7 +72,7 @@ document.addEventListener('click',async event=>{
  if(target.matches('[data-share-url]')){
   const url=new URL(target.dataset.shareUrl,location.origin).href;
   const name=(target.getAttribute('aria-label')||'').replace(/^Share\s+/i,'').trim();
-  const message=name&&name.toLowerCase()!=='share'?{title:`${name} · Digivated`,text:`${name} on Digivated`,url}:{title:'Digivated',text:'Found on Digivated',url};
+  const message=name&&name.toLowerCase()!=='share'?{title:`${name} | Digivated`,text:`${name} on Digivated`,url}:{title:'Digivated',text:'Found on Digivated',url};
   try{if(navigator.share)await navigator.share(message);else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);notice('Link copied.');}else notice('Share this link: '+url);}catch(error){if(error.name!=='AbortError')notice('Could not share this link. Try again.');}return;
  }
  if(target.matches('[data-like-id]')){

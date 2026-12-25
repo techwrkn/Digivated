@@ -1,7 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { makeNewsHandler } from './news-handler.mjs';
-import { NEWS_CATEGORIES, NEWS_CATEGORY_ICONS, NEWS_FEATURE_HEAT, escapeHtml, newsStoryPath } from '../src/lib/news-story.mjs';
-import { cardIconMarkup } from '../src/lib/card-icons.mjs';
+import { NEWS_CATEGORIES, escapeHtml, newsStoryPath, shortTime } from '../src/lib/news-story.mjs';
 import { renderNewsFeed } from '../src/lib/news-editorial.mjs';
 
 const ORIGIN = 'https://digivated.com';
@@ -20,18 +19,11 @@ async function readJson(handler, url) {
   try { return JSON.parse(body); } catch { return null; }
 }
 
-function storyHtml(story) {
-  const category = NEWS_CATEGORIES[story.category] || 'News';
-  const icon = cardIconMarkup(NEWS_CATEGORY_ICONS[story.category] || 'layers');
-  const summary = String(story.summary || '').trim();
-  return `<article class="news-story" data-news-cat="${escapeHtml(story.category)}"><span class="news-story-icon" aria-hidden="true">${icon}</span><div class="news-story-main"><div class="news-story-head"><span class="news-story-category">${escapeHtml(category)}</span></div><h3><a class="news-story-link" href="${escapeHtml(newsStoryPath(story))}">${escapeHtml(story.headline)}</a></h3>${summary ? `<p class="news-summary">${escapeHtml(summary)}</p>` : ''}<p class="news-story-meta">${escapeHtml(story.sourceName || '')}</p></div><span class="news-story-go" aria-hidden="true">${cardIconMarkup('arrow')}</span></article>`;
-}
-
-function featureHtml(story) {
-  const category = NEWS_CATEGORIES[story.category] || 'News';
-  const summary = String(story.summary || '').trim();
-  return `<div class="news-feature-top">${NEWS_FEATURE_HEAT}<span class="news-feature-label">${cardIconMarkup('flame')}Top story</span><span class="news-story-category">${escapeHtml(category)}</span></div><h3><a class="news-story-link" href="${escapeHtml(newsStoryPath(story))}">${escapeHtml(story.headline)}</a></h3>${summary ? `<p class="news-summary">${escapeHtml(summary)}</p>` : ''}<div class="news-feature-foot"><span class="news-story-meta">${escapeHtml(story.sourceName || '')}</span><span class="news-feature-go" aria-hidden="true">Read story${cardIconMarkup('arrow')}</span></div>`;
-}
+const headline = story => `<h3><a class="news-story-link" href="${escapeHtml(newsStoryPath(story))}">${escapeHtml(story.headline)}</a></h3>`;
+const summaryHtml = story => String(story.summary || '').trim() ? `<p class="news-summary">${escapeHtml(String(story.summary).trim())}</p>` : '';
+const metaHtml = story => `<p class="news-story-meta"><b>${escapeHtml(story.sourceName || '')}</b><span>${escapeHtml(NEWS_CATEGORIES[story.category] || 'News')}</span></p>`;
+const storyHtml = story => `<article class="news-story"><span class="news-when">${escapeHtml(shortTime(story.sourcePublishedAt))}</span><div class="news-story-main">${headline(story)}${summaryHtml(story)}${metaHtml(story)}</div></article>`;
+const featureHtml = story => `<div class="news-lead-main">${headline(story)}${summaryHtml(story)}</div><div class="news-lead-side">${metaHtml(story)}</div>`;
 
 export function renderNewsIndex(template, { items = [], featured = null, category = 'all', boot = null } = {}) {
   const list = (featured ? [featured, ...items.filter(item => item?.id !== featured.id)] : items).filter(item => item?.headline && item.id);
@@ -47,12 +39,12 @@ export function renderNewsIndex(template, { items = [], featured = null, categor
     html = html.replace(/(<div\b[^>]*class="news-layout"[^>]*)\shidden\b/, '$1');
     html = html.replace(/(<div\b[^>]*data-news-feed\b[^>]*?)\saria-busy="true"/, '$1 aria-busy="false"');
     html = html.replace(/(<div\b[^>]*data-news-feed\b[^>]*>)[\s\S]*?(<\/div>)/, (_,open,close)=>open+feed+close);
-    if (lead) html = html.replace(/(<section\b[^>]*data-news-feature[^>]*>)[\s\S]*?(<\/section>)/, (_,open,close)=>open.replace(/\shidden\b/, '').slice(0, -1)+` data-news-cat="${escapeHtml(lead.category)}">`+featureHtml(lead)+close);
+    if (lead) html = html.replace(/(<section\b[^>]*data-news-feature[^>]*>)[\s\S]*?(<\/section>)/, (_,open,close)=>open.replace(/\shidden\b/, '')+featureHtml(lead)+close);
   }
   if (category !== 'all' && CATEGORY_COPY[category]) {
     const label = NEWS_CATEGORIES[category];
     const canonical = `${ORIGIN}/news?category=${category}`;
-    const title = `${label} news · Digivated`;
+    const title = `${label} news | Digivated`;
     const description = CATEGORY_COPY[category];
     html = html.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(title)}</title>`);
     html = html.replace(/<link\b[^>]*rel="canonical"[^>]*>/, `<link rel="canonical" href="${escapeHtml(canonical)}">`);

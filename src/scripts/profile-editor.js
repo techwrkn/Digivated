@@ -182,7 +182,7 @@ export function profileEditor(form){
   }
   input.addEventListener('input',()=>{
     const url=profileLink(input.value,platform);
-    if(url)hint.textContent=brandFor(url).name+' · '+url.replace(/^https:\/\//,'');
+    if(url)hint.textContent=brandFor(url).name+': '+url.replace(/^https:\/\//,'');
     else select(platform);
   });
   for(const name of ['github','linkedin','social']){

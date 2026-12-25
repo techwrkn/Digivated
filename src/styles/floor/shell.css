@@ -7,7 +7,7 @@
 .wall-body :focus-visible{outline:2px solid var(--wall-accent);outline-offset:2px;border-radius:6px}
 .wall-skip{position:absolute;left:-1000px}
 .wall-skip:focus{z-index:360;left:12px;top:12px;background:var(--wall-card);color:var(--wall-ink);padding:9px 12px;border-radius:var(--r-control);box-shadow:var(--wall-shadow-lg)}
-.wall-main{flex:1;background:var(--wall-bg)}
+.wall-main{flex:1;overflow-x:clip;background:var(--wall-bg)}
 :is(.wall-body,.wall-editorial){--gutter:56px}
 /* Every page shares one column and one left edge. */
 :where(.wall-main)>:where(:not(dialog,script,style,template,[popover])){width:min(100% - 2*var(--gutter),var(--page));margin-inline:auto}

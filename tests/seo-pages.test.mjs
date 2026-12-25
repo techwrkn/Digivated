@@ -18,10 +18,10 @@ const record = {
   category: 'AI Agents', status: 'approved', consent: true, image: png, url: 'https://tldw.example',
   date: '2026-02-02T00:00:00.000Z',
 };
-const categoryTemplate = '<html><head><title>CATEGORY_TITLE · Digivated</title><meta name="description" content="CATEGORY_DESCRIPTION"><link rel="canonical" href="https://digivated.com/categories/CATEGORY_SLUG"></head><body><h1>CATEGORY_NAME</h1><!--CATEGORY_PRODUCTS--></body></html>';
+const categoryTemplate = '<html><head><title>CATEGORY_TITLE | Digivated</title><meta name="description" content="CATEGORY_DESCRIPTION"><link rel="canonical" href="https://digivated.com/categories/CATEGORY_SLUG"></head><body><h1>CATEGORY_NAME</h1><!--CATEGORY_PRODUCTS--></body></html>';
 const indexTemplate = '<html><head><title>Categories</title></head><body><ul id="category-list"><!--CATEGORY_INDEX--><li><a href="/categories/ai-agents">AI Agents</a></li><!--/CATEGORY_INDEX--></ul></body></html>';
-const discoverTemplate = '<html><head><title>Product directory · Digivated</title><link rel="canonical" href="https://digivated.com/discover"></head><body><ol><!--DIRECTORY_ROWS--><li class="is-loading"></li></ol></body></html>';
-const launchTemplate = '<html><head><title>LAUNCH_TITLE · Digivated</title><meta name="description" content="LAUNCH_DESCRIPTION"><link rel="canonical" href="https://digivated.com/launch-template"></head><body><!--LAUNCH_BODY--></body></html>';
+const discoverTemplate = '<html><head><title>Product directory | Digivated</title><link rel="canonical" href="https://digivated.com/discover"></head><body><ol><!--DIRECTORY_ROWS--><li class="is-loading"></li></ol></body></html>';
+const launchTemplate = '<html><head><title>LAUNCH_TITLE | Digivated</title><meta name="description" content="LAUNCH_DESCRIPTION"><link rel="canonical" href="https://digivated.com/launch-template"></head><body><!--LAUNCH_BODY--></body></html>';
 
 function redisFor(rows) {
   const byId = new Map(rows.map(row => [row.id, row]));
@@ -55,7 +55,7 @@ test('category pages are unique documents with product links in the HTML', async
   const detail = response();
   await handler({ method: 'GET', url: '/categories/ai-agents' }, detail);
   assert.equal(detail.statusCode, 200);
-  assert.match(detail.body, /<title>AI Agents products by indie makers · Digivated<\/title>/);
+  assert.match(detail.body, /<title>AI Agents products by indie makers \| Digivated<\/title>/);
   assert.match(detail.body, /name="description" content="Browse 1 AI Agents product launched by indie makers on Digivated, including TLDW\. Each launch page links to the product\."/);
   assert.match(detail.body, /<h1>AI Agents<\/h1><h2 class="sr-only">|<h2 class="sr-only">AI Agents products<\/h2>/);
   assert.match(detail.body, /<h1>AI Agents<\/h1>/);
@@ -104,7 +104,7 @@ test('listing and stored slugs permanently redirect to the readable project URL'
   const page = response();
   await handler({ method: 'GET', url: '/projects/tldw' }, page);
   assert.equal(page.statusCode, 200);
-  assert.match(page.body, /<title>TLDW: Watch a long video as a short brief you can skim\. · Digivated<\/title>/);
+  assert.match(page.body, /<title>TLDW: Watch a long video as a short brief you can skim\. \| Digivated<\/title>/);
   assert.match(page.body, /class="launch-related-art[\s"]/);
   assert.match(page.body, /<strong>Brief<\/strong>/);
   assert.match(page.body, /href="\/projects\/brief"/);

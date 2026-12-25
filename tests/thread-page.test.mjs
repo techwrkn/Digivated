@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { makeThreadPageHandler, renderThreadPage, threadSlugFromPath } from '../server/thread-page.mjs';
 import { makePublicRouter } from '../server/public-router.mjs';
 
-const template = '<html><head><title>Thread · Digivated</title><meta name="description" content="A discussion on Digivated Threads."><link rel="canonical" href="https://digivated.com/threads/thread"><meta property="og:url" content="https://digivated.com/threads/thread"><meta property="og:title" content="Thread · Digivated"><meta property="og:description" content="x"><meta name="twitter:title" content="Thread"><meta name="twitter:description" content="x"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","url":"https://digivated.com/threads/thread"}]}</script></head><body><h1 data-thread-title></h1></body></html>';
+const template = '<html><head><title>Thread | Digivated</title><meta name="description" content="A discussion on Digivated Threads."><link rel="canonical" href="https://digivated.com/threads/thread"><meta property="og:url" content="https://digivated.com/threads/thread"><meta property="og:title" content="Thread | Digivated"><meta property="og:description" content="x"><meta name="twitter:title" content="Thread"><meta name="twitter:description" content="x"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","url":"https://digivated.com/threads/thread"}]}</script></head><body><h1 data-thread-title></h1></body></html>';
 const thread = { id: 'abc12345-0000-4000-8000-000000000000', slug: 'roast-my-landing-page-abc12345', title: 'Roast my landing page <please>', body: 'I rebuilt the hero and pricing.\n\nWhat would you change first?', forum: 'feedback', authorName: 'Ana', authorProfileUrl: '/creator?id=x', createdAt: '2026-11-10T12:00:00.000Z', status: 'published' };
 const store = { 'digivated:thread:slug:roast-my-landing-page-abc12345': thread.id, [`digivated:thread:${thread.id}`]: JSON.stringify(thread), 'digivated:thread:slug:gone-thread-11111111': 'gone', 'digivated:thread:gone': JSON.stringify({ ...thread, slug: 'gone-thread-11111111', status: 'removed' }) };
 const redis = async ([command, key]) => command === 'GET' ? store[key] ?? null : null;
@@ -18,7 +18,7 @@ test('thread pages ship their own title, description, canonical and structured d
   const { status, body, headers } = await get('/threads/roast-my-landing-page-abc12345');
   assert.equal(status, 200);
   assert.equal(headers['x-robots-tag'], undefined);
-  assert.match(body, /<title>Roast my landing page &lt;please&gt; · Digivated Threads<\/title>/);
+  assert.match(body, /<title>Roast my landing page &lt;please&gt; \| Digivated Threads<\/title>/);
   assert.match(body, /<link rel="canonical" href="https:\/\/digivated.com\/threads\/roast-my-landing-page-abc12345">/);
   assert.match(body, /property="og:url" content="https:\/\/digivated.com\/threads\/roast-my-landing-page-abc12345"/);
   assert.match(body, /name="description" content="I rebuilt the hero and pricing. What would you change first\?"/);

@@ -1,48 +1,53 @@
 ---
 import Platform from '../../layouts/Platform.astro';
-import '../../styles/pages/threads.css';
-import ThreadsSidebar from '../../components/ThreadsSidebar.astro';
 import UiIcon from '../../components/UiIcon.astro';
+import Rocket from '../../components/Rocket.astro';
+import { forums } from '../../data/forums.mjs';
 ---
 <Platform rail={false} width="wide" showBreadcrumb={false} title="Threads: ask makers for product feedback" description="Ask questions, get feedback on your product and talk about building with other independent makers on Digivated Threads. Reading is open to everyone." canonicalPath="/threads">
-  <div class="dg-forum" data-threads-page="list">
-    <header class="dg-forum-header">
-      <div class="dg-forum-heading">
-        <div class="dg-forum-titleline">
-          <span data-forum-mark hidden aria-hidden="true"></span>
-          <h1 id="dg-forum-title" data-forum-title>Threads</h1>
-        </div>
-        <p data-forum-description>Share what you’re building or ask for a second opinion.</p>
-      </div>
-      <div class="dg-forum-tools">
-        <form class="dg-forum-search" action="/threads" method="get" role="search">
-          <label class="sr-only" for="dg-forum-search">Search all threads</label>
-          <span class="dg-forum-field"><span class="dg-forum-search-icon" aria-hidden="true"><UiIcon name="search" size={16}/></span><input id="dg-forum-search" name="q" type="search" placeholder="Search threads" maxlength="80" autocomplete="off"/></span>
-          <button class="dg-btn" type="submit">Search</button>
-        </form>
-        <a class="dg-btn dg-btn-primary dg-forum-new" href="/threads/new" data-forum-new><UiIcon name="plus" size={16}/>Start a thread</a>
-      </div>
+  <div class="talk" data-threads-page="list">
+    <header class="wall-page-title">
+      <div><h1 id="talk-title" data-forum-title>Threads</h1><p data-forum-description>Ask, show, answer. The people here build things too.</p></div>
+      <form class="talk-search" action="/threads" method="get" role="search">
+        <label class="sr-only" for="talk-search">Search all threads</label>
+        <UiIcon name="search" size={17}/>
+        <input id="talk-search" name="q" type="search" placeholder="Search threads" maxlength="80" autocomplete="off"/>
+        <button class="sr-only" type="submit">Search</button>
+      </form>
     </header>
-    <ThreadsSidebar showSearch={false}/>
-    <section class="dg-forum-main" aria-labelledby="dg-forum-title">
-      <div class="dg-forum-toolbar" data-forum-toolbar>
-        <p class="dg-forum-total" data-forum-total></p>
-        <div class="dg-forum-sort" role="group" aria-label="Sort threads">
-          <button type="button" data-sort="trending" aria-pressed="true"><UiIcon name="chart" size={14}/>Trending</button>
-          <button type="button" data-sort="new" aria-pressed="false"><UiIcon name="sparkle" size={14}/>New</button>
-          <button type="button" data-sort="top" aria-pressed="false"><UiIcon name="like" size={14}/>Top</button>
+    <nav class="talk-topics" aria-label="Topics">
+      <a href="/threads" data-forum-link="home" aria-current="page">Everything</a>
+      {forums.map(forum => <a href={`/threads?forum=${forum.slug}`} data-forum-link={forum.slug}>{forum.name}<sup data-forum-count={forum.slug}></sup></a>)}
+      <a href="/threads?view=recent" data-forum-link="recent">Latest replies</a>
+    </nav>
+    <div class="talk-grid">
+      <section class="talk-main" aria-labelledby="talk-title">
+        <form class="talk-open" action="/threads/new" method="get" data-forum-new>
+          <span class="talk-face" data-open-face aria-hidden="true"><Rocket/></span>
+          <input type="hidden" name="forum" value="general" data-open-forum/>
+          <label class="sr-only" for="talk-open">What do you want to talk about?</label>
+          <input id="talk-open" name="title" maxlength="120" autocomplete="off" placeholder="What are you building?" data-open-title/>
+          <button class="wall-btn wall-primary" type="submit">Start a thread</button>
+        </form>
+        <div class="talk-tools" data-forum-toolbar>
+          <p data-forum-total></p>
+          <div class="wall-seg talk-sort" role="group" aria-label="Sort threads">
+            <button type="button" data-sort="trending" aria-pressed="true">Trending</button>
+            <button type="button" data-sort="new" aria-pressed="false">New</button>
+            <button type="button" data-sort="top" aria-pressed="false">Top</button>
+          </div>
         </div>
-      </div>
-      <p class="dg-forum-status" data-forum-status role="status">Loading threads…</p>
-      <div class="dg-skeleton-list" data-forum-skeleton aria-hidden="true">
-        <span data-lattice data-label="Loading threads"></span>
-        {[0, 1, 2, 3].map(() => <div class="dg-skel-row"><span class="dg-skel is-short"></span><span class="dg-skel is-title"></span><span class="dg-skel is-wide"></span><span class="dg-skel is-mid"></span></div>)}
-      </div>
-      <div class="dg-starters" data-forum-empty hidden></div>
-      <ol class="dg-thread-list" data-thread-list></ol>
-      <button type="button" class="dg-more" data-forum-more hidden>Load more</button>
-      <section class="dg-today" data-today hidden aria-label="Today on Digivated"></section>
-    </section>
+        <p class="talk-status" data-forum-status role="status">Loading threads…</p>
+        <div class="talk-wait" data-forum-skeleton aria-hidden="true">{[0, 1, 2].map(() => <div><i></i><span><b></b><b></b><b></b></span></div>)}</div>
+        <ol class="talk-list" data-thread-list></ol>
+        <button type="button" class="wall-btn talk-more" data-forum-more hidden>Load more</button>
+        <div class="talk-starters" data-forum-empty hidden></div>
+      </section>
+      <aside class="talk-side">
+        <section data-today hidden aria-label="Today on Digivated"></section>
+        <section><h2>Know who you’re talking to</h2><p>See what everyone here is building and what they want help with.</p><a href="/community">Meet the community</a></section>
+      </aside>
+    </div>
   </div>
-  <script>import '../../scripts/lattice-loader.js'; import '../../scripts/threads.js';</script>
+  <script>import '../../scripts/threads.js';</script>
 </Platform>

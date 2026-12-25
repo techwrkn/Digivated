@@ -1,46 +1,65 @@
 ---
 import Wall from '../layouts/Wall.astro';
 import PageHead from '../components/PageHead.astro';
-import { resourceGroups } from '../data/link-resources.mjs';
+import { resourceGroups, resourceLinkCount } from '../data/link-resources.mjs';
+const places = [['x', 'social', 'X'], ['linkedin', 'social', 'LinkedIn'], ['reddit', 'social', 'Reddit'], ['producthunt', 'launch', 'Product Hunt'], ['newsletter', 'email', 'a newsletter'], ['digivated', 'referral', 'Digivated']];
 ---
 <Wall title="Free launch tools: SEO preview, Open Graph and UTM links" section="tools" description="Free tools for indie launches: preview your search result, generate Open Graph tags for social shares, and build UTM links to track launch traffic.">
-  <PageHead title="Free Tools">See how your page looks when it’s found and shared, and track the links you post. Everything updates as you type.</PageHead>
-  <section class="wall-tool" aria-labelledby="page-preview">
-    <form class="wall-form" data-tool="page">
-      <h2 id="page-preview">Search and social preview</h2>
-      <label for="tool-page-url">Page URL</label>
-      <div class="wall-field-go"><input id="tool-page-url" type="text" inputmode="url" autocapitalize="none" spellcheck="false" name="url" placeholder="yourproduct.com" maxlength="500"/><button class="wall-btn" type="button" data-tool-read>Read my page</button></div>
-      <label><span>Page title <span class="wall-count" data-count="title"></span></span><input name="title" maxlength="160" placeholder="Fieldnotes: notes for field teams"/></label>
-      <label><span>Description <span class="wall-count" data-count="description"></span></span><textarea name="description" rows="3" maxlength="400" placeholder="What it does and who it’s for, in a sentence or two."></textarea></label>
-      <label><span>Share image URL <small>Optional, 1200 × 630 works everywhere</small></span><input type="text" inputmode="url" autocapitalize="none" spellcheck="false" name="image" placeholder="https://yourproduct.com/og.png" maxlength="500"/></label>
-      <p class="wall-note" data-tool-message role="status"></p>
+  <PageHead title="Free Tools">Find a tool for the job, get your link ready to share, and see which post sends people.</PageHead>
+
+  <section class="kit-find" aria-label="Find a tool">
+    <form data-find>
+      <label class="kit-want" for="kit-want">I want to</label>
+      <input id="kit-want" name="want" type="text" maxlength="300" autocomplete="off" enterkeyhint="search" placeholder="send my first newsletter"/>
     </form>
-    <div class="wall-tool-result">
-      <h3>In search results</h3>
-      <div class="wall-utility-preview" data-preview-search><span></span><strong></strong><p></p></div>
-      <h3>When someone shares it</h3>
-      <div class="wall-share-card" data-preview-share><div aria-hidden="true"></div><span></span><strong></strong><p></p></div>
-      <h3>Open Graph tags</h3>
-      <div class="wall-tool-output" data-output="page"></div>
-    </div>
+    <p class="kit-try" data-find-try>Try {['design a logo', 'find my first users', 'take payments'].map(idea => <button type="button" class="wall-text-btn" data-find-idea>{idea}</button>)}</p>
+    <ul class="kit-found" data-find-results aria-label="Tools that fit" hidden></ul>
+    <p class="kit-more" data-find-more hidden><button type="button" class="wall-btn" data-find-ask>Let D choose for me</button><span data-find-message role="status"></span></p>
   </section>
-  <section class="wall-tool" aria-labelledby="utm">
-    <form class="wall-form" data-tool="utm">
-      <h2 id="utm">UTM link builder</h2>
-      <label>Link<input type="text" inputmode="url" autocapitalize="none" spellcheck="false" name="url" placeholder="yourproduct.com" maxlength="500"/></label>
-      <fieldset class="wall-tool-picks"><legend>Where are you posting it?</legend>{[['x', 'social', 'X'], ['producthunt', 'launch', 'Product Hunt'], ['reddit', 'social', 'Reddit'], ['newsletter', 'email', 'Newsletter'], ['digivated', 'referral', 'Digivated']].map(([source, medium, label]) => <button type="button" data-source={source} data-medium={medium}>{label}</button>)}</fieldset>
-      <div class="wall-pair">
-        <label>Source<input name="source" placeholder="x" maxlength="100"/></label>
-        <label>Medium<input name="medium" placeholder="social" maxlength="100"/></label>
+
+  <section class="kit" aria-labelledby="page-preview">
+    <header><h2 id="page-preview">Get your link ready</h2><p>This is what people see before they click. Write straight into it.</p></header>
+    <form class="kit-page" data-tool="page">
+      <div class="kit-url"><label for="tool-page-url">Your page</label><input id="tool-page-url" type="text" inputmode="url" autocapitalize="none" spellcheck="false" name="url" placeholder="yourproduct.com" maxlength="500"/><button class="wall-btn" type="button" data-tool-read>Let D fill it in</button></div>
+      <p class="wall-note" data-tool-message role="status"></p>
+      <div class="kit-views">
+        <div class="kit-search" data-preview-search>
+          <h3>In search</h3>
+          <span class="kit-where"></span>
+          <textarea class="kit-title" name="title" rows="1" maxlength="160" data-one-line aria-label="Page title" placeholder="Write a title people would click"></textarea>
+          <span class="kit-room" data-room="title"><i></i><small data-count="title"></small></span>
+          <textarea class="kit-text" name="description" rows="2" maxlength="400" aria-label="Description" placeholder="Say what it does and who it’s for, in a sentence or two."></textarea>
+          <span class="kit-room" data-room="description"><i></i><small data-count="description"></small></span>
+        </div>
+        <div class="kit-share">
+          <h3>When someone shares it</h3>
+          <div class="kit-card" data-preview-share><div class="kit-picture" aria-hidden="true"></div><span></span><strong></strong><p></p></div>
+          <label class="kit-image">Picture link<input type="text" inputmode="url" autocapitalize="none" spellcheck="false" name="image" placeholder="Optional, 1200 × 630 works everywhere" maxlength="500"/></label>
+        </div>
       </div>
-      <label>Campaign<input name="campaign" placeholder="launch-week" maxlength="100"/></label>
-      <details class="wall-tool-more"><summary>Content and term</summary><div class="wall-pair"><label>Content<input name="content" maxlength="100"/></label><label>Term<input name="term" maxlength="100"/></label></div></details>
+    </form>
+    <div class="kit-out" data-output="page"></div>
+  </section>
+
+  <section class="kit" aria-labelledby="utm">
+    <header><h2 id="utm">See which post sends people</h2><p>A link with a note on it. Your analytics can tell X apart from Reddit.</p></header>
+    <form data-tool="utm">
+      <p class="ask-line kit-ask">
+        <label for="utm-url">I’m posting</label> <input id="utm-url" type="text" inputmode="url" autocapitalize="none" spellcheck="false" name="url" placeholder="yourproduct.com" maxlength="500"/>
+        <label for="utm-place">on</label> <span class="ask-pick"><select id="utm-place" name="place">{places.map(([source, medium, label]) => <option value={source} data-source={source} data-medium={medium}>{label}</option>)}<option value="">somewhere else</option></select></span>
+        <label for="utm-campaign">for</label> <input id="utm-campaign" name="campaign" value="launch" placeholder="launch" maxlength="100"/>
+      </p>
+      <details class="kit-exact"><summary>Change the exact tags</summary>
+        <div>{[['source', 'Source'], ['medium', 'Medium'], ['content', 'Content'], ['term', 'Term']].map(([name, label]) => <label>{label}<input name={name} maxlength="100" value={name === 'source' ? 'x' : name === 'medium' ? 'social' : ''}/></label>)}</div>
+      </details>
       <p class="wall-note" data-tool-message role="status"></p>
     </form>
-    <div class="wall-tool-result"><h3>Your link</h3><div class="wall-tool-output" data-output="utm"></div></div>
+    <div class="kit-out" data-output="utm"></div>
   </section>
-  <section class="wall-block" aria-labelledby="tool-directory"><h2 id="tool-directory">Tool directory</h2><p>Browse the full collection of handpicked resources for independent makers, or jump to a category.</p><a href="/tool-directory">Explore the directory →</a>
-    <ul class="wall-tool-categories">{resourceGroups.map(group => <li><a href={`/tools/${group.slug}`}>{group.title}<span>{group.links.length}</span></a></li>)}</ul>
+
+  <section class="kit" aria-labelledby="tool-directory">
+    <header><h2 id="tool-directory">Browse by category</h2><p>{new Intl.NumberFormat('en-US').format(resourceLinkCount)} sites we picked by hand. <a href="/tool-directory">Open the whole directory</a></p></header>
+    <ul class="kit-shelves">{resourceGroups.map(group => <li><a href={`/tools/${group.slug}`}><span>{group.title}</span><small>{group.links.length}</small></a></li>)}</ul>
   </section>
   <script>import '../scripts/v2-tools.js';</script>
 </Wall>

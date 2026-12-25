@@ -90,7 +90,7 @@ export function readRankingPeriod(value,batch) {
 export function launchBatchLabel(batch,now=Date.now()) {
   const {start}=launchBounds(batch,now);
   const format=value=>new Date(value).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
-  return `${batch==='previous'?'Last week’s':'This week’s'} launches · ${format(start)} – ${format(start+6*DAY)} (UTC)`;
+  return `${batch==='previous'?'Last week’s':'This week’s'} launches, ${format(start)} – ${format(start+6*DAY)} (UTC)`;
 }
 
 

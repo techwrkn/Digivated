@@ -135,7 +135,7 @@ export function makeCategoryPageHandler(deps = {}) {
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       res.setHeader('X-Robots-Tag', 'noindex, follow');
       res.setHeader('Cache-Control', 'private, no-store');
-      res.end(`<!doctype html><html lang="en"><title>Category not found · Digivated</title><main><h1>Category not found</h1><p><a href="/categories">All categories</a></p></main></html>`);
+      res.end(`<!doctype html><html lang="en"><title>Category not found | Digivated</title><main><h1>Category not found</h1><p><a href="/categories">All categories</a></p></main></html>`);
       return;
     }
     if (categorySlug(name) !== slug) {

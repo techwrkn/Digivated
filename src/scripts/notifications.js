@@ -47,7 +47,7 @@ function render() {
   const list = $('notifications-items'); list.replaceChildren();
   const safe = items.filter(item => item.href?.startsWith('/') && !item.href.startsWith('//'));
   const unread = safe.filter(item => item.unread).length;
-  $('notifications-count').textContent = safe.length ? (unread ? `${unread} unread · ${safe.length} recent` : `You’re all caught up · ${safe.length} recent`) : 'Launch updates and activity will appear here.';
+  $('notifications-count').textContent = safe.length ? (unread ? `${unread} unread of ${safe.length} recent` : `You’re all caught up`) : 'Launch updates and activity will appear here.';
   $('notifications-read-all').hidden = !unread;
   $('notifications-clear').hidden = !safe.length;
   const shown = filter === 'unread' ? safe.filter(item => item.unread) : safe;

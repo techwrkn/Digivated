@@ -11,7 +11,7 @@ const origin = 'https://digivated.com';
 export function renderNewsStoryPage(template, { id = '', story = null, related = [], status = 200 }) {
   const available = status === 200 && story;
   const canonical = available ? `${origin}${newsStoryPath(story)}` : `${origin}/news/${id}`;
-  const title = available ? `${story.headline} · Digivated News` : 'News · Digivated';
+  const title = available ? `${story.headline} | Digivated News` : 'News | Digivated';
   const description = available
     ? (truncateOnWord(story.summary, 160) || `${NEWS_CATEGORIES[story.category] || 'News'} from ${story.sourceName || 'the source'}, on Digivated News.`)
     : 'Source-linked news on AI and technology, markets, and security.';

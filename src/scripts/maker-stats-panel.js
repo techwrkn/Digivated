@@ -27,7 +27,7 @@ function trend(current, previous) {
 export function statsPanel(item, session) {
   const box = el('section', null, 'dg-stats'); box.setAttribute('aria-label', `Launch stats for ${item.name}`);
   const top = el('div', null, 'dg-stats-top');
-  const head = el('p', 'All-time totals · bars show the last 14 days', 'dg-stats-head');
+  const head = el('p', 'All-time totals. Bars show the last 14 days', 'dg-stats-head');
   const periods = el('div', null, 'dg-stats-periods'); periods.setAttribute('role', 'group'); periods.setAttribute('aria-label', 'Time period'); periods.hidden = true;
   top.append(head, periods);
   const status = el('p', 'Loading stats…', 'dg-stats-status'); status.setAttribute('role', 'status');
@@ -53,7 +53,7 @@ export function statsPanel(item, session) {
     });
     function paint() {
       const days = history.slice(-period), before = hasTrend ? history.slice(-period * 2, -period) : [];
-      head.textContent = `All-time totals · bars show the last ${period} days`;
+      head.textContent = `All-time totals. Bars show the last ${period} days`;
       for (const tile of tiles) {
         const now = sum(days, tile.key);
         const all = data.allTime ? Math.max(Number(data.allTime[tile.key]) || 0, Number(data.totals?.[tile.key]) || 0, now) : (Number(data.totals?.[tile.key]) || now);
@@ -85,11 +85,11 @@ export function statsPanel(item, session) {
 
     const week = el('p', null, 'dg-stats-week');
     if (data.week?.fresh) week.textContent = `This week: fresh start. Your rank shows ${new Date(data.week.endsAt).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' })}.`;
-    else if (data.week) { week.append('This week: ', el('b', `#${data.week.rank} of ${data.week.of}`), ` · launch score ${data.week.score} (${data.week.upvotes} upvote${data.week.upvotes === 1 ? '' : 's'}, ${data.week.commenters} commenter${data.week.commenters === 1 ? '' : 's'}${data.week.points ? `, ${data.week.points} feedback pts` : ''}) · `); const how = el('a', 'How ranking works'); how.href = '/winners#how-ranking-works'; week.append(how); }
+    else if (data.week) { week.append('This week: ', el('b', `#${data.week.rank} of ${data.week.of}`), `, launch score ${data.week.score} (${data.week.upvotes} upvote${data.week.upvotes === 1 ? '' : 's'}, ${data.week.commenters} commenter${data.week.commenters === 1 ? '' : 's'}${data.week.points ? `, ${data.week.points} feedback pts` : ''}). `); const how = el('a', 'How ranking works'); how.href = '/winners#how-ranking-works'; week.append(how); }
     if (week.childNodes.length) box.append(week);
     if (data.places?.length) {
       const places = el('p', null, 'dg-stats-places');
-      for (const place of data.places) places.append(el('span', `★ #${place.rank} · week of ${new Date(place.week).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}`, 'dg-badge dg-badge-medal is-' + ({ 1: 'gold', 2: 'silver', 3: 'bronze' }[place.rank])));
+      for (const place of data.places) places.append(el('span', `★ #${place.rank}, week of ${new Date(place.week).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}`, 'dg-badge dg-badge-medal is-' + ({ 1: 'gold', 2: 'silver', 3: 'bronze' }[place.rank])));
       box.append(places);
     }
 

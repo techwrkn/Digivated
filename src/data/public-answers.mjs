@@ -82,17 +82,6 @@ export const launchSteps = [
   { id: 'climb', title: 'Climb', body: 'Share your referral link, review other products, add your badge and keep your Discovery Streak. Buy points at $0.10 each when you want to move faster.' },
 ];
 
-export const launchStepLinks = [
-  ['/login?mode=signup&next=%2Fsubmit', 'Create an account'],
-  ['/submit', 'Submit a product'],
-  ['/pricing', 'Pricing'],
-  ['/', 'The Floor'],
-  ['/daily', 'Daily Archive'],
-  ['/dashboard', 'Dashboard'],
-  ['/threads', 'Threads'],
-  ['/terms', 'Listing rules'],
-];
-
 // Shared by the public launch guide and the machine-readable site guide.
 export const launchAssistantSteps = [
   'Share your public URL. Ask for a product name, a one-line tagline, a category and an optional description.',

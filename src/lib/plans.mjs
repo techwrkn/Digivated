@@ -14,5 +14,5 @@ export const isPaidPlan = id => planOf(id).instant;
 export const planRank = id => ({ free: 0, starter: 1, member: 2 })[planOf(id).id];
 export const slotsLabel = (id, used = 0) => {
   const limit = planLimit(id);
-  return limit ? `${Math.min(used, limit)} of ${limit} project${limit === 1 ? '' : 's'} used` : `${used} project${used === 1 ? '' : 's'} · unlimited`;
+  return limit ? `${Math.min(used, limit)} of ${limit} project${limit === 1 ? '' : 's'} used` : `${used} project${used === 1 ? '' : 's'}, unlimited`;
 };

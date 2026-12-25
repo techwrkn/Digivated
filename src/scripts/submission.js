@@ -531,8 +531,8 @@ if (form) {
   const renderPlan = () => {
     if (!planInfo || !planStatus) return;
     const used = Number(planInfo.used) || 0;
-    const slots = planInfo.limit ? `${Math.min(used, planInfo.limit)} of ${planInfo.limit} project${planInfo.limit === 1 ? '' : 's'} used` : `${used} project${used === 1 ? '' : 's'} · unlimited`;
-    planStatus.replaceChildren('Your plan: ', Object.assign(document.createElement('strong'), { textContent: planInfo.name }), ` · ${slots}.`);
+    const slots = planInfo.limit ? `${Math.min(used, planInfo.limit)} of ${planInfo.limit} project${planInfo.limit === 1 ? '' : 's'} used` : `${used} project${used === 1 ? '' : 's'}, unlimited`;
+    planStatus.replaceChildren('Your plan: ', Object.assign(document.createElement('strong'), { textContent: planInfo.name }), `, ${slots}.`);
     if (planInfo.limit && planInfo.remaining === 0 && planInfo.plan !== 'member') {
       const projects = document.createElement('a');
       projects.href = '/dashboard#account-submissions';
@@ -553,7 +553,7 @@ if (form) {
     if (offer?.price && planBuy) {
       planBuy.dataset.plan = tier === 'instant' ? 'starter' : 'member';
       planBuy.href = '/membership';
-      planBuy.textContent = `Buy ${label} · ${money(offer.price)} once ↗`;
+      planBuy.textContent = `Buy ${label}, ${money(offer.price)} once`;
       planBuy.hidden = false;
     } else if (planBuy) planBuy.hidden = true;
     if (planBuyStatus && !planBuyStatus.dataset.busy) planBuyStatus.textContent = planInfo ? '' : 'Sign in to see your plan.';
@@ -662,7 +662,7 @@ if (form) {
     const paidTier = ['instant', 'founding-feature'].includes(intent.value);
     const hasTiming = paidTier || intent.value === 'directory';
     document.getElementById('launch-timing').hidden = !hasTiming;
-    mode.options[0].textContent = paidTier ? 'Instant · Publish now' : 'Instant · After badge check';
+    mode.options[0].textContent = paidTier ? 'Instant, publish now' : 'Instant, after the badge check';
     mode.options[0].disabled = !paidTier && isHunter();
     if (mode.options[0].disabled && mode.value === 'now') mode.value = 'date';
     const scheduling = hasTiming && mode.value === 'date';

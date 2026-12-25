@@ -1,26 +1,19 @@
 ---
-import EmailContact from '../components/EmailContact.astro';
 import Platform from '../layouts/Platform.astro';
-import '../styles/pages/content.css';
-import UiIcon from '../components/UiIcon.astro';
+import Reading from '../components/Reading.astro';
 import { WALL } from '../data/public-answers.mjs';
 import { PLANS } from '../lib/plans.mjs';
 ---
 <Platform title="Terms of use and listing rules" description="The rules for listing a product on Digivated: what you can submit, how listings and payments work, and what each maker stays responsible for.">
-  <article class="about-page" aria-labelledby="terms-title">
-    <header class="about-intro">
-      <h1 id="terms-title">Terms of Use</h1>
-      <p>What to expect when you share a project or use Digivated.</p>
-    </header>
-
-    <div class="about-sections">
+  <Reading title="Terms of Use" titleId="terms-title" sections={[['terms-listings', 'Sharing your work'], ['terms-plans', 'Plans and payments'], ['terms-projects', 'Independent projects']]}>
+    <Fragment slot="lede">What to expect when you share a project or use Digivated.</Fragment>
       <section aria-labelledby="terms-listings">
-        <h2 id="terms-listings"><span class="about-icon"><UiIcon name="layers" size={16}/></span>Sharing your work</h2>
+        <h2 id="terms-listings">Sharing your work</h2>
         <p>Submit work you have permission to share and keep your listing accurate. The same listing rules apply to all plans. We may remove listings that break them.</p>
       </section>
 
       <section aria-labelledby="terms-plans">
-        <h2 id="terms-plans"><span class="about-icon"><UiIcon name="sparkle" size={16}/></span>Launch plans and payments</h2>
+        <h2 id="terms-plans">Launch plans and payments</h2>
         <p>Free listings join the launch queue in submission order and stay on The Floor for {WALL.freeDays} days after launch. Instant Launch costs ${(WALL.instantLaunchCents / 100).toFixed(2)} once and includes immediate publication, {WALL.instantPoints} permanent points and a dofollow link.</p>
         <p>Always on Today renews monthly. Sponsor slots renew weekly. Current prices appear on the <a href="/pricing">pricing page</a>.</p>
         <details><summary>Earlier Starter and Pro plans</summary><p>Starter cost ${PLANS.starter.priceUSD} USD once and Pro cost ${PLANS.member.priceUSD} USD once. Existing purchases are covered by the terms shown at checkout.</p></details>
@@ -28,11 +21,9 @@ import { PLANS } from '../lib/plans.mjs';
       </section>
 
       <section aria-labelledby="terms-projects">
-        <h2 id="terms-projects"><span class="about-icon"><UiIcon name="layers" size={16}/></span>Independent projects</h2>
+        <h2 id="terms-projects">Independent projects</h2>
         <p>Makers run the projects listed on Digivated. Check the project’s own terms and privacy policy before using it or making a purchase. Listings carry no performance guarantee. <a href="/news">News</a> is free for everyone.</p>
       </section>
-    </div>
-
-    <p class="about-more">For help with the site or a listing <EmailContact /></p><p>See <a href="/privacy">Privacy &amp; Data</a> for how we handle your information.</p>
-  </article>
+    <p class="read-none">See <a href="/privacy">Privacy &amp; Data</a> for how we handle your information.</p>
+  </Reading>
 </Platform>

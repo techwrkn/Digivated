@@ -13,7 +13,7 @@ const url = resource.url || `/resources/${resource.slug}`;
 ---
 <article data-learning-goal={learning.path?.id || ''} data-resource-order={learning.order} class="resource-card" data-resource data-resource-name={resource.title} data-resource-date={resource.date || ''} data-resource-reading-time={resource.readingTime || ''} data-resource-kind="guide" data-builtin-resource data-resource-view-id={id} data-resource-url={url} data-category={category} data-search={`${resource.title} ${resource.description} ${category} ${learning.path?.label || ''} ${learning.keywords}`.toLowerCase()}>
   <div class="resource-copy">
-    <div class="card-topic"><span class="topic-icon" set:html={cardIconMarkup(categoryIcon(category))}/><span class="tag">{learning.path?.label || category}</span>{learning.step && <span class="learning-step">{learning.step === 1 ? 'Start here · ' : ''}{learning.step} of {learning.total}</span>}</div>
+    <div class="card-topic"><span class="topic-icon" set:html={cardIconMarkup(categoryIcon(category))}/><span class="tag">{learning.path?.label || category}</span>{learning.step && <span class="learning-step">{learning.step === 1 ? 'Start here, ' : ''}{learning.step} of {learning.total}</span>}</div>
     <h3><a href={url}>{resource.title}</a></h3>
     <p class="resource-description">{resource.description}</p>
     <CardStats resource={{ ...resource, id }}/>

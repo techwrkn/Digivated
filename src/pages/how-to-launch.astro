@@ -1,76 +1,64 @@
 ---
 import Platform from '../layouts/Platform.astro';
-import '../styles/pages/content.css';
-import UiIcon from '../components/UiIcon.astro';
-import { badgeAssistantPrompt, launchAssistantBadgeSteps, launchAssistantPrompt, launchAssistantSteps, launchSteps, launchStepLinks } from '../data/public-answers.mjs';
+import Reading from '../components/Reading.astro';
+import { badgeAssistantPrompt, launchAssistantBadgeSteps, launchAssistantPrompt, launchAssistantSteps, launchSteps } from '../data/public-answers.mjs';
+const next: Record<string, [string, string]> = {
+  account: ['/login?mode=signup&next=%2Fsubmit', 'Create an account'],
+  submit: ['/submit', 'Open the launch form'],
+  plan: ['/pricing', 'Compare prices'],
+  live: ['/daily', 'See finished days'],
+  climb: ['/dashboard', 'Open your dashboard'],
+};
 ---
 <Platform title="How to launch an indie product for free" description="Launch your side project or AI tool on The Floor: join the free daily queue or go live now for $1, then rise at $0.10 a point or earn points free.">
-  <article class="about-page launch-guide" aria-labelledby="launch-guide-title">
-    <header class="about-intro">
-      <h1 id="launch-guide-title">How to launch an indie product on Digivated</h1>
-      <p>Launch free through the daily queue, or go live now with Instant Launch for $1. Then move up The Floor: points cost $0.10 each, and you can earn them free.</p>
-      <p><a href="#ai-assisted-launch">Launch with AI help</a></p>
-    </header>
-    <div class="about-sections">
-      <section aria-labelledby="launch-guide-steps">
-        <h2 id="launch-guide-steps"><span class="about-icon"><UiIcon name="layers" size={16}/></span>Steps</h2>
-        <ol class="about-steps guide-steps">
-          {launchSteps.map(step => (
-            <li id={step.id}>
-              <strong>{step.title}</strong>
-              <p>{step.body}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-      <section aria-labelledby="launch-guide-links">
-        <h2 id="launch-guide-links"><span class="about-icon"><UiIcon name="arrow" size={16}/></span>Quick links</h2>
-        <ul class="about-links">
-          {launchStepLinks.map(([href, label]) => <li><a href={href}>{label}</a></li>)}
-        </ul>
-      </section>
-      <section id="ai-assisted-launch" aria-labelledby="launch-guide-ai">
-        <h2 id="launch-guide-ai"><span class="about-icon"><UiIcon name="sparkle" size={16}/></span>Launch with AI help</h2>
-        <p>Choose the task you need. You’ll review the changes and publish them yourself.</p>
-        <div class="assistant-tasks">
-          <div class="assistant-task">
-            <h3>Draft your listing</h3>
-            <p>ChatGPT, Claude, Gemini or Perplexity</p>
-            <ol class="about-steps">
-              {launchAssistantSteps.map(step => <li>{step}</li>)}
-            </ol>
-            <details class="launch-ai-prompt">
-              <summary>Listing prompt</summary>
-              <p id="launch-assistant-prompt">{launchAssistantPrompt}</p>
-              <button type="button" hidden class="guide-copy" data-copy-task>Copy listing prompt</button>
-              <span role="status"></span>
-            </details>
-          </div>
-          <div class="assistant-task" id="ai-assisted-badge">
-            <h3>Add your Digivated badge</h3>
-            <p>Lovable, Bolt, Cursor, Codex or Claude Code</p>
-            <ol class="about-steps">
-              {launchAssistantBadgeSteps.map(step => <li>{step}</li>)}
-            </ol>
-            <details class="launch-ai-prompt">
-              <summary>Badge prompt</summary>
-              <p>Paste this into your assistant with the badge HTML from your product page.</p>
-              <p id="badge-assistant-prompt">{badgeAssistantPrompt}</p>
-              <button type="button" hidden class="guide-copy" data-copy-task>Copy badge prompt</button>
-              <span role="status"></span>
-            </details>
-          </div>
-        </div>
-        <nav class="guide-shortcuts" aria-label="Launch tools"><a href="/submit">Submit a product →</a><a href="/pricing">Pricing</a><a href="/faq">FAQ</a></nav>
-      </section>
-      <section aria-labelledby="launch-guide-after">
-        <h2 id="launch-guide-after"><span class="about-icon"><UiIcon name="sparkle" size={16}/></span>What you get</h2>
-        <p>Your product gets its own page with its score breakdown, verified reviews and a link to your site. It ranks on <a href="/">The Floor</a> today and all-time, and each day’s final standings are kept in the <a href="/daily">Daily Archive</a>.</p>
-        <p>Questions? Read the <a href="/faq">FAQ</a> or see <a href="/pricing">pricing</a>.</p>
-      </section>
-    </div>
-    <p class="about-more"><a href="/submit">Submit your product</a> or read <a href="/about">what Digivated is</a></p>
-  </article>
+  <Reading title="How to launch an indie product on Digivated" titleId="launch-guide-title" class="launch-guide" sections={[['launch-guide-steps', 'Five steps'], ['ai-assisted-launch', 'Launch with AI help'], ['launch-guide-after', 'What you get']]}>
+    <Fragment slot="lede">Launch free through the daily queue, or go live now with Instant Launch for $1. Then move up The Floor: points cost $0.10 each, and you can earn them free.</Fragment>
+    <section aria-labelledby="launch-guide-steps">
+      <h2 id="launch-guide-steps">Five steps</h2>
+      <ol class="flight guide-steps">
+        {launchSteps.map(step => (
+          <li id={step.id}>
+            <h3>{step.title}</h3>
+            <p>{step.body}</p>
+            {next[step.id] && <a href={next[step.id][0]}>{next[step.id][1]}</a>}
+          </li>
+        ))}
+      </ol>
+    </section>
+    <section id="ai-assisted-launch" aria-labelledby="launch-guide-ai">
+      <h2 id="launch-guide-ai">Launch with AI help</h2>
+      <p>The quickest way is D: open <a href="/submit">the launch form</a>, paste your link and let it fill in the rest. Prefer your own assistant? Choose the task you need. You’ll review the changes and publish them yourself.</p>
+      <div class="assistant-task">
+        <h3>Draft your listing</h3>
+        <p>ChatGPT, Claude, Gemini or Perplexity</p>
+        <ol>{launchAssistantSteps.map(step => <li>{step}</li>)}</ol>
+        <details class="launch-ai-prompt">
+          <summary>Listing prompt</summary>
+          <p id="launch-assistant-prompt">{launchAssistantPrompt}</p>
+          <button type="button" hidden class="wall-btn wall-primary" data-copy-task>Copy listing prompt</button>
+          <span role="status"></span>
+        </details>
+      </div>
+      <div class="assistant-task" id="ai-assisted-badge">
+        <h3>Add your Digivated badge</h3>
+        <p>Lovable, Bolt, Cursor, Codex or Claude Code</p>
+        <ol>{launchAssistantBadgeSteps.map(step => <li>{step}</li>)}</ol>
+        <details class="launch-ai-prompt">
+          <summary>Badge prompt</summary>
+          <p class="is-note">Paste this into your assistant with the badge HTML from your product page.</p>
+          <p id="badge-assistant-prompt">{badgeAssistantPrompt}</p>
+          <button type="button" hidden class="wall-btn wall-primary" data-copy-task>Copy badge prompt</button>
+          <span role="status"></span>
+        </details>
+      </div>
+    </section>
+    <section aria-labelledby="launch-guide-after">
+      <h2 id="launch-guide-after">What you get</h2>
+      <p>Your product gets its own page with its score breakdown, verified reviews and a link to your site. It ranks on <a href="/">The Floor</a> today and all-time, and each day’s final standings are kept in the <a href="/daily">Daily Archive</a>.</p>
+      <p>Questions? Read the <a href="/faq">FAQ</a>, see <a href="/pricing">pricing</a> or check the <a href="/terms">listing rules</a>.</p>
+      <p><a class="wall-btn wall-primary" href="/submit">Submit your product</a></p>
+    </section>
+  </Reading>
 </Platform>
 
 <script>
@@ -81,7 +69,7 @@ import { badgeAssistantPrompt, launchAssistantBadgeSteps, launchAssistantPrompt,
       const status = button.nextElementSibling!;
       try {
         await navigator.clipboard.writeText(prompt.textContent || '');
-        status.textContent = 'Copied ✓';
+        status.textContent = 'Copied';
       } catch {
         const range = document.createRange();
         range.selectNodeContents(prompt);

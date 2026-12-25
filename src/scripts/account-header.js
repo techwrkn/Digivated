@@ -199,5 +199,5 @@ document.addEventListener('digivated:points', event => {
   const icons = document.getElementById('dashboard-status-icons')?.content;
   const badge = icons && [...icons.children].find(item => item.dataset.statusName === data.reputation.status);
   if (badge) document.querySelector('[data-status-icon]')?.replaceChildren(badge.firstElementChild.cloneNode(true));
-  card.textContent = `${data.reputation.status} · ${new Intl.NumberFormat().format(data.total)} FP`;
+  card.textContent = `${data.reputation.status}, ${new Intl.NumberFormat().format(data.total)} FP`;
 });

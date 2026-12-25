@@ -24,7 +24,7 @@ export function renderCreatorPage(template, { id, profile, path = '', status = 2
   const profilePath = available ? (path || creatorPath({ id, name: profile.name })) : '/creator';
   const canonical = `${origin}${profilePath}`;
   const name = available ? String(profile.name || 'Creator') : 'Creator profile';
-  const title = available ? `${name}: profile and projects · Digivated` : `${name} · Digivated`;
+  const title = available ? `${name}: profile and projects | Digivated` : `${name} | Digivated`;
   const bio = available ? String(profile.bio || 'Building and sharing on Digivated.') : '';
   const description = available ? creatorDescription(name, bio) : 'Explore the builders on Digivated.';
   let html = template.replace(/<title>[^<]*<\/title>/, () => `<title>${escape(title)}</title>`)

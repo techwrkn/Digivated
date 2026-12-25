@@ -204,7 +204,7 @@ if(state){
    const pill=document.createElement('span');pill.className='fl-pill';pill.dataset.tone=stage.tone;pill.setAttribute('data-submission-state','');pill.textContent=stage.label;
    const meta=document.createElement('p');meta.className='quiet fl-project-meta';
    meta.textContent=(item.shared?'Shared ':'Submitted ')+new Date(item.date).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
-   if(item.url){try{const host=new URL(item.url).hostname.replace(/^www\./,'');meta.append(' · ');const link=Object.assign(document.createElement('a'),{href:item.url,target:'_blank',rel:'noopener noreferrer',textContent:host});meta.append(link);}catch{}}
+   if(item.url){try{const host=new URL(item.url).hostname.replace(/^www\./,'');meta.append(', ');const link=Object.assign(document.createElement('a'),{href:item.url,target:'_blank',rel:'noopener noreferrer',textContent:host});meta.append(link);}catch{}}
    const titleWrap=document.createElement('div');titleWrap.append(title,meta);
    const avatar=document.createElement('span');avatar.className='fl-project-avatar';avatar.setAttribute('aria-hidden','true');avatar.textContent=(String(item.name||'?').trim()[0]||'?').toUpperCase();
    const ident=document.createElement('div');ident.className='fl-project-ident';ident.append(avatar,titleWrap);

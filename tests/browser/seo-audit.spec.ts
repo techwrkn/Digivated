@@ -90,7 +90,7 @@ test('project, category and profile pages stay search ready with real-length con
   expect(res.statusCode).toBe(200);
   const project = auditHtml('/projects/tldw', res.body);
   expectSearchReady(project);
-  expect(project.title).toBe('TLDW: Watch a long video as a short brief you can skim · Digivated');
+  expect(project.title).toBe('TLDW: Watch a long video as a short brief you can skim | Digivated');
   const visit = res.body.match(/<a class="btn primary large launch-visit" href="https:\/\/tldw\.example\/"[^>]*>/)?.[0] ?? '';
   expect(visit).toContain('rel="noopener"');
   expect(visit).toContain('referrerpolicy="strict-origin-when-cross-origin"');
@@ -106,7 +106,7 @@ test('project, category and profile pages stay search ready with real-length con
 
   const id = 'e89d2693-ace8-4e03-a1a5-b853ecade2ba';
   const profile = auditHtml('/creators/ada', renderCreatorPage(generated('creator.html'), { id, profile: { name: 'Ada Lovelace', bio: 'Builds small AI tools that turn long reading into short, useful briefs for busy teams.' }, path: '/creators/ada' }));
-  expect(profile.title).toBe('Ada Lovelace: profile and projects · Digivated');
+  expect(profile.title).toBe('Ada Lovelace: profile and projects | Digivated');
   expectSearchReady(profile);
 });
 

@@ -162,7 +162,7 @@ if (root) {
     button.setAttribute('aria-pressed', String(liked(p)));
     button.setAttribute('aria-label', hidden ? `${liked(p) ? 'Remove upvote for' : 'Upvote'} ${p.name}` : `${liked(p) ? 'Remove upvote for' : 'Upvote'} ${p.name}, ${votes} upvote${votes === 1 ? '' : 's'}`);
     if (pending.has(p.id)) button.setAttribute('aria-busy', 'true');
-    button.append(svg('caret', 16, 'ic dg-vote-caret'), el('strong', hidden ? '·' : String(votes)));
+    button.append(svg('caret', 16, 'ic dg-vote-caret'), el('strong', hidden ? '–' : String(votes)));
     button.addEventListener('click', () => toggleVote(p, button));
     return button;
   }
@@ -175,7 +175,7 @@ if (root) {
       button.setAttribute('aria-pressed', String(on));
       button.setAttribute('aria-label', hidden ? `${on ? 'Remove upvote for' : 'Upvote'} ${p.name}` : `${on ? 'Remove upvote for' : 'Upvote'} ${p.name}, ${votes} upvote${votes === 1 ? '' : 's'}`);
       const strong = button.querySelector('strong');
-      if (strong) strong.textContent = hidden ? '·' : String(votes);
+      if (strong) strong.textContent = hidden ? '–' : String(votes);
       if (pop) button.setAttribute('data-vote-changed', '');
     }
   }

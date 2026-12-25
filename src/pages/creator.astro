@@ -12,32 +12,34 @@ import '../styles/pages/people.css';
       <div class="creator-public-intro">
         <span class="creator-avatar" id="creator-avatar" aria-hidden="true">D</span>
         <div class="creator-identity-main">
-          <div class="creator-heading-row">
-            <div class="creator-heading-copy">
-              <div class="creator-name-row"><h1 id="creator-title">Creator profile</h1><span id="creator-role" class="creator-role-pill" hidden></span></div>
-              <p id="creator-handle" class="creator-handle" hidden></p>
-              <p id="creator-headline" class="creator-headline" hidden></p>
-            </div>
-            <div class="creator-profile-actions"><button class="button" id="creator-follow" type="button" hidden>Follow</button><button class="button" id="creator-edit-open" type="button" aria-haspopup="dialog" aria-controls="creator-edit" hidden>Edit profile</button><button class="button" id="creator-share" type="button" aria-label="Share profile"><UiIcon name="share" size={15}/><span class="creator-share-label">Share profile</span></button></div>
+          <div class="creator-heading-copy">
+            <h1 id="creator-title">Creator profile</h1>
+            <p class="creator-byline"><span id="creator-handle" class="creator-handle" hidden></span><span id="creator-role" hidden></span><span id="creator-reputation" hidden></span></p>
+            <p id="creator-headline" class="creator-headline" hidden></p>
           </div>
-          <p class="creator-meta-row"><span id="creator-location" hidden><UiIcon name="pin" size={14}/><span></span></span><span id="creator-joined" hidden><UiIcon name="calendar" size={14}/><span></span></span><span id="creator-reputation" class="creator-followers" hidden></span></p>
-          <p id="creator-bio"></p>
-          <div class="creator-profile-links" aria-label="Links"><a id="creator-website" hidden target="_blank" rel="noopener noreferrer me"><span class="creator-link-icon" data-link-icon></span><span data-link-label>Website</span></a><a id="creator-social" hidden target="_blank" rel="noopener noreferrer me"><span class="creator-link-icon" data-link-icon></span><span data-link-label>Social</span></a><a id="creator-github" hidden target="_blank" rel="noopener noreferrer me"><span class="creator-link-icon" data-link-icon></span><span data-link-label>GitHub</span></a><a id="creator-linkedin" hidden target="_blank" rel="noopener noreferrer me"><span class="creator-link-icon" data-link-icon></span><span data-link-label>LinkedIn</span></a><a id="creator-email" hidden><span class="creator-link-icon" data-link-icon></span><span data-link-label>Email</span></a></div>
-          <p class="creator-claim" id="creator-claim" hidden><UiIcon name="sparkle" size={14}/><span>Made this? <a href="/login?next=%2Fdashboard">Sign in with the email you launched with</a> to claim this profile and keep its followers.</span></p>
-          <p id="creator-action-status" role="status"></p>
+          <div class="creator-profile-actions"><button class="wall-btn wall-primary" id="creator-reach" type="button" hidden>Get in touch</button><button class="wall-btn" id="creator-follow" type="button" hidden>Follow</button><button class="wall-btn wall-primary" id="creator-edit-open" type="button" aria-haspopup="dialog" aria-controls="creator-edit" hidden>Edit profile</button><button class="wall-btn" id="creator-share" type="button" aria-label="Share profile"><UiIcon name="share" size={15}/><span class="creator-share-label">Share profile</span></button></div>
         </div>
+      </div>
+      <p id="creator-bio"></p>
+      <p class="creator-claim" id="creator-claim" hidden><span>Made this? <a href="/login?next=%2Fdashboard">Sign in with the email you launched with</a> to claim this profile and keep its followers.</span></p>
+      <p id="creator-action-status" role="status"></p>
+    </div>
+    <div class="creator-sheet">
+      <div class="creator-facts" id="creator-details">
+        <div id="creator-opento-card" hidden><h2>Looking for</h2><p id="creator-opento"></p></div>
+        <div id="creator-building-card" hidden><h2>Building now</h2><p id="creator-building"></p></div>
+        <div id="creator-skills-card" hidden><h2>Good at</h2><p id="creator-skills"></p></div>
+        <div id="creator-links-card" hidden><h2>Find them</h2><div class="creator-profile-links" aria-label="Links"><a id="creator-email" hidden><span class="creator-link-icon" data-link-icon></span><span data-link-label>Email</span></a><a id="creator-website" hidden target="_blank" rel="noopener noreferrer me"><span class="creator-link-icon" data-link-icon></span><span data-link-label>Website</span></a><a id="creator-social" hidden target="_blank" rel="noopener noreferrer me"><span class="creator-link-icon" data-link-icon></span><span data-link-label>Social</span></a><a id="creator-github" hidden target="_blank" rel="noopener noreferrer me"><span class="creator-link-icon" data-link-icon></span><span data-link-label>GitHub</span></a><a id="creator-linkedin" hidden target="_blank" rel="noopener noreferrer me"><span class="creator-link-icon" data-link-icon></span><span data-link-label>LinkedIn</span></a></div></div>
+        <div id="creator-location" hidden><h2>Based in</h2><p><span></span></p></div>
+        <div id="creator-joined" hidden><h2>Joined</h2><p><span></span></p></div>
       </div>
       <dl class="creator-stats">
         <div><dt>Products</dt><dd id="creator-stat-projects">—</dd></div>
+        <div id="creator-rating" hidden><dt>Rating</dt><dd></dd></div>
         <div><dt>Followers</dt><dd><button type="button" class="creator-stat-link" data-connections="followers" aria-label="See followers"><span id="creator-followers">—</span></button></dd></div>
         <div><dt>Following</dt><dd><button type="button" class="creator-stat-link" data-connections="following" aria-label="See who this member follows"><span id="creator-stat-following">—</span></button></dd></div>
         <div><dt>Posts</dt><dd id="creator-stat-posts">—</dd></div>
       </dl>
-    </div>
-    <div class="creator-details" id="creator-details" hidden>
-      <section class="creator-detail-card" id="creator-building-card" hidden><h2><UiIcon name="tool" size={15}/>Currently building</h2><p id="creator-building"></p></section>
-      <section class="creator-detail-card" id="creator-skills-card" hidden><h2><UiIcon name="sparkle" size={15}/>Skills</h2><div class="creator-chips" id="creator-skills"></div></section>
-      <section class="creator-detail-card" id="creator-opento-card" hidden><h2><UiIcon name="comment" size={15}/>Open to</h2><div class="creator-chips creator-chips--open" id="creator-opento"></div></section>
     </div>
     <dialog class="creator-connections" id="creator-connections" aria-labelledby="creator-connections-title">
       <div class="creator-connections-head">
@@ -64,7 +66,7 @@ import '../styles/pages/people.css';
               <label class="creator-edit-photo-button"><span>Change photo</span><input type="file" accept="image/png,image/jpeg,image/webp" data-edit-photo/></label>
             </div>
             <label class="creator-edit-field"><span>Name</span><input name="name" maxlength="60" autocomplete="name" required/></label>
-            <label class="creator-edit-field"><span>Headline</span><input name="headline" maxlength="80" placeholder="Indie maker · Mac apps"/></label>
+            <label class="creator-edit-field"><span>Headline</span><input name="headline" maxlength="80" placeholder="Indie maker of Mac apps"/></label>
             <label class="creator-edit-field"><span>Bio <small data-edit-count>0/240</small></span><textarea name="bio" maxlength="240" rows="3" placeholder="What you build and what you care about"></textarea></label>
             <label class="creator-edit-field"><span>Location</span><input name="location" maxlength="60" autocomplete="address-level2" placeholder="City, country"/></label>
             <label class="creator-edit-field"><span>Website</span><span class="creator-edit-link"><span class="creator-edit-link-icon" data-edit-link-icon="website" aria-hidden="true"></span><input name="website" maxlength="300" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="yourproduct.com"/></span></label>
@@ -75,7 +77,7 @@ import '../styles/pages/people.css';
               <label class="creator-edit-field"><span>Currently building</span><input name="building" maxlength="120" placeholder="What you are working on now"/></label>
               <label class="creator-edit-field"><span>Skills</span><input name="skills" maxlength="240" placeholder="Design, SwiftUI, Marketing"/><small>Up to 8, separated by commas.</small></label>
               <fieldset class="creator-edit-open-to">
-                <legend>Open to</legend>
+                <legend>Looking for</legend>
                 <ProfileInterests/>
             </fieldset>
               <label class="creator-edit-field"><span>GitHub</span><span class="creator-edit-link"><span class="creator-edit-link-icon" data-edit-link-icon="github" aria-hidden="true"></span><input name="github" maxlength="300" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="github.com/yourname"/></span></label>
@@ -83,15 +85,15 @@ import '../styles/pages/people.css';
             </details>
           </fieldset>
           <p class="creator-edit-status" data-edit-status role="status" aria-live="polite"></p>
-          <p class="creator-edit-foot"><a href="/dashboard?tab=profile">Maker or Browser role and more in your dashboard</a></p>
+          <p class="creator-edit-foot"><a href="/dashboard?tab=profile">Your role and more are in your dashboard</a></p>
         </div>
       </form>
     </dialog>
-    <nav class="creator-tabs" aria-label="Creator profile sections"><button class="active" type="button" data-profile-tab="posts" aria-pressed="true" disabled>Posts</button><button type="button" data-profile-tab="projects" aria-pressed="false" disabled>Products</button></nav>
+    <nav class="creator-tabs line-tabs" aria-label="Creator profile sections"><button type="button" data-profile-tab="projects" aria-pressed="false" disabled>Products</button><button type="button" data-profile-tab="reviews" aria-pressed="false" disabled>Reviews</button><button class="active" type="button" data-profile-tab="posts" aria-pressed="true" disabled>Posts</button></nav>
     <p id="creator-public-status" role="status">Loading profile…</p>
-    <div id="creator-posts" class="creator-timeline"></div>
-    <h2 id="creator-projects-title" hidden>On The Floor</h2>
     <div id="creator-projects" class="creator-projects" hidden></div>
+    <ul id="creator-reviews" class="review-list" hidden></ul>
+    <div id="creator-posts" class="creator-timeline"></div>
   </section>
   <script>import '../scripts/creator-profile.js';</script>
 </Platform>

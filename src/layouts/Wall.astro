@@ -11,7 +11,7 @@ const {
 } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const canonicalUrl = new URL(canonicalPath || path, 'https://digivated.com').href;
-const pageTitle = path === '/' ? `Digivated | ${title}` : `${title} · Digivated`;
+const pageTitle = path === '/' ? `Digivated | ${title}` : `${title} | Digivated`;
 const socialImage = 'https://digivated.com/digivated-social-card-v9.png';
 const structured = siteSchema({ path, title, description, canonicalUrl, pageType, breadcrumb: title, showBreadcrumb: path !== '/', faq, socialProfiles });
 structured['@graph'].push(...schema);
@@ -35,7 +35,7 @@ structured['@graph'].push(...schema);
     <meta property="og:url" content={canonicalUrl}/>
     <meta property="og:site_name" content="Digivated"/>
     <meta property="og:type" content="website"/>
-    <meta property="og:title" content={`${title} · Digivated`}/>
+    <meta property="og:title" content={`${title} | Digivated`}/>
     <meta property="og:description" content={description}/>
     <meta property="og:image" content={socialImage}/>
     <meta property="og:image:width" content="1200"/>
@@ -43,7 +43,7 @@ structured['@graph'].push(...schema);
     <meta property="og:image:alt" content="Digivated: Launch your product and climb The Floor. List free and earn points through reviews and referrals, or launch for $1 and start with 10 points."/>
     <meta name="twitter:card" content="summary_large_image"/>
     <meta name="twitter:site" content="@digivatedx"/>
-    <meta name="twitter:title" content={`${title} · Digivated`}/>
+    <meta name="twitter:title" content={`${title} | Digivated`}/>
     <meta name="twitter:description" content={description}/>
     <meta name="twitter:image" content={socialImage}/>
     <meta name="twitter:image:alt" content="Digivated: Launch your product and climb The Floor. List free and earn points through reviews and referrals, or launch for $1 and start with 10 points."/>

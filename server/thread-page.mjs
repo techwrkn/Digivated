@@ -14,7 +14,7 @@ const forumName = slug => forums.find(forum => forum.slug === slug)?.name || 'Ge
 export function renderThreadPage(template, { slug, thread, status = 200 }) {
   const available = status === 200 && thread;
   const canonical = available ? `${origin}/threads/${thread.slug}` : `${origin}/threads/${slug || ''}`;
-  const title = available ? `${thread.title} · Digivated Threads` : 'Thread · Digivated';
+  const title = available ? `${thread.title} | Digivated Threads` : 'Thread | Digivated';
   const description = available
     ? String(thread.body || '').replace(/\s+/g, ' ').trim().slice(0, 160) || `A discussion in ${forumName(thread.forum)} on Digivated Threads.`
     : 'A discussion on Digivated Threads.';

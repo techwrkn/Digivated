@@ -7,7 +7,7 @@ test('the homepage uses a static summary card and does not load the promo video'
  await expect(page.locator('meta[name="twitter:player"]')).toHaveCount(0);
  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content','https://digivated.com/digivated-og-card.png');
  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content','https://digivated.com/digivated-og-card.png');
- await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute('content','Good projects deserve to be discovered · Digivated');
+ await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute('content','Good projects deserve to be discovered | Digivated');
  expect(videoRequests).toEqual([]);
  await page.goto(base+'/membership');
  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content','summary_large_image');

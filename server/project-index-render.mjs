@@ -43,7 +43,7 @@ export function renderProjectIndex(template, projects) {
   const description = total
     ? `Browse all ${total} product${total === 1 ? '' : 's'} launched on Digivated, grouped by category, with the maker and a short description. Open any launch page to visit the product.`
     : 'Browse independent products published on Digivated.';
-  const title = 'All launched projects · Digivated';
+  const title = 'All launched projects | Digivated';
   const items = groups.flatMap(([, list]) => list).slice(0, 500);
   let html = template
     .replace(/<title>[^<]*<\/title>/, () => `<title>${esc(title)}</title>`)

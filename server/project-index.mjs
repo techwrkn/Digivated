@@ -45,7 +45,7 @@ export function makeProjectIndexHandler(deps = {}) {
       res.setHeader('Retry-After', '60');
       res.setHeader('Cache-Control', 'no-store');
       res.setHeader('X-Robots-Tag', 'noindex, follow');
-      res.end('<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>Projects unavailable · Digivated</title><main><h1>Projects are temporarily unavailable.</h1><p><a href="/discover">Open the directory</a></p></main></html>');
+      res.end('<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>Projects unavailable | Digivated</title><main><h1>Projects are temporarily unavailable.</h1><p><a href="/discover">Open the directory</a></p></main></html>');
     }
   };
 }

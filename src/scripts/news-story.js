@@ -66,7 +66,7 @@ async function load() {
     const data = await response.json();
     if (!data?.story?.headline) { root.innerHTML = newsMissingMarkup(404); return; }
     root.innerHTML = newsArticleMarkup(data.story, Array.isArray(data.related) ? data.related : []);
-    document.title = `${data.story.headline} · Digivated News`;
+    document.title = `${data.story.headline} | Digivated News`;
     enhance();
   } catch { root.innerHTML = newsMissingMarkup(503); }
 }

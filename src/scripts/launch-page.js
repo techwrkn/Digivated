@@ -189,8 +189,7 @@ if (makerCard) {
         meta.replaceChildren(...parts.flatMap((part, index) => {
           const item = document.createElement('span'); item.textContent = part;
           if (!index) return [item];
-          const dot = document.createElement('span'); dot.className = 'launch-maker-dot'; dot.setAttribute('aria-hidden', 'true'); dot.textContent = '·';
-          return [dot, item];
+          return [' ', item];
         }));
       };
       paintMeta();

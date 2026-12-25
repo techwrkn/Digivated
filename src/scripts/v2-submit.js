@@ -122,17 +122,18 @@ async function render() {
   document.querySelector('[data-listings-section]').hidden = !listings.length;
   const extra = plannedBoost();
   list.replaceChildren(...listings.map(item => {
-    const instant = el('button', { class: 'wall-btn', type: 'button' }, 'Launch now for $1');
+    const instant = el('button', { class: 'dash-wall-manage', type: 'button' }, 'Launch now for $1');
     instant.addEventListener('click', () => busy(instant, message, () => buy('instant_launch', { listing: item.id })));
     const boost = el('button', { class: 'wall-btn wall-primary', type: 'button' }, 'Add ' + number(extra) + ' points for ' + money(extra * 10));
     boost.addEventListener('click', () => busy(boost, message, async () => {
       try { sessionStorage.removeItem(BOOST_KEY); } catch { /* Ignore. */ }
       await buy('boost', { listing: item.id, points: extra });
     }));
-    return el('li', { class: 'wall-archive-row' },
-      item.status === 'active' ? el('a', { href: '/p/' + item.slug }, item.name) : el('strong', {}, item.name),
-      el('span', { class: 'wall-chip' + (item.status === 'active' ? ' is-live' : '') }, item.status === 'queued' ? 'Live on ' + day(item.queue_release_date) : 'Live, ' + number(item.total_points) + ' pts'),
-      el('button', { class: 'wall-btn', type: 'button', onclick: () => editListing(item, () => void render()) }, 'Edit'),
+    return el('li', { class: 'dash-wall-row' },
+      el('span', { class: 'dash-wall-copy' },
+        item.status === 'active' ? el('a', { href: '/p/' + item.slug }, item.name) : el('b', {}, item.name),
+        el('small', {}, item.status === 'queued' ? 'Live on ' + day(item.queue_release_date) : 'Live, ' + number(item.total_points) + ' pts')),
+      el('button', { class: 'dash-wall-manage', type: 'button', onclick: () => editListing(item, () => void render()) }, 'Edit'),
       item.status === 'queued' ? instant : item.status === 'active' && extra ? boost : null);
   }));
 }

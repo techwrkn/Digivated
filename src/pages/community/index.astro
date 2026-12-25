@@ -1,75 +1,50 @@
 ---
 import Platform from '../../layouts/Platform.astro';
-import '../../styles/pages/people.css';
+import PageHead from '../../components/PageHead.astro';
 import UiIcon from '../../components/UiIcon.astro';
+import { REASONS } from '../../lib/reasons.mjs';
 import { starterPath } from '../../lib/threads-ui.mjs';
 const topics = [
-  ['show', 'Show your build', 'upload'],
-  ['feedback', 'Ask for feedback', 'eye'],
-  ['introductions', 'Introductions', 'profile'],
-  ['general', 'General discussion', 'comment'],
+  ['show', 'Show your build'],
+  ['feedback', 'Ask for feedback'],
+  ['introductions', 'Introduce yourself'],
+  ['general', 'Talk about anything else'],
 ];
 ---
-<Platform width="wide" showBreadcrumb={false} title="Community of indie makers" description="Meet independent makers and curious early adopters. Find people to follow, introduce your project, and trade feedback on Digivated.">
-  <section class="people-page" aria-labelledby="people-title" data-people>
-    <header class="people-head">
-      <div class="people-head-copy">
-        <div><h1 id="people-title">Community</h1>
-        <p>Meet the people behind the products.</p></div>
-        <div class="people-actions">
-          <div class="people-invites"><a class="people-intro" href={starterPath('intro-hello')}><UiIcon name="plus" size={16}/>Introduce yourself</a>
-            <a class="people-jump" href="#explore">Explore <UiIcon name="chevron" size={14}/></a>
-          </div>
-          <div class="people-crowd" data-people-crowd hidden>
-            <span class="people-faces" data-people-faces aria-hidden="true"></span>
-            <span><span data-people-count></span><span data-people-floor hidden></span></span>
-          </div>
-        </div>
-      </div>
-    </header>
-    <div class="people-layout">
-      <section class="people-directory" aria-labelledby="member-heading">
-        <div class="people-section-title">
-          <h2 id="member-heading">Members</h2>
-          <label class="people-sort"><span class="sr-only">Sort members</span>
-            <select data-people-sort><option value="active">Active makers</option><option value="new">Newest</option><option value="name">Name A–Z</option></select>
-            <UiIcon name="chevron" size={14}/>
-          </label>
-        </div>
-        <label class="people-search"><UiIcon name="search" size={18}/><span class="sr-only">Search members</span><input type="search" data-people-search placeholder="Search by name or what they build" maxlength="100" autocomplete="off"/></label>
-        <div class="people-filter" role="group" aria-label="Member type">
-          <button type="button" data-people-filter="all" aria-pressed="true">Everyone</button>
-          <button type="button" data-people-filter="maker" aria-pressed="false">Makers</button>
-          <button type="button" data-people-filter="browser" aria-pressed="false">Browsers</button>
-        </div>
-        <p class="people-status" data-people-status role="status" aria-live="polite">Loading members…</p>
-        <ul class="people-grid" data-people-list aria-label="Community members"></ul>
-        <button type="button" class="people-more" data-people-more hidden>Show more members</button>
-        <button type="button" class="people-more" data-people-reset hidden>Clear filters</button>
+<Platform width="wide" showBreadcrumb={false} title="Community of indie makers" description="Meet independent makers and curious early adopters. Find people for feedback, testing, partnerships and new work, and write to them directly on Digivated.">
+  <section class="people" data-people>
+    <PageHead title="Community">Meet the people behind the products, and give them a reason to write back.<a slot="actions" class="wall-btn wall-primary people-intro" href={starterPath('intro-hello')}>Introduce yourself</a></PageHead>
+    <div class="crowd">
+      <label class="ask-line"><span>I want to</span> <span class="ask-pick"><select data-people-reason aria-label="I want to">
+        <option value="all">meet everyone</option>
+        {REASONS.map(reason => <option value={reason.id}>{reason.to}</option>)}
+        <option value="browser">find early adopters</option>
+      </select></span></label>
+      <p class="crowd-count"><span data-people-count></span><span data-people-floor hidden></span></p>
+      <div class="crowd-row" data-people-faces aria-hidden="true">{Array.from({ length: 12 }, (_, n) => <span class="crowd-face" style={`--n:${n}`}></span>)}</div>
+    </div>
+    <div class="people-bar">
+      <label class="people-search"><UiIcon name="search" size={18}/><span class="sr-only">Search members</span><input type="search" data-people-search placeholder="Search by name or what they build" maxlength="100" autocomplete="off"/></label>
+      <label class="people-sort"><span class="sr-only">Sort members</span><select data-people-sort><option value="active">Active makers first</option><option value="new">Newest first</option><option value="name">Name, A to Z</option></select></label>
+    </div>
+    <p class="people-status" data-people-status role="status" aria-live="polite">Loading members…</p>
+    <ul class="people-list" data-people-list aria-label="Community members"></ul>
+    <section class="people-brief" data-people-brief hidden>
+      <h2>Just joined</h2>
+      <ul></ul>
+    </section>
+    <div class="people-end"><button type="button" class="wall-btn" data-people-more hidden>Show more members</button><button type="button" class="wall-btn" data-people-reset hidden>Clear filters</button></div>
+    <div class="people-foot">
+      <section class="people-mine" data-people-mine>
+        <h2>Give people a reason to write to you</h2>
+        <p>Say what you are looking for and where to reach you. This page sorts makers by it.</p>
+        <a class="wall-btn" href="/dashboard?tab=profile">Set up your profile</a>
       </section>
-      <aside class="people-rail" id="explore" tabindex="-1" aria-label="Explore the community">
-        <section class="people-spotlight" aria-labelledby="people-spotlight-title" data-people-spotlight hidden>
-          <div class="people-section-title"><h2 id="people-spotlight-title"><UiIcon name="sparkle" size={19}/>Maker spotlight</h2>
-            <button type="button" data-people-rotate aria-label="Show other makers" title="Show other makers" hidden><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10a8 8 0 0 0-14-4L3 9m0-5v5h5m-4 5a8 8 0 0 0 14 4l3-3m0 5v-5h-5"/></svg></button>
-          </div>
-          <ul class="people-spot-row" data-people-spot-list aria-live="polite"></ul>
-        </section>
-        <section class="people-latest" aria-labelledby="latest-heading" data-people-latest hidden>
-          <div class="people-section-title"><h2 id="latest-heading">Latest threads</h2></div>
-          <ul data-people-latest-list></ul>
-        </section>
-        <section class="people-topics" aria-labelledby="topic-heading">
-          <div class="people-section-title"><h2 id="topic-heading">Join a conversation</h2></div>
-          {topics.map(([slug, label, icon]) => <a href={'/threads?forum='+slug}><span class="topic-symbol" data-room={slug}><UiIcon name={icon} size={16}/></span>{label}<UiIcon name="arrow" size={15}/></a>)}
-          <a class="people-all" href="/threads">Browse all threads <UiIcon name="arrow" size={15}/></a>
-        </section>
-        <div class="people-join">
-          <strong>Make your profile yours</strong>
-          <p>Add a photo and a line about what you’re working on.</p>
-          <a href="/dashboard?tab=profile">Set up your profile <UiIcon name="arrow" size={14}/></a>
-        </div>
-        <a class="people-back" href="#member-heading">Back to members ↑</a>
-      </aside>
+      <section class="people-talk">
+        <h2>Or talk in the open</h2>
+        <ul class="people-latest" data-people-latest hidden></ul>
+        <nav class="people-topics" aria-label="Topics">{topics.map(([slug, label]) => <a href={'/threads?forum=' + slug}>{label}<UiIcon name="arrow" size={15}/></a>)}</nav>
+      </section>
     </div>
   </section>
   <script>import '../../scripts/people.js';</script>

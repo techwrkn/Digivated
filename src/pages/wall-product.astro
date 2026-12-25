@@ -2,6 +2,7 @@
 import Wall from '../layouts/Wall.astro';
 import EditListing from '../components/EditListing.astro';
 import FloorBadgePicker from '../components/FloorBadgePicker.astro';
+import { headSvg, RATING_WORDS } from '../lib/rating.mjs';
 ---
 <Wall title="Product" description="A product on The Floor, the indie leaderboard." noindex>
   <div data-product>
@@ -19,16 +20,25 @@ import FloorBadgePicker from '../components/FloorBadgePicker.astro';
       <div class="wall-product-main">
         <p class="wall-description" data-description></p>
         <section class="wall-block" id="reviews">
-          <div class="wall-section-head"><h2>Verified reviews</h2><span class="wall-chip">+2 points for the reviewer</span></div>
-          <ol class="wall-list" data-reviews></ol>
-          <form class="wall-form" data-review-form>
-            <label>Rating<select name="rating" required><option value="">Choose a rating</option>{[5,4,3,2,1].map(n => <option value={n}>{n} / 5</option>)}</select></label>
-            <label>Your feedback<textarea name="body" rows="4" minlength="60" maxlength="3000" placeholder="What worked well? What could be clearer?" required></textarea></label>
-            <div class="wall-form-actions"><button class="wall-btn wall-primary" type="submit">Post verified review</button><p class="wall-note" data-review-message role="status">Visit the product before writing a review.</p></div>
+          <div class="wall-section-head"><h2>Reviews</h2><span data-review-score></span></div>
+          <ul class="review-list" data-reviews></ul>
+          <form class="wall-form review-form" data-review-form>
+            <h3>Tell the maker how it went</h3>
+            <fieldset class="review-rate">
+              <legend class="sr-only">Rating</legend>
+              <div class="review-heads">{[1, 2, 3, 4, 5].map(n => <label><input type="radio" name="rating" value={n} required aria-label={`${n} out of 5, ${RATING_WORDS[n].toLowerCase()}`}/><Fragment set:html={headSvg}/></label>)}</div>
+              <span class="review-word" data-review-word aria-hidden="true">How many does it earn?</span>
+            </fieldset>
+            <div class="review-paper">
+              <textarea name="body" rows="5" minlength="60" maxlength="3000" aria-label="Your feedback" placeholder="Write it like you would to a friend who built it." required></textarea>
+              <div class="review-starters">{['What worked', 'What I would change', 'Who it is for'].map(text => <button type="button" class="wall-text-btn" data-review-starter>{text}</button>)}</div>
+              <div class="review-fill" data-review-fill></div>
+            </div>
+            <div class="review-send"><button class="wall-btn wall-primary" type="submit">Post review</button><p data-review-message role="status">Visit the product first. Your review shows your name, photo and profile, and earns you 2 points.</p></div>
           </form>
         </section>
         <section class="wall-block" id="badge" data-badge-section hidden>
-          <div class="wall-section-head"><h2>Your badge</h2><span class="wall-chip">+30 points</span></div>
+          <div class="wall-section-head"><h2>Your badge</h2><span class="wall-chip">Worth 30 points</span></div>
           <p>Pick a badge, place it on your product site, then verify the page where it appears.</p>
           <FloorBadgePicker/>
           <form class="wall-form" data-badge-form><label>Badge page URL<input name="url" required type="url" placeholder="https://yourproduct.com"/></label><button class="wall-btn wall-primary" type="submit">Verify badge</button><p data-badge-message role="status"></p></form>

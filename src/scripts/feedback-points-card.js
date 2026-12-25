@@ -234,7 +234,7 @@ if (page && header) {
         rank.className = 'reputation-feed-rank';
         rank.textContent = String(index + 1);
         rank.setAttribute('aria-label', `Rank ${index + 1}`);
-        const identity = feedDetail(link, `${item.status}${item.label ? ` · ${item.label}` : ''}`);
+        const identity = feedDetail(link, `${item.status}${item.label ? `, ${item.label}` : ''}`);
         identity.prepend(rank);
         row.append(feedIcon(item.status, 'Newcomer'), identity, feedAmount(`${format.format(item.points)} FP`));
         return row;

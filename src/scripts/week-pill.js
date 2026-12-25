@@ -1,4 +1,4 @@
-// "Week 51 · 6d 8h left": the current launch week and the time until the next board opens.
+// "Week 51 6d 8h left": the current launch week and the time until the next board opens.
 import { launchBounds } from '../lib/launch-calendar.mjs';
 
 function isoWeek(stamp) {

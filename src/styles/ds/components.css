@@ -84,7 +84,7 @@ html[data-theme="dark"] .dg-monogram[data-tone] { background: var(--surface-3); 
 .dg-main h3 > a:hover { text-decoration: underline; }
 .dg-tagline { margin: 0 0 7px; color: var(--muted); font-size: .875rem; line-height: 1.45; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
 .dg-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; margin: 0; color: var(--muted); font-size: .8125rem; line-height: 1.3; }
-.dg-meta > * + *::before { content: '·'; margin: 0 7px; color: var(--faint); }
+.dg-meta > * + * { margin-left: 14px; }
 .dg-meta > .dg-chip + *::before { margin-left: 8px; }
 .dg-meta .dg-chip::before, .dg-meta > :first-child::before { content: none; }
 .dg-meta .dg-chip { position: relative; z-index: 1; height: 22px; font-size: .75rem; }
@@ -308,5 +308,5 @@ a.dg-meta-by:hover, a.dg-meta-by:focus-visible { text-decoration: underline; tex
 
 @layer ds {
 /* Sideways-scrolling strips hold their own screen-reader text, so it can't widen the page. */
-.board-categories, .dg-dir-chipbar-scroll, .news-filters, .launch-progress, .reputation-jump, .launch-reel, .dg-forum-list, .filter-chips, .maker-navigation-sections { position: relative; }
+.board-categories, .dg-dir-chipbar-scroll, .launch-progress, .reputation-jump, .launch-reel, .filter-chips, .maker-navigation-sections { position: relative; }
 }

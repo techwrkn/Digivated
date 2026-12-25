@@ -1,4 +1,6 @@
 import { readPublicImage } from './project-site.mjs';
+import { REASON_IDS } from '../src/lib/reasons.mjs';
+import { brandFor } from '../src/lib/social-brands.mjs';
 import { needsSetup } from '../src/lib/starter-profile.mjs';
 import {profileLink} from '../src/lib/profile-networks.mjs';
 import {isPublicProfile} from './profile-visibility.mjs';
@@ -21,7 +23,7 @@ import { claimHandle, handleOwner, mergeSocials } from './creator-handle.mjs';
 
 // Optional maker profile details: headline, location, what they are building, skills,
 // what they are open to, and GitHub / LinkedIn links.
-export const OPEN_TO=['feedback','beta-testers','collaborators','work'];
+export const OPEN_TO=REASON_IDS;
 const clip=(value,max)=>String(value??'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,max);
 export function profileExtras(body){
  const fields={headline:clip(body?.headline,80),location:clip(body?.location,60),building:clip(body?.building,120)};
@@ -52,6 +54,13 @@ export function publicExtras(profile){
  return {...(Array.isArray(profile?.socialLinks)?{socialLinks:profile.socialLinks.slice(0,6).map(value=>profileLink(value)).filter(Boolean)}:{}),headline:String(profile?.headline||''),location:String(profile?.location||''),building:String(profile?.building||''),skills:Array.isArray(profile?.skills)?profile.skills.slice(0,8):[],openTo:Array.isArray(profile?.openTo)?profile.openTo.filter(v=>OPEN_TO.includes(v)):[],github:String(profile?.github||''),linkedin:String(profile?.linkedin||''),email:String(profile?.email||'')};
 }
 
+// What Community shows about someone: what they want and which ways to write to them exist.
+// The addresses themselves stay on the profile, so the list cannot be used to collect emails.
+export function contactSummary(profile){
+ const links=[profile?.linkedin,profile?.social,...(Array.isArray(profile?.socialLinks)?profile.socialLinks:[]),profile?.github];
+ const reach=[profile?.email?'email':'',...links.map(value=>value&&brandFor(value)?.id||''),profile?.website?'website':''].filter(Boolean);
+ return {openTo:(Array.isArray(profile?.openTo)?profile.openTo:[]).filter(item=>OPEN_TO.includes(item)),building:clip(profile?.building,120),skills:Array.isArray(profile?.skills)?profile.skills.slice(0,4):[],reach:[...new Set(reach)]};
+}
 
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 const key=id=>`digivated:creator:profile:${id}`;
@@ -139,7 +148,7 @@ export function makeCreatorProfileHandler(deps={}){
     // Each person's real address (/creator/name), so links skip the /creator?id= redirect.
     const slugs=ids.length?await loadCreatorSlugMap(redis).then(index=>index.map).catch(()=>null):null;
     const displays=await creatorDisplays(redis,ids,rows.map(raw=>{try{return JSON.parse(raw);}catch{return null;}}));
-    const creators=rows.flatMap((raw,index)=>{try{const p=JSON.parse(raw);return isPublicProfile(p)&&!UNLISTED_FROM_PEOPLE.has(ids[index])?[{id:ids[index],name:p.name,...(slugs?.has(ids[index])?{path:creatorPath({id:ids[index],name:p.name},slugs)}:{}),...(/^[a-z0-9_-]{1,40}$/i.test(p.handle||'')?{handle:p.handle}:{}),bio:displays.get(ids[index]).bio,headline:String(displays.get(ids[index]).headline||'').slice(0,80),role:roles.get(ids[index])||'maker',logoUrl:displays.get(ids[index]).logoUrl}]:[];}catch{return[];}});
+    const creators=rows.flatMap((raw,index)=>{try{const p=JSON.parse(raw);return isPublicProfile(p)&&!UNLISTED_FROM_PEOPLE.has(ids[index])?[{id:ids[index],name:p.name,...(slugs?.has(ids[index])?{path:creatorPath({id:ids[index],name:p.name},slugs)}:{}),...(/^[a-z0-9_-]{1,40}$/i.test(p.handle||'')?{handle:p.handle}:{}),bio:displays.get(ids[index]).bio,headline:String(displays.get(ids[index]).headline||'').slice(0,80),role:roles.get(ids[index])||'maker',logoUrl:displays.get(ids[index]).logoUrl,...contactSummary(displays.get(ids[index]))}]:[];}catch{return[];}});
     return send(200,{creators,...(ids.length===100?{next:offset+100}:{})});
    }
    if(req.method==='GET'&&url.searchParams.get('action')==='posts'){

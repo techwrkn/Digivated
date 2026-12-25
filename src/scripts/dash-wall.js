@@ -9,7 +9,7 @@ const day = value => new Date(value + 'T00:00:00Z').toLocaleDateString('en-US', 
 function row(item) {
   const live = item.status === 'active';
   const status = live
-    ? `${number(item.total_points)} pts · ${number(item.today_points)} today`
+    ? `${number(item.total_points)} pts, ${number(item.today_points)} today`
     : item.queue_release_date ? `Goes live ${day(item.queue_release_date)}` : 'In the free queue';
   return el('li', { class: 'dash-wall-row' },
     icon(item.name, item.logo_url),

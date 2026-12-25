@@ -1,6 +1,6 @@
 // The marker behind a chosen tab or filter slides to the next one instead of jumping.
 // Styled in src/styles/floor/motion.css. It only reads which option is on, so each switch keeps its own logic.
-const GROUPS = '.wall-seg,.wall-categories,.dg-forum-sort,.people-filter,.creator-tabs,.press-mode,.rl-sorts,.login-tabs,.creator-connections-tabs,.news-filters';
+const GROUPS = '.wall-seg,.wall-categories,.dg-forum-sort,.creator-tabs,.press-mode,.rl-sorts,.login-tabs,.creator-connections-tabs,.news-filters,.talk-topics,.notifications-filter';
 const ON = '[aria-pressed=true],[aria-selected=true],[aria-current=page],.active,label:has(input:checked)';
 
 function place(group) {
@@ -15,7 +15,8 @@ function place(group) {
   group.dataset.glide = '';
 }
 
-for (const group of document.querySelectorAll(GROUPS)) {
+/** For a switch that a script adds later. */
+export function glide(group) {
   const update = () => place(group);
   update();
   new MutationObserver(update).observe(group, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-pressed', 'aria-selected', 'aria-current', 'class', 'hidden'] });
@@ -24,3 +25,5 @@ for (const group of document.querySelectorAll(GROUPS)) {
   size.observe(group);
   for (const child of group.children) size.observe(child);
 }
+
+document.querySelectorAll(GROUPS).forEach(glide);

@@ -4,8 +4,8 @@ import { makeWallPageHandler, renderArchivePage, renderProductPage, wallTarget }
 import { buildSitemapEntries } from '../server/sitemap.mjs';
 import { makePublicRouter } from '../server/public-router.mjs';
 
-const template = `<!doctype html><html><head><title>Product · Digivated</title><meta name="description" content="x"><meta name="robots" content="noindex,follow"><link rel="canonical" href="https://digivated.com/wall-product"><meta property="og:url" content="https://digivated.com/wall-product"><meta property="og:title" content="x"><meta name="twitter:title" content="x"><script type="application/ld+json">{}</script></head><body><div class="wall-product-heading" data-product-heading><h1>Product details</h1></div><p data-product-status role="status">Loading product…</p><p class="wall-description" data-description></p></body></html>`;
-const archive = `<!doctype html><html><head><title>Daily Archive · Digivated</title><meta name="description" content="x"><meta name="robots" content="noindex,follow"><link rel="canonical" href="https://digivated.com/daily"><script type="application/ld+json">{}</script></head><body><h1>Daily Archive<span>.</span></h1><p class="wall-note" data-archive-status role="status">Loading the archive…</p><div data-archive-results></div></body></html>`;
+const template = `<!doctype html><html><head><title>Product | Digivated</title><meta name="description" content="x"><meta name="robots" content="noindex,follow"><link rel="canonical" href="https://digivated.com/wall-product"><meta property="og:url" content="https://digivated.com/wall-product"><meta property="og:title" content="x"><meta name="twitter:title" content="x"><script type="application/ld+json">{}</script></head><body><div class="wall-product-heading" data-product-heading><h1>Product details</h1></div><p data-product-status role="status">Loading product…</p><p class="wall-description" data-description></p></body></html>`;
+const archive = `<!doctype html><html><head><title>Daily Archive | Digivated</title><meta name="description" content="x"><meta name="robots" content="noindex,follow"><link rel="canonical" href="https://digivated.com/daily"><script type="application/ld+json">{}</script></head><body><h1>Daily Archive<span>.</span></h1><p class="wall-note" data-archive-status role="status">Loading the archive…</p><div data-archive-results></div></body></html>`;
 const product = { slug: 'fieldnotes', name: 'Fieldnotes <b>', tagline: 'Notes for field teams', description: 'Capture notes offline.', url: 'https://fieldnotes.example', status: 'active', rating_avg: 4.5, rating_count: 2, logo_url: null, launched_at: '2026-12-01T00:00:00Z' };
 
 function fakeDb(row, table = 'listings') {
@@ -29,7 +29,7 @@ test('wall paths map to product and daily pages', () => {
 
 test('a live product page arrives with its own title, canonical, schema and heading', () => {
   const html = renderProductPage(template, product);
-  assert.match(html, /<title>Fieldnotes &lt;b&gt;: Notes for field teams · Digivated<\/title>/);
+  assert.match(html, /<title>Fieldnotes &lt;b&gt;: Notes for field teams \| Digivated<\/title>/);
   assert.match(html, /<link rel="canonical" href="https:\/\/digivated\.com\/p\/fieldnotes">/);
   assert.match(html, /property="og:url" content="https:\/\/digivated\.com\/p\/fieldnotes"/);
   assert.doesNotMatch(html, /noindex/);
@@ -56,7 +56,7 @@ test('missing products and empty dates are 404 and noindex', async () => {
 
 test('titles and descriptions do not repeat the name or tagline, and logos are absolute', () => {
   const html = renderProductPage(template, { ...product, name: 'ShipPress', tagline: 'ShipPress builds WordPress sites with AI', description: 'ShipPress builds WordPress sites with AI. Runs locally.', logo_url: '/media/project-logos/a.webp' });
-  assert.match(html, /<title>ShipPress builds WordPress sites with AI · Digivated<\/title>/);
+  assert.match(html, /<title>ShipPress builds WordPress sites with AI \| Digivated<\/title>/);
   assert.match(html, /name="description" content="ShipPress builds WordPress sites with AI\. Runs locally\."/);
   assert.match(html, /"image":"https:\/\/digivated\.com\/media\/project-logos\/a\.webp"/);
 });

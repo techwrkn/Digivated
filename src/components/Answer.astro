@@ -1,0 +1,5 @@
+---
+// One question that opens into its answer. Shared by the FAQ, Pricing and Badges.
+const { question, id, open = false } = Astro.props;
+---
+<details class="answer" id={id} open={open}><summary>{question}</summary><div><slot/></div></details>

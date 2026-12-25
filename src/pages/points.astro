@@ -60,7 +60,7 @@ const sections = [
               <span class="reputation-medallion"><ReputationMark tier={index} size={104}/></span>
               <div>
                 <strong>{tier.name}</strong>
-                <small>{tier.minimum.toLocaleString('en-US')} lifetime points{discovery && tier.boost ? ` · +${tier.boost}% discovery boost` : ''}</small>
+                <small>{tier.minimum.toLocaleString('en-US')} lifetime points{discovery && tier.boost ? `, +${tier.boost}% discovery boost` : ''}</small>
               </div>
             </div>)}
           </div>
@@ -241,7 +241,7 @@ const sections = [
         {COMMUNITY_STATUSES.filter(tier => tier.minimum > 0).map((tier, index) => <li>
           <ReputationMark tier={index + 1} size={22}/>
           <strong>{tier.name}</strong>
-          <span>{tier.minimum.toLocaleString('en-US')} points{tier.boost ? ` · +${tier.boost}%` : ''}</span>
+          <span>{tier.minimum.toLocaleString('en-US')} points{tier.boost ? `, +${tier.boost}%` : ''}</span>
         </li>)}
       </ol>
     </section>

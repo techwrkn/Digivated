@@ -77,7 +77,7 @@ function done(data) {
     const award = el('p', null, 'dg-award'); award.append(el('strong', `+${data.points}`), el('span', 'points'));
     const sparks = el('span', null, 'dg-sparks'); sparks.setAttribute('aria-hidden', 'true');
     sparks.hidden = reduced.matches;
-    for (let i = 0; i < 12; i++) { const s = el('span', ['+', '*', '·'][i % 3]); s.style.setProperty('--a', `${30 * i}deg`); s.style.setProperty('--d', `${44 + (i % 3) * 16}px`); sparks.append(s); }
+    for (let i = 0; i < 12; i++) { const s = el('span', ['+', '*', '+'][i % 3]); s.style.setProperty('--a', `${30 * i}deg`); s.style.setProperty('--d', `${44 + (i % 3) * 16}px`); sparks.append(s); }
     const floater = el('span', `+${data.points}`, 'dg-points-floater');
     floater.setAttribute('aria-hidden', 'true');
     floater.hidden = reduced.matches;

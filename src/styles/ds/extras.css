@@ -24,50 +24,9 @@ a.dg-person:hover { text-decoration: underline; }
 .dg-follow-on { display: inline-flex; align-items: center; gap: 4px; }
 
 /* Discussion (discussion.js) */
-.dg-discussion { display: grid; gap: 14px; }
-.dg-d-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.dg-d-title { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 1.0625rem; }
-.dg-d-count { min-width: 22px; height: 22px; padding: 0 7px; display: inline-grid; place-items: center; border-radius: var(--pill); background: var(--surface-2); color: var(--muted); font-size: .75rem; font-weight: 650; }
-.dg-d-count:empty { display: none; }
-.dg-d-sort { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
-.dg-d-sort button { height: 28px; padding: 0 10px; border-radius: 7px; color: var(--muted); font-size: .78rem; font-weight: 550; }
-.dg-d-sort button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-xs), inset 0 0 0 1px var(--line); }
-.dg-d-composer { display: grid; gap: 8px; }
-.dg-d-composer-row { display: flex; align-items: flex-start; gap: 10px; }
-.dg-d-composer-fields { flex: 1; min-width: 0; display: grid; gap: 8px; }
-.dg-d-composer textarea { margin: 0; min-height: 84px; border-radius: 12px; }
-.dg-d-composer.is-compact textarea { min-height: 64px; }
-.dg-d-name { display: grid; gap: 4px; font-size: .78rem; color: var(--muted); }
-.dg-d-composer-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.dg-d-hint, .dg-d-note { margin: 0; color: var(--faint); font-size: .75rem; }
-.dg-d-composer-actions > div, .dg-d-composer-actions .dg-d-buttons { display: flex; gap: 6px; margin-left: auto; }
 .dg-signin { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); }
 .dg-signin p { margin: 0; color: var(--text); font-size: .875rem; }
 .dg-signin-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.dg-d-empty { margin: 0; padding: 20px; border: 1px dashed var(--line-dash); border-radius: 14px; color: var(--muted); font-size: .875rem; text-align: center; }
-.dg-d-empty .dg-signin { text-align: left; }
-.dg-d-list, .dg-d-replies { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.dg-d-replies { margin-top: 10px; padding-left: 4px; border-left: 2px solid var(--line); }
-.dg-d-item { position: relative; display: flex; align-items: flex-start; gap: 10px; padding: 12px 10px; border-radius: 12px; }
-.dg-d-item.is-reply { padding: 8px 8px 8px 12px; }
-.dg-d-item.is-flash { background: var(--accent-soft); }
-.dg-d-body { flex: 1; min-width: 0; }
-.dg-d-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 4px; font-size: .78rem; color: var(--faint); }
-.dg-d-meta time { color: var(--faint); }
-.dg-d-badge { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 6px; background: var(--ok-soft); color: var(--ok); font-size: 11px; font-weight: 650; }
-.dg-d-text { margin: 0; color: var(--text); font-size: .9063rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
-.dg-d-mention { color: var(--accent-text); font-weight: 550; }
-.dg-d-link { color: var(--ink); }
-.dg-d-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin: 6px 0 0 -8px; }
-.dg-d-action, .dg-d-delete { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 8px; border-radius: 8px; color: var(--muted); font-size: .78rem; font-weight: 600; }
-.dg-d-action:hover, .dg-d-delete:hover { background: var(--surface-2); color: var(--ink); }
-.dg-d-like[aria-pressed="true"] { color: var(--ink); }
-.dg-d-like[aria-pressed="true"] .dg-fill { fill: currentColor; }
-.dg-d-helpful[aria-pressed="true"] { color: var(--ok); }
-.dg-d-delete:hover { color: var(--bad); }
-.dg-d-more { height: 30px; padding: 0 10px; border-radius: 8px; color: var(--muted); font-size: .78rem; font-weight: 600; }
-.dg-d-more:hover { background: var(--surface-2); color: var(--ink); }
-.dg-d-share-url { margin-top: 6px !important; font-size: .78rem !important; }
 .dg-helpful-spark { position: absolute; left: 30px; top: 18px; width: 6px; height: 6px; border-radius: 2px; background: var(--ok); pointer-events: none; animation: spark .7s ease-out forwards; }
 @keyframes spark { to { transform: translate(var(--x), var(--y)) rotate(90deg); opacity: 0; } }
 

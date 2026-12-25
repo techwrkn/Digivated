@@ -72,10 +72,9 @@ if (root && groups.length) {
     for (const button of sorts) button.setAttribute('aria-pressed', button.dataset.rlSort === sort ? 'true' : 'false');
     if (select) select.value = active;
     empty.hidden = found !== 0;
-    const title = groups.find(group => group.dataset.linkGroup === active)?.querySelector('h2')?.textContent || 'this category';
     status.textContent = query
       ? `${found} ${found === 1 ? 'result' : 'results'}${visibleGroups > 1 ? ` in ${visibleGroups} categories` : ''}`
-      : `${found} in ${title}`;
+      : root.hasAttribute('data-link-locked') ? '' : `${found} sites`;
   }
 
   function syncUrl() {
@@ -113,10 +112,10 @@ if (root && groups.length) {
       const a = source.querySelector('.rl-card').cloneNode(true);
       a.classList.add('rl-top-card');
       const rank = document.createElement('span');
-      rank.className = 'rl-rank'; rank.textContent = `#${i + 1}`;
+      rank.className = 'rl-rank'; rank.textContent = String(i + 1);
       const score = document.createElement('small');
-      score.className = 'rl-top-votes'; score.textContent = `▲ ${nice.format(votes)}`;
-      a.prepend(rank); a.querySelector('.rl-open').replaceWith(score);
+      score.className = 'rl-top-votes'; score.textContent = `${nice.format(votes)} ${votes === 1 ? 'vote' : 'votes'}`;
+      a.prepend(rank); a.append(score);
       if (!a.querySelector('.rl-text small')) { const cat = document.createElement('small'); cat.textContent = source.dataset.cat; a.querySelector('.rl-text').append(cat); }
       li.append(a);
       return li;

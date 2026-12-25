@@ -41,7 +41,7 @@ export function upvoteButton(item, { onChange } = {}) {
     if (tally.lastChild?.textContent !== value) roll(value);
     button.setAttribute('aria-pressed', String(on));
     button.setAttribute('aria-label', 'Upvote ' + item.name + ', ' + number(count) + (count === 1 ? ' upvote' : ' upvotes'));
-    button.title = on ? 'Tap again to take back your upvote' : 'Upvote · adds 1 point';
+    button.title = on ? 'Tap again to take back your upvote' : 'Upvote to add 1 point';
   }
   function set(next, total) {
     on = next;

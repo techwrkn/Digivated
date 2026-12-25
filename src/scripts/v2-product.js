@@ -3,6 +3,10 @@ import { upvoteButton } from './v2-upvote.js';
 import { api, busy, copyField, el, icon, number } from './v2-common.js';
 import { editListing } from './listing-editor.js';
 import { showBadgesFor } from './floor-badge-picker.js';
+import { RATING_WORDS } from '../lib/rating.mjs';
+import { ratingMarks, reviewItem } from './rating.js';
+import { channelsOf, reachOut } from './reach-out.js';
+import { roll } from './text-motion.js';
 
 const get = selector => document.querySelector(selector);
 const slug = new URLSearchParams(location.search).get('slug') || location.pathname.split('/').filter(Boolean).at(-1);
@@ -14,9 +18,9 @@ let item;
 
 // A small tap from another maker confirms the feedback is genuine; the first one earns its author +1.
 function verifyButton(review) {
-  const label = count => '✓ ' + (count ? 'Verified · ' + count : 'Verify');
+  const label = count => count ? `Confirmed by ${count} ${count === 1 ? 'maker' : 'makers'}` : 'Confirm this is genuine';
   const button = el('button', { type: 'button', class: 'wall-verify', 'aria-pressed': String(review.verified_by_me),
-    title: review.mine ? 'Other makers can verify your feedback' : 'Confirm this feedback is genuine (+1 point for its author)' }, label(review.verified));
+    title: review.mine ? 'Other makers can confirm your feedback' : 'Confirm this feedback is genuine (+1 point for its author)' }, label(review.verified));
   button.disabled = review.verified_by_me || review.mine || item?.owned;
   button.addEventListener('click', async () => {
     button.disabled = true;
@@ -27,7 +31,7 @@ function verifyButton(review) {
     } catch (error) {
       button.disabled = false;
       button.title = error.message || 'Could not verify right now.';
-      button.textContent = '✓ Verify';
+      button.textContent = label(review.verified);
       get('[data-review-message]').textContent = error.message || 'Could not verify right now.';
     }
   });
@@ -35,10 +39,22 @@ function verifyButton(review) {
 }
 
 function showReviews(reviews) {
-  get('[data-reviews]').replaceChildren(...(reviews.length ? reviews.map(review => el('li', { class: 'wall-review' },
-    el('strong', {}, '★ ' + review.rating + ' / 5'), el('time', { datetime: review.created_at }, review.created_at.slice(0,10)),
-    verifyButton(review),
-    el('p', {}, review.body))) : [el('li', { class: 'wall-note' }, 'Be the first to leave verified feedback.')]));
+  const total = reviews.length;
+  get('[data-reviews]').replaceChildren(...(total ? reviews.map(review => reviewItem(review, { action: verifyButton(review) }))
+    : [el('li', { class: 'review-none' }, item?.owned ? 'No reviews yet. Send your link to a few makers and ask what they think.' : `Nobody has reviewed ${item?.name || 'this'} yet. Yours would be the first.`)]));
+  get('[data-review-score]').replaceChildren(...(total ? [ratingMarks(reviews.reduce((sum, review) => sum + review.rating, 0) / total,
+    `${(reviews.reduce((sum, review) => sum + review.rating, 0) / total).toFixed(1)} from ${total} ${total === 1 ? 'review' : 'reviews'}`)] : []));
+}
+
+// "Contact the maker" appears once we know they shared a way to be reached.
+let contactFor;
+async function showContact() {
+  const maker = item.maker;
+  if (!maker?.id || item.owned || contactFor === maker.id) return;
+  contactFor = maker.id;
+  const { profile } = await api('/api/creator-profile?id=' + encodeURIComponent(maker.id)).catch(() => ({}));
+  if (!profile || !channelsOf(profile).length) return;
+  get('.wall-product-maker')?.append(el('button', { type: 'button', class: 'wall-text-btn', onclick: () => reachOut({ ...profile, id: maker.id, product: item.name }, { profile }) }, 'Contact the maker'));
 }
 
 function listingStats(product) {
@@ -93,7 +109,7 @@ async function render() {
     const { product, reviews } = await api(path, { auth: true });
     item = product;
     // The server already wrote a full search title; only fill in the bare template's.
-    if (/^Product\b/.test(document.title)) document.title = item.name + ' · Digivated';
+    if (/^Product\b/.test(document.title)) document.title = item.name + ' | Digivated';
     get('[data-product-heading]').replaceChildren(icon(item.name, item.logo_url), el('div', {}, el('h1', {}, item.name),
       item.rank ? listingStats(item) : null,
       item.maker?.url ? el('p', { class: 'wall-product-maker' }, 'Made by ', el('a', { href: item.maker.url }, item.maker.name)) : null));
@@ -102,6 +118,7 @@ async function render() {
     const intro = /(…|\.\.\.)$/.test(short) && full.length <= 240 && full.startsWith(short.replace(/(…|\.\.\.)$/, '')) ? full : short;
     status.textContent = intro;
     showOwner();
+    void showContact();
     if (item.status !== 'active') {
       status.replaceChildren('This listing is still in the free launch queue. ', el('a', { href: '/submit' }, 'Manage your listing →'));
       return;
@@ -121,7 +138,7 @@ async function render() {
     get('[data-badge-section]').hidden = !item.owned;
     if (item.owned) showBadgesFor(get('[data-floor-badges]'), item);
     badgeForm.elements.url.value = item.badge_url || item.url;
-    get('[data-badge-message]').textContent = item.badge_active ? 'Verified · +30 points active' : 'Waiting for verification';
+    get('[data-badge-message]').textContent = item.badge_active ? 'Verified. 30 points are active.' : 'Waiting for verification';
     reviewForm.hidden = item.owned;
     showReviews(reviews);
   } catch (error) {
@@ -129,13 +146,25 @@ async function render() {
   }
 }
 
+// The review form answers back: the score in words, openers for a blank page, and how much is left to write.
+const word = get('[data-review-word]'), words = reviewForm.elements.body, need = words.minLength;
+const progress = () => get('[data-review-fill]').style.setProperty('--fill', Math.min(1, words.value.trim().length / need));
+words.addEventListener('input', progress);
+reviewForm.addEventListener('change', event => { if (event.target.name === 'rating') roll(word, RATING_WORDS[event.target.value]); });
+for (const starter of reviewForm.querySelectorAll('[data-review-starter]')) starter.addEventListener('click', () => {
+  words.value = (words.value.trim() ? words.value.trimEnd() + '\n' : '') + starter.textContent + ': ';
+  progress();
+  words.focus();
+});
 reviewForm.addEventListener('submit', event => {
   event.preventDefault();
   const fields = new FormData(reviewForm);
-  void busy(reviewForm.querySelector('button'), get('[data-review-message]'), async () => {
-    await api('/api/reviews', { auth: true, body: { listing: item.id, rating: Number(fields.get('rating')), body: fields.get('body') } });
+  void busy(reviewForm.querySelector('[type=submit]'), get('[data-review-message]'), async () => {
+    await api('/api/reviews', { auth: true, body: { listing: item.id, rating: Number(fields.get('rating')), body: fields.get('body'), named: true } });
     reviewForm.reset();
-    get('[data-review-message]').textContent = 'Review published. +2 points awarded to your active listing.';
+    progress();
+    roll(word, 'Thank you');
+    get('[data-review-message]').textContent = 'Your review is live, and your listing earned 2 points.';
     showReviews((await api(path, { auth: true })).reviews);
   });
 });

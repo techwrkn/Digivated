@@ -1,46 +1,16 @@
 ---
-import ToolMark from '../../components/ToolMark.astro';
+import PageHead from '../../components/PageHead.astro';
+import ToolDirectory from '../../components/ToolDirectory.astro';
 import Platform from '../../layouts/Platform.astro';
-import '../../styles/pages/directory.css';
-import { resourceGroups, resourceLinkCount } from '../../data/link-resources.mjs';
+import { resourceGroups } from '../../data/link-resources.mjs';
 export function getStaticPaths() {
   return resourceGroups.map(group => ({ params: { category: group.slug }, props: { group } }));
 }
 const { group } = Astro.props;
-const nice = new Intl.NumberFormat('en-US');
-const parts = link => { const url = new URL(link.href); return { name: url.hostname.replace(/^www\./, ''), path: url.pathname === '/' ? '' : url.pathname.replace(/\/$/, '') }; };
-const description = `${nice.format(group.links.length)} handpicked ${group.title} tools and sites for designers, makers and founders on Digivated. Upvote the ones that helped you.`;
+const description = `${group.links.length} handpicked ${group.title} tools and sites for designers, makers and founders on Digivated. Upvote the ones that helped you.`;
 ---
 <Platform rail={false} width="wide" title={`${group.title} tools`} description={description} canonicalPath={`/tools/${group.slug}`}>
-<div class="rl" data-link-directory data-link-locked>
-  <section class="dg-hero" aria-labelledby="links-title">
-    <div class="dg-hero-copy">
-      <p><a href="/tools">Tools</a></p>
-      <h1 id="links-title">{group.title}</h1>
-      <p>{description}</p>
-    </div>
-  </section>
-  <div class="rl-controls">
-    <label class="dg-dir-search"><span class="sr-only">Search resources</span><input data-link-search type="search" placeholder="Search this category" autocomplete="off" enterkeyhint="search"/></label>
-    <div class="rl-sorts" role="group" aria-label="Sort resources">
-      <button type="button" data-rl-sort="top" aria-pressed="true">Most helpful</button>
-      <button type="button" data-rl-sort="az" aria-pressed="false">A–Z</button>
-    </div>
-  </div>
-  <div class="rl-layout">
-    <nav class="rl-cats" aria-label="Resource categories">{resourceGroups.map(item => <a href={`/tools/${item.slug}`} aria-current={item.slug === group.slug ? 'true' : 'false'}><span>{item.title}</span><small>{item.links.length}</small></a>)}</nav>
-    <div class="rl-content">
-      <p class="rl-status" data-link-status role="status">{nice.format(group.links.length)} of {nice.format(resourceLinkCount)} links</p>
-      <section class="rl-group" data-link-group={group.id} aria-labelledby={`links-${group.id}`}>
-        <header class="dg-list-head"><h2 id={`links-${group.id}`}><span class="dg-list-title">{group.title}</span></h2><span class="rl-count">{group.links.length}</span></header>
-        <ul class="rl-grid">{group.links.map((link, order) => { const p = parts(link); return <li data-link-item data-id={link.id} data-order={order} data-name={p.name} data-cat={group.title} data-link-search-text={`${group.title} ${link.href}`.toLowerCase()}>
-          <a class="rl-card" href={link.href} target="_blank" rel="noopener noreferrer"><ToolMark name={p.name} href={link.href}/><span class="rl-text"><strong>{p.name}</strong>{p.path && <small>{p.path}</small>}</span><span class="rl-open" aria-hidden="true">↗</span></a>
-          <button type="button" class="rl-vote" data-vote={link.id} aria-pressed="false" aria-label={`Upvote ${p.name}`}><span class="rl-caret" aria-hidden="true">▲</span><span data-vote-count></span></button>
-        </li>; })}</ul>
-      </section>
-      <p class="rl-empty" data-link-empty hidden>Nothing matches that.</p>
-    </div>
-  </div>
-</div>
+  <PageHead title={group.title}>{description}</PageHead>
+  <ToolDirectory group={group}/>
 </Platform>
 <script>import '../../scripts/resource-links.js';</script>

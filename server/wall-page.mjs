@@ -43,7 +43,7 @@ function setHead(html, { title, description, canonical, schema, indexable }) {
 }
 
 export function renderProductPage(html, product) {
-  if (!product) return setHead(html, { title: 'Product not found · Digivated', description: 'This product is not on The Floor.', canonical: `${origin}/`, indexable: false })
+  if (!product) return setHead(html, { title: 'Product not found | Digivated', description: 'This product is not on The Floor.', canonical: `${origin}/`, indexable: false })
     .replace(/(<p\b[^>]*data-product-status[^>]*>)[^<]*(<\/p>)/, (_, open, close) => `${open}This product isn’t on The Floor. <a href="/">Browse The Floor →</a>${close}`);
   const canonical = `${origin}/p/${product.slug}`;
   const name = String(product.name || '').trim();
@@ -67,7 +67,7 @@ export function renderProductPage(html, product) {
     ...(product.rating_count > 0 ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: Number(product.rating_avg), ratingCount: product.rating_count, bestRating: 5, worstRating: 1 } } : {}),
     mainEntityOfPage: { '@id': `${canonical}#webpage` },
   });
-  return setHead(html, { title: `${title} · Digivated`, description, canonical, schema, indexable: true })
+  return setHead(html, { title: `${title} | Digivated`, description, canonical, schema, indexable: true })
     .replace(/(<div\b[^>]*data-product-heading[^>]*>)\s*<h1\b[^>]*>[^<]*<\/h1>/, (_, open) => `${open}<h1>${escapeHtml(product.name)}</h1>`)
     .replace(/(<p\b[^>]*data-product-status[^>]*>)[^<]*(<\/p>)/, (_, open, close) => open + escapeHtml(product.tagline) + close)
     .replace(/(<p\b[^>]*data-description[^>]*>)(<\/p>)/, (_, open, close) => open + escapeHtml(product.description || '') + close);
@@ -75,7 +75,7 @@ export function renderProductPage(html, product) {
 
 export function renderArchivePage(html, date, snapshot) {
   const canonical = `${origin}/daily/${date}`;
-  if (!snapshot) return setHead(html, { title: `No snapshot for ${date} · Digivated`, description: 'Daily Today LIVE leaderboards from The Floor.', canonical, indexable: false })
+  if (!snapshot) return setHead(html, { title: `No snapshot for ${date} | Digivated`, description: 'Daily Today LIVE leaderboards from The Floor.', canonical, indexable: false })
     .replace(/(<p\b[^>]*data-archive-status[^>]*>)[^<]*(<\/p>)/, (_, open, close) => `${open}No snapshot was recorded for ${escapeHtml(date)}.${close}`);
   const ranked = Array.isArray(snapshot.rankings) ? snapshot.rankings.filter(item => item && validSlug(item.slug)) : [];
   const top = ranked.slice(0, 3).map((item, index) => `#${index + 1} ${item.name}`).join(', ');
@@ -89,9 +89,9 @@ export function renderArchivePage(html, date, snapshot) {
     itemListElement: ranked.slice(0, 50).map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: item.name, url: `${origin}/p/${item.slug}` })),
   });
   const list = ranked.length
-    ? `<ol class="wall-list">${ranked.map((item, index) => `<li class="wall-archive-row"><span class="wall-rank${index ? index < 3 ? ' is-podium' : '' : ' is-lead'}">${index + 1}</span><a href="/p/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a><strong>${Number(item.points) || 0} pts</strong></li>`).join('')}</ol>`
+    ? `<ol class="race-lanes">${ranked.map((item, index) => `<li class="wall-archive-row"><span class="race-place">${index + 1}</span><a href="/p/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a><strong>${Number(item.points) || 0} pts</strong></li>`).join('')}</ol>`
     : '<p class="wall-note">No products earned points on this date.</p>';
-  return setHead(html, { title: `${title} · Digivated`, description, canonical, schema, indexable: true })
+  return setHead(html, { title: `${title} | Digivated`, description, canonical, schema, indexable: true })
     .replace(/(<h1\b[^>]*>)Daily Archive(?=<)/, (_, open) => open + escapeHtml(date))
     .replace(/(<div\b[^>]*data-archive-results[^>]*>)(<\/div>)/, (_, open, close) => open + list + close);
 }

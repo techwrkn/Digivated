@@ -1,62 +1,57 @@
 ---
 import Platform from '../layouts/Platform.astro';
-import '../styles/pages/content.css';
-import UiIcon from '../components/UiIcon.astro';
+import Reading from '../components/Reading.astro';
 import { contactEmail, contactEmailHref } from '../lib/contact.mjs';
+const about = (subject: string) => `${contactEmailHref}?subject=${encodeURIComponent(subject)}`;
 ---
 <Platform title="About The Floor, the indie leaderboard" description="Digivated runs The Floor, an open leaderboard for indie products: launch free or for $1, rise at $0.10 a point or earn points free. Ties go to earlier listings.">
-  <article class="about-page" aria-labelledby="about-title">
-    <header class="about-intro">
-      <h1 id="about-title">About Digivated</h1>
-      <p>Digivated runs The Floor, an open leaderboard for indie products. Every place is earned or paid for in the open, at $0.10 a point.</p>
-    </header>
-
-    <dl data-loading class="about-facts" data-about-totals aria-label="The Floor at a glance">
-      <div><dt>Products on The Floor</dt><dd data-total="products">—</dd></div>
-      <div><dt>Makers</dt><dd data-total="makers">—</dd></div>
-      <div><dt>Outbound clicks</dt><dd data-total="clicks">—</dd></div>
-      <div><dt>Lifetime points</dt><dd data-total="lifetime_points">—</dd></div>
-      <div><dt>Points in play</dt><dd data-total="points">—</dd></div>
+  <Reading title="About Digivated" titleId="about-title" class="is-about" help={false} sections={[['about-what', 'What it is'], ['about-why', 'Why it exists'], ['about-how', 'How The Floor works'], ['editorial-policy', 'Editorial policy'], ['about-contact', 'Work with us']]}>
+    <Fragment slot="lede">Digivated runs The Floor, an open leaderboard for indie products. Every place is earned or paid for in the open, at $0.10 a point.</Fragment>
+    <dl slot="top" data-loading class="read-facts" data-about-totals aria-label="The Floor at a glance">
+      <div><dd data-total="products">–</dd><dt>products on The Floor</dt></div>
+      <div><dd data-total="makers">–</dd><dt>makers</dt></div>
+      <div><dd data-total="clicks">–</dd><dt>outbound clicks</dt></div>
+      <div><dd data-total="lifetime_points">–</dd><dt>lifetime points</dt></div>
+      <div><dd data-total="points">–</dd><dt>points in play</dt></div>
     </dl>
 
-    <div class="about-sections">
-      <section aria-labelledby="about-what">
-        <h2 id="about-what"><span class="about-icon"><UiIcon name="layers" size={16}/></span>What Digivated is</h2>
-        <p>See <a href="/">The Floor</a>, today’s live leaderboard, or look back through the <a href="/daily">Daily Archive</a>. Each product has its own page with its points, reviews and a link to try it.</p>
-        <p>Join a conversation in <a href="/threads">Threads</a>, catch up on <a href="/news">News</a> or meet the <a href="/community">makers</a>.</p>
-        <p>New here? Start with <a href="/how-to-launch">How to launch</a> or check the <a href="/faq">FAQ</a>.</p>
-      </section>
-
-      <section aria-labelledby="about-why">
-        <h2 id="about-why"><span class="about-icon"><UiIcon name="sparkle" size={16}/></span>Why Digivated exists</h2>
-        <p>It’s hard to find your first users. We built Digivated so makers can share early work and help each other improve.</p>
-      </section>
-
-      <section aria-labelledby="about-how">
-        <h2 id="about-how"><span class="about-icon"><UiIcon name="layers" size={16}/></span>How The Floor works</h2>
-        <p><a href="/submit">Submit your product</a> to the free queue, which releases up to five launches a day, or go live now with Instant Launch for $1. Products rank by points: Today LIVE counts today’s points and All-time counts every point. Ties go to the earlier listing.</p>
-        <p>Points cost $0.10 each, and you can earn them free from referral visitors, verified reviews, your site badge and the Discovery Streak. See <a href="/pricing">pricing</a> and the <a href="/faq">FAQ</a>.</p>
-      </section>
-
-      <section aria-labelledby="about-contact">
-        <h2 id="about-contact"><span class="about-icon"><UiIcon name="message" size={16}/></span>Who’s behind it</h2>
-        <p>Digivated is independently run. Need a hand? <a href="https://x.com/digivatedx">Message us on X</a> or email <a href={contactEmailHref}>{contactEmail}</a>.</p>
-      </section>
-
-      <section aria-labelledby="editorial-policy">
-        <h2 id="editorial-policy"><span class="about-icon"><UiIcon name="layers" size={16}/></span>Editorial policy</h2>
-        <p>Makers write their own listings. Try a product before you rely on its claims.</p>
-        <p>Every product’s score breakdown shows which points were bought and which were earned. Sponsor slots are labeled. Eligible visitors from those slots earn the project the same points as other referrals.</p>
-        <p>Each <a href="/news">news summary</a> links to the original publisher.</p>
-        <p>To report a mistake or a listing that breaks the <a href="/terms">Terms</a>, email <a href={contactEmailHref}>{contactEmail}</a>.</p>
-      </section>
-    </div>
-
-    <p class="about-more">Also on Digivated: <a href="/news">source-linked news</a> on technology, markets, security, and indie building.</p>
-  </article>
+    <section aria-labelledby="about-what">
+      <h2 id="about-what">What Digivated is</h2>
+      <p>See <a href="/">The Floor</a>, today’s live leaderboard, or look back through the <a href="/daily">Daily Archive</a>. Each product has its own page with its points, reviews and a link to try it.</p>
+      <p>Join a conversation in <a href="/threads">Threads</a>, catch up on <a href="/news">News</a> or meet the <a href="/community">makers</a>.</p>
+      <p>New here? Start with <a href="/how-to-launch">How to launch</a> or check the <a href="/faq">FAQ</a>.</p>
+    </section>
+    <section aria-labelledby="about-why">
+      <h2 id="about-why">Why Digivated exists</h2>
+      <p class="read-big">It’s hard to find your first users. We built Digivated so makers can share early work and help each other improve.</p>
+    </section>
+    <section aria-labelledby="about-how">
+      <h2 id="about-how">How The Floor works</h2>
+      <p><a href="/submit">Submit your product</a> to the free queue, which releases up to five launches a day, or go live now with Instant Launch for $1. Products rank by points: Today LIVE counts today’s points and All-time counts every point. Ties go to the earlier listing.</p>
+      <p>Points cost $0.10 each, and you can earn them free from referral visitors, verified reviews, your site badge and the Discovery Streak. See <a href="/pricing">pricing</a> and the <a href="/faq">FAQ</a>.</p>
+    </section>
+    <section aria-labelledby="editorial-policy">
+      <h2 id="editorial-policy">Editorial policy</h2>
+      <p>Makers write their own listings. Try a product before you rely on its claims.</p>
+      <p>Every product’s score breakdown shows which points were bought and which were earned. Sponsor slots are labeled. Eligible visitors from those slots earn the project the same points as other referrals.</p>
+      <p>Each <a href="/news">news summary</a> links to the original publisher.</p>
+      <p>To report a mistake or a listing that breaks the <a href="/terms">Terms</a>, email <a href={contactEmailHref}>{contactEmail}</a>.</p>
+    </section>
+    <section aria-labelledby="about-contact">
+      <h2 id="about-contact">Work with us</h2>
+      <p>Digivated is independently run. Need a hand? <a href="https://x.com/digivatedx">Message us on X</a> or email <a href={contactEmailHref}>{contactEmail}</a>.</p>
+      <ul class="read-rows">
+        <li><a href={about('Partnership with Digivated')}><b>Partner</b><span>Run something together, or bring your community to The Floor.</span></a></li>
+        <li><a href={about('Press question about Digivated')}><b>Press</b><span>Ask about the numbers, the makers or how ranking works.</span></a></li>
+        <li><a href="/promote"><b>Sponsor</b><span>Book a labeled place beside the leaderboard.</span></a></li>
+        <li><a href="/community"><b>Meet a maker</b><span>Find someone to build, sell or swap feedback with.</span></a></li>
+      </ul>
+    </section>
+  </Reading>
 </Platform>
 
 <script>
+  import { roll } from '../scripts/text-motion.js';
   const stats = document.querySelector<HTMLElement>('[data-about-totals]');
   if (stats) {
     const counters = [...stats.querySelectorAll<HTMLElement>('[data-total]')];
@@ -70,7 +65,7 @@ import { contactEmail, contactEmailHref } from '../lib/contact.mjs';
       .then(({ stats: totals }) => {
         const values = counters.map(counter => totals?.[counter.dataset.total ?? '']);
         if (values.some(value => !Number.isSafeInteger(value) || value < 0)) throw new Error('Invalid launch totals');
-        counters.forEach((counter, index) => { counter.textContent = formatter.format(values[index]); });
+        counters.forEach((counter, index) => { roll(counter, formatter.format(values[index])); });
       })
       .catch(() => { stats.setAttribute('aria-label', 'Floor totals temporarily unavailable'); })
       .finally(() => stats.removeAttribute('data-loading'));

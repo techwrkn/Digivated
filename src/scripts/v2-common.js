@@ -92,7 +92,7 @@ export async function accountData({ refresh = false } = {}) {
       if (walletState) {
         const more = document.createElement('span');
         more.className = 'wall-wallet-more';
-        more.textContent = ' · Top up';
+        more.textContent = 'Top up';
         label.append(more);
       }
     }

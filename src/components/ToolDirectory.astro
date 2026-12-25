@@ -1,0 +1,36 @@
+---
+// The tool directory. With `group` it is one category on its own page; without, all of them.
+import ToolMark from './ToolMark.astro';
+import UiIcon from './UiIcon.astro';
+import { resourceGroups } from '../data/link-resources.mjs';
+const { group = null } = Astro.props;
+const shown = group ? [group] : resourceGroups;
+const parts = link => { const url = new URL(link.href); return { name: url.hostname.replace(/^www\./, ''), path: url.pathname === '/' ? '' : url.pathname.replace(/\/$/, '') }; };
+---
+<div class="rl" data-link-directory data-link-locked={group ? '' : undefined}>
+  <div class="rl-controls">
+    <label class="talk-search"><UiIcon name="search" size={17}/><span class="sr-only">Search resources</span><input data-link-search type="search" placeholder={group ? 'Search this category' : 'Search every tool'} autocomplete="off" enterkeyhint="search"/></label>
+    <div class="rl-sorts" role="group" aria-label="Sort resources">
+      <button type="button" data-rl-sort="top" aria-pressed="true">Most helpful</button>
+      <button type="button" data-rl-sort="az" aria-pressed="false">A–Z</button>
+    </div>
+  </div>
+  <div class="rl-layout">
+    <nav class="rl-cats" aria-label="Resource categories">{resourceGroups.map((item, index) => group
+      ? <a href={`/tools/${item.slug}`} aria-current={item.slug === group.slug ? 'true' : 'false'}><span>{item.title}</span><small>{item.links.length}</small></a>
+      : <button type="button" data-link-category={item.id} aria-current={index === 0 ? 'true' : 'false'}><span>{item.title}</span><small>{item.links.length}</small></button>)}</nav>
+    <div class="rl-content">
+      {!group && <p class="ask-line rl-select"><label for="rl-select">Show me</label> <span class="ask-pick"><select id="rl-select" data-link-select>{resourceGroups.map(item => <option value={item.id}>{item.title}</option>)}</select></span></p>}
+      <p class="rl-status" data-link-status role="status"></p>
+      {shown.map((item, index) => <section class="rl-group" data-link-group={item.id} hidden={!group && index !== 0} aria-labelledby={`links-${item.id}`}>
+        <h2 id={`links-${item.id}`} class={group ? 'sr-only' : undefined}>{item.title}</h2>
+        <ul class="rl-grid">{item.links.map((link, order) => { const p = parts(link); return <li data-link-item data-id={link.id} data-order={order} data-name={p.name} data-cat={item.title} data-link-search-text={`${item.title} ${link.href}`.toLowerCase()}>
+          <a class="rl-card" href={link.href} target="_blank" rel="noopener noreferrer"><ToolMark name={p.name} href={link.href}/><span class="rl-text"><strong>{p.name}</strong>{p.path && <small>{p.path}</small>}</span></a>
+          <button type="button" class="rl-vote" data-vote={link.id} aria-pressed="false" aria-label={`Upvote ${p.name}`}><span data-vote-count></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4.6 19.4 18.2H4.6z"/></svg></button>
+        </li>; })}</ul>
+      </section>)}
+      <p class="rl-empty" data-link-empty hidden>Nothing matches that. Try another word{group ? '' : ' or category'}.</p>
+      {!group && <section class="rl-top" data-rl-top hidden aria-labelledby="rl-top-title"><h2 id="rl-top-title">Makers found these most helpful</h2><ol class="rl-top-list" data-rl-top-list></ol></section>}
+    </div>
+  </div>
+</div>

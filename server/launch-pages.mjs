@@ -59,7 +59,7 @@ export function launchPublic(record, draft = false) {
   return { sponsored:record.promotion?.verified === true, featured:record.status === 'featured', ...(record.plan === 'member' ? { member:true } : record.plan === 'starter' ? { starter:true } : {}), ...(record.submitterRole === 'hunter' ? { hunted:true } : {}), id:record.id, slug:record.slug || pageSlug(record), name:record.name, description:record.description, creator:record.creator, category:projectCategory(record), website:safeUrl(record.url), pricing:record.pricing, date:record.date, publishedAt:record.publishedAt, bio:page.bio || '', logo:draft ? '' : projectDisplayLogo(record), ctaLabel:page.ctaLabel || 'Visit project', ctaUrl:safeUrl(page.ctaUrl || record.url), socialUrl:safeUrl(record.socialUrl), image:record.image ? (draft ? record.image : `/api/project-page?slug=${record.slug}&asset=primary`) : '', alt:page.alt || `${record.name} screenshot`, hasPrimaryScreenshot: Boolean(record.image && page.alt), gallery:(page.gallery || []).map((item,index)=>({alt:item.alt,image:draft?item.image:`/api/project-page?slug=${record.slug}&asset=${index}`})) };
 }
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-// With " · Digivated" the whole title stays under 70 characters, so search results show it in full.
+// With " | Digivated" the whole title stays under 70 characters, so search results show it in full.
 const TITLE_MAX = 58;
 export function launchHeadline(item) {
   const name = String(item?.name || '').replace(/\s+/g, ' ').trim();
@@ -122,7 +122,7 @@ export async function renderLaunch(item, { draft = false, origin = 'https://digi
   const hunted = item.hunted === true;
   const marks = projectMarks(item).map(key => `<span class="launch-mark${key === 'member' || key === 'starter' ? ' is-gold' : ''}">${e(PROJECT_MARK_LABEL[key])}</span>`).join('');
   const draftNotice = draft
-    ? '<p class="launch-draft" role="status">Private draft preview · Only an explicit Publish launch page action makes this public.</p>'
+    ? '<p class="launch-draft" role="status">Private draft preview. Only an explicit Publish launch page action makes this public.</p>'
     : '';
   const vote = draft ? '' : `<button type="button" class="launch-vote" data-like-type="project" data-like-id="${e(item.id)}" data-show-zero aria-pressed="false" aria-label="Upvote this project">${lineIconMarkup('caret', 18)}<span class="launch-vote-label" data-launch-vote-label>Upvote</span><span data-like-count hidden></span></button>`;
   const shareTitle = encodeURIComponent(`${item.name}: ${clipPhrase(item.description, 120)}. Upvote it on Digivated`);
@@ -227,7 +227,7 @@ export async function renderLaunch(item, { draft = false, origin = 'https://digi
         <div class="launch-hero-copy">
           <h1>${e(item.name)}${gold ? `<span class="dg-verified" title="Verified paid launch">${lineIconMarkup('check-seal', 22)}<span class="sr-only">Verified paid launch</span></span>` : ''}</h1>
           <p class="launch-tagline">${e(tagline)}</p>
-          <p class="launch-byline">${hunted ? `Submitted by ${submitter ? `<a href="${e(submitterHref)}">${e(submitter.name)}</a>` : e(creatorName || 'a Digivated member')}` : `By ${maker ? `<a href="${e(makerHref)}">${e(maker.name)}</a>` : e(creatorName)}`}${domain ? `<span aria-hidden="true">·</span><span class="launch-domain">${lineIconMarkup('globe', 14)}${e(domain)}</span>` : ''}</p>
+          <p class="launch-byline">${hunted ? `Submitted by ${submitter ? `<a href="${e(submitterHref)}">${e(submitter.name)}</a>` : e(creatorName || 'a Digivated member')}` : `By ${maker ? `<a href="${e(makerHref)}">${e(maker.name)}</a>` : e(creatorName)}`}${domain ? ` <span class="launch-domain">${lineIconMarkup('globe', 14)}${e(domain)}</span>` : ''}</p>
           <p class="launch-labels"><a class="dg-chip" href="${e(categoryHref)}">${lineIconMarkup('tag', 12)}${e(categoryName)}</a>${projectPricingOptions.includes(item.pricing) ? `<span class="dg-chip">${e(item.pricing)}</span>` : ''}${marks}</p>
         </div>
         ${vote}
@@ -287,7 +287,7 @@ function redirect(res, location) {
 export function makeLaunchHandler(deps = {}) {
   return async (req,res) => {
     cachePrivate(res); res.setHeader('X-Content-Type-Options','nosniff');
-    const fail = (status,message) => {cachePrivate(res);res.statusCode=status;res.setHeader('Content-Type','text/html; charset=utf-8');res.end(`<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>Project unavailable · Digivated</title><main><h1>${message}</h1><p><a href="/">See The Floor</a></p></main></html>`);};
+    const fail = (status,message) => {cachePrivate(res);res.statusCode=status;res.setHeader('Content-Type','text/html; charset=utf-8');res.end(`<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>Project unavailable | Digivated</title><main><h1>${message}</h1><p><a href="/">See The Floor</a></p></main></html>`);};
     try {
       if(req.method!=='GET' && req.method!=='HEAD'){res.setHeader('Allow','GET, HEAD');return fail(405,'Method not allowed.');}
       const url=new URL(req.url,'https://digivated.invalid');

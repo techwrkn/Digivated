@@ -1,51 +1,40 @@
 ---
 import Platform from '../../layouts/Platform.astro';
-import '../../styles/pages/threads.css';
-import ThreadsSidebar from '../../components/ThreadsSidebar.astro';
 import UiIcon from '../../components/UiIcon.astro';
-import { forums, postKinds, THREAD_BODY_MAX, THREAD_TITLE_MAX } from '../../data/forums.mjs';
-const kindIcon = { '': 'comment', ask: 'sparkle', show: 'upload' };
+import Rocket from '../../components/Rocket.astro';
+import { forums, THREAD_BODY_MAX, THREAD_TITLE_MAX } from '../../data/forums.mjs';
 ---
 <Platform rail={false} width="wide" showBreadcrumb={false} title="Start a thread" description="Start a new discussion on Digivated Threads." noindex>
-  <div class="dg-forum dg-forum-secondary" data-threads-page="new">
-    <section class="dg-forum-main" aria-labelledby="dg-new-title">
-      <header class="dg-forum-header">
-        <div class="dg-forum-heading">
-          <div class="dg-forum-titleline">
-            <h1 id="dg-new-title">Start a new thread</h1>
+  <div class="talk talk-page" data-threads-page="new">
+    <a class="talk-back" href="/threads"><UiIcon name="arrow-left" size={17}/><span>Threads</span></a>
+    <h1 class="sr-only">Start a thread</h1>
+    <div class="talk-write">
+      <div data-new-news hidden></div>
+      <div data-new-gate><p class="talk-status">Checking your account…</p></div>
+      <form data-new-thread hidden>
+        <label class="ask-line"><span>Post to</span><span class="ask-pick"><select name="forum" aria-label="Topic">{forums.map(forum => <option value={forum.slug}>{forum.name}</option>)}</select></span></label>
+        <p class="talk-topic-note" data-new-topic-note></p>
+        <label class="talk-field" data-new-name hidden><span>Display name (shown with your posts)</span><input name="displayName" maxlength="40" autocomplete="nickname"/></label>
+        <div class="talk-sheet">
+          <span class="talk-face" data-open-face aria-hidden="true"><Rocket/></span>
+          <div>
+            <label class="sr-only" for="new-title">Title</label>
+            <textarea id="new-title" class="talk-sheet-title" name="title" required minlength="8" maxlength={THREAD_TITLE_MAX} rows="1" placeholder="What do you want to talk about?" data-grow data-one-line></textarea>
+            <label class="sr-only" for="new-body">Details</label>
+            <textarea id="new-body" class="talk-sheet-body" name="body" required minlength="10" maxlength={THREAD_BODY_MAX} rows="6" placeholder="Give people enough context to give a useful answer." data-grow></textarea>
           </div>
-          <p>Pick one topic for your thread.</p>
         </div>
-      </header>
-      <div class="dg-thread-news" data-new-news hidden></div>
-      <div data-new-gate><p class="dg-forum-status">Checking your account…</p></div>
-      <form class="dg-new-thread" data-new-thread hidden>
-        <div class="dg-new-card">
-          <fieldset class="dg-new-forums">
-            <legend>Topic</legend>
-            {forums.map((forum, index) => <label data-topic={forum.slug}><input type="radio" name="forum" value={forum.slug} checked={index === 0}/><span><span class="dg-topic-mark" aria-hidden="true"><UiIcon name={forum.icon} size={15}/></span>{forum.name}<small>{forum.description}</small></span></label>)}
-          </fieldset>
-          <fieldset class="dg-new-kinds">
-            <legend>Style <small>Optional</small></legend>
-            {postKinds.map(kind => <label><input type="radio" name="kind" value={kind.id} checked={kind.id === ''}/><span><UiIcon name={kindIcon[kind.id] || 'comment'} size={15}/>{kind.name}</span></label>)}
-          </fieldset>
+        <input type="hidden" name="newsId" value=""/>
+        <input class="sr-only" name="company" tabindex="-1" autocomplete="off" aria-hidden="true"/>
+        <div class="talk-sheet-foot">
+          <button class="talk-d" type="button" data-new-tidy><Rocket/><span>Let D word it</span></button>
+          <button class="wall-text-btn" type="button" data-new-undo hidden>Put mine back</button>
+          <span class="talk-meters"><i data-count-for="title" title="Title"></i><i data-count-for="body" title="Details"></i></span>
+          <button class="wall-btn wall-primary" type="submit">Post thread</button>
         </div>
-        <div class="dg-new-card">
-          <label class="dg-new-field" data-new-name hidden><span>Display name <small>Shown with your posts</small></span><input name="displayName" maxlength="40" autocomplete="nickname"/></label>
-          <label class="dg-new-field"><span>Title <small data-count-for="title">0 / {THREAD_TITLE_MAX}</small></span><input name="title" required minlength="8" maxlength={THREAD_TITLE_MAX} placeholder="What do you want to talk about?"/></label>
-          <label class="dg-new-field"><span>Details <small data-count-for="body">0 / {THREAD_BODY_MAX}</small></span><textarea name="body" required minlength="10" maxlength={THREAD_BODY_MAX} rows="9" placeholder="Give people enough context to give a useful answer."></textarea></label>
-          <input type="hidden" name="newsId" value=""/>
-          <script is:inline>
-            const newsId = new URLSearchParams(location.search).get('news') || '';
-            if (/^[a-f0-9]{24}$/.test(newsId)) document.currentScript.previousElementSibling.value = newsId;
-          </script>
-          <input class="sr-only" name="company" tabindex="-1" autocomplete="off" aria-hidden="true"/>
-        </div>
-        <div class="dg-new-actions"><a class="dg-btn" href="/threads">Cancel</a><button class="dg-btn dg-btn-primary" type="submit">Post thread<UiIcon name="arrow" size={16}/></button></div>
-        <p class="dg-forum-status" data-new-status role="status"></p>
+        <p class="talk-status" data-new-status role="status"></p>
       </form>
-    </section>
-    <ThreadsSidebar active=""/>
+    </div>
   </div>
   <script>import '../../scripts/threads.js';</script>
 </Platform>

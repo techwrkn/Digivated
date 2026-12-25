@@ -44,7 +44,7 @@ if(form){
   $('login-password-hint').hidden=mode!=='signup';$('login-terms').hidden=mode!=='signup';
   $('login-switch').firstChild.textContent=c.switchText;$('login-switch-button').textContent=c.switchAction;
   password.autocomplete=mode==='signin'?'current-password':'new-password';password.minLength=mode==='signin'?1:10;
-  document.title=(mode==='signin'?'Log in':'Create account')+' · Digivated';
+  document.title=(mode==='signin'?'Log in':'Create account')+' | Digivated';
   if(unavailable)say(unavailable,'error');else say('');
  };
  const setMode=value=>{if(busy)return;hideCode();mode=value;render();const url=new URL(location.href);if(mode==='signup')url.searchParams.set('mode','signup');else url.searchParams.delete('mode');history.replaceState(null,'',url);};

@@ -1,3 +1,4 @@
+import { postItem } from './creator-posts.js';
 import {profileEditor} from './profile-editor.js';
 import {profileAssist} from './profile-assist.js';
 import { humanError } from '../lib/human-error.mjs';
@@ -5,6 +6,9 @@ import {accountSession} from './account-session.js';
 import {paintMakerBadges} from './maker-badges-view.js';
 import {brandFor,brandSvg} from '../lib/social-brands.mjs';
 import {iconStrokes} from '../lib/card-icons.mjs';
+import {wantsLine} from '../lib/reasons.mjs';
+import {channelsOf,reachOut} from './reach-out.js';
+import {ratingMarks,reviewItem} from './rating.js';
 function showAvatar(container, image) {
   const initial = container.textContent;
   image.addEventListener('error', () => {
@@ -29,13 +33,7 @@ const creatorProfilePath=()=>{const path=document.querySelector('[data-creator-p
 const safeUrl=value=>{try{const url=new URL(value);return ['https:','http:'].includes(url.protocol)?url.href:null;}catch{return null;}};
 const actionStatus=document.getElementById('creator-action-status');
 // Timeline helpers: short post ages ("5m", "3h", "2d", then "Nov 25") and plain line icons.
-const postAge=time=>{if(!Number.isFinite(time))return '';const seconds=Math.max(0,(Date.now()-time)/1000);if(seconds<60)return 'now';if(seconds<3600)return Math.floor(seconds/60)+'m';if(seconds<86400)return Math.floor(seconds/3600)+'h';if(seconds<604800)return Math.floor(seconds/86400)+'d';const date=new Date(time);return date.toLocaleDateString('en-US',{month:'short',day:'numeric',...(date.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{})});};
 const postIcon=path=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">${path}</svg>`;
-const postIcons={
- like:postIcon('<path d="M12 20s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 10c0 5.65-7 10-7 10Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>'),
- save:postIcon('<path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>'),
- share:postIcon('<path d="M12 15V4m0 0L8 8m4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'),
-};
 // Share profile: the phone's share sheet where there is one, otherwise copy the link. The button itself
 // confirms ("Link copied") so it is obvious it worked, and there is always a fallback that works.
 {
@@ -62,15 +60,13 @@ else (async()=>{
  const auth=await accountSession({optional:true}).catch(()=>null),headers=auth?.state==='signed-in'?{Authorization:`Bearer ${auth.session.access_token}`}:{},response=await fetch('/api/creator-profile?id='+encodeURIComponent(id),{headers,cache:'no-store'}),data=await response.json();
  if(response.ok&&/^[a-f0-9-]{36}$/i.test(String(data.movedTo||''))){location.replace('/creator?id='+data.movedTo);return;}
  if(!response.ok){if(response.status===404&&!document.querySelector('meta[name="robots"]')){const meta=document.createElement('meta');meta.name='robots';meta.content='noindex,follow';document.head.append(meta);}
-  if(response.status===404&&auth?.state==='signed-in'&&auth.session?.user?.id===id){const setup=document.createElement('a');setup.href='/dashboard?tab=profile';setup.textContent='Set up your profile →';status.replaceChildren(document.createTextNode('Your public profile isn’t set up yet. '),setup);return;}
+  if(response.status===404&&auth?.state==='signed-in'&&auth.session?.user?.id===id){const setup=document.createElement('a');setup.href='/dashboard?tab=profile';setup.textContent='Set up your profile';status.replaceChildren(document.createTextNode('Your public profile isn’t set up yet. '),setup);return;}
   throw Error(data.error||'This profile could not be found.');}
  const {profile}=data;
- let products=[];
- try{const wall=await fetch('/api/wall?view=maker&id='+encodeURIComponent(id),{cache:'no-store',signal:AbortSignal.timeout(8000)});if(wall.ok)products=(await wall.json()).listings||[];}catch{/* The profile still shows without the products. */}
+ let products=[],reviews=[];
+ try{const wall=await fetch('/api/wall?view=maker&id='+encodeURIComponent(id),{cache:'no-store',signal:AbortSignal.timeout(8000)});if(wall.ok){const made=await wall.json();products=made.listings||[];reviews=Array.isArray(made.reviews)?made.reviews:[];}}catch{/* The profile still shows without the products. */}
  // Profile details: headline, location, joined date, extra links, skills, open to, building, stats.
  const text=(id,value)=>{const node=document.getElementById(id);if(!node)return;const target=node.querySelector('span')||node;target.textContent=value||'';node.hidden=!value;};
- const chipList=(id,items,labels={})=>{const box=document.getElementById(id);if(!box)return 0;box.replaceChildren(...items.map(item=>Object.assign(document.createElement('span'),{textContent:labels[item]||item})));return items.length;};
- const openLabels={feedback:'Feedback','beta-testers':'Beta testers',collaborators:'Collaborators',work:'New work'};
  const showCard=(id,on)=>{const card=document.getElementById(id);if(card)card.hidden=!on;return on;};
  // Links read like a social profile: the site's own address, or the @handle for social accounts.
  const linkLabel=(field,href)=>{try{const url=new URL(href),host=url.hostname.replace(/^www\./,''),first=url.pathname.split('/').filter(Boolean)[0]||'';
@@ -82,14 +78,15 @@ else (async()=>{
  const linkWords={website:'Website',social:'Social',github:'GitHub',linkedin:'LinkedIn',email:'Email'};
  // Everything the owner can change is painted here, so saving from Edit profile updates the page in place.
  const paintProfile=p=>{
-  document.title=p.name+' · Digivated';const summary=(p.bio||`Projects and posts by ${p.name} on Digivated.`).replace(/\s+/g,' ').slice(0,180);for(const selector of ['meta[name="description"]','meta[property="og:description"]','meta[name="twitter:description"]']){const node=document.querySelector(selector);if(node)node.setAttribute('content',summary);}for(const selector of ['meta[property="og:title"]','meta[name="twitter:title"]']){const node=document.querySelector(selector);if(node)node.setAttribute('content',p.name+' · Digivated');}
+  document.title=p.name+' | Digivated';const summary=(p.bio||`Projects and posts by ${p.name} on Digivated.`).replace(/\s+/g,' ').slice(0,180);for(const selector of ['meta[name="description"]','meta[property="og:description"]','meta[name="twitter:description"]']){const node=document.querySelector(selector);if(node)node.setAttribute('content',summary);}for(const selector of ['meta[property="og:title"]','meta[name="twitter:title"]']){const node=document.querySelector(selector);if(node)node.setAttribute('content',p.name+' | Digivated');}
   document.getElementById('creator-title').textContent=p.name;const avatar=document.getElementById('creator-avatar');avatar.textContent=p.name.slice(0,1).toUpperCase();if(p.logoUrl){const image=document.createElement('img');image.src=p.logoUrl;image.alt='';showAvatar(avatar,image);}document.getElementById('creator-bio').textContent=p.bio||'Building and sharing on Digivated.';
   text('creator-handle',p.handle?'@'+p.handle:'');
   text('creator-headline',p.headline);
   text('creator-location',p.location);
-  const details=[showCard('creator-skills-card',chipList('creator-skills',Array.isArray(p.skills)?p.skills:[])>0),showCard('creator-opento-card',chipList('creator-opento',Array.isArray(p.openTo)?p.openTo:[],openLabels)>0),showCard('creator-building-card',!!p.building)];
-  document.getElementById('creator-building').textContent=p.building||'';
-  const detailBox=document.getElementById('creator-details');if(detailBox)detailBox.hidden=!details.some(Boolean);
+  const words=(id,value)=>{document.getElementById(id).textContent=value;showCard(id+'-card',!!value);};
+  words('creator-opento',wantsLine(p.openTo));
+  words('creator-building',p.building||'');
+  words('creator-skills',(Array.isArray(p.skills)?p.skills:[]).join(', '));
   const source=document.getElementById('creator-social');
   source.parentElement.querySelectorAll('[data-network]').forEach(node=>node.remove());
   for(const value of p.socialLinks||[]){
@@ -102,7 +99,7 @@ else (async()=>{
    link.href=href;
    link.querySelector('[data-link-label]').textContent=brand.name;
    link.querySelector('[data-link-icon]').innerHTML=linkIconSvg('social',href);
-   link.setAttribute('aria-label',brand.name+' · '+linkLabel('social',href)+' (opens a new tab)');
+   link.setAttribute('aria-label',brand.name+': '+linkLabel('social',href)+' (opens a new tab)');
    source.parentElement.append(link);
   }
   for(const [field,value] of [['website',p.website],['social',p.social],['github',p.github],['linkedin',p.linkedin],['email',p.email]]){
@@ -112,24 +109,31 @@ else (async()=>{
     const brand=field==='email'?null:brandFor(href);link.setAttribute('aria-label',field==='email'?`Email ${p.name}`:`${brand?brand.name:'Website'}: ${words||linkWords[field]} (opens a new tab)`);}
    else{link.removeAttribute('href');link.removeAttribute('aria-label');if(label)label.textContent=linkWords[field];if(icon)icon.innerHTML='';}
   }
+  showCard('creator-links-card',!!source.parentElement.querySelector('a:not([hidden])'));
  };
  paintProfile(profile);
  const canonical=document.querySelector('link[rel="canonical"]');if(canonical)canonical.href=creatorProfilePath().replace(location.origin,'https://digivated.com');
  const recognition = document.getElementById('creator-reputation');
  if (profile.reputation) {
    const { emblem, status, label } = profile.reputation;
-   recognition.textContent = `${emblem} ${status}${label ? ` · ${label}` : ''}`;
+   recognition.textContent = `${emblem} ${status}${label ? `, ${label}` : ''}`;
    recognition.hidden = false;
  }
- const joined=Date.parse(profile.joinedAt);text('creator-joined',Number.isFinite(joined)?'Joined '+new Date(joined).toLocaleDateString('en-US',{month:'long',year:'numeric'}):'');
+ const joined=Date.parse(profile.joinedAt);text('creator-joined',Number.isFinite(joined)?new Date(joined).toLocaleDateString('en-US',{month:'long',year:'numeric'}):'');
  const stat=(id,value)=>{const node=document.getElementById(id);if(node)node.textContent=new Intl.NumberFormat('en-US',{notation:'compact'}).format(Number(value)||0);};
  stat('creator-stat-projects',products.length);
  // Automatic profiles made from a launch invite the real maker to take them over.
  const claim=document.getElementById('creator-claim');if(claim)claim.hidden=!data.claimable;
- // Maker / Browser label next to the name.
- const rolePill=document.getElementById('creator-role');
- if(rolePill){const role=profile.role==='browser'?'browser':'maker';rolePill.textContent=role==='browser'?'Browser':'Maker';rolePill.dataset.role=role;rolePill.title=role==='browser'?'Explores launches, gives feedback and joins discussions':'Builds and launches projects on Digivated';rolePill.hidden=false;}
- paintMakerBadges(document.querySelector('.creator-name-row'), data.badges);
+ // What they do here, in words beside the handle.
+ const role=document.getElementById('creator-role');
+ role.textContent=profile.role==='browser'?'Early adopter':'Maker';role.hidden=false;
+ // One average across everything they have on The Floor.
+ const rated=products.filter(product=>Number(product.rating_count)>0),ratings=rated.reduce((sum,product)=>sum+Number(product.rating_count),0);
+ if(ratings){const box=document.getElementById('creator-rating'),average=rated.reduce((sum,product)=>sum+Number(product.rating_avg)*Number(product.rating_count),0)/ratings;box.querySelector('dd').textContent=average.toFixed(1);box.querySelector('dt').textContent=`Rating from ${ratings} ${ratings===1?'review':'reviews'}`;box.hidden=false;}
+ // Get in touch: only when they shared a way to be reached.
+ const reach=document.getElementById('creator-reach');
+ if(!data.ownProfile&&channelsOf(profile).length){reach.hidden=false;reach.onclick=()=>reachOut({...profile,id,product:products.find(product=>!product.queued)?.name||''},{profile});}
+ paintMakerBadges(document.querySelector('.creator-byline'), data.badges);
  const compact=count=>new Intl.NumberFormat('en-US',{notation:'compact'}).format(Math.max(0,Number(count)||0));
  const followerCount=document.getElementById('creator-followers'),followingCount=document.getElementById('creator-stat-following');
  let followers=Number(data.followers)||0,followingTotal=Number(data.followingCount)||0;
@@ -236,10 +240,10 @@ else (async()=>{
  const personRow=person=>{const item=document.createElement('li'),link=document.createElement('a'),avatar=document.createElement('span'),copy=document.createElement('span'),name=document.createElement('strong'),meta=document.createElement('span');
   link.className='creator-person';link.href='/creator?id='+encodeURIComponent(person.id);avatar.className='creator-person-avatar';avatar.textContent=(person.name||'M').slice(0,1).toUpperCase();
   if(person.logoUrl){const image=document.createElement('img');image.src=person.logoUrl;image.alt='';image.loading='lazy';showAvatar(avatar,image);}
-  copy.className='creator-person-copy';name.append(Object.assign(document.createElement('span'),{className:'creator-person-name',textContent:person.name}));const tag=document.createElement('span');tag.className='creator-role-pill';tag.dataset.role=person.role==='browser'?'browser':'maker';tag.textContent=person.role==='browser'?'Browser':'Maker';name.append(tag);
+  copy.className='creator-person-copy';name.append(Object.assign(document.createElement('span'),{className:'creator-person-name',textContent:person.name}));
   meta.className='creator-person-headline';meta.textContent=person.headline||(person.role==='browser'?'Exploring launches on Digivated':'Building on Digivated');copy.append(name,meta);link.append(avatar,copy);item.append(link);
   if(person.self){const you=document.createElement('span');you.className='creator-person-you';you.textContent='You';item.append(you);}
-  else{const button=document.createElement('button');button.type='button';button.className='creator-person-follow';let on=!!person.following;paintFollow(button,on);button.setAttribute('aria-label',`${on?'Unfollow':'Follow'} ${person.name}`);
+  else{const button=document.createElement('button');button.type='button';button.className='creator-person-follow wall-btn';let on=!!person.following;paintFollow(button,on);button.setAttribute('aria-label',`${on?'Unfollow':'Follow'} ${person.name}`);
    button.onclick=async()=>{if(auth?.state!=='signed-in')return signIn();button.disabled=true;try{const reply=await setFollow(person.id,!on);on=!!reply.following;paintFollow(button,on);button.setAttribute('aria-label',`${on?'Unfollow':'Follow'} ${person.name}`);
     if(data.ownProfile){followingTotal=Math.max(0,followingTotal+(on?1:-1));followingCount.textContent=compact(followingTotal);}
     if(person.id===id&&!data.ownProfile){following=on;paintFollow(follow,on);followers=Number(reply.followers)||0;followerCount.textContent=compact(followers);}
@@ -261,10 +265,9 @@ else (async()=>{
   dialog.querySelector('[data-close-connections]').onclick=()=>dialog.close?.();
   dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close?.();});}
  const postList=document.getElementById('creator-posts');
- let projectsShown = false;
+ let shown = 'posts';
  let postsStatus = 'Loading posts…';
  status.textContent = postsStatus;
- const projectTitle = document.getElementById('creator-projects-title');
  const list=document.getElementById('creator-projects');
  // The maker's products on The Floor: rank, points and a link to each product page.
  for(const product of products){const slug=String(product.slug||'');if(!/^[a-z0-9][a-z0-9-]{0,79}$/.test(slug))continue;
@@ -275,21 +278,25 @@ else (async()=>{
  const copy=document.createElement('span');copy.className='creator-project-copy';const title=document.createElement('h3');title.textContent=product.name;const tagline=document.createElement('p');tagline.textContent=product.tagline||'';copy.append(title,tagline);
  const score=document.createElement('span');score.className='creator-wall-score';
  if(product.queued)score.textContent='Queued';else{const rank=document.createElement('b');rank.textContent=Number.isInteger(product.rank)?'#'+product.rank:'—';const points=document.createElement('small');points.textContent=new Intl.NumberFormat('en-US').format(Number(product.total_points)||0)+' pts';score.append(rank,points);}
- link.append(logo,copy,score);article.append(link);list.append(article);}
+ link.append(logo,copy,score);article.append(link);if(Number(product.rating_count)>0)copy.append(ratingMarks(product.rating_avg,`${Number(product.rating_avg).toFixed(1)} from ${product.rating_count} ${product.rating_count===1?'review':'reviews'}`));list.append(article);}
+ const reviewList=document.getElementById('creator-reviews');
+ reviewList.replaceChildren(...reviews.map(review=>reviewItem(review,{product:true})));
  const tabs = [...document.querySelectorAll('[data-profile-tab]')];
  for (const tab of tabs) {
    tab.addEventListener('click', () => {
-     projectsShown = tab.dataset.profileTab === 'projects';
+     shown = tab.dataset.profileTab;
      for (const item of tabs) {
        item.classList.toggle('active', item === tab);
        item.setAttribute('aria-pressed', String(item === tab));
      }
-     postList.hidden = projectsShown;
-     list.hidden = !projectsShown;
-     projectTitle.hidden = !projectsShown || !products.length;
-     status.textContent = projectsShown
+     postList.hidden = shown !== 'posts';
+     list.hidden = shown !== 'projects';
+     reviewList.hidden = shown !== 'reviews';
+     status.textContent = shown === 'projects'
        ? (products.length ? `${products.length} product${products.length === 1 ? '' : 's'} on The Floor` : 'No products on The Floor yet.')
-       : postsStatus;
+       : shown === 'reviews'
+         ? (reviews.length ? `${reviews.length} ${reviews.length === 1 ? 'review' : 'reviews'} from verified makers` : products.length ? 'No reviews yet. Try one of their products, then tell them what worked.' : 'No reviews yet.')
+         : postsStatus;
    });
    tab.disabled = false;
  }
@@ -297,17 +304,20 @@ else (async()=>{
  if (products.length) tabs.find(tab => tab.dataset.profileTab === 'projects')?.click();
 
  try{const postResponse=await fetch('/api/creator-profile?action=posts&author='+encodeURIComponent(id),{headers,cache:'no-store'}),postData=await postResponse.json();if(!postResponse.ok)throw Error('Posts are temporarily unavailable.');
- postsStatus=postData.posts.length?`${postData.posts.length} recent posts`:'No posts yet.';{const node=document.getElementById('creator-stat-posts');if(node)node.textContent=String(postData.posts.length);}for(const post of postData.posts){const article=document.createElement('article'),heading=document.createElement('strong'),time=document.createElement('time'),body=document.createElement('p');article.className='creator-post';article.id='post-'+post.id;heading.textContent=profile.name;time.dateTime=post.createdAt;const posted=Date.parse(post.createdAt);time.textContent=postAge(posted);if(Number.isFinite(posted))time.title=new Date(posted).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'});body.textContent=post.body;
- const face=document.createElement('span');face.className='creator-post-avatar';face.setAttribute('aria-hidden','true');face.textContent=profile.name.slice(0,1).toUpperCase();if(profile.logoUrl){const image=document.createElement('img');image.src=profile.logoUrl;image.alt='';image.loading='lazy';showAvatar(face,image);}
- const main=document.createElement('div');main.className='creator-post-main';const head=document.createElement('div');head.className='creator-post-head';const dot=document.createElement('span');dot.className='creator-post-dot';dot.setAttribute('aria-hidden','true');dot.textContent='·';head.append(heading,dot,time);main.append(head,body);article.append(face,main);
- if(post.media?.url){const media=post.media.type.startsWith('video/')?document.createElement('video'):document.createElement('img');media.src=post.media.url;media.className='creator-post-media';if(media.tagName==='VIDEO'){media.controls=true;media.preload='none';media.playsInline=true;}else{media.alt='Media shared with this post';media.loading='lazy';}main.append(media);}
- const actions=document.createElement('div');actions.className='creator-post-actions';
- for(const kind of ['like','save']){const button=document.createElement('button');button.type='button';button.dataset.postAction=kind;let active=!!post[kind==='like'?'liked':'saved'];const label=()=>kind==='like'?`${active?'Liked':'Like'}${post.likes?' · '+post.likes:''}`:active?'Saved':'Save';const paint=()=>{button.innerHTML=postIcons[kind];const text=document.createElement('span');text.textContent=label();button.append(text);};paint();button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));button.onclick=async()=>{if(auth?.state!=='signed-in'){location.href='/login?next='+encodeURIComponent(location.pathname+location.search);return;}button.disabled=true;try{const response=await fetch('/api/creator-profile?action=react',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({id:post.id,kind})}),result=await response.json();if(!response.ok)throw Error(result.error||'Could not update this post.');active=!!result.active;if(kind==='like')post.likes=result.likes;paint();button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));}catch(error){actionStatus.textContent=humanError(error);}finally{button.disabled=false;}};actions.append(button);}
- const share=document.createElement('button');share.type='button';share.dataset.postAction='share';share.innerHTML=postIcons.share;share.append(Object.assign(document.createElement('span'),{textContent:'Share'}));share.onclick=async()=>{const url=new URL(location.href);url.hash=article.id;try{await navigator.clipboard.writeText(url.href);actionStatus.textContent='Post link copied.';}catch{actionStatus.textContent='Copy this link: '+url.href;}};actions.append(share);
- // Your own profile: a Delete button that asks once more before removing the post.
- if(data.ownProfile){const remove=document.createElement('button');remove.type='button';remove.className='creator-post-delete';remove.textContent='Delete';let armed=null;remove.onclick=async()=>{if(!armed){remove.textContent='Tap again to delete';remove.classList.add('is-armed');armed=setTimeout(()=>{armed=null;remove.textContent='Delete';remove.classList.remove('is-armed');},4000);return;}clearTimeout(armed);armed=null;remove.disabled=true;remove.textContent='Deleting…';try{const result=await fetch('/api/creator-profile?action=delete-post',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({id:post.id})}),reply=await result.json().catch(()=>({}));if(!result.ok)throw Error(reply.error||'This post could not be deleted.');article.remove();const left=postList.querySelectorAll('.creator-post').length;postsStatus=left?`${left} recent posts`:'No posts yet.';status.textContent=postsStatus;const count=document.getElementById('creator-stat-posts');if(count)count.textContent=String(left);actionStatus.textContent='Post deleted.';}catch(error){remove.disabled=false;remove.textContent='Delete';remove.classList.remove('is-armed');actionStatus.textContent=humanError(error);}};actions.append(remove);}
- main.append(actions);postList.append(article);}}catch{postsStatus='Posts are temporarily unavailable.';}
- if (!projectsShown) {
+ postsStatus=postData.posts.length?`${postData.posts.length} recent posts`:'No posts yet.';
+ const count=document.getElementById('creator-stat-posts');
+ if(count)count.textContent=String(postData.posts.length);
+ const send=async(action,body)=>{
+   const response=await fetch('/api/creator-profile?action='+action,{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(body)}),result=await response.json().catch(()=>({}));
+   if(!response.ok)throw Error(result.error||(action==='react'?'Could not update this post.':'This post could not be deleted.'));
+   return result;
+ };
+ const context={profile,own:data.ownProfile,send,say:message=>{actionStatus.textContent=message;},
+   signIn(){if(auth?.state==='signed-in')return false;location.href='/login?next='+encodeURIComponent(location.pathname+location.search);return true;},
+   onDelete(){const left=postList.querySelectorAll('.creator-post').length;postsStatus=left?`${left} recent posts`:'No posts yet.';status.textContent=postsStatus;if(count)count.textContent=String(left);}};
+ postList.append(...postData.posts.map(post=>postItem(post,context)));
+ }catch{postsStatus='Posts are temporarily unavailable.';}
+ if (shown === 'posts') {
    status.textContent = postsStatus;
    if (location.hash.startsWith('#post-')) document.getElementById(location.hash.slice(1))?.scrollIntoView();
  }

@@ -5,4 +5,10 @@
 @import '../floor/floor.css';
 @import '../floor/pages.css';
 @import '../floor/rooms.css';
+@import '../floor/meet.css';
+@import '../floor/talk.css';
+@import '../floor/press.css';
+@import '../floor/kit.css';
+@import '../floor/read.css';
+@import '../floor/desk.css';
 @import '../floor/motion.css';

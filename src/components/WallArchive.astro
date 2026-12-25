@@ -5,13 +5,15 @@ const { noindex = false } = Astro.props;
 ---
 <Wall title="Daily Archive of final Floor standings" section="archive" canonicalPath="/daily" noindex={noindex}
   description="Every day’s Today LIVE leaderboard on The Floor, frozen at midnight UTC. See which indie products earned the most points on any date.">
-  <PageHead title="Daily Archive">Every day’s Today LIVE leaderboard, frozen at midnight UTC.
-    <form slot="actions" class="wall-day-pick" data-archive-form><label for="archive-date">Jump to a day</label><input id="archive-date" type="date" required/></form>
+  <PageHead title="Daily Archive">How each day finished on The Floor, frozen at midnight UTC.
+    <form slot="actions" class="race-pick" data-archive-form><label for="archive-date">Jump to a day</label><input id="archive-date" type="date" required/></form>
   </PageHead>
-  <div data-archive>
-    <nav class="wall-days" aria-label="Recent days" data-archive-days></nav>
-    <p class="wall-note" data-archive-status role="status">Loading the archive…</p>
+  <div class="race" data-archive>
+    <nav class="race-days" aria-label="Recent days" data-archive-days></nav>
+    <h2 class="race-title" data-archive-title hidden></h2>
+    <p class="race-note" data-archive-status role="status">Loading the archive…</p>
     <div data-archive-results></div>
+    <p class="race-next"><b>Today is still open.</b> <a href="/">See who’s ahead right now</a></p>
   </div>
   <script>import '../scripts/v2-archive.js';</script>
 </Wall>

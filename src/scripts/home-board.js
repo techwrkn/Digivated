@@ -127,7 +127,7 @@ function row(p, key, pool) {
     ? `${liked(p) ? 'Remove upvote for' : 'Upvote'} ${p.name}. Counts are hidden until ${localTime(state.fair.endsAt)}`
     : `${liked(p) ? 'Remove upvote for' : 'Upvote'} ${p.name}, ${votes} upvote${votes === 1 ? '' : 's'}${period === 'weekly' ? ' this week' : ''}`);
   if (pendingVotes.has(p.id)) vote.setAttribute('aria-busy', 'true');
-  vote.append(svg('caret', 16, 'ic dg-vote-caret'), el('strong', fresh ? '·' : String(votes)));
+  vote.append(svg('caret', 16, 'ic dg-vote-caret'), el('strong', fresh ? '–' : String(votes)));
   vote.addEventListener('click', () => toggleVote(p, vote, li));
   actions.append(vote);
   li.append(art, main, actions);
@@ -242,12 +242,12 @@ function sectionNote(key, items) {
     if (!Number.isFinite(Date.parse(items[0].launchAt))) return [];
     const date = el('time', freeLaunchDay(items[0].launchAt));
     date.dateTime = items[0].launchAt;
-    return [date, ' · 9:00 AM Eastern'];
+    return [date, ' at 9:00 AM Eastern'];
   }
   const bounds = launchBounds(key);
   const dates = `${shortDate(bounds.start)} – ${shortDate(bounds.end - 86_400_000)}`;
   if (key === 'current' && state.fair.active) {
-    return [`${dates} · launches rotate hourly. Upvote counts appear ${localTime(state.fair.endsAt)}.`];
+    return [`${dates}. Launches rotate hourly. Upvote counts appear ${localTime(state.fair.endsAt)}.`];
   }
   return [dates];
 }

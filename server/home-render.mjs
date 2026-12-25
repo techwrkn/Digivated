@@ -87,7 +87,7 @@ export function renderRow(p, key, { fair = false, now = Date.now(), eager = fals
   const visitUrl = outbound(p.url);
   const visit = visitUrl ? `<a class="dg-visit" href="${esc(visitUrl)}"${projectLinkAttrs()} data-visit-project="${esc(p.id)}" data-visit-name="${name}"${local(p.image) ? ` data-visit-image="${esc(local(p.image))}"` : ''} aria-label="Visit ${name} (opens in a new tab)" title="Visit ${domain ? esc(domain) : name}"><span class="dg-visit-label">Visit</span><span class="sr-only" style="${SR_STYLE}"> ${name}</span>${lineIconMarkup('external', 17, 'ic dg-visit-arrow')}</a>` : '';
   const voteLabel = fresh ? `Upvote ${name}. Counts are hidden during the first 24 hours` : `Upvote ${name}, ${votes} upvote${votes === 1 ? '' : 's'}${period === 'weekly' ? ' this week' : ''}`;
-  const vote = `<button type="button" class="dg-vote${fresh ? ' is-hidden-count' : ''}" aria-pressed="false" aria-label="${voteLabel}">${lineIconMarkup('caret', 16, 'ic dg-vote-caret')}<strong>${fresh ? '·' : votes}</strong></button>`;
+  const vote = `<button type="button" class="dg-vote${fresh ? ' is-hidden-count' : ''}" aria-pressed="false" aria-label="${voteLabel}">${lineIconMarkup('caret', 16, 'ic dg-vote-caret')}<strong>${fresh ? '–' : votes}</strong></button>`;
   const title = `<h3><a href="${esc(page)}">${name}</a>${gold ? VERIFIED : ''}${projectMarks(p).map(mark => MARK[mark] || '').join('')}${lift ? `<span class="dg-badge dg-badge-boost" title="+${lift} from ${esc(p.boost)} feedback points this week">⚡ Boosted</span>` : ''}</h3>`;
   return `<li class="dg-row dg-project-tile${gold ? ' is-gold' : ''}" data-launch-id="${esc(p.id)}" data-project data-project-name="${name}"><a class="dg-logo-link" href="${esc(page)}" tabindex="-1" aria-hidden="true">${logo(p, eager)}</a><div class="dg-main">${title}<p class="dg-tagline">${esc(excerpt(p.description))}</p><p class="dg-meta">${meta.join('')}</p></div><div class="dg-actions">${visit}${vote}</div></li>`;
 }
@@ -123,7 +123,7 @@ function sectionNote(key, { fair, now }) {
   if (key === 'archive') return '';
   const bounds = launchBounds(key, now);
   const dates = `${shortDate(bounds.start)} – ${shortDate(bounds.end - 86_400_000)}`;
-  return key === 'current' && fair ? `${dates} · launches rotate hourly. Upvote counts appear after the first 24 hours.` : dates;
+  return key === 'current' && fair ? `${dates}. Launches rotate hourly. Upvote counts appear after the first 24 hours.` : dates;
 }
 
 // Replace only the loading placeholders inside each board section. Anything that does not

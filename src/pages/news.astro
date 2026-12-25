@@ -1,35 +1,27 @@
 ---
 import Platform from '../layouts/Platform.astro';
-import '../styles/pages/news.css';
 import UiIcon from '../components/UiIcon.astro';
-import { NEWS_CATEGORIES, NEWS_CATEGORY_ICONS } from '../lib/news-story.mjs';
+import { NEWS_CATEGORIES } from '../lib/news-story.mjs';
 const newsFilters = ['indie-building', 'all', 'ai-tech', 'markets', 'security'] as const;
 ---
 <Platform showBreadcrumb={false} rail={false} width="wide" title="Indie building, AI, tech and markets news" description="Source-linked news on indie building, product discovery, AI, technology, markets and security, with original publication times." canonicalPath="/news">
-  <section class="news-page" data-news-page aria-labelledby="news-title">
-    <header class="news-masthead">
-      <div class="press-brand">
-        <h1 id="news-title">News</h1>
-      </div>
-      <div class="press-edition"><time data-edition-date></time></div>
-      <div class="news-check"><p class="news-updated" data-news-updated role="status" hidden></p><a class="news-rss" href="/news/feed.xml">RSS</a><button type="button" class="news-refresh" data-news-refresh aria-label="Refresh news"><span>Refresh</span></button></div>
+  <section class="news-page press" data-news-page aria-labelledby="news-title">
+    <header class="wall-page-title">
+      <div><h1 id="news-title">News</h1><p><time data-edition-date></time></p></div>
+      <div class="wall-head-actions press-check"><p class="news-updated" data-news-updated role="status" hidden></p><button type="button" class="news-refresh" data-news-refresh aria-label="Refresh news"><span>Refresh</span></button><a class="news-rss" href="/news/feed.xml">RSS</a></div>
     </header>
     <p class="news-status" data-news-paused hidden>Source checks are paused.</p>
     <p class="news-access-status" data-news-access-status role="status">Loading stories…</p>
     <nav class="news-toolbar" hidden aria-label="Browse News">
       <div class="news-filters" role="group" aria-label="Filter news by category">
-        {newsFilters.map(category => (
-          <button type="button" data-news-category={category} aria-pressed={category === 'all'}>
-            <UiIcon name={category === 'all' ? 'clock' : NEWS_CATEGORY_ICONS[category]} size={16}/>
-            <span>{category === 'all' ? 'Latest' : NEWS_CATEGORIES[category]}</span>
-          </button>
-        ))}
+        {newsFilters.map(category => <button type="button" data-news-category={category} aria-pressed={category === 'all'}><span>{category === 'all' ? 'Latest' : NEWS_CATEGORIES[category]}</span></button>)}
       </div>
-      <label class="news-search"><UiIcon name="search" size={17}/><span class="sr-only">Search news</span><input data-news-search type="search" maxlength="120" placeholder="Search news" autocomplete="off"/></label>
+      <label class="news-search talk-search"><UiIcon name="search" size={17}/><span class="sr-only">Search news</span><input data-news-search type="search" maxlength="120" placeholder="Search news" autocomplete="off"/></label>
     </nav>
     <div class="news-layout" hidden>
       <div class="news-editorial">
-        <section class="news-latest" data-section-reveal aria-labelledby="news-latest-title">
+        <section class="news-lead" data-news-feature aria-label="Top story" hidden></section>
+        <section class="news-latest" aria-labelledby="news-latest-title">
           <header class="news-section-heading"><h2 id="news-latest-title" data-news-latest-title tabindex="-1">Latest</h2>
             <div class="press-mode" role="group" aria-label="Feed layout" hidden>
               <button type="button" data-mode="briefing" aria-pressed="true">Briefing</button>
@@ -38,29 +30,29 @@ const newsFilters = ['indie-building', 'all', 'ai-tech', 'markets', 'security'] 
           </header>
           <p class="news-results" data-news-results hidden role="status"></p>
           <p class="news-status" data-news-status role="status">Loading the latest stories…</p>
-          <section class="news-lead" data-news-feature aria-label="Top story" hidden></section>
           <div class="news-feed" data-news-feed aria-busy="true"></div>
-          <button class="news-more" data-news-more type="button" hidden>Load older stories</button>
+          <button class="news-more wall-btn" data-news-more type="button" hidden>Load older stories</button>
           <p class="news-status news-more-status" data-news-more-status role="status" hidden></p>
           <a class="news-top" data-news-top href="#news-title" hidden>Back to top</a>
         </section>
+        <aside class="news-sidebar" aria-label="News overview" data-news-sidebar>
+          <section class="press-mix" aria-labelledby="press-mix-title" hidden>
+            <h2 id="press-mix-title">In this feed</h2>
+            <div class="press-topics"></div>
+          </section>
+          <section class="news-pulse" aria-labelledby="news-pulse-title" data-news-stocks-block hidden>
+            <h2 id="news-pulse-title">Companies in the news</h2>
+            <p>Stories in the last three days. Open one for its headlines.</p>
+            <ol class="news-watch" data-news-stocks></ol>
+          </section>
+          <section class="press-say">
+            <h2>Have a take?</h2>
+            <p>Press Discuss under any story. D helps you word the thread, and other makers answer.</p>
+            <a href="/threads">See what people are saying</a>
+          </section>
+          <details class="news-standards"><summary>How we find stories</summary><p>We follow publishers, Hacker News, Lobsters and Techmeme. We link to sources and label announcements and corrections.</p></details>
+        </aside>
       </div>
-      <aside class="news-sidebar" aria-label="News overview" data-news-sidebar>
-        <section class="press-mix" aria-labelledby="press-mix-title" hidden>
-          <h2 id="press-mix-title">In this feed</h2>
-          <div class="press-bars" aria-hidden="true"></div>
-          <div class="press-topics"></div>
-        </section>
-        <section class="news-pulse" data-section-reveal aria-labelledby="news-pulse-title" data-news-stocks-block hidden>
-          <header class="news-pulse-head">
-            <h2 id="news-pulse-title">Stocks in the news</h2>
-            <span class="news-pulse-tag">Last 3 days</span>
-          </header>
-          <ol class="news-watch" data-news-stocks></ol>
-          <p class="news-pulse-foot">Daily mentions over three days. Pick a company to see its headlines.</p>
-        </section>
-        <details class="news-standards"><summary>How we find stories <UiIcon name="chevron" size={15}/></summary><div><p>We follow publishers, Hacker News, Lobsters and Techmeme. We link to sources and label announcements and corrections.</p></div></details>
-      </aside>
     </div>
     <noscript><p class="news-status">JavaScript filters and searches this list. Story links below still open.</p></noscript>
     <script type="application/json" id="news-boot" is:inline></script>

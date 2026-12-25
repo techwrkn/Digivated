@@ -7,7 +7,7 @@ import { makePublicRouter } from '../server/public-router.mjs';
 import { newsArticleMarkup, newsIdFromPath, newsSlug, newsStoryPath } from '../src/lib/news-story.mjs';
 import { buildSitemapEntries } from '../server/sitemap.mjs';
 
-const template = '<html><head><title>News · Digivated</title><meta name="description" content="x"><link rel="canonical" href="https://digivated.com/news"><meta property="og:url" content="https://digivated.com/news"><meta property="og:type" content="website"><meta property="og:title" content="x"><meta property="og:description" content="x"><meta name="twitter:title" content="x"><meta name="twitter:description" content="x"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","url":"https://digivated.com/news"}]}</script></head><body><section data-news-story-page><div class="news-story-root" data-news-story-root aria-live="polite"><p class="news-story-loading" data-news-story-status role="status">Loading story…</p></div></section></body></html>';
+const template = '<html><head><title>News | Digivated</title><meta name="description" content="x"><link rel="canonical" href="https://digivated.com/news"><meta property="og:url" content="https://digivated.com/news"><meta property="og:type" content="website"><meta property="og:title" content="x"><meta property="og:description" content="x"><meta name="twitter:title" content="x"><meta name="twitter:description" content="x"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","url":"https://digivated.com/news"}]}</script></head><body><section data-news-story-page><div class="news-story-root" data-news-story-root aria-live="polite"><p class="news-story-loading" data-news-story-status role="status">Loading story…</p></div></section></body></html>';
 const at = '2026-11-23T12:00:00.000Z';
 const story = { id:'a'.repeat(24), headline:'Microsoft patches a <critical> Windows flaw', summary:'Microsoft shipped a fix.\n\nAdmins should update today.', category:'security', classification:'update', sourceName:'Microsoft Security', sourceUrl:'https://www.microsoft.com/en-us/security/blog/post', sourcePublishedAt:at, publishedAt:at, updatedAt:at, tickers:[{ exchange:'NASDAQ', symbol:'MSFT' }] };
 const other = { ...story, id:'b'.repeat(24), headline:'Another security story', category:'security' };
@@ -41,7 +41,7 @@ test('story pages arrive fully rendered with their own title, canonical and News
   const { status, body, headers } = await get(path);
   assert.equal(status, 200);
   assert.equal(headers['x-robots-tag'], undefined);
-  assert.match(body, /<title>Microsoft patches a &lt;critical&gt; Windows flaw · Digivated News<\/title>/);
+  assert.match(body, /<title>Microsoft patches a &lt;critical&gt; Windows flaw \| Digivated News<\/title>/);
   assert.match(body, new RegExp(`<link rel="canonical" href="https://digivated.com${path}">`));
   assert.match(body, /property="og:type" content="article"/);
   assert.match(body, /data-news-story-ready/);

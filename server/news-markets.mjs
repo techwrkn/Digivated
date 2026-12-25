@@ -11,7 +11,7 @@ const SERIES = [
   { id: 'DGS2', symbol: 'UST2Y', label: '2Y Treasury yield', kind: 'yield', maxAgeDays: 7 },
   { id: 'DTWEXBGS', symbol: 'USDBROAD', label: 'Broad U.S. dollar', kind: 'index', maxAgeDays: 14 },
 ];
-const SOURCE = { sourceName: 'FRED · Federal Reserve Bank of St. Louis', sourceUrl: ORIGIN, delayLabel: 'Daily observations' };
+const SOURCE = { sourceName: 'FRED, Federal Reserve Bank of St. Louis', sourceUrl: ORIGIN, delayLabel: 'Daily observations' };
 const unavailable = () => ({ status: 'unavailable', items: [], updatedAt: null, ...SOURCE });
 
 function validDate(date) {
@@ -82,7 +82,7 @@ function parseSeries(csv, series, now) {
     history: rows.slice(-22).map(([, value]) => value),
     ...SOURCE,
     sourceUrl: `${ORIGIN}/series/${series.id}`,
-    delayLabel: isYield ? 'Daily observation' : 'Daily observation · delayed release',
+    delayLabel: isYield ? 'Daily observation' : 'Daily observation, delayed release',
     ...(isYield ? {} : { unitLabel: 'Index, Jan 2006 = 100' }),
   };
 }

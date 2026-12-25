@@ -24,7 +24,7 @@ test('page has crawlable links, escaped text, truncated descriptions and matchin
   assert.match(html, /Alpha &lt;b&gt;/);
   assert.doesNotMatch(html, /Hidden|\/admin/);
   assert.doesNotMatch(html, /x{200}/);
-  assert.match(html, /<title>All launched projects · Digivated<\/title>/);
+  assert.match(html, /<title>All launched projects \| Digivated<\/title>/);
   assert.match(html, /Browse all 3 products launched on Digivated/);
   const ld = JSON.parse(html.match(/ld\+json">(.*?)<\/script>/)[1]);
   const page = ld['@graph'].find(node => node['@type'] === 'CollectionPage');

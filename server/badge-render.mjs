@@ -30,7 +30,7 @@ export function renderAwardBadge(theme = 'dark', award) {
   const terminal = theme === 'terminal';
   const rank = [1, 2, 3].includes(award?.rank) ? award.rank : 1;
   const week = Number.isFinite(Date.parse(award?.week)) ? short(award.week) : '';
-  const title = `#${rank} launch of the week on Digivated${week ? ` · week of ${week}` : ''}`;
+  const title = `#${rank} launch of the week on Digivated${week ? `, week of ${week}` : ''}`;
   const label = terminal ? `$ #${rank} of the week` : `#${rank} LAUNCH OF THE WEEK`;
   const name = terminal
     ? `<text x="54" y="39" fill="${t.name}" font-family="${MONO}" font-size="14" font-weight="700">[ DIGIVATED ]</text>`
@@ -53,7 +53,7 @@ function renderCountedBadge(theme, votes) {
   const ink = dark ? '#ffffff' : '#111111';
   const background = dark ? '#111111' : '#ffffff';
   const count = Number.isSafeInteger(votes) && votes >= 1e9 ? '999m+' : compactCount(votes);
-  const title = count === null ? 'Listed on Digivated' : `Listed on Digivated · ${count} upvotes`;
+  const title = count === null ? 'Listed on Digivated' : `Listed on Digivated, ${count} upvotes`;
   const labelX = dark ? 48 : 14;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}"><title>${title}</title>`
     + `<rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="8" fill="${background}" stroke="#111111"/>`

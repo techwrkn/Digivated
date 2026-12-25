@@ -1,31 +1,30 @@
 ---
 import Platform from '../../layouts/Platform.astro';
-import '../../styles/pages/threads.css';
-import ThreadsSidebar from '../../components/ThreadsSidebar.astro';
+import UiIcon from '../../components/UiIcon.astro';
 // Served for /threads/<slug> through a rewrite; the thread loads from its URL.
 ---
 <Platform rail={false} width="wide" showBreadcrumb={false} title="Thread" description="A discussion on Digivated Threads." noindex={false}>
-  <div class="dg-forum dg-forum-secondary" data-threads-page="thread">
-    <article class="dg-forum-main dg-thread-page" aria-live="polite">
-      <p class="dg-forum-status" data-thread-status role="status">Loading thread…</p>
-      <div class="dg-thread-skeleton" data-thread-skeleton aria-hidden="true">
-        <span data-lattice data-label="Loading thread"></span>
-        <span class="dg-skel is-short"></span><span class="dg-skel is-title"></span><span class="dg-skel is-wide"></span><span class="dg-skel is-wide"></span><span class="dg-skel is-mid"></span>
-      </div>
-      <div data-thread-root hidden>
-        <p class="dg-thread-crumbs"><a href="/threads">Threads</a> <span aria-hidden="true">/</span> <a data-thread-forum href="/threads"></a></p>
-        <div class="dg-thread-news" data-thread-news hidden></div>
-        <div class="dg-thread-card">
+  <div class="talk talk-page" data-threads-page="thread">
+    <a class="talk-back" href="/threads" data-thread-back><UiIcon name="arrow-left" size={17}/><span>Threads</span></a>
+    <div class="talk-grid">
+      <article class="talk-main" aria-live="polite">
+        <p class="talk-status" data-thread-status role="status">Loading thread…</p>
+        <div class="talk-wait is-one" data-thread-skeleton aria-hidden="true"><div><i></i><span><b></b><b></b></span></div><b></b><b></b><b></b></div>
+        <div data-thread-root hidden>
+          <div data-thread-news hidden></div>
+          <div class="talk-byline" data-thread-byline></div>
           <h1 data-thread-title></h1>
-          <p class="dg-thread-byline" data-thread-byline></p>
-          <div class="dg-thread-body" data-thread-body></div>
-          <div class="dg-thread-react" data-thread-react hidden></div>
-          <div class="dg-thread-actions" data-thread-actions></div>
+          <div class="talk-body" data-thread-body></div>
+          <p class="talk-when" data-thread-when></p>
+          <div class="talk-bar is-wide" data-thread-actions></div>
         </div>
-      </div>
-      <section class="dg-thread-discussion" data-thread-discussion hidden aria-label="Replies"></section>
-    </article>
-    <ThreadsSidebar active="" showStart/>
+        <section class="talk-replies-area" data-thread-discussion hidden aria-label="Replies"></section>
+      </article>
+      <aside class="talk-side">
+        <section data-thread-more hidden></section>
+        <section><h2>Got something to ask?</h2><p>A clear question gets a better answer. D can help you word it.</p><a href="/threads/new" data-thread-start>Start a thread</a></section>
+      </aside>
+    </div>
   </div>
-  <script>import '../../scripts/lattice-loader.js'; import '../../scripts/threads.js';</script>
+  <script>import '../../scripts/threads.js';</script>
 </Platform>

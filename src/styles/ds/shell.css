@@ -87,7 +87,6 @@
 .week-pill:hover { background: var(--surface-2); text-decoration: none; }
 .week-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 12%, transparent); }
 .week-left { color: var(--muted); font-weight: 450; }
-.week-left:not(:empty)::before { content: '·'; margin-right: 7px; color: var(--faint); }
 .topbar-tools { margin-left: auto; display: flex; align-items: center; gap: 6px; }
 .icon-btn { position: relative; width: 36px; height: 36px; display: inline-grid; place-items: center; border-radius: 10px; color: var(--muted); text-decoration: none; transition: background-color .15s, color .15s; }
 .icon-btn:hover, .icon-btn[aria-expanded="true"] { background: var(--surface-2); color: var(--ink); }

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { renderCreatorPage, makeCreatorPageHandler } from '../server/creator-page.mjs';
 import { creatorPath } from '../src/lib/public-slug.mjs';
 const id='e89d2693-ace8-4e03-a1a5-b853ecade2ba';
-const template='<html><head><title>Creator profile · Digivated</title><link rel="canonical" href="https://digivated.com/creator"><meta name="description" content="Generic"><meta property="og:url" content="https://digivated.com/creator"><meta property="og:title" content="Creator"><meta name="twitter:title" content="Creator"><script type="application/ld+json">{"@graph":[{"@type":"WebPage","url":"https://digivated.com/creator"}]}</script></head><body><h1 id="creator-title">Creator profile</h1><p id="creator-bio"></p><button id="creator-follow" hidden>Follow</button></body></html>';
+const template='<html><head><title>Creator profile | Digivated</title><link rel="canonical" href="https://digivated.com/creator"><meta name="description" content="Generic"><meta property="og:url" content="https://digivated.com/creator"><meta property="og:title" content="Creator"><meta name="twitter:title" content="Creator"><script type="application/ld+json">{"@graph":[{"@type":"WebPage","url":"https://digivated.com/creator"}]}</script></head><body><h1 id="creator-title">Creator profile</h1><p id="creator-bio"></p><button id="creator-follow" hidden>Follow</button></body></html>';
 function response(){return {headers:{},statusCode:0,setHeader(k,v){this.headers[k]=v;},end(body){this.body=body;}};}
 test('creator SEO is present without JavaScript and untrusted profile text is escaped',()=>{
  const name='Maker $& </script><script>alert(1)</script>',bio='Build <b>helpful</b> software & tools';
@@ -29,7 +29,7 @@ test('creator HTML only exposes public name and bio and ignores auth and unrelat
  assert.equal(res.statusCode,301);assert.equal(res.headers.Location,'/creator/maker');
  assert.equal(commands[0][0],'GET');assert.equal(res.body,undefined);
  const page=response();await handler({method:'GET',url:res.headers.Location},page);
- assert.equal(page.statusCode,200);assert.ok(page.body.includes('<title>Maker: profile and projects · Digivated</title>'));assert.equal(page.body.includes('private@example.com'),false);
+ assert.equal(page.statusCode,200);assert.ok(page.body.includes('<title>Maker: profile and projects | Digivated</title>'));assert.equal(page.body.includes('private@example.com'),false);
  assert.equal(page.headers['Cache-Control'],'private, no-store');
 });
 test('every named profile is public; missing, unnamed and invalid profiles return noindex 404',async()=>{

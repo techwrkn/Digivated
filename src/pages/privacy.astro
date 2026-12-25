@@ -1,43 +1,33 @@
 ---
-import EmailContact from '../components/EmailContact.astro';
 import Platform from '../layouts/Platform.astro';
-import '../styles/pages/content.css';
-import UiIcon from '../components/UiIcon.astro';
+import Reading from '../components/Reading.astro';
 ---
 <Platform title="Privacy policy and your data" description="See what Digivated collects, who handles it, which alerts you control, and how to manage your data or delete your account at any time.">
-  <article class="about-page" aria-labelledby="privacy-title">
-    <header class="about-intro">
-      <h1 id="privacy-title">Privacy &amp; Data</h1>
-      <p>What we collect, why we use it, and what you can control.</p>
-    </header>
-
-    <div class="about-sections">
+  <Reading title="Privacy & Data" titleId="privacy-title" sections={[['privacy-account', 'Accounts and launches'], ['privacy-alerts', 'Emails and alerts'], ['privacy-analytics', 'Analytics'], ['privacy-delete', 'Deleting your account']]}>
+    <Fragment slot="lede">What we collect, why we use it, and what you can control.</Fragment>
       <section aria-labelledby="privacy-account">
-        <h2 id="privacy-account"><span class="about-icon"><UiIcon name="layers" size={16}/></span>Accounts and launches</h2>
+        <h2 id="privacy-account">Accounts and launches</h2>
         <p>When you submit a project, we collect your creator name, email, project details, logo, and any social link you add. Published listings show your project details and keep your email private. Your submission status and review feedback appear in your account. Supabase handles sign-in.</p>
         <p>Stripe handles Starter and Pro payments and receives your card details directly. We keep a record of your plan and what you paid.</p>
       </section>
 
       <section aria-labelledby="privacy-alerts">
-        <h2 id="privacy-alerts"><span class="about-icon"><UiIcon name="message" size={16}/></span>Emails and notifications</h2>
+        <h2 id="privacy-alerts">Emails and notifications</h2>
         <p>We send updates about your projects through Resend. If you confirm your signup for the weekly digest, we save your email and confirmation date. You can unsubscribe from any digest email.</p>
         <p>Activity alerts are off by default. In <a href="/notifications">Notifications</a>, you can choose alerts for replies, followers, and project feedback, including which ones come by email. Alerts store their type, link, time, and read status for up to 90 days or until you clear your history. They never include the feedback text.</p>
       </section>
 
       <section aria-labelledby="privacy-analytics">
-        <h2 id="privacy-analytics"><span class="about-icon"><UiIcon name="sparkle" size={16}/></span>Analytics and bug reports</h2>
+        <h2 id="privacy-analytics">Analytics and bug reports</h2>
         <p>We use Google Analytics to understand site traffic, but only after you choose Accept in the cookie notice. You can change that choice any time with Cookie settings at the bottom of every page. Vercel Web Analytics and our page counters set no cookies. We use Sentry to diagnose errors. Project views are estimates that count each network once per project every 24 hours and exclude bots.</p>
         <p>The homepage total includes recorded and new visits, including repeats. The live count estimates browsers active in the past 90 seconds. A daily rotating hash of network address and browser type groups duplicate tabs. The counters save neither raw values nor a tracking cookie or browser ID.</p>
         <p>Report a bug prepares an email with the page address, screen size, and browser. You choose whether to copy or send it. External sites have their own privacy practices.</p>
       </section>
 
       <section aria-labelledby="privacy-delete">
-        <h2 id="privacy-delete"><span class="about-icon"><UiIcon name="layers" size={16}/></span>Deleting your account</h2>
+        <h2 id="privacy-delete">Deleting your account</h2>
         <p>Delete your account in <a href="/dashboard?tab=settings">Dashboard settings</a>. This removes your sign-in, profile and photo, alerts and preferences, digest and Notify me signups, follows, and feedback points. It also unlinks Google and takes your launches off the site.</p>
         <p>Your submissions, posts, comments, replies, threads, sent messages and uploaded media are removed. We keep required payment records. Account deletion is permanent.</p>
       </section>
-    </div>
-
-    <p class="about-more">For privacy questions or corrections <EmailContact /></p>
-  </article>
+  </Reading>
 </Platform>
