@@ -14,7 +14,7 @@ const pages = [
   ['/daily', 'Daily Archive', 'Each day’s Today LIVE leaderboard, frozen at midnight UTC. Each date has its own page at /daily/YYYY-MM-DD.'],
   ['/how-to-launch', 'How to launch', 'The steps to create an account, submit a product, choose free or Instant Launch, and move up The Floor.'],
   ['/pricing', 'Pricing', pricing],
-  ['/badges', 'Embed badge', 'One plain link to a product page on The Floor. A verified badge earns 30 points while it stays live; older Digivated badges still count.'],
+  ['/badges', 'Embed badge', 'A badge with a product’s live rank on The Floor, one without it, or a plain text link. A verified badge earns 30 points while it stays live; older Digivated badges still count.'],
   ['/community', 'Makers', 'Find and follow makers and browsers by name or what they build.'],
   ['/threads', 'Threads', 'Community discussions for makers. Search uses /threads?q=.'],
   ['/tools', 'Tools', 'A curated list of tools and sites for designers, makers and founders. Visitors can upvote a link.'],

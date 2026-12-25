@@ -1,22 +1,20 @@
 ---
 import Platform from '../layouts/Platform.astro';
+import FloorBadgePicker from '../components/FloorBadgePicker.astro';
 import '../styles/pages/content.css';
-const snippet = '<a href="https://digivated.com/p/your-product">Find us on Digivated</a>';
 ---
-<Platform title="Embed badge: +30 points on The Floor" description="Add one Digivated link to your site and your listing on The Floor gets 30 bonus points. Checked daily, no image or script needed.">
+<Platform title="Embed badge: +30 points on The Floor" description="Add a Digivated badge to your site, with your live rank or without it, and your listing on The Floor gets 30 bonus points. One line of HTML.">
   <article class="badge-gallery wall-badge-page">
     <header>
       <h1>Embed badge</h1>
-      <p>Add one link to your site. Your listing gets <strong>+30 points</strong> on The Floor, once, for as long as the link stays up.</p>
+      <p>Add a badge to your site. Your listing gets <strong>+30 points</strong> on The Floor, once, for as long as it stays up.</p>
     </header>
     <section aria-labelledby="badge-code-title">
-      <h2 id="badge-code-title">The code</h2>
-      <p>A plain link to your product page. It takes your site’s own font and color, so it fits any footer.</p>
-      <pre><code>{snippet}</code></pre>
-      <p class="wall-badge-preview">Looks like: <a href="/">Find us on Digivated</a></p>
+      <h2 id="badge-code-title">Pick a badge</h2>
+      <FloorBadgePicker/>
       <h2>How to add it</h2>
       <ol>
-        <li>Open your product page on The Floor (<code>/p/your-product</code>) while signed in. The badge box there has your exact code.</li>
+        <li>Open your product page on The Floor (<code>/p/your-product</code>) while signed in. The badge box there has your exact code and shows your real rank.</li>
         <li>Paste it into your site’s HTML. The footer works well. Keep it in the page’s HTML, not added later by JavaScript.</li>
         <li>Publish, then choose <strong>Verify</strong> in the badge box. The 30 points appear right away.</li>
       </ol>
@@ -26,13 +24,19 @@ const snippet = '<a href="https://digivated.com/p/your-product">Find us on Digiv
       </div>
     </section>
     <details class="extra" open><summary>Already have an older Digivated badge?</summary>
-      <p>It still counts. Badges that link to your old Digivated project page were carried over to The Floor, and sites that already showed one received their 30 points automatically.</p>
+      <p>It still counts, plain text links included. Badges that link to your old Digivated project page were carried over to The Floor, and sites that already showed one received their 30 points automatically.</p>
+    </details>
+    <details class="extra"><summary>Does the rank update by itself?</summary>
+      <p>Yes. Rank and Climb read your spot on The Floor and usually catch up within a few minutes. If you don’t have a rank yet, the badge shows without a number.</p>
     </details>
     <details class="extra"><summary>How is it checked?</summary>
       <p>We read the page you verified once a day. If the link goes missing for a week, the 30 bonus points come off. Put it back and verify again to get them back.</p>
     </details>
     <details class="extra"><summary>Badge not found?</summary>
       <p>Open the page you entered and check its page source for the link. If your site builds pages with JavaScript, include the link in the server-rendered HTML. Publish and verify again.</p>
+    </details>
+    <details class="extra"><summary>The badge image doesn’t show up?</summary>
+      <p>Some site builders block images from other sites. Pick Text instead. It’s a plain link and earns the same 30 points.</p>
     </details>
   </article>
 </Platform>

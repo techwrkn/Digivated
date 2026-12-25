@@ -139,11 +139,11 @@ test('saved screen verifies the badge without leaving the page',async({page})=>{
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
-test('badge page shows the one Wall link and points to the dashboard', async ({ page }) => {
+test('badge page starts on the Rank badge and points to the dashboard', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('http://127.0.0.1:4321/badges');
   await expect(page.getByRole('heading', { name: 'Embed badge', level: 1 })).toBeVisible();
-  await expect(page.locator('main pre code')).toHaveText('<a href="https://digivated.com/p/your-product">Find us on Digivated</a>');
+  await expect(page.locator('main pre code')).toHaveText('<a href="https://digivated.com/p/your-product"><img src="https://digivated.com/badge/your-product.svg?style=rank" alt="Find us on Digivated" height="30"></a>');
   await expect(page.getByRole('link', { name: 'Open your dashboard' })).toHaveAttribute('href', '/dashboard');
   await expect(page.getByText('Already have an older Digivated badge?')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);

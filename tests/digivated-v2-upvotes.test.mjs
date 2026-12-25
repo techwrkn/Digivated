@@ -3,6 +3,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import { handleWall } from '../server/v2-api.mjs';
+import { makeBadgeHandler } from '../server/badge.mjs';
 
 const maker = '01000000-0000-4000-8000-000000000001';
 const fan = '02000000-0000-4000-8000-000000000002';
@@ -83,4 +84,34 @@ test('restored upvotes count once, stay off Today and add to new votes', async t
   assert.deepEqual([live.upvotes, live.earned, live.total_points, live.today_points], [9, 9, 9, 0]);
   assert.deepEqual(await vote(fan, target), { upvoted: true, upvotes: 10, total_points: 10, today_points: 1 });
   assert.equal((await vote(fan, target, false)).upvotes, 9);
+});
+
+test('an embed badge shows the same rank as The Floor, and follows it', async t => {
+  const { db, add, vote } = await database();
+  const fetched = globalThis.fetch;
+  t.after(() => { globalThis.fetch = fetched; return db.close(); });
+  const first = await add('first');
+  const second = await add('second');
+  await vote(id(1), first);
+
+  // Only the network is replaced: the badge runs its real lookup against the real ranking function.
+  globalThis.fetch = async (input, init) => {
+    assert.match(String(input), /^https:\/\/floor\.supabase\.co\/rest\/v1\/rpc\/digivated_v2_board$/);
+    const { mode, category, product_slug: slug, page_offset: offset } = JSON.parse(init.body);
+    const result = (await db.query('SELECT digivated_v2_board($1,$2,$3,$4) AS result', [mode, category, slug, offset])).rows[0].result;
+    return new Response(JSON.stringify(result), { headers: { 'content-type': 'application/json' } });
+  };
+  const handler = makeBadgeHandler({ env: { DIGIVATED_V2_SUPABASE_URL: 'https://floor.supabase.co', DIGIVATED_V2_SUPABASE_SECRET_KEY: 'test' } });
+  const title = slug => new Promise(resolve => {
+    void handler({ method: 'GET', url: `/badge/${slug}.svg?style=rank`, headers: {} },
+      { setHeader() {}, end: body => resolve(/<title>([^<]*)/.exec(body)[1]) });
+  });
+  assert.equal(await title('first'), '#1 on Digivated');
+  assert.equal(await title('second'), '#2 on Digivated');
+  await vote(id(1), second);
+  await vote(id(2), second);
+  assert.equal(await title('second'), '#1 on Digivated', 'a climb shows up without new code on the maker’s site');
+  assert.equal(await title('missing'), 'Find us on Digivated');
+  await db.query("UPDATE listings SET status = 'paused' WHERE id = $1", [first]);
+  assert.equal(await title('first'), 'Find us on Digivated', 'a listing that is not live has no rank');
 });

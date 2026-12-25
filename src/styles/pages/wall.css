@@ -425,7 +425,6 @@
 .wall-section dl div:last-child{border-bottom:0}
 .wall-section dd{margin:0;font-family:var(--wall-mono);font-variant-numeric:tabular-nums}
 .wall-section textarea,.wall-form-actions input[data-referral]{width:min(100%,460px)}
-.wall-section textarea[data-badge-code]{display:block;width:100%;margin-bottom:10px;font-family:var(--wall-mono);font-size:12.5px;background:var(--wall-soft)}
 .wall-utility-preview{margin-top:4px;padding:14px;border:1px solid var(--wall-line);border-radius:12px;background:var(--wall-soft)}
 .wall-utility-preview strong,.wall-utility-preview span{display:block;overflow-wrap:anywhere}
 .wall-utility-preview strong{color:#1a0dab;font-size:17px;font-weight:500}
