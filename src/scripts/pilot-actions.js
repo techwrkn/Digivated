@@ -73,6 +73,7 @@ export function actions(panel, ask) {
   const show = on => {
     section.hidden = !on;
     log.hidden = on;
+    panel.querySelector('[data-d-down]').hidden = on || log.scrollHeight - log.scrollTop - log.clientHeight < 90;
     toggle.setAttribute('aria-expanded', String(on));
     toggle.textContent = on ? 'Chat' : 'Actions';
   };
@@ -113,9 +114,14 @@ export function actions(panel, ask) {
   settings.onsubmit = event => { event.preventDefault(); save(false); };
   const suggestion = panel.querySelector('[data-d-suggestion]');
   async function load(id) {
-    if (!id) { key = null; preference = {}; settings.hidden = true; suggestion.replaceChildren(); return; }
+    section.querySelector('[data-tip]')?.remove();
+    notice.textContent = goal.value = interests.value = '';
+    suggestion.replaceChildren();
+    product.replaceChildren();
+    settings.hidden = true;
+    if (!id) { key = null; preference = {}; return; }
     const target = 'digivated:pilot:preferences:' + id;
-    if (target === key) return;
+
     key = target;
     preference = {};
     try { preference = JSON.parse(localStorage.getItem(key)) || {}; } catch { /* Start fresh. */ }
@@ -135,7 +141,6 @@ export function actions(panel, ask) {
       : item ? task(item.name + ' — ' + report.score + '% complete. ' + (report.missing[0] || 'See today’s growth plan'), 'What should I do today? Check my launch readiness and rank for ' + item.name + '.')
       : account ? task('Start your first launch with one link', 'Prepare my launch kit.') : null;
     suggestion.replaceChildren(...(tip ? [tip] : []));
-    section.querySelector('[data-tip]')?.remove();
     if (tip) section.prepend(el('div', { 'data-tip': '', class: 'pilot-suggestion' },
       el('button', { type: 'button', class: 'wall-text-btn', onclick: () => tip.click() }, tip.textContent)));
   }

@@ -4,7 +4,7 @@ import { fitFile, fitImage } from './fit-image.js';
 import { readiness } from '../lib/pilot-readiness.mjs';
 import { makerReady } from './maker-step.js';
 
-export function launchCard(card, categoryLabel, keep) {
+export function launchCard(card, categoryLabel, keep, owner) {
   const { name, url, tagline, description, category } = card;
   const note = el('p', { class: 'pilot-note', role: 'status' });
   const preview = el('img', { width: 56, height: 56, alt: 'Launch logo', hidden: true });
@@ -17,7 +17,7 @@ export function launchCard(card, categoryLabel, keep) {
     preview.onerror = () => { preview.hidden = true; };
   }
   const edit = el('button', { type: 'button', class: 'pilot-quiet', onclick: () =>
-    handOver('listing', { ...card, logo: logoImage || suggestedLogo, ai: true }, '/submit?url=' + encodeURIComponent(url)) }, 'Edit or choose paid launch');
+    handOver('listing', { ...card, logo: logoImage || suggestedLogo, ai: true }, '/submit?url=' + encodeURIComponent(url), owner) }, 'Edit or choose paid launch');
   const action = el('button', { type: 'button', class: 'wall-btn wall-primary' }, 'Review free submission');
   const footer = el('footer', {}, action, edit);
   const score = el('p', { class: 'pilot-note' });

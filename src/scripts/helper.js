@@ -6,16 +6,17 @@ const DRAFT = 'digivated:listing-draft';
 export const askD = (task, url) => api('/api/helper', { auth: true, body: { task, url } });
 
 /** A draft made with Pilot waits here until its form ('listing', 'profile' or 'thread') picks it up. */
-export function takeDraft(task = 'listing') {
+export function takeDraft(task, owner) {
   try {
     const draft = JSON.parse(sessionStorage.getItem(DRAFT));
     if (draft?.task !== task) return null;
     sessionStorage.removeItem(DRAFT);
+    if (!owner || draft.owner !== owner || !(draft.expires > Date.now())) return null;
     return draft;
   } catch { return null; }
 }
-export function handOver(task, draft, page) {
-  try { sessionStorage.setItem(DRAFT, JSON.stringify({ ...draft, task })); } catch { /* The form still opens. */ }
+export function handOver(task, draft, page, owner) {
+  try { sessionStorage.setItem(DRAFT, JSON.stringify({ ...draft, task, owner, expires: Date.now() + 30 * 60 * 1000 })); } catch { /* The form still opens. */ }
   location.assign(page);
 }
 

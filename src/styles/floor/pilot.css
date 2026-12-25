@@ -33,7 +33,7 @@
 .pilot-chats>p{margin:0;padding:0 12px 4px;font-size:12.5px;line-height:1.45;color:var(--wall-faint)}
 
 /* The conversation */
-.pilot-log{overflow-y:auto;overscroll-behavior:contain;padding:10px 24px 28px;outline:0;scrollbar-width:thin;scrollbar-color:var(--wall-line-2) transparent}
+.pilot-log{overflow-anchor:none;overflow-y:auto;overscroll-behavior:contain;padding:10px 24px 28px;outline:0;scrollbar-width:thin;scrollbar-color:var(--wall-line-2) transparent}
 .pilot .pilot-log:focus-visible{outline:0}
 .pilot-column{box-sizing:border-box;max-width:var(--col);min-height:100%;margin-inline:auto;display:grid;align-content:start}
 .is-new .pilot-column{align-content:center}

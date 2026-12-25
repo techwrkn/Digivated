@@ -251,3 +251,34 @@ test('streamed text survives tool calls, empty final blocks and interruptions', 
     assert.ok(!events.some(e => e.type === 'clear'));
   }
 });
+
+test('the mobile seven-day request never produces unrelated posts or edits', async () => {
+  const turns = [
+    { role: 'maker', text: 'Draft launch posts for Fieldnotes' },
+    { role: 'd', text: 'Here are some posts for X.' },
+    { role: 'maker', text: 'give me a 7 day plan' },
+  ];
+  const fallback = fakeClient(reply('tool_use', want('share_drafts'), want('suggest_listing')));
+  const lines = Array.from({ length: 7 }, (_, i) => 'Day ' + (i + 1) + ': Try task ' + i).join('\n');
+  for (const client of [fallback, null, fakeClient(reply('end_turn', say(lines)))]) {
+    const { cards, done, db } = await call(turns, { client });
+    assert.deepEqual(cards, []);
+    assert.equal(db.calls.writes, 0);
+    assert.match(done.text, /Seven-day plan for Fieldnotes/);
+    assert.deepEqual([...done.text.matchAll(/\*\*Day (\d)\*\*/g)].map(m => m[1]), [...'1234567']);
+    if (client && client !== fallback) assert.match(done.text, /Try task 6/);
+  }
+  assert.equal(fallback.seen[0].tools, undefined);
+});
+
+test('guests receive usable navigation and rank answers avoid missing competitors', async () => {
+  const guest = { account: async () => null };
+  for (const [text, path] of [['How do I submit a product?', '/submit'], ['How can I edit my profile?', '/dashboard?tab=profile']]) {
+    const { cards, done } = await call(text, guest);
+    assert.equal(cards[0].href, path);
+    assert.match(done.text, /Sign in/);
+  }
+  assert.match((await call('Give me a seven-day plan', guest)).done.text, /Day 7/);
+  assert.doesNotMatch((await call('Plan my climb to #12')).done.text, /undefined/);
+  assert.match((await call('How do I reach #100?')).done.text, /top 50/);
+});

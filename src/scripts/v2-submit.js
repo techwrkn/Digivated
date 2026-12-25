@@ -78,23 +78,28 @@ function showPlan() {
 }
 
 // What they typed last time, logo included. A link or launch choice from The Floor wins over it.
-const draft = keepDraft(form, 'digivated:launch-draft', { extra: () => ({ logo: logoData }), onKept: () => { document.querySelector('[data-draft-kept]').hidden = false; } });
-let kept = draft.restore();
-const website = query.get('url');
-if (website && website.length <= 1024) {
-  try {
-    const url = new URL(website);
-    if (['https:', 'http:'].includes(url.protocol) && !url.username && !url.password) {
-      // A different product starts from an empty form.
-      if (kept && form.elements.url.value && form.elements.url.value !== url.href) { startOver(); kept = null; }
-      form.elements.url.value = url.href;
-    }
-  } catch { /* Leave the website field empty for invalid links. */ }
+let draft, kept, owner;
+function prepareDraft(id) {
+  if (draft) return;
+  owner = id;
+  draft = keepDraft(form, 'digivated:launch-draft:' + owner, { extra: () => ({ logo: logoData }), onKept: () => { document.querySelector('[data-draft-kept]').hidden = false; } });
+  kept = draft.restore();
+  const website = query.get('url');
+  if (website && website.length <= 1024) {
+    try {
+      const url = new URL(website);
+      if (['https:', 'http:'].includes(url.protocol) && !url.username && !url.password) {
+        // A different product starts from an empty form.
+        if (kept && form.elements.url.value && form.elements.url.value !== url.href) { startOver(); kept = null; }
+        form.elements.url.value = url.href;
+      }
+    } catch { /* Leave the website field empty for invalid links. */ }
+  }
+  if (query.get('launch') === 'instant') {
+    form.querySelector('[name=launch][value=instant]').checked = true;
+  }
+  if (new FormData(form).get('launch') === 'instant') label.textContent = 'Launch today for $1';
 }
-if (query.get('launch') === 'instant') {
-  form.querySelector('[name=launch][value=instant]').checked = true;
-}
-if (new FormData(form).get('launch') === 'instant') label.textContent = 'Launch today for $1';
 
 function openForm() {
   const first = stage.hidden;
@@ -106,8 +111,8 @@ function openForm() {
   paint();
   if (!first) return;
   if (kept?.logo && !logoData && form.elements.url.value) setLogo(kept.logo);
-  const waiting = takeDraft();
-  if (waiting) void useDraft(waiting);
+  const waiting = takeDraft('listing', owner);
+  if (waiting && waiting.url === form.elements.url.value) void useDraft(waiting);
   // A form that was already filled in is left as they had it.
   else if (form.elements.name.value) { fillNote.textContent = 'Welcome back. Everything you typed is still here.'; document.querySelector('[data-draft-kept]').hidden = false; }
   else if (form.elements.url.value) void fill();
@@ -120,8 +125,12 @@ async function render() {
     const connection = await accountConnection({ optional: true });
     const session = connection && await connection.client.auth.getSession();
     if (session?.error) throw session.error;
-    if (!connection && lookOnly) { openForm(); access.hidden = false; access.textContent = 'Preview: sign-in is off here, so nothing you enter is sent.'; return; }
+    if (!connection && lookOnly) { prepareDraft('preview'); openForm(); access.hidden = false; access.textContent = 'Preview: sign-in is off here, so nothing you enter is sent.'; return; }
     if (!session?.data.session?.access_token) { requireLogin(); return; }
+    const id = session.data.session.user?.id;
+    if (!id) { requireLogin(); return; }
+    if (owner && owner !== id) { location.reload(); return; }
+    prepareDraft(id);
     user = await api('/api/wall?view=account', { auth: true });
   } catch (error) {
     if (error.status === 401) { requireLogin(); return; }
