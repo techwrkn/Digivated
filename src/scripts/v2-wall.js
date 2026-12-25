@@ -581,9 +581,16 @@ function showNextRank(items) {
   const product = items[position];
   const ahead = items[position - 1];
   const need = ahead ? Math.max(1, value(ahead) - value(product) + (older(product, ahead) ? 0 : 1)) : 0;
+  const score = value(product);
+  const progress = Math.min(100, 100 * score / Math.max(1, score + need));
   target.replaceChildren(
-    el('small', {}, product.name + ' · ' + (mode === 'today' ? 'Today' : 'All-time')),
-    el('strong', {}, ahead ? '+' + number(need) + (need === 1 ? ' pt' : ' pts') + ' to reach #' + ahead.rank : 'Leading at #1'));
+    el('div', { class: 'way-product' }, icon(product.name, product.logo_url),
+      el('span', {}, product.name), el('small', {}, mode === 'today' ? 'Today' : 'All-time')),
+    el('div', { class: 'way-goal' }, el('strong', {}, '#' + product.rank),
+      ahead ? el('span', { class: 'way-track', 'aria-hidden': 'true' },
+        el('i', { style: 'width:' + progress + '%' })) : null,
+      ahead ? el('strong', {}, '#' + ahead.rank) : el('span', {}, 'Leading the board')),
+    ahead ? el('small', {}, number(need) + (need === 1 ? ' point' : ' points') + ' to move up') : null);
   target.hidden = false;
 }
 
