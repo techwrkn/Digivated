@@ -40,23 +40,6 @@ for (const width of [320, 390, 1440]) test(`Community stays readable when select
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
-test('every Threads topic can be reached on the narrowest phone', async ({page}) => {
-  await page.setViewportSize({width:320,height:812});
-  await page.route('**/api/threads*', route=>route.fulfill({json:{threads:[],total:0,next:null,counts:{}}}));
-  await page.goto(base+'/threads');
-  for (const selector of ['.wall-page-title','.talk-topics','.talk-open']) {
-    expect(await page.locator(selector).evaluate(el=>el.getBoundingClientRect().right)).toBeLessThanOrEqual(320);
-  }
-  const topics = page.getByRole('navigation',{name:'Topics'});
-  const last = topics.getByRole('link',{name:'Latest replies'});
-  await last.scrollIntoViewIfNeeded();
-  await expect(last).toBeInViewport();
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-  await topics.getByRole('link',{name:/Ask for feedback/}).click();
-  await expect(page).toHaveURL(/forum=feedback/);
-  await expect(topics.getByRole('link',{name:/Ask for feedback/})).toHaveAttribute('aria-current','page');
-});
-
 test('mobile theme persists and zero unread badges stay empty',async ({page})=>{
   await page.setViewportSize({width:320,height:812});
   await page.emulateMedia({colorScheme:'light',reducedMotion:'reduce'});

@@ -35,6 +35,7 @@ test('real Redis: members start, find, vote on and remove threads like Product H
   assert.equal((await create('maker', { forum: 'nope' })).status, 400);
   assert.equal((await create('maker', { title: 'Short' })).status, 400);
   assert.equal((await create('maker', { body: 'tiny' })).status, 400);
+  assert.equal((await create('maker', { title: 'short', body: '' })).status, 400);
   assert.equal((await create('sam')).data.needsName, true, 'members without a profile choose a display name');
 
   const first = (await create('maker')).data.thread;

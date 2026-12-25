@@ -269,12 +269,17 @@
     },
     {
       "source": "/community/chat",
-      "destination": "/threads",
+      "destination": "/community",
+      "permanent": false
+    },
+    {
+      "source": "/threads",
+      "destination": "/community",
       "permanent": false
     },
     {
       "source": "/community/members",
-      "destination": "/community",
+      "destination": "/community?view=makers",
       "permanent": false
     },
     {

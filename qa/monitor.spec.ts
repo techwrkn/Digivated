@@ -86,7 +86,7 @@ for (const viewport of viewports) {
       await expect(page.locator('#claim')).toBeVisible();
       const product = page.locator('.wall-row h3 a[href^="/p/"]').first();
       await expect(product, 'The Floor must load live listings').toBeVisible({ timeout: 8000 });
-      for (const href of ['/daily', '/threads', '/news', '/tools']) await expect(page.locator(`a[href="${href}"]`).first()).toBeAttached();
+      for (const href of ['/daily', '/community', '/news', '/tools']) await expect(page.locator(`a[href="${href}"]`).first()).toBeAttached();
       await page.goto((await product.getAttribute('href'))!);
       await expect(page.locator('h1').first()).toBeVisible();
       await page.goto('/news');

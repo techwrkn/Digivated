@@ -205,7 +205,8 @@ export function makeThreadsHandler(deps = {}) {
         const text = clean(body.body);
         if (!forum) return send(400, { error: 'Choose a forum.' });
         if (title.length < THREAD_TITLE_MIN || title.length > THREAD_TITLE_MAX) return send(400, { error: `Write a title between ${THREAD_TITLE_MIN} and ${THREAD_TITLE_MAX} characters.` });
-        if (text.length < 10 || text.length > THREAD_BODY_MAX) return send(400, { error: `Write between 10 and ${THREAD_BODY_MAX} characters.` });
+        // One line is enough for a post. Details are optional, but a few stray letters are not details.
+        if ((text && text.length < 10) || text.length > THREAD_BODY_MAX) return send(400, { error: `Write between 10 and ${THREAD_BODY_MAX} characters.` });
         const kind = body.kind === 'ask' || body.kind === 'show' ? body.kind : '';
         if (body.kind && !kind) return send(400, { error: 'Choose a post type.' });
         const newsId = typeof body.newsId === 'string' && body.newsId ? body.newsId : '';

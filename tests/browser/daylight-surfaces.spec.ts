@@ -21,62 +21,6 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/**', route => route.fulfill({ json: { ready: false, items: [], comments: [], next: null } }));
 });
 
-for (const width of [320, 768, 1440]) {
-  test(`Threads controls and separate links fit at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await page.route('**/api/threads?**', route => {
-      const params = new URL(route.request().url()).searchParams;
-      return route.fulfill({ json: params.has('view') ? {
-        comments: [{ ...reply, subject: { type: 'thread', title: thread.title, href: '/threads/' + thread.slug } }],
-      } : {
-        threads: params.get('offset') === '1' ? [{ ...thread, id: 'second', title: 'Another thread', slug: 'another-thread' }] : [thread],
-        total: 2, next: params.get('offset') === '0' ? 1 : null,
-      } });
-    });
-    await page.goto(base + '/threads');
-    const area = page.locator('[data-threads-page]');
-    await expect(area.getByRole('heading', { name: 'Threads', exact: true })).toBeVisible();
-    await expect(area.getByRole('button', { name: 'New', exact: true })).toHaveCSS('min-height', '44px');
-    await expect(area.getByRole('link', { name: 'Start a thread', exact: true })).toHaveCount(1);
-    const topics = area.locator('.dg-forum-topics');
-    if (width <= 760) {
-      await expect(topics.getByRole('navigation')).toBeHidden();
-      await topics.locator('summary').click();
-    }
-    const general = topics.getByRole('link', { name: 'General' });
-    await expect(general).toBeVisible();
-    await expect(general).toHaveCSS('overflow-wrap', 'normal');
-    if (width <= 760) await expect(topics.getByRole('navigation')).toHaveCSS('display', 'grid');
-
-    const row = area.locator('.dg-thread-row').first();
-    await expect(row.getByRole('link', { name: thread.title })).toHaveAttribute('href', '/threads/' + thread.slug);
-    await expect(row.getByRole('link', { name: '1 reply' })).toHaveAttribute('href', '/threads/' + thread.slug + '#replies');
-    const widths = await area.evaluate(element => {
-      const bounds = element.getBoundingClientRect();
-      return [...element.querySelectorAll('.dg-forum-nav, .dg-forum-search input, .dg-forum-search button, .dg-thread-row, .dg-thread-main, .dg-thread-side')]
-        .every(node => { const box = node.getBoundingClientRect(); return box.width > 0 && box.left >= bounds.left - 1 && box.right <= bounds.right + 1; });
-    });
-    expect(widths).toBe(true);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-
-    await area.getByRole('button', { name: 'Top', exact: true }).click();
-    await expect(page).toHaveURL(/sort=top/);
-    await area.getByRole('button', { name: 'Load more' }).click();
-    await expect(area.getByText('Another thread')).toBeVisible();
-    await row.getByRole('link', { name: 'Ask for feedback' }).click();
-    await expect(page).toHaveURL(/forum=feedback/);
-    await expect(area.getByRole('link', { name: 'Start a thread' })).toHaveAttribute('href', '/threads/new?forum=feedback');
-    await area.getByRole('searchbox', { name: 'Search all threads' }).fill('a'.repeat(80));
-    await area.getByRole('button', { name: 'Search', exact: true }).click();
-    await expect(page).toHaveURL(/q=a{80}/);
-    await expect(area.locator('h1')).toContainText('a'.repeat(80));
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await area.getByRole('link', { name: 'Recent comments' }).click();
-    await expect(area.getByText(reply.body)).toBeVisible();
-    await expect(area.getByRole('group', { name: 'Sort threads' })).toBeHidden();
-  });
-}
-
 test('signed-in composer keeps its forum selection, publishes and opens replies', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });
   const email = 'threads@example.invalid';

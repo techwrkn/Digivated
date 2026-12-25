@@ -2,6 +2,6 @@
 // Account, admin, and API paths stay out.
 export const publicPagePaths = [
   '/', '/submit', '/daily', '/news', '/tools', '/resources/guides',
-  '/threads', '/community', '/invstr', '/pricing', '/how-to-launch', '/badges', '/about', '/faq',
+  '/community', '/invstr', '/pricing', '/how-to-launch', '/badges', '/about', '/faq',
   '/privacy', '/terms', '/llms.txt', '/llms-full.txt',
 ];

@@ -158,21 +158,6 @@ test('Top displays feedback boosts separately from actual upvotes', async ({ pag
   await expect(rows.first().getByRole('link', { name: /\+2 to directory rank/ })).toHaveAttribute('href', '/points');
 });
 
-for (const width of [360, 1366]) test(`Threads prompts and full headlines fit at ${width}px`, async ({ page }) => {
-  await page.setViewportSize({ width, height: 1000 });
-  await page.route('**/api/**', route => route.fulfill({ json: { ready: false, items: [] } }));
-  const headline = 'Independent developers share what they learned from launching their first product together';
-  await page.route('**/api/threads?**', route => route.fulfill({ json: { threads: [], total: 0, next: null } }));
-  await page.route('**/api/news', route => route.fulfill({ json: { items: [{ id: 'story', headline, publishedAt: new Date().toISOString() }] } }));
-  await page.goto(base + '/threads');
-  await expect(page.locator('.talk-starter')).toHaveCount(3);
-  const title = page.getByText(headline);
-  await expect(title).toBeVisible();
-  expect(await title.evaluate(node => node.scrollWidth <= node.clientWidth + 1 && node.scrollHeight <= node.clientHeight + 1)).toBe(true);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await expect(page.locator('.talk-starter').nth(1)).toHaveAttribute('href', '/threads/new?forum=show&starter=show-shipped');
-});
-
 test('creator photos and profiles survive board and directory rendering at phone width',async({page})=>{
   await page.setViewportSize({width:320,height:844});
   const id='11111111-1111-4111-8111-111111111111';

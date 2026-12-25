@@ -38,13 +38,13 @@ for (const width of [320, 390, 768, 920, 921, 1023]) {
 
 test('header supports keyboard navigation and search', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
-  await page.goto(base + '/threads');
+  await page.goto(base + '/community');
   const trigger = page.locator('.drawer-toggle');
   await trigger.focus();
   await page.keyboard.press('ArrowDown');
   const menu = page.locator('#explore-navigation');
   await expect(menu.getByRole('link', { name: 'Digivated home', exact: true })).toBeFocused();
-  await expect(menu.getByRole('link', { name: 'Threads', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(menu.getByRole('link', { name: 'Community', exact: true })).toHaveAttribute('aria-current', 'page');
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
   await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();

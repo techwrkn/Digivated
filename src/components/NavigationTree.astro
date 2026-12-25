@@ -20,7 +20,7 @@ const groups = [
         {group.links.map(([href, label, icon]) => (
           <li>
             <a class="nav-link" href={href} aria-current={(href === '/dashboard' ? (path === '/dashboard' && !inDashboard) : isNavigationCurrent(path, href)) ? 'page' : undefined}>
-              <Icon name={icon} size={18}/><span translate={href === '/threads' ? 'no' : undefined}>{label}</span>
+              <Icon name={icon} size={18}/><span>{label}</span>
               {href === '/dashboard' && <span class="nav-count" data-account-unread hidden></span>}
             </a>
             {href === '/dashboard' && inDashboard && (

@@ -1,0 +1,160 @@
+/* Community: a feed of posts and launches, and the makers behind them.
+   Posts share their row with every other conversation (talk.css). This file adds what is only here. */
+.hub .wall-page-title{padding-bottom:14px}
+.hub-search{flex:none;width:210px}
+.hub-search input::-webkit-search-cancel-button{appearance:none}
+
+/* Two views and one filter on a single line */
+.hub-bar{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;border-bottom:1px solid var(--wall-line)}
+.hub-views{border-bottom:0;margin-bottom:-1px;overflow:visible}
+.hub-views a{height:52px;font-size:17px;font-weight:640;letter-spacing:-.02em}
+.hub-pick{position:relative;display:block;flex:none;min-width:0;height:52px;margin:0}.hub-pick[hidden]{display:none}
+.hub-pick::after{content:'';position:absolute;right:3px;top:50%;width:6px;height:6px;margin-top:-5px;border:solid var(--wall-faint);border-width:0 1.6px 1.6px 0;transform:rotate(45deg);pointer-events:none}
+.hub-pick select:is(select){appearance:none;field-sizing:content;max-width:100%;display:block;height:auto;min-height:0;margin:0;padding:14px 20px 14px 0;line-height:24px;border:0;border-radius:0;outline-offset:-6px;background:none;box-shadow:none;color:var(--wall-muted);font:inherit;font-size:15px;font-weight:560;text-overflow:ellipsis;cursor:pointer}
+.hub-pick select:hover{color:var(--wall-ink)}
+.hub-pick option{background:var(--wall-card);color:var(--wall-ink)}
+
+.hub-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:0 72px;align-items:start}
+:is(.hub-grid,.hub-makers)[hidden]{display:none}
+.hub-main{min-width:0}
+.hub-side{position:sticky;top:28px;display:grid;gap:40px;padding-top:26px}
+.hub-main .talk-list[aria-busy=true]{opacity:.45}
+
+/* Write here. It opens when you mean it. */
+.post-box{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:20px 0 16px;border-bottom:1px solid var(--wall-line);background:linear-gradient(var(--wall-flame),var(--wall-flame)) 0 100%/0 2px no-repeat;transition:background-size .5s var(--ease)}
+.post-box:focus-within{background-size:100% 2px}
+.post-fields{min-width:0}
+.post-box textarea:is(textarea){display:block;width:100%;min-height:44px;max-height:46dvh;margin:0;padding:8px 0;overflow:auto;border:0;border-radius:0;outline:0;resize:none;background:none;box-shadow:none;color:var(--wall-ink);font-size:20px;line-height:1.4;letter-spacing:-.018em}
+.post-box textarea::placeholder{color:var(--wall-faint);opacity:1}
+.post-foot{display:flex;align-items:center;gap:14px;margin-top:4px}
+.post-box:not(.is-open) .post-foot{display:none}
+.post-kinds{display:flex;flex-wrap:wrap;gap:0 20px;margin-right:auto}
+.post-kinds button:is(button){min-height:0;height:38px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--wall-muted);font:inherit;font-size:14.5px;font-weight:580;letter-spacing:-.01em;cursor:pointer;text-decoration:underline 2px transparent;text-underline-offset:.45em;transition:color .2s,text-decoration-color .2s}
+.post-kinds button:hover{color:var(--wall-ink)}
+.post-kinds button[aria-pressed=true]{color:var(--wall-ink);text-decoration-color:var(--wall-flame)}
+.post-box .talk-meter:not(.is-on){display:none}
+.post-box .wall-primary{transition:opacity .25s,background .2s}.post-box:not(.has-words) .wall-primary{opacity:.42}
+.post-box .talk-status{padding:8px 0 0;font-size:14.5px}
+.post-box .talk-field{margin-top:6px}
+
+/* Posts read like speech: the first line is the post, not a headline */
+.hub .talk-item h2{font-size:18px;font-weight:600;line-height:1.42;letter-spacing:-.016em}
+.hub .talk-item h2.is-long{font-weight:460;color:var(--wall-ink)}
+.hub .talk-who>span{flex:none}
+.hub .talk-topic:is(button){min-height:0;height:auto;padding:0;border:0;background:none;font:inherit;font-size:14px;cursor:pointer}
+.hub .talk-rail .people-avatar{width:44px;height:44px;font-size:16px}
+.hub .talk-bar{max-width:430px}.hub .talk-act:disabled{opacity:.6;cursor:default}
+
+.hub-logo{position:relative;display:grid;place-items:center;flex:none;width:var(--size);height:var(--size);overflow:hidden;border-radius:calc(var(--size)*.24);background:var(--wall-soft-2);color:var(--wall-muted);font-size:calc(var(--size)*.4);font-weight:700}
+.hub-logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff}
+.hub-logo::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--wall-ink) 9%,transparent)}
+
+/* A launch: the product, as something you can pick up */
+.lift-card{position:relative;z-index:1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:15px;margin-top:9px;padding:14px 18px 14px 14px;border:1px solid var(--wall-line);border-radius:18px;color:var(--wall-ink);text-decoration:none;transition:border-color .25s,background .25s}
+.lift-words{min-width:0}
+.lift-words strong{display:block;overflow:hidden;font-size:16.5px;font-weight:680;letter-spacing:-.022em;text-overflow:ellipsis;white-space:nowrap}
+.lift-words span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:1px;font-size:14.5px;line-height:1.42;color:var(--wall-muted);overflow-wrap:anywhere}
+.lift-rank{align-self:start;padding-top:3px;font-size:14px;font-weight:620;color:var(--wall-faint);font-variant-numeric:tabular-nums}
+.lift-card .hub-logo{transition:transform .4s var(--ease)}
+@media(hover:hover){.lift-card:hover{border-color:var(--wall-line-2);background:var(--wall-soft-0)}.lift-card:hover .hub-logo{transform:translateY(-3px) rotate(-3deg)}.lift-card:hover strong{color:var(--wall-accent)}}
+
+/* Known by the product alone: the pitch is the post, and there is no box to repeat it in */
+.talk-who .lift-rank{align-self:auto;margin-left:auto;padding:0}
+.shelf{padding:20px 0 18px;border-bottom:1px solid var(--wall-hair);list-style:none}
+.shelf p{margin:0 0 12px 58px;font-size:15px;color:var(--wall-muted)}.shelf p b{font-weight:660;color:var(--wall-ink)}
+.shelf-row{display:flex;gap:12px;overflow-x:auto;padding:4px 24px 6px 58px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-left:58px;mask-image:linear-gradient(to right,transparent,#000 58px calc(100% - 48px),transparent)}
+.shelf-row::-webkit-scrollbar{display:none}
+.shelf-row:focus-visible{outline:2px solid var(--wall-accent);outline-offset:2px;border-radius:12px}
+.shelf-row a{flex:none;width:104px;scroll-snap-align:start;color:var(--wall-ink);text-decoration:none}
+.shelf-row strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:9px;font-size:14px;font-weight:620;line-height:1.28;letter-spacing:-.014em;overflow-wrap:anywhere;transition:color .2s}
+.shelf-row a>span:last-child{font-size:13px;color:var(--wall-faint);font-variant-numeric:tabular-nums}
+.shelf-row .hub-logo{transition:transform .4s var(--ease)}
+@media(hover:hover){.shelf-row a:hover .hub-logo{transform:translateY(-4px)}.shelf-row a:hover strong{color:var(--wall-accent)}}
+
+/* Someone who said what they need */
+.ask-want{margin:2px 0 0;font-size:18px;line-height:1.42;letter-spacing:-.016em;color:var(--wall-muted);text-wrap:pretty}
+.ask-want b{font-weight:600;color:var(--wall-ink)}
+.ask-want a{position:relative;z-index:1;color:var(--wall-ink);font-weight:600;text-decoration:underline 1.5px var(--wall-line-2);text-underline-offset:.22em;transition:text-decoration-color .2s}.ask-want a:hover{text-decoration-color:var(--wall-flame)}
+.ask-about{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:2px 0 0;font-size:15px;line-height:1.5;color:var(--wall-muted)}
+.ask-do{display:flex;align-items:center;gap:26px;margin:7px 0 2px}
+.ask-do .wall-btn,.mk-do .wall-btn{font-size:14.5px}
+
+/* One person at a time */
+.meet header{display:flex;align-items:baseline;justify-content:space-between}
+:is(.meet,.corner) h2{margin:0;font-size:16px;font-weight:680;letter-spacing:-.02em}
+.meet header button:is(button){min-height:0;height:32px;padding:0;border:0;background:none;color:var(--wall-accent);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
+.meet-stage{display:grid;height:306px;overflow:hidden}
+.meet-card{display:flex;flex-direction:column;align-items:flex-start;padding-top:12px}
+.meet-who{display:grid;justify-items:start;color:var(--wall-ink);text-decoration:none}
+.people-avatar.is-big{width:92px;height:92px;margin-bottom:14px;border-radius:14px 50% 50% 14px;font-size:32px}
+.meet-who strong{font-size:21px;font-weight:700;letter-spacing:-.032em;line-height:1.2;overflow-wrap:anywhere;transition:color .2s}.meet-who:hover strong{color:var(--wall-accent)}
+.meet-who>span:last-child:not(.people-avatar){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:3px;font-size:15px;line-height:1.4;color:var(--wall-muted);overflow-wrap:anywhere}
+.meet-card p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:10px 0 0;font-size:14.5px;line-height:1.45;color:var(--wall-muted)}.meet-card p b{font-weight:600;color:var(--wall-ink-2)}
+.meet-do{display:flex;align-items:center;gap:22px;margin-top:16px}
+
+/* Your own corner */
+.corner[hidden]{display:none}
+.corner{padding-top:26px;border-top:1px solid var(--wall-line)}
+.corner p{margin:5px 0 12px;font-size:14.5px;line-height:1.5;color:var(--wall-muted);text-wrap:pretty}
+.corner ul{display:grid;gap:9px;margin:0 0 16px;padding:0;list-style:none;font-size:15px;color:var(--wall-ink-2)}
+.corner li{display:flex;align-items:center;gap:11px}
+.corner li::before{content:'';flex:none;width:15px;height:15px;border:1.6px solid var(--wall-line-2);border-radius:4px 50% 50% 4px;transition:background .3s,border-color .3s}
+.corner li.is-done{color:var(--wall-faint)}.corner li.is-done::before{border-color:var(--wall-flame);background:var(--wall-flame)}
+.corner a{color:var(--wall-accent);font-size:14.5px;font-weight:600;text-decoration:none}
+
+/* Makers, as calling cards. Every row lines up: who, what they made, what they want, what to do. */
+.hub-makers{padding-top:30px}
+.hub-makers .talk-status{padding:6px 0 0;font-variant-numeric:tabular-nums}
+.mk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:22px 0 0;padding:0;list-style:none}
+.mk-card{display:grid;grid-row:span 3;grid-template-rows:subgrid;gap:16px;min-width:0;padding:20px;border:1px solid var(--wall-line);border-radius:20px;transition:border-color .25s}
+.mk-who{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:14px;min-height:62px;color:var(--wall-ink);text-decoration:none}
+.mk-who .people-avatar{width:52px;height:52px}
+.mk-who strong{display:block;overflow:hidden;font-size:17px;font-weight:680;letter-spacing:-.024em;line-height:1.28;text-overflow:ellipsis;white-space:nowrap;transition:color .2s}
+.mk-about{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:1px;font-size:14px;line-height:1.38;color:var(--wall-muted);overflow-wrap:anywhere}
+.mk-made{display:flex;align-items:flex-start;gap:11px;padding-top:14px;border-top:1px solid var(--wall-hair);color:var(--wall-ink);text-decoration:none}
+.mk-made>span:not(.hub-logo){flex:1;min-width:0}
+.mk-made b{display:block;overflow:hidden;font-size:14.5px;font-weight:640;letter-spacing:-.014em;text-overflow:ellipsis;white-space:nowrap}
+.mk-made>span>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:13.5px;line-height:1.42;color:var(--wall-muted);overflow-wrap:anywhere}
+.mk-made.is-none{border-color:transparent}
+.mk-made em{flex:none;font-size:13px;font-style:normal;font-weight:620;color:var(--wall-faint);font-variant-numeric:tabular-nums}
+.mk-end{display:grid;align-content:end;gap:10px}
+.mk-wants{margin:0;font-size:14px;line-height:1.42;color:var(--wall-muted);text-wrap:pretty}.mk-wants b{font-weight:600;color:var(--wall-ink-2)}
+.mk-do{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:36px}
+@media(hover:hover){.mk-card:hover{border-color:var(--wall-line-2)}.mk-who:hover strong,.mk-made:hover b{color:var(--wall-accent)}.mk-card:hover .people-avatar{transform:translateY(-3px)}}
+.mk-rest{margin:26px 0 0;font-size:14.5px;color:var(--wall-muted)}
+
+@media(prefers-reduced-motion:no-preference){
+  /* A new post lifts off from the box and lands on top of the feed */
+  .post-box.has-sent{background-size:100% 2px}
+  .post-box.has-sent .d-ship{animation:post-hop .8s var(--ease)}
+  .talk-list>.talk-item.is-new{animation:post-land .7s cubic-bezier(.2,.9,.25,1) both}
+  .is-new::before{content:'';position:absolute;inset:8px -14px 0;z-index:-1;border-radius:26px 10px 10px 26px;background:var(--wall-tint);animation:talk-fade 2.6s ease-out both}
+  .is-new{isolation:isolate}
+  .meet-card.is-out{animation:meet-out .24s cubic-bezier(.6,0,1,.6) both}
+  .meet-card.is-in{animation:meet-in .5s var(--ease) both}
+  .post-foot{animation:talk-in .3s var(--ease)}
+}
+@keyframes post-hop{35%{transform:translateY(-16px) scale(.96,1.06)}70%{transform:translateY(0) scale(1.06,.93)}}
+@keyframes post-land{from{opacity:0;transform:translateY(-34px)}}
+@keyframes meet-out{to{opacity:0;transform:translateY(-46px)}}
+@keyframes meet-in{from{opacity:0;transform:translateY(40px)}}
+
+@media(max-width:1000px){
+  .hub-grid{grid-template-columns:minmax(0,1fr)}
+  .hub-side{position:static;padding-top:36px}
+  .mk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .meet-slot{padding:20px 0 22px;border-bottom:1px solid var(--wall-hair);list-style:none}
+  .meet-slot .meet-stage{height:auto}
+  .meet-slot .meet-who{grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:center}
+  .meet-slot .people-avatar.is-big{grid-row:span 2;width:72px;height:72px;margin:0;font-size:26px}
+  .meet-slot .meet-who strong{align-self:end}.meet-slot .meet-who strong:last-child{align-self:center;grid-row:span 2}.meet-slot .meet-who>span:last-child:not(.people-avatar){align-self:start}
+}
+@media(max-width:640px){
+  .hub .wall-page-title{gap:6px 24px;padding-bottom:6px}.hub .wall-head-actions{flex:1 1 100%}.hub-search{flex:1 1 100%}
+  .hub-bar{gap:16px}.hub-views{gap:0 22px}
+  .post-box{gap:12px;padding:14px 0 12px}.post-box textarea:is(textarea){font-size:18px}
+  .post-foot{flex-wrap:wrap;gap:6px 14px}.post-kinds{flex-basis:100%;gap:0 18px}.post-foot .wall-primary{margin-left:auto}
+  .lift-card{gap:13px;padding:12px 14px 12px 12px}
+  .hub .talk-item h2,.ask-want{font-size:17px}
+  .mk-grid{grid-template-columns:minmax(0,1fr);gap:12px}.mk-who{min-height:0}
+}

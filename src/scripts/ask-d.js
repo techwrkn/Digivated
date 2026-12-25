@@ -184,7 +184,7 @@ function start() {
   function ideas() {
     const path = location.pathname;
     const first = path === '/submit' ? ['Read my site and fill in the launch form', 'Free queue or Instant Launch, which suits me?']
-      : path.startsWith('/threads') ? ['What are makers talking about right now?', 'Draft a thread asking for feedback on my product']
+      : path.startsWith('/threads') || path.startsWith('/community') ? ['What are makers talking about right now?', 'Draft a thread asking for feedback on my product']
         : path.startsWith('/p/') ? ['What does this product do well on its page?', 'How far is my product from this one?']
           : path === '/dashboard' ? ['Look at how my product is doing and plan my next seven days', 'Rewrite my tagline and description from my website']
             : ['How do I climb without paying?', 'Look at how my product is doing and plan my next seven days'];

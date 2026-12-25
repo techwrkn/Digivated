@@ -11,7 +11,7 @@ export default defineConfig({
   })],
   // Vercel serves these redirects through the public router.
   redirects: process.env.VERCEL === '1' ? {} : {
-    '/creators': '/threads',
+    '/creators': '/community',
     '/inbox': '/dashboard',
   },
   vite: {

@@ -7,7 +7,7 @@ const tabs = [
   ['/', 'Launches', 'launches'],
   ['/discover', 'Directory', 'grid'],
   ['/launch', 'Submit', 'plus'],
-  ['/threads', 'Threads', 'threads'],
+  ['/community', 'Community', 'community'],
   ['/dashboard', 'Account', 'user'],
 ];
 ---
@@ -15,7 +15,7 @@ const tabs = [
   {tabs.map(([href, label, icon]) => (
     <a href={href} class:list={{ 'is-submit': href === '/launch' }} aria-current={isNavigationCurrent(path, href) ? 'page' : undefined}>
       <span class="tabbar-icon"><Icon name={icon} size={href === '/launch' ? 20 : 21}/>{href === '/dashboard' ? <span class="tabbar-count" data-account-unread hidden></span> : null}</span>
-      <span class="tabbar-label" translate={href === '/threads' ? 'no' : undefined}>{label}</span>
+      <span class="tabbar-label">{label}</span>
     </a>
   ))}
 </nav>

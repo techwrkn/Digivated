@@ -22,7 +22,7 @@
 - No pill components. Labels are words. Quiet actions are underlined text; the one loud action on a view takes the logo's D shape. Tabs and filters are words with one sliding blue line.
 - No bullets or dots between pieces of text. Use space, or a new line.
 - All motion stops under reduced motion.
-- Preserve existing **Threads** and **News** features; integrate them into the top navigation alongside **The Wall**, **Daily Archive**, and **Free Tools**.
+- **Community** (`/community`) is one place: the feed of threads and launches, and the makers behind them. Thread pages stay at `/threads/<slug>`; the old `/threads` list redirects. Preserve **News**, **Daily Archive** and **Free Tools** in the main navigation.
 - Grandfather existing paid users (`$3` Starter / `$5` Pro) with `is_paid = true`, `is_dofollow = true`, `is_founding_maker = true`, and `15` permanent `base` points.
 
 ## Engineering & Safety Boundaries

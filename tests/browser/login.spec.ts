@@ -276,7 +276,7 @@ for (const width of [390, 1440]) test(`a maker can polish a scheduled launch wit
 
 for (const width of [390,1440]) test(`Take a spot is easy to reach and opens the claim form at ${width}px`,async({page})=>{
   await page.setViewportSize({width,height:900});
-  await page.goto('http://127.0.0.1:4321/threads');
+  await page.goto('http://127.0.0.1:4321/community');
   const mobile=width<=640;
   if(mobile){
     // Phones reach it from the menu; the header keeps the wallet and menu on one line.

@@ -76,12 +76,12 @@
   .wall-main>:nth-child(2){animation-delay:.05s}.wall-main>:nth-child(3){animation-delay:.1s}.wall-main>:nth-child(n+4){animation-delay:.14s}
   @keyframes wall-settle{from{opacity:0;transform:translateY(12px)}}
   /* Lists arrive one line after another. */
-  :is(.talk-list,.people-list,.creator-timeline,.creator-projects)>*{animation:wall-settle .45s var(--ease) backwards}
-  :is(.talk-list,.people-list,.creator-timeline,.creator-projects)>:nth-child(2){animation-delay:40ms}
-  :is(.talk-list,.people-list,.creator-timeline,.creator-projects)>:nth-child(3){animation-delay:80ms}
-  :is(.talk-list,.people-list,.creator-timeline,.creator-projects)>:nth-child(4){animation-delay:120ms}
-  :is(.talk-list,.people-list,.creator-timeline,.creator-projects)>:nth-child(5){animation-delay:160ms}
-  :is(.talk-list,.people-list,.creator-timeline,.creator-projects)>:nth-child(n+6){animation-delay:200ms}
+  :is(.talk-list,.mk-grid,.creator-timeline,.creator-projects)>*{animation:wall-settle .45s var(--ease) backwards}
+  :is(.talk-list,.mk-grid,.creator-timeline,.creator-projects)>:nth-child(2){animation-delay:40ms}
+  :is(.talk-list,.mk-grid,.creator-timeline,.creator-projects)>:nth-child(3){animation-delay:80ms}
+  :is(.talk-list,.mk-grid,.creator-timeline,.creator-projects)>:nth-child(4){animation-delay:120ms}
+  :is(.talk-list,.mk-grid,.creator-timeline,.creator-projects)>:nth-child(5){animation-delay:160ms}
+  :is(.talk-list,.mk-grid,.creator-timeline,.creator-projects)>:nth-child(n+6){animation-delay:200ms}
   /* Blocks further down rise as they are reached. */
   @supports(animation-timeline:view()){
     :is(.wall-block,.wall-footer-inner){animation:wall-reach linear both;animation-timeline:view();animation-range:entry 0% entry min(100%,220px)}

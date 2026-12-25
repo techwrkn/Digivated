@@ -133,7 +133,7 @@ test('the theme toggle switches, persists across Wall pages and keeps headings r
   await page.getByRole('button', { name: 'Switch to dark mode' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#09090b');
-  for (const path of ['/threads', '/news', '/dashboard', '/pricing']) {
+  for (const path of ['/community', '/news', '/dashboard', '/pricing']) {
     await page.goto(base + path);
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     const contrast = await page.locator('h1').first().evaluate(node => {
@@ -156,7 +156,7 @@ test('the theme toggle switches, persists across Wall pages and keeps headings r
 for (const width of [320, 375]) test(`a signed-in header keeps logo, wallet and menu on one line at ${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height: 800 });
   await mockWall(page);
-  await page.goto(base + '/threads');
+  await page.goto(base + '/community');
   // Same DOM the account loader writes for a member with a large balance and unread notices.
   await page.evaluate(() => {
     const label = document.querySelector('[data-wallet-label]')!;

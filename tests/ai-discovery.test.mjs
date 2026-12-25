@@ -105,7 +105,7 @@ test('site schema resolves, describes search, and matches FAQ answers', () => {
     path: '/threads/new', title: 'Start a thread', description: 'd',
     canonicalUrl: 'https://digivated.com/threads/new', breadcrumb: 'Start a thread', showBreadcrumb: true,
   });
-  assert.deepEqual(nested['@graph'].find(node => node['@type'] === 'BreadcrumbList').itemListElement.map(item => item.name), ['Home', 'Threads', 'Start a thread']);
+  assert.deepEqual(nested['@graph'].find(node => node['@type'] === 'BreadcrumbList').itemListElement.map(item => item.name), ['Home', 'Community', 'Start a thread']);
 });
 
 test('a free product is a SoftwareApplication with a zero price, and other listings skip the offer', () => {
