@@ -138,7 +138,7 @@ export const handleWall = endpoint('GET POST', async (req, _res, url) => {
       rows(db.from('listings').select(active).eq('user_id', user.id).in('status', ['queued','active']).order('created_at').order('id')),
       action(db, 'streak', user.id),
     ]);
-    const assigned = streak.assigned_ids?.length ? await rows(db.from('listings').select('id,slug,name').in('id', streak.assigned_ids)) : [];
+    const assigned = streak.assigned_ids?.length ? await rows(db.from('listings').select('id,slug,name,logo_url').in('id', streak.assigned_ids)) : [];
     const scored = await Promise.all(listings.filter(item => item.status === 'active').map(async item => {
       const [live] = await board(db, 'all', null, item.slug);
       if (!live) return item;

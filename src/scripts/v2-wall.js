@@ -280,12 +280,14 @@ claim.addEventListener('submit', event => {
 
 /* ---------- Countdown ---------- */
 
+const fiveClock = get('[data-five-clock]');
 function tick() {
   const now = new Date();
   const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
   const seconds = Math.ceil((next - now) / 1000);
   count.textContent = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
     .map(part => String(part).padStart(2, '0')).join(':');
+  fiveClock.textContent = 'Resets in ' + count.textContent.slice(0, 5);
   if (previousDay !== undefined && previousDay !== next) void refresh();
   previousDay = next;
 }
@@ -570,23 +572,48 @@ function renderSponsors(sponsors) {
 
 /* ---------- Discovery streak ---------- */
 
+function showNextRank(items) {
+  const target = get('[data-next-rank]');
+  target.hidden = true;
+  if (!own || category) return;
+  const position = items.findIndex(item => item.slug === own.slug);
+  if (position < 0) return;
+  const product = items[position];
+  const ahead = items[position - 1];
+  const need = ahead ? Math.max(1, value(ahead) - value(product) + (older(product, ahead) ? 0 : 1)) : 0;
+  target.replaceChildren(
+    el('small', {}, product.name + ' · ' + (mode === 'today' ? 'Today' : 'All-time')),
+    el('strong', {}, ahead ? '+' + number(need) + (need === 1 ? ' pt' : ' pts') + ' to reach #' + ahead.rank : 'Leading at #1'));
+  target.hidden = false;
+}
+
+const streakArea = get('[data-streak-body]');
+const streakProgress = get('[data-streak-progress]');
+const guestBody = streakArea.innerHTML;
+const guestProgress = streakProgress.innerHTML;
 function renderStreak() {
-  if (!user) return;
+  if (!user?.streak) {
+    streakArea.innerHTML = guestBody;
+    streakProgress.innerHTML = guestProgress;
+    return;
+  }
   const streak = user.streak;
   const visited = streak.visited_today_ids || [];
   const rated = streak.rated_today_ids || [];
   const completed = streak.last_completed_date === new Date().toISOString().slice(0, 10);
   const day = completed ? (streak.current_day === 1 ? 30 : streak.current_day - 1) : streak.current_day;
-  const area = get('[data-streak-body]');
-  get('[data-streak-progress]').replaceChildren(
-    el('span', { class: 'wall-streak-day' }, 'Day ' + day + '/30'),
-    el('span', { class: 'wall-dots', 'aria-label': visited.length + ' of 5 visited today' },
-      ...[0, 1, 2, 3, 4].map(n => el('i', { class: n < visited.length ? 'is-done' : '' }))),
-    el('span', {}, visited.length + '/5 today'));
+  const area = streakArea;
+  const done = completed ? 5 : Math.min(5, visited.length);
+  const nextProduct = completed ? null : user.assigned.find(item => !visited.includes(item.id));
+  streakProgress.replaceChildren(
+    el('span', { class: 'five-total' }, el('b', {}, done), ' / 5'),
+    el('span', { class: 'five-day' }, done === 5 ? 'All five visited' : 'Day ' + day + ' of 30'),
+    el('span', { class: 'five-meter', 'aria-hidden': 'true' },
+      ...Array.from({ length: 5 }, (_, i) => el('i', { class: i < done ? 'filled' : '' }))));
   const feedback = el('p', { class: 'wall-note', role: 'status' });
   const items = user.assigned.map(product => {
     const visitedProduct = visited.includes(product.id);
-    const visit = el('a', { href: '/api/ref/' + product.slug, target: '_blank', rel: 'noopener' }, product.name + ' ↗');
+    const visit = el('a', { href: '/api/ref/' + product.slug, target: '_blank', rel: 'noopener' }, icon(product.name, product.logo_url), el('span', {}, product.name));
     visit.addEventListener('click', async () => {
       try {
         await api('/api/discovery-streak', { auth: true, body: { listing: product.id, mode: 'visit' } });
@@ -595,15 +622,17 @@ function renderStreak() {
       } catch (error) { feedback.textContent = error.message; }
     });
     const stars = el('select', { 'aria-label': 'Rate ' + product.name },
-      el('option', { value: '' }, 'Rate it for +1 pt'), ...[5, 4, 3, 2, 1].map(n => el('option', { value: n }, '★ ' + n)));
+      el('option', { value: '' }, 'Rate +1'), ...[5, 4, 3, 2, 1].map(n => el('option', { value: n }, '★ ' + n)));
     stars.addEventListener('change', () => busy(stars, feedback, async () => {
       if (!stars.value) return;
       await api('/api/discovery-streak', { auth: true, body: { listing: product.id, mode: 'rating', rating: Number(stars.value) } });
       user = await accountData({ refresh: true });
       renderStreak();
     }));
-    return el('li', { class: visitedProduct ? 'is-done' : '' }, el('i', { 'aria-hidden': 'true' }, visitedProduct ? '✓' : ''), visit,
-      visitedProduct && (rated.includes(product.id) ? el('small', {}, 'Rated') : stars));
+    const next = nextProduct?.id === product.id;
+    if (!visitedProduct) visit.append(el('b', {}, next ? 'Next ↗' : '↗'));
+    return el('li', { class: visitedProduct ? 'is-done' : next ? 'five-next' : '' }, visit,
+      visitedProduct && (rated.includes(product.id) ? el('small', {}, '✓ Rated') : stars));
   });
   const freeze = el('button', { class: 'wall-btn', type: 'button', onclick: () => busy(freeze, feedback, () => buy('streak_freeze')) }, 'Freeze 7 days for $0.50');
   area.replaceChildren(
@@ -707,7 +736,7 @@ function scheduleRefresh() {
   clearTimeout(loadTimer);
   if (offset > 60) return;
   loadTimer = setTimeout(() => {
-    if (document.hidden || document.querySelector('dialog[open], .wall-score[open]')) scheduleRefresh();
+    if (document.hidden || streakArea.querySelector('select:focus') || document.querySelector('dialog[open], .wall-score[open]')) scheduleRefresh();
     else void refresh({ quiet: true });
   }, 60000);
 }
@@ -732,6 +761,7 @@ async function refresh({ append = false, quiet = false } = {}) {
     user = current;
     own = user?.listings?.filter(item => item.status === 'active').sort((a, b) => value(b) - value(a) || Date.parse(a.created_at) - Date.parse(b.created_at))[0];
     renderStreak();
+    if (!append) showNextRank(data.listings);
     renderRows(data.listings, append);
     status.hidden = append || data.listings.length > 0;
     if (!status.hidden && category) {
