@@ -78,9 +78,9 @@ const metrics = [
   .signal { color:var(--wall-ok) }
   .metric [data-site-online], [data-pulse-stat] {
     grid-area:value; color:var(--wall-ink); font-size:15px; justify-self:start; line-height:1.1;
-    font-weight:610; letter-spacing:-.025em; font-variant-numeric:tabular-nums;
+    font-weight:500; letter-spacing:-.015em; font-variant-numeric:tabular-nums;
   }
-  .caption { grid-area:caption; font-size:11px; text-align:center; line-height:1.3; font-weight:450 }
+  .caption { grid-area:caption; font-size:11px; text-align:center; line-height:1.3; font-weight:400 }
   .wall-pulse-note { flex:1; margin:0; text-align:center; font-size:13px }
   @container (min-width:700px) {
     .wall-totals .metric { grid-template-columns:auto auto auto; grid-template-areas:"symbol value caption"; column-gap:6px }
