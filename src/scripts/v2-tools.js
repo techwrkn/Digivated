@@ -358,7 +358,7 @@ function applyProfile(data, restoring = false) {
   importer.classList.toggle('has-brief', Boolean(active));
   candidate = null;
   entry.value = data?.url || '';
-  showBrief(data);
+  showBrief(data?.fields);
   disclosure.open = false;
   get('[data-scan-actions]').hidden = !data;
   const copy = data?.fields || {};
@@ -395,9 +395,10 @@ function cancelScan() {
 }
 entry.addEventListener('input',()=>{
   cancelScan();
-  if (active && entry.value.trim() !== active.url) {
-    showBrief(null);
-    renderReport(null);
+  if (active) {
+    const same = entry.value.trim() === active.url;
+    showBrief(same ? active.fields : null);
+    renderReport(same ? active.source : null);
   }
   statusLine.textContent = 'Scan to preview these details before applying.';
 });
