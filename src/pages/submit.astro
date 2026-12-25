@@ -53,6 +53,7 @@ import EditListing from '../components/EditListing.astro';
         <label><span>Logo <small>Square PNG, JPG or WebP</small></span><input name="logoFile" type="file" accept="image/png,image/jpeg,image/webp" required data-logo-input/></label>
       </div>
       <label><span>Description <small>Optional</small></span><textarea name="description" rows="4" maxlength="4000"></textarea></label>
+      <p data-quota aria-live="polite"></p>
       <fieldset class="wall-options">
         <legend>When should it go live?</legend>
         <label><input type="radio" name="launch" value="free" checked/><span><b>Free</b><small><span data-queue-date>On the next open day.</span> Stays up for 30 days.</small></span><strong>$0</strong></label>

@@ -17,10 +17,13 @@
 .letters{display:block}
 .letters-word{position:relative;display:inline-block;white-space:nowrap}
 .letters i,.roll i{display:inline-block;font-style:normal}
-.letters i{--lean:0;font-weight:calc(740 + 160*var(--lean));translate:0 calc(var(--lean)*-.11em)}
+.letters i{--lean:0;translate:0 calc(var(--lean)*-.085em);scale:calc(1 + var(--lean)*.045)}
 .letters-word[data-swap]{display:table}
 .letters-ghost{position:absolute;left:0;top:0}
-.letters-word.is-swapping{overflow:clip;overflow-clip-margin:2px;overflow-x:visible;padding-bottom:.22em;margin-bottom:-.22em}
+.letters-word.has-swapped{display:block}
+.letters-ghost{pointer-events:none}
+@keyframes headline-in{from{opacity:0;transform:translateY(.34em)}to{opacity:1;transform:translateY(0)}}
+@keyframes headline-out{to{opacity:0;transform:translateY(-.34em)}}
 .roll{position:relative;display:inline-block;white-space:nowrap;vertical-align:bottom;overflow:clip;overflow-clip-margin:1px;padding-block:.2em;margin-block:-.2em}
 .roll-in,.roll-out{display:inline-block}
 .roll-out{position:absolute;left:0;top:.2em}
@@ -59,10 +62,10 @@
   @keyframes logo-hop{0%,100%{transform:none}12%{transform:scale(1.08,.88)}45%{transform:translateY(-46px)}76%{transform:scale(1.1,.84)}88%{transform:translateY(-3px)}}
   @keyframes logo-give{0%,60%,100%{transform:none}78%{transform:translateY(4px)}}
   /* The headline climbs in, one letter a step behind the last. */
-  .letters i{animation:text-climb 1s cubic-bezier(.2,1,.3,1) calc(var(--n)*32ms) backwards}
+  .letters-word:not(.has-swapped)>i{animation:text-climb 1s cubic-bezier(.2,1,.3,1) calc(var(--n)*32ms) backwards}
   @keyframes text-climb{from{opacity:0;transform:translateY(.62em) rotate(5deg)}}
-  .is-swapping>i{animation:text-in .95s var(--ease) calc(140ms + var(--n)*45ms) backwards}
-  .letters-ghost i{animation:text-out .7s cubic-bezier(.5,0,.75,.4) calc(var(--n)*35ms) both}
+  .is-swapping>i{animation:headline-in .52s cubic-bezier(.2,.8,.2,1) calc(190ms + var(--n)*24ms) backwards}
+  .letters-ghost i{animation:headline-out .24s ease-in calc(var(--n)*22ms) both}
   .roll-in i{animation:text-in .8s var(--ease) calc(80ms + var(--n)*26ms) backwards}
   .roll-out i{animation:text-out .55s cubic-bezier(.5,0,.75,.4) calc(var(--n)*18ms) both}
   /* Each trail burns out from the left, a moment after its row lands. */

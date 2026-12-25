@@ -12,12 +12,13 @@ const filters = [
   ['business', 'Business'], ['other', 'Other'],
 ];
 const ways = [
-  ['earned', 'An upvote or a new visitor from your link', '+1'],
-  ['earned', 'Someone you sent buys a place', '+5'],
-  ['earned', 'Review another product', '+2'],
-  ['bonus', 'Our badge on your site', '+30'],
-  ['daily', 'Always on Today, $3 a month', '+1 a day'],
-  ['bought', 'Buy points', '$0.10 each'],
+  ['bonus', 'Verify your badge', '+30', 'Add the badge from your live product page. The points drop after seven failed daily checks in a row.'],
+  ['earned', 'Review a product', '+2', 'Visit a different product and leave a verified review. Up to five per day, valid for 30 days.'],
+  ['earned', 'Refer a buyer', '+5', 'A purchase through your referral link earns points for 180 days.'],
+  ['earned', 'Bring a visitor', '+1', 'Each unique visitor through your referral link counts for 30 days.'],
+  ['earned', 'Get an upvote', '+1', 'An upvote counts as long as it stays on your product.'],
+  ['daily', 'Always on Today', '+1 daily', 'The $3 monthly plan adds one permanent point a day and a dofollow link.'],
+  ['bought', 'Buy points', '$0.10 each', 'Direct boosts start at $1 for 10 points. Wallet packs can include additional points.'],
 ];
 ---
 <Wall title="The indie leaderboard" section="wall"
@@ -112,14 +113,23 @@ const ways = [
 
     <aside class="wall-rail" aria-label="More on The Floor">
       <section class="wall-streak" aria-labelledby="streak-title">
-        <h2 id="streak-title">Daily five</h2>
-        <p class="wall-streak-progress" data-streak-progress>Visit five products a day. Finish 30 days for bonus points.</p>
-        <div class="wall-streak-body" data-streak-body><a class="wall-btn" href="/login?next=/">Sign in to start</a></div>
+        <div class="five-head"><h2 id="streak-title">Daily Five</h2><span data-five-clock title="Time until the next UTC day"></span></div>
+        <p class="wall-streak-progress" data-streak-progress><span class="five-intro">Discover five products a day. Finish 30 days to bank your bonus.</span></p>
+        <div class="wall-streak-body" data-streak-body><a class="wall-btn wall-primary" href="/login?next=/">Start exploring <span aria-hidden="true">↗</span></a></div>
       </section>
       <section class="wall-ways" aria-labelledby="ways-title">
         <h2 id="ways-title">Ways to move up</h2>
-        <ul>{ways.map(([tone, label, gain]) => <li><i class={`wall-swatch is-${tone}`} aria-hidden="true"></i><span>{label}</span><b>{gain}</b></li>)}</ul>
-        <a href="/pricing">Pricing and rules</a>
+        <div data-next-rank hidden></div>
+        <fieldset class="way-picker">
+          <legend class="wall-sr">Point options</legend>
+          <label><input type="radio" name="way" value="earn" checked/><span>Earn</span></label>
+          <label><input type="radio" name="way" value="paid"/><span>Paid</span></label>
+        </fieldset>
+        {ways.map(([tone, label, gain, detail]) => <details name="point-guide" data-way={tone === 'daily' || tone === 'bought' ? 'paid' : 'earn'}>
+          <summary><span>{label}</span><b>{gain}</b></summary>
+          <p>{detail}</p>
+        </details>)}
+        <a href="/pricing">Pricing and rules ↗</a>
       </section>
     </aside>
   </div>

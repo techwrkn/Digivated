@@ -27,6 +27,8 @@ document.querySelector('.owner-tabs').addEventListener('click', event => {
 document.addEventListener('keydown', event => {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k' && !dashboard.hidden && !document.querySelector('dialog[open]')) {
     event.preventDefault();
+    const toggle=document.querySelector('#flight-menu');
+    if(toggle?.offsetWidth && toggle.getAttribute('aria-expanded')==='false')toggle.click();
     finder.focus();
     finder.select();
   }

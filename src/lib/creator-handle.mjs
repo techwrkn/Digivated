@@ -4,7 +4,7 @@ export const HANDLE_PATTERN = /^[a-z0-9_]{3,20}$/;
 
 // Names that would collide with site pages or read as official accounts.
 export const RESERVED_HANDLES = new Set([
-  'admin', 'administrator', 'digivated', 'techwrk', 'support', 'help', 'staff', 'team', 'official', 'root', 'system',
+  'admin', 'administrator', 'digivated', 'support', 'help', 'staff', 'team', 'official', 'root', 'system',
   'api', 'app', 'www', 'mail', 'email', 'login', 'logout', 'signin', 'signup', 'account', 'dashboard', 'settings',
   'creator', 'creators', 'maker', 'makers', 'profile', 'people', 'community', 'threads', 'news', 'tools', 'daily',
   'wall', 'pricing', 'submit', 'launch', 'badges', 'about', 'faq', 'privacy', 'terms', 'null', 'undefined', 'anonymous',

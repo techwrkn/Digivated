@@ -8,6 +8,7 @@ import {loadCreatorSlugMap} from './slug-index.mjs';
 import {creatorPath} from '../src/lib/public-slug.mjs';
 import { readPublicReputations } from './reputation-store.mjs';
 import {redisClient} from './submissions.mjs';
+import { TECHWRK_ID } from './techwrk.mjs';
 import {verifiedAccount} from './project-account.mjs';
 import {projectPublic} from './admin-store.mjs';
 import {safeUrl} from '../src/data/community.mjs';
@@ -25,6 +26,10 @@ import { claimHandle, handleOwner, mergeSocials } from './creator-handle.mjs';
 // what they are open to, and GitHub / LinkedIn links.
 export const OPEN_TO=REASON_IDS;
 const clip=(value,max)=>String(value??'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,max);
+function accountHandleProblem(handle, account) {
+  return handleProblem(handle) || (handle === 'techwrk' && (account?.id !== TECHWRK_ID || account.email !== 'techwrk@outlook.com') ? 'That handle is reserved.' : '');
+}
+
 export function profileExtras(body){
  const fields={headline:clip(body?.headline,80),location:clip(body?.location,60),building:clip(body?.building,120)};
  const rawSkills=Array.isArray(body?.skills)?body.skills:String(body?.skills||'').split(',');
@@ -215,11 +220,12 @@ export function makeCreatorProfileHandler(deps={}){
     return send(200,{people,total:members.length});
    }
    if(req.method==='GET'&&url.searchParams.get('action')==='handle'){
-    const handle=normalizeHandle(url.searchParams.get('h')),problem=handleProblem(handle);
+    const handle=normalizeHandle(url.searchParams.get('h'));
+    const viewer=req.headers.authorization?await(deps.verifyAccount||verifiedAccount)(req,env,deps.fetcher||fetch).catch(()=>null):null;
+    const problem=accountHandleProblem(handle,viewer);
     if(problem)return send(200,{handle,available:false,reason:problem});
     const owner=await handleOwner(redis,handle);
     if(!owner)return send(200,{handle,available:true});
-    const viewer=req.headers.authorization?await(deps.verifyAccount||verifiedAccount)(req,env,deps.fetcher||fetch).catch(()=>null):null;
     return viewer?.id===owner?send(200,{handle,available:true,mine:true}):send(200,{handle,available:false,reason:'That handle is taken.'});
    }
    if(req.method==='GET'&&url.searchParams.get('id')){
@@ -342,7 +348,7 @@ export function makeCreatorProfileHandler(deps={}){
    if(url.searchParams.get('action')==='claim'){
     // The profile step after sign-up and before a first launch: a photo, a name and one @handle.
     // A bio, link and @socials are optional. Anything left out keeps what the profile already has.
-    const wanted=normalizeHandle(body?.handle),problem=handleProblem(wanted);
+    const wanted=normalizeHandle(body?.handle),problem=accountHandleProblem(wanted,account);
     if(problem)return send(400,{error:problem});
     const previous=await redis(['GET',key(account.id)]);let before={};try{before=previous?JSON.parse(previous):{};}catch{}
     const photo=photoFrom(body,before);if(photo.error)return send(400,{error:photo.error});
@@ -387,7 +393,7 @@ export function makeCreatorProfileHandler(deps={}){
    if(!Object.hasOwn(body||{},'email'))extra.fields.email=String(before.email||'');
    let handle=String(before.handle||'');
    if(Object.hasOwn(body||{},'handle')&&normalizeHandle(body.handle)&&normalizeHandle(body.handle)!==handle){
-    const wanted=normalizeHandle(body.handle),problem=handleProblem(wanted);
+    const wanted=normalizeHandle(body.handle),problem=accountHandleProblem(wanted,account);
     if(problem)return send(400,{error:problem});
     if(!await claimHandle(redis,account.id,wanted,handle))return send(409,{error:'That handle is taken.'});
     handle=wanted;

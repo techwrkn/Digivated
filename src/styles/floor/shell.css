@@ -153,3 +153,22 @@
 @media(prefers-reduced-motion:reduce){
   .wall-body *,.wall-body *::before,.wall-body *::after,.wall-editorial :is(.wall-top,.wall-footer,.wall-dock,.wall-helper) :is(*,*::before,*::after){animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
 }
+
+/* The uploaded liftoff wordmark keeps the static logo's layout and accessible name. */
+@media (prefers-reduced-motion:no-preference) {
+  .wall-head .wall-logo { position:relative }
+  .wall-head .wall-logo .logo { opacity:0 }
+  .wall-head .wall-logo::before {
+    content:"";
+    position:absolute;
+    pointer-events:none;
+    width:104%;
+    left:-2%;
+    top:50%;
+    transform:translateY(-52%);
+    aspect-ratio:448/288;
+    background:center/contain no-repeat url('/liftoff-light.webp');
+    mask-image:linear-gradient(transparent,black 22%,black 86%,transparent);
+  }
+  [data-theme=dark] .wall-head .wall-logo::before { background-image:url('/liftoff-dark.webp') }
+}

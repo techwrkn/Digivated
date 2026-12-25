@@ -21,9 +21,12 @@ export const postKinds = [
 
 // Clearly labeled prompts. They open the composer. They are not posts.
 export const starters = [
-  { id: 'feedback-first', forum: 'feedback', title: 'What should I change first on ', label: 'Ask what to change first', detail: 'Opens Ask for feedback with a draft title.' },
-  { id: 'show-shipped', forum: 'show', title: 'I just shipped ', label: 'Share something you shipped', detail: 'Opens Show your build with a draft title.' },
-  { id: 'intro-hello', forum: 'introductions', title: 'Hi, I am building ', label: 'Introduce yourself', detail: 'Opens Introduce yourself with a draft title.' },
+  { id: 'feedback-first', forum: 'feedback', title: 'What would you change after five seconds on my homepage?', label: 'First impressions', detail: 'Share the link and who the page is for.' },
+  { id: 'show-shipped', forum: 'show', title: 'I shipped a small change that made my product easier to use', label: 'Build update', detail: 'Show the before and after in one sentence each.' },
+  { id: 'intro-hello', forum: 'introductions', title: 'Here’s what I’m building and who I’d love to meet', label: 'Meet makers', detail: 'Introduce yourself and the people you want to connect with.' },
+  { id: 'pricing', forum: 'feedback', title: 'Which part of my pricing page makes you hesitate?', label: 'Pricing feedback', detail: 'Add your link and the two plans you’re weighing.' },
+  { id: 'first-user', forum: 'general', title: 'Where did you find your first paying customer?', label: 'First customers', detail: 'Share what you have tried and where you got stuck.' },
+  { id: 'small-win', forum: 'show', title: 'What did you ship this week that nobody saw?', label: 'Behind the scenes', detail: 'Talk about a small fix that made a difference.' },
 ];
 
 export function starterById(id) {

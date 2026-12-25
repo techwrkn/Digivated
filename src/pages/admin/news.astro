@@ -1,4 +1,5 @@
 ---
+import '../../styles/admin/studio.css';
 import Admin from '../../layouts/Admin.astro';
 import '../../styles/admin/admin-news.css';
 ---
@@ -10,9 +11,10 @@ import '../../styles/admin/admin-news.css';
     <p class="quiet">After signing in, return to this page to manage News.</p>
   </section>
   <section class="news-owner" id="news-owner" hidden>
-    <header class="news-owner-intro"><div><p class="eyebrow">Digivated News</p><h1>News desk</h1><p>Read full News briefings, inspect sources, and manage publication. Your owner session includes full access.</p></div><div class="news-owner-links"><a href="/admin">Dashboard</a><a href="/news" target="_blank" rel="noopener noreferrer">View News ↗</a></div></header>
+<nav class="studio-nav" aria-label="Workspace"><a href="/admin#wall">Launch desk</a><a href="/admin#accounts">Accounts</a><a href="/admin/analytics">Site performance</a><a href="/admin/news" aria-current="page">News</a><a href="/admin#threads">Threads</a><a href="/admin#comments">Comments</a><a href="/admin#settings">Settings</a></nav>
+    <header class="news-owner-intro"><div><p class="eyebrow">Digivated News</p><h1>News desk</h1><p>Review the latest coverage, verify original sources and manage publication.</p></div><div class="news-owner-links"><a href="/admin">Dashboard</a><a href="/news" target="_blank" rel="noopener noreferrer">View News ↗</a></div></header>
     <section class="news-worker" aria-labelledby="news-worker-title"><div><h2 id="news-worker-title">Publishing checks</h2><p id="news-worker-status">Loading pipeline status…</p><p class="quiet" id="news-worker-checked"></p><p class="quiet">Verified, recent stories publish automatically. Stories without reliable source support are skipped. Scheduled checks run every two hours.</p></div><div class="news-worker-actions"><button class="button" type="button" id="news-worker-pause" disabled>Pause checks</button><button class="button primary" type="button" id="news-worker-run" disabled>Check sources now</button></div><details class="news-worker-report"><summary>Latest source checks</summary><div id="news-worker-report"></div></details></section>
-    <div class="news-owner-toolbar"><label>Status<select id="news-owner-filter"><option value="published">Published</option><option value="removed">Removed</option></select></label><label class="news-owner-search">Search loaded stories<input type="search" id="news-owner-search" placeholder="Headline, source or ticker"/></label><button type="button" class="button" id="news-owner-refresh">Refresh</button></div>
+    <div class="news-owner-toolbar"><label>Status<select id="news-owner-filter"><option value="published">Published</option><option value="review">Needs review</option><option value="removed">Removed</option></select></label><label class="news-owner-search">Search loaded stories<input type="search" id="news-owner-search" placeholder="Headline, source or ticker"/></label><button type="button" class="button" id="news-owner-refresh">Refresh</button></div>
     <p class="news-owner-status" id="news-owner-status" role="status" aria-live="polite"></p>
     <div class="news-owner-list" id="news-owner-list"></div>
     <button class="button" type="button" id="news-owner-more" hidden>Load more</button>

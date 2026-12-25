@@ -125,10 +125,10 @@ function replyRow(c, index) {
 
 function showStarters(box, busy) {
   box.hidden = false;
-  box.replaceChildren(el('h2', busy ? 'Stuck for a first line?' : 'Start the first conversation'), ...starters.map(starter => {
+  box.replaceChildren(el('h2', busy ? 'Start a conversation' : 'Be the first to post'), ...starters.slice(0,3).map(starter => {
     const node = link(starterPath(starter.id), null, 'talk-starter');
     node.title = starter.detail;
-    node.append(el('span', starter.title.trim()), el('i', null, 'talk-caret'), el('small', starter.label));
+    node.append(el('span', starter.label + ' ↗'), el('small', starter.detail));
     return node;
   }));
 }
@@ -155,6 +155,20 @@ async function listPage() {
   let sort = ['trending', 'new', 'top'].includes(params.get('sort')) ? params.get('sort') : 'trending';
   let offset = 0, version = 0, loadedOnce = false;
   const list = $('[data-thread-list]'), status = $('[data-forum-status]'), more = $('[data-forum-more]'), empty = $('[data-forum-empty]'), main = $('.talk-main');
+  const spark = $('[data-spark]');
+  spark.hidden = Boolean(query || recent || forum);
+  let promptIndex = Math.floor(Date.now() / 86400000) % starters.length;
+  function showPrompt() {
+    const prompt = starters[promptIndex];
+    $('[data-spark-kind]').textContent = prompt.label;
+    $('[data-spark-title]').textContent = prompt.title;
+    $('[data-spark-link]').href = starterPath(prompt.id);
+  }
+  $('[data-spark-next]').onclick = () => {
+    promptIndex = (promptIndex + 1) % starters.length;
+    showPrompt();
+  };
+  showPrompt();
   const active = recent ? 'recent' : forum || (query ? '' : 'home');
   for (const item of document.querySelectorAll('[data-forum-link]')) {
     if (item.dataset.forumLink !== active) { item.removeAttribute('aria-current'); continue; }
@@ -304,18 +318,18 @@ async function newPage() {
   const newsId = validNewsId(params.get('news')) ? params.get('news') : '';
   const field = form.elements;
   field.newsId.value = newsId;
-  const preview = newsId ? showStory($('[data-new-news]'), newsId, 'Discussing') : null;
+  const linkedPreview = newsId ? showStory($('[data-new-news]'), newsId, 'Discussing') : null;
   if (newsId && discussPath(newsId)) {
     try {
       const linked = await api(`/api/threads?news=${newsId}`);
       if (linked.thread?.slug) { location.replace(`/threads/${linked.thread.slug}`); return; }
     } catch { /* The composer can still start the discussion. */ }
   }
-  const story = await preview;
+  const story = await linkedPreview;
   if (!await session()) { gate.replaceChildren(signInPrompt(newsId ? 'Sign in to discuss this story. Anyone can read Threads without an account.' : 'Sign in to start a thread. Anyone can read Threads without an account.')); return; }
   const starter = starterById(params.get('starter'));
   const preset = starter?.forum || params.get('forum');
-  if (forumBySlug[preset]) field.forum.value = preset;
+  field.forum.value = forumBySlug[preset] ? preset : '';
   field.title.value = starter?.title || (params.get('title') || '').slice(0, THREAD_TITLE_MAX);
   if (story) {
     const headline = String(story.headline).replace(/\s+/g, ' ').trim().slice(0, THREAD_TITLE_MAX);
@@ -325,14 +339,39 @@ async function newPage() {
   const nameField = $('[data-new-name]');
   try { const me = await showMe(); nameField.hidden = Boolean(me?.name); } catch { nameField.hidden = false; }
   gate.hidden = true; form.hidden = false;
+  const draftKey = 'digivated:thread-draft:v1' + (newsId ? ':' + newsId : starter ? ':' + starter.id : preset || params.get('title') ? ':' + location.search : '');
+  const presetTitle = field.title.value;
+  field.title.value = '';
+  const draft = rememberForm(form, draftKey, { skip: ['company', 'newsId'] });
+  if (!field.title.value) field.title.value = presetTitle;
+  if (!forumBySlug[field.forum.value]) field.forum.value = 'general';
+  const topics = $('[data-topics]');
+  const buttons = [...topics.querySelectorAll('[data-topic]')];
+  const closeTopics = () => { topics.open = false; topics.querySelector('summary').focus(); };
+  for (const button of buttons) button.onclick = () => {
+    field.forum.value = button.dataset.topic;
+    field.forum.dispatchEvent(new Event('change', { bubbles: true }));
+    closeTopics();
+  };
+  document.addEventListener('pointerdown', event => { if (!topics.contains(event.target)) topics.open = false; });
+  topics.addEventListener('keydown',event => {
+    if (event.key === 'Escape') closeTopics();
+    if (!['ArrowUp','ArrowDown'].includes(event.key)) return;
+    event.preventDefault();
+    topics.open = true;
+    const index = buttons.indexOf(document.activeElement);
+    buttons[index < 0 ? Math.max(0,buttons.findIndex(b=>b.dataset.topic===field.forum.value)) : (index + (event.key==='ArrowDown'?1:-1) + buttons.length) % buttons.length].focus();
+  });
   const hints = () => {
     const forum = forumBySlug[field.forum.value] || forums[0];
+    $('[data-topic-label]').textContent = forum.name;
+    buttons.forEach(button => button.setAttribute('aria-pressed',String(button.dataset.topic === forum.slug)));
     field.title.placeholder = forum.titleHint; field.body.placeholder = forum.bodyHint;
     $('[data-new-topic-note]').textContent = forum.description;
   };
   hints();
   field.forum.addEventListener('change', hints);
-  const draft = rememberForm(form, 'digivated:thread-draft:v1', { skip: ['company', 'newsId'] });
+
   const fits = [field.title, field.body].map(area => { const fit = grow(area), count = meter($(`[data-count-for=${area.name}]`), area); return () => { fit(); count(); }; });
   field.title.focus({ preventScroll: true });
   field.title.setSelectionRange(field.title.value.length, field.title.value.length);
@@ -340,17 +379,97 @@ async function newPage() {
   const tidy = $('[data-new-tidy]'), undo = $('[data-new-undo]');
   let before = null;
   const put = (title, body) => { field.title.value = title; field.body.value = body; fits.forEach(fit => fit()); form.dispatchEvent(new Event('input', { bubbles: true })); };
+  const proof = $('[data-proof]');
+  const apply = $('[data-proof-apply]');
+  const snapshot = () => JSON.stringify([field.title.value, field.body.value, field.forum.value]);
+  const questions = {
+    feedback: 'What’s the first thing you would change, and why?',
+    introductions: 'Who else is working on something similar?',
+    show: 'What would you try first?',
+    help: 'Which step should I check next?',
+    general: 'What worked for you in a similar situation?',
+  };
+  function preview(title, body, label, editable = true) {
+    const source = snapshot();
+    $('[data-proof-title]').textContent = title;
+    $('[data-proof-body]').textContent = body;
+    $('[data-proof-label]').textContent = label;
+    proof.hidden = false;
+    apply.hidden = !editable || title.length > field.title.maxLength || body.length > field.body.maxLength;
+    apply.onclick = () => {
+      if (source !== snapshot()) return;
+      before = [field.title.value, field.body.value];
+      put(title, body);
+      proof.hidden = true;
+      undo.hidden = false;
+      status.textContent = 'Draft updated. Review before posting.';
+    };
+    proof.scrollIntoView({block:'nearest'});
+  }
+  form.addEventListener('input', () => { proof.hidden = true; });
+  field.forum.addEventListener('change', () => { proof.hidden = true; });
+  $('[data-proof-close]').onclick = () => { proof.hidden = true; };
+  $('[data-preview-thread]').onclick = () => preview(field.title.value || 'Untitled', field.body.value || 'Add some details first.', forumBySlug[field.forum.value].name, false);
+  $('[data-add-question]').onclick = () => {
+    const question = questions[field.forum.value];
+    if (field.body.value.includes(question)) { field.body.focus(); return; }
+    const body = [field.body.value.trim(),question].filter(Boolean).join('\n\n');
+    if (body.length > field.body.maxLength) { status.textContent = 'Shorten the details before adding a question.'; return; }
+    before = [field.title.value, field.body.value];
+    put(field.title.value,body);
+    undo.hidden = false;
+    field.body.focus();
+  };
+  const project = $('[data-use-project]');
+  function offerProject(name, description, url) {
+    if (!name || !url || newsId) return;
+    project.hidden = false;
+    project.textContent = 'Use ' + name;
+    project.onclick = () => {
+      const titles = { feedback: 'What would you change first on ' + name + '?', show: 'A closer look at ' + name,
+        introductions: 'I’m building ' + name, general: 'A question about ' + name, help: 'Help with my listing for ' + name };
+      const customTitle = field.title.value.trim() && field.title.value !== starter?.title;
+      const body = [field.body.value.trim(),description,url].filter((line,i,all)=>line && all.indexOf(line)===i && (!i || !field.body.value.includes(line)));
+      if (!body.join(' ').includes('?') && !customTitle) body.push(questions[field.forum.value]);
+      preview(customTitle ? field.title.value : titles[field.forum.value],body.join('\n\n'),'From your product');
+    };
+  }
+  try {
+    const saved = JSON.parse(sessionStorage.getItem('digivated:tool-brief:1'));
+    if (saved?.fields) offerProject(saved.fields.product,saved.fields.description,saved.url);
+  } catch { /* The tools profile is optional. */ }
+  if (project.hidden && !newsId) void api('/api/wall?view=account').then(data => {
+    const item = data.listings?.find(entry=>entry.status==='active');
+    if (item) offerProject(item.name,item.tagline,'https://digivated.com/p/'+item.slug);
+  }).catch(()=>{});
   tidy.addEventListener('click', async () => {
-    const note = [field.title.value, field.body.value].map(value => value.trim()).filter(Boolean).join('\n\n');
-    if (note.length < 12) { status.textContent = 'Write a few rough words first. D turns them into a clear thread.'; field.body.focus(); return; }
-    tidy.disabled = true; tidy.setAttribute('aria-busy', 'true'); status.textContent = 'Wording it…';
+    const source = snapshot();
+    const title = field.title.value.trim();
+    const body = field.body.value.trim();
+    const note = [title,body].filter(Boolean).join('\n\n');
+    if (note.length < 12 || (!body && title === starter?.title)) {
+      status.textContent = 'Add a detail about your product or what you tried first.';
+      field.body.focus(); return;
+    }
+    if (note.length > 3000) { status.textContent = 'D can polish up to 3,000 characters at once.'; return; }
+    tidy.disabled = true;
+    tidy.setAttribute('aria-busy','true');
+    status.textContent = 'Preparing a suggestion…';
     try {
       const written = await api('/api/helper', { task: 'thread', forum: field.forum.value, note });
-      before = [field.title.value, field.body.value];
-      put(written.title, written.body);
-      undo.hidden = false;
-      status.textContent = written.ai ? 'Written by AI from your words. Read it before you post.' : 'Sorted into a title and details. Edit anything.';
-    } catch (error) { status.textContent = humanError(error); }
+      if (snapshot() !== source) { status.textContent = 'Your draft changed. Polish again when ready.'; return; }
+      if (written.ai && written.title?.length >= 8 && written.body?.length >= 10) {
+        preview(written.title,written.body,'D’s suggestion');
+      } else {
+        const first = body.split(/\n|(?<=[.?!])\s/)[0];
+        const headline = title || (first.length >= 8 && first.length <= THREAD_TITLE_MAX ? first : questions[field.forum.value]);
+        const notes = body || title;
+        const details = !body ? questions[field.forum.value] : notes.includes('?') ? notes : notes + '\n\n' + questions[field.forum.value];
+        if (headline === title && details === body) { status.textContent = 'You already have a title and a question. Preview your draft before posting.'; return; }
+        preview(headline,details,'Suggested structure');
+      }
+      status.textContent = '';
+    } catch (error) { if (snapshot() === source) status.textContent = humanError(error); }
     finally { tidy.disabled = false; tidy.removeAttribute('aria-busy'); }
   });
   undo.addEventListener('click', () => { if (before) put(...before); undo.hidden = true; status.textContent = ''; });

@@ -3,7 +3,8 @@ import { TECHWRK_ID } from './techwrk.mjs';
 import { verifyContribution } from './reputation-verification.mjs';
 import { moderateThread, listThreadsForAdmin } from './threads.mjs';
 import {listNewsRecords,getNewsRecord,saveNewsRecord,newsStatus,setNewsPaused} from './news-store.mjs';
-import { adminWall, adminQueuedListing, saveAdminQueuedListing } from './admin-wall.mjs';
+import { v2db } from './v2-store.mjs';
+import { launchDesk, manageLaunch, adminWall, adminQueuedListing, saveAdminQueuedListing } from './admin-wall.mjs';
 import {adminOverview} from './admin-overview.mjs';
 import {adminAnalytics, analyticsPeriods} from './admin-analytics.mjs';
 import { ownerCarouselList, ownerCarouselPreview } from './owner-carousels.mjs';
@@ -54,6 +55,7 @@ export function makeAdminHandler(deps = {}) {
         }
         const session = await requireSession(req, redis, cfg);
         if (req.headers['x-admin-csrf'] !== session.csrf) throw new AdminError(403, 'Refresh the dashboard before saving.');
+        if (['desk-change','desk-review'].includes(body.action)) return send(200,await manageLaunch(env,body));
         if (body.action === 'wall-queue-save') return send(200, await saveAdminQueuedListing({ env, db: deps.wallDb, body }));
         if(body.action==='news-save')return send(200,{ok:true,record:await saveNewsRecord(redis,body.record)});
         if(body.action==='news-pause')return send(200,await setNewsPaused(redis,body.paused));
@@ -123,6 +125,18 @@ export function makeAdminHandler(deps = {}) {
       if(action==='news-status')return send(200,{...await newsStatus(redis),enabled:env.NEWS_AUTO_PUBLISH_ENABLED==='true'});
       if (action === 'session') return send(200, { authenticated: true, csrf: session.csrf });
       if (action === 'wall-queue-detail') return send(200, await adminQueuedListing({ env, db: deps.wallDb, id: url.searchParams.get('id') }));
+      if (action === 'launch-signals') {
+        const items=[];
+        const client=deps.wallDb||v2db(env);
+        for(let offset=0;offset<50000;offset+=500){
+          const {data,error}=await client.from('listings').select('id,user_id,name,status,created_at,launched_at,outbound_clicks').order('id').range(offset,offset+499);
+          if(error) throw new AdminError(503,'Launch data unavailable.');
+          items.push(...data);
+          if(data.length<500)return send(200,{items});
+        }
+        throw new AdminError(503,'Launch data too large.');
+      }
+      if (action === 'desk') return send(200,await launchDesk(env));
       if (action === 'wall-listings') return send(200, await adminWall({ env, params: url.searchParams, db: deps.wallDb }));
       if (action === 'overview') return send(200, await adminOverview(redis));
       if (action === 'analytics') {

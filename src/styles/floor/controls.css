@@ -95,7 +95,33 @@
 
 /* Icons, points and bars */
 .wall-icon{height:48px;width:48px;flex:none;display:grid;place-items:center;background:var(--wall-soft-2);border-radius:12px;color:var(--wall-muted);font-weight:650;font-size:16px;overflow:hidden;box-shadow:inset 0 0 0 1px #0a0b0d0f}
-.wall-icon img{width:100%;height:100%;object-fit:cover;display:block;background:#fff;transition:opacity .25s}
+/* One frame for existing and future product marks. Keep the ring above the artwork. */
+.wall-icon:has(>img) {
+  grid-template: minmax(0,1fr) / minmax(0,1fr);
+  border-radius: 25%;
+  background: #fff;
+  box-shadow: 0 0 0 1px #10182812;
+}
+.wall-icon > img {
+  grid-area: 1 / 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #fff;
+  transition: opacity .25s;
+}
+.wall-icon:has(>img)::after {
+  content: '';
+  grid-area: 1 / 1;
+  place-self: stretch;
+  z-index: 1;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 var(--logo-ring,2px) #fff;
+  pointer-events: none;
+}
+:is(.wall-ds,.wall-climber,.wall-handle,.wall-sponsor-slot,.wall-archive-row) .wall-icon { --logo-ring: 1px }
+.wall-product-heading .wall-icon { --logo-ring: 3px }
 .wall-icon.is-loading img{opacity:0}
 .wall-bar{display:block;height:4px;border-radius:4px;background:var(--wall-soft-2);overflow:hidden}
 .wall-bar>span{display:flex;height:100%;gap:1px;border-radius:4px;overflow:hidden;transition:width .6s var(--ease)}
@@ -205,15 +231,6 @@
 .wall-helper-head .d-eyes{width:46px;margin-top:2px}
 .wall-helper-head p{margin:5px 0 0}
 .wall-helper-form{display:grid;gap:12px}
-.wall-helper-tasks{display:grid;margin:0;padding:0;border:0}
-.wall-helper-tasks label{position:relative;display:block;cursor:pointer}
-.wall-helper-tasks input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.wall-helper-tasks span{position:relative;display:block;padding:11px 0 11px 18px;transition:color .2s}
-.wall-helper-tasks span::before{content:'';position:absolute;left:0;top:13px;bottom:13px;width:4px;border-radius:1px 4px 4px 1px;background:var(--wall-flame);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
-.wall-helper-tasks b{display:block;font-size:14.5px;font-weight:600;letter-spacing:-.01em}
-.wall-helper-tasks small{display:block;margin-top:2px;font-size:12.5px;color:var(--wall-muted)}
-.wall-helper-tasks input:checked+span::before{transform:none}.wall-helper-tasks label:not(:hover) input:not(:checked)+span{color:var(--wall-muted)}
-.wall-helper-tasks input:focus-visible+span{outline:2px solid var(--wall-accent)}
 .wall-helper-note{margin:12px 2px 0;min-height:21px}
 .wall-helper-note a{color:var(--wall-accent);font-weight:600}
 .wall-helper-result{display:grid;gap:14px;margin-top:10px}
@@ -258,3 +275,49 @@
 .wall-editorial .maker-preview-chips{gap:4px 16px}
 .wall-editorial :is(.launch-byline,.launch-maker-line){gap:4px 14px}
 .wall-editorial .dg-meta{gap:4px 14px}.wall-editorial .dg-meta>*+*{margin-left:0}
+
+/* Ask D */
+.wall-helper.wall-dialog { width:min(490px,calc(100% - 20px)); box-sizing:border-box; padding:24px; background:linear-gradient(165deg,color-mix(in srgb,var(--wall-accent) 9%,var(--wall-card)),var(--wall-card) 210px) }
+.wall-helper .wall-helper-head { align-items:center; margin-bottom:14px }
+.wall-helper .wall-helper-head p { margin:0; font-size:14px }
+.wall-helper .wall-helper-head h2 { font-size:26px; letter-spacing:-.05em; margin:0 }
+.wall-helper button { cursor:pointer }
+.wall-helper [hidden] { display:none!important }
+.d-tabs,.d-actions,.d-rank { display:flex; align-items:center; justify-content:space-between; gap:8px }
+.d-tabs { border-bottom:1px solid var(--wall-line-2); margin-bottom:18px }
+.wall-helper :is(.d-tabs button,[data-d-options] button,[data-reset-d],.d-rank button,.wall-helper-result>button:not(.wall-btn)) {
+  background:none; color:var(--wall-muted); border:0; padding:10px 0; font:inherit; font-size:14px; font-weight:600; text-align:left
+}
+.d-tabs button { flex:1; text-align:center!important }
+.wall-helper .d-tabs [aria-pressed=true] { box-shadow:inset 0 -3px var(--wall-accent); color:var(--wall-ink) }
+[data-d-options] { display:grid }
+.wall-helper [data-d-options] button { display:flex; justify-content:space-between; align-items:center; padding:12px 4px; color:var(--wall-ink); border-bottom:1px solid var(--wall-line-2) }
+[data-d-options] button::after { content:'↗'; color:var(--wall-accent); font-size:18px }
+[data-d-options] button[aria-pressed=true]::after { content:'✓' }
+.wall-helper [data-d-options] button:is(:hover,[aria-pressed=true]),.wall-helper .d-rank button,.wall-helper .wall-helper-result>a,.wall-helper .wall-helper-result>button:not(.wall-btn) { color:var(--wall-accent) }
+.wall-helper-form :is(input,textarea) { box-sizing:border-box; width:100%; min-width:0; padding:13px 14px; border:1px solid var(--wall-line-2); background:var(--wall-card); font:inherit; font-size:16px; line-height:1.45; color:var(--wall-ink); border-radius:13px; resize:vertical }
+.wall-helper-form { grid-template-columns:minmax(0,1fr) }
+.d-answer { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.6; margin:0; border-left:3px solid var(--wall-accent); padding-left:14px }
+.d-rank { font-variant-numeric:tabular-nums; border-bottom:1px solid var(--wall-line-2); padding-bottom:12px }
+.d-rank b { width:42px; font-size:20px; letter-spacing:-.05em }
+.d-rank span { flex:1; min-width:0; overflow-wrap:anywhere }
+.wall-helper-result small { display:block; color:var(--wall-muted); font-size:13px; margin-top:3px }
+@media(max-width:640px){.wall-helper.wall-dialog{width:100%;padding:18px 18px calc(22px + env(safe-area-inset-bottom));max-height:92dvh}}
+@media(prefers-reduced-motion:reduce){.wall-helper[open]{animation:none}}
+
+/* Keep native selection, keyboard navigation and form semantics. */
+:where(.wall-body,.wall-editorial,.wall-dialog) select option { background:var(--wall-card); color:var(--wall-ink); font:500 15px/1.4 var(--wall-sans) }
+@supports (appearance:base-select) {
+  :is(.wall-body,.wall-editorial,.wall-dialog) select:not([multiple],[size]),
+  :is(.wall-body,.wall-editorial,.wall-dialog) select:not([multiple],[size])::picker(select) { appearance:base-select }
+  :is(.wall-body,.wall-editorial,.wall-dialog) select:not([multiple],[size])::picker(select) {
+    padding:6px; margin-block:6px; min-width:min(200px,90vw); max-width:92vw; max-height: min(360px,55dvh);
+    background:var(--wall-card); color:var(--wall-ink); border:1px solid var(--wall-line);
+    border-radius:16px; box-shadow:0 16px 46px #0002; font:500 15px/1.4 var(--wall-sans)
+  }
+  :is(.wall-body,.wall-editorial,.wall-dialog) select:not([multiple],[size])::picker-icon { display:none }
+  :is(.wall-body,.wall-editorial,.wall-dialog) select:not([multiple],[size]) option {
+    min-height:42px; padding:9px 12px; border-radius:10px; cursor:pointer; white-space:normal; overflow-wrap:anywhere
+  }
+  :is(.wall-body,.wall-editorial,.wall-dialog) option:is(:hover,:focus-visible,:checked) { background:var(--wall-soft); color:var(--wall-accent) }
+}

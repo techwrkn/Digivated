@@ -1,4 +1,6 @@
 ---
+import '../styles/admin/launch.css';
+import '../styles/admin/studio.css';
 import Admin from '../layouts/Admin.astro';
 import UiIcon from '../components/UiIcon.astro';
 ---
@@ -15,168 +17,76 @@ import UiIcon from '../components/UiIcon.astro';
 <p id="owner-status" class="owner-status" role="status" aria-live="polite" tabindex="-1">Checking owner access…</p>
 
 <section id="owner-dashboard" hidden>
-  <header class="owner-hero">
-    <div class="console-title"><p>Digivated / Owner workspace</p><h1>Admin dashboard</h1></div><div class="console-orbit" aria-hidden="true"></div>
-  </header>
+
 
   <div class="owner-workspace-main">
-    <nav class="owner-tabs" aria-label="Dashboard sections">
-      <label class="console-find"><UiIcon name="search" size={16}/><span class="sr-only">Find a section</span><input id="console-find" type="search" placeholder="Find a section" autocomplete="off"/><kbd>⌘ K</kbd></label>
-      <div class="console-group"><h2>Operations</h2>
-<button type="button" data-owner-panel="wall" aria-pressed="true"><UiIcon name="layers" size={17}/><span>The Floor</span></button>
-      <button type="button" data-owner-panel="overview" aria-pressed="false"><UiIcon name="grid" size={17}/><span>Overview</span></button>
-      <button type="button" data-kind="accounts" aria-pressed="false"><UiIcon name="profile" size={17}/><span>Accounts</span></button>
-      <a href="/admin/analytics"><UiIcon name="chart" size={17}/><span>Analytics</span></a>
-      </div>
-      <div class="console-group"><h2>Publishing</h2>
-      <button type="button" data-kind="product" aria-pressed="false"><UiIcon name="save" size={17}/><span>Products</span></button>
-      <button type="button" data-kind="submission" aria-pressed="false"><UiIcon name="layers" size={17}/><span>Legacy submissions</span><b class="owner-nav-count" data-nav-count="pending" hidden></b></button>
-      <button type="button" data-kind="resource" aria-pressed="false"><UiIcon name="book" size={17}/><span>Articles</span></button>
-      <a href="/admin/news"><UiIcon name="bell" size={17}/><span>News desk</span><b class="owner-nav-count" data-nav-count="newsReview" hidden></b></a>
-      </div>
-      <div class="console-group"><h2>Community</h2>
-      <button type="button" data-kind="comments" aria-pressed="false"><UiIcon name="comment" size={17}/><span>Comments</span><b class="owner-nav-count" data-nav-count="comments" hidden></b></button>
-      <button type="button" data-kind="threads" aria-pressed="false"><UiIcon name="message" size={17}/><span>Threads</span></button>
-      </div>
-      <div class="console-group"><h2>Workspace</h2>
-      <button type="button" data-kind="archive" aria-pressed="false"><UiIcon name="clock" size={17}/><span>Archives</span><b class="owner-nav-count" data-nav-count="archives" hidden></b></button>
-      <button type="button" data-owner-panel="settings" aria-pressed="false"><UiIcon name="sliders" size={17}/><span>Settings</span></button>
-      </div>
-      <p id="console-empty" hidden>No matching sections.</p>
-    </nav>
-
-    <section id="owner-overview" hidden aria-labelledby="owner-overview-title">
-      <header class="owner-section-heading">
-        <div><h2 id="owner-overview-title">Legacy launch overview</h2><p id="owner-overview-updated">Loading…</p></div>
-        <div class="owner-heading-actions"><button class="button" id="owner-overview-refresh" type="button">Refresh</button><button class="button" type="button" id="owner-quick-review">Review legacy projects</button><button class="button primary" type="button" id="owner-open-wall">Open The Floor</button></div>
-      </header>
-      <p id="owner-overview-status" class="owner-inline-status" role="status" aria-live="polite"></p>
-      <div class="owner-metrics">
-        <button type="button" data-open-kind="submission" data-open-status="live" class="owner-metric"><span>Live</span><strong data-overview-number="published">0</strong></button>
-        <button type="button" data-open-kind="submission" data-open-status="featured" class="owner-metric"><span>Pro projects</span><strong data-overview-number="featured">0</strong></button>
-        <button type="button" data-open-kind="submission" data-open-status="pending" class="owner-metric"><span>In progress</span><strong data-overview-number="pending">0</strong></button>
-        <button type="button" data-open-kind="submission" data-open-stage="badge" class="owner-metric"><span>Awaiting badge</span><strong data-overview-number="badge">0</strong></button>
-        <button type="button" data-open-kind="submission" data-open-stage="scheduled" class="owner-metric"><span>Date locked</span><strong data-overview-number="scheduled">0</strong></button>
-        <button type="button" data-open-kind="submission" class="owner-metric"><span>Submissions</span><strong data-overview-number="total">0</strong></button>
-      </div>
-
-      <h3 class="owner-subhead">Review queue</h3>
-      <ul class="owner-todo" aria-label="Things that need you">
-        <li data-todo="review"><button type="button" data-open-kind="submission" data-open-stage="review"><strong data-overview-number="review">0</strong><span><b>Still waiting on you</b><small>Promos and anything off the automatic path</small></span><em>Open</em></button></li>
-        <li data-todo="spotlight"><button type="button" data-open-kind="submission" data-open-stage="spotlight"><strong data-overview-number="spotlight">0</strong><span><b>Pro spotlights</b><small>One reviewed spotlight per Pro purchase</small></span><em>Review</em></button></li>
-        <li data-todo="followUp"><button type="button" data-open-kind="submission" data-open-follow-up="1"><strong data-overview-number="followUp">0</strong><span><b>Owner follow-ups</b><small>Projects you flagged for later</small></span><em>Open</em></button></li>
-        <li data-todo="comments"><button type="button" data-open-kind="comments" data-open-status="pending"><strong data-overview-number="comments">0</strong><span><b>Comments to approve</b><small>Held until you say yes</small></span><em>Moderate</em></button></li>
-        <li data-todo="newsReview"><a href="/admin/news"><strong data-overview-number="newsReview">0</strong><span><b>News to review</b><small>Drafts on the news desk</small></span><em>Open</em></a></li>
-        <li data-todo="payment"><button type="button" data-open-kind="submission" data-open-stage="payment"><strong data-overview-number="payment">0</strong><span><b>Instant checkouts</b><small>Saved, payment not in yet</small></span><em>See</em></button></li>
-      </ul>
-      <p class="owner-allclear" data-allclear hidden><span class="owner-allclear-icon" aria-hidden="true"><UiIcon name="check" size={16}/></span><span><b>All clear.</b> Nothing needs you right now.</span></p>
-
-      <div class="owner-overview-panels">
-        <section class="owner-dashboard-panel"><header><div><h3>New submissions</h3><p>Last 7 days (UTC)</p></div><strong id="owner-activity-total">0</strong></header><ol id="owner-activity-chart" class="owner-activity-chart" aria-label="Daily submissions over the last seven days"></ol></section>
-        <section class="owner-dashboard-panel"><header><div><h3>By status</h3><p>Current submissions</p></div></header><div id="owner-pipeline" class="owner-pipeline"></div></section>
-      </div>
-
-    </section>
-
+    <button id="flight-menu" aria-expanded="false" aria-controls="desk-sections">Workspace menu ＋</button>
+    <nav id="desk-sections" class="owner-tabs" aria-label="Dashboard sections">
+<div class="console-group"><h2>Workspace</h2>
+<button data-room="wall"><UiIcon name="layers" size={17}/>Launch desk</button>
+<button data-room="accounts"><UiIcon name="profile" size={17}/>Accounts</button>
+<a href="/admin/analytics"><UiIcon name="chart" size={17}/>Site performance</a></div>
+<div class="console-group"><h2>Publishing</h2>
+<a href="/admin/news"><UiIcon name="bell" size={17}/>News</a>
+<button data-room="threads"><UiIcon name="message" size={17}/>Threads</button>
+<button data-room="comments"><UiIcon name="comment" size={17}/>Comments</button></div>
+<div class="console-group"><button data-room="settings"><UiIcon name="sliders" size={17}/>Settings</button></div>
+</nav>
     <section id="owner-wall" aria-labelledby="owner-wall-title">
-      <header class="owner-section-heading">
-        <div><h2 id="owner-wall-title" tabindex="-1">The Floor</h2><p>View listings and edit queued submissions before they go live.</p></div>
-        <a class="button" href="/">View The Floor</a>
-      </header>
-      <div class="owner-metrics" id="owner-wall-metrics" hidden>
-        <button class="owner-metric" type="button" data-wall-filter="active"><span>Live</span><strong></strong></button>
-        <button class="owner-metric" type="button" data-wall-filter="queued"><span>Queued</span><strong></strong></button>
-        <button class="owner-metric" type="button" data-wall-filter="paused"><span>Paused</span><strong></strong></button>
-        <button class="owner-metric" type="button" data-wall-filter="deleted"><span>Removed</span><strong></strong></button>
+      <div class="sky">
+        <div><span class="micro">DIGIVATED &nbsp; / &nbsp; OPERATIONS</span><h1 id="owner-wall-title" tabindex="-1">Launch desk</h1>
+        <p id="flight-info">Reading the schedule…</p></div>
+        <svg viewBox="0 0 240 132" aria-hidden="true">
+         <g fill="none" stroke="#69baff"><path d="M0 133 Q155 123 192 0" stroke-dasharray="4 5"/><ellipse cx="150" cy="68" rx="91" ry="30" transform="rotate(-29 150 68)"/></g>
+         <g transform="translate(136 23) rotate(33 26 40)"><path fill="#101621" d="M0 54V26a26 26 0 0 1 52 0v28Z"/><circle cx="26" cy="25" r="10" fill="white"/><circle cx="29" cy="22" r="5" fill="#1c9bfe"/><path fill="#139afe" d="M11 60h30q-3 19-15 35Q14 79 11 60"/></g><circle cx="70" cy="85" r="5" fill="#159cff"/><path d="M90 21l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#158eff"/>
+        </svg>
       </div>
-      <form id="owner-wall-filters" class="owner-toolbar">
-        <label class="owner-search-field">Listing name<input id="owner-wall-search" name="search" type="search" maxlength="100" placeholder="Search The Floor"/></label>
-        <label>Listing status<select id="owner-wall-filter" name="status">
-          <option value="">All statuses</option><option value="active">Live</option><option value="queued">Queued</option><option value="paused">Paused</option><option value="deleted">Removed</option>
-        </select></label>
-        <div class="owner-toolbar-actions"><button type="button" class="button" id="owner-wall-clear">Clear filters</button><button type="submit" class="button primary">Search / Refresh</button></div>
-      </form>
-      <p id="owner-wall-status" class="owner-inline-status" role="status" aria-live="polite"></p>
-      <div id="owner-wall-list" class="owner-list"></div>
-      <button id="owner-wall-more" class="button" type="button" hidden>Load more listings</button>
+      <div id="flight-brief" hidden></div>
+      <div id="owner-wall-metrics" hidden>
+        <button data-wall-filter="queued">Queued <strong></strong></button>
+        <button data-wall-filter="active">Live <strong></strong></button>
+        <button data-wall-filter="paused">Paused <strong></strong></button>
+        <button data-wall-filter="deleted">Removed <strong></strong></button>
+        <button data-wall-filter="">All <strong></strong></button>
+      </div>
+      <div id="flight-days" aria-label="Launch dates in UTC"></div>
+      <form id="owner-wall-filters"><input type="search" id="owner-wall-search" placeholder="Find a maker, email, project or URL" aria-label="Search listings"/>
+      <button id="review-only" type="button" aria-pressed="false">Needs review</button><button type="button" id="owner-wall-clear">Reset</button><button type="submit">Refresh ↻</button></form>
+      <p id="owner-wall-status" role="status"></p><div id="owner-wall-list"></div>
     </section>
 
-    <section id="owner-content" hidden aria-labelledby="owner-content-title">
-      <header class="owner-section-heading"><div><h2 id="owner-content-title" tabindex="-1">Submissions</h2><p id="owner-content-description">Free launches go live on their date once the badge is verified. Open a project to feature, archive, or fix a stuck one.</p></div></header>
-      <div id="owner-project-queues" class="owner-project-queues" role="group" aria-label="Submission queues" hidden>
-        <button class="button" type="button" data-project-queue="all" aria-pressed="true">All</button>
-        <button class="button" type="button" data-project-queue="review" aria-pressed="false">Needs review</button>
-        <button class="button" type="button" data-project-queue="waiting" aria-pressed="false">Awaiting badge</button>
-        <button class="button" type="button" data-project-queue="verified" aria-pressed="false">Badge verified</button>
-        <button class="button" type="button" data-project-queue="follow-up" aria-pressed="false">Follow-ups</button>
-        <button class="button" type="button" data-project-queue="older" aria-pressed="false">Older badge drafts</button>
-      </div>
-      <div class="owner-toolbar">
-        <label class="owner-search-field"><span id="owner-search-label">Search loaded items</span><input id="owner-search" type="search" maxlength="120" placeholder="Name, title, or creator"/></label>
-        <label id="owner-status-filter">Filter status<select id="owner-filter"><option value="">All statuses</option></select></label>
-        <label id="owner-stage-control" hidden>Launch stage<select id="owner-stage"><option value="">All launch stages</option></select></label>
-        <label id="owner-badge-filter" hidden><span id="owner-badge-label">Badge status</span>
-          <select id="owner-badge" aria-labelledby="owner-badge-label">
-            <option value="">Any badge status</option>
-            <option value="verified">Verified</option>
-            <option value="waiting">Awaiting verification</option>
-            <option value="exception">Approved without badge</option>
-            <option value="unrecorded">No verification on file</option>
-          </select>
-        </label>
-        <label id="owner-follow-up-filter" hidden>Owner follow-up<select id="owner-follow-up"><option value="">All projects</option><option value="1">Needs follow-up</option></select></label>
-        <div class="owner-toolbar-actions">
-          <button id="owner-refresh" class="button" type="button">Refresh</button>
-          <button id="owner-create" class="button primary" type="button" hidden>New article</button>
-        </div>
-      </div>
-      <p id="owner-search-note" class="quiet" hidden>Search filters loaded accounts. Use Load more to see older accounts.</p>
-      <div class="owner-list-meta"><p class="quiet" id="owner-count" role="status"></p><p class="quiet" id="owner-list-updated"></p></div>
-      <div id="owner-list" class="owner-list"></div>
-      <div id="owner-empty" class="community-empty" hidden><h2>No items found</h2><p>Try another filter or refresh the list.</p></div>
-      <button id="owner-more" class="button" type="button" hidden>Load more</button>
-      <details id="owner-maintenance" class="owner-maintenance" hidden>
-        <summary>Maintenance</summary>
-        <div class="owner-toolbar-actions">
-          <button class="button" id="owner-duplicates" type="button" hidden>Check duplicate projects</button>
-          <button class="button owner-danger" id="owner-stuck" type="button" hidden>Review stuck submissions</button>
-          <button class="button owner-danger" id="owner-guest-comments" type="button" hidden>Review old guest comments</button>
-        </div>
-      </details>
-    </section>
-
-    <section id="owner-settings" hidden aria-labelledby="owner-settings-title">
-      <header class="owner-section-heading"><div><h2 id="owner-settings-title">Store and site</h2><p>Quick links to every public page. Plans and payments are managed in Stripe.</p></div></header>
-
-      <section class="owner-shortcuts" aria-labelledby="owner-shortcuts-title">
-        <h3 id="owner-shortcuts-title">Public pages</h3>
-        <p>Open what visitors see, in a new tab.</p>
-        <ul>
-          <li><a href="/" target="_blank" rel="noopener"><span>Homepage</span><small>Today's launches</small></a></li>
-          <li><a href="/discover" target="_blank" rel="noopener"><span>Directory</span><small>Every live project</small></a></li>
-          <li><a href="/threads" target="_blank" rel="noopener"><span>Threads</span><small>Creators forum</small></a></li>
-          <li><a href="/news" target="_blank" rel="noopener"><span>News</span><small>Published briefings</small></a></li>
-          <li><a href="/tools" target="_blank" rel="noopener"><span>Extra Tools</span><small>Articles and guides</small></a></li>
-          <li><a href="/membership" target="_blank" rel="noopener"><span>Pro</span><small>Plans and checkout</small></a></li>
-          <li><a href="/launch" target="_blank" rel="noopener"><span>New launch</span><small>The submit form</small></a></li>
-          <li><a href="/dashboard" target="_blank" rel="noopener"><span>Maker dashboard</span><small>What makers see</small></a></li>
-        </ul>
-      </section>
-    </section>
+<section id="inbox" hidden>
+<header class="studio-head"><span class="micro" id="room-label"></span><h1 id="room-title"></h1><p id="room-note"></p></header>
+<div id="room-tabs"></div>
+<div class="room-bar"><input type="search" id="room-query" aria-label="Search records"/><button id="room-refresh">Refresh ↻</button></div>
+<p id="room-status" role="status"></p><div id="room-feed"></div>
+</section>
+<section id="preferences" hidden>
+<header class="studio-head"><span class="micro">WORKSPACE</span><h1>Settings</h1><p>Choose what opens first and manage automatic news checks.</p></header>
+<div class="setting"><label for="home-room">Open on sign-in</label><select id="home-room"><option value="wall">Launch desk</option><option value="accounts">Accounts</option><option value="threads">Threads</option><option value="comments">Comments</option></select></div>
+<div class="setting"><label for="window-days">Recent activity</label><select id="window-days"><option value="21">Last 21 days</option><option value="14">Last 14 days</option><option value="7">Last 7 days</option></select></div>
+<p id="pref-status" role="status">These preferences apply on this device.</p>
+<div class="setting"><div><strong>News automation</strong><p id="auto-state"></p></div><button id="auto-toggle" disabled>Checking…</button></div>
+<div class="setting"><strong>Sources and verification</strong><a href="/admin/news">Open News ↗</a></div>
+</section>
   </div>
 </section>
-<dialog id="owner-queue-editor" class="owner-queue-editor" aria-labelledby="owner-queue-title">
-  <header class="owner-queue-header">
-    <div><p>Launch queue</p><h2 id="owner-queue-title">Listing details</h2></div>
+<dialog id="owner-queue-editor" class="flight-sheet" aria-labelledby="owner-queue-title">
+  <header class="flight-head">
+    <div><p class="micro">LISTING REVIEW</p><h2 id="owner-queue-title">Listing details</h2></div>
     <button type="button" class="button small" id="owner-queue-close">Close</button>
   </header>
-  <div class="owner-queue-body">
+  <div class="flight-body">
     <p id="owner-queue-status" class="owner-inline-status" role="status" aria-live="polite"></p>
     <form id="owner-queue-form" hidden>
-      <dl class="owner-queue-summary">
+      <div id="flight-maker"></div><dl class="flight-stats">
         <div><dt>Launch date</dt><dd id="owner-queue-date"></dd></div>
         <div><dt>Website</dt><dd id="owner-queue-url"></dd></div>
       </dl>
+      <div id="flight-ai"></div>
+      <h3>Listing content</h3>
+      <label>Website URL<input type="url" required name="url" maxlength="1024"/></label>
+      <label>Logo URL<input type="url" name="logo_url" maxlength="1024"/></label>
       <label>Product name<input name="name" required maxlength="70" /></label>
       <label>Tagline<input name="tagline" required maxlength="130" /></label>
       <label>Category<select name="category_slug">
@@ -185,12 +95,12 @@ import UiIcon from '../components/UiIcon.astro';
         <option value="marketing">Marketing</option><option value="business">Business</option><option value="other">Other</option>
       </select></label>
       <label>Description<textarea name="description" rows="5" maxlength="4000"></textarea></label>
-      <div class="owner-queue-actions">
-        <p>Saving details won’t change the launch date or queue position.</p>
+      <div class="flight-save">
+        <p>Changes affect the public listing.</p>
         <button type="submit" class="button primary" disabled>Save changes</button>
       </div>
     </form>
+    <div id="flight-actions"></div>
   </div>
 </dialog>
-<dialog id="owner-editor" class="owner-editor" aria-labelledby="owner-editor-title"><header class="dialog-header"><h2 id="owner-editor-title">Review project</h2><button class="button small" id="owner-close" type="button">Close</button></header><div class="owner-editor-body"><p id="owner-editor-status" role="status" aria-live="polite" tabindex="-1"></p><div id="owner-follow-up-editor"></div><form id="owner-editor-form"><div id="owner-private-details"></div><div id="owner-fields"></div><div class="owner-editor-actions" id="owner-editor-actions"></div></form></div></dialog>
-<script>import '../scripts/admin.js'; import '../scripts/admin-navigation.js';</script></Admin>
+<script>import '../scripts/admin.js';</script></Admin>

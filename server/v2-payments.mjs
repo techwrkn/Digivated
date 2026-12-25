@@ -80,7 +80,11 @@ export const handleCheckout = endpoint('POST', async req => {
   const config = paymentConfig();
   const user = await account(req);
   const offer = checkoutOffer(body);
-  const checkout = await action(v2db(), 'checkout', user.id, { ...offer, visitor: visitorHash(req) });
+  const db = v2db();
+  if (offer.mode === 'instant_launch' && body.extraProject === true) offer.amount = 500;
+  // The database checks ownership, status and the exact price under its submission lock.
+  const checkout = await action(db, 'checkout', user.id, { ...offer, visitor: visitorHash(req) });
+  const additional = offer.mode === 'instant_launch' && checkout.amount_cents === 500;
   const url = requestOrigin(req);
   const interval = recurring.get(offer.mode);
   const successPath = offer.mode === 'instant_launch' ? '/submit' : '/';
@@ -95,8 +99,8 @@ export const handleCheckout = endpoint('POST', async req => {
       'payment_method_types[0]': 'card',
       'line_items[0][quantity]': '1',
       'line_items[0][price_data][currency]': 'usd',
-      'line_items[0][price_data][unit_amount]': String(offer.amount),
-      'line_items[0][price_data][product_data][name]': offers[offer.mode],
+      'line_items[0][price_data][unit_amount]': String(checkout.amount_cents),
+      'line_items[0][price_data][product_data][name]': additional ? 'Digivated extra project · Instant Launch' : offers[offer.mode],
       'metadata[digivated_v2_checkout]': checkout.id,
       ...(interval ? {
         'line_items[0][price_data][recurring][interval]': interval,

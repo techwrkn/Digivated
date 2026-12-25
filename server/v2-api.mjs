@@ -133,12 +133,13 @@ export const handleWall = endpoint('GET POST', async (req, _res, url) => {
   if (device) await db.rpc('digivated_v2_note_visitor', { actor: user.id, visitor: device }).then(() => {}, () => {});
   if (type === 'account') {
     if (!user) throw new V2Error(401, 'Sign in to see your wallet.');
-    const [balance, listings, streak] = await Promise.all([
+    const [balance, listings, streak, pendingProjects] = await Promise.all([
       rows(db.from('digivated_v2_users').select('wallet_points').eq('id', user.id).maybeSingle()),
       rows(db.from('listings').select(active).eq('user_id', user.id).in('status', ['queued','active']).order('created_at').order('id')),
       action(db, 'streak', user.id),
+      rows(db.from('listings').select('id,name,status').eq('user_id', user.id).eq('status','paused').eq('extra_project',true).eq('is_paid',false).order('created_at')),
     ]);
-    const assigned = streak.assigned_ids?.length ? await rows(db.from('listings').select('id,slug,name').in('id', streak.assigned_ids)) : [];
+    const assigned = streak.assigned_ids?.length ? await rows(db.from('listings').select('id,slug,name,logo_url').in('id', streak.assigned_ids)) : [];
     const scored = await Promise.all(listings.filter(item => item.status === 'active').map(async item => {
       const [live] = await board(db, 'all', null, item.slug);
       if (!live) return item;
@@ -146,7 +147,7 @@ export const handleWall = endpoint('GET POST', async (req, _res, url) => {
       return { ...item, today_points, total_points, rank, purchased, subscription, earned, badge, outbound_clicks, upvotes };
     }));
     const scores = new Map(scored.map(x => [x.id, x]));
-    return { wallet: balance?.wallet_points || 0, listings: listings.map(x => scores.get(x.id) || x), streak, assigned };
+    return { pendingProjects, wallet: balance?.wallet_points || 0, listings: listings.map(x => scores.get(x.id) || x), streak, assigned };
   }
   if (type === 'archive') {
     const date = url.searchParams.get('date');
@@ -220,6 +221,7 @@ export const handleListings = endpoint('POST', async req => {
   const image = logoImage(body.logoImage);
   const db = v2db();
   const listing = await action(db, 'submit', user.id, { ...fields, logo: await storeLogo(db, image) });
+  if (listing.extra_project) return { listing };
   await notifyWallEvent(db, listing.status === 'queued' ? 'queued' : 'live', { listing });
   return { listing };
 });

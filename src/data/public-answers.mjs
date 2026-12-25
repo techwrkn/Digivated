@@ -15,7 +15,7 @@ export const faq = [
   {
     id: 'free-place',
     question: 'Where can I launch a startup, side project, or AI tool for free?',
-    answer: 'Submit it to The Floor on Digivated and join the free queue. Up to five free launches go live each day in submission order. Each stays on The Floor for 30 days.',
+    answer: 'For your first three projects, submit it to The Floor on Digivated and join the free queue. Up to five free launches go live each day in submission order. Each stays on The Floor for 30 days.',
   },
   {
     id: 'how-ranked',
@@ -25,7 +25,7 @@ export const faq = [
   {
     id: 'price',
     question: 'How much does it cost to launch on Digivated?',
-    answer: 'Launching is free through the daily queue. Instant Launch is $1: it skips the queue and adds 10 permanent points, a dofollow link and no 30-day expiry. Extra points cost $0.10 each, from $1 for 10. Wallet packs are $2 for 20 points, $5 for 55 and $10 for 120. Always on Today is $3 a month and sponsor slots are $3 a week, plus $2 for a dofollow link. Stripe handles checkout.',
+    answer: 'Up to three active or queued projects per maker can launch free. Every additional project costs $5 once with Instant Launch included. For the first three, Instant Launch costs $1 and it skips the queue and adds 10 permanent points, a dofollow link and no 30-day expiry. Extra points cost $0.10 each, from $1 for 10. Wallet packs are $2 for 20 points, $5 for 55 and $10 for 120. Always on Today is $3 a month and sponsor slots are $3 a week, plus $2 for a dofollow link. Stripe handles checkout.',
   },
   {
     id: 'earn-points',
@@ -77,7 +77,7 @@ export const faq = [
 export const launchSteps = [
   { id: 'account', title: 'Create a free account', body: 'Sign up with your email or an account you already have. Your email stays private.' },
   { id: 'submit', title: 'Submit your product', body: 'Add the name, website, a one-line tagline, a category and a logo file (PNG, JPG or WebP). The description is optional.' },
-  { id: 'plan', title: 'Choose free or Instant Launch', body: 'Join the free queue, which releases up to five launches a day, or pay $1 for Instant Launch: live now, 10 permanent points and a dofollow link.' },
+  { id: 'plan', title: 'Choose free or Instant Launch', body: 'After three projects, each additional launch costs $5. For your first three, join the free queue, which releases up to five launches a day, or pay $1 for Instant Launch: live now, 10 permanent points and a dofollow link.' },
   { id: 'live', title: 'Go live on The Floor', body: 'Free launches go live in queue order just after midnight UTC and stay for 30 days. Instant Launch listings stay permanently.' },
   { id: 'climb', title: 'Climb', body: 'Share your referral link, review other products, add your badge and keep your Discovery Streak. Buy points at $0.10 each when you want to move faster.' },
 ];

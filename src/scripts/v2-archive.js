@@ -18,7 +18,10 @@ date.addEventListener('change', () => go(date.value));
 addEventListener('popstate', () => { current = fromPath(); void render(); });
 
 function go(day) {
-  if (!day || !date.checkValidity() || day === current) return;
+  // Recent-day links work independently of the required jump field.
+  if (!day || day > date.max) return;
+  date.value = day;
+  if (day === current && results.childElementCount) return;
   current = day;
   history.pushState(null, '', '/daily/' + day);
   void render();
@@ -26,12 +29,12 @@ function go(day) {
 
 function showDays(dates, chosen) {
   if (!days.childElementCount) days.replaceChildren(...dates.map(({ snapshot_date: day }) => el('a', { href: '/daily/' + day, 'data-day': day, 'aria-label': say(day, { dateStyle: 'full' }),
-    onclick: event => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return; event.preventDefault(); go(day); } },
+    onclick: event => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button) return; event.preventDefault(); go(day); } },
     el('span', {}, say(day, { weekday: 'short' })), el('b', {}, say(day, { day: 'numeric' })), el('span', {}, say(day, { month: 'short' })))));
   for (const link of days.children) {
     if (link.dataset.day !== chosen) { link.removeAttribute('aria-current'); continue; }
     link.setAttribute('aria-current', 'date');
-    days.scrollTo({ left: link.offsetLeft - days.clientWidth / 2 + link.offsetWidth / 2, behavior: 'smooth' });
+    days.scrollTo({ left: link.offsetLeft - days.clientWidth / 2 + link.offsetWidth / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }
 }
 
@@ -61,6 +64,10 @@ function showSnapshot({ snapshot_date: day, total_spent_cents: spent, total_clic
 async function render() {
   const mine = ++turn, chosen = current;
   date.value = chosen;
+  if (days.childElementCount) showDays([], chosen || days.firstElementChild.dataset.day);
+  title.hidden = true;
+  results.replaceChildren();
+  status.textContent = 'Loading standings…';
   results.setAttribute('aria-busy', 'true');
   try {
     const [list, picked] = await Promise.all([snapshots('').catch(error => { if (!chosen) throw error; return { dates: [] }; }), chosen ? snapshots(chosen) : null]);
@@ -68,6 +75,7 @@ async function render() {
     const newest = list.dates[0]?.snapshot_date;
     const { snapshot } = picked || (newest ? await snapshots(newest) : {});
     if (mine !== turn) return;
+    date.value = chosen || newest || '';
     showDays(list.dates, chosen || newest);
     if (snapshot) { showSnapshot(snapshot); return; }
     title.hidden = true;

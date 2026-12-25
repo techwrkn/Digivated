@@ -63,51 +63,76 @@ async function swapWords(word) {
   for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => { stop = true; }, { once: true, passive: true });
   await wait(2400);
   for (const next of [...word.dataset.swap.split(','), home]) {
-    if (stop || document.hidden || still.matches) break;
-    const from = word.offsetWidth;
-    const old = [...word.children];
-    const incoming = [...layer(next, 0).children];
-    word.replaceChildren(...incoming);
-    const to = word.offsetWidth;
+    if (still.matches || document.hidden) break;
+    if (stop && next !== home) continue;
+    if (word.textContent === next) continue;
     const ghost = document.createElement('span');
     ghost.className = 'letters-ghost';
-    old.forEach((i, index) => { i.removeAttribute('style'); i.style.setProperty('--n', index); });
-    ghost.append(...old);
-    word.append(ghost);
-    word.classList.add('is-swapping');
-    word.animate([{ width: from + 'px' }, { width: to + 'px' }], { duration: 850, easing: 'cubic-bezier(.4,0,.2,1)' });
-    await wait(1450);
+    [...word.children].forEach((letter, index) => {
+      letter.style.setProperty('--n', index);
+      ghost.append(letter);
+    });
+    // Keep the entrance animation disabled after the first substitution.
+    word.classList.add('has-swapped', 'is-swapping');
+    word.replaceChildren(...layer(next, 0).children, ghost);
+    await Promise.allSettled(word.getAnimations({ subtree: true }).map(animation => animation.finished));
     ghost.remove();
     word.classList.remove('is-swapping');
-    await wait(next === home ? 0 : 1500);
+    if (next !== home) await wait(1950);
   }
-  if (word.textContent !== home) word.replaceChildren(...layer(home, 0).children);
+  if (word.textContent !== home) {
+    word.classList.add('has-swapped');
+    word.replaceChildren(...layer(home, 0).children);
+  }
 }
 
-/** Letters near the pointer grow heavier and rise, like steps. */
+/** Use untransformed letter centers so moving a glyph never shifts its own target. */
 function lean(node) {
-  const REACH = 150;
   const area = node.parentElement;
   const levels = new WeakMap();
-  let point = null, frame = 0;
-  const draw = () => {
+  let point = null, frame = 0, last = 0;
+  function draw(time) {
     frame = 0;
-    let moving = false;
+    const blend = 1 - Math.exp(-Math.min(50, time - last || 16) / 78);
+    last = time;
     const letters = [...node.querySelectorAll('.letters-word>i')];
-    const spots = letters.map(letter => { const box = letter.getBoundingClientRect(); return [box.left + box.width / 2, box.top + box.height / 2]; });
+    const boxes = new Map();
+    const targets = letters.map(letter => {
+      if (!point || still.matches) return 0;
+      const word = letter.parentElement;
+      if (!boxes.has(word)) boxes.set(word, word.getBoundingClientRect());
+      const box = boxes.get(word);
+      const x = box.left + letter.offsetLeft + letter.offsetWidth / 2;
+      const y = box.top + letter.offsetTop + letter.offsetHeight / 2;
+      const distance = Math.min(1, Math.hypot(point.x - x, point.y - y) / 130);
+      return (1 + Math.cos(Math.PI * distance)) / 2;
+    });
+    let moving = false;
     letters.forEach((letter, index) => {
       const was = levels.get(letter) || 0;
-      const distance = point ? Math.hypot(point.x - spots[index][0], point.y - spots[index][1]) : REACH;
-      const goal = distance < REACH ? (1 - distance / REACH) ** 1.5 : 0;
-      const level = Math.abs(goal - was) < .004 ? goal : was + (goal - was) * .16;
+      const goal = targets[index];
+      if (was === goal) return;
+      const level = Math.abs(goal - was) < .003 ? goal : was + (goal - was) * blend;
       if (level !== goal) moving = true;
-      if (level === was) return;
       levels.set(letter, level);
       letter.style.setProperty('--lean', level.toFixed(3));
     });
     if (moving) frame = requestAnimationFrame(draw);
-  };
-  const wake = () => { frame ||= requestAnimationFrame(draw); };
-  area.addEventListener('pointermove', event => { point = { x: event.clientX, y: event.clientY }; wake(); });
-  area.addEventListener('pointerleave', () => { point = null; wake(); });
+  }
+  function wake() {
+    if (frame) return;
+    last = performance.now() - 16;
+    frame = requestAnimationFrame(draw);
+  }
+  function reset() { point = null; wake(); }
+  area.addEventListener('pointermove', event => {
+    if (event.pointerType === 'touch' || still.matches) return;
+    point = { x: event.clientX, y: event.clientY };
+    wake();
+  });
+  area.addEventListener('pointerleave', reset);
+  area.addEventListener('pointercancel', reset);
+  window.addEventListener('blur', reset);
+  still.addEventListener('change', reset);
+  new MutationObserver(wake).observe(node, { childList: true, subtree: true });
 }

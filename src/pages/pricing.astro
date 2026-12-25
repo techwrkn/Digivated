@@ -10,6 +10,7 @@ const offer = (name: string, cents: number, description: string) => ({ '@type': 
 const schema = [{
   '@type': 'OfferCatalog', '@id': 'https://digivated.com/pricing#offers', name: 'The Floor pricing',
   itemListElement: [
+    offer('Extra project with instant launch', 500, 'One payment per additional project after three.'),
     offer('Free listing', 0, `Joins the daily launch queue and stays on The Floor for ${WALL.freeDays} days.`),
     offer('Instant Launch', WALL.instantLaunchCents, `Goes live today with ${WALL.instantPoints} permanent points, a dofollow link and no expiry.`),
     ...WALL.packs.map(([cents, points]) => offer(`${points} point wallet pack`, cents, `${points} points to spend on any listing.`)),
@@ -19,8 +20,8 @@ const schema = [{
 }];
 ---
 <Wall title="Pricing: list free, go live for $1, rise at $0.10" section="pricing" faq={questions} schema={schema}
-  description={`List free, go live today for ${money(WALL.instantLaunchCents)}, and rise at ${money(WALL.pointCents)} a point. Wallet packs start at ${money(WALL.packs[0][0])} and larger packs add bonus points. Point packs are one-time purchases.`}>
-  <PageHead title="Pricing">Every place on The Floor is earned or paid for in the open. Free gets you on the board; a dollar gets you there today.</PageHead>
+  description={`Queue up to three projects free. Extra projects cost $5 each. For the first three, go live today for ${money(WALL.instantLaunchCents)}, and rise at ${money(WALL.pointCents)} a point. Wallet packs start at ${money(WALL.packs[0][0])} and larger packs add bonus points. Point packs are one-time purchases.`}>
+  <PageHead title="Pricing">Your first 3 active or queued projects can join free. Each additional project costs $5 once and goes live immediately after payment.</PageHead>
 
   <div class="prices">
     <section aria-labelledby="price-free">
