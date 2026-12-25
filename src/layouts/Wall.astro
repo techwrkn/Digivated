@@ -12,7 +12,7 @@ const {
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const canonicalUrl = new URL(canonicalPath || path, 'https://digivated.com').href;
 const pageTitle = path === '/' ? `Digivated | ${title}` : `${title} · Digivated`;
-const socialImage = 'https://digivated.com/digivated-social-card-v7.png';
+const socialImage = 'https://digivated.com/digivated-social-card-v8.png';
 const structured = siteSchema({ path, title, description, canonicalUrl, pageType, breadcrumb: title, showBreadcrumb: path !== '/', faq, socialProfiles });
 structured['@graph'].push(...schema);
 ---
