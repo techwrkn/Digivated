@@ -69,6 +69,11 @@ test('the climb shows where a launch lands, and moves up as points are added', a
   await expect(page.locator('[data-land]')).toHaveText('#1');
   await expect(you).toHaveCSS('--s', '4');
   await expect(label).toHaveText(['#5', '#4', '#3', '#2', '#1']);
+  // Typing a link names the step, and a price tapped straight after still counts.
+  await page.locator('#wall-launch-url').fill('acme.com');
+  await expect(page.locator('[data-climb-name]').last()).toHaveText('acme.com');
+  await page.locator('[data-presets] button').first().click();
+  await expect(page.locator('[data-land]')).toHaveText('#5');
 });
 
 test('nothing keeps moving when the visitor asks for less motion', async ({ page }) => {

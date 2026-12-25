@@ -1,6 +1,7 @@
 import { accountData, ago, api, bar, breakdown, busy, buy, domain, el, icon, money, number, price, webUrl } from './v2-common.js';
 import { setRank } from './rank-mark.js';
 import { burst } from './burst.js';
+import { roll } from './text-motion.js';
 import { upvoteButton } from './v2-upvote.js';
 
 const get = selector => document.querySelector(selector);
@@ -63,7 +64,7 @@ function renderCalculator() {
   const paid = cents(boost);
   const rankText = rank ? '#' + number(rank) : '#' + number(scores.length) + '+';
 
-  get('[data-amount]').textContent = price(paid);
+  roll(get('[data-amount]'), price(paid));
   // Free launches join the queue, so the tile shows the day they go live instead of a rank.
   const day = !instant() && quote?.date ? formatDay(quote.date) : '';
   get('[data-land-label]').textContent = instant() ? 'Launch now and you land at' : 'Your free launch goes live on';
@@ -89,18 +90,18 @@ function renderCalculator() {
     return button;
   }));
 
-  const cta = get('[data-launch-cta]');
+  const cta = get('[data-launch-cta] [data-roll]');
   const summary = get('[data-launch-summary]');
   const foot = get('[data-claim-foot]');
   if (instant()) {
-    cta.textContent = 'Launch for ' + price(paid);
+    roll(cta, 'Launch for ' + price(paid));
     summary.textContent = number(points) + ' permanent points and a dofollow link.';
     foot.replaceChildren(boost
-      ? '$1 launch plus ' + number(boost) + ' points at ' + price(boost * 10) + '. '
+      ? '$1 launch plus ' + number(boost) + ' points for ' + price(boost * 10) + '. '
       : '',
       el('b', { class: 'wall-c-free' }, 'Free'), ' listing is always available.');
   } else {
-    cta.textContent = 'Join the free queue';
+    roll(cta, 'Join the free queue');
     summary.textContent = 'Five free launches go live each day.';
     foot.replaceChildren(el('b', { class: 'wall-c-free' }, 'Free'), ' listings are nofollow and stay up for 30 days. Upgrade to $1 anytime.');
   }
@@ -108,28 +109,68 @@ function renderCalculator() {
 }
 
 /* The stairs in the hero: the products at the top, and the D standing where this launch would land.
-   Paying more moves it up a step and the products it passes move down one. */
+   Paying more walks it up, one step at a time, and the products it passes move down one. */
 const climbers = new Map();
+const yourName = () => domain(webUrl(claim.elements.url.value.trim().replace(/^(?!https?:\/\/)/i, 'https://')) || '');
 function climb(rank, label) {
   const stage = get('[data-climb]');
+  const you = get('[data-climb-you]');
   const steps = [...stage.querySelectorAll('[data-climb-rank]')];
   const above = Math.min((rank ?? Infinity) - 1, 4);
-  get('[data-climb-you]').style.setProperty('--s', String(4 - above));
+  walk(you, Number(you.style.getPropertyValue('--s')), 4 - above);
+  get('[data-stage]').style.setProperty('--rise', String(4 - above));
   const top = leaders.slice(0, 4);
   steps.forEach((step, index) => {
-    const place = 5 - index;
-    step.textContent = index === 4 - above ? label || 'You' : boardLive && top[place - (place > above ? 2 : 1)] ? '#' + place : '';
+    const place = 5 - index, item = top[place - (place > above ? 2 : 1)], here = index === 4 - above;
+    step.textContent = here ? label || 'You' : boardLive && item ? '#' + place : '';
+    step.nextElementSibling.textContent = here ? yourName() || (label ? 'You' : '') : boardLive && item ? item.name : '';
   });
-  for (const [slug, icon] of climbers) if (!top.some(item => item.slug === slug)) { icon.remove(); climbers.delete(slug); }
+  for (const [slug, mark] of climbers) if (!top.some(item => item.slug === slug)) { mark.remove(); climbers.delete(slug); }
   top.forEach((item, index) => {
     if (!climbers.has(item.slug)) {
       const mark = icon(item.name, item.logo_url);
       mark.classList.add('wall-climber');
       climbers.set(item.slug, mark);
       stage.append(mark);
+      void arrive(mark, index);
     }
     climbers.get(item.slug).style.setProperty('--s', String(4 - index - (index >= above ? 1 : 0)));
   });
+}
+/** A product steps on once its picture is ready, so nobody sees an empty square. */
+async function arrive(mark, index) {
+  const img = mark.querySelector('img');
+  const pause = ms => new Promise(done => setTimeout(done, ms));
+  if (img) { img.loading = 'eager'; await Promise.race([img.decode().catch(() => {}), pause(2500)]); }
+  if (mark.classList.contains('is-loading')) mark.replaceChildren(mark.dataset.letter);
+  if (!reduceMotion.matches) await pause(Math.max(0, 700 - performance.now()) + (3 - index) * 110);
+  mark.classList.add('is-here');
+}
+/** The D takes the stairs: a small hop for each one. */
+function walk(you, from, to) {
+  you.style.setProperty('--s', String(to));
+  const hops = Math.abs(to - from);
+  if (!hops || reduceMotion.matches || !you.animate) return;
+  const time = 240 * hops;
+  you.style.transition = `transform ${time}ms linear`;
+  const arc = [{ transform: 'none' }, { transform: 'translateY(-20px) scale(.97,1.04)', offset: .45 }, { transform: 'scale(1.06,.92)', offset: .92 }, { transform: 'none' }];
+  you.firstElementChild.animate(arc, { duration: time / hops, iterations: hops, easing: 'ease-out' });
+  document.querySelectorAll('.wall-sun-rings i').forEach((ring, index) => ring.animate([{}, { transform: 'scale(1.045)' }, {}], { duration: 1100, delay: time * .6 + (2 - index) * 90, easing: 'ease-in-out' }));
+}
+claim.elements.url.addEventListener('input', () => {
+  const step = [...document.querySelectorAll('[data-climb-rank]')][Number(get('[data-climb-you]').style.getPropertyValue('--s'))];
+  step.nextElementSibling.textContent = yourName() || (instant() ? 'You' : '');
+});
+
+/* The scene shifts a little with the pointer, the D more than the stairs. */
+if (!reduceMotion.matches && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  const stage = get('[data-stage]');
+  const lean = (x, y) => { stage.style.setProperty('--px', x.toFixed(2)); stage.style.setProperty('--py', y.toFixed(2)); };
+  stage.addEventListener('pointermove', event => {
+    const box = stage.getBoundingClientRect();
+    lean((event.clientX - box.left) / box.width * 2 - 1, (event.clientY - box.top) / box.height * 2 - 1);
+  }, { passive: true });
+  stage.addEventListener('pointerleave', () => lean(0, 0));
 }
 
 function formatDay(date) {
@@ -137,7 +178,8 @@ function formatDay(date) {
   return Number.isFinite(time) ? new Date(time).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : date;
 }
 
-claim.addEventListener('change', renderCalculator);
+// Only the launch type: redrawing when the link field loses focus would swallow the tap that left it.
+claim.addEventListener('change', event => { if (event.target.name === 'launch') renderCalculator(); });
 claim.querySelector('[name=launch][value=free]').addEventListener('click', openFreeQueue);
 
 function openFreeQueue() {
@@ -564,13 +606,7 @@ async function refreshTotals(load) {
   }
   get('[data-pulse-listed]').hidden = true;
   get('.wall-pulse-grid').hidden = false;
-  document.querySelectorAll('[data-pulse-stat]').forEach((field, index) => {
-    const value = number(stats[field.dataset.pulseStat]);
-    if (field.textContent === value) return;
-    field.textContent = value;
-    // Only a number that changed settles into place.
-    if (!reduceMotion.matches) field.animate?.([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 900, delay: index * 140, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
-  });
+  document.querySelectorAll('[data-pulse-stat]').forEach(field => roll(field, number(stats[field.dataset.pulseStat])));
 }
 
 /* ---------- Loading ---------- */

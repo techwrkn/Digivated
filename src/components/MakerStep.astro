@@ -1,0 +1,42 @@
+---
+// The profile step: a photo, a name and an @handle. It follows sign-up (/welcome) and sits above a first launch (/submit).
+// See src/scripts/maker-step.js.
+import { D_FACES, faceSvg } from '../lib/d-faces.mjs';
+import DEyes from './DEyes.astro';
+import HandleFields from './HandleFields.astro';
+
+interface Props {
+  id: string;
+  action: string;
+  /** Also ask for a line about the maker, a link and socials. */
+  full?: boolean;
+}
+const { id, action, full = false } = Astro.props;
+---
+<form class="wall-form maker-step" data-maker-step novalidate>
+  <div class="maker-photo">
+    <label class="maker-photo-pick" title="Choose a photo">
+      <span class="maker-photo-face" data-step-face aria-hidden="true"><DEyes/></span>
+      <input class="wall-sr" type="file" accept="image/png,image/jpeg,image/webp" required aria-label="Profile photo" aria-describedby={`${id}-photo-note`} data-step-photo/>
+    </label>
+    <div>
+      <p class="maker-photo-title">Your photo</p>
+      <p class="maker-photo-note" id={`${id}-photo-note`}>Upload your own, or let one of these stand in for you.</p>
+      <div class="maker-faces" role="group" aria-label="Use a D as your photo">
+        {D_FACES.map(face => <button type="button" aria-label={face.name} aria-pressed="false" data-face={face.id} set:html={faceSvg(face)}/>)}
+      </div>
+    </div>
+  </div>
+  <div class="wall-pair maker-names">
+    <label>Your name<input name="name" required minlength="2" maxlength="60" autocomplete="name" placeholder="Your name or studio"/></label>
+    <HandleFields id={id} socials={false} required/>
+  </div>
+  {full && <>
+    <div class="maker-about">
+      <label><span>What do you make? <small>Optional</small></span><textarea name="bio" rows="3" maxlength="240" placeholder="Small tools for people who work outdoors."></textarea></label>
+      <label><span>Your link <small>Optional</small></span><span class="wall-field-go"><input name="website" type="text" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="300" autocomplete="url" placeholder="yoursite.com"/><button class="wall-btn" type="button" data-step-ask>Write it for me</button></span></label>
+    </div>
+  </>}
+  <div class="wall-form-actions"><button class="wall-btn wall-primary" type="submit">{action}</button><slot/></div>
+  <p class="wall-note" data-step-note role="status"></p>
+</form>

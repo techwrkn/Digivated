@@ -236,7 +236,7 @@ test('signup requests a code, recovers from a typo, and signs in only after veri
   await expect(page.locator('#login-status')).toContainText('incorrect or expired');
   await page.locator('#login-code').fill('123456');
   await page.getByRole('button', { name: 'Verify and create account' }).click();
-  await expect(page).toHaveURL(/\/launch$/);
+  await expect(page).toHaveURL(/\/welcome\?next=/);
   expect(attempts).toEqual(['654321', '123456']);
 });
 
@@ -322,6 +322,9 @@ test('Google login can restart after a cancelled callback and preserves the requ
   const base='http://127.0.0.1:4321';
   await page.route('**/api/project-account?action=config',route=>route.fulfill({json:{ready:true,url:'https://fixture.supabase.co',key:'sb_publishable_fixture',google:true}}));
   await page.route('https://fixture.supabase.co/auth/v1/authorize**',route=>route.fulfill({body:'Google handoff'}));
+  await page.goto(base+'/login?next=%2Flaunch');
+  await page.locator('#login-google').click();
+  await page.waitForURL('https://fixture.supabase.co/auth/v1/authorize**');
   await page.goto(base+'/login?next=%2Flaunch#error=access_denied&error_description=cancelled');
   await expect(page.locator('#login-status')).toContainText('Google sign-in didn’t finish');
   await page.locator('#login-google').click();
@@ -354,4 +357,20 @@ test('guests sign in before accessing the listing form and keep their launch cho
  await expect(page.locator('#login-subtitle')).toHaveText('Sign in to submit your product to The Floor.');
  await page.locator('#login-tab-signup').click();
  await expect(page.locator('#login-subtitle')).toHaveText('Create your account to submit your product to The Floor.');
+});
+
+test('sign-in buttons follow what is switched on, and a link can be emailed instead', async ({ page }) => {
+  await page.route('**/api/project-account?action=config', route => route.fulfill({ json: { ready: true, url: 'https://fixture.supabase.co', key: 'k', google: true } }));
+  await page.route('https://fixture.supabase.co/auth/v1/settings', route => route.fulfill({ json: { external: { github: true, discord: false, azure: true } } }));
+  let sent: any;
+  await page.route('https://fixture.supabase.co/auth/v1/otp**', route => { sent = route.request().postDataJSON(); return route.fulfill({ json: {} }); });
+  await page.goto('http://127.0.0.1:4321/login');
+  await expect(page.getByRole('button', { name: 'Continue with GitHub' })).toBeVisible();
+  await expect(page.locator('[data-provider]:visible')).toHaveCount(2);
+  await page.locator('#login-email').fill('maker@example.invalid');
+  await page.getByRole('button', { name: 'Email me a sign-in link instead' }).click();
+  await expect(page.locator('#login-status')).toContainText('sign-in link is on its way');
+  expect(sent).toMatchObject({ email: 'maker@example.invalid', create_user: false });
+  await page.getByRole('tab', { name: 'Create account' }).click();
+  await expect(page.locator('#login-magic')).toBeHidden();
 });

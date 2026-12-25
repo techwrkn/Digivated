@@ -1,3 +1,4 @@
+import { providerPhoto } from '../src/lib/sign-in-options.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { accountIndex, makeProjectAccountHandler, verifiedAccount } from '../server/project-account.mjs';
@@ -87,14 +88,16 @@ test('account tokens require provider verification and confirmed email',async()=
  assert.equal(await verifiedAccount(req,env,async()=>({ok:false})),null);
  assert.equal(await verifiedAccount(req,env,async()=>({ok:true,json:async()=>({...account,email_confirmed_at:null})})),null);
 });
-test('Google sign-in counts only when Google verified the same email',async()=>{
+test('signing in with Google, GitHub or another account counts only when it verified the same email',async()=>{
  const oauth=['e30',Buffer.from(JSON.stringify({sub:account.id,email:account.email,amr:[{method:'oauth'}]})).toString('base64url'),'signature'].join('.');
  const req={headers:{authorization:`Bearer ${oauth}`}};
  const user=identities=>async()=>({ok:true,json:async()=>({...account,email_confirmed_at:'2026-10-23T00:00:00Z',identities})});
  assert.deepEqual(await verifiedAccount(req,env,user([{provider:'google',identity_data:{email:account.email,email_verified:true}}])),account);
  assert.equal(await verifiedAccount(req,env,user([{provider:'google',identity_data:{email:account.email,email_verified:false}}])),null);
  assert.equal(await verifiedAccount(req,env,user([{provider:'google',identity_data:{email:'someone-else@example.com',email_verified:true}}])),null);
- assert.equal(await verifiedAccount(req,env,user([{provider:'github',identity_data:{email:account.email,email_verified:true}}])),null);
+ for(const provider of ['github','twitter','linkedin_oidc','discord'])for(const verified of [true,false,undefined])
+  assert.deepEqual(await verifiedAccount(req,env,user([{provider,identity_data:{email:account.email,email_verified:verified}}])),verified?account:null,provider+' '+verified);
+ assert.equal(await verifiedAccount(req,env,user([{provider:'azure',identity_data:{email:account.email,email_verified:true}}])),null);
  assert.equal(await verifiedAccount(req,env,user(undefined)),null);
 });
 test('signup creates an account only after the one-time email code is verified', {skip:!process.env.DIGIVATED_TEST_REDIS_PORT}, async()=>{
@@ -155,4 +158,11 @@ test('Redis saves the submitter’s explicit activity choice only with a success
   assert.equal((await submit(false)).status,201);
   assert.deepEqual(await getNotificationPreferences(redis,account.id),{...defaultNotificationPreferences,enabled:false,message:false});
  } finally { await redis(['FLUSHDB']); }
+});
+
+test('a picture from the sign-in account is used only from that provider’s own image host',()=>{
+ assert.equal(providerPhoto({avatar_url:'https://avatars.githubusercontent.com/u/1?v=4'}),'https://avatars.githubusercontent.com/u/1?v=4');
+ assert.equal(providerPhoto({picture:'https://lh3.googleusercontent.com/a/abc=s96-c'}),'https://lh3.googleusercontent.com/a/abc=s256-c');
+ for(const avatar_url of ['http://avatars.githubusercontent.com/u/1','https://avatars.githubusercontent.com.evil.example/u/1','https://169.254.169.254/latest','https://user@avatars.githubusercontent.com/u/1','not a url',''])assert.equal(providerPhoto({avatar_url}),'',avatar_url);
+ assert.equal(providerPhoto(null),'');
 });

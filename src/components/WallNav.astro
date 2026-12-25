@@ -1,5 +1,6 @@
 ---
 import DuoIcon from './DuoIcon.astro';
+import Cta from './Cta.astro';
 import DEyes from './DEyes.astro';
 import Helper from './Helper.astro';
 import Logo from './Logo.astro';
@@ -18,7 +19,7 @@ const dock = key => links.find(link => link[0] === key);
 <header class="wall-top" data-wall-header>
   <div class="wall-head">
     <a class="wall-logo" href="/" aria-label="Digivated home"><Logo width={124}/></a>
-    <a class="wall-btn wall-dark wall-submit-link" href="/#claim">Take a spot</a>
+    <Cta class="wall-submit-link" href="/#claim">Take a spot</Cta>
     <nav aria-label="Main navigation" class="wall-main-nav">
       {links.map(([key, href, label, icon]) => <a href={href} aria-current={section === key ? 'page' : undefined}>{section === key && <i class="wall-nav-mark" aria-hidden="true"></i>}<DuoIcon name={icon} size={18}/>{label}</a>)}
     </nav>
@@ -49,7 +50,7 @@ const dock = key => links.find(link => link[0] === key);
       <button class="wall-ask" type="button" data-helper-open aria-haspopup="dialog"><DEyes/><span><b>Ask D</b><small>Fills forms, writes posts</small></span></button>
       <div class="wall-mobile-account">
         <a href="/login" data-wall-signin><DuoIcon name="login" class="wall-if-out"/><DuoIcon name="dashboard" class="wall-if-in"/><span>Sign in</span></a>
-        <a class="wall-btn wall-dark" href="/#claim">Take a spot</a>
+        <Cta href="/#claim">Take a spot</Cta>
       </div>
     </nav>
   </div>

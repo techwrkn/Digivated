@@ -1,14 +1,17 @@
 import { accountConnection } from './account-session.js';
-import { accountData, api, busy, buy, el, money, number, profileSaved } from './v2-common.js';
+import { accountData, api, busy, buy, el, money, number } from './v2-common.js';
 import { askD, takeDraft } from './helper.js';
 import { setRank } from './rank-mark.js';
 import { fitFile, fitImage } from './fit-image.js';
 import { keepDraft } from './keep-draft.js';
 import { editListing } from './listing-editor.js';
 import { burst } from './burst.js';
+import { roll } from './text-motion.js';
+import { makerReady, makerStep } from './maker-step.js';
 
 const form = document.querySelector('[data-submit-form]');
 const button = form.querySelector('[type=submit]');
+const label = button.querySelector('[data-roll]');
 const message = document.querySelector('[data-submit-message]');
 const login = document.querySelector('[data-submit-login]');
 const list = document.querySelector('[data-your-listings]');
@@ -77,7 +80,7 @@ if (website && website.length <= 1024) {
 if (query.get('launch') === 'instant') {
   form.querySelector('[name=launch][value=instant]').checked = true;
 }
-if (new FormData(form).get('launch') === 'instant') button.textContent = 'Launch today for $1';
+if (new FormData(form).get('launch') === 'instant') label.textContent = 'Launch today for $1';
 
 function openForm() {
   const first = stage.hidden;
@@ -136,7 +139,7 @@ async function render() {
 
 form.addEventListener('change', () => {
   const choice = new FormData(form).get('launch');
-  button.textContent = choice === 'instant' ? 'Launch today for $1' : 'Join the free queue';
+  roll(label, choice === 'instant' ? 'Launch today for $1' : 'Join the free queue');
   showPlan();
   paint();
 });
@@ -214,7 +217,7 @@ function startOver() {
   draft.clear();
   form.reset();
   clearLogo();
-  button.textContent = 'Join the free queue';
+  label.textContent = 'Join the free queue';
   document.querySelector('[data-draft-kept]').hidden = true;
   fillNote.textContent = '';
 }
@@ -262,6 +265,7 @@ form.addEventListener('submit', event => {
   delete fields.logoFile;
   fields.logoImage = logoData;
   void busy(button, message, async () => {
+    if (maker && !(await maker.save())) { message.textContent = 'Finish your maker card first.'; return; }
     let listing = pending;
     if (!listing) {
       try {
@@ -322,25 +326,25 @@ function loadQueueDate() {
 }
 loadQueueDate();
 
-// Makers without an @handle are offered one before they launch. It shows beside their products on The Floor.
+// A product never goes up without its maker: anyone missing a photo, name or @handle adds them here first.
+let maker = null;
 (async () => {
   const card = document.querySelector('[data-claim-profile]');
-  const claim = card?.querySelector('[data-claim-form]');
-  if (!card || !(await accountData())) return;
-  await profileSaved();
-  let profile;
-  try { ({ profile } = await api('/api/creator-profile', { auth: true })); } catch { return; }
-  if (profile?.handle) return;
-  const { mountHandleFields } = await import('./handle-fields.js');
-  const fields = mountHandleFields(card);
-  const note = card.querySelector('[data-claim-message]');
+  if (!(await accountData())) return;
+  let profile, id;
+  // If the profile can't be read right now, the launch still goes ahead.
+  try { ({ profile, id } = await api('/api/creator-profile', { auth: true })); } catch { return; }
+  if (makerReady(profile)) return;
   card.hidden = false;
-  claim.addEventListener('submit', event => {
-    event.preventDefault();
-    if (!fields.handle() || !fields.usable()) { note.textContent = 'Choose a handle that is available.'; fields.focus(); return; }
-    void busy(claim.querySelector('[type=submit]'), note, async () => {
-      const result = await api('/api/creator-profile?action=claim', { auth: true, body: { handle: fields.handle(), socials: fields.socials() } });
-      card.replaceChildren(el('h2', {}, 'You’re @' + result.handle), el('p', {}, 'Your products now carry your handle. ', el('a', { href: '/@' + result.handle }, 'View your profile →')));
-    });
+  maker = makerStep(card.querySelector('form'), {
+    key: 'digivated:maker-draft:' + id, profile, id,
+    onSaved: saved => {
+      maker = null;
+      card.classList.add('is-saved');
+      card.replaceChildren(
+        el('img', { src: saved.photo, alt: '', width: 48, height: 48 }),
+        el('div', {}, el('h2', {}, 'You’re @' + saved.handle), el('p', {}, 'Now for your product. ', el('a', { href: '/@' + saved.handle }, 'See your profile'))),
+      );
+    },
   });
 })();

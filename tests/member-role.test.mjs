@@ -185,7 +185,7 @@ test('Makers without an account get one followable automatic profile, which they
 
 test('Members can list a contact email on their profile; older forms keep it, bad addresses are refused',async()=>{
  const {call,values}=fixture();
- const base={name:'Alice Maker',bio:'',website:'',social:''};
+ const base={name:'Alice Maker',bio:'',website:'',social:'',image:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aFJkAAAAASUVORK5CYII='};
  assert.equal((await call('POST','/',{...base,email:'not an email'},'Alice')).status,400);
  assert.equal((await call('POST','/',{...base,email:'a@b.c<script>'},'Alice')).status,400);
  const saved=await call('POST','/',{...base,email:' hello@alice.dev '},'Alice');

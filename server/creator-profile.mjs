@@ -1,3 +1,4 @@
+import { readPublicImage } from './project-site.mjs';
 import { needsSetup } from '../src/lib/starter-profile.mjs';
 import {profileLink} from '../src/lib/profile-networks.mjs';
 import {isPublicProfile} from './profile-visibility.mjs';
@@ -56,6 +57,13 @@ const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]
 const key=id=>`digivated:creator:profile:${id}`;
 
 const logoKey=id=>`digivated:creator:logo:${id}`;
+const PHOTO_NEEDED='Add a profile photo to save your profile.';
+// A photo sent with the profile, checked before anything is saved. Profiles that already have one can leave it out.
+function photoFrom(body,before){
+ if(!body?.image)return {error:before.hasLogo?'':PHOTO_NEEDED};
+ const {bytes}=imageBytes(body.image);
+ return bytes.length>180000?{error:'Choose a smaller photo.'}:{image:body.image};
+}
 const publicIndex='digivated:creator:public';
 // Accounts kept off the People list at the owner's request (the site's second admin account,
 // so the owner shows up once). Their profile pages, posts and follows work as before.
@@ -228,6 +236,11 @@ export function makeCreatorProfileHandler(deps={}){
     if(!image){res.statusCode=204;return res.end();}
     return sendLogo(image);
    }
+   if(req.method==='GET'&&url.searchParams.get('action')==='provider-photo'){
+    // The picture from the account they signed in with, offered on the profile step. Nothing is saved here.
+    if(!account.photoUrl)return send(200,{image:''});
+    try{const image=await(deps.readImage||readPublicImage)(account.photoUrl);return send(200,{image:`data:${image.type};base64,${image.data}`});}catch{return send(200,{image:''});}
+   }
    if(req.method==='GET'&&url.searchParams.get('action')==='feed'){
     const following=await redis(['SMEMBERS',`digivated:creator:following:${account.id}`]);
     if(!following.length)return send(200,{items:[]});
@@ -318,20 +331,25 @@ export function makeCreatorProfileHandler(deps={}){
     return followers===-1?send(404,{error:'Creator profile not found.'}):send(200,{following:body.operation==='follow',followers:Number(followers)});
    }
    if(url.searchParams.get('action')==='claim'){
-    // Sign-up and first-visit step: one @handle plus optional @socials. Nothing else on the profile changes.
+    // The profile step after sign-up and before a first launch: a photo, a name and one @handle.
+    // A bio, link and @socials are optional. Anything left out keeps what the profile already has.
     const wanted=normalizeHandle(body?.handle),problem=handleProblem(wanted);
     if(problem)return send(400,{error:problem});
+    const previous=await redis(['GET',key(account.id)]);let before={};try{before=previous?JSON.parse(previous):{};}catch{}
+    const photo=photoFrom(body,before);if(photo.error)return send(400,{error:photo.error});
+    const bio=String(body?.bio||'').trim(),site=String(body?.website||'').trim();
+    if(bio.length>240||site.length>300||site&&!safeUrl(site))return send(400,{error:'Check your bio and link.'});
     const tries=Number(await redis(['EVAL',"local n=redis.call('INCR',KEYS[1]);if n==1 then redis.call('EXPIRE',KEYS[1],86400) end;return n",1,`digivated:creator:handle-claims:${account.id}`]));
     if(tries>12)return send(429,{error:'You changed your handle too many times today. Try again tomorrow.'});
-    const previous=await redis(['GET',key(account.id)]);let before={};try{before=previous?JSON.parse(previous):{};}catch{}
     const socials=body?.socials===undefined?{}:mergeSocials(before,body.socials);
     if(socials.error)return send(400,{error:socials.error});
     const name=String(body?.name||'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,60)||String(before.name||'').trim()||wanted;
     if(!await claimHandle(redis,account.id,wanted,String(before.handle||'')))return send(409,{error:'That handle is taken.'});
     const now=new Date().toISOString();
-    const profile={...before,name,bio:String(before.bio||''),website:String(before.website||''),social:socials.social??String(before.social||''),
+    const profile={...before,name,bio:bio||String(before.bio||''),website:site?safeUrl(site):String(before.website||''),social:socials.social??String(before.social||''),
       ...(socials.socialLinks?{socialLinks:socials.socialLinks}:{}),...(socials.github!==undefined?{github:socials.github}:{}),handle:wanted,
-      public:before.public===false?false:true,hasLogo:!!before.hasLogo,createdAt:before.createdAt||now,updatedAt:now};
+      public:before.public===false?false:true,hasLogo:true,createdAt:before.createdAt||now,updatedAt:now};
+    if(photo.image)await redis(['SET',logoKey(account.id),photo.image]);
     await redis(['SET',key(account.id),JSON.stringify(profile)]);
     if(profile.public)await redis(['ZADD',publicIndex,Date.now(),account.id]);
     return send(200,{profile,id:account.id,handle:wanted});
@@ -354,6 +372,7 @@ export function makeCreatorProfileHandler(deps={}){
       return 1`,2,key(account.id),publicIndex,previous||'',JSON.stringify(profile),Date.now(),account.id]);
     return Number(saved)===1?send(200,{profile,id:account.id}):send(409,{error:'Your profile changed. Open your dashboard.'});
    }
+   const photo=photoFrom(body,before);if(photo.error)return send(400,{error:photo.error});
    if(!Object.hasOwn(extra.fields,'socialLinks')&&Array.isArray(before.socialLinks))extra.fields.socialLinks=before.socialLinks;
    // Forms that predate the contact email (or leave it out) keep the saved one.
    if(!Object.hasOwn(body||{},'email'))extra.fields.email=String(before.email||'');
@@ -364,7 +383,8 @@ export function makeCreatorProfileHandler(deps={}){
     if(!await claimHandle(redis,account.id,wanted,handle))return send(409,{error:'That handle is taken.'});
     handle=wanted;
    }
-   const profile={name,bio,website:website?safeUrl(website):'',social:social?safeUrl(social):'',...extra.fields,...(handle?{handle}:{}),public:true,hasLogo:!!before.hasLogo,createdAt:before.createdAt||before.updatedAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
+   const profile={name,bio,website:website?safeUrl(website):'',social:social?safeUrl(social):'',...extra.fields,...(handle?{handle}:{}),public:true,hasLogo:true,createdAt:before.createdAt||before.updatedAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
+   if(photo.image)await redis(['SET',logoKey(account.id),photo.image]);
    await redis(['SET',key(account.id),JSON.stringify(profile)]);
    await redis(['ZADD',publicIndex,Date.now(),account.id]);
    return send(200,{profile,id:account.id});

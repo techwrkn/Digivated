@@ -22,7 +22,7 @@ for (const width of [320, 390, 820, 1440]) test(`submission preserves a draft th
   const profiles: unknown[] = [];
   await page.route('**/api/creator-profile**', route => {
     if (route.request().method() === 'POST') profiles.push(route.request().postDataJSON());
-    return route.fulfill({ json: { id: 'submission-fixture', profile: width === 820 ? { name:'Existing', bio:'Saved bio' } : {} } });
+    return route.fulfill({ json: { id: 'submission-fixture', profile: width === 820 ? { name:'Existing', bio:'Saved bio', handle:'existing', hasLogo:true } : {} } });
   });
   const submissions: Record<string, unknown>[] = [];
   await page.route('**/api/submissions**', route => {
@@ -92,17 +92,13 @@ for (const width of [320, 390, 820, 1440]) test(`submission preserves a draft th
   const welcome = page.locator('#maker-welcome');
   if (width !== 820) {
     await expect(welcome).toBeVisible();
-    await expect(welcome.locator('[name=display]')).toHaveValue('Builder');
-    await expect(welcome.locator('[name=bio]')).toHaveValue('Building Orbit');
+    // The profile has its own step, with a photo. This only shows the way there.
+    await expect(welcome.getByRole('link', { name: 'Set up my profile' })).toHaveAttribute('href', '/welcome?next=%2Fdashboard');
     expect(await welcome.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
-    if (width === 390) {
-      await welcome.getByText('Save public profile').click();
-      await expect(page.locator('#submission-status')).toContainText('Profile saved');
-      expect(profiles).toEqual([{name:'Builder',bio:'Building Orbit',website:'https://example.com'}]);
-    } else await welcome.getByText('Maybe later').click();
+    await welcome.getByRole('button', { name: 'Do this later' }).click();
   }
   await expect(welcome).toBeHidden();
-  if (width !== 390) expect(profiles).toHaveLength(0);
+  expect(profiles).toHaveLength(0);
   expect(submissions).toHaveLength(2);
 });
 test('signed-out visitors start with their link before the account step', async ({ page }) => {

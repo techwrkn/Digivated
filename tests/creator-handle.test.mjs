@@ -8,6 +8,7 @@ import { makePublicRouter } from '../server/public-router.mjs';
 
 const ana = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const ben = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+const PHOTO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aFJkAAAAASUVORK5CYII=';
 
 // A small in-memory Redis that understands the commands the profile code sends.
 function memory() {
@@ -85,7 +86,7 @@ test('the availability check explains each outcome and treats your own handle as
   assert.deepEqual((await call(handler, { url: '/api/creator-profile?action=handle&h=Ana_Builds' })).json, { handle: 'ana_builds', available: true });
   assert.match((await call(handler, { url: '/api/creator-profile?action=handle&h=ab' })).json.reason, /at least 3/);
   assert.match((await call(handler, { url: '/api/creator-profile?action=handle&h=admin' })).json.reason, /reserved/);
-  await call(handler, { method: 'POST', url: '/api/creator-profile?action=claim', body: { handle: 'ana_builds' }, as: true });
+  await call(handler, { method: 'POST', url: '/api/creator-profile?action=claim', body: { image: PHOTO, handle: 'ana_builds' }, as: true });
   assert.equal((await call(handler, { url: '/api/creator-profile?action=handle&h=ana_builds', as: true })).json.mine, true);
   as({ id: ben });
   assert.deepEqual((await call(handler, { url: '/api/creator-profile?action=handle&h=ana_builds', as: true })).json, { handle: 'ana_builds', available: false, reason: 'That handle is taken.' });
@@ -94,7 +95,7 @@ test('the availability check explains each outcome and treats your own handle as
 test('claiming creates a public profile with the handle and socials, and nobody else can take it', async () => {
   const { redis, data } = memory();
   const { handler, as } = api(redis);
-  const claimed = await call(handler, { method: 'POST', url: '/api/creator-profile?action=claim', as: true, body: { handle: '@Ana_Builds', socials: { x: '@ana', github: 'ana-dev' } } });
+  const claimed = await call(handler, { method: 'POST', url: '/api/creator-profile?action=claim', as: true, body: { image: PHOTO, handle: '@Ana_Builds', socials: { x: '@ana', github: 'ana-dev' } } });
   assert.equal(claimed.status, 200);
   assert.equal(claimed.json.handle, 'ana_builds');
   const saved = JSON.parse(data.get(`digivated:creator:profile:${ana}`));
@@ -102,7 +103,7 @@ test('claiming creates a public profile with the handle and socials, and nobody 
   const publicView = await call(handler, { url: `/api/creator-profile?id=${ana}` });
   assert.equal(publicView.json.profile.handle, 'ana_builds');
   as({ id: ben });
-  const taken = await call(handler, { method: 'POST', url: '/api/creator-profile?action=claim', as: true, body: { handle: 'ana_builds' } });
+  const taken = await call(handler, { method: 'POST', url: '/api/creator-profile?action=claim', as: true, body: { image: PHOTO, handle: 'ana_builds' } });
   assert.equal(taken.status, 409);
   assert.match(taken.json.error, /taken/);
 });
@@ -111,29 +112,29 @@ test('changing handle frees the old one, and a claim never overwrites the rest o
   const { redis, data } = memory();
   data.set(`digivated:creator:profile:${ana}`, JSON.stringify({ name: 'Ana Maker', bio: 'Builds things', website: 'https://ana.example/', headline: 'Founder', skills: ['Design'], public: true, createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z' }));
   const { handler, as } = api(redis);
-  await call(handler, { method: 'POST', url: '/api/creator-profile?action=claim', as: true, body: { handle: 'ana_one' } });
-  await call(handler, { method: 'POST', url: '/api/creator-profile?action=claim', as: true, body: { handle: 'ana_two' } });
+  await call(handler, { method: 'POST', url: '/api/creator-profile?action=claim', as: true, body: { image: PHOTO, handle: 'ana_one' } });
+  await call(handler, { method: 'POST', url: '/api/creator-profile?action=claim', as: true, body: { image: PHOTO, handle: 'ana_two' } });
   const saved = JSON.parse(data.get(`digivated:creator:profile:${ana}`));
   assert.deepEqual({ name: saved.name, bio: saved.bio, headline: saved.headline, skills: saved.skills, handle: saved.handle }, { name: 'Ana Maker', bio: 'Builds things', headline: 'Founder', skills: ['Design'], handle: 'ana_two' });
   assert.equal(data.has('digivated:creator:handle:ana_one'), false);
   as({ id: ben });
-  assert.equal((await call(handler, { method: 'POST', url: '/api/creator-profile?action=claim', as: true, body: { handle: 'ana_one' } })).status, 200);
+  assert.equal((await call(handler, { method: 'POST', url: '/api/creator-profile?action=claim', as: true, body: { image: PHOTO, handle: 'ana_one' } })).status, 200);
 });
 
 test('invalid, reserved and over-limit claims are refused', async () => {
   const { redis } = memory();
   const { handler } = api(redis);
   for (const handle of ['no', 'admin', 'has space', ''])
-    assert.equal((await call(handler, { method: 'POST', url: '/api/creator-profile?action=claim', as: true, body: { handle } })).status, 400, handle);
-  assert.equal((await call(handler, { method: 'POST', url: '/api/creator-profile?action=claim', as: true, body: { handle: 'fine_one', socials: { x: 'bad name' } } })).status, 400);
-  for (let i = 0; i < 12; i++) await call(handler, { method: 'POST', url: '/api/creator-profile?action=claim', as: true, body: { handle: 'name_' + i + 'xx' } });
-  assert.equal((await call(handler, { method: 'POST', url: '/api/creator-profile?action=claim', as: true, body: { handle: 'one_more' } })).status, 429);
+    assert.equal((await call(handler, { method: 'POST', url: '/api/creator-profile?action=claim', as: true, body: { image: PHOTO, handle } })).status, 400, handle);
+  assert.equal((await call(handler, { method: 'POST', url: '/api/creator-profile?action=claim', as: true, body: { image: PHOTO, handle: 'fine_one', socials: { x: 'bad name' } } })).status, 400);
+  for (let i = 0; i < 12; i++) await call(handler, { method: 'POST', url: '/api/creator-profile?action=claim', as: true, body: { image: PHOTO, handle: 'name_' + i + 'xx' } });
+  assert.equal((await call(handler, { method: 'POST', url: '/api/creator-profile?action=claim', as: true, body: { image: PHOTO, handle: 'one_more' } })).status, 429);
 });
 
 test('saving the dashboard form keeps the handle, and can claim one', async () => {
   const { redis, data } = memory();
   const { handler } = api(redis);
-  await call(handler, { method: 'POST', url: '/api/creator-profile?action=claim', as: true, body: { handle: 'ana_builds' } });
+  await call(handler, { method: 'POST', url: '/api/creator-profile?action=claim', as: true, body: { image: PHOTO, handle: 'ana_builds' } });
   const keep = await call(handler, { method: 'POST', url: '/api/creator-profile', as: true, body: { name: 'Ana', bio: 'Hi there' } });
   assert.equal(keep.status, 200);
   assert.equal(JSON.parse(data.get(`digivated:creator:profile:${ana}`)).handle, 'ana_builds');
@@ -145,7 +146,7 @@ test('saving the dashboard form keeps the handle, and can claim one', async () =
 test('digivated.com/@handle redirects to the profile page, and unclaimed names still resolve', async () => {
   const { redis, data } = memory();
   const { handler } = api(redis);
-  await call(handler, { method: 'POST', url: '/api/creator-profile?action=claim', as: true, body: { name: 'Ana Maker', handle: 'ana_builds' } });
+  await call(handler, { method: 'POST', url: '/api/creator-profile?action=claim', as: true, body: { image: PHOTO, name: 'Ana Maker', handle: 'ana_builds' } });
   data.set(`digivated:creator:profile:${ben}`, JSON.stringify({ name: 'Ben Older', public: true }));
   await redis(['ZADD', 'digivated:creator:public', 1, ben]);
   const page = makeCreatorPageHandler({ template: '<html></html>', redis });
@@ -172,4 +173,26 @@ test('a handle whose profile moved on is not served, and the router dispatches /
   const router = makePublicRouter({ 'creator-page': async (req, out) => { out.statusCode = 204; out.end(); } });
   const routed = response(); await router({ method: 'GET', url: '/@ana_builds' }, routed);
   assert.equal(routed.statusCode, 204);
+});
+
+test('a profile needs a photo: a save without one is refused and changes nothing, and a saved photo is enough after that', async () => {
+  const { redis, data } = memory();
+  const { handler } = api(redis);
+  const profile = `digivated:creator:profile:${ana}`;
+  for (const [url, body] of [['/api/creator-profile?action=claim', { handle: 'ana_builds' }], ['/api/creator-profile', { name: 'Ana', bio: 'Hi' }]]) {
+    const refused = await call(handler, { method: 'POST', url, as: true, body });
+    assert.equal(refused.status, 400);
+    assert.match(refused.json.error, /photo/);
+  }
+  const broken = await call(handler, { method: 'POST', url: '/api/creator-profile?action=claim', as: true, body: { handle: 'ana_builds', image: 'data:image/png;base64,AAAA' } });
+  assert.equal(broken.status, 400);
+  assert.equal(data.has(profile), false);
+  assert.equal(data.has('digivated:creator:handle:ana_builds'), false);
+
+  const saved = await call(handler, { method: 'POST', url: '/api/creator-profile?action=claim', as: true, body: { handle: 'ana_builds', name: 'Ana', bio: 'Small tools', website: 'https://ana.example', image: PHOTO } });
+  assert.equal(saved.status, 200);
+  assert.deepEqual([saved.json.profile.hasLogo, saved.json.profile.bio, saved.json.profile.website], [true, 'Small tools', 'https://ana.example/']);
+  assert.equal(data.get(`digivated:creator:logo:${ana}`), PHOTO);
+  assert.equal((await call(handler, { method: 'POST', url: '/api/creator-profile', as: true, body: { name: 'Ana Maker', bio: 'Hi' } })).status, 200);
+  assert.equal(data.get(`digivated:creator:logo:${ana}`), PHOTO);
 });

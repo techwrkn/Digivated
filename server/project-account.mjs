@@ -1,3 +1,4 @@
+import { SIGN_IN_OPTIONS, providerPhoto } from '../src/lib/sign-in-options.mjs';
 import { freeLaunchSchedule } from '../src/lib/launch-calendar.mjs';
 import { handleSignup } from './signup-code.mjs';
 import { badgeSnippet } from './launch-queue.mjs';
@@ -69,6 +70,8 @@ export async function ownedSubmissions(redis, account, secret) {
 }
 export const makerLinkKey = id => `digivated:submission:maker:${id}`;
 
+const SIGN_IN_IDS = new Set(SIGN_IN_OPTIONS.map(option => option.id));
+
 export async function verifiedAccount(req, env, fetcher = fetch) {
   const cfg = memberConfig(env);
   if (!cfg) return null;
@@ -84,15 +87,17 @@ export async function verifiedAccount(req, env, fetcher = fetch) {
   if (!response.ok) return null;
   const user = await response.json();
   if (!UUID.test(user.id) || claims.sub!==user.id || !user.email_confirmed_at || user.is_anonymous || typeof user.email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(user.email) || claims.email?.toLowerCase()!==user.email.toLowerCase()) return null;
-  // Google confirms ownership of the address it signs in, like an emailed link.
-  const googleVerified=claims.amr.some(entry=>entry?.method==='oauth')&&Array.isArray(user.identities)&&user.identities.some(identity=>identity?.provider==='google'&&identity?.identity_data?.email_verified===true&&String(identity.identity_data.email||'').toLowerCase()===user.email.toLowerCase());
-  if(claims.amr.every(entry=>entry?.method==='oauth')&&!googleVerified)return null;
-  const mailboxVerified=googleVerified||claims.amr.some(entry=>['magiclink','otp'].includes(entry?.method));
-  // The name the person gave their sign-in provider (Google shows it on every account), used as a
+  // Google, GitHub and the others confirm ownership of the address they sign in, like an emailed link.
+  // Which one was used is not in the token, so one verified identity with this exact address is enough.
+  const providerVerified=claims.amr.some(entry=>entry?.method==='oauth')&&Array.isArray(user.identities)&&user.identities.some(identity=>SIGN_IN_IDS.has(identity?.provider)&&identity?.identity_data?.email_verified===true&&String(identity.identity_data.email||'').toLowerCase()===user.email.toLowerCase());
+  if(claims.amr.every(entry=>entry?.method==='oauth')&&!providerVerified)return null;
+  const mailboxVerified=providerVerified||claims.amr.some(entry=>['magiclink','otp'].includes(entry?.method));
+  // The name the person gave their sign-in provider, used as a
   // starting display name. Never derived from the email address, which stays private.
   const metadata=user.user_metadata&&typeof user.user_metadata==='object'?user.user_metadata:{};
+  const photoUrl=providerPhoto(metadata);
   const providerName=String(metadata.full_name||metadata.name||'').replace(/[\u0000-\u001f\u007f]/g,'').replace(/\s+/g,' ').trim().slice(0,40);
-  return {id:user.id,...(user.created_at ? {createdAt:user.created_at} : {}),email:user.email.trim().toLowerCase(),...(providerName.length>=2&&!providerName.includes('@')?{displayName:providerName}:{}),...(mailboxVerified?{}:{mailboxVerified:false})};
+  return {id:user.id,...(user.created_at ? {createdAt:user.created_at} : {}),email:user.email.trim().toLowerCase(),...(providerName.length>=2&&!providerName.includes('@')?{displayName:providerName}:{}),...(photoUrl?{photoUrl}:{}),...(mailboxVerified?{}:{mailboxVerified:false})};
 }
 
 const confirmName = value => String(value ?? '').replace(/\s+/g, ' ').trim().toLowerCase();

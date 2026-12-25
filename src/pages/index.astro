@@ -2,6 +2,8 @@
 import Wall from '../layouts/Wall.astro';
 import DEyes from '../components/DEyes.astro';
 import RankMark from '../components/RankMark.astro';
+import Letters from '../components/Letters.astro';
+import Cta from '../components/Cta.astro';
 
 const filters = [
   ['', 'All'], ['ai', 'AI'], ['developer-tools', 'Developer'],
@@ -20,30 +22,23 @@ const ways = [
 <Wall title="The indie leaderboard" section="wall"
   description="Digivated is the indie leaderboard. List free, go live for $1, and rise with points bought at $0.10 or earned free from reviews, referrals and badges.">
   <section class="wall-hero" aria-labelledby="wall-title">
-    <div class="wall-tile wall-tile-say">
-      <h1 id="wall-title"><span>Launch your product.</span> <span>Climb The Floor.</span></h1>
-      <p>The indie leaderboard. Start free or for $1, then move up with every visitor, upvote and review you earn.</p>
-      <div class="wall-climb" data-climb aria-hidden="true">
-        {[0, 1, 2, 3, 4].map(step => <i style={`--s:${step}`}><b data-climb-rank></b></i>)}
-        <span class="wall-climb-you" data-climb-you style="--s:0"><DEyes/></span>
+    <div class="wall-stage" data-stage data-land-tile>
+      <div class="wall-stage-say">
+        <h1 id="wall-title" data-letters><span class="wall-sr">Launch your product. Climb The Floor.</span><Letters text="Launch your product." swap="app.,store."/><Letters text="Climb The Floor." from={9}/></h1>
+        <p>The indie leaderboard. Start free or for $1, then move up with every visitor, upvote and review you earn.</p>
       </div>
-    </div>
-    <div class="wall-tile wall-tile-land" data-land-tile>
-      <p data-land-label>Launch now and you land at</p>
-      <RankMark rank="1" data-land-mark aria-hidden="true"/>
-      <span class="wall-land-date" data-land-date aria-hidden="true"></span>
-      <strong class="wall-sr" data-land aria-live="polite">#1</strong>
-    </div>
-    <div class="wall-tile wall-tile-live">
-      <DEyes/>
-      <div data-pulse>
-        <p class="wall-live wall-live-hero" data-wall-live hidden><span class="wall-live-dot" aria-hidden="true"></span><span><b data-site-online>0</b> active now</span><span class="wall-sr"><b data-site-visits>0</b> site visits</span></p>
-        <dl class="wall-pulse-grid" aria-label="Floor totals" hidden>
-          <div><dt>products</dt><dd data-pulse-stat="products">—</dd></div>
-          <div><dt>clicks sent</dt><dd data-pulse-stat="clicks">—</dd></div>
-          <div><dt>points</dt><dd data-pulse-stat="points">—</dd></div>
-        </dl>
-        <p class="wall-pulse-note" data-pulse-listed>Counting the board…</p>
+      <div class="wall-sun" data-sun>
+        <span class="wall-sun-rings" aria-hidden="true"><i></i><i></i><i></i></span>
+        <div class="wall-sun-face">
+          <p data-land-label>Launch now and you land at</p>
+          <RankMark rank="1" data-land-mark aria-hidden="true"/>
+          <span class="wall-land-date" data-land-date aria-hidden="true"></span>
+          <strong class="wall-sr" data-land aria-live="polite">#1</strong>
+        </div>
+      </div>
+      <div class="wall-climb" data-climb aria-hidden="true">
+        {[0, 1, 2, 3, 4].map(step => <i style={`--s:${step}`}><b data-climb-rank></b><span data-climb-name></span></i>)}
+        <span class="wall-climb-you" data-climb-you style="--s:0"><DEyes/></span>
       </div>
     </div>
 
@@ -61,7 +56,7 @@ const ways = [
         <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.75 10h14.5M10 2.75c2 2.1 3 4.5 3 7.25s-1 5.15-3 7.25c-2-2.1-3-4.5-3-7.25s1-5.15 3-7.25Z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
         <label class="wall-sr" for="wall-launch-url">Product website</label>
         <input id="wall-launch-url" name="url" type="url" autocomplete="url" maxlength="1024" placeholder="yourproduct.com" inputmode="url"/>
-        <button type="submit" class="wall-btn wall-primary wall-claim-cta" data-launch-cta>Launch for $1</button>
+        <Cta type="submit" class="wall-claim-cta" data-launch-cta>Launch for $1</Cta>
       </div>
       <div class="wall-claim-foot-row">
         <div class="wall-calc" data-calc>
@@ -73,6 +68,16 @@ const ways = [
         <p class="wall-claim-foot" data-claim-foot><b class="wall-c-free">Free</b> listing is always available.</p>
       </div>
     </form>
+
+    <div class="wall-totals" data-pulse>
+      <p class="wall-live wall-live-hero" data-wall-live hidden><b data-site-online>0</b> <span>active now</span><span class="wall-sr"><b data-site-visits>0</b> site visits</span></p>
+      <dl class="wall-pulse-grid" aria-label="Floor totals" hidden>
+        <div><dt>products</dt><dd data-pulse-stat="products">—</dd></div>
+        <div><dt>clicks sent</dt><dd data-pulse-stat="clicks">—</dd></div>
+        <div><dt>points</dt><dd data-pulse-stat="points">—</dd></div>
+      </dl>
+      <p class="wall-pulse-note" data-pulse-listed>Counting the board…</p>
+    </div>
   </section>
 
   <section class="wall-sponsors" aria-label="Sponsors">

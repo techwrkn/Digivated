@@ -1,5 +1,5 @@
 import { accountSession } from './account-session.js';
-import { applyPending, mountHandleFields, rememberPending } from './handle-fields.js';
+import { returnPath } from '../lib/return-path.mjs';
 
 const form=document.getElementById('login-email-form');
 if(form){
@@ -7,24 +7,12 @@ if(form){
  const tabs=[$('login-tab-signin'),$('login-tab-signup')];
  const status=$('login-status'),submit=$('login-submit'),explanation=$('login-explanation'),password=form.elements.password,email=form.elements.email;
  const params=new URLSearchParams(location.search);
- // Optional @handle and socials, chosen while creating an account and saved as soon as there is a session.
- const profileBox=$('login-profile-fields');
- const profileFields=mountHandleFields(profileBox,{onChange:()=>rememberPending({handle:profileFields.handle(),socials:profileFields.socials()})});
- profileBox.addEventListener('input',()=>rememberPending({handle:profileFields.handle(),socials:profileFields.socials()}));
- const saveProfile=token=>applyPending(async body=>{
-  const response=await fetch('/api/creator-profile?action=claim',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(10000)});
-  const data=await response.json().catch(()=>({}));
-  if(!response.ok)throw Object.assign(Error(data.error||'Could not save your profile.'),{status:response.status});
-  return data;
- }).catch(()=>null);
- // Older links may still carry the long page names; send people to the short ones directly.
- const renamed={'/new-launch':'/launch','/submit-project':'/launch','/feedback-points':'/points','/membership':'/pricing'};
- const requestedNext=params.get('next');
- const next=Object.hasOwn(renamed,requestedNext)?renamed[requestedNext]:requestedNext;
- const submitReturn = next === '/submit' || next?.startsWith('/submit?');
- const communityReturn=next==='/community'||/^\/threads\/new\?forum=[a-z0-9-]{1,60}&starter=[a-z0-9-]{1,60}$/.test(next);
- const safeNext=next&&(next==='/admin'||submitReturn||communityReturn||/^\/dashboard\?tab=(analytics|profile|settings)$/.test(next)||/^\/dashboard#project-[a-z0-9_-]{1,100}$/i.test(next)||/^\/creator\?id=[a-f0-9-]{36}$/i.test(next)||/^\/(?:launch|new-launch|submit-project|notifications|dashboard|account|saved|pricing|membership|points|feedback-points)$/.test(next)||/^\/(?:threads(?:\/(?:new|[a-z0-9][a-z0-9-]{0,99}))?(?:\?(?:forum|view|q|sort)=[a-z0-9 %-]{0,60})?|projects\/(?:listing\/)?[a-z0-9][a-z0-9-]{0,99})?(?:#(?:feedback|launching-next|comment-[a-f0-9-]{36}))?$/.test(next));
- const destination=safeNext?next:'/dashboard';
+ const {path,submit:submitReturn,community:communityReturn}=returnPath(params.get('next'));
+ const destination=path||'/dashboard';
+ const returnTo=`${location.origin}/login${path?'?next='+encodeURIComponent(path):''}`;
+ const TRIED='digivated:sign-in-tried',LAST='digivated:sign-in-last';
+ // A new account sets up its maker profile first, then carries on to where it was going.
+ const welcome='/welcome'+(path&&path!=='/welcome'?'?next='+encodeURIComponent(path):'');
  let mode=params.get('mode')==='signup'?'signup':'signin';
  let client=null,busy=false,unavailable='',pending=null;
  const codeForm=$('login-code-form'),code=$('login-code');
@@ -52,14 +40,14 @@ if(form){
   $('login-title').closest('.login-page').dataset.mode=mode;
   $('login-title').textContent=c.title;$('login-subtitle').textContent=launchHost?(mode==='signup'?`Create your free account to launch ${launchHost}.`:`Sign in to launch ${launchHost}.`):c.subtitle;
   explanation.textContent=c.explain;submit.textContent=c.submit;
-  $('login-reset').hidden=mode!=='signin';
-  $('login-password-hint').hidden=mode!=='signup';$('login-terms').hidden=mode!=='signup';$('login-profile-fields').hidden=mode!=='signup';
+  $('login-reset').hidden=$('login-magic').hidden=mode!=='signin';
+  $('login-password-hint').hidden=mode!=='signup';$('login-terms').hidden=mode!=='signup';
   $('login-switch').firstChild.textContent=c.switchText;$('login-switch-button').textContent=c.switchAction;
   password.autocomplete=mode==='signin'?'current-password':'new-password';password.minLength=mode==='signin'?1:10;
   document.title=(mode==='signin'?'Log in':'Create account')+' · Digivated';
   if(unavailable)say(unavailable,'error');else say('');
  };
- const setMode=value=>{if(busy)return;hideCode();mode=value;if(value==='signin')rememberPending({handle:'',socials:{}});render();const url=new URL(location.href);if(mode==='signup')url.searchParams.set('mode','signup');else url.searchParams.delete('mode');history.replaceState(null,'',url);};
+ const setMode=value=>{if(busy)return;hideCode();mode=value;render();const url=new URL(location.href);if(mode==='signup')url.searchParams.set('mode','signup');else url.searchParams.delete('mode');history.replaceState(null,'',url);};
  tabs.forEach((tab,index)=>{tab.onclick=()=>setMode(index===0?'signin':'signup');tab.onkeydown=event=>{if(!['ArrowLeft','ArrowRight'].includes(event.key))return;event.preventDefault();const other=tabs[index===0?1:0];other.click();other.focus();};});
  $('login-switch-button').onclick=()=>{setMode(mode==='signin'?'signup':'signin');email.focus();};
  const toggle=$('login-show-password');
@@ -94,7 +82,6 @@ if(form){
   if(pending)return;
   action(submit,async address=>{
    if(mode==='signup'){
-    if(!profileFields.usable())throw Error('That @handle can’t be used. Pick another, or leave it blank.');
     const result=await signupRequest({email:address});
     showCode(result.challenge,address);
     return;
@@ -122,7 +109,7 @@ if(form){
    await signupRequest({email:address,challenge,code:code.value,password:password.value});
    const {data}=await client.auth.signInWithPassword({email:address,password:password.value}).catch(()=>({}));
    password.value='';
-   if(data?.session){await saveProfile(data.session.access_token);location.replace(destination);return;}
+   if(data?.session){location.replace(welcome);return;}
    hideCode();mode='signin';render();
    say('Your account is verified. Sign in with your password to continue.', 'ok');
   });
@@ -138,19 +125,52 @@ if(form){
  };
  $('login-change-email').onclick=()=>{if(!busy){setMode('signup');email.focus();}};
  $('login-reset').onclick=event=>action(event.currentTarget,async address=>{const {error}=await client.auth.resetPasswordForEmail(address,{redirectTo:`${location.origin}/account`});if(error)throw error;say(`If ${address} has an account, a password reset link is on its way. Check your inbox.`,'ok');});
- const googleButton=$('login-google');
- googleButton.onclick=async()=>{
-  if(busy||!client)return;busy=true;googleButton.disabled=true;say('Opening Google…');
-  try{const redirectTo=`${location.origin}/login${safeNext?'?next='+encodeURIComponent(next):''}`;const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo}});if(error)throw error;}
-  catch(error){say(friendly(error),'error');busy=false;googleButton.disabled=false;}
+ // Signing in without a password: one email, one click.
+ $('login-magic').onclick=event=>action(event.currentTarget,async address=>{
+  const {error}=await client.auth.signInWithOtp({email:address,options:{shouldCreateUser:false,emailRedirectTo:returnTo}});
+  // An unknown address gets the same answer, so nobody can check who has an account.
+  if(error&&!['otp_disabled','signup_disabled','user_not_found'].includes(error.code))throw error;
+  say(`If ${address} has an account, a sign-in link is on its way. Open it on this device.`,'ok');
+ });
+
+ const providers=[...document.querySelectorAll('[data-provider]')];
+ for(const button of providers)button.onclick=async()=>{
+  if(busy||!client)return;busy=true;button.disabled=true;say(`Opening ${button.dataset.name}…`);
+  try{sessionStorage.setItem(TRIED,button.dataset.name);localStorage.setItem(LAST,button.dataset.provider);}catch{}
+  try{const {error}=await client.auth.signInWithOAuth({provider:button.dataset.provider,options:{redirectTo:returnTo}});if(error)throw error;}
+  catch(error){say(friendly(error),'error');busy=false;button.disabled=false;}
  };
+ // Coming back with the browser's Back button brings the page as it was left.
+ addEventListener('pageshow',event=>{if(event.persisted){busy=false;providers.forEach(button=>{button.disabled=false;});say('');}});
+ function show(on){
+  for(const button of providers)button.hidden=!on.has(button.dataset.provider);
+  const open=providers.filter(button=>!button.hidden);
+  document.querySelector('[data-providers]').hidden=!open.length;
+  document.querySelector('.login-providers').dataset.count=open.length;
+  let last='';try{last=localStorage.getItem(LAST);}catch{}
+  for(const button of open)button.querySelector('[data-last]').hidden=button.dataset.provider!==last||open.length<2;
+ }
+ // Supabase says which providers have their keys saved. If it doesn't answer, Google and email still work.
+ async function showProviders(config){
+  const on=new Set(config?.google?['google']:[]);
+  show(on);
+  if(!config?.url)return;
+  try{
+   const response=await fetch(config.url+'/auth/v1/settings',{headers:{apikey:config.key},signal:AbortSignal.timeout(5000)});
+   const {external}=await response.json();
+   for(const button of providers)if(button.dataset.provider!=='google'&&external?.[button.dataset.provider]===true)on.add(button.dataset.provider);
+   show(on);
+  }catch{}
+ }
 
  async function boot(){
   const result=await accountSession();
   client=result.client;
-  if(result.config?.google)$('login-google-group').hidden=false;
+  void showProviders(result.config);
   const callback=new URLSearchParams(location.hash.slice(1));
-  if(callback.get('error_description')){say('Google sign-in didn’t finish. Please try again or use your email.','error');history.replaceState(null,'',location.pathname+location.search);}
+  if(callback.get('error_description')){let tried='';try{tried=sessionStorage.getItem(TRIED);}catch{}say(/expired|invalid/i.test(callback.get('error_description'))?'That sign-in link has expired or was already used. Ask for a new one below.':`${tried?tried+' sign-in':'Sign-in'} didn’t finish. Please try again or use your email.`,'error');history.replaceState(null,'',location.pathname+location.search);}
+  // One button signs people up and in, so a minutes-old account is a new one.
+  if(result.state==='signed-in'&&Date.now()-Date.parse(result.session.user?.created_at)<10*6e4){location.replace(welcome);return;}
   if(result.state==='signed-in'){say(communityReturn?'Signed in. Taking you back…':(submitReturn||destination==='/launch')?'Signed in. Taking you back to your launch…':'You’re already signed in. Taking you to your dashboard…','ok');location.replace(destination);return;}
   if(result.state==='unverified')say('Finish verifying your email with the link we sent, then sign in.','error');
   if(result.state==='unavailable')say('Account verification is temporarily unavailable. Please try again.','error');

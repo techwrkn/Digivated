@@ -203,7 +203,8 @@ else (async()=>{
     const name=form.elements.name.value.trim();
     if(name.length<2){say('Add a name with at least 2 characters.');form.elements.name.focus();return;}
     if(form.elements.bio.value.trim().length>240){say('Keep your bio to 240 characters.');form.elements.bio.focus();return;}
-    const body={socialLinks:editor.links(),name,bio:form.elements.bio.value.trim(),headline:form.elements.headline.value,location:form.elements.location.value,building:form.elements.building.value,skills:form.elements.skills.value,
+    if(!newPhoto&&!currentPhoto){say('Add a photo first.');photoInput.focus();return;}
+    const body={...(newPhoto?{image:newPhoto}:{}),socialLinks:editor.links(),name,bio:form.elements.bio.value.trim(),headline:form.elements.headline.value,location:form.elements.location.value,building:form.elements.building.value,skills:form.elements.skills.value,
      website:link(form.elements.website.value),social:link(form.elements.social.value),github:link(form.elements.github.value),linkedin:link(form.elements.linkedin.value),email:form.elements.email.value.trim(),openTo:[...form.querySelectorAll('input[name=openTo]:checked')].map(box=>box.value)};
     busy=true;save.disabled=true;fields.disabled=true;save.textContent='Saving…';say('');
     try{
@@ -211,8 +212,6 @@ else (async()=>{
      if(!response.ok)throw Error(reply.error||'Your profile could not be saved.');
      saved=reply.profile||saved;
      if(newPhoto){
-      const upload=await fetch('/api/creator-profile?action=logo',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({image:newPhoto}),signal:AbortSignal.timeout(15000)}),uploaded=await upload.json().catch(()=>({}));
-      if(!upload.ok)throw Error(uploaded.error||'Your details were saved, but the photo could not be uploaded.');
       currentPhoto=newPhoto;newPhoto='';photoInput.value='';
       for(const face of document.querySelectorAll('.creator-post-avatar')){const image=document.createElement('img');image.src=currentPhoto;image.alt='';showAvatar(face,image);}
       document.dispatchEvent(new Event('digivated:profile-logo-updated'));

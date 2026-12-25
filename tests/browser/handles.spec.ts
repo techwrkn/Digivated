@@ -4,9 +4,9 @@ import { test, expect, type Page } from '@playwright/test';
 const base = 'http://127.0.0.1:4321';
 const userId = '4ad90c9b-5666-482d-899c-d0d3ef41ee46';
 
-async function signedIn(page: Page) {
+async function signedIn(page: Page, about: object = {}) {
   const email = 'maker@example.invalid', expires = Math.floor(Date.now() / 1000) + 3600;
-  const user = { id: userId, email, email_confirmed_at: '2026-10-23T00:00:00Z', role: 'authenticated', aud: 'authenticated' };
+  const user = { id: userId, email, email_confirmed_at: '2026-10-23T00:00:00Z', role: 'authenticated', aud: 'authenticated', user_metadata: about };
   const token = [Buffer.from(JSON.stringify({ alg: 'HS256' })).toString('base64url'), Buffer.from(JSON.stringify({ sub: userId, email, exp: expires })).toString('base64url'), 'fixture'].join('.');
   await page.addInitScript(({ token, user, expires }) => localStorage.setItem('sb-fixture-auth-token', JSON.stringify({ access_token: token, refresh_token: 'fixture', expires_at: expires, expires_in: 3600, token_type: 'bearer', user })), { token, user, expires });
   await page.route('**/api/project-account**', route => {
@@ -24,82 +24,70 @@ async function mockAvailability(page: Page) {
   });
 }
 
-test('creating an account offers an @handle with live availability and optional socials', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 900 });
-  await mockAvailability(page);
+test('creating an account asks for an email and password only', async ({ page }) => {
   await page.route('**/api/project-account**', route => route.fulfill({ json: { ready: false } }));
   await page.goto(base + '/login?mode=signup');
-  const fields = page.locator('#login-profile-fields');
-  const handle = fields.getByLabel('Your @handle');
-  await expect(fields).toBeVisible();
-  await expect(fields.locator('[data-handle-status]')).toContainText('digivated.com/@yourname');
-
-  await handle.fill('@Ana_Builds');
-  await expect(handle).toHaveValue('ana_builds');
-  await expect(fields.locator('[data-handle-status]')).toContainText('@ana_builds is available');
-  await handle.fill('taken_one');
-  await expect(fields.locator('[data-handle-status]')).toHaveText('That handle is taken.');
-  await handle.fill('admin');
-  await expect(fields.locator('[data-handle-status]')).toHaveText('That handle is reserved.');
-  await handle.fill('ab');
-  await expect(fields.locator('[data-handle-status]')).toHaveText('Use at least 3 characters.');
-
-  await handle.fill('ana_builds');
-  await fields.getByText('Add your socials').click();
-  await expect(fields.locator('[data-social-input]')).toHaveCount(5);
-  await fields.getByLabel('X handle').fill('@ana');
-  await fields.getByLabel('GitHub handle').fill('ana-dev');
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('digivated:pending-profile:v1')!));
-  expect(saved).toMatchObject({ handle: 'ana_builds', socials: { x: 'ana', github: 'ana-dev' } });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-
-  // Switching back to sign in forgets it, so an existing account is never changed by mistake.
-  await page.getByRole('tab', { name: 'Sign in' }).click();
-  await expect(fields).toBeHidden();
-  expect(await page.evaluate(() => localStorage.getItem('digivated:pending-profile:v1'))).toBeNull();
+  await expect(page.locator('#login-email-form input:visible')).toHaveCount(2);
 });
 
-test('a taken handle stops sign-up with a clear message', async ({ page }) => {
-  await mockAvailability(page);
-  await page.route('**/api/project-account**', route => route.fulfill({ json: { ready: true, url: 'https://fixture.supabase.co', key: 'sb_publishable_fixture' } }));
-  await page.route('https://fixture.supabase.co/auth/v1/**', route => route.fulfill({ status: 401, json: { error: 'No session' } }));
-  let signups = 0;
-  await page.route('**/api/project-account?action=signup', route => { signups++; return route.fulfill({ json: { challenge: 'x' } }); });
-  await page.goto(base + '/login?mode=signup');
-  await page.getByLabel('Email', { exact: true }).fill('new@example.invalid');
-  await page.locator('#login-password').fill('a-long-fixture-password');
-  await page.locator('#login-profile-fields').getByLabel('Your @handle').fill('taken_one');
-  await expect(page.locator('[data-handle-status]')).toHaveText('That handle is taken.');
-  await page.locator('#login-submit').click();
-  await expect(page.locator('#login-status')).toContainText('can’t be used');
-  expect(signups).toBe(0);
-  // Blank is fine: sign-up goes ahead without a handle.
-  await page.locator('#login-profile-fields').getByLabel('Your @handle').fill('');
-  await page.locator('#login-submit').click();
-  await expect(page.locator('#login-code-form')).toBeVisible();
-  expect(signups).toBe(1);
-});
-
-test('the submit page offers the @handle step once, and claiming it links to the profile', async ({ page }) => {
+for (const width of [390, 1280]) test(`the maker step needs a photo, keeps its draft and saves in one go at ${width}px`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 900 });
   await signedIn(page);
   await mockAvailability(page);
   let claim: any = null;
+  await page.route('**/api/creator-profile', route => route.fulfill({ json: { profile: null, id: userId } }));
+  await page.route('**/api/creator-profile?action=provider-photo', route => route.fulfill({ json: { image: '' } }));
+  await page.route('**/api/creator-profile?action=claim', route => { claim = route.request().postDataJSON(); return route.fulfill({ json: { handle: claim.handle, id: userId, profile: { name: claim.name, handle: claim.handle, hasLogo: true } } }); });
+  await page.goto(base + '/welcome?next=%2Fsubmit');
+  const step = page.locator('.maker-step');
+  const handle = step.getByLabel('Your @handle'), hint = step.locator('[data-handle-status]');
+  await step.getByLabel('Your name').fill('Ana Builds');
+  await handle.fill('taken_one');
+  await expect(hint).toHaveText('That handle is taken.');
+  await handle.fill('admin');
+  await expect(hint).toHaveText('That handle is reserved.');
+  await handle.fill('ab');
+  await expect(hint).toHaveText('Use at least 3 characters.');
+  await handle.fill('@Ana_Builds');
+  await expect(handle).toHaveValue('ana_builds');
+  await expect(hint).toContainText('is available');
+  await page.getByRole('button', { name: 'Save my profile' }).click();
+  await expect(page.locator('main')).toContainText('Add a photo');
+  expect(claim).toBeNull();
+  await page.reload();
+  await expect(step.getByLabel('Your name')).toHaveValue('Ana Builds');
+  await expect(handle).toHaveValue('ana_builds');
+  await expect(hint).toContainText('is available');
+  await step.locator('.maker-faces button').first().click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await page.getByRole('button', { name: 'Save my profile' }).click();
+  await expect(page.locator('.wall-done')).toBeVisible();
+  expect(claim).toMatchObject({ handle: 'ana_builds', name: 'Ana Builds' });
+  expect(claim.image).toMatch(/^data:image\//);
+});
+
+test('someone who signed in with GitHub finds their name, username and picture filled in', async ({ page }) => {
+  await signedIn(page, { full_name: 'Ana Müller', user_name: 'ana-builds' });
+  await mockAvailability(page);
+  await page.route('**/api/creator-profile', route => route.fulfill({ json: { profile: null, id: userId } }));
+  await page.route('**/api/creator-profile?action=provider-photo', route => route.fulfill({ json: { image: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' } }));
+  await page.goto(base + '/welcome');
+  await expect(page.getByLabel('Your name')).toHaveValue('Ana Müller');
+  await expect(page.getByLabel('Your @handle')).toHaveValue('ana_builds');
+  await expect(page.locator('.maker-photo-face img')).toBeVisible();
+});
+
+test('the submit page asks for the maker first when the profile is not ready', async ({ page }) => {
+  await signedIn(page);
+  await mockAvailability(page);
   await page.route('**/api/wall?view=account', route => route.fulfill({ json: { wallet: 0, listings: [] } }));
   await page.route('**/api/wall?view=queue', route => route.fulfill({ json: {} }));
   await page.route('**/api/listings**', route => route.fulfill({ json: { listings: [] } }));
   await page.route('**/api/creator-profile', route => route.fulfill({ json: { profile: { name: 'Ana', public: true }, id: userId } }));
-  await page.route('**/api/creator-profile?action=claim', route => { claim = route.request().postDataJSON(); return route.fulfill({ json: { handle: claim.handle, id: userId, profile: {} } }); });
   await page.goto(base + '/submit');
   const card = page.locator('[data-claim-profile]');
   await expect(card).toBeVisible();
-  await card.getByLabel('Your @handle').fill('ana_builds');
-  await expect(card.locator('[data-handle-status]')).toContainText('is available');
-  await card.getByText('Add your socials').click();
-  await card.getByLabel('Instagram handle').fill('ana.builds');
-  await card.getByRole('button', { name: 'Save my @handle' }).click();
-  await expect(card.getByRole('heading', { name: 'You’re @ana_builds' })).toBeVisible();
-  await expect(card.getByRole('link', { name: 'View your profile →' })).toHaveAttribute('href', '/@ana_builds');
-  expect(claim).toEqual({ handle: 'ana_builds', socials: { instagram: 'ana.builds' } });
+  await expect(card.getByLabel('Your name')).toHaveValue('Ana');
 });
 
 test('makers who already have a handle are not asked again', async ({ page }) => {
@@ -107,7 +95,7 @@ test('makers who already have a handle are not asked again', async ({ page }) =>
   await page.route('**/api/wall?view=account', route => route.fulfill({ json: { wallet: 0, listings: [] } }));
   await page.route('**/api/wall?view=queue', route => route.fulfill({ json: {} }));
   await page.route('**/api/listings**', route => route.fulfill({ json: { listings: [] } }));
-  await page.route('**/api/creator-profile', route => route.fulfill({ json: { profile: { name: 'Ana', handle: 'ana_builds', public: true }, id: userId } }));
+  await page.route('**/api/creator-profile', route => route.fulfill({ json: { profile: { name: 'Ana', handle: 'ana_builds', hasLogo: true, public: true }, id: userId } }));
   await page.goto(base + '/submit');
   await expect(page.locator('[data-submit-form]')).toBeVisible();
   await page.waitForLoadState('networkidle');

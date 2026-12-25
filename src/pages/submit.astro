@@ -3,7 +3,8 @@ import Wall from '../layouts/Wall.astro';
 import PageHead from '../components/PageHead.astro';
 import DEyes from '../components/DEyes.astro';
 import RankMark from '../components/RankMark.astro';
-import HandleFields from '../components/HandleFields.astro';
+import Cta from '../components/Cta.astro';
+import MakerStep from '../components/MakerStep.astro';
 import EditListing from '../components/EditListing.astro';
 ---
 <Wall title="Submit your product to The Floor" description="Put your product on The Floor. List it free in the launch queue, or go live today for $1 with 10 permanent points and a dofollow link.">
@@ -11,6 +12,11 @@ import EditListing from '../components/EditListing.astro';
   <p data-submit-access role="status" class="wall-note">Checking your account…</p>
   <a class="wall-btn wall-primary" href="/login?next=%2Fsubmit" data-submit-login hidden style="width:max-content">Sign in or create an account</a>
   <noscript><a href="/login?next=%2Fsubmit">Sign in or create an account to submit</a></noscript>
+  <section class="maker-first" data-claim-profile aria-labelledby="claim-title" hidden>
+    <h2 id="claim-title">First, the maker</h2>
+    <p>Your photo and @handle sit beside your product on The Floor.</p>
+    <MakerStep id="claim" action="Save my profile"/>
+  </section>
   <div class="wall-launch" data-submit-stage hidden>
     <aside class="wall-launch-side" aria-label="Preview">
       <div class="wall-land-card is-date" data-land-tile>
@@ -53,7 +59,7 @@ import EditListing from '../components/EditListing.astro';
         <label><input type="radio" name="launch" value="instant"/><span><b>Today</b><small>10 permanent points, a dofollow link, no expiry.</small></span><strong>$1</strong></label>
       </fieldset>
       <p class="wall-plan" data-climb-plan hidden style="margin:0"></p>
-      <div class="wall-form-actions"><button class="wall-btn wall-primary wall-submit-cta" type="submit">Join the free queue</button><p class="wall-kept" data-draft-kept hidden>Kept on this device. <button type="button" class="wall-text-btn" data-draft-clear>Start over</button></p></div>
+      <div class="wall-form-actions"><Cta class="wall-submit-cta" type="submit">Join the free queue</Cta><p class="wall-kept" data-draft-kept hidden>Kept on this device. <button type="button" class="wall-text-btn" data-draft-clear>Start over</button></p></div>
       <p class="wall-note" data-submit-message role="status"></p>
     </form>
     <section class="wall-done" data-done tabindex="-1" aria-labelledby="done-title" hidden>
@@ -63,15 +69,6 @@ import EditListing from '../components/EditListing.astro';
       <div class="wall-form-actions"><button class="wall-btn wall-primary" type="button" data-done-posts>Write my launch posts</button><a class="wall-btn" href="/dashboard?tab=profile">Finish my profile</a><button class="wall-text-btn" type="button" data-done-more>Launch another</button></div>
     </section>
   </div>
-  <section class="wall-section wall-handle-card" data-claim-profile aria-labelledby="claim-title" hidden>
-    <h2 id="claim-title">Claim your @handle</h2>
-    <p>Your @ appears next to your products on The Floor and opens your maker profile.</p>
-    <form class="wall-form" data-claim-form novalidate>
-      <HandleFields id="claim" required/>
-      <button class="wall-btn wall-primary" type="submit">Save my @handle</button>
-      <p class="wall-note" data-claim-message role="status"></p>
-    </form>
-  </section>
   <section class="wall-section" aria-labelledby="queued-title" data-listings-section hidden><h2 id="queued-title">Your listings</h2><ul class="wall-list" data-your-listings></ul></section>
   <EditListing/>
   <script>import '../scripts/v2-submit.js';</script>

@@ -1,0 +1,7 @@
+---
+// The one loud button: shaped like the D, with an arrow that climbs when you point at it.
+interface Props { href?: string; [key: string]: unknown }
+const { href, class: extra, ...rest } = Astro.props as Props & { class?: string };
+const Tag = href ? 'a' : 'button';
+---
+<Tag class:list={['wall-btn wall-primary wall-cta', extra]} href={href} {...rest}><span class="wall-cta-label" data-roll><slot/></span><span class="wall-cta-arrow" aria-hidden="true"><svg viewBox="0 0 16 68" width="16" height="68" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22.5v-11M3.6 15.9 8 11.5l4.4 4.4M8 56.5v-11M3.6 49.9 8 45.5l4.4 4.4"/></svg></span></Tag>

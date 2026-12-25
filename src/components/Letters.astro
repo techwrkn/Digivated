@@ -1,0 +1,9 @@
+---
+// A line of display text whose letters climb into place and lean towards the pointer.
+// The words are real text for readers and search engines; the letters are decoration (src/scripts/text-motion.js).
+interface Props { text: string; from?: number; swap?: string }
+const { text, from = 0, swap = '' } = Astro.props;
+let n = from;
+const words = text.split(' ').map(word => [...word].map(letter => ({ letter, n: n++ })));
+---
+<span class="letters" aria-hidden="true">{words.map((word, i) => <Fragment>{i > 0 && ' '}<span class="letters-word" data-swap={swap && i === words.length - 1 ? swap : undefined}>{word.map(({ letter, n }) => <i style={`--n:${n}`}>{letter}</i>)}</span></Fragment>)}</span>

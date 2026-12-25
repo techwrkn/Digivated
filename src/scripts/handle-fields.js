@@ -1,41 +1,6 @@
 import { api } from './v2-common.js';
 import { handleProblem, normalizeHandle } from '../lib/creator-handle.mjs';
 
-const PENDING = 'digivated:pending-profile:v1';
-const FRESH_MS = 2 * 86400000;
-
-/** Remember what someone typed at sign-up until they have a session to save it with. */
-export function rememberPending(state) {
-  try {
-    if (!state.handle && !Object.keys(state.socials || {}).length) localStorage.removeItem(PENDING);
-    else localStorage.setItem(PENDING, JSON.stringify({ ...state, at: Date.now() }));
-  } catch { /* Storage can be unavailable; the claim step on the submit page still works. */ }
-}
-
-export function pendingProfile() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(PENDING) || 'null');
-    return saved && Date.now() - Number(saved.at) < FRESH_MS && typeof saved.handle === 'string' ? saved : null;
-  } catch { return null; }
-}
-
-export const clearPending = () => { try { localStorage.removeItem(PENDING); } catch { /* Nothing to clear. */ } };
-
-/** Save the remembered handle and socials. A taken or invalid handle is dropped so it never loops. */
-export async function applyPending(post) {
-  const saved = pendingProfile();
-  if (!saved?.handle) { clearPending(); return null; }
-  try {
-    const result = await post({ handle: saved.handle, ...(saved.socials && Object.keys(saved.socials).length ? { socials: saved.socials } : {}) });
-    clearPending();
-    return result;
-  } catch (error) {
-    if (!error.status || error.status >= 500) return null;
-    clearPending();
-    return null;
-  }
-}
-
 /**
  * Live availability for an @handle input.
  * Returns what the caller needs to submit: the clean handle, the typed socials, and whether the handle is usable.

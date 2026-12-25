@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {makeCreatorProfileHandler} from '../server/creator-profile.mjs';
 
+const PHOTO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aFJkAAAAASUVORK5CYII=';
 const alice='123e4567-e89b-42d3-a456-426614174000',bob='123e4567-e89b-42d3-a456-426614174001';
 function fixture(options={}){
  const values=new Map(),sets=new Map(),members=new Map();
@@ -29,8 +30,8 @@ function fixture(options={}){
 test('Following is authenticated and pages the actual followed authors',async()=>{
  const {call,values,sets,members}=fixture();
  assert.equal((await call('GET','/?action=posts&following=1')).status,401);
- values.set('digivated:creator:profile:'+alice,JSON.stringify({name:'Alice',public:true}));
- values.set('digivated:creator:profile:'+bob,JSON.stringify({name:'Bob',public:true}));
+ values.set('digivated:creator:profile:'+alice,JSON.stringify({name:'Alice',public:true,image:PHOTO}));
+ values.set('digivated:creator:profile:'+bob,JSON.stringify({name:'Bob',public:true,image:PHOTO}));
  const outsider='123e4567-e89b-42d3-a456-426614174002';
  values.set('digivated:creator:profile:'+outsider,JSON.stringify({name:'Outsider',public:true}));
  members.set('digivated:creator:following:'+alice,new Set([bob]));
@@ -44,8 +45,8 @@ test('Following is authenticated and pages the actual followed authors',async()=
 
 test('Following pagination resumes after the last matched post',async()=>{
  const {call,values,sets,members}=fixture();
- values.set('digivated:creator:profile:'+alice,JSON.stringify({name:'Alice',public:true}));
- values.set('digivated:creator:profile:'+bob,JSON.stringify({name:'Bob',public:true}));
+ values.set('digivated:creator:profile:'+alice,JSON.stringify({name:'Alice',public:true,image:PHOTO}));
+ values.set('digivated:creator:profile:'+bob,JSON.stringify({name:'Bob',public:true,image:PHOTO}));
  members.set('digivated:creator:following:'+alice,new Set([bob]));
  const ids=Array.from({length:30},(_,index)=>`123e4567-e89b-42d3-a456-${String(index).padStart(12,'0')}`);
  sets.set('digivated:creator:posts',ids);
@@ -59,7 +60,7 @@ test('Following pagination resumes after the last matched post',async()=>{
 test('creator conversation requires a public profile and blocks links and fast repeated posts',async()=>{
  const {call,values}=fixture();
  assert.equal((await call('POST','/?action=post',{body:'Hello builders'},'Alice')).status,403);
- await call('POST','/',{name:'Alice',public:true},'Alice');
+ await call('POST','/',{name:'Alice',public:true,image:PHOTO},'Alice');
  assert.equal((await call('POST','/?action=post',{body:'Visit https://spam.example'},'Alice')).status,400);
  const first=await call('POST','/?action=post',{body:'What are you building today?'},'Alice');assert.equal(first.status,201);
  assert.equal((await call('POST','/?action=post',{body:'Another message'},'Alice')).status,429);
@@ -73,7 +74,7 @@ test('creator conversation requires a public profile and blocks links and fast r
 });
 
 test('likes and bookmarks are private to the signed-in viewer and can be undone',async()=>{
- const {call,values}=fixture();await call('POST','/',{name:'Alice',public:true},'Alice');
+ const {call,values}=fixture();await call('POST','/',{name:'Alice',public:true,image:PHOTO},'Alice');
  const created=await call('POST','/?action=post',{body:'Building a better project page'},'Alice');const id=created.post.id;
  assert.equal((await call('POST','/?action=react',{id,kind:'like'},'Bob')).likes,1);
  assert.equal((await call('POST','/?action=react',{id,kind:'save'},'Bob')).active,true);
@@ -89,7 +90,7 @@ test('likes and bookmarks are private to the signed-in viewer and can be undone'
 test('post media uses signed upload ticket and verifies file before publishing',async()=>{
  const env={COMMUNITY_SUPABASE_URL:'https://example.supabase.co',COMMUNITY_SUPABASE_SECRET_KEY:'test-secret'};let uploaded=false;
  const storageClient={storage:{from:bucket=>{assert.equal(bucket,'creator-media');return{createSignedUploadUrl:async()=>({data:{token:'signed-token'},error:null}),info:async()=>({data:uploaded?{size:1000,contentType:'image/png'}:null,error:uploaded?null:new Error('missing')})};}}};
- const {call}=fixture({env,storageClient});await call('POST','/',{name:'Alice',public:true},'Alice');
+ const {call}=fixture({env,storageClient});await call('POST','/',{name:'Alice',public:true,image:PHOTO},'Alice');
  assert.equal((await call('POST','/?action=media-ticket',{type:'video/mp4',size:12582913},'Alice')).status,400);
  assert.equal((await call('POST','/?action=media-ticket',{type:'image/png',size:3145729},'Alice')).status,400);
  const ticket=await call('POST','/?action=media-ticket',{type:'image/png',size:1000},'Alice');assert.equal(ticket.status,200);assert.equal(ticket.token,'signed-token');

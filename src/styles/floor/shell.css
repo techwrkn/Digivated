@@ -47,7 +47,7 @@
   .wall-top{position:fixed;z-index:30;inset:0 auto 0 0;width:var(--side);overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
   .wall-head{display:flex;flex-direction:column;gap:4px;min-height:100%;padding:22px 14px 14px}
   .wall-head>.wall-logo{align-self:flex-start;margin:0 0 20px 10px}
-  .wall-submit-link{width:100%;height:42px!important;margin-bottom:16px}
+  :is(.wall-body,.wall-editorial) .wall-submit-link{width:100%;height:46px;padding-left:16px;margin-bottom:16px}
   .wall-main-nav{display:grid;gap:2px}
   .wall-main-nav a:is(:nth-child(3),:nth-child(6)){margin-top:15px}
   .wall-main-nav a:is(:nth-child(3),:nth-child(6))::before{content:'';position:absolute;left:12px;right:12px;top:-8px;height:1px;background:var(--wall-line-2)}
@@ -69,7 +69,7 @@
   .wall-top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--wall-canvas) 88%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px)}
   .wall-head{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;height:58px;padding:0 20px}
   .wall-main-nav,.wall-head>.wall-ask{display:none}
-  .wall-head>.wall-submit-link{order:3;height:36px}
+  :is(.wall-body,.wall-editorial) .wall-head>.wall-submit-link{order:3;height:38px;padding:0 4px 0 14px}.wall-submit-link .wall-cta-arrow{width:28px;height:28px}.wall-submit-link .wall-cta-arrow svg{margin-top:-3px}
   .wall-account{display:flex;align-items:center;gap:2px;justify-self:end;min-width:0}
   .wall-menu-trigger{display:grid;place-content:center;gap:4px;flex:none;width:36px;height:36px;border:0;border-radius:var(--r-control);background:none;cursor:pointer;padding:0}
   .wall-menu-trigger span{display:block;width:16px;height:1.75px;background:var(--wall-ink);border-radius:2px}

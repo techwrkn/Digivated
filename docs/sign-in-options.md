@@ -1,0 +1,31 @@
+# Sign-in options
+
+The login page always offers email and password, and a one-time sign-in link by email. It also shows a button for Google, GitHub, X, LinkedIn and Discord, each only once it has been switched on in Supabase. No code change or redeploy is needed for GitHub, X, LinkedIn or Discord: the page asks Supabase which ones are on.
+
+The list lives in `src/lib/sign-in-options.mjs`.
+
+## Turning one on
+
+Every provider needs an app registered with it, which gives a client ID and a secret. Each asks for the same callback address:
+
+```
+https://cglkjclolglwizwepvmy.supabase.co/auth/v1/callback
+```
+
+| Provider | Where to register the app |
+| --- | --- |
+| GitHub | GitHub → Settings → Developer settings → OAuth Apps → New OAuth App. Homepage `https://digivated.com` |
+| X | developer.x.com → your app → User authentication settings. Ask for the email address |
+| LinkedIn | linkedin.com/developers → Create app → add "Sign In with LinkedIn using OpenID Connect" |
+| Discord | discord.com/developers → New Application → OAuth2 |
+| Google | Already on. Google Cloud Console → Credentials, and `COMMUNITY_GOOGLE_ENABLED=true` in Vercel |
+
+Then in Supabase (the Digivated project): Authentication → Sign In / Providers, open the provider, paste the client ID and secret, and save. The button appears on `/login` straight away. To take one away, switch it off in the same place.
+
+`https://digivated.com/login` must stay in Authentication → URL Configuration → Redirect URLs, with `https://digivated.com/login?**` so people return to the page they came from.
+
+## How accounts match
+
+Supabase links a sign-in to the existing account with the same verified email, so members keep their products. The server accepts one of these sessions only when that provider says the email is verified and it matches the account. See `verifiedAccount` in `server/project-account.mjs` and its tests in `tests/project-account.test.mjs`.
+
+New accounts continue to `/welcome`. If the provider gave a name, username or picture, the profile step is filled in with them, ready to change. Pictures are read by our server, and only from those providers' own image hosts.
