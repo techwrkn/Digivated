@@ -97,7 +97,10 @@ async function render() {
     get('[data-product-heading]').replaceChildren(icon(item.name, item.logo_url), el('div', {}, el('h1', {}, item.name),
       item.rank ? listingStats(item) : null,
       item.maker?.url ? el('p', { class: 'wall-product-maker' }, 'Made by ', el('a', { href: item.maker.url }, item.maker.name)) : null));
-    status.textContent = item.tagline || '';
+    // An older tagline that was cut short gives way to the full sentence it came from.
+    const full = (item.description || '').trim(), short = (item.tagline || '').trim();
+    const intro = /(…|\.\.\.)$/.test(short) && full.length <= 240 && full.startsWith(short.replace(/(…|\.\.\.)$/, '')) ? full : short;
+    status.textContent = intro;
     showOwner();
     if (item.status !== 'active') {
       status.replaceChildren('This listing is still in the free launch queue. ', el('a', { href: '/submit' }, 'Manage your listing →'));
@@ -106,7 +109,7 @@ async function render() {
     get('[data-product-details]').hidden = false;
     // The tagline is already under the name; only a real description is worth a second read.
     get('[data-description]').textContent = item.description || '';
-    get('[data-description]').hidden = !item.description || item.description.trim() === (item.tagline || '').trim();
+    get('[data-description]').hidden = !full || full === intro;
     get('[data-product-links]').replaceChildren(el('a', { class: 'wall-btn wall-primary', href: item.is_dofollow ? item.url : '/api/ref/' + item.slug,
       target: '_blank', rel: item.is_dofollow ? 'noopener' : 'nofollow noopener',
       onclick: item.is_dofollow ? () => {

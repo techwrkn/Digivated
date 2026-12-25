@@ -2,7 +2,7 @@
 
 /* The marker behind the chosen tab or filter (src/scripts/glide.js) */
 [data-glide]{position:relative;isolation:isolate}
-[data-glide]::before{content:'';position:absolute;z-index:-1;left:0;top:0;width:var(--gw);height:var(--gh);transform:translate(var(--gx),var(--gy));border-radius:9px;background:var(--wall-card);box-shadow:0 1px 2px #0d11171a,0 1px 6px -2px #0d11171f;transition:transform .34s var(--ease),width .34s var(--ease)}
+[data-glide]::before{content:'';position:absolute;z-index:-1;left:0;top:0;width:var(--gw);height:var(--gh);transform:translate(var(--gx),var(--gy));border-radius:9px;background:var(--wall-card);box-shadow:0 1px 2px #0e11161a,0 1px 6px -2px #0e11161f;transition:transform .34s var(--ease),width .34s var(--ease)}
 [data-theme=dark] [data-glide]::before{background:#2b323d}
 :is(.wall-categories,.news-filters)[data-glide]::before{border-radius:8px;background:var(--wall-soft-2);box-shadow:none}
 :is(.wall-body,.wall-editorial) .wall-main [data-glide] :is(button:is([aria-pressed=true],[aria-selected=true],.active),input:checked+span){background:none;box-shadow:none}
@@ -15,7 +15,7 @@
 .wall-climber{width:36px;height:36px;border-radius:10px;font-size:14px}
 .wall-climb-you{z-index:1;width:36px;color:#4364f5;--d-paper:#fff}
 .wall-climb-you .d-eyes{width:36px;color:inherit}
-.wall-climb-you .d-pupil{fill:#0d1117}
+.wall-climb-you .d-pupil{fill:#0e1116}
 
 /* Pressing and pointing */
 .wall-row .wall-icon,.dash-wall-row .wall-icon,.people-avatar{transition:transform .35s var(--ease)}

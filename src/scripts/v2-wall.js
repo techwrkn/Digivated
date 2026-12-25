@@ -256,8 +256,7 @@ get('[data-sponsor]').addEventListener('click', bookSponsor);
 
 // The maker's @handle with a small photo, the size of the text beside it. A claimed handle opens that person's profile.
 function makerChip(maker) {
-  const photo = maker.logo_url ? el('img', { src: webUrl(maker.logo_url), alt: '', width: 16, height: 16, loading: 'lazy', decoding: 'async' }) : null;
-  photo?.addEventListener('error', () => photo.remove(), { once: true });
+  const photo = icon(maker.name || maker.handle, maker.logo_url);
   return maker.url
     ? el('a', { class: 'wall-handle', href: maker.url, title: 'See ' + maker.name + '’s profile' }, photo, '@' + maker.handle)
     : el('span', { class: 'wall-handle' }, photo, '@' + maker.handle);

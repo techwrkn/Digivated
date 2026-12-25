@@ -45,7 +45,7 @@ form.wall-launch-form{margin:0}
 /* Product page */
 .wall-product-head{padding:48px 0 0}
 .wall-product-heading{display:flex;align-items:center;gap:20px;min-height:84px}
-.wall-product-heading .wall-icon{width:80px;height:80px;border-radius:20px;font-size:28px;view-transition-name:floor-product}
+.wall-product-heading .wall-icon{position:relative;contain:paint;width:80px;height:80px;border-radius:20px;font-size:28px;view-transition-name:floor-product}
 .wall-product-heading h1{margin:0;font-size:clamp(30px,4.6vw,44px);letter-spacing:-.045em;line-height:1.05;font-weight:730;overflow-wrap:anywhere}
 .wall-product-tagline{margin:20px 0 0;max-width:46ch;font-size:20px;line-height:1.4;letter-spacing:-.015em;color:var(--wall-ink-2);text-wrap:pretty}
 .wall-product-maker{margin:4px 0 0;color:var(--wall-muted);font-size:14px}
@@ -276,3 +276,12 @@ form.wall-launch-form{margin:0}
 .wall-main>:is(.wall-note,.wall-btn){margin-inline:auto}
 .wall-main>.wall-note{max-width:none}
 .wall-main>[data-submit-login]{margin-inline:max(var(--gutter),calc((100% - var(--page))/2)) auto}
+.wall-tool>*,.wall-tool .wall-form,.wall-tool .wall-form>*{min-width:0}
+.wall-tool .wall-form{grid-template-columns:minmax(0,1fr)}
+@media(max-width:420px){.wall-tool .wall-field-go{padding-left:12px}.wall-tool .wall-field-go .wall-btn{padding:0 11px}}
+.wall-editorial .about-more:has(.contact-mail){display:flex;align-items:center;gap:8px}
+:is(.wall-body,.wall-editorial) .hf label.hf-input{display:flex;align-items:center}
+:is(.wall-body,.wall-editorial) .hf input::placeholder{font-weight:450}
+.hf-status{margin:0}
+.wall-editorial .launch-vote{min-height:46px}
+.wall-editorial .dg-badge-first-steps li>span{background:var(--wall-ink);color:var(--wall-bg)}

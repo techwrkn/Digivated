@@ -48,30 +48,37 @@ for (const width of [320, 390, 1440]) test(`The Floor home fits and explains the
   await page.goto(base + '/');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.locator('#claim')).toBeVisible();
-  await expect(page.locator('.wall-mini-steps li')).toHaveCount(3);
+  // The steps carry the real top products, never sample ones.
+  await expect(page.locator('.wall-climb .wall-climber')).toHaveCount(4);
   // The live pill only appears once real numbers arrive from digivated.com.
   await expect(page.locator('[data-wall-live]').first()).toBeHidden();
   expect(await sideways(page)).toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
 });
 
-test('the walkthrough animates points and overtakes, and stays still for reduced motion', async ({ page }) => {
+test('the climb shows where a launch lands, and moves up as points are added', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await mockWall(page);
   await page.goto(base + '/');
-  const card = page.locator('.wall-mini-card');
-  await card.scrollIntoViewIfNeeded();
-  await expect(page.locator('.wall-chip-fly').first()).toBeAttached({ timeout: 8000 });
-  await expect(page.locator('.wall-mini-steps li.is-active')).toHaveCount(1);
-  // Ranks in the preview stay unique while rows move.
-  const ranks = await page.locator('.wall-mini-row .wall-mini-rank').allInnerTexts();
-  expect(new Set(ranks).size).toBe(ranks.length);
+  const you = page.locator('[data-climb-you]'), label = page.locator('.wall-climb [data-climb-rank]');
+  await expect(page.locator('.wall-climb .wall-climber')).toHaveCount(4);
+  // $1 is 10 points: under Tamefile's 14 and over Zipora's 9, so fifth.
+  await expect(page.locator('[data-land]')).toHaveText('#5');
+  await expect(you).toHaveCSS('--s', '0');
+  await page.locator('[data-presets] button', { hasText: '#1' }).click();
+  await expect(page.locator('[data-land]')).toHaveText('#1');
+  await expect(you).toHaveCSS('--s', '4');
+  await expect(label).toHaveText(['#5', '#4', '#3', '#2', '#1']);
+});
 
+test('nothing keeps moving when the visitor asks for less motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.reload();
-  await page.locator('.wall-mini-card').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(2500);
-  await expect(page.locator('.wall-chip-fly')).toHaveCount(0);
+  await mockWall(page);
+  await page.goto(base + '/');
+  await expect(page.locator('.wall-climb .wall-climber')).toHaveCount(4);
+  await page.waitForTimeout(600);
+  const running = await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && Number(a.effect?.getComputedTiming().duration) > 50).map(a => (a as CSSAnimation).animationName));
+  expect(running).toEqual([]);
 });
 
 test('the live pill counts up from site metrics and hides when they are unavailable', async ({ page }) => {

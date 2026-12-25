@@ -80,7 +80,7 @@
 .wall-tagline{margin:2px 0 0;font-size:14px;line-height:1.45;color:var(--wall-ink-2);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .wall-meta{display:flex;flex-wrap:wrap;align-items:center;gap:0;margin:5px 0 0;font-size:12.5px;line-height:1.5;color:var(--wall-muted);font-variant-numeric:tabular-nums}
 .wall-meta>*+*::before{content:'·';margin:0 7px;color:var(--wall-faint)}
-.wall-handle{color:inherit;text-decoration:none}.wall-handle img{width:16px;height:16px;margin:-2px 5px 0 0;border-radius:2px 8px 8px 2px;object-fit:cover;vertical-align:middle}
+.wall-handle{color:inherit;text-decoration:none}.wall-handle .wall-icon{display:inline-grid;width:16px;height:16px;margin:-2px 5px 0 0;border:0;border-radius:2px 8px 8px 2px;font-size:9px;vertical-align:middle}
 a.wall-handle:hover{color:var(--wall-ink);text-decoration:underline;text-underline-offset:3px}
 .wall-expiry{color:var(--wall-warn)}
 .wall-row-side{display:grid;grid-template-columns:auto auto;justify-items:end;align-items:center;gap:7px 14px}

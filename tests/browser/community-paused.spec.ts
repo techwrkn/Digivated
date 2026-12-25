@@ -215,6 +215,6 @@ test('signed-in overview keeps launch details and profile within reach', async (
  await page.locator('#account-submit-cta').click();
  // New products start on The Floor's submit form.
  await expect(page).toHaveURL(/\/submit$/);
- await expect(page.getByRole('heading', { level: 1, name: /Take a spot/ })).toBeVisible();
+ await expect(page.getByRole('heading', { level: 1, name: 'Launch your product' })).toBeVisible();
  await expect(page.getByRole('textbox', { name: 'Website URL' })).toBeVisible();
 });

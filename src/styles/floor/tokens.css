@@ -3,16 +3,16 @@
 @font-face{font-family:Wall Geist;src:url('/fonts/geist-variable.woff2') format('woff2');font-display:swap;font-weight:100 900}
 
 .wall-body,.wall-editorial{
-  --wall-ink:#0d1117;--wall-ink-2:#363e4b;--wall-muted:#5b6472;--wall-faint:#69717f;
+  --wall-ink:#0e1116;--wall-ink-2:#363e4b;--wall-muted:#5b6472;--wall-faint:#69717f;
   --wall-line:#e8eaef;--wall-line-2:#d8dce4;--wall-hair:#eff1f5;
   --wall-canvas:#eef0f4;--wall-bg:#fff;--wall-card:#fff;
   --wall-soft-0:#fafbfc;--wall-soft:#f5f6f9;--wall-soft-2:#eaedf2;
   --wall-accent:#2443d8;--wall-strong:#1b35b8;--wall-tint:#eaeefe;--wall-on-accent:#fff;
-  --wall-on-ink:#fff;--wall-tile:#0d1117;--wall-tile-muted:#a9b0bd;--wall-tile-line:#262c36;
+  --wall-on-ink:#fff;--wall-tile:#0e1116;--wall-tile-muted:#a9b0bd;--wall-tile-line:#262c36;
   --wall-bought:#2f5bea;--wall-earned:#e7701b;--wall-daily:#7b5cf0;--wall-bonus:#109a62;
   --wall-earned-text:#b04f0b;--wall-ok:#0b7a4b;--wall-ok-tint:#e6f6ee;--wall-warn:#a8560d;--wall-warn-tint:#fff4e8;--wall-bad:#b42318;
   --wall-select:#dbe3ff;--wall-ring:0 0 0 4px #2443d81f;--wall-focus-line:#8ea0ee;
-  --wall-shadow:0 1px 2px #0d11170a;--wall-shadow-lg:0 1px 2px #0d11170d,0 16px 40px -16px #0d111733;
+  --wall-shadow:0 1px 2px #0e11160a;--wall-shadow-lg:0 1px 2px #0e11160d,0 16px 40px -16px #0e111633;
   --wall-mono:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace;
   --wall-sans:Wall Geist,ui-sans-serif,system-ui,sans-serif;
   --r-tile:22px;--r-card:16px;--r-control:10px;--r-d:4px 999px 999px 4px;
@@ -27,7 +27,7 @@
   --wall-canvas:#09090b;--wall-bg:#101318;--wall-card:#14181e;
   --wall-soft-0:#13171d;--wall-soft:#191d24;--wall-soft-2:#222831;
   --wall-accent:#8299ff;--wall-strong:#a5b5ff;--wall-tint:#1a2346;
-  --wall-on-ink:#0d1117;--wall-tile:#05070a;--wall-tile-line:#262c36;
+  --wall-on-ink:#0e1116;--wall-tile:#05070a;--wall-tile-line:#262c36;
   --wall-bought:#7f9bff;--wall-earned:#ff9a4d;--wall-daily:#a58bff;--wall-bonus:#3fcf8e;
   --wall-earned-text:#ffab6b;--wall-ok:#6fdca6;--wall-ok-tint:#10271c;--wall-warn:#f3b277;--wall-warn-tint:#261b10;--wall-bad:#ff8a80;
   --wall-select:#2a3a80;--wall-ring:0 0 0 4px #8299ff2e;--wall-focus-line:#5a70d6;

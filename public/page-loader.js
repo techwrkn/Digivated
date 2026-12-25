@@ -11,7 +11,7 @@
     box.setAttribute('aria-hidden', 'true');
     box.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:'+(document.documentElement.getAttribute('data-theme')==='dark'?'rgba(9,9,11,.72)':'rgba(255,255,255,.78)')+';-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);opacity:0;transition:opacity .18s ease;pointer-events:none';
     // The D from the logo, reading while you wait.
-    box.innerHTML = '<svg viewBox="0 2 29.5 26" width="64" style="overflow:visible"><path fill="#2443d8" d="M0 2H16.5A13 13 0 0 1 16.5 28H0Z"/><g fill="#fff"><circle cx="8.7" cy="13.6" r="4.6"/><circle cx="19.5" cy="13.6" r="4.6"/></g><g fill="#0d1117"><circle cx="8.7" cy="13.6" r="2.3"/><circle cx="19.5" cy="13.6" r="2.3"/></g></svg>';
+    box.innerHTML = '<svg viewBox="0 2 29.5 26" width="64" style="overflow:visible"><path fill="#2443d8" d="M0 2H16.5A13 13 0 0 1 16.5 28H0Z"/><g fill="#fff"><circle cx="8.7" cy="13.6" r="4.6"/><circle cx="19.5" cy="13.6" r="4.6"/></g><g fill="#0e1116"><circle cx="8.7" cy="13.6" r="2.3"/><circle cx="19.5" cy="13.6" r="2.3"/></g></svg>';
     document.body.append(box);
     requestAnimationFrame(() => { if (box) box.style.opacity = '1'; });
     if (!reduce && box.animate) {

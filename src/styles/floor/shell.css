@@ -75,7 +75,7 @@
   .wall-menu-trigger span{display:block;width:16px;height:1.75px;background:var(--wall-ink);border-radius:2px}
   .wall-mobile-menu{display:none}
   .wall-mobile-menu:popover-open{display:grid;gap:2px;position:fixed;inset:64px 12px auto auto;width:min(300px,calc(100vw - 24px));margin:0;padding:10px;background:var(--wall-card);color:var(--wall-ink);border:1px solid var(--wall-line);border-radius:18px;box-shadow:var(--wall-shadow-lg);transform-origin:calc(100% - 20px) 0;animation:wall-menu .22s var(--ease)}
-  .wall-mobile-menu::backdrop{background:#0d111733}
+  .wall-mobile-menu::backdrop{background:#0e111633}
   .wall-mobile-menu>a,.wall-mobile-account>a:not(.wall-btn){display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:var(--r-control);text-decoration:none;color:var(--wall-ink);font-size:15px;font-weight:500}
   .wall-mobile-menu>a:not(:hover,[aria-current=page]) .duo{color:var(--wall-muted)}
   .wall-mobile-menu>a:hover,.wall-mobile-menu>a[aria-current=page]{background:var(--wall-soft);font-weight:600}
@@ -130,9 +130,9 @@
 .wall-live-dot::after{content:'';position:absolute;inset:-3px;border-radius:50%;background:#16a35f;opacity:.25;animation:wall-ping 2.4s ease-out infinite}
 @keyframes wall-ping{0%{transform:scale(.6);opacity:.4}80%,100%{transform:scale(1.8);opacity:0}}
 
-/* Moving between pages: the menu holds still, the marker glides, the sheet cross-fades. */
+/* Moving between pages: the menu holds still, the marker glides, the sheet cross-fades.
+   Both layouts opt in from an inline style: a browser that has not fetched this file yet skips the transition. */
 @media(prefers-reduced-motion:no-preference){
-  @view-transition{navigation:auto}
   .wall-top{view-transition-name:floor-menu}
   .wall-dock{view-transition-name:floor-dock}
   .wall-nav-mark{view-transition-name:floor-mark}

@@ -1,5 +1,5 @@
 // A handful of little Ds, thrown once when something good is finished.
-const COLORS = ['#2443d8', '#e7701b', '#109a62', '#7b5cf0', '#0d1117'];
+const COLORS = ['#2443d8', '#e7701b', '#109a62', '#7b5cf0', '#0e1116'];
 
 export function burst(target) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !target.animate) return;
