@@ -126,9 +126,9 @@ function renderCalculator() {
       : '',
       el('b', { class: 'wall-c-free' }, 'Free'), ' listing is always available.');
   } else {
-    roll(cta, 'Join the free queue');
-    summary.textContent = 'Five free launches go live each day.';
-    foot.replaceChildren(el('b', { class: 'wall-c-free' }, 'Free'), ' listings are nofollow and stay up for 30 days. Upgrade to $1 anytime.');
+    roll(cta, 'Join free queue');
+    summary.textContent = '30 days on The Floor with a nofollow link.';
+    foot.textContent = 'If this date fills up, you’ll get the next open day.';
   }
   claim.classList.toggle('is-free', !instant());
 }
@@ -212,47 +212,39 @@ function formatDay(date) {
 
 // Only the launch type: redrawing when the link field loses focus would swallow the tap that left it.
 claim.addEventListener('change', event => { if (event.target.name === 'launch') renderCalculator(); });
-claim.querySelector('[name=launch][value=free]').addEventListener('click', openFreeQueue);
-
-function openFreeQueue() {
-  const date = el('strong', {}, quote?.date ? formatDay(quote.date) + ' UTC' : 'Checking the queue…');
-  const usable = Number.isInteger(quote?.capacity) && quote.capacity > 0 && quote.capacity <= 20 &&
-    Number.isInteger(quote.booked) && quote.booked >= 0 && quote.booked < quote.capacity;
-  const slots = el('div', { class: 'wall-queue-slots', 'aria-hidden': 'true' });
-  const availability = el('small');
-  function update(result) {
-    date.textContent = result?.date ? formatDay(result.date) + ' UTC' : 'Date temporarily unavailable';
-    const {capacity, booked} = result || {};
-    if (!Number.isInteger(capacity) || capacity < 1 || capacity > 20 ||
-        !Number.isInteger(booked) || booked < 0 || booked >= capacity) return;
-    slots.replaceChildren(...Array.from({length: capacity}, (_, index) =>
-      el('i', { class: index < booked ? 'is-booked' : '', style: '--slot:' + index })));
-    availability.textContent = number(capacity - booked) + ' of ' + number(capacity) + ' places open on this date';
+let queueRequest = 0;
+async function refreshQueue() {
+  const request = ++queueRequest;
+  let result;
+  try {
+    result = await withDeadline(api('/api/wall?view=queue'), 6000);
+  } catch {
+    // A missing estimate should never prevent a free submission.
   }
-  if (usable) update(quote);
-  const dismiss = el('button', { type: 'button', class: 'wall-btn wall-primary', onclick: () => {
-    dialog.close();
-    claim.requestSubmit();
-  } }, 'Join the free queue');
-  const paid = el('button', { type: 'button', class: 'wall-btn', onclick: () => {
-    claim.elements.launch.value = 'instant';
-    renderCalculator();
-    dialog.close();
-    get('[data-launch-cta]').focus();
-  } }, 'Choose Instant Launch');
-  openAction('Launch for free', [
-    el('div', { class: 'wall-queue-date' }, el('span', {}, 'Next available launch'), date, slots, availability),
-    el('p', {}, 'Five free spots open each UTC day. If a day fills up, we’ll automatically book the next available date. Your listing stays on The Floor for 30 days after launch.'),
-    dismiss,
-    el('div', { class: 'wall-queue-alternative' }, el('strong', {}, 'Go live today for $1'),
-      el('p', {}, 'Start with 10 permanent points, a dofollow link, and a listing with no expiry.'), paid),
-  ]);
-  void api('/api/wall?view=queue').then(result => {
-    quote = result;
-    renderCalculator();
-    update(result);
-  }).catch(() => { if (!quote?.date) update(null); });
+  if (request !== queueRequest) return;
+  const { date, capacity, booked } = result || {};
+  const full = Number.isInteger(capacity) && booked >= capacity;
+  quote = full ? undefined : result;
+  const day = quote?.date ? formatDay(date) : '';
+  get('[data-free-label]').textContent = day || 'queue';
+  get('[data-pass-date]').textContent = day || 'Next open day';
+  const slots = get('[data-pass-slots]');
+  const count = get('[data-pass-count]');
+  slots.replaceChildren();
+  count.textContent = 'Availability pending';
+  if (day && Number.isInteger(capacity) && capacity > 0 && capacity <= 20 &&
+      Number.isInteger(booked) && booked >= 0 && booked < capacity) {
+    slots.replaceChildren(...Array.from({ length: capacity }, (_, index) =>
+      el('i', { class: index < booked ? 'is-booked' : '' })));
+    count.textContent = (capacity - booked) + ' of ' + capacity + ' spots open';
+  }
+  renderCalculator();
 }
+
+claim.addEventListener('change', event => {
+  if (event.target.name === 'launch' && !instant()) void refreshQueue();
+});
+
 for (const button of document.querySelectorAll('[data-step]')) {
   button.addEventListener('click', () => {
     const direction = Number(button.dataset.step);
@@ -800,11 +792,7 @@ if (payment) {
 }
 
 renderCalculator();
-void api('/api/wall?view=queue').then(result => {
-  quote = result;
-  if (quote?.date) get('[data-free-label]').textContent = formatDay(quote.date);
-  renderCalculator();
-}).catch(() => {});
+void refreshQueue();
 void loadLeaders().catch(() => { /* The leaderboard request shows the fallback. */ });
 void refresh();
 

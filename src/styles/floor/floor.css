@@ -253,3 +253,28 @@ a.wall-take{display:inline-flex;align-items:center}
   .wall-pop{width:min(282px,calc(100vw - 64px))}
 }
 @media(max-width:420px){.wall-board-head{align-items:flex-start;flex-direction:column}}
+
+/* Inline free launch availability */
+.launch-pass { display:none }
+.is-free .launch-pass {
+  display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  padding:18px 20px; border-radius:16px;
+  background:linear-gradient(105deg,var(--wall-soft),color-mix(in srgb,var(--wall-accent) 9%,var(--wall-card)));
+  font-variant-numeric:tabular-nums;
+}
+.launch-pass small,.launch-pass b { display:block; font-size:13px; color:var(--wall-muted); font-weight:500 }
+.launch-pass strong { display:block; margin-top:4px; font-size:clamp(24px,4cqi,36px); line-height:1.1; letter-spacing:-.045em }
+.pass-space { display:grid; gap:7px }
+[data-pass-slots] { display:flex; flex-wrap:wrap; gap:5px }
+[data-pass-slots] i {
+  width:24px; height:27px; border-radius:50% 50% 3px 3px; background:var(--wall-accent);
+  mask:radial-gradient(circle at 50% 46%,transparent 3px,#000 3.6px);
+}
+[data-pass-slots] .is-booked { background:var(--wall-muted); opacity:.28 }
+@media (max-width:540px) {
+  .is-free .launch-pass { padding:14px; gap:12px }
+  [data-pass-slots] i { width:18px; height:21px }
+  .is-free .wall-launch-field { display:grid; height:auto; padding:6px; border-radius:16px }
+  .wall-body .is-free .wall-launch-field input[type=url] { width:100%; height:44px; padding-inline:10px; box-sizing:border-box }
+  .is-free .wall-launch-field .wall-claim-cta { width:100%; justify-content:space-between }
+}
