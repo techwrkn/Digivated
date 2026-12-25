@@ -205,15 +205,6 @@
 .wall-helper-head .d-eyes{width:46px;margin-top:2px}
 .wall-helper-head p{margin:5px 0 0}
 .wall-helper-form{display:grid;gap:12px}
-.wall-helper-tasks{display:grid;margin:0;padding:0;border:0}
-.wall-helper-tasks label{position:relative;display:block;cursor:pointer}
-.wall-helper-tasks input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.wall-helper-tasks span{position:relative;display:block;padding:11px 0 11px 18px;transition:color .2s}
-.wall-helper-tasks span::before{content:'';position:absolute;left:0;top:13px;bottom:13px;width:4px;border-radius:1px 4px 4px 1px;background:var(--wall-flame);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
-.wall-helper-tasks b{display:block;font-size:14.5px;font-weight:600;letter-spacing:-.01em}
-.wall-helper-tasks small{display:block;margin-top:2px;font-size:12.5px;color:var(--wall-muted)}
-.wall-helper-tasks input:checked+span::before{transform:none}.wall-helper-tasks label:not(:hover) input:not(:checked)+span{color:var(--wall-muted)}
-.wall-helper-tasks input:focus-visible+span{outline:2px solid var(--wall-accent)}
 .wall-helper-note{margin:12px 2px 0;min-height:21px}
 .wall-helper-note a{color:var(--wall-accent);font-weight:600}
 .wall-helper-result{display:grid;gap:14px;margin-top:10px}
@@ -258,3 +249,32 @@
 .wall-editorial .maker-preview-chips{gap:4px 16px}
 .wall-editorial :is(.launch-byline,.launch-maker-line){gap:4px 14px}
 .wall-editorial .dg-meta{gap:4px 14px}.wall-editorial .dg-meta>*+*{margin-left:0}
+
+/* Ask D */
+.wall-helper.wall-dialog { width:min(490px,calc(100% - 20px)); box-sizing:border-box; padding:24px; background:linear-gradient(165deg,color-mix(in srgb,var(--wall-accent) 9%,var(--wall-card)),var(--wall-card) 210px) }
+.wall-helper .wall-helper-head { align-items:center; margin-bottom:14px }
+.wall-helper .wall-helper-head p { margin:0; font-size:14px }
+.wall-helper .wall-helper-head h2 { font-size:26px; letter-spacing:-.05em; margin:0 }
+.wall-helper button { cursor:pointer }
+.wall-helper [hidden] { display:none!important }
+.d-tabs,.d-actions,.d-rank { display:flex; align-items:center; justify-content:space-between; gap:8px }
+.d-tabs { border-bottom:1px solid var(--wall-line-2); margin-bottom:18px }
+.wall-helper :is(.d-tabs button,[data-d-options] button,[data-reset-d],.d-rank button,.wall-helper-result>button:not(.wall-btn)) {
+  background:none; color:var(--wall-muted); border:0; padding:10px 0; font:inherit; font-size:14px; font-weight:600; text-align:left
+}
+.d-tabs button { flex:1; text-align:center!important }
+.wall-helper .d-tabs [aria-pressed=true] { box-shadow:inset 0 -3px var(--wall-accent); color:var(--wall-ink) }
+[data-d-options] { display:grid }
+.wall-helper [data-d-options] button { display:flex; justify-content:space-between; align-items:center; padding:12px 4px; color:var(--wall-ink); border-bottom:1px solid var(--wall-line-2) }
+[data-d-options] button::after { content:'↗'; color:var(--wall-accent); font-size:18px }
+[data-d-options] button[aria-pressed=true]::after { content:'✓' }
+.wall-helper [data-d-options] button:is(:hover,[aria-pressed=true]),.wall-helper .d-rank button,.wall-helper .wall-helper-result>a,.wall-helper .wall-helper-result>button:not(.wall-btn) { color:var(--wall-accent) }
+.wall-helper-form :is(input,textarea) { box-sizing:border-box; width:100%; min-width:0; padding:13px 14px; border:1px solid var(--wall-line-2); background:var(--wall-card); font:inherit; font-size:16px; line-height:1.45; color:var(--wall-ink); border-radius:13px; resize:vertical }
+.wall-helper-form { grid-template-columns:minmax(0,1fr) }
+.d-answer { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.6; margin:0; border-left:3px solid var(--wall-accent); padding-left:14px }
+.d-rank { font-variant-numeric:tabular-nums; border-bottom:1px solid var(--wall-line-2); padding-bottom:12px }
+.d-rank b { width:42px; font-size:20px; letter-spacing:-.05em }
+.d-rank span { flex:1; min-width:0; overflow-wrap:anywhere }
+.wall-helper-result small { display:block; color:var(--wall-muted); font-size:13px; margin-top:3px }
+@media(max-width:640px){.wall-helper.wall-dialog{width:100%;padding:18px 18px calc(22px + env(safe-area-inset-bottom));max-height:92dvh}}
+@media(prefers-reduced-motion:reduce){.wall-helper[open]{animation:none}}
