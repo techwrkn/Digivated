@@ -30,7 +30,8 @@ function auditHtml(path: string, html: string): Audit {
     h1: (html.match(/<h1\b/g) || []).length,
     robots: meta('robots'),
     schema: [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(match => match[1]),
-    nofollow: [...html.matchAll(/<a\b[^>]*\brel="[^"]*\b(?:nofollow|ugc|sponsored)\b[^"]*"/g)].length,
+    // The shared Swapfire badge is intentionally sponsored; all other links remain audited.
+    nofollow: [...html.replace('<a href="https://swapfire.co/p/digivated?ref=badge" rel="sponsored noopener">', '').matchAll(/<a\b[^>]*\brel="[^"]*\b(?:nofollow|ugc|sponsored)\b[^"]*"/g)].length,
   };
 }
 
