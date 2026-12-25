@@ -78,16 +78,6 @@
 .is-parked .wall-land{opacity:0}
 .wall-stage:not(.is-live) .wall-level{opacity:0}
 .is-setting :is(.wall-level,.wall-climb-you,.wall-flight){transition:none}
-/* The foot of the scene */
-.wall-totals{display:flex;align-items:baseline;gap:10px 40px;flex-wrap:wrap;min-height:58px;padding:0 32px;align-content:center;align-items:center;background:var(--wall-canvas);color:var(--wall-muted);font-size:14px}
-.wall-totals .wall-live{display:flex;align-items:baseline;gap:7px;margin:0;font-size:14px}
-.wall-totals .wall-live[hidden],.wall-pulse-grid[hidden]{display:none}
-.wall-pulse-grid{display:flex;gap:10px 40px;flex-wrap:wrap;margin:0}
-.wall-pulse-grid div{display:flex;align-items:baseline;gap:7px}
-.wall-pulse-grid dt{order:2}.wall-pulse-grid dd{order:1;margin:0}
-.wall-totals :is(dd,.wall-live>b){color:var(--wall-ink);font-size:18px;font-weight:680;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.wall-totals .wall-live>b{color:var(--wall-c-earned,#0b7a45)}
-.wall-pulse-note{margin:0}
 .wall-claim{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:26px 32px;background:var(--wall-card);scroll-margin-top:80px}
 .wall-claim-top{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}
 .wall-claim-hint{margin:0;font-size:14px;color:var(--wall-muted)}
@@ -301,7 +291,6 @@ a.wall-take{display:inline-flex;align-items:center}
   .wall-stage-say h1{font-size:clamp(32px,11.2cqi,58px)}
   .wall-stage-say p{max-width:38ch;font-size:15.5px}
   .wall-land .rankmark{--rankmark:72px}
-  .wall-totals{gap:8px 24px;padding:14px 22px}.wall-pulse-grid{gap:8px 24px}
   .wall-claim{padding:20px 22px 22px}
   .wall-launch-field{height:58px;padding:0 6px 0 16px}.wall-launch-field>svg{display:none}
   .wall-field-go .wall-claim-cta{height:46px;padding:0 5px 0 16px;font-size:14.5px}
