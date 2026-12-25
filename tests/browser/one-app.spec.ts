@@ -109,6 +109,43 @@ for (const width of [390, 1280]) test(`D shows its work, and saves only when ask
   await expect(page.locator('[name=body]')).toHaveValue('I built Fieldnotes. What would stop you?');
 });
 
+test('on a phone the page holds still under D, and only the conversation scrolls', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 760 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await signedIn(page);
+  await page.addInitScript(() => { if (!sessionStorage.getItem('digivated:ask-d:v1')) sessionStorage.setItem('digivated:ask-d:v1', JSON.stringify([{ role: 'maker', text: 'Hi' }, { role: 'd', text: 'Short answer.' }])); });
+  await page.goto(base + '/pricing');
+  await page.evaluate(() => scrollTo({ top: 300, behavior: 'instant' }));
+  await page.evaluate(() => document.dispatchEvent(new CustomEvent('digivated:ask-d')));
+  const panel = page.locator('[data-helper]'), log = panel.locator('[data-d-log]'), touch = await context.newCDPSession(page);
+  const drag = async (from: number, to: number) => {
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 190, y: from }] });
+    for (let step = 1; step <= 8; step++) await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 190, y: from + (to - from) * step / 8 }] });
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(300);
+  };
+  await expect(panel).toBeVisible();
+  await expect(log).toBeFocused();
+  await page.waitForTimeout(500);
+  const before = await panel.boundingBox();
+  for (const [from, to] of [[500, 200], [200, 500], [85, 400], [720, 400]]) await drag(from, to);
+  expect(await page.evaluate(() => scrollY)).toBe(300);
+  expect(await panel.boundingBox()).toEqual(before);
+  expect(before!.y + before!.height).toBeCloseTo(760, 0);
+  // A long conversation still scrolls by itself.
+  await page.evaluate(() => sessionStorage.setItem('digivated:ask-d:v1', JSON.stringify([{ role: 'maker', text: 'Hi' }, { role: 'd', text: Array(40).fill('A longer answer that runs on.').join('\n\n') }])));
+  await page.reload();
+  await page.evaluate(() => document.dispatchEvent(new CustomEvent('digivated:ask-d')));
+  await page.waitForTimeout(500);
+  const end = await log.evaluate(node => node.scrollTop);
+  await drag(250, 600);
+  expect(await log.evaluate(node => node.scrollTop)).toBeLessThan(end - 100);
+  await panel.getByRole('button', { name: 'Close Ask D' }).click();
+  await drag(600, 200);
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  await context.close();
+});
+
 test('when a page cannot be read, the maker keeps what they typed and can carry on', async ({ page }) => {
   await signedIn(page);
   await page.goto(base + '/submit');
