@@ -1,13 +1,68 @@
 ---
 import Wall from '../layouts/Wall.astro';
-import PageHead from '../components/PageHead.astro';
+import Rocket from '../components/Rocket.astro';
+import '../styles/launch-tools.css';
 import { resourceGroups, resourceLinkCount } from '../data/link-resources.mjs';
 const places = [['x', 'social', 'X'], ['linkedin', 'social', 'LinkedIn'], ['reddit', 'social', 'Reddit'], ['producthunt', 'launch', 'Product Hunt'], ['newsletter', 'email', 'a newsletter'], ['digivated', 'referral', 'Digivated']];
+const tools = [
+  ['rank','Launch calculator','Launch','See what it takes to land in the top ten on The Floor.','↑','#10'],
+  ['tagline','Tagline studio','Write','Turn your idea into short pitches that fit a character limit.','Aa','60'],
+  ['checklist','Launch checklist','Launch','Work through the essentials and save your progress here.','✓','✓'],
+  ['page-preview','Search and social preview','Share','Preview your search listing and generate Open Graph tags.','www','↗'],
+  ['post','Launch post builder','Write','Draft a short announcement and a longer community post.','“','”'],
+  ['utm','Campaign link builder','Share','Make a trackable link for each place you share your launch.','↗','?'],
+  ['clock','Launch clock','Launch','See when The Floor resets in your time zone.','00','UTC'],
+  ['revenue','Revenue calculator','Growth','Model recurring revenue and set a customer target.','$','↗'],
+  ['finder','Tool finder','Growth','Describe a job and find sites that can help you do it.','⌕','+'],
+];
+const tasks = ['Test sign-up on a phone and desktop','Check your live pricing and checkout','Write a one-line pitch','Prepare a square logo and social image','Preview search and sharing tags','Build campaign links for each channel','Submit your listing and confirm the date','Share the launch and ask for feedback','Review visits and follow up with users'];
 ---
-<Wall title="Free launch tools: SEO preview, Open Graph and UTM links" section="tools" description="Free tools for indie launches: preview your search result, generate Open Graph tags for social shares, and build UTM links to track launch traffic.">
-  <PageHead title="Free Tools">Find a tool for the job, get your link ready to share, and see which post sends people.</PageHead>
-
-  <section class="kit-find" aria-label="Find a tool">
+<Wall title="Free tools for indie founders" section="tools" description="Plan your launch, draft copy, preview social cards, build campaign links and calculate recurring revenue with Digivated’s free tools.">
+  <div class="bench">
+    <div data-catalog>
+      <header class="bench-head">
+        <div><h1>Free tools<span>.</span></h1><p>Plan your launch, write your pitch and track what works.</p></div>
+        <a href="#tool-directory">Browse {resourceLinkCount.toLocaleString('en-US')} resources ↗</a>
+      </header>
+      <nav class="bench-filter" aria-label="Filter tools">{['All','Launch','Write','Share','Growth'].map(label=><button type="button" aria-pressed={label==='All'?'true':'false'}>{label}</button>)}</nav>
+      <div class="bench-grid">
+        {tools.map(([key,name,group,description,mark,detail])=><a class="bench-tool" href={'#'+key} data-group={group}>
+          <div class={'bench-art art-'+key} aria-hidden="true">
+            {key==='rank' ? <Rocket/> : <b>{mark}</b>}<i>{detail}</i>
+          </div>
+          <div><h2>{name}</h2><p>{description}</p></div><span aria-hidden="true">↗</span>
+        </a>)}
+      </div>
+    </div>
+    <div data-studio hidden>
+      <a href="#tools" class="bench-back">← All tools</a>
+      <h1 tabindex="-1" data-studio-title></h1>
+      <p data-studio-description></p>
+      <div class="bench-work" data-workspace="rank" hidden>
+        <label>Target rank<select data-rank-goal>{[1,3,5,10,20,50].map(n=><option value={n}>Top {n}</option>)}</select></label>
+        <div data-estimate role="status"></div><button class="wall-text-btn" data-update-ranks>Refresh standings</button>
+      </div>
+      <div class="bench-work" data-workspace="clock" hidden><strong data-clock-time></strong><p data-clock-local></p><a href="/daily">Daily Archive ↗</a></div>
+      <div class="bench-work" data-workspace="checklist" hidden>
+        <strong data-check-count></strong><progress max={tasks.length} value="0"></progress>
+        {tasks.map(task=><label class="bench-check"><input type="checkbox"/>{task}</label>)}
+        <button type="button" class="wall-text-btn" data-check-reset>Clear completed tasks</button>
+      </div>
+      {['tagline','post'].map(key=><form class="bench-work" data-workspace={key} hidden>
+        <label>Product name<input name="product" placeholder="Digivated" maxlength="70"/></label>
+        <label>Who is it for?<input name="audience" placeholder="indie founders" maxlength="100"/></label>
+        <label>What can they do?<input name="benefit" placeholder="launch a product in minutes" maxlength="180"/></label>
+        {key==='post' ? <label>Launch link<input name="link" type="url" placeholder="https://digivated.com"/></label> :
+          <label>Character limit<select name="limit"><option>60</option><option>30</option><option>90</option></select></label>}
+        <div data-copy-results></div>
+      </form>)}
+      <form class="bench-work" data-workspace="revenue" hidden>
+        <label>Monthly price per customer ($)<input type="number" name="price" min="0.01" step="0.01" value="15" required/></label>
+        <label>Paying customers<input type="number" name="customers" min="0" value="100" required/></label>
+        <label>Monthly revenue goal ($)<input type="number" name="goal" min="0" step="0.01" value="5000" required/></label>
+        <div data-money role="status"></div>
+      </form>
+  <section data-workspace="finder" hidden class="kit-find" aria-label="Find a tool">
     <form data-find>
       <label class="kit-want" for="kit-want">I want to</label>
       <input id="kit-want" name="want" type="text" maxlength="300" autocomplete="off" enterkeyhint="search" placeholder="send my first newsletter"/>
@@ -17,7 +72,7 @@ const places = [['x', 'social', 'X'], ['linkedin', 'social', 'LinkedIn'], ['redd
     <p class="kit-more" data-find-more hidden><button type="button" class="wall-btn" data-find-ask>Let D choose for me</button><span data-find-message role="status"></span></p>
   </section>
 
-  <section class="kit" aria-labelledby="page-preview">
+  <section data-workspace="page-preview" hidden class="kit" aria-labelledby="page-preview">
     <header><h2 id="page-preview">Get your link ready</h2><p>This is what people see before they click. Write straight into it.</p></header>
     <form class="kit-page" data-tool="page">
       <div class="kit-url"><label for="tool-page-url">Your page</label><input id="tool-page-url" type="text" inputmode="url" autocapitalize="none" spellcheck="false" name="url" placeholder="yourproduct.com" maxlength="500"/><button class="wall-btn" type="button" data-tool-read>Let D fill it in</button></div>
@@ -41,7 +96,7 @@ const places = [['x', 'social', 'X'], ['linkedin', 'social', 'LinkedIn'], ['redd
     <div class="kit-out" data-output="page"></div>
   </section>
 
-  <section class="kit" aria-labelledby="utm">
+  <section data-workspace="utm" hidden class="kit" aria-labelledby="utm">
     <header><h2 id="utm">See which post sends people</h2><p>A link with a note on it. Your analytics can tell X apart from Reddit.</p></header>
     <form data-tool="utm">
       <p class="ask-line kit-ask">
@@ -57,9 +112,11 @@ const places = [['x', 'social', 'X'], ['linkedin', 'social', 'LinkedIn'], ['redd
     <div class="kit-out" data-output="utm"></div>
   </section>
 
-  <section class="kit" aria-labelledby="tool-directory">
+  <section data-workspace="tool-directory" hidden class="kit" aria-labelledby="tool-directory">
     <header><h2 id="tool-directory">Browse by category</h2><p>{new Intl.NumberFormat('en-US').format(resourceLinkCount)} sites we picked by hand. <a href="/tool-directory">Open the whole directory</a></p></header>
     <ul class="kit-shelves">{resourceGroups.map(group => <li><a href={`/tools/${group.slug}`}><span>{group.title}</span><small>{group.links.length}</small></a></li>)}</ul>
   </section>
+    </div>
+  </div>
   <script>import '../scripts/v2-tools.js';</script>
 </Wall>

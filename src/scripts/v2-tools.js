@@ -109,7 +109,7 @@ for (const form of document.querySelectorAll('[data-tool]')) {
     notice.textContent = '';
     const values = Object.fromEntries([...new FormData(form)].map(([name, value]) => [name, value.replace(/\s+/g, ' ').trim()]));
     try { paint[form.dataset.tool](values, form); }
-    catch { notice.textContent = 'That doesn’t look like a web address yet.'; }
+    catch { get(`[data-output=${form.dataset.tool}]`).replaceChildren(); notice.textContent = 'Check the web address.'; }
   };
   keepDraft(form, 'digivated:tool:' + form.dataset.tool).restore();
   form.addEventListener('input', update);
@@ -143,3 +143,138 @@ place.addEventListener('change', () => {
   if (!picked.source) { utm.querySelector('details').open = true; source.focus(); }
   updates.utm();
 });
+
+const catalog = get('[data-catalog]');
+const studio = get('[data-studio]');
+const cards = [...catalog.querySelectorAll('[data-group]')];
+const panels = [...studio.querySelectorAll('[data-workspace]')];
+const filters = [...catalog.querySelectorAll('.bench-filter button')];
+for (const filter of filters) filter.onclick = () => {
+  filters.forEach(button => button.setAttribute('aria-pressed', String(button === filter)));
+  cards.forEach(card => { card.hidden = filter !== filters[0] && card.dataset.group !== filter.textContent; });
+};
+
+const estimate = get('[data-estimate]');
+const goal = get('[data-rank-goal]');
+let standings;
+function calculateRank() {
+  if (!standings) return;
+  const target = Number(goal.value);
+  const current = standings[target - 1];
+  const points = current ? Number(current.total_points) + 1 : 0;
+  const extra = points > 10 ? Math.max(10, points - 10) : 0;
+  const total = (1 + extra / 10).toFixed(2);
+  estimate.replaceChildren(el('strong', {}, '$' + total),
+    el('p', {}, current ? current.name + ' holds #' + target + ' with ' + (points - 1) + ' points. A new listing needs ' + points + ' to pass.' : 'There are fewer products than your target rank.'),
+    el('p', {}, '$1 instant launch with 10 points' + (extra ? ' plus ' + extra + ' points purchased separately.' : '.') + ' Rankings can change.'));
+  if (extra <= 10000) estimate.append(el('a', { href: '/submit?launch=instant' + (extra ? '&boost=' + extra : '') }, 'Open launch form ↗'));
+}
+async function fetchRanks() {
+  const button = get('[data-update-ranks]');
+  if (button.disabled) return;
+  button.disabled = true;
+  standings = null;
+  estimate.textContent = 'Checking The Floor…';
+  try {
+    const response = await fetch('/api/wall?mode=all', { cache:'no-store', signal:AbortSignal.timeout(10000) });
+    if (!response.ok) throw Error();
+    const data = await response.json();
+    if (!Array.isArray(data.listings)) throw Error();
+    standings = data.listings;
+    calculateRank();
+  } catch { estimate.textContent = 'Standings unavailable. Try refreshing.'; }
+  finally { button.disabled = false; }
+}
+goal.onchange = calculateRank;
+get('[data-update-ranks]').onclick = fetchRanks;
+
+function clock() {
+  const now = Date.now();
+  const reset = (Math.floor(now / 86400000) + 1) * 86400000;
+  const seconds = Math.ceil((reset - now) / 1000);
+  get('[data-clock-time]').textContent = [Math.floor(seconds/3600), Math.floor(seconds/60)%60, seconds%60].map(n => String(n).padStart(2,'0')).join(':');
+  get('[data-clock-local]').textContent = 'Next reset at midnight UTC, ' + new Date(reset).toLocaleString(undefined,{dateStyle:'full',timeStyle:'short'}) + ' in ' + Intl.DateTimeFormat().resolvedOptions().timeZone + '.';
+}
+const checks = [...document.querySelectorAll('.bench-check input')];
+const saveKey = 'digivated:launch-checks:v1';
+function checkProgress() {
+  const states = checks.map(input => input.checked);
+  const done = states.filter(Boolean).length;
+  get('[data-check-count]').textContent = done + ' of ' + checks.length + ' complete';
+  get('.bench-work progress').value = done;
+  try { localStorage.setItem(saveKey, JSON.stringify(states)); }
+  catch { get('[data-check-count]').textContent += ' (session only)'; }
+}
+try {
+  const saved = JSON.parse(localStorage.getItem(saveKey) || '[]');
+  checks.forEach((input,i) => { input.checked = saved[i] === true; });
+} catch { /* Start empty. */ }
+checks.forEach(input => { input.onchange = checkProgress; });
+get('[data-check-reset]').onclick = () => { checks.forEach(input => { input.checked = false; }); checkProgress(); };
+checkProgress();
+
+const money = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
+function revenue(form) {
+  const box = get('[data-money]');
+  if (!form.checkValidity()) { box.textContent = 'Enter a positive price, a whole customer count and a goal.'; return; }
+  const { price, customers, goal } = Object.fromEntries(new FormData(form));
+  const cents = Math.round(Number(price)*100);
+  const monthly = cents * Number(customers);
+  const remaining = Math.max(0,Math.ceil(Math.round(Number(goal)*100)/cents)-Number(customers));
+  box.replaceChildren(el('strong',{},money.format(monthly/100)),el('p',{},'Monthly recurring revenue'),el('p',{},money.format(monthly*12/100) + ' annualized'),el('b',{},remaining ? remaining.toLocaleString() + ' more customers to reach your goal' : 'Goal reached'));
+}
+
+function compose(form) {
+  const box = form.querySelector('[data-copy-results]');
+  const values = Object.fromEntries([...new FormData(form)].map(([key,value]) => [key,value.trim()]));
+  const { product, audience, benefit, link, limit } = values;
+  if (!product || !audience || !benefit) { box.textContent = 'Add your product, audience and benefit to see drafts.'; return; }
+  let url = '';
+  try { if (link) url = publicUrl(link).href; }
+  catch { box.textContent = 'Check your launch link.'; return; }
+  const action = benefit.replace(/[.!?]+$/, '');
+  const sentence = action.charAt(0).toUpperCase() + action.slice(1);
+  const drafts = limit ? [product + ' helps ' + audience + ' ' + action, sentence + ' with ' + product, sentence + ' for ' + audience, product + ' for ' + audience, sentence]
+    : ['I built ' + product + ' to help ' + audience + ' ' + action + '.\n' + url,
+      'Meet ' + product + '.\n\nI made it for ' + audience + ' who want to ' + action + '.\n\nWhat would you try first?\n' + url];
+  const usable = drafts.filter(line => !limit || [...line].length <= Number(limit));
+  box.replaceChildren(...usable.map((line,i) => {
+    const field = el('textarea', { rows:limit ? 2 : 5, 'aria-label':'Draft ' + (i+1) });
+    field.value = line.trim();
+    const length = el('small');
+    field.oninput = () => { length.textContent = [...field.value].length + (limit ? ' / ' + limit : '') + ' characters'; };
+    field.oninput();
+    const button = el('button',{ type:'button',class:'wall-text-btn',onclick:()=>copyField(field,button,'Copy') },'Copy');
+    return el('div',{class:'bench-copy'},field,length,button);
+  }));
+  if (!usable.length) box.textContent = 'Shorten your benefit or raise the character limit.';
+}
+for (const form of document.querySelectorAll('form.bench-work')) {
+  form.onsubmit = event => event.preventDefault();
+  const update = form.dataset.workspace === 'revenue' ? revenue : compose;
+  form.oninput = () => update(form);
+  update(form);
+}
+
+let timer;
+function openTool() {
+  const id = location.hash.slice(1);
+  const panel = panels.find(item => item.dataset.workspace === id);
+  clearInterval(timer);
+  catalog.hidden = Boolean(panel);
+  studio.hidden = !panel;
+  panels.forEach(item => { item.hidden = item !== panel; });
+  if (panel) {
+    const card = cards.find(item => item.hash === location.hash);
+    const heading = get('[data-studio-title]');
+    heading.textContent = card?.querySelector('h2').textContent || 'Tool directory';
+    get('[data-studio-description]').textContent = card?.querySelector('p').textContent || '';
+    heading.focus({preventScroll:true});
+    if (id === 'rank') void fetchRanks();
+    if (id === 'clock') { clock(); timer = setInterval(clock,1000); }
+    if (id === 'page-preview') fits.forEach(fit => fit());
+  }
+  if (id || document.readyState === 'complete') window.scrollTo({top:0,behavior:'instant'});
+}
+window.addEventListener('hashchange',openTool);
+openTool();
