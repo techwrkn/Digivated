@@ -1,4 +1,5 @@
 ---
+import '../styles/admin/launch.css';
 import Admin from '../layouts/Admin.astro';
 import UiIcon from '../components/UiIcon.astro';
 ---
@@ -15,16 +16,15 @@ import UiIcon from '../components/UiIcon.astro';
 <p id="owner-status" class="owner-status" role="status" aria-live="polite" tabindex="-1">Checking owner access…</p>
 
 <section id="owner-dashboard" hidden>
-  <header class="owner-hero">
-    <div class="console-title"><p>Digivated / Owner workspace</p><h1>Admin dashboard</h1></div><div class="console-orbit" aria-hidden="true"></div>
-  </header>
+
 
   <div class="owner-workspace-main">
-    <nav class="owner-tabs" aria-label="Dashboard sections">
+    <button id="flight-menu" aria-expanded="false" aria-controls="desk-sections">Workspace menu ＋</button>
+    <nav id="desk-sections" class="owner-tabs" aria-label="Dashboard sections">
       <label class="console-find"><UiIcon name="search" size={16}/><span class="sr-only">Find a section</span><input id="console-find" type="search" placeholder="Find a section" autocomplete="off"/><kbd>⌘ K</kbd></label>
       <div class="console-group"><h2>Operations</h2>
-<button type="button" data-owner-panel="wall" aria-pressed="true"><UiIcon name="layers" size={17}/><span>The Floor</span></button>
-      <button type="button" data-owner-panel="overview" aria-pressed="false"><UiIcon name="grid" size={17}/><span>Overview</span></button>
+<button type="button" data-owner-panel="wall" aria-pressed="true"><UiIcon name="layers" size={17}/><span>Launch desk</span></button>
+      <button type="button" data-owner-panel="overview" aria-pressed="false"><UiIcon name="grid" size={17}/><span>Legacy overview</span></button>
       <button type="button" data-kind="accounts" aria-pressed="false"><UiIcon name="profile" size={17}/><span>Accounts</span></button>
       <a href="/admin/analytics"><UiIcon name="chart" size={17}/><span>Analytics</span></a>
       </div>
@@ -79,26 +79,26 @@ import UiIcon from '../components/UiIcon.astro';
     </section>
 
     <section id="owner-wall" aria-labelledby="owner-wall-title">
-      <header class="owner-section-heading">
-        <div><h2 id="owner-wall-title" tabindex="-1">The Floor</h2><p>View listings and edit queued submissions before they go live.</p></div>
-        <a class="button" href="/">View The Floor</a>
-      </header>
-      <div class="owner-metrics" id="owner-wall-metrics" hidden>
-        <button class="owner-metric" type="button" data-wall-filter="active"><span>Live</span><strong></strong></button>
-        <button class="owner-metric" type="button" data-wall-filter="queued"><span>Queued</span><strong></strong></button>
-        <button class="owner-metric" type="button" data-wall-filter="paused"><span>Paused</span><strong></strong></button>
-        <button class="owner-metric" type="button" data-wall-filter="deleted"><span>Removed</span><strong></strong></button>
+      <div class="sky">
+        <div><span class="micro">DIGIVATED &nbsp; / &nbsp; OPERATIONS</span><h1 id="owner-wall-title" tabindex="-1">Launch desk</h1>
+        <p id="flight-info">Reading the schedule…</p></div>
+        <svg viewBox="0 0 240 132" aria-hidden="true">
+         <g fill="none" stroke="#69baff"><path d="M0 133 Q155 123 192 0" stroke-dasharray="4 5"/><ellipse cx="150" cy="68" rx="91" ry="30" transform="rotate(-29 150 68)"/></g>
+         <g transform="translate(136 23) rotate(33 26 40)"><path fill="#101621" d="M0 54V26a26 26 0 0 1 52 0v28Z"/><circle cx="26" cy="25" r="10" fill="white"/><circle cx="29" cy="22" r="5" fill="#1c9bfe"/><path fill="#139afe" d="M11 60h30q-3 19-15 35Q14 79 11 60"/></g><circle cx="70" cy="85" r="5" fill="#159cff"/><path d="M90 21l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#158eff"/>
+        </svg>
       </div>
-      <form id="owner-wall-filters" class="owner-toolbar">
-        <label class="owner-search-field">Listing name<input id="owner-wall-search" name="search" type="search" maxlength="100" placeholder="Search The Floor"/></label>
-        <label>Listing status<select id="owner-wall-filter" name="status">
-          <option value="">All statuses</option><option value="active">Live</option><option value="queued">Queued</option><option value="paused">Paused</option><option value="deleted">Removed</option>
-        </select></label>
-        <div class="owner-toolbar-actions"><button type="button" class="button" id="owner-wall-clear">Clear filters</button><button type="submit" class="button primary">Search / Refresh</button></div>
-      </form>
-      <p id="owner-wall-status" class="owner-inline-status" role="status" aria-live="polite"></p>
-      <div id="owner-wall-list" class="owner-list"></div>
-      <button id="owner-wall-more" class="button" type="button" hidden>Load more listings</button>
+      <div id="flight-brief" hidden></div>
+      <div id="owner-wall-metrics" hidden>
+        <button data-wall-filter="queued">Queued <strong></strong></button>
+        <button data-wall-filter="active">Live <strong></strong></button>
+        <button data-wall-filter="paused">Paused <strong></strong></button>
+        <button data-wall-filter="deleted">Removed <strong></strong></button>
+        <button data-wall-filter="">All <strong></strong></button>
+      </div>
+      <div id="flight-days" aria-label="Launch dates in UTC"></div>
+      <form id="owner-wall-filters"><input type="search" id="owner-wall-search" placeholder="Find a maker, email, project or URL" aria-label="Search listings"/>
+      <button id="review-only" type="button" aria-pressed="false">Needs review</button><button type="button" id="owner-wall-clear">Reset</button><button type="submit">Refresh ↻</button></form>
+      <p id="owner-wall-status" role="status"></p><div id="owner-wall-list"></div>
     </section>
 
     <section id="owner-content" hidden aria-labelledby="owner-content-title">
@@ -157,7 +157,7 @@ import UiIcon from '../components/UiIcon.astro';
           <li><a href="/threads" target="_blank" rel="noopener"><span>Threads</span><small>Creators forum</small></a></li>
           <li><a href="/news" target="_blank" rel="noopener"><span>News</span><small>Published briefings</small></a></li>
           <li><a href="/tools" target="_blank" rel="noopener"><span>Extra Tools</span><small>Articles and guides</small></a></li>
-          <li><a href="/membership" target="_blank" rel="noopener"><span>Pro</span><small>Plans and checkout</small></a></li>
+          <li><a href="/pricing" target="_blank" rel="noopener"><span>Pricing</span><small>Plans and checkout</small></a></li>
           <li><a href="/launch" target="_blank" rel="noopener"><span>New launch</span><small>The submit form</small></a></li>
           <li><a href="/dashboard" target="_blank" rel="noopener"><span>Maker dashboard</span><small>What makers see</small></a></li>
         </ul>
@@ -165,18 +165,22 @@ import UiIcon from '../components/UiIcon.astro';
     </section>
   </div>
 </section>
-<dialog id="owner-queue-editor" class="owner-queue-editor" aria-labelledby="owner-queue-title">
-  <header class="owner-queue-header">
-    <div><p>Launch queue</p><h2 id="owner-queue-title">Listing details</h2></div>
+<dialog id="owner-queue-editor" class="flight-sheet" aria-labelledby="owner-queue-title">
+  <header class="flight-head">
+    <div><p class="micro">LISTING REVIEW</p><h2 id="owner-queue-title">Listing details</h2></div>
     <button type="button" class="button small" id="owner-queue-close">Close</button>
   </header>
-  <div class="owner-queue-body">
+  <div class="flight-body">
     <p id="owner-queue-status" class="owner-inline-status" role="status" aria-live="polite"></p>
     <form id="owner-queue-form" hidden>
-      <dl class="owner-queue-summary">
+      <div id="flight-maker"></div><dl class="flight-stats">
         <div><dt>Launch date</dt><dd id="owner-queue-date"></dd></div>
         <div><dt>Website</dt><dd id="owner-queue-url"></dd></div>
       </dl>
+      <div id="flight-ai"></div>
+      <h3>Listing content</h3>
+      <label>Website URL<input type="url" required name="url" maxlength="1024"/></label>
+      <label>Logo URL<input type="url" name="logo_url" maxlength="1024"/></label>
       <label>Product name<input name="name" required maxlength="70" /></label>
       <label>Tagline<input name="tagline" required maxlength="130" /></label>
       <label>Category<select name="category_slug">
@@ -185,11 +189,12 @@ import UiIcon from '../components/UiIcon.astro';
         <option value="marketing">Marketing</option><option value="business">Business</option><option value="other">Other</option>
       </select></label>
       <label>Description<textarea name="description" rows="5" maxlength="4000"></textarea></label>
-      <div class="owner-queue-actions">
-        <p>Saving details won’t change the launch date or queue position.</p>
+      <div class="flight-save">
+        <p>Changes affect the public listing.</p>
         <button type="submit" class="button primary" disabled>Save changes</button>
       </div>
     </form>
+    <div id="flight-actions"></div>
   </div>
 </dialog>
 <dialog id="owner-editor" class="owner-editor" aria-labelledby="owner-editor-title"><header class="dialog-header"><h2 id="owner-editor-title">Review project</h2><button class="button small" id="owner-close" type="button">Close</button></header><div class="owner-editor-body"><p id="owner-editor-status" role="status" aria-live="polite" tabindex="-1"></p><div id="owner-follow-up-editor"></div><form id="owner-editor-form"><div id="owner-private-details"></div><div id="owner-fields"></div><div class="owner-editor-actions" id="owner-editor-actions"></div></form></div></dialog>

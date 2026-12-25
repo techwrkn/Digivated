@@ -8,7 +8,7 @@ const recordKind = kind => kind === 'archive' ? 'submission' : kind;
 const isProject = () => recordKind(state.kind) === 'submission';
 const isBadgeHold = record => record.status === 'pending' && Boolean(record.badgeHold);
 const statusLabel = record => isBadgeHold(record) ? 'Badge hold' : record.status;
-let searchTimer, wallRequest = 0, wallNext = null;
+let searchTimer, wallRequest = 0;
 function clearSearchTimer() { clearTimeout(searchTimer); }
 const labels = { submission: 'Submissions', archive: 'Archives', resource: 'Articles', product: 'Products', comments: 'Comments', threads: 'Threads', accounts: 'Accounts' };
 const stageLabels = {
@@ -60,7 +60,7 @@ function updatedLabel(date = new Date()) {
 const statusOptions = { submission: ['pending','approved','featured','rejected','archived'], archive: [], resource: ['draft','published','archived'], product: ['draft','published','archived'], comments: ['pending','approved','rejected'], threads: ['published','removed'], accounts: ['verified','unverified','blocked'] };
 const element = (tag, text, className) => { const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node; };
 function message(text, editor = false) { const node = $(editor ? 'owner-editor-status' : 'owner-status'); node.textContent = text; }
-function signedOut() { resetQueueEditor(); clearSearchTimer(); wallRequest++; wallNext = null; $('owner-wall-list').replaceChildren(); $('owner-wall-metrics').hidden = true; $('owner-wall-more').hidden = true; $('owner-wall-status').textContent = ''; state.followUpDirty = false; $('owner-follow-up-editor').replaceChildren(); state.request++;state.overviewRequest++; state.csrf = ''; state.items = []; state.record = null; state.dirty = false; $('owner-editor').close(); $('owner-fields').replaceChildren(); $('owner-private-details').replaceChildren(); $('owner-list').replaceChildren();document.querySelectorAll('[data-overview-number]').forEach(n=>n.textContent='0');$('owner-activity-chart').replaceChildren();$('owner-pipeline').replaceChildren(); $('owner-dashboard').hidden = true; $('owner-login').hidden = false; $('owner-logout').hidden = true; }
+function signedOut() { resetQueueEditor(); clearSearchTimer(); wallRequest++; clearDesk(); $('owner-wall-list').replaceChildren(); $('owner-wall-metrics').hidden = true;  $('owner-wall-status').textContent = ''; state.followUpDirty = false; $('owner-follow-up-editor').replaceChildren(); state.request++;state.overviewRequest++; state.csrf = ''; state.items = []; state.record = null; state.dirty = false; $('owner-editor').close(); $('owner-fields').replaceChildren(); $('owner-private-details').replaceChildren(); $('owner-list').replaceChildren();document.querySelectorAll('[data-overview-number]').forEach(n=>n.textContent='0');$('owner-activity-chart').replaceChildren();$('owner-pipeline').replaceChildren(); $('owner-dashboard').hidden = true; $('owner-login').hidden = false; $('owner-logout').hidden = true; }
 async function api(path = '', body) {
   let auth = {};
   if (body?.action === 'login') {
@@ -112,36 +112,140 @@ const wallDay = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone
 function wallDate(value) {
   return value && Number.isFinite(Date.parse(value)) ? wallDay.format(new Date(value)) : '';
 }
-function wallRow(record) {
-  const row = element('article', undefined, 'owner-row owner-wall-row');
-  const title = element('div');
-  title.append(element('h2', record.name));
-  const date = record.status === 'queued' ? wallDate(record.queue_release_date) : wallDate(record.launched_at);
-  const timing = date ? (record.status === 'queued' ? 'Queue date: ' : 'Launched: ') + date + ' UTC' : '';
-  title.append(element('p', [wallStatuses[record.status], record.is_paid ? 'Paid' : 'Free',
-    record.badge_active ? 'Badge verified' : 'No active badge', timing].filter(Boolean).join(' · '), 'quiet'));
-  title.append(element('p', Number(record.total_points).toLocaleString() + ' total pts / ' +
-    Number(record.today_points).toLocaleString() + ' today', 'owner-wall-points'));
-  row.append(title);
-  if (record.status === 'active' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(record.slug)) {
-    const link = element('a', 'View listing', 'button small');
-    link.href = '/p/' + encodeURIComponent(record.slug);
-    link.setAttribute('aria-label', 'View listing: ' + record.name);
-    row.append(link);
-  } else if (record.status === 'queued' && record.id) {
-    const button = element('button', 'View / edit', 'button small');
-    button.type = 'button';
-    button.setAttribute('aria-label', 'View or edit listing: ' + record.name);
-    button.addEventListener('click', () => openQueueEditor(record, button));
-    row.append(button);
+let roster=[], lane='queued', dayFilter='', flagged=false;
+const deskButton=(title,run,cls='')=>{
+  const b=element('button',title,cls); b.type='button'; b.onclick=run; return b;
+};
+const makerName=r=>r.profile?.name||r.maker||r.email||'Maker '+r.user_id.slice(0,8);
+const issues=r=>[!r.has_copy&&'No description',!r.logo_url&&'Missing logo',!r.verified&&'Email unconfirmed',r.status==='paused'&&r.extra_project&&!r.is_paid&&'Payment required',r.openCount>3&&!r.is_paid&&'Check project count'].filter(Boolean);
+function renderDesk() {
+  const queued=roster.filter(x=>x.status==='queued').sort((a,b)=>String(a.queue_release_date).localeCompare(String(b.queue_release_date)));
+  const brief=$('flight-brief');
+  const checks=queued.filter(x=>issues(x).length);
+  const repeated=new Set(queued.filter(x=>queued.some(y=>y.id!==x.id&&y.user_id===x.user_id)).map(x=>x.user_id));
+  brief.hidden=lane!=='queued';
+  brief.replaceChildren(element('b','Queue brief'),element('span',checks.length+' to check. '+repeated.size+' makers have multiple launches queued.'),deskButton(checks.length?'Review next →':'Open first →',()=>{const r=checks[0]||queued[0];if(r)openQueueEditor(r,brief.querySelector('button'));}));
+  if(!queued.length)brief.hidden=true;
+  const days=$('flight-days');
+  days.replaceChildren(); days.hidden=lane!=='queued';
+  const dates=new Set(queued.map(x=>x.queue_release_date).filter(Boolean));
+  let free='';
+  for(let i=1;i<=Math.max(7,queued.length+1);i++){
+    const date=new Date(Date.now()+i*86400000).toISOString().slice(0,10);
+    if(!free&&queued.filter(x=>x.queue_release_date===date).length<5)free=date;
+    if(i<=7||date===free) dates.add(date);
   }
-  return row;
+  $('flight-info').textContent=queued.length+' queued across '+new Set(queued.map(x=>x.user_id)).size+' makers. Next opening '+wallDate(free)+' UTC.';
+  for (const d of [...dates].sort()) {
+    const n=queued.filter(x=>x.queue_release_date===d).length;
+    const b=deskButton(new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}),()=>{dayFilter=dayFilter===d?'':d;renderDesk();});
+    b.setAttribute('aria-pressed',String(dayFilter===d));
+    const meter=element('span');for(let i=0;i<5;i++)meter.append(element('i','',i<n?'taken':''));
+    b.append(meter,element('small',n===5?'Full':n+' / 5 booked')); days.append(b);
+  }
+  document.querySelectorAll('[data-wall-filter]').forEach(b=>{
+    const k=b.dataset.wallFilter;
+    b.querySelector('strong').textContent=roster.filter(x=>!k||x.status===k).length;
+    b.setAttribute('aria-pressed',String(lane===k));
+  });
+  $('review-only').setAttribute('aria-pressed',String(flagged));
+  const q=$('owner-wall-search').value.trim().toLowerCase();
+  const items=(lane==='queued'?queued:[...roster].reverse()).filter(r=>(!lane||r.status===lane)&&(!dayFilter||r.queue_release_date===dayFilter)&&(!flagged||issues(r).length)&&[r.name,r.email,r.url,r.tagline,r.slug,r.category_slug,r.user_id,r.profile?.handle,makerName(r)].join(' ').toLowerCase().includes(q));
+  $('owner-wall-status').textContent=items.length?items.length+' results'+(dayFilter?' for '+wallDate(dayFilter)+' UTC':'')+(flagged?' with missing details, account or payment checks':''):'No matches. Reset filters or choose All.';
+  $('owner-wall-list').replaceChildren(...items.map(r=>{
+    const b=deskButton('',()=>openQueueEditor(r,b),'flight-row');
+    const logo=element('span',r.name.slice(0,1),'flight-logo');
+    if(/^https:\/\//i.test(r.logo_url)){
+      const img=element('img');img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();img.src=r.logo_url;logo.append(img);
+    }
+    const title=element('span');title.append(element('b',r.name),element('small',r.tagline||r.url));
+    const maker=element('span');maker.append(element('b',makerName(r)),element('small',r.openCount+' active or queued'));
+    const info=element('span');info.append(element('b',wallDate(r.queue_release_date)||wallStatuses[r.status]),element('small',issues(r)[0]||(r.is_paid?'Paid':r.total_points+' pts'),issues(r).length?'attention':''));
+    b.append(logo,title,maker,info,element('span','›'));return b;
+  }));
+}
+function clearDesk(){
+  $('flight-brief').replaceChildren();$('flight-brief').hidden=true;roster=[];lane='queued';dayFilter='';flagged=false;$('owner-wall-filters').reset();
+  $('flight-days').replaceChildren();$('flight-info').textContent='';
+}
+async function refreshWall(){
+  const req=++wallRequest;
+  $('owner-wall-status').textContent='Refreshing listings…';
+  try {
+    const data=await api('?action=desk');
+    if(req!==wallRequest||!state.csrf)return;
+    const counts=new Map();
+    for(const x of data.items)if(['active','queued'].includes(x.status))counts.set(x.user_id,(counts.get(x.user_id)||0)+1);
+    roster=data.items.map(x=>({...x,openCount:counts.get(x.user_id)||0}));
+    $('owner-wall-metrics').hidden=false;renderDesk();
+  }catch(e){if(req===wallRequest)$('owner-wall-status').textContent=errorText(e);}
+}
+$('owner-wall-filters').onsubmit=e=>{e.preventDefault();refreshWall();};
+$('owner-wall-search').oninput=renderDesk;
+$('review-only').onclick=()=>{flagged=!flagged;renderDesk();};
+$('owner-wall-clear').onclick=()=>{dayFilter='';flagged=false;$('owner-wall-search').value='';renderDesk();};
+document.querySelectorAll('[data-wall-filter]').forEach(b=>b.onclick=()=>{lane=b.dataset.wallFilter;dayFilter='';renderDesk();});
+function populateDesk(edit,row,{record:r,history}) {
+  const maker=$('flight-maker'),ai=$('flight-ai'),actions=$('flight-actions');
+  const visit=element('a',r.url+' ↗');
+  if(/^https?:\/\//i.test(r.url)){visit.href=r.url;visit.target='_blank';visit.rel='noopener noreferrer';$('owner-queue-url').replaceChildren(visit);}
+  const detail=element('details');detail.append(element('summary','Account & listing data'));
+  const facts=[['Maker ID',row.user_id],['Listing ID',r.id],['Profile',row.profile?.bio],['Website',row.profile?.website],['Joined',wallDate(row.joined)],['Last sign-in',wallDate(row.last_seen)],['Wallet',row.wallet+' pts'],['Submitted',new Date(r.created_at).toUTCString()],['Launched',wallDate(r.launched_at)],['Expiry',wallDate(r.free_expires_at)],['Link',r.is_dofollow?'Dofollow':'Nofollow'],['Badge',r.badge_active?'Verified':'Inactive'],['Points',r.total_points+' total / '+r.permanent_points+' permanent / '+r.today_points+' today'],['Traffic',r.outbound_clicks+' outbound clicks'],['Ratings',r.rating_count+' ratings / '+(r.rating_avg??'—')+' average']];
+  for(const [k,v] of facts)if(v!=null&&v!==''){const line=element('div');line.append(element('strong',k),element('span',v));detail.append(line);}
+  const related=element('details'),others=roster.filter(x=>x.user_id===row.user_id&&x.id!==r.id);
+  related.append(element('summary','Other projects ('+others.length+')'));
+  for(const x of others)related.append(deskButton(x.name+' / '+wallStatuses[x.status],()=>{closeQueueEditor();if(!queueDialog.open)openQueueEditor(x,edit.trigger);}));
+  maker.replaceChildren(element('strong',makerName(row)+(row.profile?.handle?'  @'+row.profile.handle:'')),element('p',[(row.email||'No email'),row.verified?'Verified':'Unverified',row.founder?'Founding maker':'',r.is_paid?'Paid':r.extra_project?'Payment required':'Free',wallStatuses[r.status]].filter(Boolean).join('  /  ')),detail,related);
+  const answer=element('p'),options=element('div');
+  ai.replaceChildren(element('strong','Ask D'),element('small','Reviews saved copy only. No messages are sent.'),options,answer);
+  for(const [task,label] of [['review','Check claims'],['rewrite','Rewrite tagline'],['reply','Draft a note']]){
+    options.append(deskButton(label,async()=>{
+      options.querySelectorAll('button').forEach(b=>b.disabled=true);
+      answer.textContent='Reading the saved listing…';
+      try{
+        const data=await api('',{action:'desk-review',id:r.id,revision:edit.revision,task});
+        if(edit!==queueEditor)return;
+        answer.textContent=data.answer;
+        if(task==='rewrite'&&data.answer.length<=130&&r.status!=='deleted')answer.append(deskButton('Use suggestion',()=>{
+          if(edit.busy)return;
+          queueForm.elements.tagline.value=data.answer;queueForm.dispatchEvent(new Event('input'));
+        }));
+      }catch(e){answer.textContent=errorText(e);}
+      finally{options.querySelectorAll('button').forEach(b=>b.disabled=false);}
+    }));
+  }
+  const date=element('input');date.type='date';date.min=new Date(Date.now()+86400000).toISOString().slice(0,10);date.value=r.queue_release_date||'';date.setAttribute('aria-label','New UTC launch date');
+  actions.replaceChildren(element('h3','Manage listing'));
+  function control(command,label){
+    actions.append(deskButton(label,async()=>{
+      if(edit.busy)return;
+      if(Object.keys(queueChanges()).length){queueStatus.textContent='Save or discard your edits first.';queueStatus.scrollIntoView();return;}
+      if(command==='schedule'&&(!date.value||!date.reportValidity()))return;
+      const note=command==='remove'?' Hidden from the site. Payment records stay intact.':command==='schedule'?' New date '+date.value+' UTC.':command==='restore'?' Queued projects return to the next open spot.':'';
+      if(!confirm(label+' — '+r.name+'?'+note))return;
+      edit.busy=true;queueForm.inert=true;actions.inert=true;
+      try{
+        const result=await api('',{action:'desk-change',command,id:r.id,revision:edit.revision,date:date.value});
+        if(edit!==queueEditor)return;
+        resetQueueEditor();message(r.name+' — '+wallStatuses[result.status]+' '+wallDate(result.date));dayFilter='';await refreshWall();
+      }catch(e){if(edit===queueEditor){queueStatus.textContent=errorText(e);queueStatus.scrollIntoView();}}
+      finally{edit.busy=false;queueForm.inert=false;actions.inert=false;}
+    },command==='remove'?'danger':''));
+  }
+  if(r.status==='queued'){actions.append(date);control('schedule','Move date');}
+  if(['active','queued'].includes(r.status))control('pause','Pause');
+  if((r.status==='deleted'&&history[0]?.command==='remove')||(r.status==='paused'&&history[0]?.command==='pause'))control('restore','Restore');
+  if(r.status!=='deleted')control('remove','Remove listing');
+  if(history.length)actions.append(element('h4','Recent moderation'));
+  for(const h of history)actions.append(element('p',new Date(h.happened_at).toUTCString()+' / '+h.command+' from '+h.previous_status));
+  for(const key of queueKeys)queueForm.elements[key].disabled=r.status==='deleted';
+  queueForm.querySelector('.flight-save').hidden=r.status==='deleted';
 }
 const queueDialog = $('owner-queue-editor');
 const queueForm = $('owner-queue-form');
 const queueSave = queueForm.querySelector('[type=submit]');
 const queueStatus = $('owner-queue-status');
-const queueKeys = ['name', 'tagline', 'category_slug', 'description'];
+const queueKeys = ['url','logo_url','name', 'tagline', 'category_slug', 'description'];
 let queueEditor = null;
 const readQueue = () => Object.fromEntries(queueKeys.map(key => [key, queueForm.elements[key].value.trim()]));
 const queueChanges = () => Object.fromEntries(Object.entries(readQueue()).filter(([key,value]) => value !== queueEditor.initial[key]));
@@ -149,6 +253,8 @@ const queueChanges = () => Object.fromEntries(Object.entries(readQueue()).filter
 function resetQueueEditor() {
   queueEditor = null;
   queueForm.reset();
+  for(const id of ['flight-maker','flight-ai','flight-actions'])$(id).replaceChildren();
+  for(const key of queueKeys)queueForm.elements[key].value='';
   queueForm.hidden = true;
   queueStatus.textContent = '';
   $('owner-queue-url').textContent = '';
@@ -176,7 +282,10 @@ async function openQueueEditor(record, trigger) {
     $('owner-queue-title').textContent = data.record.name;
     $('owner-queue-date').textContent = wallDate(data.record.queue_release_date) ? wallDate(data.record.queue_release_date) + ' UTC' : 'Not scheduled';
     $('owner-queue-url').textContent = data.record.url;
+    populateDesk(edit,record,data);
     queueForm.hidden = false;
+    queueDialog.scrollTop=0;
+    queueStatus.scrollIntoView({block:'nearest'});
     queueSave.disabled = true;
     queueStatus.textContent = '';
   } catch (error) {
@@ -226,55 +335,6 @@ queueForm.addEventListener('submit', async event => {
     }
   }
 });
-async function refreshWall(page = 1) {
-  const request = ++wallRequest;
-  const more = $('owner-wall-more');
-  const list = $('owner-wall-list');
-  const status = $('owner-wall-status');
-  if (page === 1) {
-    list.replaceChildren();
-    $('owner-wall-metrics').hidden = true;
-    more.hidden = true;
-    wallNext = null;
-  }
-  const params = new URLSearchParams(new FormData($('owner-wall-filters')));
-  params.set('action', 'wall-listings'); params.set('page', String(page));
-  more.disabled = true;
-  status.textContent = 'Loading Floor listings…';
-  try {
-    const data = await api('?' + params.toString());
-    if (request !== wallRequest || !state.csrf) return;
-    const rows = (data.items ?? []).map(wallRow);
-    list.append(...rows);
-    const totalListings = Object.values(data.counts).reduce((sum, count) => sum + Number(count), 0);
-    document.querySelectorAll('[data-wall-filter]').forEach(button => {
-      const count = Number(data.counts[button.dataset.wallFilter]);
-      button.querySelector('strong').textContent = count.toLocaleString();
-      button.style.setProperty('--listing-share', (totalListings ? count / totalListings * 100 : 0) + '%');
-      button.setAttribute('aria-pressed', String(params.get('status') === button.dataset.wallFilter));
-    });
-    $('owner-wall-metrics').hidden = false;
-    wallNext = data.next;
-    more.hidden = !wallNext;
-    status.textContent = list.children.length ? '' : 'No Floor listings match these filters.';
-  } catch (error) {
-    if (request === wallRequest) status.textContent = errorText(error);
-  } finally {
-    if (request === wallRequest) more.disabled = false;
-  }
-}
-document.getElementById('owner-wall-filters').addEventListener('submit', event => { event.preventDefault(); refreshWall(); });
-$('owner-wall-clear').addEventListener('click', () => {
-  $('owner-wall-filters').reset();
-  refreshWall();
-  $('owner-wall-search').focus();
-});
-$('owner-wall-filter').addEventListener('change', () => refreshWall());
-$('owner-wall-more').addEventListener('click', () => { if (wallNext) refreshWall(wallNext); });
-document.querySelectorAll('[data-wall-filter]').forEach(button => button.addEventListener('click', () => {
-  $('owner-wall-filter').value = $('owner-wall-filter').value === button.dataset.wallFilter ? '' : button.dataset.wallFilter;
-  refreshWall();
-}));
 function openWall() { panel('wall'); $('owner-wall-title').focus(); refreshWall(); }
 $('owner-open-wall').addEventListener('click', openWall);
 async function refreshOverview(){
@@ -884,3 +944,11 @@ $('owner-stuck').addEventListener('click', async () => {
     button.disabled = false;
   }
 });
+
+const menu=$('flight-menu');
+function deskMenu(open){
+  menu.setAttribute('aria-expanded',String(open));
+  menu.textContent=open?'Close menu −':'Workspace menu ＋';
+}
+menu.onclick=()=>deskMenu(menu.getAttribute('aria-expanded')!=='true');
+$('desk-sections').addEventListener('click',e=>{if(e.target.closest('button,a'))deskMenu(false);});
