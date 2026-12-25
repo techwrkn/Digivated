@@ -112,7 +112,7 @@ async function render() {
     if (/^Product\b/.test(document.title)) document.title = item.name + ' | Digivated';
     get('[data-product-heading]').replaceChildren(icon(item.name, item.logo_url), el('div', {}, el('h1', {}, item.name),
       item.rank ? listingStats(item) : null,
-      item.maker?.url ? el('p', { class: 'wall-product-maker' }, 'Made by ', el('a', { href: item.maker.url }, item.maker.name)) : null));
+      item.maker?.url ? el('p', { class: 'wall-product-maker' }, el('span', {}, 'Made by ', el('a', { href: item.maker.url }, item.maker.name))) : null));
     // An older tagline that was cut short gives way to the full sentence it came from.
     const full = (item.description || '').trim(), short = (item.tagline || '').trim();
     const intro = /(…|\.\.\.)$/.test(short) && full.length <= 240 && full.startsWith(short.replace(/(…|\.\.\.)$/, '')) ? full : short;

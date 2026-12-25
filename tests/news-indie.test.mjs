@@ -60,7 +60,7 @@ test('indie stories render once in the server-rendered Latest feed',()=>{
  const template='<nav class="news-toolbar" hidden></nav><div class="news-layout" hidden><div data-news-feed aria-busy="true"></div></div>';
  const html=renderNewsIndex(template,{items:[item]});
  assert.doesNotMatch(html,/class="news-layout" hidden/);
- assert.match(html,/data-news-feed aria-busy="false"><article class="news-story" data-news-cat="indie-building"/);
+ assert.match(html,/data-news-feed aria-busy="false"><article class="news-story">/);
  assert.equal((html.match(/class="news-story-link"/g)||[]).length,1);
 });
 
@@ -68,7 +68,7 @@ test('the server renders the lead in its own card once before hydration',()=>{
  const item={...candidate(),id:'d'.repeat(24)};
  const template='<section class="news-lead" data-news-feature hidden></section><div data-news-feed aria-busy="true"></div>';
  const html=renderNewsIndex(template,{items:[item],featured:item});
- assert.match(html,/<section class="news-lead" data-news-feature data-news-cat="indie-building">/);
+ assert.match(html,/<section class="news-lead" data-news-feature>/);
  assert.equal((html.match(/class="news-story-link"/g)||[]).length,1);
  assert.match(html,/<div data-news-feed aria-busy="false"><\/div>/);
 });

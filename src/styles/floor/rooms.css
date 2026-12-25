@@ -80,7 +80,11 @@
 .wall-editorial .dash-preview{border:0;box-shadow:none}
 .wall-editorial .dash-preview-label{font-size:13px;letter-spacing:0;text-transform:none;color:var(--wall-muted)}
 .wall-editorial .saved-workspace{grid-template-columns:228px minmax(0,1fr);gap:52px}
-.wall-editorial .saved-empty-panel{border:0;border-radius:var(--r-tile);background:var(--wall-soft)}
+.wall-editorial .saved-empty-panel:is(div):not([hidden]){justify-items:start;padding:8px 0 40px;border:0;background:none;text-align:left}.wall-editorial .saved-empty-panel h3:is(h3){font-size:24px;font-weight:700;letter-spacing:-.035em}.wall-editorial .saved-empty-panel p:is(p){font-size:16px}.wall-editorial .saved-empty-panel .actions{justify-content:start;gap:22px;margin-top:10px}
+.wall-editorial #new-collection{justify-content:start;justify-self:start}
+.wall-editorial .wall-main .page-intro .actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:26px}
+.wall-editorial .wall-main>.page-intro:is(header){max-width:var(--page)}
+.wall-editorial .wall-main .community-empty{display:block;padding:8px 0 0;border:0;background:none;text-align:left}.wall-editorial .wall-main .community-empty .empty-mark{display:none}.wall-editorial .wall-main .community-empty h3{margin:0;font-size:24px;font-weight:700;letter-spacing:-.035em}.wall-editorial .wall-main .community-empty p{margin:8px 0 0;font-size:16px;color:var(--wall-muted)}
 
 /* Tool directory */
 

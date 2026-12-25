@@ -8,11 +8,17 @@ import { resourcePathInfo } from '../../data/learning-paths.mjs';
 import { resourceArticlesVisible } from '../../data/resource-publication.mjs';
 const orderedResources = resources.filter(r=>r.status==='published').sort((a,b)=>resourcePathInfo(a).order-resourcePathInfo(b).order);
 const showDirectoryTools = orderedResources.length > 1;
+const starts = [
+  ['/how-to-launch', 'How to launch', 'The whole path, from your link to your first points'],
+  ['/tool-directory', 'Tool directory', 'Sites picked by hand for every part of the job'],
+  ['/threads', 'Threads', 'Ask makers who have done it before'],
+  ['/saved', 'Saved', 'The projects and resources you kept'],
+];
 const guidesIndexable = orderedResources.length > 0 || resourceArticlesVisible;
 ---
 <Platform title="Guides for makers" description="Short, practical guides on launching, marketing and growing an independent product." noindex={!guidesIndexable}>
 <section class="resources-workspace" aria-labelledby="resources-title">
-<header class="resources-intro"><div><h1 id="resources-title">Digivated guides</h1><p>Practical guides for building and sharing your work.</p></div><div class="resources-intro-links"><a class="text-link" href="/tools">Resource links →</a><a class="text-link" href="/saved">Saved resources →</a></div></header>
+<header class="page-intro"><h1 id="resources-title">Digivated guides</h1><p class="lede">Practical guides for building and sharing your work.</p></header>
 {showDirectoryTools && <><nav class="resource-topics" aria-label="Choose a learning goal">
 <button type="button" data-goal-filter="" aria-pressed="true">All resources</button>
 
@@ -29,5 +35,5 @@ const guidesIndexable = orderedResources.length > 0 || resourceArticlesVisible;
 </>}
 <div data-live-resources><div class="resource-grid" data-single={showDirectoryTools ? 'false' : 'true'} data-live-list>
 {orderedResources.map(resource=><ResourceCard resource={resource}/>)}
-</div><div id="directory-empty" data-live-empty hidden><EmptyState title="The library is taking shape." description="No resources to show yet. Articles and useful tools will appear here as they’re published."/></div><p class="quiet" data-live-status role="status"></p><noscript><p>Enable JavaScript to load additional published resources.</p></noscript></div></section><script>import '../../scripts/directory.js'; import '../../scripts/live-content.js';</script></Platform>
+</div><div id="directory-empty" data-live-empty hidden><EmptyState title="The library is taking shape." description="New guides appear here as they’re published. Until then, start with one of these."/><ul class="read-rows">{starts.map(([href, title, copy]) => <li><a href={href}><b>{title}</b><span>{copy}</span></a></li>)}</ul></div><p class="quiet" data-live-status role="status"></p><noscript><p>Enable JavaScript to load additional published resources.</p></noscript></div></section><script>import '../../scripts/directory.js'; import '../../scripts/live-content.js';</script></Platform>
 

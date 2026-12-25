@@ -36,6 +36,6 @@ test('a news story links to its discussion without inventing a thread', () => {
   assert.equal(discussPath('nope'), '');
   const html = newsArticleMarkup({ id, headline: 'A sourced story', summary: 'Short.', category: 'ai-tech', sourceName: 'Example', sourceUrl: 'https://example.com/story', sourcePublishedAt: '2026-11-24T12:00:00.000Z', publishedAt: '2026-11-24T12:00:00.000Z' });
   assert.match(html, new RegExp(`href="/threads/new\\?news=${id}"`));
-  assert.match(html, />Discuss</);
+  assert.match(html, />Discuss it with other makers</);
   assert.equal(html.includes('—'), false);
 });

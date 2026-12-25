@@ -30,8 +30,8 @@ test('homepage HTML carries launches, links and dates for crawlers', () => {
 
 test('fair start hides counts', () => {
   const html = renderHome(template, projects, { now, fair: true });
-  assert.match(html, /dg-vote is-hidden-count[^>]*><svg class="ic dg-vote-caret"[^>]*>[\s\S]*?<\/svg><strong>·<\/strong>/);
-  assert.match(html, /launches rotate hourly/);
+  assert.match(html, /dg-vote is-hidden-count[^>]*><svg class="ic dg-vote-caret"[^>]*>[\s\S]*?<\/svg><strong>–<\/strong>/);
+  assert.match(html, /Launches rotate hourly/);
 });
 
 test('an unrecognised template is returned unchanged', () => {

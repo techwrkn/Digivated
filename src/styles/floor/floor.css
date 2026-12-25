@@ -134,7 +134,7 @@ a.wall-take{display:inline-flex;align-items:center}
 .wall-row .wall-chip{flex:none}
 
 /* Upvote: a quiet arrow that lifts off, then lands filled. */
-.wall-up-wrap{display:inline-flex}
+.wall-up-wrap{position:relative;display:inline-flex}
 .wall-up{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0;border:0;background:none;color:var(--wall-muted);font:600 13.5px/20px var(--wall-sans);font-variant-numeric:tabular-nums;cursor:pointer;transition:color .2s,border-color .2s,background .2s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .wall-up:not(.is-own)::before{content:'';position:absolute;inset:-6px}
 .wall-up svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}

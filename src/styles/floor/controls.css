@@ -30,7 +30,7 @@
 @media(max-width:760px){.wall-page-title{padding:30px 0 20px}.wall-page-title p{font-size:16px}}
 
 /* Sections */
-.wall-section{margin-top:18px;padding:26px;border:1px solid var(--wall-line);border-radius:var(--r-card);background:var(--wall-card)}
+.wall-section{margin-top:56px;padding:26px 0 0;border-top:1px solid var(--wall-line)}
 .wall-section-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .wall-section-head h2,.wall-section h2{margin:0;font-size:19px;letter-spacing:-.025em;line-height:1.25;font-weight:680}
 .wall-section-head p,.wall-note,.wall-section p{margin:6px 0 0;font-size:14px;color:var(--wall-muted);line-height:1.6}
@@ -41,7 +41,7 @@
 .wall-section dl div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;font-size:14px;border-bottom:1px solid var(--wall-hair)}
 .wall-section dl div:last-child{border-bottom:0}
 .wall-section dd{margin:0;font-variant-numeric:tabular-nums}
-@media(max-width:640px){.wall-section{padding:20px 18px}}
+@media(max-width:640px){.wall-section{margin-top:44px;padding-top:22px}}
 
 /* Fields */
 .wall-body input:not([type=radio],[type=checkbox]),.wall-body select,.wall-body textarea{min-width:0;height:44px;padding:0 13px;border:1px solid var(--wall-line-2);border-radius:var(--r-control);background:var(--wall-card);color:var(--wall-ink);font:inherit;font-size:15px;transition:border-color .15s,box-shadow .15s}

@@ -138,7 +138,7 @@ export function newsArticleMarkup(story, related = []) {
     + `<header class="news-article-head">`
     + `<p class="news-kicker">${chips.join('')}</p>`
     + `<h1 id="news-article-title">${escapeHtml(story.headline)}</h1>`
-    + `<p class="news-article-byline"><b>${escapeHtml(sourceName)}</b> ${timeTag(story.sourcePublishedAt, relativeTime(story.sourcePublishedAt)).replace('data-news-time', 'data-news-relative')} <span>${readMinutes(story)} min read</span></p>`
+    + `<p class="news-article-byline"><strong>${escapeHtml(sourceName)}</strong> ${timeTag(story.sourcePublishedAt, relativeTime(story.sourcePublishedAt)).replace('data-news-time', 'data-news-relative')} <span>${readMinutes(story)} min read</span></p>`
     + `</header>`
     + (paragraphs ? `<div class="news-article-body">${paragraphs}${why}</div>` : `<div class="news-article-body"><p>This one is short on our side. The full report is on ${escapeHtml(sourceName)}.</p>${why}</div>`)
     + alsoLine
