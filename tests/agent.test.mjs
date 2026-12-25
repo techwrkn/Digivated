@@ -136,3 +136,16 @@ test('links are found in plain sentences and pages are read carefully', () => {
   assert.equal(page.has_share_image, false);
   for (const tool of TOOLS) assert.equal(tool.schema.additionalProperties, false, tool.name);
 });
+
+test('the Vercel connection stays off until it is switched on, and an Anthropic key wins', async () => {
+  const { connect } = await import('../server/agent.mjs');
+  const headers = { 'x-vercel-oidc-token': 'token' };
+  assert.equal(connect({}, headers).client, null);
+  assert.equal(connect({ ASK_D_AI: 'vercel' }, {}).client, null);
+  const on = connect({ ASK_D_AI: 'vercel' }, headers);
+  assert.equal(on.client.baseURL, 'https://ai-gateway.vercel.sh');
+  assert.equal(on.client.authToken, 'token');
+  assert.equal(on.client.apiKey, null);
+  assert.match(on.model, /^anthropic\//);
+  assert.equal(connect({ ASK_D_AI: 'vercel', ANTHROPIC_API_KEY: 'key' }, headers).model, undefined);
+});

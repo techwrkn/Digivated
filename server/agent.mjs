@@ -17,6 +17,7 @@ import { account, endpoint, inputBody, v2db, V2Error } from './v2-store.mjs';
 
 export const AGENT_DAILY_LIMIT = 40;
 const MODEL = 'claude-opus-5-6';
+const GATEWAY = 'https://ai-gateway.vercel.sh', GATEWAY_MODEL = 'anthropic/claude-opus-5.6';
 const MAX_STEPS = 9;
 const TIME = 100_000;
 
@@ -71,7 +72,7 @@ export async function think(ctx, turns, client) {
   const about = [`Today is ${new Date(ctx.now()).toISOString().slice(0, 10)} UTC.`, ctx.page ? `The maker is on the page ${ctx.page}.` : ''].join(' ');
   messages.at(-1).content = `<context>${about}</context>\n\n${messages.at(-1).content}`;
   const request = {
-    model: ctx.env.ANTHROPIC_MODEL || MODEL, max_tokens: 16000,
+    model: ctx.model || ctx.env.ANTHROPIC_MODEL || MODEL, max_tokens: 16000,
     betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
     thinking: { type: 'adaptive' }, output_config: { effort: 'medium' },
     system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
@@ -271,6 +272,17 @@ export async function answer(ctx, turns, client) {
   return { ai: false, text: await guided(ctx, turns) };
 }
 
+/**
+ * Where the AI comes from. An Anthropic key wins. Otherwise ASK_D_AI=vercel uses Vercel's AI Gateway with the
+ * token Vercel puts on each request, billed to the Vercel team. It is off unless set, because it spends money.
+ */
+export function connect(env, headers = {}) {
+  if (env.ANTHROPIC_API_KEY) return { client: new Anthropic({ apiKey: env.ANTHROPIC_API_KEY }) };
+  const token = headers['x-vercel-oidc-token'];
+  if (env.ASK_D_AI !== 'vercel' || typeof token !== 'string' || !token) return { client: null };
+  return { client: new Anthropic({ apiKey: null, authToken: token, baseURL: GATEWAY }), model: GATEWAY_MODEL };
+}
+
 export function makeAgentHandler(deps = {}) {
   return endpoint('POST', async (req, res) => {
     const input = await (deps.inputBody || inputBody)(req, 120000);
@@ -293,7 +305,8 @@ export function makeAgentHandler(deps = {}) {
       user, env, now, page, emit, redis, db: () => deps.db || v2db(env), readSite: deps.readSite, signal: stop.signal, deadline: now() + TIME,
       pages: new Map(), cache: {}, steps: 0, reads: 0, cards: 0, card(value) { this.cards++; emit({ type: 'card', card: value }); },
     };
-    const client = deps.client === undefined ? env.ANTHROPIC_API_KEY ? new Anthropic({ apiKey: env.ANTHROPIC_API_KEY }) : null : deps.client;
+    const { client, model } = deps.client === undefined ? connect(env, req.headers) : { client: deps.client };
+    ctx.model = model;
     try { emit({ type: 'done', ...await answer(ctx, turns, client) }); }
     catch (error) {
       if (!stop.signal.aborted) {
