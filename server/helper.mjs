@@ -289,8 +289,12 @@ export async function runHelper(input, deps = {}) {
 
 export function makeHelperHandler(deps = {}) {
   return endpoint('POST', async req => {
-    const user = await (deps.account || account)(req);
     const input = await (deps.inputBody || inputBody)(req, 12000);
+    if (input.task === 'inspect-site') {
+      const { inspectSite } = await import('./tool-profile.mjs');
+      return inspectSite(req, input, deps.redis || redisClient());
+    }
+    const user = await (deps.account || account)(req);
     const redis = deps.redis || redisClient();
     const key = `digivated:helper:${new Date().toISOString().slice(0, 10)}:${user.id}`;
     const used = Number(await redis(['INCR', key]));
