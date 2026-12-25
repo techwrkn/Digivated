@@ -146,7 +146,7 @@ test.describe('phone content guards', () => {
   test.use({ viewport: { width: 390, height: 900 } });
   test('tools link every resource category and the full directory', async ({ page }) => {
     await page.goto('/tools', { waitUntil: 'domcontentloaded', timeout: 15000 });
-    expect(await page.locator('.wall-tool-categories a[href^="/tools/"]').count(), '/tools must link its categories').toBeGreaterThan(20);
+    expect(await page.locator('.kit-shelves a[href^="/tools/"]').count(), '/tools must link its categories').toBeGreaterThan(20);
     await page.goto('/tool-directory', { waitUntil: 'domcontentloaded', timeout: 15000 });
     expect(await page.locator('[data-link-item]').count(), '/tool-directory must list its tools').toBeGreaterThan(100);
     await expect(page.locator('.rl-card').first()).toBeVisible({ timeout: 8000 });
