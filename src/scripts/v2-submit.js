@@ -27,6 +27,20 @@ let logoData = null;
 let queue;
 const BOOST_KEY = 'digivated:climb-boost';
 let pending;
+let additional = false;
+function updatePrice(count) {
+  additional = count >= 3;
+  const free = form.querySelector('[value="free"][name=launch]');
+  const paid = form.querySelector('[value="instant"][name=launch]');
+  free.disabled = additional;
+  free.closest('label').style.display = additional ? 'none' : '';
+  if (additional) paid.checked = true;
+  paid.closest('label').querySelector('strong').textContent = additional ? '$5' : '$1';
+  form.querySelector('[data-quota]').textContent = additional
+    ? 'All 3 included spots are in use. Each extra project costs $5 once, including instant launch.'
+    : count + ' of 3 included spots in use. After 3, each extra project costs $5 once.';
+  form.dispatchEvent(new Event('change'));
+}
 // Queue dates are UTC calendar days, shown the same way as the dashboard.
 const day = value => {
   const time = Date.parse(String(value).slice(0, 10) + 'T00:00:00Z');
@@ -59,7 +73,7 @@ function showPlan() {
   plan.hidden = !extra || !instantChoice;
   if (!plan.hidden) {
     plan.replaceChildren(el('b', {}, 'Your spot costs ' + money(100 + extra * 10) + ' in two steps.'),
-      ' Pay $1 to launch now. Then add ' + number(extra) + ' points (' + money(extra * 10) + ') from Your listings below.');
+      ' Pay ' + (additional ? '$5' : '$1') + ' to launch now. Then add ' + number(extra) + ' points (' + money(extra * 10) + ') from Your listings below.');
   }
 }
 
@@ -117,13 +131,14 @@ async function render() {
     access.textContent = 'Could not check your account. Refresh to try again.';
     return;
   }
+  updatePrice(user.listings.length);
   openForm();
-  const listings = Array.isArray(user.listings) ? user.listings : [];
+  const listings = [...(user.pendingProjects || []), ...user.listings];
   document.querySelector('[data-listings-section]').hidden = !listings.length;
   const extra = plannedBoost();
   list.replaceChildren(...listings.map(item => {
-    const instant = el('button', { class: 'dash-wall-manage', type: 'button' }, 'Launch now for $1');
-    instant.addEventListener('click', () => busy(instant, message, () => buy('instant_launch', { listing: item.id })));
+    const instant = el('button', { class: 'dash-wall-manage', type: 'button' }, item.status === 'paused' ? 'Launch for $5' : 'Launch now for $1');
+    instant.addEventListener('click', () => busy(instant, message, () => buy('instant_launch', { listing: item.id, extraProject: item.status === 'paused' })));
     const boost = el('button', { class: 'wall-btn wall-primary', type: 'button' }, 'Add ' + number(extra) + ' points for ' + money(extra * 10));
     boost.addEventListener('click', () => busy(boost, message, async () => {
       try { sessionStorage.removeItem(BOOST_KEY); } catch { /* Ignore. */ }
@@ -132,15 +147,15 @@ async function render() {
     return el('li', { class: 'dash-wall-row' },
       el('span', { class: 'dash-wall-copy' },
         item.status === 'active' ? el('a', { href: '/p/' + item.slug }, item.name) : el('b', {}, item.name),
-        el('small', {}, item.status === 'queued' ? 'Live on ' + day(item.queue_release_date) : 'Live, ' + number(item.total_points) + ' pts')),
-      el('button', { class: 'dash-wall-manage', type: 'button', onclick: () => editListing(item, () => void render()) }, 'Edit'),
-      item.status === 'queued' ? instant : item.status === 'active' && extra ? boost : null);
+        el('small', {}, item.status === 'paused' ? 'Awaiting payment' : item.status === 'queued' ? 'Live on ' + day(item.queue_release_date) : 'Live, ' + number(item.total_points) + ' pts')),
+      item.status === 'paused' ? null : el('button', { class: 'dash-wall-manage', type: 'button', onclick: () => editListing(item, () => void render()) }, 'Edit'),
+      item.status !== 'active' ? instant : item.status === 'active' && extra ? boost : null);
   }));
 }
 
 form.addEventListener('change', () => {
   const choice = new FormData(form).get('launch');
-  roll(label, choice === 'instant' ? 'Launch today for $1' : 'Join the free queue');
+  roll(label, additional ? 'Launch today for $5' : choice === 'instant' ? 'Launch today for $1' : 'Join the free queue');
   showPlan();
   paint();
 });
@@ -215,10 +230,12 @@ form.elements.url.addEventListener('keydown', event => { if (event.key === 'Ente
 // at most 256px first, so the request stays small whatever file is chosen.
 
 function startOver() {
+  pending = null;
   draft.clear();
   form.reset();
+  if (additional) updatePrice(3);
   clearLogo();
-  label.textContent = 'Join the free queue';
+  label.textContent = additional ? 'Launch today for $5' : 'Join the free queue';
   document.querySelector('[data-draft-kept]').hidden = true;
   fillNote.textContent = '';
 }
@@ -282,8 +299,14 @@ form.addEventListener('submit', event => {
       location.assign('/p/' + listing.slug);
       return;
     }
-    if (fields.launch === 'instant') {
-      await buy('instant_launch', { listing: listing.id });
+    if (listing.extra_project && !additional) {
+      pending = null;
+      await render();
+      message.textContent = 'Your free spots filled up. Resume this project for $5 under Your listings.';
+      return;
+    }
+    if (fields.launch === 'instant' || listing.extra_project) {
+      await buy('instant_launch', { listing: listing.id, extraProject: !!listing.extra_project });
       return;
     }
     startOver();

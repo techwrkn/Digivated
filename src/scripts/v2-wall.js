@@ -124,7 +124,7 @@ function renderCalculator() {
     foot.replaceChildren(boost
       ? '$1 launch plus ' + number(boost) + ' points for ' + price(boost * 10) + '. '
       : '',
-      el('b', { class: 'wall-c-free' }, 'Free'), ' listing is always available.');
+      el('b', { class: 'wall-c-free' }, 'Free'), ' queue for 3 projects. Then $5 each.');
   } else {
     roll(cta, 'Join free queue');
     summary.textContent = '30 days on The Floor with a nofollow link.';
