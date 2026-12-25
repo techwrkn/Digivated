@@ -219,13 +219,13 @@ export function makeCreatorProfileHandler(deps={}){
      .sort((a,b)=>a.name.localeCompare(b.name)).slice(0,100);
     return send(200,{people,total:members.length});
    }
+   if(req.method==='GET'&&url.searchParams.get('action')==='handle'){
     const handle=normalizeHandle(url.searchParams.get('h'));
     const viewer=req.headers.authorization?await(deps.verifyAccount||verifiedAccount)(req,env,deps.fetcher||fetch).catch(()=>null):null;
     const problem=accountHandleProblem(handle,viewer);
     if(problem)return send(200,{handle,available:false,reason:problem});
     const owner=await handleOwner(redis,handle);
     if(!owner)return send(200,{handle,available:true});
-    return viewer?.id===owner?send(200,{handle,available:true,mine:true}):send(200,{handle,available:false,reason:'That handle is taken.'});
     return viewer?.id===owner?send(200,{handle,available:true,mine:true}):send(200,{handle,available:false,reason:'That handle is taken.'});
    }
    if(req.method==='GET'&&url.searchParams.get('id')){
