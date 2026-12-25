@@ -7,10 +7,9 @@ const metrics = [
 ---
 <div class="wall-totals" data-pulse>
   <p class="wall-live wall-live-hero metric" data-wall-live hidden>
-    <svg viewBox="0 0 28 28" aria-hidden="true" class="signal">
-      <circle cx="14" cy="14" r="3.25" fill="currentColor" stroke="none"/>
-      <path d="M8.8 8.8a7.35 7.35 0 0 0 0 10.4m10.4 0a7.35 7.35 0 0 0 0-10.4"/>
-      <path d="M5.7 5.7a11.74 11.74 0 0 0 0 16.6m16.6 0a11.74 11.74 0 0 0 0-16.6"/>
+    <svg viewBox="0 0 24 24" aria-hidden="true" class="signal">
+      <path opacity=".46" d="M15.7 4.2a3.8 3.8 0 1 1 0 7.6 3.8 3.8 0 0 1 0-7.6ZM15.7 13c4.1 0 7.1 2.3 7.1 5 0 1.3-1.1 2-3 2H12v-6.3c1-.5 2.3-.7 3.7-.7Z"/>
+      <path d="M9 2.5a4.4 4.4 0 1 1 0 8.8 4.4 4.4 0 0 1 0-8.8ZM9 12.8c4.4 0 8 2.5 8 5.6 0 2.3-2.8 3.1-8 3.1s-8-.8-8-3.1c0-3.1 3.6-5.6 8-5.6Z"/>
     </svg>
     <b data-site-online>0</b>
     <span class="caption">active now</span>
@@ -21,19 +20,19 @@ const metrics = [
       <div class="metric" data-symbol={key} style={`--order:${i+1}`}>
         <dt class="caption">{label}</dt>
         <dd>
-          <svg viewBox="0 0 28 28" aria-hidden="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
             {key === 'products' && <>
-              <path d="m3 19 11 6 11-6" opacity=".45"/>
-              <path d="m3 14 11 6 11-6" opacity=".75"/>
-              <path d="M3 9 14 3l11 6-11 6Z" fill="currentColor" fill-opacity=".14"/>
+              <path opacity=".46" d="M2 8.1 11.2 13v9L4 18.2a3.7 3.7 0 0 1-2-3.3Z"/>
+              <path d="M22 8.1 12.8 13v9l7.2-3.8a3.7 3.7 0 0 0 2-3.3Z"/>
+              <path d="M2.6 6.6 10 2.7a4.3 4.3 0 0 1 4 0l7.4 3.9-9.4 5Z"/>
             </>}
             {key === 'clicks' && <>
-              <path d="M8 3v3M3 8h3m-2-4 2 2m8-3-2 3M3 14l3-2" opacity=".75"/>
-              <path d="m9 9 16 6-7 3-3 7Z" fill="currentColor" fill-opacity=".14"/>
+              <path opacity=".46" fill-rule="evenodd" d="M10 1a9 9 0 1 0 0 18 9 9 0 1 0 0-18Zm0 2.3a6.7 6.7 0 1 1 0 13.4 6.7 6.7 0 1 1 0-13.4Zm0 2a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 1 0 0-9.4Z"/>
+              <path d="M9 10.7C8.6 9.4 9.5 8.6 10.8 9l11 4.2c1.1.4 1.1 1.7 0 2.1l-3.5 1.2 3.4 3.4a1.4 1.4 0 0 1-2 2l-3.4-3.4-1.1 3.4c-.4 1.2-1.8 1.1-2.2 0Z"/>
             </>}
             {key === 'points' && <>
-              <path d="m6 20 8-5 8 5v4l-8-5-8 5Z" fill="currentColor" stroke="none" opacity=".46"/>
-              <path d="m6 10 8-5 8 5v5l-8-5-8 5Z" fill="currentColor" fill-opacity=".15"/>
+              <path opacity=".46" d="M18 1.4c.3-.7 1.2-.7 1.4 0 .8 2.6 1.2 3.1 3.8 3.8.7.2.7 1.2 0 1.4-2.6.8-3 1.2-3.8 3.8-.2.7-1.1.7-1.4 0-.7-2.6-1.2-3-3.7-3.8-.8-.2-.8-1.2 0-1.4C16.8 4.5 17.3 4 18 1.4Z"/>
+              <path d="M8.8 4.8c.3-1.2 2-1.2 2.3 0 1.4 5.3 2.3 6.2 7.5 7.6 1.2.3 1.2 1.9 0 2.2-5.2 1.4-6.1 2.3-7.5 7.5-.3 1.2-2 1.2-2.3 0-1.3-5.2-2.3-6.1-7.5-7.5-1.2-.3-1.2-1.9 0-2.2 5.2-1.4 6.2-2.3 7.5-7.6Z"/>
             </>}
           </svg>
           <span data-pulse-stat={key}>—</span>
@@ -49,7 +48,7 @@ const metrics = [
     display:flex;
     align-items:center;
     padding:19px 2%;
-    min-height:112px;
+    min-height:108px;
     border-top:1px solid var(--wall-line);
     background:linear-gradient(180deg,var(--wall-soft-0),var(--wall-bg));
     color:var(--wall-muted);
@@ -64,7 +63,7 @@ const metrics = [
     grid-template-areas:"symbol value" "symbol caption";
     align-items:center;
     justify-content:center;
-    gap:3px 14px;
+    gap:3px 12px;
     margin:0;
   }
   .metric + .metric::before,.wall-live-hero:not([hidden]) + dl .metric:first-child::before {
@@ -73,8 +72,8 @@ const metrics = [
   }
   dd { display:contents }
   svg {
-    grid-area:symbol; width:29px; height:29px; fill:none; stroke:currentColor;
-    stroke-width:1.85; stroke-linejoin:round; stroke-linecap:round; color:var(--wall-accent);
+    grid-area:symbol; width:26px; height:26px; fill:currentColor;
+    color:var(--wall-ink-2);
   }
   .signal { color:var(--wall-ok) }
   .metric [data-site-online], [data-pulse-stat] {
@@ -88,13 +87,16 @@ const metrics = [
       grid-template-columns:minmax(0,1fr); grid-template-areas:"symbol" "value" "caption";
       justify-items:center; row-gap:4px;
     }
-    svg { width:22px; height:22px; margin-bottom:3px }
+    svg { width:21px; height:21px; margin-bottom:4px }
     .metric [data-site-online], [data-pulse-stat] { font-size:clamp(19px,6cqi,24px) }
     .caption { font-size:clamp(11px,3.1cqi,13px); text-align:center }
   }
   @container (max-width:420px) {
     .wall-totals:has(.wide) :is([data-site-online], [data-pulse-stat]) { font-size:clamp(14px,4.6cqi,19px) }
     .metric { grid-template-rows:25px clamp(22px,6.7cqi,27px) auto }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .wall-totals, .wall-totals :global(*), .metric::before { transition:none!important; animation:none!important }
   }
   @media (prefers-reduced-motion:no-preference) {
     .metric:has(:global(.roll)) svg path {
@@ -123,11 +125,11 @@ const metrics = [
       60% { transform:translateY(-2px) }
     }
     .metric { animation:metric-enter .46s var(--ease) calc(var(--order) * 65ms) backwards }
-    .signal path { transform-origin:center; animation:broadcast 3.4s ease-out infinite }
-    .signal path:last-child { animation-delay:.22s }
+    .signal path:first-child { transform-origin:center; animation:broadcast 3.4s ease-out infinite }
+
     @keyframes broadcast {
-      0%,45%,100% { opacity:.6; transform:scale(1) }
-      12% { opacity:1; transform:scale(1.055) }
+      0%,45%,100% { opacity:.46; transform:scale(1) }
+      12% { opacity:.76; transform:scale(1.08) }
     }
     @keyframes metric-enter {
       from { opacity:0; transform:translateY(6px) }
