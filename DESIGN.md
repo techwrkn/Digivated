@@ -165,3 +165,15 @@ Owner direction: make the homepage art and icons as calm, sleek and polished as 
 ## Duotone main menu — December 23, 2026
 
 The Floor's main menu (`WallNav.astro`) uses `DuoIcon`: the site's line icon over one soft tone (20%) of the same colour, drawn in `src/lib/duo-icons.mjs`. Icons follow their label: grey at rest, ink on hover and on the current page. The wallet button shows only the balance beside the full desktop menu; the top-up packs are in the wallet window it opens.
+
+## Embed badges — December 24, 2026
+
+The owner asked for creative but minimal badges and approved three, plus the plain text link. They have no box or background, so each works on any site.
+
+- **Rank:** the D of the Digivated wordmark is a solid shape holding the product's live rank. The number rolls up to it every six seconds.
+- **Eyes:** the same wordmark with two small eyes in the D, looking up. For makers who don't want to show a number.
+- **Climb:** "#5 on Digivated" inside one line that leaves the pill and becomes an arrow, like the logo's.
+
+`server/floor-badges.mjs` draws them and writes the embed code; `server/floor-badge-art.mjs` holds the outlined letters, so no font loads on someone else's site. The image address is `/badge/<slug>.svg?style=rank|eyes|climb`, with `-dark` (for dark sites) and `-still` (no motion) added to the style. Installed badges use these addresses, so keep them working. Motion stops under reduced motion. If a rank can't be read, Rank shows the eyes and Climb says "Find us on Digivated".
+
+`FloorBadgePicker.astro` is the one picker, on `/badges` and in the badge box on a maker's product page. Older `?theme=` badges and links to `/projects/listing/<id>` keep their artwork and still count.

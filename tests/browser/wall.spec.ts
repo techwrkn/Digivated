@@ -200,3 +200,35 @@ test('the header wordmark keeps its capital D', async ({ page }) => {
   expect(box && box.width).toBeGreaterThan(100);
   await expect(page.locator('svg.logo').first()).toHaveAttribute('aria-label', 'Digivated');
 });
+
+test('a maker picks a badge for their own product and copies it', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base });
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const product = { ...listings[4], rank: 12, slug: 'zipora', owned: true, description: 'An indie tool', badge_active: false, badge_url: null, outbound_clicks: 0 };
+  await mockWall(page);
+  await page.route('**/api/wall?view=product*', route => route.fulfill({ json: { product, reviews: [] } }));
+  await page.goto(base + '/wall-product?slug=zipora');
+  const picker = page.locator('[data-floor-badges]');
+  const code = picker.locator('[data-badge-code]');
+  await expect(code).toHaveText('<a href="https://digivated.com/p/zipora"><img src="https://digivated.com/badge/zipora.svg?style=rank" alt="Find us on Digivated" height="30"></a>');
+  await expect(picker.locator('[data-badge-stage=rank] img')).toHaveAttribute('src', /%2312%20on%20Digivated/);
+  // Every preview is a real image that draws at the size it will have on a maker's site.
+  for (const [style, height] of [['rank', 30], ['eyes', 30], ['climb', 46]] as const) {
+    expect(await picker.locator(`[data-badge-stage=${style}] img`).evaluate((img: HTMLImageElement) => [img.complete, img.naturalHeight, img.clientHeight])).toEqual([true, height, height]);
+  }
+  await picker.getByRole('radio', { name: /Climb/ }).check();
+  await picker.getByLabel('My site is dark').check();
+  await picker.getByLabel('Keep it still').check();
+  await expect(code).toContainText('/badge/zipora.svg?style=climb-dark-still"');
+  await expect(picker.locator('[data-badge-stage=climb] img')).not.toHaveAttribute('src', /keyframes/);
+  await picker.getByRole('button', { name: 'Copy HTML' }).click();
+  await expect(picker.getByRole('status')).toContainText('Copied');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await code.textContent());
+  await picker.getByRole('radio', { name: /Text/ }).check();
+  await expect(code).toHaveText('<a href="https://digivated.com/p/zipora">Find us on Digivated</a>');
+  await expect(picker.getByLabel('My site is dark')).toBeDisabled();
+  expect(await sideways(page)).toBeLessThanOrEqual(0);
+  expect(errors).toEqual([]);
+});

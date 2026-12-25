@@ -1,5 +1,6 @@
 ---
 import Wall from '../layouts/Wall.astro';
+import FloorBadgePicker from '../components/FloorBadgePicker.astro';
 ---
 <Wall title="Product" description="A product on The Floor, the indie leaderboard." noindex>
   <div data-product>
@@ -25,9 +26,8 @@ import Wall from '../layouts/Wall.astro';
       </section>
       <section class="wall-section" data-badge-section hidden>
         <div class="wall-section-head"><h2>HTML badge</h2><span class="wall-chip">+30 points</span></div>
-        <p>Place this link on your product site, then verify the page where it appears.</p>
-        <textarea rows="3" data-badge-code readonly aria-label="HTML badge snippet"></textarea>
-        <button type="button" class="wall-btn" data-copy-badge>Copy HTML</button>
+        <p>Pick a badge, place it on your product site, then verify the page where it appears.</p>
+        <FloorBadgePicker/>
         <form class="wall-form" data-badge-form><label>Badge page URL<input name="url" required type="url" placeholder="https://yourproduct.com"/></label><button class="wall-btn wall-primary" type="submit">Verify badge</button><p data-badge-message role="status"></p></form>
       </section>
     </div>

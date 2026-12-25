@@ -1,6 +1,7 @@
 import { presentScore } from './v2-score-motion.js';
 import { upvoteButton } from './v2-upvote.js';
 import { api, busy, copyField, el, icon, number } from './v2-common.js';
+import { showBadgesFor } from './floor-badge-picker.js';
 
 const get = selector => document.querySelector(selector);
 const slug = new URLSearchParams(location.search).get('slug') || location.pathname.split('/').filter(Boolean).at(-1);
@@ -94,7 +95,7 @@ async function render() {
     presentScore(item);
     get('[data-referral]').value = location.origin + '/api/ref/' + item.slug;
     get('[data-badge-section]').hidden = !item.owned;
-    get('[data-badge-code]').value = '<a href="https://digivated.com/p/' + item.slug + '">Find us on Digivated</a>';
+    if (item.owned) showBadgesFor(get('[data-floor-badges]'), item);
     badgeForm.elements.url.value = item.badge_url || item.url;
     get('[data-badge-message]').textContent = item.badge_active ? 'Verified · +30 points active' : 'Waiting for verification';
     reviewForm.hidden = item.owned;
@@ -124,5 +125,4 @@ badgeForm.addEventListener('submit', event => {
   });
 });
 get('[data-copy-referral]').addEventListener('click', event => copyField(get('[data-referral]'), event.currentTarget, 'Copy link'));
-get('[data-copy-badge]').addEventListener('click', event => copyField(get('[data-badge-code]'), event.currentTarget, 'Copy HTML'));
 void render();
