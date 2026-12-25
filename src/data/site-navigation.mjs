@@ -3,7 +3,6 @@
 export const primaryLinks = [
   ['/', 'The Floor', 'launches'],
   ['/daily', 'Daily Archive', 'calendar'],
-  ['/threads', 'Threads', 'threads'],
   ['/news', 'News', 'news'],
   ['/community', 'Community', 'community'],
   ['/tools', 'Tools', 'tools'],
@@ -28,7 +27,7 @@ export const dashboardSections = [
 ];
 export function isNavigationCurrent(path, href) {
   return !href.includes('?') && (
-    path === href || (href !== '/' && path.startsWith(href + '/')) ||
+    path === href || (href === '/community' && path.startsWith('/threads')) || (href !== '/' && path.startsWith(href + '/')) ||
     (href === '/tools' && (path.startsWith('/tools/') || path.startsWith('/resources/'))) ||
     (href === '/pricing' && ['/membership', '/products', '/promote', '/founding-members', '/checkout/success', '/checkout/canceled'].includes(path))
   );

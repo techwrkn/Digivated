@@ -57,6 +57,7 @@ jobs:
         run: >-
           npx playwright test
           tests/browser/community-paused.spec.ts
+          tests/browser/community-hub.spec.ts
           tests/browser/creator-seo.spec.ts
           tests/browser/creators-experience.spec.ts
           tests/browser/free-launch-guide.spec.ts

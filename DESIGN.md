@@ -196,3 +196,13 @@ The owner sent a new logo and asked for the whole site to feel like one calm app
 - **Dashboard:** `/dashboard` is `src/scripts/desk.js` (every product once, with who is just ahead), `desk-analytics.js` (one chart) and `src/styles/pages/desk.css`.
 - **Drafts:** the listing, profile, thread and review forms keep what you typed on the device until it is sent.
 - **Preview deployments:** a preview shows the live site's public data and refuses every write (`server/preview-mirror.mjs`). Production never takes that path.
+
+## Community, one place — December 25, 2026
+
+The owner found the member list bare and half empty, and asked for one clean, engaging place that joins Community and Threads. This replaces the crowd, the member table and the Threads list page.
+
+- **Two views, one line:** Feed and Makers, with one filter. `src/scripts/community.js` runs the page, `community-people.js` draws people, `src/lib/community-feed.mjs` holds the rules and has unit tests.
+- **Feed:** posts are threads. One box posts in place; its first line becomes the title. A post outranks launches for a week, and longer while people answer. Launches come from The Floor. A day with five or more keeps its two strongest and puts the rest on one shelf. Every few items, one maker who said what they are looking for.
+- **Nobody is a blank row:** a maker without a profile is introduced by their product. A member with neither is counted, and found by name in a search.
+- **Someone to meet:** one maker at a time, in an order that changes once a day. Beside the feed on a wide screen, inside it on a phone.
+- **Nothing is invented:** every item is a real post, a real launch, or something a maker says on their own profile.

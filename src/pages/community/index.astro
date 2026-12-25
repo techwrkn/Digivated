@@ -1,51 +1,75 @@
 ---
 import Platform from '../../layouts/Platform.astro';
 import PageHead from '../../components/PageHead.astro';
+import Rocket from '../../components/Rocket.astro';
 import UiIcon from '../../components/UiIcon.astro';
 import { REASONS } from '../../lib/reasons.mjs';
-import { starterPath } from '../../lib/threads-ui.mjs';
-const topics = [
-  ['show', 'Show your build'],
-  ['feedback', 'Ask for feedback'],
-  ['introductions', 'Introduce yourself'],
-  ['general', 'Talk about anything else'],
-];
+import { forums, THREAD_BODY_MAX } from '../../data/forums.mjs';
+// The words under the box. A post without one goes to General.
+const kinds = [['show', 'Show a build'], ['feedback', 'Get feedback'], ['introductions', 'Say hi']];
 ---
-<Platform width="wide" showBreadcrumb={false} title="Community of indie makers" description="Meet independent makers and curious early adopters. Find people for feedback, testing, partnerships and new work, and write to them directly on Digivated.">
-  <section class="people" data-people>
-    <PageHead title="Community">Meet the people behind the products, and give them a reason to write back.<a slot="actions" class="wall-btn wall-primary people-intro" href={starterPath('intro-hello')}>Introduce yourself</a></PageHead>
-    <div class="crowd">
-      <label class="ask-line"><span>I want to</span> <span class="ask-pick"><select data-people-reason aria-label="I want to">
+<Platform rail={false} width="wide" showBreadcrumb={false} title="Community of indie makers" description="See what independent makers are launching, ask for feedback, and meet the people behind the products. Reading is open to everyone.">
+  <div class="talk hub" data-hub data-view="feed">
+    <PageHead title="Community">Talk with the people behind the products.<label slot="actions" class="talk-search hub-search"><UiIcon name="search" size={17}/><span class="sr-only">Search Community</span><input type="search" data-hub-search placeholder="Search" maxlength="80" autocomplete="off"/></label></PageHead>
+
+    <div class="hub-bar">
+      <nav class="talk-topics hub-views" aria-label="Views">
+        <a href="/community" data-hub-tab="feed" aria-current="page">Feed</a>
+        <a href="/community?view=makers" data-hub-tab="makers">Makers<sup data-hub-count></sup></a>
+      </nav>
+      <div class="hub-pick" data-hub-show><select data-hub-topic aria-label="Show">
+        <option value="">Everything</option>
+        <option value="following">People you follow</option>
+        <option value="launches">New launches</option>
+        {forums.map(forum => <option value={forum.slug}>{forum.name}</option>)}
+      </select></div>
+    </div>
+
+    <div class="hub-grid" data-hub-panel="feed">
+      <section class="hub-main" aria-label="Feed">
+        <form class="post-box" data-post novalidate>
+          <span class="talk-face" data-post-face aria-hidden="true"><Rocket/></span>
+          <div class="post-fields">
+            <label class="sr-only" for="post-text">Write a post</label>
+            <textarea id="post-text" name="text" rows="1" maxlength={THREAD_BODY_MAX} placeholder="What are you working on?"></textarea>
+            <label class="talk-field" data-post-name hidden><span>Display name (shown with your posts)</span><input name="displayName" maxlength="40" autocomplete="nickname"/></label>
+            <input class="sr-only" name="company" tabindex="-1" autocomplete="off" aria-hidden="true"/>
+            <div class="post-foot">
+              <div class="post-kinds" role="group" aria-label="What kind of post">{kinds.map(([slug, label]) => <button type="button" data-post-kind={slug} aria-pressed="false">{label}</button>)}</div>
+              <input type="hidden" name="forum" value=""/>
+              <i data-post-meter></i>
+              <button class="wall-btn wall-primary" type="submit">Post</button>
+            </div>
+            <p class="talk-status" data-post-status role="status"></p>
+          </div>
+        </form>
+        <p class="talk-status" data-feed-status role="status" hidden></p>
+        <div class="talk-wait" data-feed-wait aria-hidden="true">{[0, 1, 2, 3].map(() => <div><i></i><span><b></b><b></b><b></b></span></div>)}</div>
+        <ol class="talk-list" data-feed aria-label="Posts and launches"></ol>
+        <button type="button" class="wall-btn talk-more" data-feed-more hidden>Show more</button>
+      </section>
+      <aside class="hub-side">
+        <section class="meet" data-meet hidden aria-label="Someone to meet"></section>
+        <section class="corner" data-corner>
+          <h2>Get found by the right people</h2>
+          <p>Makers who share these three come up first.</p>
+          <ul data-corner-steps><li>A photo</li><li>What you are looking for</li><li>A way to reach you</li></ul>
+          <a href="/dashboard?tab=profile">Set up your profile</a>
+        </section>
+      </aside>
+    </div>
+
+    <section class="hub-makers" data-hub-panel="makers" aria-label="Makers" hidden>
+      <label class="ask-line"><span>I want to</span> <span class="ask-pick"><select data-makers-reason aria-label="I want to">
         <option value="all">meet everyone</option>
         {REASONS.map(reason => <option value={reason.id}>{reason.to}</option>)}
         <option value="browser">find early adopters</option>
       </select></span></label>
-      <p class="crowd-count"><span data-people-count></span><span data-people-floor hidden></span></p>
-      <div class="crowd-row" data-people-faces aria-hidden="true">{Array.from({ length: 12 }, (_, n) => <span class="crowd-face" style={`--n:${n}`}></span>)}</div>
-    </div>
-    <div class="people-bar">
-      <label class="people-search"><UiIcon name="search" size={18}/><span class="sr-only">Search members</span><input type="search" data-people-search placeholder="Search by name or what they build" maxlength="100" autocomplete="off"/></label>
-      <label class="people-sort"><span class="sr-only">Sort members</span><select data-people-sort><option value="active">Active makers first</option><option value="new">Newest first</option><option value="name">Name, A to Z</option></select></label>
-    </div>
-    <p class="people-status" data-people-status role="status" aria-live="polite">Loading members…</p>
-    <ul class="people-list" data-people-list aria-label="Community members"></ul>
-    <section class="people-brief" data-people-brief hidden>
-      <h2>Just joined</h2>
-      <ul></ul>
+      <p class="talk-status" data-makers-status role="status" aria-live="polite">Loading makers…</p>
+      <ul class="mk-grid" data-makers aria-label="Makers"></ul>
+      <button type="button" class="wall-btn talk-more" data-makers-more hidden>Show more makers</button>
+      <p class="mk-rest" data-makers-rest hidden></p>
     </section>
-    <div class="people-end"><button type="button" class="wall-btn" data-people-more hidden>Show more members</button><button type="button" class="wall-btn" data-people-reset hidden>Clear filters</button></div>
-    <div class="people-foot">
-      <section class="people-mine" data-people-mine>
-        <h2>Give people a reason to write to you</h2>
-        <p>Say what you are looking for and where to reach you. This page sorts makers by it.</p>
-        <a class="wall-btn" href="/dashboard?tab=profile">Set up your profile</a>
-      </section>
-      <section class="people-talk">
-        <h2>Or talk in the open</h2>
-        <ul class="people-latest" data-people-latest hidden></ul>
-        <nav class="people-topics" aria-label="Topics">{topics.map(([slug, label]) => <a href={'/threads?forum=' + slug}>{label}<UiIcon name="arrow" size={15}/></a>)}</nav>
-      </section>
-    </div>
-  </section>
-  <script>import '../../scripts/people.js';</script>
+  </div>
+  <script>import '../../scripts/community.js';</script>
 </Platform>

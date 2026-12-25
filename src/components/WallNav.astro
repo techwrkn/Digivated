@@ -9,7 +9,6 @@ const { section = '' } = Astro.props;
 const links = [
   ['wall', '/', 'The Floor', 'trophy'],
   ['archive', '/daily', 'Daily', 'calendar'],
-  ['threads', '/threads', 'Threads', 'threads'],
   ['community', '/community', 'Community', 'community'],
   ['news', '/news', 'News', 'news'],
   ['tools', '/tools', 'Tools', 'tools'],
@@ -56,9 +55,9 @@ const dock = key => links.find(link => link[0] === key);
   </div>
 </header>
 <nav class="wall-dock" aria-label="Quick navigation">
-  {['wall', 'threads'].map(dock).map(([key, href, label, icon]) => <a href={href} aria-current={section === key ? 'page' : undefined}><DuoIcon name={icon} size={22}/>{label.replace('The ', '')}</a>)}
+  {['wall', 'community'].map(dock).map(([key, href, label, icon]) => <a href={href} aria-current={section === key ? 'page' : undefined}><DuoIcon name={icon} size={22}/>{label.replace('The ', '')}</a>)}
   <a class="wall-dock-go" href="/submit" aria-label="Launch a product"><span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span></a>
-  {['news', 'community'].map(dock).map(([key, href, label, icon]) => <a href={href} aria-current={section === key ? 'page' : undefined}><DuoIcon name={icon} size={22}/>{label}</a>)}
+  {['news', 'tools'].map(dock).map(([key, href, label, icon]) => <a href={href} aria-current={section === key ? 'page' : undefined}><DuoIcon name={icon} size={22}/>{label}</a>)}
 </nav>
 <dialog class="wall-dialog" id="wall-wallet" aria-labelledby="wall-wallet-title">
   <div class="wall-dialog-head"><h2 id="wall-wallet-title">Prepaid wallet</h2><form method="dialog"><button class="wall-close" aria-label="Close wallet">×</button></form></div>

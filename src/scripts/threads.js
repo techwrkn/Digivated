@@ -1,7 +1,8 @@
-// Threads: the list, one thread, and writing a new one.
+// Threads: one thread, and writing a new one. The list is the Community feed (community.js).
 import { humanError } from '../lib/human-error.mjs';
-import { forumBySlug, forums, starterById, starters, THREAD_TITLE_MAX } from '../data/forums.mjs';
-import { discussPath, launchFromToday, starterPath, storyFromToday } from '../lib/threads-ui.mjs';
+import { forumBySlug, forums, starterById, THREAD_TITLE_MAX } from '../data/forums.mjs';
+import { titleRepeats } from '../lib/community-feed.mjs';
+import { discussPath } from '../lib/threads-ui.mjs';
 import { takeDraft } from './helper.js';
 import { api, avatar, mountDiscussion, personName, session, signInPrompt, timeAgo } from './discussion.js';
 import { act, grow, meter, paintVote, shareLink } from './talk.js';
@@ -17,13 +18,6 @@ const setSkeleton = (on, selector = '[data-forum-skeleton]') => { const node = $
 const kindLabel = { ask: 'Ask DG', show: 'Show DG' };
 const replies = count => count === 1 ? '1 reply' : `${count} replies`;
 const when = date => { const time = el('time', timeAgo(date)); time.dateTime = date; time.title = new Date(date).toLocaleString(); return time; };
-
-function paintCounts(counts = {}) {
-  document.querySelectorAll('[data-forum-count]').forEach(node => {
-    const count = Number(counts[node.dataset.forumCount]);
-    node.textContent = Number.isInteger(count) && count > 0 ? String(count) : '';
-  });
-}
 
 function voteButton(thread) {
   const button = act('upvote'), what = `“${thread.title}”`;
@@ -93,160 +87,6 @@ async function showMe() {
   return profile || null;
 }
 
-/* ---------- List ---------- */
-function row(thread, index = 0) {
-  const li = el('li', null, 'talk-item is-thread');
-  li.style.setProperty('--i', String(Math.min(index, 8)));
-  const rail = el('div', null, 'talk-rail'); rail.append(avatar(thread.author, 44));
-  const body = el('div', null, 'talk-item-body');
-  const who = el('p', null, 'talk-who');
-  who.append(personName(thread.author, 'span'), when(thread.createdAt));
-  if (forumBySlug[thread.forum]) who.append(link(`/threads?forum=${thread.forum}`, forumBySlug[thread.forum].name, 'talk-topic'));
-  const title = el('h2'); title.append(link(`/threads/${thread.slug}`, thread.title));
-  if (kindLabel[thread.kind]) title.prepend(el('span', kindLabel[thread.kind] + ' ', 'talk-kind'));
-  const answer = act('reply', { tag: 'a', label: replies(thread.comments), text: thread.comments ? String(thread.comments) : '' });
-  answer.href = `/threads/${thread.slug}#replies`;
-  const bar = el('div', null, 'talk-bar'); bar.append(answer, voteButton(thread), shareButton(thread));
-  body.append(...(thread.pinned ? [el('p', 'Pinned', 'talk-pin')] : []), who, title, el('p', thread.excerpt, 'talk-text'), bar);
-  li.append(rail, body);
-  return li;
-}
-
-function replyRow(c, index) {
-  const li = el('li', null, 'talk-item is-thread');
-  li.style.setProperty('--i', String(Math.min(index, 8)));
-  const rail = el('div', null, 'talk-rail'); rail.append(avatar(c.author, 44));
-  const body = el('div', null, 'talk-item-body'), who = el('p', null, 'talk-who'), on = el('p', null, 'talk-about');
-  who.append(personName(c.author, 'span'), when(c.date));
-  on.append(c.subject.type === 'project' ? 'On the product ' : 'In ', link(c.subject.href, c.subject.title));
-  body.append(who, on, link(c.subject.href, c.body, 'talk-text'));
-  li.append(rail, body);
-  return li;
-}
-
-function showStarters(box, busy) {
-  box.hidden = false;
-  box.replaceChildren(el('h2', busy ? 'Start a conversation' : 'Be the first to post'), ...starters.slice(0,3).map(starter => {
-    const node = link(starterPath(starter.id), null, 'talk-starter');
-    node.title = starter.detail;
-    node.append(el('span', starter.label + ' ↗'), el('small', starter.detail));
-    return node;
-  }));
-}
-
-function showToday(box, hot) {
-  const paint = items => {
-    box.hidden = !items.length;
-    box.replaceChildren(el('h2', 'Today on Digivated'), ...items.map(item => { const node = link(item.href, null, 'talk-today'); node.append(el('small', item.kicker), el('span', item.title)); return node; }));
-  };
-  const read = path => fetch(path, { cache: 'no-store', signal: AbortSignal.timeout(12000) }).then(response => response.ok ? response.json() : null).catch(() => null);
-  const bits = hot?.title && hot.slug ? [{ kicker: 'Hottest thread', title: hot.title, href: `/threads/${hot.slug}` }] : [];
-  paint(bits);
-  Promise.all([read('/api/news'), read('/api/launches?view=upcoming')]).then(([news, launches]) => {
-    const story = storyFromToday(news?.items), launch = launchFromToday(launches?.items);
-    paint([...(story ? [{ kicker: 'News', title: story.headline, href: `/news/${story.id}` }] : []), ...(launch ? [{ kicker: 'Launching', title: launch.name, href: '/#launching-next' }] : []), ...bits]);
-  }).catch(() => {});
-}
-
-async function listPage() {
-  const params = new URLSearchParams(location.search);
-  const recent = params.get('view') === 'recent';
-  const forum = forumBySlug[params.get('forum')] ? params.get('forum') : '';
-  const query = (params.get('q') || '').slice(0, 80);
-  let sort = ['trending', 'new', 'top'].includes(params.get('sort')) ? params.get('sort') : 'trending';
-  let offset = 0, version = 0, loadedOnce = false;
-  const list = $('[data-thread-list]'), status = $('[data-forum-status]'), more = $('[data-forum-more]'), empty = $('[data-forum-empty]'), main = $('.talk-main');
-  const spark = $('[data-spark]');
-  spark.hidden = Boolean(query || recent || forum);
-  let promptIndex = Math.floor(Date.now() / 86400000) % starters.length;
-  function showPrompt() {
-    const prompt = starters[promptIndex];
-    $('[data-spark-kind]').textContent = prompt.label;
-    $('[data-spark-title]').textContent = prompt.title;
-    $('[data-spark-link]').href = starterPath(prompt.id);
-  }
-  $('[data-spark-next]').onclick = () => {
-    promptIndex = (promptIndex + 1) % starters.length;
-    showPrompt();
-  };
-  showPrompt();
-  const active = recent ? 'recent' : forum || (query ? '' : 'home');
-  for (const item of document.querySelectorAll('[data-forum-link]')) {
-    if (item.dataset.forumLink !== active) { item.removeAttribute('aria-current'); continue; }
-    item.setAttribute('aria-current', 'page');
-    const nav = item.parentElement;
-    nav.scrollLeft = item.offsetLeft - nav.clientWidth / 2 + item.offsetWidth / 2;
-  }
-  $('#talk-search').value = query;
-  const info = forum ? forumBySlug[forum] : null;
-  const heading = recent ? 'Latest replies' : query ? `Search: “${query}”` : info ? info.name : 'Threads';
-  $('[data-forum-title]').textContent = heading;
-  if (recent) $('[data-forum-description]').textContent = 'The newest answers on threads and product pages.';
-  else if (info) $('[data-forum-description]').textContent = info.description;
-  if (info) { $('[data-open-forum]').value = forum; $('[data-open-title]').placeholder = info.titleHint; }
-  document.title = `${query ? 'Threads' : heading} | Digivated`;
-  showMe().catch(() => {});
-
-  if (recent) {
-    $('[data-forum-toolbar]').hidden = true;
-    try {
-      const data = await api('/api/threads?view=recent');
-      setSkeleton(false);
-      paintCounts(data.counts);
-      const comments = data.comments || [];
-      status.textContent = 'No replies yet.'; status.hidden = !!comments.length;
-      list.replaceChildren(...comments.map(replyRow));
-    } catch (error) { setSkeleton(false); status.textContent = humanError(error); status.append(' ', retryButton(() => location.reload())); }
-    return;
-  }
-
-  const sortButtons = [...document.querySelectorAll('[data-sort]')];
-  const syncSort = () => sortButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sort === sort)));
-  syncSort();
-  sortButtons.forEach(b => b.addEventListener('click', () => {
-    if (sort === b.dataset.sort) return;
-    sort = b.dataset.sort;
-    const next = new URLSearchParams(location.search); next.set('sort', sort); history.replaceState(null, '', `?${next}`);
-    syncSort(); offset = 0; load(false);
-  }));
-
-  async function load(append) {
-    const mine = ++version;
-    // After the first load, keep what is on screen and only dim it, so switching sort never flashes or shifts the page.
-    const firstLoad = !append && !loadedOnce;
-    if (append) more.hidden = true;
-    if (firstLoad) { status.hidden = false; status.textContent = 'Loading threads…'; empty.hidden = true; list.replaceChildren(); setSkeleton(true); }
-    else if (!append) main.setAttribute('aria-busy', 'true');
-    try {
-      const qs = new URLSearchParams({ sort, offset: String(offset), ...(forum ? { forum } : {}), ...(query ? { q: query } : {}) });
-      const data = await api(`/api/threads?${qs}`);
-      if (mine !== version) return;
-      const threads = data.threads || [], total = data.total || 0;
-      setSkeleton(false);
-      main.removeAttribute('aria-busy');
-      if (!append) list.replaceChildren();
-      paintCounts(data.counts);
-      $('[data-forum-toolbar]').hidden = total < 2;
-      $('[data-forum-total]').textContent = total ? `${total} ${total === 1 ? 'thread' : 'threads'}` : '';
-      list.append(...threads.map(row));
-      status.hidden = Boolean(list.children.length) || !query;
-      if (query && !list.children.length) status.textContent = 'No threads match that search. Try a different word, or start the conversation yourself.';
-      if (!query && total < 6) showStarters(empty, total > 0); else empty.hidden = true;
-      if (firstLoad && !forum && !query) showToday($('[data-today]'), sort === 'trending' ? threads[0] : null);
-      loadedOnce = true;
-      offset = data.next ?? offset; more.hidden = data.next == null;
-    } catch (error) {
-      if (mine !== version) return;
-      setSkeleton(false);
-      main.removeAttribute('aria-busy');
-      status.hidden = false; status.replaceChildren(`${humanError(error)} `, retryButton(() => load(false)));
-      if (append) more.hidden = false;
-    }
-  }
-  more.addEventListener('click', () => load(true));
-  load(false);
-}
-
 /** The story a thread is about, as one line above it. */
 async function showStory(slot, newsId, label) {
   if (!slot || !validNewsId(newsId)) return null;
@@ -266,14 +106,14 @@ async function showStory(slot, newsId, label) {
 async function threadPage() {
   const slug = location.pathname.replace(/\/+$/, '').split('/').pop();
   const status = $('[data-thread-status]');
-  const lost = message => { setSkeleton(false, '[data-thread-skeleton]'); status.textContent = `${message} `; status.append(link('/threads', 'See all threads')); };
+  const lost = message => { setSkeleton(false, '[data-thread-skeleton]'); status.textContent = `${message} `; status.append(link('/community', 'Back to Community')); };
   if (!/^[a-z0-9-]{1,100}$/.test(slug) || slug === 'thread') return lost('This thread could not be found.');
   let thread;
   try { ({ thread } = await api(`/api/threads?slug=${encodeURIComponent(slug)}`)); }
   catch (error) { return lost(humanError(error)); }
   document.title = `${thread.title} | Digivated Threads`;
   document.querySelector('link[rel=canonical]')?.setAttribute('href', `${location.origin}/threads/${thread.slug}`);
-  const forum = forumBySlug[thread.forum], forumHref = `/threads?forum=${thread.forum}`, forumName = forum?.name || thread.forumName;
+  const forum = forumBySlug[thread.forum], forumHref = `/community?forum=${thread.forum}`, forumName = forum?.name || thread.forumName;
   const back = $('[data-thread-back]'); back.href = forumHref; back.querySelector('span').textContent = forumName;
   $('[data-thread-start]').href = `/threads/new?forum=${thread.forum}`;
   const title = $('[data-thread-title]');
@@ -284,7 +124,9 @@ async function threadPage() {
   byline.append(avatar(thread.author, 48), who);
   const follow = followButton(thread.author?.profileUrl, thread.author?.name, { size: 'lg' });
   if (follow) byline.append(follow);
-  $('[data-thread-body]').replaceChildren(...thread.body.split(/\n{2,}/).map(paragraph => el('p', paragraph)));
+  // A long post keeps its words in one place: the cut title stays for screen readers and search.
+  if (titleRepeats(thread.title, thread.body)) title.classList.add('sr-only');
+  $('[data-thread-body]').replaceChildren(...thread.body.split(/\n{2,}/).filter(Boolean).map(paragraph => el('p', paragraph)));
   const stamp = $('[data-thread-when]');
   stamp.append(new Date(thread.createdAt).toLocaleString('en-US', { dateStyle: 'long', timeStyle: 'short' }), ' in ', link(forumHref, forumName));
   showStory($('[data-thread-news]'), thread.newsId, 'From the news');
@@ -295,7 +137,7 @@ async function threadPage() {
   actions.append(reply, voteButton(thread), shareButton(thread, 'Share'), words);
   if (thread.mine) {
     const remove = act('remove', { label: 'Delete thread' });
-    remove.addEventListener('click', async () => { if (!confirm('Delete this thread and its replies?')) return; remove.disabled = true; try { await api('/api/threads', { action: 'delete', id: thread.id }); location.href = '/threads'; } catch (error) { remove.disabled = false; status.hidden = false; status.textContent = humanError(error); } });
+    remove.addEventListener('click', async () => { if (!confirm('Delete this thread and its replies?')) return; remove.disabled = true; try { await api('/api/threads', { action: 'delete', id: thread.id }); location.href = '/community'; } catch (error) { remove.disabled = false; status.hidden = false; status.textContent = humanError(error); } });
     actions.append(remove);
   }
   status.hidden = true; setSkeleton(false, '[data-thread-skeleton]'); $('[data-thread-root]').hidden = false;
@@ -496,6 +338,5 @@ async function newPage() {
   });
 }
 
-if (page === 'list') listPage();
-else if (page === 'thread') threadPage();
+if (page === 'thread') threadPage();
 else if (page === 'new') newPage();

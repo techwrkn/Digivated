@@ -24,7 +24,7 @@ const words = html => String(html).replace(/<(script|style|noscript|svg|template
 
 export const PAGES = {
   '/submit': 'Launch a product', '/submit?launch=instant': 'Start an Instant Launch', '/dashboard': 'Open your dashboard', '/dashboard?tab=analytics': 'Open your analytics',
-  '/dashboard?tab=profile': 'Edit your profile', '/pricing': 'See pricing', '/threads': 'Open Threads', '/tools': 'Open Free Tools', '/daily': 'Open the Daily Archive', '/': 'See The Floor', '/how-to-launch': 'Read the launch guide',
+  '/dashboard?tab=profile': 'Edit your profile', '/pricing': 'See pricing', '/community': 'Open Community', '/tools': 'Open Free Tools', '/daily': 'Open the Daily Archive', '/': 'See The Floor', '/how-to-launch': 'Read the launch guide',
 };
 
 /** Hosts and pages the maker named, or that a Floor listing links to. D never opens any other address. */

@@ -18,7 +18,7 @@ const about = (subject: string) => `${contactEmailHref}?subject=${encodeURICompo
     <section aria-labelledby="about-what">
       <h2 id="about-what">What Digivated is</h2>
       <p>See <a href="/">The Floor</a>, today’s live leaderboard, or look back through the <a href="/daily">Daily Archive</a>. Each product has its own page with its points, reviews and a link to try it.</p>
-      <p>Join a conversation in <a href="/threads">Threads</a>, catch up on <a href="/news">News</a> or meet the <a href="/community">makers</a>.</p>
+      <p>Join the conversation in <a href="/community">Community</a>, catch up on <a href="/news">News</a> or meet the <a href="/community?view=makers">makers</a>.</p>
       <p>New here? Start with <a href="/how-to-launch">How to launch</a> or check the <a href="/faq">FAQ</a>.</p>
     </section>
     <section aria-labelledby="about-why">
@@ -44,7 +44,7 @@ const about = (subject: string) => `${contactEmailHref}?subject=${encodeURICompo
         <li><a href={about('Partnership with Digivated')}><b>Partner</b><span>Run something together, or bring your community to The Floor.</span></a></li>
         <li><a href={about('Press question about Digivated')}><b>Press</b><span>Ask about the numbers, the makers or how ranking works.</span></a></li>
         <li><a href="/promote"><b>Sponsor</b><span>Book a labeled place beside the leaderboard.</span></a></li>
-        <li><a href="/community"><b>Meet a maker</b><span>Find someone to build, sell or swap feedback with.</span></a></li>
+        <li><a href="/community?view=makers"><b>Meet a maker</b><span>Find someone to build, sell or swap feedback with.</span></a></li>
       </ul>
     </section>
   </Reading>
