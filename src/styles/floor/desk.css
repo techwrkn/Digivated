@@ -76,3 +76,4 @@
   .dash-wall-stats{gap:18px 34px}.dash-wall-row{gap:4px 20px}.dash-wall-copy{flex-basis:calc(100% - 70px)}.dash-wall-tags{margin-left:60px}.dash-wall-row>.dash-wall-tags~.dash-wall-manage{margin-left:0}
 }
 @media(prefers-reduced-motion:reduce){.wall-editorial :is(.maker-nav-thumb,.maker-role-option *,.pe-action,.dash-link-icon){transition:none}}
+.wall-editorial .account-delete-open{min-height:38px;padding:0;border:0;border-radius:0;background:none;color:var(--wall-bad);font-size:15px;font-weight:620;text-decoration:underline 1.5px color-mix(in srgb,var(--wall-bad) 35%,transparent);text-underline-offset:.35em}.wall-editorial .account-delete-open:hover{background:none;text-decoration-color:var(--wall-bad)}.wall-editorial .account-delete-open svg{display:none}

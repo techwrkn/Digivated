@@ -1,91 +1,100 @@
+// A product's points, as fuel. The logo's D fills with one layer per source, its eye looks at the
+// row you point to, and the big number answers with that source alone. The rows hold every figure in words.
+import { FLAME, ROCKET } from '../lib/brand.mjs';
 import { breakdown, BUCKETS, el, number } from './v2-common.js';
+import { roll } from './text-motion.js';
 
-const scores = document.querySelector('[data-product-scores]');
-const stage = document.querySelector('[data-score-flow]');
-const control = document.querySelector('[data-score-play]');
-const preference = matchMedia('(prefers-reduced-motion: reduce)');
-let tracks = [];
-let tally;
-let total = 0;
-let frame;
-let rest;
-let visible = false;
-let paused = false;
+const rows = document.querySelector('[data-product-scores]');
+const stage = document.querySelector('[data-score-fuel]');
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const FILL = 1700, REST = 6400, FLOOR = 98;
+let item = {}, layers = [], total = 0, began = 0, frame = 0, seen = false, figure, caption, pupil;
 
-function svg(tag, attrs) {
+function svg(tag, attrs, ...children) {
   const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
   for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+  node.append(...children);
   return node;
 }
 
-// Independent strands enter at fixed source lanes and join an output stack
-// whose thickness is proportional to each category's actual contribution.
-function paint(time, still = false) {
-  const phase = time;
-  let runningTotal = 0;
-  tracks.forEach(({ ribbon, threads, start, end, height, points }, index) => {
-    const progress = still ? 1 : Math.min(1, Math.max(0, (phase - index * 420) / 1650));
-    const bend = still || phase > 5200 ? 0 : Math.sin(time / 530 + index) * 6 * Math.sin(Math.PI * Math.min(1,phase / 5200));
-    const edge = (offset) => 'M0 '+(start+offset*4)+' H22 C85 '+(start+offset*4)+',72 '+(end+offset*height+bend)+',140 '+(end+offset*height)+' H176';
-    ribbon.setAttribute('d', edge(-.5)+' V'+(end+height/2)+' H140 C72 '+(end+height/2+bend)+',85 '+(start+2)+',22 '+(start+2)+' H0 Z');
-    threads.forEach((line,i) => line.setAttribute('d',edge((i-1)/3)));
-    ribbon.parentNode.style.clipPath = 'inset(0 '+((1-progress)*100)+'% 0 0)';
-    runningTotal += Math.round(points * Math.max(0,(progress-.7)/.3));
-  });
-  const value = number(still ? total : runningTotal);
-  if (tally.textContent !== value) tally.textContent = value;
+/** The surface of one layer: flat at rest, a slow swell while it settles. */
+function surface(y, swell, phase) {
+  let d = `M-2 ${FLOOR + 2}`;
+  for (let x = -2; x <= 102; x += 8) d += `L${x} ${(y + swell * Math.sin(x / 15 + phase) + swell * .45 * Math.sin(x / 8 - phase * 1.4)).toFixed(2)}`;
+  return d + `V${FLOOR + 2}Z`;
 }
-function sync() {
+
+function paint(age) {
+  const level = 1 - (1 - Math.min(1, age / FILL)) ** 3;
+  const swell = 2.6 * Math.max(0, 1 - age / REST) ** 1.4;
+  layers.forEach(({ path, top }, index) => path.setAttribute('d', surface(FLOOR - (FLOOR - top) * level, top > 0 || level < 1 ? swell : 0, age / 520 + index * 1.7)));
+}
+
+function run() {
   cancelAnimationFrame(frame);
-  clearTimeout(rest);
-  control.hidden = preference.matches || !tracks.length;
-  control.textContent = paused ? 'Play animation' : 'Pause animation';
-  if (!tally) return;
-  if (paused || control.hidden || !visible || document.hidden) { paint(0,true); return; }
-  const start = performance.now();
-  function tick(now) {
-    const elapsed = now-start;
-    if (elapsed >= 5200) {
-      paint(0,true);
-      rest = setTimeout(sync,3000);
-      return;
-    }
-    paint(elapsed);
-    frame = requestAnimationFrame(tick);
-  }
+  if (!layers.length) return;
+  if (calm.matches || document.hidden) { paint(REST); return; }
+  const tick = now => {
+    const age = now - began;
+    paint(Math.min(age, REST));
+    if (age < REST) frame = requestAnimationFrame(tick);
+  };
   frame = requestAnimationFrame(tick);
 }
-control.addEventListener('click', () => { paused = !paused; sync(); });
-preference.addEventListener('change', sync);
-document.addEventListener('visibilitychange', sync);
-new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(stage);
+/** Stir what is in the tank without emptying it. */
+function stir() { began = Math.max(began, performance.now() - FILL - 1100); run(); }
 
-export function presentScore(item) {
-  scores.replaceChildren(...breakdown(item).children);
-  tracks = [];
-  const labels = el('div',{class:'score-flow-labels'});
-  const drawing = svg('svg',{viewBox:'0 0 176 120',preserveAspectRatio:'none',focusable:'false'});
-  total = BUCKETS.reduce((sum,[key]) => sum + Math.max(0,Number(item[key]) || 0),0);
-  let top = 34;
-  BUCKETS.forEach(([key,label,,tone],index) => {
-    const points = Math.max(0,Number(item[key]) || 0);
-    const color = 'var(--wall-'+tone+')';
-    labels.append(el('span',{style:'--tone:'+color},label));
-    const start = 15 + index*30;
-    drawing.append(svg('path',{d:'M0 '+start+' H176',stroke:'var(--wall-line-2)','stroke-dasharray':'2 4','stroke-width':'.7'}));
+function look(index) {
+  const [key, label] = BUCKETS[index] ?? [];
+  const points = Math.max(0, Number(item[key]) || 0);
+  rows.querySelectorAll('.wall-score-source').forEach((row, at) => row.classList.toggle('is-on', at === index));
+  stage.classList.toggle('is-looking', index !== undefined);
+  layers.forEach(layer => layer.path.classList.toggle('is-on', layer.key === key));
+  roll(figure, number(index === undefined ? total : points));
+  caption.textContent = index === undefined ? 'points in play' : label.toLowerCase() + (points ? ', ' + Math.max(1, Math.round(points / total * 100)) + '% of the score' : ', nothing yet');
+  pupil.style.transform = index === undefined ? '' : `translate(${index % 2 ? 4 : 5}px,${3 + index}px)`;
+  if (index !== undefined) stir();
+}
+
+calm.addEventListener('change', run);
+document.addEventListener('visibilitychange', run);
+new IntersectionObserver(([entry]) => {
+  if (!entry.isIntersecting || seen) return;
+  seen = true;
+  began = performance.now();
+  run();
+}, { threshold: .3 }).observe(stage);
+for (const type of ['pointerover', 'click']) rows.addEventListener(type, event => {
+  const at = [...rows.children].indexOf(event.target.closest('.wall-score-source'));
+  look(at < 0 ? undefined : at);
+});
+rows.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') look(); });
+
+export function presentScore(product) {
+  item = product;
+  rows.replaceChildren(...breakdown(item).children);
+  total = BUCKETS.reduce((sum, [key]) => sum + Math.max(0, Number(item[key]) || 0), 0);
+  layers = [];
+  const fuel = svg('g', { 'clip-path': 'url(#fuel-hull)' }, svg('path', { d: `M0 0H100V${FLOOR}H0Z`, class: 'fuel-empty' }));
+  let filled = 0;
+  BUCKETS.forEach(([key, , , tone], index) => {
+    const points = Math.max(0, Number(item[key]) || 0);
+    rows.children[index].classList.toggle('is-empty', !points);
     if (!points) return;
-    const height = points / total * 52;
-    const group = svg('g',{});
-    const ribbon = svg('path',{fill:color,'fill-opacity':'.64'});
-    const threads = [-1,0,1].map(()=>svg('path',{fill:'none',stroke:color,'stroke-width':'1','vector-effect':'non-scaling-stroke'}));
-    group.append(ribbon,...threads);
-    drawing.append(group);
-    tracks.push({ribbon,threads,start,end:top+height/2,height,points});
-    top += height;
+    const path = svg('path', { style: `--tone:var(--wall-${tone})` });
+    fuel.append(path);
+    layers.push({ key, path, top: filled / total * FLOOR });
+    filled += points;
   });
-  tally = el('strong',{style:'min-width:'+number(total).length+'ch;text-align:right'},number(total));
-  const output = el('div',{class:'score-flow-output'},el('span',{},'Total'),tally,el('small',{},'pts'));
-  stage.replaceChildren(labels,drawing,output);
-  stage.hidden = !total;
-  sync();
+  pupil = svg('circle', { cx: 50, cy: 46.4, r: 7.4, class: 'fuel-eye' });
+  const ship = svg('svg', { viewBox: '-4 -4 108 180', class: 'fuel-ship', focusable: 'false' },
+    svg('defs', {}, svg('clipPath', { id: 'fuel-hull' }, svg('path', { d: ROCKET, 'clip-rule': 'evenodd' }))),
+    svg('path', { d: FLAME, class: 'fuel-flame' }), svg('g', { class: 'fuel-body' }, fuel, pupil));
+  figure = el('strong', {}, number(total));
+  caption = el('span', {}, 'points in play');
+  stage.replaceChildren(ship, el('div', { class: 'fuel-total' }, figure, caption));
+  stage.hidden = false;
+  if (seen) began = performance.now();
+  paint(seen || !calm.matches ? 0 : REST);
+  if (seen) run();
 }
