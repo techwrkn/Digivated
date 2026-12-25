@@ -1,6 +1,6 @@
 // The dashboard's "On The Floor" panel: wallet balance and the member's Wall
 // listings, from the same account view the Floor header uses.
-import { accountData, el, icon, number } from './v2-common.js';
+import { accountData, bar, BUCKETS, el, icon, number } from './v2-common.js';
 import { editListing } from './listing-editor.js';
 
 const panel = document.getElementById('dash-wall');
@@ -23,6 +23,21 @@ function row(item) {
     el('a', { class: 'dash-wall-manage', href: live ? '/p/' + item.slug : '/submit' }, live ? 'View' : 'Manage'));
 }
 
+/** One live product on the Analytics tab: its numbers, then its points by source. */
+function score(item) {
+  const figure = (value, label) => el('div', {}, el('dt', {}, label), el('dd', {}, value));
+  const total = Number(item.total_points) || 0;
+  return el('li', {},
+    el('h3', {}, icon(item.name, item.logo_url), el('a', { href: '/p/' + item.slug }, item.name)),
+    el('dl', { class: 'dash-figures' },
+      item.rank ? figure('#' + number(item.rank), 'on The Floor') : null,
+      figure(number(total), 'points'), figure(number(item.today_points), 'points today'),
+      figure(number(item.outbound_clicks), 'clicks to your site'), figure(number(item.upvotes), 'upvotes')),
+    total ? bar(item, total) : null,
+    el('ul', { class: 'dash-sources' }, BUCKETS.map(([key, label, hint, tone]) => el('li', { style: `--tone:var(--wall-${tone})`, class: Number(item[key]) > 0 ? '' : 'is-empty' },
+      el('b', {}, label), el('span', {}, hint), el('strong', {}, number(item[key]) + ' pts')))));
+}
+
 const refresh = async () => { await accountData({ refresh: true }); await render(); };
 
 async function render() {
@@ -35,6 +50,9 @@ async function render() {
   set('queued', listings.filter(item => item.status === 'queued').length);
   panel.querySelector('[data-wall-listings]').replaceChildren(...listings.map(row));
   panel.querySelector('[data-wall-empty]').hidden = listings.length > 0;
+  const live = listings.filter(item => item.status === 'active'), scores = document.getElementById('dash-scores');
+  scores.replaceChildren(...live.map(score));
+  scores.hidden = !live.length;
   panel.hidden = false;
 }
 

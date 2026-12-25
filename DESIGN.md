@@ -148,7 +148,7 @@ Owner direction: the utmost simplicity, with a flow as smooth as Product Hunt, L
 - **Styling:** `public/dg-board.css`, in the `flow` layer, `dg-*` classes and `--dgb-*` variables (the ASCII theme already overrides `--dg-*`). All motion stops under reduced motion.
 
 
-## Logo update — November 28, 2026
+## Logo update — November 28, 2026 (replaced on December 25, 2026)
 
 The owner approved a new Digivated logo: a bold "D" with a tapered growth-arrow swoosh woven through it (gap-separated, single colour). Header, sidebar, login/admin marks, favicons, Apple touch icon, avatar/logo files, email logo, social/share cards and Gumroad covers all use it. Mark files keep their original filenames so existing references continue to work: `digivated-new-mark.svg` (ink on transparent, header/sidebar), `digivated-mark.svg` (CSS mask source), `digivated-dark-mark.svg` (white), `favicon.svg`/`digivated-favicon.png`/`apple-touch-icon.png` (ink tile with white mark), and `digivated-logo.*` (square tile). The wordmark beside the mark remains live Inter text on the site and Poppins Bold inside raster cards. The decorative ASCII-theme art and `dg-member.svg` UI icon are unchanged. Source vectors and print-ready exports (SVG, PDF, 600 DPI PNG) are in `docs/logo/`.
 
@@ -177,3 +177,21 @@ The owner asked for creative but minimal badges and approved three, plus the pla
 `server/floor-badges.mjs` draws them and writes the embed code; `server/floor-badge-art.mjs` holds the outlined letters, so no font loads on someone else's site. The image address is `/badge/<slug>.svg?style=rank|eyes|climb`, with `-dark` (for dark sites) and `-still` (no motion) added to the style. Installed badges use these addresses, so keep them working. Motion stops under reduced motion. If a rank can't be read, Rank shows the eyes and Climb says "Find us on Digivated".
 
 `FloorBadgePicker.astro` is the one picker, on `/badges` and in the badge box on a maker's product page. Older `?theme=` badges and links to `/projects/listing/<id>` keep their artwork and still count.
+
+## One app, one logo — December 25, 2026
+
+The owner sent a new logo and asked for the whole site to feel like one calm app that someone designed piece by piece. This section replaces every earlier note on layout, colour, buttons, logo and home page art.
+
+- **Logo:** a D standing on its flat side is a rocket with a round window and a blue flame. It is drawn once in `src/lib/brand.mjs`. `node scripts/build-brand.mjs` writes every logo file, icon and share card from it. Old file names still work. `Rocket.astro` is the mark as a character called D: its window is an eye that follows the pointer and blinks.
+- **Styles:** `src/styles/pages/wall.css` loads `src/styles/floor/` in order: tokens, shell, controls, then one file per kind of page, and motion last. These files sit outside the cascade layers, so they win over the older page styles.
+- **Colour:** ink acts, blue moves. Ink is for text and buttons. Blue is for what is chosen, moving or linked. The four point sources keep their own colours: blue bought, violet daily, orange earned, green bonus.
+- **Actions:** two voices. Quiet actions are ink words with an underline. The one loud action on a view is D-shaped (`--r-d`) and lights its flame on hover. There are no pills. Labels, counts and states are words. Tabs and filters are words with one sliding blue line (`src/scripts/glide.js`). A chosen row has a short blue bar at its left.
+- **Text:** pieces of text are set apart with space, never with dots or bullets. `src/scripts/text-motion.js` rolls a word into the next one.
+- **Home hero:** the mark flies past the leading products to the rank your amount reaches. The number, price and date all answer the form below.
+- **Points on a product page:** the D is a fuel tank, one layer for each source. Point at a row and its layer stays lit, the eye looks at it and the big number changes (`src/scripts/v2-score-motion.js`).
+- **Conversations:** threads, comments, replies and alerts share one row: face, name and time, then the words, then quiet actions set wide apart. Text boxes are open, with no frame. Styles are in `talk.css`, the shared script in `src/scripts/talk.js`.
+- **People:** a card says what a maker is building and what they are open to. Contact goes out by email or social account with a first message ready to edit. Reviews are counted in Ds and show who wrote them.
+- **Reading pages:** About, FAQ, How to launch, Privacy and Terms share `Reading.astro`, with a map that follows the page. Answers that open use `Answer.astro`.
+- **Ask D:** the helper drafts listings, profiles, launch posts, introductions, thread openers and tool picks. A person always checks the draft before it is used. Without `ANTHROPIC_API_KEY` it falls back to templates and the maker's own page.
+- **Drafts:** the listing, profile, thread and review forms keep what you typed on the device until it is sent.
+- **Preview deployments:** a preview shows the live site's public data and refuses every write (`server/preview-mirror.mjs`). Production never takes that path.

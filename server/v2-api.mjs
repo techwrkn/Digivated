@@ -141,7 +141,9 @@ export const handleWall = endpoint('GET POST', async (req, _res, url) => {
     const assigned = streak.assigned_ids?.length ? await rows(db.from('listings').select('id,slug,name').in('id', streak.assigned_ids)) : [];
     const scored = await Promise.all(listings.filter(item => item.status === 'active').map(async item => {
       const [live] = await board(db, 'all', null, item.slug);
-      return live ? { ...item, today_points: live.today_points, total_points: live.total_points } : item;
+      if (!live) return item;
+      const { today_points, total_points, rank, purchased, subscription, earned, badge, outbound_clicks, upvotes } = live;
+      return { ...item, today_points, total_points, rank, purchased, subscription, earned, badge, outbound_clicks, upvotes };
     }));
     const scores = new Map(scored.map(x => [x.id, x]));
     return { wallet: balance?.wallet_points || 0, listings: listings.map(x => scores.get(x.id) || x), streak, assigned };

@@ -1,3 +1,4 @@
+import { keepDraft } from './keep-draft.js';
 import { presentScore } from './v2-score-motion.js';
 import { upvoteButton } from './v2-upvote.js';
 import { api, busy, copyField, el, icon, number } from './v2-common.js';
@@ -156,11 +157,18 @@ for (const starter of reviewForm.querySelectorAll('[data-review-starter]')) star
   progress();
   words.focus();
 });
+const reviewDraft = keepDraft(reviewForm, 'digivated:review:' + location.pathname);
+if (reviewDraft.restore()) {
+  progress();
+  const rated = Number(new FormData(reviewForm).get('rating'));
+  if (rated) word.textContent = RATING_WORDS[rated];
+}
 reviewForm.addEventListener('submit', event => {
   event.preventDefault();
   const fields = new FormData(reviewForm);
   void busy(reviewForm.querySelector('[type=submit]'), get('[data-review-message]'), async () => {
     await api('/api/reviews', { auth: true, body: { listing: item.id, rating: Number(fields.get('rating')), body: fields.get('body'), named: true } });
+    reviewDraft.clear();
     reviewForm.reset();
     progress();
     roll(word, 'Thank you');

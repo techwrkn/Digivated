@@ -75,7 +75,7 @@ export const faq = [
 ];
 
 export const launchSteps = [
-  { id: 'account', title: 'Create a free account', body: 'Sign up with Google or email. Your email stays private.' },
+  { id: 'account', title: 'Create a free account', body: 'Sign up with your email or an account you already have. Your email stays private.' },
   { id: 'submit', title: 'Submit your product', body: 'Add the name, website, a one-line tagline, a category and a logo file (PNG, JPG or WebP). The description is optional.' },
   { id: 'plan', title: 'Choose free or Instant Launch', body: 'Join the free queue, which releases up to five launches a day, or pay $1 for Instant Launch: live now, 10 permanent points and a dofollow link.' },
   { id: 'live', title: 'Go live on The Floor', body: 'Free launches go live in queue order just after midnight UTC and stay for 30 days. Instant Launch listings stay permanently.' },

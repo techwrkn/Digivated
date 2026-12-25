@@ -17,7 +17,11 @@
 - **Tie-Breaker:** Oldest `listings.created_at ASC` wins ties.
 
 ## UI & Design Constraints
-- Follow a minimalist `whatdidyoumake.com` editorial aesthetic: single-column `max-w-[780px]` container, pure white/neutral surface, `border-neutral-200/80` hairline dividers, `tabular-nums` on all ranks/scores/prices, no multi-column sidebars or heavy card chrome.
+- One calm app: a grey frame, one white sheet, one 1040px column (`--page`) and one page head (`PageHead.astro`). The tokens are in `src/styles/floor/tokens.css`. The full guide is the last section of `DESIGN.md`.
+- Ink acts, blue moves. Buttons and text are ink; blue is for what is chosen, moving or linked. Use `tabular-nums` on all ranks, scores and prices.
+- No pill components. Labels are words. Quiet actions are underlined text; the one loud action on a view takes the logo's D shape. Tabs and filters are words with one sliding blue line.
+- No bullets or dots between pieces of text. Use space, or a new line.
+- All motion stops under reduced motion.
 - Preserve existing **Threads** and **News** features; integrate them into the top navigation alongside **The Wall**, **Daily Archive**, and **Free Tools**.
 - Grandfather existing paid users (`$3` Starter / `$5` Pro) with `is_paid = true`, `is_dofollow = true`, `is_founding_maker = true`, and `15` permanent `base` points.
 
