@@ -140,21 +140,25 @@ const stage = get('[data-stage]');
 const yourName = () => domain(webUrl(claim.elements.url.value.trim().replace(/^(?!https?:\/\/)/i, 'https://')) || '');
 const nameLanding = () => { get('[data-climb-name]').textContent = yourName(); };
 function climb(rank, label) {
+  nameLanding();
+  // Until the board is here there is no rank to show, so the D waits on the ground instead of flying to a guess.
+  if (!boardLive) return;
+  const first = !stage.classList.contains('is-live');
+  if (first) stage.classList.add('is-setting');
   const field = get('[data-climb]');
   const you = get('[data-climb-you]');
   const above = Math.min((rank ?? Infinity) - 1, 4);
-  const from = stage.classList.contains('is-parked') ? -1 : Number(you.style.getPropertyValue('--s'));
+  const from = Number(you.style.getPropertyValue('--s'));
   you.style.setProperty('--s', String(4 - above));
-  if (boardLive) { stage.classList.remove('is-parked'); if (label) fly(you, 4 - above - from); }
+  if (label && !stage.classList.contains('is-parked')) fly(you, 4 - above - from);
   const top = leaders.slice(0, 4);
   field.querySelectorAll('[data-climb-rank]').forEach((step, index) => {
     const place = 5 - index, here = index === 4 - above;
     step.parentElement.classList.toggle('is-here', here);
     step.parentElement.style.setProperty('--below', index < 4 - above ? '1' : '0');
-    step.textContent = here ? label : boardLive && top[place - (place > above ? 2 : 1)] ? '#' + place : '';
+    step.textContent = here ? label : top[place - (place > above ? 2 : 1)] ? '#' + place : '';
     step.parentElement.classList.toggle('is-lead', place === 1 && !here);
   });
-  nameLanding();
   for (const [slug, mark] of climbers) if (!top.some(item => item.slug === slug)) { mark.remove(); climbers.delete(slug); }
   top.forEach((item, index) => {
     if (!climbers.has(item.slug)) {
@@ -172,6 +176,18 @@ function climb(rank, label) {
     mark.style.setProperty('--below', passed ? '1' : '0');
   });
   crowd(leaders.slice(4));
+  if (first) {
+    void stage.offsetHeight; // Everything takes its place unseen before the first fade and the liftoff.
+    stage.classList.replace('is-setting', 'is-live');
+    void liftoff(you);
+  }
+}
+/** The first flight starts once the D has finished coming up out of the ground. */
+async function liftoff(you) {
+  const rise = you.querySelector('.wall-flight').getAnimations?.().find(motion => motion.animationName === 'stage-up');
+  await rise?.finished.catch(() => {});
+  stage.classList.remove('is-parked');
+  if (instant()) fly(you, 1);
 }
 /** One span per letter, so the name can ripple when #1 lands. Scripts that join or stack their letters stay whole. */
 function letters(name) {

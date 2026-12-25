@@ -56,6 +56,43 @@ for (const width of [320, 390, 1440]) test(`The Floor home fits and explains the
   expect(errors).toEqual([]);
 });
 
+for (const wait of [0, 1600]) test(`the rocket lifts off once, straight to its place, with the board ${wait}ms away`, async ({ page }) => {
+  await page.setViewportSize({ width: 440, height: 800 });
+  await mockWall(page);
+  await page.route(url => url.pathname === '/api/wall' && !url.searchParams.get('view'), async route => {
+    await new Promise(done => setTimeout(done, wait));
+    await route.fallback();
+  });
+  await page.addInitScript(() => {
+    const seen: { land: number; ranks: string; ship: number; parked: boolean }[] = [];
+    Object.assign(window, { seen });
+    const look = () => {
+      const stage = document.querySelector('[data-stage]'), land = stage?.querySelector('.wall-land');
+      if (stage && land) {
+        const top = (part: Element) => Math.round(part.getBoundingClientRect().top - stage.getBoundingClientRect().bottom);
+        seen.push({
+          land: Number(getComputedStyle(land).opacity) > .02 ? top(land) : NaN,
+          ranks: [...stage.querySelectorAll('.wall-level')].filter(level => level.textContent && Number(getComputedStyle(level).opacity) > .02 && !level.classList.contains('is-here')).map(top).join(),
+          ship: top(stage.querySelector('.wall-flight')!), parked: stage.classList.contains('is-parked'),
+        });
+      }
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  await page.goto(base + '/');
+  await expect(page.locator('[data-stage]')).not.toHaveClass(/is-parked/);
+  await page.waitForTimeout(1900);
+  const seen = await page.evaluate(() => (window as unknown as { seen: { land: number; ranks: string; ship: number; parked: boolean }[] }).seen);
+  // The rank and the steps fade in where they belong and never slide past each other.
+  expect(new Set(seen.map(frame => frame.land).filter(Number.isFinite)).size).toBe(1);
+  expect([...new Set(seen.map(frame => frame.ranks).filter(Boolean))]).toHaveLength(1);
+  // From liftoff the rocket only ever goes up.
+  const flight = seen.filter(frame => !frame.parked).map(frame => frame.ship);
+  expect(flight.every((top, index) => !index || top <= flight[index - 1])).toBe(true);
+  expect(flight[0]).toBeGreaterThan(flight.at(-1)! + 60);
+});
+
 test('the climb shows where a launch lands, and moves up as points are added', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await mockWall(page);

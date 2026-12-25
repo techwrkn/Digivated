@@ -73,9 +73,11 @@
 .wall-land .wall-land-date{margin-top:8px;font-size:clamp(34px,5cqi,52px);letter-spacing:-.055em}
 .is-date .wall-land-date{display:block}.is-date .rankmark{display:none}
 /* On the ground: before the board has loaded, and while a free launch waits its turn */
-:is(.is-parked,.is-date) .wall-flight{translate:0 calc(var(--here) + 34px - 18px)}
+:is(.is-parked,.is-date) .wall-flight{translate:0 calc(var(--s)*var(--level) + var(--here) + 34px - 18px)}
 :is(.is-parked,.is-date) .wall-flight-flame{scale:1 0}
 .is-parked .wall-land{opacity:0}
+.wall-stage:not(.is-live) .wall-level{opacity:0}
+.is-setting :is(.wall-level,.wall-climb-you,.wall-flight){transition:none}
 /* The foot of the scene */
 .wall-totals{display:flex;align-items:baseline;gap:10px 40px;flex-wrap:wrap;min-height:58px;padding:0 32px;align-content:center;align-items:center;background:var(--wall-canvas);color:var(--wall-muted);font-size:14px}
 .wall-totals .wall-live{display:flex;align-items:baseline;gap:7px;margin:0;font-size:14px}
