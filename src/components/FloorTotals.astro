@@ -95,6 +95,10 @@ const metrics = [
     .wall-totals:has(.wide) :is([data-site-online], [data-pulse-stat]) { font-size:clamp(14px,4.6cqi,19px) }
     .metric { grid-template-rows:25px clamp(22px,6.7cqi,27px) auto }
   }
+  @container (max-width:260px) {
+    .caption { align-self:start; min-height:2.6em }
+    .wall-totals:has(.wide) :is([data-site-online], [data-pulse-stat]) { font-size:12px }
+  }
   @media (prefers-reduced-motion:reduce) {
     .wall-totals, .wall-totals :global(*), .metric::before { transition:none!important; animation:none!important }
   }

@@ -435,6 +435,7 @@ test('a maker picks a badge for their own product and copies it', async ({ page,
 });
 
 test('live totals stay aligned at phone and desktop widths with large counts and reduced motion', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await mockWall(page);
   await page.route('**/api/wall?view=stats', route => route.fulfill({
@@ -448,7 +449,7 @@ test('live totals stay aligned at phone and desktop widths with large counts and
   });
   await expect(strip.locator('[data-site-online]')).toHaveText('1,287');
   await expect(strip.locator('[data-pulse-stat]')).toHaveText(['9,876', '1.23M', '236K']);
-  for (const width of [320, 390, 768, 1440]) {
+  for (const width of [320, 390, 768, 1440, 320]) {
     await page.setViewportSize({ width, height: 800 });
     const layout = await strip.evaluate(root => {
       const labels = [...root.querySelectorAll('.caption')];
