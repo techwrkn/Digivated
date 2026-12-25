@@ -191,6 +191,15 @@ function start() {
     const all = [...new Set([...first, 'Review my homepage like a first-time visitor', 'Write launch posts for X, LinkedIn and Reddit'])].slice(0, 4);
     find('ideas').replaceChildren(...all.map(text => el('li', {}, el('button', { type: 'button', onclick: () => void ask(text) }, el('span', {}, text)))));
   }
+  // A drag only ever moves the conversation or a long message. Safari would pass the rest on to the page underneath.
+  let touchY = 0;
+  panel.addEventListener('touchstart', event => { touchY = event.touches[0].clientY; }, { passive: true });
+  panel.addEventListener('touchmove', event => {
+    if (event.touches.length > 1 || !event.cancelable) return;
+    const down = event.touches[0].clientY > touchY;
+    const canMove = [box, log].some(area => area.contains(event.target) && (down ? area.scrollTop > 0 : area.scrollTop + area.clientHeight < area.scrollHeight - 1));
+    if (!canMove) event.preventDefault();
+  }, { passive: false });
   function open(prompt) {
     document.getElementById('wall-mobile-menu')?.hidePopover?.();
     if (!list.childElementCount && turns.length) redraw();
@@ -199,7 +208,8 @@ function start() {
     for (const field of panel.querySelectorAll('textarea')) grow(field);
     toEnd();
     if (prompt) { if (running) { box.value = prompt; grow(box); } else void ask(prompt); }
-    if (!prompt && matchMedia('(hover:hover)').matches) box.focus({ preventScroll: true });
+    // Without this the first button, New chat, opens with a focus ring around it.
+    (!prompt && matchMedia('(hover:hover)').matches ? box : log).focus({ preventScroll: true });
   }
   for (const button of document.querySelectorAll('[data-helper-open]')) button.addEventListener('click', () => open());
   document.addEventListener('digivated:ask-d', event => open(event.detail?.prompt));

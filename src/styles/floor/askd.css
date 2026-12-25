@@ -12,6 +12,7 @@
 .askd :is(.askd-new,.askd-quiet):hover{text-decoration-color:var(--wall-flame)}
 
 .askd-log{overflow-y:auto;overscroll-behavior:contain;padding:6px 24px 26px;outline:0;scrollbar-width:thin;scrollbar-color:var(--wall-line-2) transparent}
+.askd .askd-log:focus-visible{outline:0}
 .askd-log p{margin:0;font-size:16px;line-height:1.58;color:var(--wall-ink)}
 .askd-start{display:grid;align-content:end;min-height:100%;box-sizing:border-box;padding-bottom:4px}
 .askd-start>p:not(.askd-hello){max-width:38ch;color:var(--wall-muted);font-size:15.5px}
@@ -89,7 +90,10 @@
 .is-busy .askd-send .askd-arrow{opacity:0;transform:translateY(-6px)}.is-busy .askd-send .askd-stop{opacity:1;transform:none}
 
 @media(max-width:640px){
-  .askd.wall-dialog{margin:auto 0 0;width:100%;max-width:100%;height:92dvh;border-radius:22px 22px 0 0}
+  /* The page holds still under the sheet, or the phone's toolbar slides in and out and the sheet jumps with it.
+     The shadow is solid paper: it covers the page below the sheet while a toolbar is still moving. */
+  html:has(.askd[open]){overflow:hidden}
+  .askd.wall-dialog{margin:auto 0 0;width:100%;max-width:100%;height:92dvh;border-radius:22px 22px 0 0;box-shadow:0 40vh 0 var(--d-paper)}
   @keyframes askd-in{from{transform:translateY(40px);opacity:0}}
   .askd-head{padding:16px 20px 12px}.askd-log{padding:4px 20px 22px}.askd-write{margin-inline:12px;margin-bottom:calc(12px + env(safe-area-inset-bottom))}
   .askd-log .askd-hello{font-size:34px}
