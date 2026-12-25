@@ -1,4 +1,5 @@
 ---
+import '../../styles/admin/studio.css';
 import Admin from '../../layouts/Admin.astro';
 import '../../styles/admin/admin-analytics.css';
 ---
@@ -10,19 +11,21 @@ import '../../styles/admin/admin-analytics.css';
     <a class="button primary" href="/admin">Open owner dashboard</a>
   </section>
   <section class="analytics-page" id="analytics-page" hidden>
+<nav class="studio-nav" aria-label="Workspace"><a href="/admin#wall">Launch desk</a><a href="/admin#accounts">Accounts</a><a href="/admin/analytics" aria-current="page">Site performance</a><a href="/admin/news">News</a><a href="/admin#threads">Threads</a><a href="/admin#comments">Comments</a><a href="/admin#settings">Settings</a></nav>
     <header class="analytics-heading">
       <div><p class="eyebrow">DIGIVATED / ANALYTICS</p><h1>Site performance</h1><p>Audience, discovery, and the actions that move people through Digivated.</p></div>
       <div class="analytics-actions"><a href="/admin">← Dashboard</a><button class="button" type="button" id="analytics-refresh">Refresh data</button></div>
     </header>
     <div class="analytics-period-controls">
       <label for="analytics-days">Date range</label>
-      <select id="analytics-days"><option value="7">Last 7 days</option><option value="28" selected>Last 28 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select>
+      <select id="analytics-days"><option value="7">Last 7 days</option><option value="14">Last 14 days</option><option value="21" selected>Last 21 days</option></select>
     </div>
+    <section id="signals" aria-live="polite"></section>
     <p class="analytics-period" id="analytics-period">Google Analytics 4</p>
     <p class="analytics-status" id="analytics-status" role="status" aria-live="polite"></p>
     <div class="analytics-metrics" id="analytics-metrics" aria-label="Audience summary"></div>
     <div class="analytics-columns" id="analytics-reports">
-      <section class="analytics-panel analytics-trend" aria-labelledby="analytics-trend-title"><header><h2 id="analytics-trend-title">Audience trend</h2><span>Active users by day</span></header><ol id="analytics-trend" aria-label="Daily active users"></ol></section>
+      <section class="analytics-panel analytics-trend" aria-labelledby="analytics-trend-title"><header><h2 id="analytics-trend-title">Audience trend</h2><span>Select a day to see users and sessions</span></header><p id="day-detail" aria-live="polite"></p><ol id="analytics-trend" aria-label="Daily active users"></ol></section>
       <section class="analytics-panel" aria-labelledby="analytics-actions-title"><header><h2 id="analytics-actions-title">Product actions</h2><span>Completed actions and clicks</span></header><div id="analytics-events" class="analytics-list"></div></section>
       <section class="analytics-panel" aria-labelledby="analytics-sources-title"><header><h2 id="analytics-sources-title">Traffic sources</h2><span>Sessions by source / medium</span></header><div class="analytics-source-controls"><label for="analytics-source-order">Sort sources</label><select id="analytics-source-order"><option value="sessions">Most sessions</option><option value="change">Biggest changes</option></select></div>
         <p class="analytics-empty">Select a source to see where its visitors entered and what they did.</p>
@@ -40,7 +43,7 @@ import '../../styles/admin/admin-analytics.css';
       <summary>Campaign tracking</summary>
       <p class="analytics-empty">Tag links for newsletters, partner placements, and social posts. Use plain labels without names or email addresses.</p>
       <form id="analytics-campaign-builder">
-        <label>Destination<select name="destination"><option value="/discover">Product directory</option><option value="/launch">Submit a product</option><option value="/news?category=indie-building">Indie Building news</option><option value="/about">About Digivated</option><option value="/">Homepage</option></select></label>
+        <label>Destination<select name="destination"><option value="/">Product directory</option><option value="/submit">Submit a product</option><option value="/news?category=indie-building">Indie Building news</option><option value="/about">About Digivated</option><option value="/">Homepage</option></select></label>
         <label>Source<input name="source" placeholder="invstr" required maxlength="80" pattern="[a-zA-Z0-9][a-zA-Z0-9_.\-]{0,79}"/></label>
         <label>Medium<select name="medium"><option>referral</option><option>email</option><option>social</option></select></label>
         <label>Campaign<input name="campaign" placeholder="weekly_launches" required maxlength="80" pattern="[a-zA-Z0-9][a-zA-Z0-9_.\-]{0,79}"/></label>

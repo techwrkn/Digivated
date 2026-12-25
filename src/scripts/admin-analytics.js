@@ -1,3 +1,25 @@
+import {period} from './desk-window.js';
+let signalId=0;
+async function signals(days){
+ const ticket=++signalId,host=$('signals');
+ host.textContent='Reading launch activity…';
+ try{
+  const {items}=await request('?action=launch-signals');
+  if(ticket!==signalId)return;
+  const end=Date.now(),start=end-days*86400000;
+  const within=d=>Date.parse(d)>=start&&Date.parse(d)<=end;
+  const added=items.filter(x=>within(x.created_at)),live=items.filter(x=>within(x.launched_at)),waiting=items.filter(x=>x.status==='queued');
+  host.replaceChildren();
+  const text=document.createElement('p');text.textContent='Launch activity   /   Rolling '+days+' days through today';host.append(text);
+  for(const [label,value] of [['Submissions',added.length],['Submitting makers',new Set(added.map(x=>x.user_id)).size],['Launched',live.length],['Queued now',waiting.length]]){
+   const tile=document.createElement('div'),n=document.createElement('strong');n.textContent=format(value);tile.append(n,label);host.append(tile);
+  }
+  const insight=document.createElement('p');
+  const picks=live.filter(x=>x.status==='active').sort((a,b)=>b.outbound_clicks-a.outbound_clicks);
+  insight.textContent=picks[0]?.outbound_clicks>0?picks[0].name+' leads recent live launches with '+format(picks[0].outbound_clicks)+' outbound clicks since launch.':'Open the launch desk to review the current queue.';
+  const link=document.createElement('a');link.href='/admin#wall';link.textContent='Launch desk ↗';insight.append('  ',link);host.append(insight);
+ }catch{if(ticket===signalId)host.textContent='Launch data unavailable. Refresh to try again.';}
+}
 const $ = id => document.getElementById(id);
 const format = value => new Intl.NumberFormat().format(value || 0);
 const labels = {
@@ -131,6 +153,7 @@ function render(data) {
   }
   const trend = $('analytics-trend'); trend.replaceChildren();
   const days = data.trend || [], max = Math.max(1, ...days.map(day => day.users));
+  $('day-detail').textContent=days.length?'':'No daily activity returned.';
   for (const day of days) {
     const item = document.createElement('li');
     const date = `${day.date.slice(0, 4)}-${day.date.slice(4, 6)}-${day.date.slice(6)}`;
@@ -138,6 +161,13 @@ function render(data) {
     item.setAttribute('aria-label', item.title);
     const bar = document.createElement('span'); bar.style.height = `${Math.max(day.users ? 5 : 1, day.users / max * 100)}%`;
     item.append(bar); trend.append(item);
+    item.tabIndex=0;item.setAttribute('role','button');
+    const select=()=>{
+      for(const child of trend.children)child.setAttribute('aria-pressed',String(child===item));
+      $('day-detail').textContent=date+'   /   '+format(day.users)+' active users   /   '+format(day.sessions)+' sessions';
+    };
+    item.onclick=select;item.onfocus=select;item.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select();}};
+    if(day===days.at(-1))select();
   }
   list('analytics-events', actions.map(item => ({...item, label: labels[item.name] || item.name})), 'label', 'count', 'No product actions recorded in this period.');
   renderSources();
@@ -152,6 +182,7 @@ async function load() {
   if (button.disabled) return;
   const days = $('analytics-days');
   button.disabled = days.disabled = true;
+  void signals(Number(days.value));
   closeSource();
   $('analytics-metrics').hidden = true;
   $('analytics-reports').hidden = true;
@@ -232,6 +263,6 @@ $('owner-logout').addEventListener('click', async () => {
     $('analytics-signin').hidden = true;
     $('analytics-page').hidden = false;
     $('owner-logout').hidden = false;
-    await load();
+    $('analytics-days').value=String(period());await load();
   } catch (error) { $('analytics-signin-status').textContent = error.message || 'Sign in to your owner dashboard first.'; }
 })();

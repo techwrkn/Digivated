@@ -5,7 +5,7 @@ const productEvents = [
   'membership_checkout', 'membership_verified', 'news_category_select',
   'creator_post_publish', 'creator_reply_publish',
 ];
-export const analyticsPeriods = [7, 28, 30, 90];
+export const analyticsPeriods = [7, 14, 21, 28, 30, 90];
 const metric = name => ({ name });
 const dimension = name => ({ name });
 const count = value => {
