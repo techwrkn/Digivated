@@ -384,7 +384,7 @@ function renderInbox(){
  const types=accounts?['verified','unverified','blocked']:kind==='threads'?['published','pinned','removed']:['pending','approved','rejected'];
  const accepts=(r,k)=>k==='all'?(!accounts||!!q||recent(r.createdAt)):(accounts?accountStatus(r)===k:k==='pinned'?r.pinned:r.status===k);
  for(const k of ['all',...types]){
-   const btn=deskButton((k==='all'&&accounts&&!q?'Recent':k[0].toUpperCase()+k.slice(1))+'  '+matches.filter(r=>accepts(r,k)).length,()=>{filter=k;renderInbox();});
+   const btn=deskButton((k==='all'&&accounts&&!q?'Recent':k==='blocked'&&!q?'All blocked':k[0].toUpperCase()+k.slice(1))+'  '+matches.filter(r=>accepts(r,k)).length,()=>{filter=k;renderInbox();});
    btn.setAttribute('aria-pressed',String(filter===k));tabs.append(btn);
  }
  const items=matches.filter(r=>accepts(r,filter));

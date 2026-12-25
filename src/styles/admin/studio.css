@@ -40,3 +40,8 @@
 #digivated-root #news-owner .news-owner-story{border-left:4px solid #93ccfa}
 #digivated-root [hidden]{display:none!important}
 @media(max-width:700px){#signals{grid-template-columns:repeat(2,1fr)}.studio-head:after{display:none}.studio-head p{width:100%}.review-row summary{gap:6px}#digivated-root .studio-nav{max-width:calc(100vw - 58px)}}
+
+#digivated-root #analytics-page #signals p a{color:#c2e6ff!important;text-decoration:underline;text-underline-offset:3px}
+#digivated-root #analytics-page #signals p a:hover{color:#fff!important}
+#digivated-root #news-owner .news-worker button.primary{background:#10151d;color:#fff}
+#digivated-root #room-feed button.access-action:hover{background:#812936;color:#fff}
