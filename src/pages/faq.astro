@@ -5,7 +5,7 @@ import Answer from '../components/Answer.astro';
 import UiIcon from '../components/UiIcon.astro';
 import { faq } from '../data/public-answers.mjs';
 const plan: [string, string, string[]][] = [
-  ['start', 'Getting listed', ['what-is', 'share-product', 'free-place', 'when', 'ai-assisted-launch']],
+  ['start', 'Getting listed', ['what-is', 'share-product', 'free-place', 'when', 'pilot', 'ai-assisted-launch']],
   ['points', 'Points and places', ['how-ranked', 'earn-points', 'snipe', 'badge']],
   ['money', 'Price and links', ['price', 'backlink']],
 ];
@@ -26,6 +26,9 @@ const byId = new Map(faq.map(item => [item.id, item]));
       <h2 id={`about-${id}`}>{label}</h2>
       {ids.map((key, index) => { const item = byId.get(key)!; return <Answer id={item.id} question={item.question} open={at === 0 && index === 0}>
         <p>{item.answer}</p>
+        {item.id === 'pilot' && <p><a href="/submit">Prepare your launch</a></p>}
+        {item.id === 'directory' && <p><a href="/directory">Browse products and makers</a></p>}
+        {item.id === 'price' && <p><a href="/pricing">Compare launch options</a></p>}
         {item.id === 'ai-assisted-launch' && <p><a href="/how-to-launch#ai-assisted-launch">Use the AI-assisted launch guide</a></p>}
       </Answer>; })}
     </section>)}

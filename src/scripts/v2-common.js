@@ -79,7 +79,11 @@ export async function api(path, { body, auth = false } = {}) {
 export async function accountData({ refresh = false } = {}) {
   if (refresh) walletLoad = null;
   if (!walletLoad) walletLoad = (async () => {
-    try { walletState = await api('/api/wall?view=account', { auth: true }); }
+    try {
+      const connection = await accountConnection({ optional: true });
+      const session = connection && (await connection.client.auth.getSession()).data.session;
+      walletState = session?.access_token ? await api('/api/wall?view=account', { auth: true }) : null;
+    }
     catch { walletState = null; }
     const label = get('[data-wallet-label]');
     const balance = get('[data-wallet-balance]');

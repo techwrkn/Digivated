@@ -53,7 +53,9 @@ function requireLogin() {
   form.hidden = true;
   plan.hidden = true;
   login.hidden = false;
-  location.replace(login.href);
+  access.hidden = true;
+  document.querySelector('[data-submit-intro]').hidden = false;
+  if (['url', 'launch', 'boost', 'payment'].some(key => query.has(key))) location.replace(login.href);
 }
 
 // The Floor's calculator passes the extra points needed for the chosen rank.
@@ -102,6 +104,7 @@ function prepareDraft(id) {
 }
 
 function openForm() {
+  document.querySelector('[data-submit-intro]').hidden = true;
   const first = stage.hidden;
   stage.hidden = false;
   form.hidden = false;

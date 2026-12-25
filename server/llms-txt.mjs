@@ -1,3 +1,4 @@
+import { contactEmail } from '../src/lib/contact.mjs';
 import { WALL, badgeAssistantPrompt, faq, launchAssistantBadgeSteps, launchAssistantPrompt, launchAssistantSteps, launchSteps } from '../src/data/public-answers.mjs';
 import { publicPagePaths } from '../src/data/public-pages.mjs';
 
@@ -6,10 +7,11 @@ const link = path => path === '/' ? `${ORIGIN}/` : `${ORIGIN}${path}`;
 
 const money = cents => `$${(cents / 100).toFixed(2).replace(/\.00$/, '')}`;
 const packs = WALL.packs.map(([cents, points]) => `${money(cents)} for ${points}`).join(', ');
-const pricing = `Listing is free through the daily launch queue; a free listing stays on The Floor for ${WALL.freeDays} days. Instant Launch is ${money(WALL.instantLaunchCents)}: it goes live today with ${WALL.instantPoints} permanent points, a dofollow link and no expiry. Extra points cost ${money(WALL.pointCents)} each. Wallet packs: ${packs} points. Always on Today is ${money(WALL.alwaysOnCents)} a month. Sponsor slots are ${money(WALL.sponsorCents)} a week, plus ${money(WALL.sponsorDofollowCents)} for a dofollow link. A streak freeze is ${money(WALL.freezeCents)}. Stripe handles checkout.`;
+const pricing = `Up to three active or queued projects per maker can use the free queue. Each additional project costs $5 once with Instant Launch included. A free listing stays on The Floor for ${WALL.freeDays} days. Instant Launch is ${money(WALL.instantLaunchCents)}: it goes live today with ${WALL.instantPoints} permanent points, a dofollow link and no expiry. Extra points cost ${money(WALL.pointCents)} each. Wallet packs: ${packs} points. Always on Today is ${money(WALL.alwaysOnCents)} a month. Sponsor slots are ${money(WALL.sponsorCents)} a week, plus ${money(WALL.sponsorDofollowCents)} for a dofollow link. A streak freeze is ${money(WALL.freezeCents)}. Stripe handles checkout.`;
 
 const pages = [
   ['/', 'The Floor', 'The indie leaderboard. Today LIVE ranks points gained today; All-time ranks total points. Ties go to the earlier listing. Sponsors are labeled and never change ranks.'],
+  ['/directory', 'Product and maker directory', 'Browse active indie products by category, public maker profiles, archived rankings, discussions and news without running JavaScript.'],
   ['/submit', 'Submit a product', `List a product free in the launch queue, or go live today for ${money(WALL.instantLaunchCents)} with ${WALL.instantPoints} permanent points and a dofollow link. A logo upload is required.`],
   ['/daily', 'Daily Archive', 'Each day’s Today LIVE leaderboard, frozen at midnight UTC. Each date has its own page at /daily/YYYY-MM-DD.'],
   ['/how-to-launch', 'How to launch', 'The steps to create an account, submit a product, choose free or Instant Launch, and move up The Floor.'],
@@ -17,7 +19,7 @@ const pages = [
   ['/badges', 'Embed badge', 'A badge with a product’s live rank on The Floor, one without it, or a plain text link. A verified badge earns 30 points while it stays live; older Digivated badges still count.'],
   ['/community', 'Community', 'Posts, questions and new launches from makers. Search uses /community?q=.'],
   ['/community?view=makers', 'Makers', 'Find and follow makers by name, what they build or what they are looking for.'],
-  ['/tools', 'Tools', 'A curated list of tools and sites for designers, makers and founders. Visitors can upvote a link.'],
+  ['/tools', 'Tools', 'Free launch tools include a website audit, a ranking calculator, a tagline editor and a launch checklist, plus a categorized resource directory.'],
   ['/news', 'News', 'Short summaries of AI, tech, markets, security and indie building news. Each item links to its original publisher.'],
   ['/resources/guides', 'Guides', 'Short guides for makers, when articles are published.'],
   ['/about', 'About', 'What Digivated is, how The Floor ranks products, who runs the site, and the editorial policy.'],
@@ -52,6 +54,13 @@ export function renderLlmsTxt() {
     '',
     ...pages.map(([path, name, summary]) => `- [${name}](${link(path)}): ${summary}`),
     '',
+    '## Answer sources',
+    '',
+    ...['what-is', 'how-ranked', 'price', 'pilot', 'feedback'].map(id => {
+      const item = faq.find(entry => entry.id === id);
+      return `- [${item.question}](${ORIGIN}/faq#${id}) ${item.answer}`;
+    }),
+    '',
     '## AI-assisted launch preparation',
     'Ask before making edits or deploying. Never request passwords, sign-in codes or payment details. The maker signs in, reviews the listing, confirms rights and handles submission and payment.',
     '',
@@ -81,13 +90,12 @@ export function renderLlmsFullTxt() {
     ...launchSteps.flatMap((step, index) => [`${index + 1}. ${step.title}`, '', step.body, '']),
     '## FAQ',
     '',
-    ...faq.flatMap(item => [`### ${item.question}`, '', item.answer, '']),
+    ...faq.flatMap(item => [`### ${item.question}`, '', item.answer, '', `Source: ${ORIGIN}/faq#${item.id}`, '']),
     '## Contact',
     '',
-    '- Email: digivatedbiz@gmail.com',
+    `- Email: ${contactEmail}`,
     '- X: https://x.com/digivatedx',
     '- Product Hunt listing: https://www.producthunt.com/products/digivated',
-    '- LaunchAI mark in the site footer: https://launchai.tools',
     '',
   ];
   return lines.join('\n');
