@@ -228,3 +228,26 @@ test('a product page comparison looks up the current slug', async () => {
   assert.match(done.text, /Big one/);
   assert.match(done.text, /Point gap: 8/);
 });
+
+test('streamed text survives tool calls, empty final blocks and interruptions', async () => {
+  const long = 'A complete answer. '.repeat(600).trim();
+  for (const ending of [reply('end_turn'), new Error('upstream disconnected')]) {
+    const chunks = [
+      ['Checking the board.', reply('tool_use', say('Checking the board.'), want('my_products'))],
+      [long, ending],
+    ];
+    const client = { beta: { messages: { stream() {
+      const [delta, result] = chunks.shift();
+      return {
+        on(name, emit) { if (name === 'text') emit(delta); },
+        async finalMessage() { if (result instanceof Error) throw result; return result; },
+      };
+    } } } };
+    const { done, events } = await call('Check my position', { client });
+    const streamed = events.filter(e => e.type === 'text').map(e => e.text).join('');
+    assert.equal(streamed, 'Checking the board.\n\n' + long);
+    assert.ok(done.text.startsWith(streamed));
+    assert.equal(done.text.includes('interrupted'), ending instanceof Error);
+    assert.ok(!events.some(e => e.type === 'clear'));
+  }
+});

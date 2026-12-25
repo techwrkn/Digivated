@@ -190,19 +190,47 @@ function start() {
     keep(); frame(); toEnd();
     const follow = draw => { const stick = nearEnd(); draw(); if (stick) toEnd(); };
     let finished = false, access = null, slow = false;
+    window.addEventListener('pagehide', keep);
     const timer = setTimeout(() => { slow = true; stop.abort(); }, 125000);
-    const take = event => follow(() => {
-      if (event.type === 'step') {
-        const step = reply.steps.find(item => item.id === event.id);
-        if (step) step.ok = event.ok; else { reply.steps.push({ id: event.id, text: event.text }); status.textContent = event.text; }
-        view.steps();
-      } else if (event.type === 'card') { reply.cards.push(event.card); view.cards(); }
-      else if (event.type === 'text') { reply.text += event.text; view.words(); }
-      else if (event.type === 'clear') { reply.text = ''; view.words(); }
-      else if (event.type === 'done') { reply.text = event.text; if (event.basic) reply.basic = true; finished = true; view.words(); view.note(); }
-      else if (event.type === 'error') throw Error(event.text);
+    // Render at most once per frame. Flush synchronously on completion, even in a background tab.
+    let paint = 0, boundary = false;
+    const flush = () => {
+      cancelAnimationFrame(paint);
+      paint = 0;
+      follow(() => view.words());
+    };
+    const take = event => {
+      if (finished || running !== stop) return;
+      if (event.type === 'text') {
+        if (!event.text) return;
+        reply.text += (boundary && reply.text ? '\n\n' : '') + event.text;
+        boundary = false;
+        if (!paint) paint = requestAnimationFrame(flush);
+        return;
+      }
+      // An older server may mark a tool boundary with "clear". Keep the visible answer.
+      if (event.type === 'clear') { boundary = true; return; }
+      follow(() => {
+        if (event.type === 'step') {
+          const step = reply.steps.find(item => item.id === event.id);
+          if (step) step.ok = event.ok; else { reply.steps.push({ id: event.id, text: event.text }); status.textContent = event.text; }
+          view.steps();
+        } else if (event.type === 'card') {
+          reply.cards.push(event.card);
+          view.cards();
+        } else if (event.type === 'done') {
+          const final = event.text?.trim() || '';
+          const shown = reply.text.trim();
+          if (final && (!shown || final.startsWith(shown))) reply.text = final;
+          else if (final && !shown.endsWith(final) && !shown.startsWith(final)) reply.text += '\n\n' + final;
+          if (!reply.text.trim() && !reply.cards.length) throw Error('No answer came through. Please try again.');
+          finished = true;
+          if (paint || shown !== reply.text.trim()) flush();
+          if (event.basic) { reply.basic = true; view.note(); }
+        } else if (event.type === 'error') throw Error(event.text);
+      });
       keep();
-    });
+    };
     try {
       access = await token();
       const response = await fetch('/api/agent', { method: 'POST', cache: 'no-store', signal: stop.signal,
@@ -215,7 +243,7 @@ function start() {
         const lines = (rest + (value || '')).split('\n');
         rest = done ? '' : lines.pop();
         for (const line of lines) if (line.trim()) take(JSON.parse(line));
-        if (done) break;
+        if (done || finished) break;
       }
       if (!finished) throw Error('The connection dropped before I finished. Ask me again and I will pick it up.');
     } catch (error) {
@@ -223,7 +251,9 @@ function start() {
       reply.text = [reply.text, message].filter(Boolean).join('\n\n');
       follow(() => { view.words(); if (slow || !stop.signal.aborted) view.text.append(el('p', { class: 'pilot-page' }, go('Try again', () => { if (running) return; turns.splice(turns.indexOf(mine)); redraw(); void ask(prompt); }))); });
     } finally {
+      window.removeEventListener('pagehide', keep);
       clearTimeout(timer);
+      cancelAnimationFrame(paint);
       for (const step of reply.steps) step.ok ??= false;
       view.node.classList.remove('is-working');
       view.steps();
