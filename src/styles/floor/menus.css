@@ -1,0 +1,57 @@
+/* Everything that opens: choices, folded text and filled-in fields, drawn once for the whole site. */
+:is(.wall-body,.wall-editorial){--chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6.5 9.5 5.5 5.5 5.5-5.5'/%3E%3C/svg%3E")}
+
+/* Folded text: a fine line that turns over. */
+:is(.wall-body,.wall-editorial) summary{list-style:none}
+:is(.wall-body,.wall-editorial) summary::-webkit-details-marker{display:none}
+:is(.wall-body,.wall-editorial) :is(.answer,.launch-ai-prompt,.launch-import details,.kit-exact,.news-standards,.compose-topic details,.saved-backup,.hf-socials,.desk details,.maker-profile-more,.shop-faq-list details,.faq details):is(details)>summary:is(summary)::after{content:'';flex:none;position:static;display:inline-block;align-self:center;width:18px;height:18px;margin:0 0 0 auto;border:0;background:var(--wall-faint);clip-path:none;mask:var(--chevron) center/contain no-repeat;transform:none;rotate:0deg;transition:rotate .3s var(--ease),background .2s}
+:is(.wall-body,.wall-editorial) :is(.answer,.launch-ai-prompt,.launch-import details,.kit-exact,.news-standards,.compose-topic details,.saved-backup,.hf-socials,.desk details,.maker-profile-more,.shop-faq-list details,.faq details):is(details)[open]>summary:is(summary)::after{rotate:-180deg;background:var(--wall-ink)}
+:is(.wall-body,.wall-editorial) :is(.answer,.launch-ai-prompt,.launch-import details,.kit-exact,.news-standards,.compose-topic details,.saved-backup,.desk details):is(details)>summary:is(summary):hover::after{background:var(--wall-ink)}
+:is(.wall-body,.wall-editorial) :is(.launch-import details,.launch-ai-prompt,.kit-exact,.news-standards,.saved-backup,.desk details:not(.maker-profile-more)):is(details)>summary:is(summary){display:flex;align-items:center;gap:6px;width:fit-content}
+:is(.wall-body,.wall-editorial) :is(.launch-import details,.launch-ai-prompt,.kit-exact,.news-standards,.saved-backup,.desk details:not(.maker-profile-more)):is(details)>summary:is(summary)::after{margin-left:0}
+:is(.wall-body,.wall-editorial) .answer.answer:is(details)>summary:is(summary)::after{position:absolute;right:2px;top:50%;width:20px;height:20px;margin:-10px 0 0}
+
+@media(max-width:760px){:is(.wall-body,.wall-editorial) .maker-profile-more.maker-profile-more:is(details)>summary:is(summary)::after{position:absolute;right:2px;top:50%;margin:-9px 0 0}}
+
+/* A choice opens as our own list (src/scripts/pick.js). The field itself stays a real select, so forms, labels and keyboards work. */
+.pick{position:fixed;z-index:400;inset:auto;box-sizing:border-box;margin:0;padding:6px;max-width:calc(100vw - 20px);overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--wall-line);border-radius:16px;background:var(--wall-card);color:var(--wall-ink);box-shadow:0 2px 6px #0a0b0d0f,0 18px 44px -12px #0a0b0d40;outline:0;font:500 15px/1.35 var(--wall-sans);letter-spacing:-.005em;scrollbar-width:thin;scrollbar-color:var(--wall-line-2) transparent;transform-origin:50% 0;animation:pick .18s var(--ease)}
+.pick:is(:focus,:focus-visible){outline:0!important}
+.pick.is-above{transform-origin:50% 100%}
+[data-theme=dark] .pick{border-color:var(--wall-line-2);box-shadow:0 18px 44px -8px #000c}
+@keyframes pick{from{opacity:0;transform:scale(.97)}}
+.pick-group{padding:12px 12px 5px;font-size:13px;font-weight:600;color:var(--wall-muted)}
+.pick-option{display:flex;align-items:center;gap:14px;min-height:42px;box-sizing:border-box;padding:8px 10px 8px 12px;border-radius:10px;cursor:pointer;-webkit-tap-highlight-color:transparent;scroll-margin:6px}
+.pick-option span{flex:1;overflow-wrap:anywhere}
+.pick-option.is-at{background:var(--wall-soft-2)}
+.pick-option[aria-selected=true]{font-weight:640}
+.pick-option[aria-disabled=true]{color:var(--wall-faint);cursor:default}
+.pick-option::after{content:'';flex:none;width:18px;height:18px;background:var(--wall-accent);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat;opacity:0}
+.pick-option[aria-selected=true]::after{opacity:1}
+:is(.wall-body,.wall-editorial) select.is-picking{border-color:var(--wall-focus-line)!important}
+@media(pointer:coarse){.pick-option{min-height:46px;font-size:16px}}
+@media(prefers-reduced-motion:reduce){.pick{animation:none}}
+
+/* Details the browser fills in keep our colours instead of turning blue or yellow. */
+:is(.wall-body,.wall-editorial) :is(input,textarea,select):is(:autofill,:autofill:hover,:autofill:focus){-webkit-text-fill-color:var(--wall-ink);caret-color:var(--wall-ink);transition:background-color 99999s 99999s,color 99999s 99999s,border-color .15s,box-shadow .15s}
+
+/* "Paste your link": one line to fill in, and the rest follows. */
+:is(.wall-body,.wall-editorial) .wall-fill:is(.wall-fill){display:block;padding:24px;border:1px solid var(--wall-line);border-radius:20px;background:var(--wall-card)}
+:is(.wall-body,.wall-editorial) .wall-fill>.d-eyes{display:none}
+:is(.wall-body,.wall-editorial) .wall-fill:is(.wall-fill)>:is(h2,h3){margin:0;font-size:19px;font-weight:670;letter-spacing:-.03em}
+:is(.wall-body,.wall-editorial) .wall-fill:is(.wall-fill)>p{margin:3px 0 0;font-size:15px;line-height:1.5;color:var(--wall-muted)}
+:is(.wall-body,.wall-editorial) .wall-fill .wall-fill-note{margin-top:12px;font-size:14px}
+:is(.wall-body,.wall-editorial) .wall-fill .wall-fill-note:empty{display:none}
+:is(.wall-fill .wall-field-go,.scan-row){position:relative;overflow:hidden}
+:is(.wall-body,.wall-editorial) .wall-fill .wall-field-go{height:54px;margin-top:16px;padding:0 6px 0 17px;border-radius:15px}
+:is(.wall-body,.wall-editorial) .wall-fill .wall-field-go .wall-btn{height:42px;border-radius:11px}
+.wall-fill .wall-field-go .wall-btn::before{display:none}
+/* While Pilot reads, a line runs along the field and the empty fields wait softly. */
+:is(.is-reading .wall-field-go,.is-reading .scan-row)::after{content:'';position:absolute;left:0;bottom:0;width:38%;height:2px;border-radius:2px;background:var(--wall-flame);animation:fill-run 1.25s ease-in-out infinite}
+@keyframes fill-run{from{translate:-100%}to{translate:270%}}
+/* What was filled in for you says so, until you change it. */
+.is-filled:is(input,textarea,select){animation:none}
+label:has(>.is-filled),.is-filled-label{position:relative}
+label:has(>.is-filled)::after{content:'Filled in';position:absolute;right:1px;top:0;font-size:13px;font-weight:500;line-height:1.6;color:var(--wall-accent);animation:pick .3s var(--ease)}
+label:has(>span:first-child .wall-count):has(>.is-filled)::after{right:auto;left:62px}
+@media(max-width:560px){:is(.wall-body,.wall-editorial) .wall-fill:is(.wall-fill){padding:20px 18px 18px}}
+@media(prefers-reduced-motion:reduce){:is(.is-reading .wall-field-go,.is-reading .scan-row)::after{animation:none;width:100%}}

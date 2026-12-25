@@ -267,20 +267,3 @@
 .wall-helper [hidden] { display:none!important }
 @media(max-width:640px){.wall-helper.wall-dialog{width:100%;padding:18px 18px calc(22px + env(safe-area-inset-bottom));max-height:92dvh}}
 @media(prefers-reduced-motion:reduce){.wall-helper[open]{animation:none}}
-
-/* Keep native selection, keyboard navigation and form semantics. */
-:where(.wall-body,.wall-editorial,.wall-dialog) select option { background:var(--wall-card); color:var(--wall-ink); font:500 15px/1.4 var(--wall-sans) }
-@supports (appearance:base-select) {
-  :is(.wall-body,.wall-editorial,.wall-dialog) select:not([multiple],[size]),
-  :is(.wall-body,.wall-editorial,.wall-dialog) select:not([multiple],[size])::picker(select) { appearance:base-select }
-  :is(.wall-body,.wall-editorial,.wall-dialog) select:not([multiple],[size])::picker(select) {
-    padding:6px; margin-block:6px; min-width:min(200px,90vw); max-width:92vw; max-height: min(360px,55dvh);
-    background:var(--wall-card); color:var(--wall-ink); border:1px solid var(--wall-line);
-    border-radius:16px; box-shadow:0 16px 46px #0002; font:500 15px/1.4 var(--wall-sans)
-  }
-  :is(.wall-body,.wall-editorial,.wall-dialog) select:not([multiple],[size])::picker-icon { display:none }
-  :is(.wall-body,.wall-editorial,.wall-dialog) select:not([multiple],[size]) option {
-    min-height:42px; padding:9px 12px; border-radius:10px; cursor:pointer; white-space:normal; overflow-wrap:anywhere
-  }
-  :is(.wall-body,.wall-editorial,.wall-dialog) option:is(:hover,:focus-visible,:checked) { background:var(--wall-soft); color:var(--wall-accent) }
-}

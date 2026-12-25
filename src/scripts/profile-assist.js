@@ -6,7 +6,7 @@ import { keepDraft } from './keep-draft.js';
 const TEXT = ['headline', 'bio', 'building'];
 
 /**
- * What both profile forms share: D's first draft, unsaved typing kept in this browser,
+ * What both profile forms share: Pilot's first draft, unsaved typing kept in this browser,
  * and the "how complete is it" meter when the page has one.
  *   key      where the unsaved draft is kept (one per account)
  *   photo    { get, set, has }: the picture chosen but not saved yet, and whether any is saved
@@ -47,7 +47,7 @@ export function profileAssist(form, { key, photo, links, repaint }) {
   }
   form.addEventListener('input', measure);
 
-  /* ---------- D writes the first version ---------- */
+  /* ---------- Pilot writes the first version ---------- */
   async function use(result) {
     const before = Object.fromEntries([...TEXT, 'name', 'skills', 'website'].map(name => [name, f[name].value]));
     const put = (name, value) => { if (value && f[name].value !== value) { f[name].value = value; flash(f[name]); } };

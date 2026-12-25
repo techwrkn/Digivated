@@ -2,7 +2,7 @@
 import DuoIcon from './DuoIcon.astro';
 import Cta from './Cta.astro';
 import Rocket from './Rocket.astro';
-import Helper from './Helper.astro';
+import Pilot from './Pilot.astro';
 import Logo from './Logo.astro';
 
 const { section = '' } = Astro.props;
@@ -22,7 +22,7 @@ const dock = key => links.find(link => link[0] === key);
     <nav aria-label="Main navigation" class="wall-main-nav">
       {links.map(([key, href, label, icon]) => <a href={href} aria-current={section === key ? 'page' : undefined}>{section === key && <i class="wall-nav-mark" aria-hidden="true"></i>}<DuoIcon name={icon} size={18}/>{label}</a>)}
     </nav>
-    <button class="wall-ask" type="button" data-helper-open aria-haspopup="dialog"><Rocket/><span><b>Ask D</b><small>Plan, draft, climb</small></span></button>
+    <button class="wall-ask" type="button" data-helper-open aria-haspopup="dialog"><Rocket/><span><b>Pilot</b><small>Your launch assistant</small></span></button>
     <div class="wall-account">
       <button class="wall-theme" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode">
         <DuoIcon name="moon" class="wall-to-dark"/>
@@ -46,7 +46,7 @@ const dock = key => links.find(link => link[0] === key);
     </div>
     <nav class="wall-mobile-menu" id="wall-mobile-menu" popover aria-label="Mobile navigation">
       {links.map(([key, href, label, icon]) => <a href={href} aria-current={section === key ? 'page' : undefined}><DuoIcon name={icon}/>{label}</a>)}
-      <button class="wall-ask" type="button" data-helper-open aria-haspopup="dialog"><Rocket/><span><b>Ask D</b><small>Plan, draft, climb</small></span></button>
+      <button class="wall-ask" type="button" data-helper-open aria-haspopup="dialog"><Rocket/><span><b>Pilot</b><small>Your launch assistant</small></span></button>
       <div class="wall-mobile-account">
         <a href="/login" data-wall-signin><DuoIcon name="login" class="wall-if-out"/><DuoIcon name="dashboard" class="wall-if-in"/><span>Sign in</span></a>
         <Cta href="/#claim">Take a spot</Cta>
@@ -69,5 +69,5 @@ const dock = key => links.find(link => link[0] === key);
   </div>
   <p class="wall-note" data-wallet-message role="status"></p>
 </dialog>
-<Helper/>
-<script>import '../scripts/v2-common.js'; import '../scripts/theme-switch.js'; import '../scripts/d-eyes.js'; import '../scripts/glide.js';</script>
+<Pilot/>
+<script>import '../scripts/v2-common.js'; import '../scripts/theme-switch.js'; import '../scripts/d-eyes.js'; import '../scripts/glide.js'; import '../scripts/pick.js';</script>

@@ -1,5 +1,5 @@
-import { ruleAnswer } from '../src/lib/ask-d-rules.mjs';
-// "Ask D": does the typing for makers. It reads the maker's own page, then drafts a listing,
+import { ruleAnswer } from '../src/lib/pilot-rules.mjs';
+// Pilot's forms: does the typing for makers. It reads the maker's own page, then drafts a listing,
 // a maker profile, launch posts or a page title. Everything it returns is a suggestion the maker edits and
 // submits themselves; nothing here writes to a listing, posts anywhere or reviews a product.
 //
@@ -299,7 +299,7 @@ export function makeHelperHandler(deps = {}) {
     const key = `digivated:helper:${new Date().toISOString().slice(0, 10)}:${user.id}`;
     const used = Number(await redis(['INCR', key]));
     if (used === 1) await redis(['EXPIRE', key, 172800]);
-    if (!Number.isFinite(used) || used > HELPER_DAILY_LIMIT) throw new V2Error(429, `That’s ${HELPER_DAILY_LIMIT} drafts today. D is back after midnight UTC.`);
+    if (!Number.isFinite(used) || used > HELPER_DAILY_LIMIT) throw new V2Error(429, `That’s ${HELPER_DAILY_LIMIT} drafts today. Pilot is back after midnight UTC.`);
     return runHelper(input, deps);
   });
 }

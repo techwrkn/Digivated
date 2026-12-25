@@ -5,7 +5,7 @@ const DRAFT = 'digivated:listing-draft';
 /** Reads a site and drafts one task. Needs an account; see server/helper.mjs. */
 export const askD = (task, url) => api('/api/helper', { auth: true, body: { task, url } });
 
-/** A draft made with D waits here until its form ('listing', 'profile' or 'thread') picks it up. */
+/** A draft made with Pilot waits here until its form ('listing', 'profile' or 'thread') picks it up. */
 export function takeDraft(task = 'listing') {
   try {
     const draft = JSON.parse(sessionStorage.getItem(DRAFT));
@@ -19,5 +19,5 @@ export function handOver(task, draft, page) {
   location.assign(page);
 }
 
-/** Opens the conversation, with a question already on its way when one is given. The panel lives in ask-d.js. */
-export const openD = prompt => document.dispatchEvent(new CustomEvent('digivated:ask-d', { detail: { prompt } }));
+/** Opens the conversation, with a question already on its way when one is given. The panel lives in pilot.js. */
+export const openD = prompt => document.dispatchEvent(new CustomEvent('digivated:pilot', { detail: { prompt } }));

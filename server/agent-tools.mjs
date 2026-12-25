@@ -1,4 +1,4 @@
-// What Ask D can look at and what it can suggest. Every tool here only reads, or prepares a card.
+// What Pilot can look at and what it can suggest. Every tool here only reads, or prepares a card.
 // Nothing in this file writes to a listing, a profile, a thread or the ledger: a card is a suggestion
 // that the maker saves, copies or opens with their own click, through the same endpoints as always.
 import { siteDetails, siteExtras, readProjectSite } from './project-site.mjs';
@@ -27,7 +27,7 @@ export const PAGES = {
   '/dashboard?tab=profile': 'Edit your profile', '/pricing': 'See pricing', '/community': 'Open Community', '/tools': 'Open Free Tools', '/daily': 'Open the Daily Archive', '/': 'See The Floor', '/how-to-launch': 'Read the launch guide',
 };
 
-/** Hosts and pages the maker named, or that a Floor listing links to. D never opens any other address. */
+/** Hosts and pages the maker named, or that a Floor listing links to. Pilot never opens any other address. */
 export const pageKey = value => { const url = new URL(value); return (url.hostname.replace(/^www\./, '') + url.pathname.replace(/\/$/, '')).toLowerCase() + url.search; };
 const known = (ctx, value) => { try { ctx.pages.set(pageKey(value), new URL(value).href.replace(/^http:/, 'https:')); } catch { /* Not a link. */ } };
 export function linksIn(text) {

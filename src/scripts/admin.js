@@ -120,7 +120,7 @@ function populateDesk(edit,row,{record:r,history}) {
   for(const x of others)related.append(deskButton(x.name+' / '+wallStatuses[x.status],()=>{closeQueueEditor();if(!queueDialog.open)openQueueEditor(x,edit.trigger);}));
   maker.replaceChildren(element('strong',makerName(row)+(row.profile?.handle?'  @'+row.profile.handle:'')),element('p',[(row.email||'No email'),row.verified?'Verified':'Unverified',row.founder?'Founding maker':'',r.is_paid?'Paid':r.extra_project?'Payment required':'Free',wallStatuses[r.status]].filter(Boolean).join('  /  ')),detail,related);
   const answer=element('p'),options=element('div');
-  ai.replaceChildren(element('strong','Ask D'),element('small','Reviews saved copy only. No messages are sent.'),options,answer);
+  ai.replaceChildren(element('strong','Pilot'),element('small','Reviews saved copy only. No messages are sent.'),options,answer);
   for(const [task,label] of [['review','Check claims'],['rewrite','Rewrite tagline'],['reply','Draft a note']]){
     options.append(deskButton(label,async()=>{
       options.querySelectorAll('button').forEach(b=>b.disabled=true);

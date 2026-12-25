@@ -1,0 +1,147 @@
+/* Pilot: one conversation. A full screen on a phone, a panel beside the page on a computer, or a wide view with your chats. */
+.pilot.wall-dialog{box-sizing:border-box;margin:10px 10px 10px auto;padding:0;width:min(520px,calc(100% - 20px));height:calc(100dvh - 20px);max-height:none;overflow:hidden;--d-paper:var(--wall-card);--col:680px}
+.pilot.wall-dialog.is-wide{margin:auto;width:min(1120px,calc(100% - 40px));height:min(880px,calc(100dvh - 40px))}
+.pilot[open]{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);animation:pilot-in .32s var(--ease)}
+.pilot.is-wide[open]{grid-template-columns:248px minmax(0,1fr);animation-name:pilot-rise}
+@keyframes pilot-in{from{opacity:0;transform:translateX(24px)}}
+.pilot [hidden]{display:none!important}
+.pilot button{cursor:pointer}
+.pilot-main{position:relative;grid-area:1/-2/2/-1;display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-width:0;min-height:0;background:var(--wall-card)}
+.pilot-head{display:flex;align-items:center;gap:2px;padding:10px 12px}
+.pilot-head h2{flex:1;margin-left:6px!important;font-size:16px!important;font-weight:650!important;letter-spacing:-.02em!important}
+.pilot-head form{display:flex;margin:0}
+.pilot-icon{flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:11px;background:none;color:var(--wall-muted);transition:background .15s,color .15s}
+.pilot-icon:hover{background:var(--wall-soft-2);color:var(--wall-ink)}
+.pilot-icon:focus-visible{outline:2px solid var(--wall-accent);outline-offset:-2px}
+
+/* Chats */
+.pilot-chats{display:flex;flex-direction:column;min-height:0;padding:12px 10px;background:var(--wall-soft);overflow-y:auto;overscroll-behavior:contain;visibility:hidden}
+.pilot.is-wide .pilot-chats{visibility:visible;border-right:1px solid var(--wall-line)}
+.pilot.is-wide .pilot-toggle,.pilot.is-wide .pilot-head [data-d-new]{display:none}
+.pilot:not(.is-wide) .pilot-chats{position:absolute;z-index:3;inset:61px 0 0;background:var(--wall-card);opacity:0;transform:translateY(-6px);transition:opacity .18s,transform .24s var(--ease),visibility 0s .2s}
+.pilot:not(.is-wide).has-menu .pilot-chats{visibility:visible;opacity:1;transform:none;transition-delay:0s}
+.pilot-fresh{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:0;border-radius:11px;background:none;color:var(--wall-ink);font:inherit;font-size:15px;font-weight:620;text-align:left}
+.pilot-fresh:hover{background:var(--wall-soft-2)}
+.pilot-chats ul{flex:1;list-style:none;margin:8px 0;padding:0}
+.pilot-chats li{display:flex;align-items:center;border-radius:11px;transition:background .15s}
+.pilot-chats li:is(:hover,:focus-within,.is-open){background:var(--wall-soft-2)}
+.pilot-chats li button:first-child{flex:1;min-width:0;min-height:42px;padding:0 0 0 12px;border:0;background:none;color:var(--wall-ink-2);font:inherit;font-size:14.5px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pilot-chats li.is-open button:first-child{color:var(--wall-ink);font-weight:600}
+.pilot-chats li .pilot-icon{width:36px;height:36px;color:var(--wall-faint)}
+.pilot-chats .pilot-icon svg{width:16px}
+@media(hover:hover){.pilot-chats li .pilot-icon{opacity:0}.pilot-chats li:is(:hover,:focus-within) .pilot-icon{opacity:1}}
+.pilot-chats>p{margin:0;padding:0 12px 4px;font-size:12.5px;line-height:1.45;color:var(--wall-faint)}
+
+/* The conversation */
+.pilot-log{overflow-y:auto;overscroll-behavior:contain;padding:10px 24px 28px;outline:0;scrollbar-width:thin;scrollbar-color:var(--wall-line-2) transparent}
+.pilot .pilot-log:focus-visible{outline:0}
+.pilot-column{box-sizing:border-box;max-width:var(--col);min-height:100%;margin-inline:auto;display:grid;align-content:start}
+.is-new .pilot-column{align-content:center}
+.pilot-log :is(p,li,td,th){font-size:16px;line-height:1.62;color:var(--wall-ink)}
+.pilot-log p{margin:0}
+.pilot-start{display:grid;justify-items:start}
+.pilot-start .d-eyes{width:46px;margin-left:-1px}
+.pilot-log .pilot-hello{margin:20px 0 26px;font-size:31px;line-height:1.1;font-weight:660;letter-spacing:-.045em}
+.pilot-start ul{width:100%;list-style:none;margin:0;padding:0}
+.pilot-start li{animation:pilot-rise .45s var(--ease) backwards}.pilot-start li:nth-child(2){animation-delay:.04s}.pilot-start li:nth-child(3){animation-delay:.08s}.pilot-start li:nth-child(4){animation-delay:.12s}
+.pilot-start li button{display:flex;align-items:center;gap:14px;width:calc(100% + 24px);min-height:50px;margin-inline:-12px;padding:0 12px;border:0;border-radius:13px;background:none;color:var(--wall-ink-2);font:inherit;font-size:16px;font-weight:520;letter-spacing:-.01em;text-align:left;transition:background .15s,color .15s}
+.pilot-start li button svg{flex:none;width:20px;height:20px;color:var(--wall-faint);transition:color .15s}
+.pilot-start li button:is(:hover,:focus-visible){background:var(--wall-soft);color:var(--wall-ink)}.pilot-start li button:hover svg{color:var(--wall-accent)}
+@keyframes pilot-rise{from{opacity:0;transform:translateY(8px)}}
+
+.pilot-turns{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:30px}
+.pilot-turns:empty{display:none}
+.pilot-turns>li{animation:pilot-rise .35s var(--ease)}
+.pilot-me{justify-self:end;max-width:84%;padding:10px 16px 11px;border-radius:20px 20px 6px 20px;background:var(--wall-soft-2)}
+.pilot-me p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.pilot-d{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.pilot-d>div:empty{display:none}
+
+/* What it looked at: one line while it works, folded away when it is done. */
+.pilot-work{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 10px}
+.pilot-work .d-eyes{width:22px}
+.pilot-more{justify-self:start;display:flex;align-items:center;gap:5px;max-width:100%;min-height:32px;padding:0;border:0;background:none;color:var(--wall-muted);font:inherit;font-size:14.5px;text-align:left}
+.pilot-more:disabled{cursor:default}.pilot-more:disabled svg{display:none}
+.pilot-more:not(:disabled):hover{color:var(--wall-ink)}
+.pilot-more svg{flex:none;width:16px;transition:rotate .25s var(--ease)}.pilot-more[aria-expanded=true] svg{rotate:180deg}
+.pilot-now{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.is-working .pilot-now{background:linear-gradient(90deg,var(--wall-faint) 35%,var(--wall-ink) 50%,var(--wall-faint) 65%) 100% 0/260% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;animation:pilot-shine 1.8s linear infinite}
+@keyframes pilot-shine{to{background-position:-30% 0}}
+.pilot-work ul{grid-column:2;list-style:none;margin:4px 0 2px;padding:0 0 0 14px;border-left:2px solid var(--wall-line);display:grid;gap:4px}
+.pilot-work li{font-size:14px;line-height:1.5;color:var(--wall-muted)}
+
+/* The answer */
+.pilot-text{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;overflow-wrap:anywhere}
+.pilot-text p{white-space:pre-line}
+.pilot-text strong{font-weight:660}
+.pilot-text h3{margin:8px 0 -5px;font-size:17px;font-weight:670;letter-spacing:-.025em;color:var(--wall-ink)}.pilot-text h3:first-child{margin-top:0}
+.pilot-text a:is(a){color:var(--wall-accent);font-weight:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:3px}
+.pilot-text :is(ol,ul){margin:0;padding:0;list-style:none;display:grid;gap:9px}
+.pilot-text li{position:relative;padding-left:26px;white-space:pre-line}
+.pilot-text .pilot-steps{list-style:decimal;padding-left:26px}.pilot-text .pilot-steps li{display:list-item;padding-left:2px}.pilot-steps li::marker{color:var(--wall-muted);font-weight:600;font-variant-numeric:tabular-nums}
+.pilot-points li::before{content:'';position:absolute;left:7px;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--wall-faint)}
+.pilot-text code{padding:.12em .36em;border-radius:6px;background:var(--wall-soft-2);font-size:.9em}
+.pilot-text pre{margin:0;padding:14px 16px;border-radius:13px;background:var(--wall-soft);overflow-x:auto}.pilot-text pre code{padding:0;background:none;font-size:14px;line-height:1.55}
+.pilot-table{overflow-x:auto}.pilot-table table{width:100%;border-collapse:collapse}
+.pilot-table :is(th,td){padding:9px 16px 9px 0;border-bottom:1px solid var(--wall-line);font-size:15px;line-height:1.45;text-align:left;vertical-align:top}.pilot-table th{font-weight:640}
+.pilot-log .pilot-note{font-size:14px;line-height:1.5;color:var(--wall-muted)}
+.pilot-tools{display:flex;margin:-6px 0 0 -10px}
+.pilot-tools .pilot-icon{width:36px;height:36px;color:var(--wall-faint)}.pilot-tools .pilot-icon:hover{color:var(--wall-ink)}
+.is-working .pilot-tools{display:none}
+@media(hover:hover){.pilot-d:not(:last-child) .pilot-tools{opacity:0;transition:opacity .15s}.pilot-d:is(:hover,:focus-within) .pilot-tools{opacity:1}}
+
+/* Finished pieces */
+.pilot-quiet{flex:none;height:36px;margin:0;padding:0 12px;border:0;border-radius:10px;background:var(--wall-soft-2);color:var(--wall-ink);font:600 14px/1 var(--wall-sans);cursor:pointer;transition:background .15s}.pilot-quiet:hover{background:var(--wall-line)}.pilot-quiet:disabled{opacity:.5}
+.pilot-drafts header .pilot-quiet{margin-right:-6px}
+.pilot-made{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.pilot-card{padding:18px 20px 20px;border:1px solid var(--wall-line);border-radius:18px;background:var(--wall-card);animation:pilot-rise .4s var(--ease)}
+.pilot-card :is(h3,dl,dd){margin:0}
+.pilot-card h3{font-size:16px;letter-spacing:-.02em;font-weight:650}
+.pilot-card p{margin-top:8px;font-size:15px}
+.pilot-card .pilot-lead{font-weight:550}
+.pilot-card .pilot-copy{white-space:pre-line;color:var(--wall-ink-2)}
+.pilot-card dl{display:grid;gap:14px;margin-top:14px}
+.pilot-card dt{font-size:13px;color:var(--wall-muted);margin-bottom:3px}
+.pilot-card dd{font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.pilot-card .pilot-was{margin-bottom:5px;color:var(--wall-faint);text-decoration:line-through;text-decoration-thickness:1px}
+.pilot-card footer{display:flex;align-items:center;margin-top:18px}
+.pilot-card .pilot-note{font-size:14px;color:var(--wall-muted)}.pilot-card .pilot-note:empty{display:none}
+.pilot-drafts article+article{margin-top:18px;padding-top:14px;border-top:1px solid var(--wall-line)}
+.pilot-drafts header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:4px}
+.pilot-drafts textarea{display:block;box-sizing:border-box;width:100%;min-height:0;padding:4px 0;border:0;border-radius:0;outline:0;background:none;box-shadow:none;color:var(--wall-ink-2);font:inherit;font-size:16px;line-height:1.55;resize:none;overflow:hidden}
+.pilot-drafts textarea:focus{box-shadow:inset 0 -2px var(--wall-flame)}
+.pilot-links ul{list-style:none;margin:8px 0 0;padding:0}
+.pilot-links li{padding:10px 0}.pilot-links li+li{border-top:1px solid var(--wall-line)}.pilot-links li:last-child{padding-bottom:0}
+.pilot-links li a{display:block;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.pilot-links li span{font-size:13.5px;color:var(--wall-muted)}
+.pilot-log .pilot-page{font-size:15px}
+.pilot-log .pilot-page a{text-decoration:underline;text-decoration-color:var(--wall-line-2);text-underline-offset:4px}
+
+/* Writing */
+.pilot-foot{position:relative;padding:0 16px calc(12px + env(safe-area-inset-bottom))}
+.pilot-down{position:absolute;left:50%;bottom:calc(100% + 12px);display:grid;place-items:center;width:38px;height:38px;margin-left:-19px;padding:0;border:1px solid var(--wall-line-2);border-radius:50%;background:var(--wall-card);color:var(--wall-ink);box-shadow:var(--wall-shadow-lg);animation:pilot-rise .2s var(--ease)}
+.pilot-write{display:flex;align-items:flex-end;gap:8px;box-sizing:border-box;max-width:calc(var(--col) + 32px);margin:0 auto;padding:7px 7px 7px 18px;border:1px solid var(--wall-line-2);border-radius:24px;background:var(--wall-card);box-shadow:0 2px 12px -4px #0a0b0d1f;transition:border-color .2s,box-shadow .2s}
+.pilot-write:focus-within{border-color:var(--wall-faint);box-shadow:0 4px 20px -6px #0a0b0d33}
+.wall-editorial .pilot-write textarea,.pilot-write textarea{flex:1;min-width:0;min-height:0;max-height:180px;margin:0;padding:8px 0;border:0!important;border-radius:0;outline:0!important;background:none!important;box-shadow:none!important;color:var(--wall-ink);font:inherit;font-size:16px;line-height:1.5;resize:none}
+.pilot-write textarea::placeholder{color:var(--wall-faint);opacity:1}
+.pilot-send{flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:17px;background:var(--wall-action);color:var(--wall-on-action);transition:background .2s,color .2s,transform .2s var(--ease)}
+.pilot-send:hover{background:var(--wall-action-hover)}.pilot-send:active{transform:scale(.94)}
+.pilot-send:disabled{background:var(--wall-soft-2);color:var(--wall-faint);cursor:default;transform:none}
+.pilot-send:focus-visible{outline:2px solid var(--wall-accent);outline-offset:2px}
+.pilot-send path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transform-origin:center;transition:opacity .2s,transform .3s var(--ease)}
+.pilot-send .pilot-stop{fill:currentColor;opacity:0;transform:scale(.4)}
+.is-busy .pilot-send .pilot-arrow{opacity:0;transform:translateY(-6px)}.is-busy .pilot-send .pilot-stop{opacity:1;transform:none}
+.pilot .pilot-small{margin:9px 0 0;font-size:12.5px;line-height:1.4;text-align:center;color:var(--wall-faint)}
+.pilot-small a:is(a){color:var(--wall-ink);text-decoration:underline;text-underline-offset:3px}
+
+@media(max-width:760px){.pilot-widen{display:none}}
+@media(max-width:640px){
+  /* The page holds still underneath, or the phone's toolbar slides in and out and the panel jumps with it.
+     The shadow is solid paper: it covers the page while a toolbar is still moving. */
+  html:has(.pilot[open]){overflow:hidden}
+  .pilot.wall-dialog:is(*,.is-wide){margin:auto 0 0;width:100%;max-width:100%;height:100dvh;border-radius:0;box-shadow:0 40vh 0 var(--d-paper)}
+  .pilot.is-wide[open]{grid-template-columns:minmax(0,1fr)}
+  @keyframes pilot-in{from{opacity:0;transform:translateY(24px)}}
+  .pilot-head{padding:calc(8px + env(safe-area-inset-top)) 8px 6px}.pilot-log{padding:8px 20px 24px}.pilot-foot{padding-inline:12px}
+}
+@media(prefers-reduced-motion:reduce){.pilot[open],.pilot *,.pilot *::before,.pilot *::after{animation:none!important;transition:none!important}.is-working .pilot-now{background:none;color:var(--wall-ink)}}

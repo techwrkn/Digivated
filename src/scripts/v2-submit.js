@@ -183,7 +183,7 @@ function paint() {
   }
 }
 
-/* ---------- "Fill it in for me" ---------- */
+/* ---------- "Fill it in" ---------- */
 
 const fillButton = document.querySelector('[data-fill-go]');
 

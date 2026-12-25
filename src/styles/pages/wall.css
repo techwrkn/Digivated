@@ -2,7 +2,7 @@
 @import '../floor/tokens.css';
 @import '../floor/shell.css';
 @import '../floor/controls.css';
-@import '../floor/askd.css';
+@import '../floor/pilot.css';
 @import '../floor/floor.css';
 @import '../floor/pages.css';
 @import '../floor/rooms.css';
@@ -13,4 +13,5 @@
 @import '../floor/kit.css';
 @import '../floor/read.css';
 @import '../floor/desk.css';
+@import '../floor/menus.css';
 @import '../floor/motion.css';

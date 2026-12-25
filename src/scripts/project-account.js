@@ -61,7 +61,7 @@ if(state){
    };
    return;
   }
-  document.getElementById('account-sign-out').onclick=async()=>{const {error}=await client.auth.signOut();if(error){show('Could not sign out. Please try again.');return;}try{sessionStorage.removeItem('digivated:ask-d:v1');}catch{}location.replace('/login');};
+  document.getElementById('account-sign-out').onclick=async()=>{const {error}=await client.auth.signOut();if(error){show('Could not sign out. Please try again.');return;}try{localStorage.removeItem('digivated:pilot:v2');}catch{}location.replace('/login');};
   if(authState==='signed-out'||authState==='unverified'){
    form.hidden=false;
    show(callbackError?'That link has expired or was already used. Request a new one below.':authState==='unverified'?'Use an emailed sign-in link to finish verifying this account.':'Sign in to view your projects. You can browse the site without an account.');

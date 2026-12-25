@@ -8,7 +8,7 @@ const get = selector => document.querySelector(selector);
 const attribute = value => String(value).replace(/[&"<>]/g, char => ({
   '&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;',
 })[char]);
-const signIn = () => el('a', { href: '/login?next=%2Ftools' }, 'Sign in and D can do this for you.');
+const signIn = () => el('a', { href: '/login?next=%2Ftools' }, 'Sign in and Pilot can do this for you.');
 
 /* ---------- Find a tool ---------- */
 const find = get('[data-find]'), found = get('[data-find-results]'), more = get('[data-find-more]'), told = get('[data-find-message]');
@@ -32,7 +32,7 @@ async function look() {
   const picks = matchTools(text, await directory());
   if (mine !== asked) return;
   showPicks(picks);
-  if (!picks.length) told.textContent = 'No obvious match yet. Add a word, or let D look.';
+  if (!picks.length) told.textContent = 'No obvious match yet. Add a word, or let Pilot look.';
 }
 let wait;
 want.addEventListener('focus', () => void directory(), { once: true });
@@ -42,7 +42,7 @@ for (const idea of document.querySelectorAll('[data-find-idea]')) idea.addEventL
 get('[data-find-ask]').addEventListener('click', async event => {
   const button = event.currentTarget, mine = ++asked;
   button.disabled = true;
-  told.textContent = 'D is going through the directory…';
+  told.textContent = 'Pilot is going through the directory…';
   try {
     const { ai, picks } = await api('/api/helper', { auth: true, body: { task: 'tools', note: want.value.trim() } });
     if (mine !== asked) return;
@@ -388,7 +388,7 @@ function cancelScan() {
   pendingScan?.abort();
   pendingScan = null;
   scan.querySelector('button').disabled = false;
-  scan.querySelector('button').textContent = 'Scan site ↗';
+  scan.querySelector('button').textContent = 'Fill it in';
   importer.classList.toggle('has-brief', Boolean(active && entry.value.trim() === active.url));
   if (candidate) { showBrief(active?.fields); renderReport(active?.source); }
   candidate = null;
@@ -448,7 +448,7 @@ scan.onsubmit = async event => {
     if (pendingScan === controller) {
       pendingScan = null;
       button.disabled = false;
-      button.textContent = 'Scan site ↗';
+      button.textContent = 'Fill it in';
     }
   }
 };

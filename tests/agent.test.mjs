@@ -44,7 +44,7 @@ test('several steps run in order, and the results go back to the model', async (
     reply('tool_use', want('suggest_listing', { product: 'fieldnotes', tagline: 'Notes that stay where you put them', description: 'A quiet place for notes.', category: 'productivity' })), reply('end_turn', say('**Done.** Nine points gets you there.')));
   const { events, cards, done, db } = await call('Look at my product and fix the wording', { client });
   assert.deepEqual(events.filter(event => event.type === 'step' && event.ok === undefined).map(event => event.text), ['Looking at your products', 'Working out what #1 takes', 'Reading fieldnotes.app', 'Writing the listing for fieldnotes']);
-  assert.equal(done.text, 'Done. Nine points gets you there.');
+  assert.equal(done.text, '**Done.** Nine points gets you there.');
   assert.equal(cards[0].kind, 'listing');
   assert.equal(cards[0].now.tagline, 'Notes');
   assert.equal(db.calls.writes, 0, 'nothing is saved by the agent');

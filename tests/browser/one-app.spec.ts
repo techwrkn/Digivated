@@ -87,7 +87,7 @@ for (const width of [390, 1280]) test(`D shows its work, and saves only when ask
   await page.locator('[data-moves-ask]').click();
   const panel = page.locator('[data-helper]');
   await expect(panel).toContainText('Looking at your products');
-  await expect(panel.locator('.askd-steps li')).toHaveCount(2);
+  await expect(panel.locator('.pilot-steps li')).toHaveCount(2);
   await expect(panel).toContainText('<b>x</b>');
   expect(sent?.turns.at(-1)?.text).toContain('plan my next seven days');
   expect(saved).toEqual([]);
@@ -99,8 +99,8 @@ for (const width of [390, 1280]) test(`D shows its work, and saves only when ask
   expect(saved[1].body).toMatchObject({ edit: listing.id, tagline: listing.tagline });
   // The conversation is still there on the next page, and a follow-up carries it along.
   await page.goto(base + '/pricing');
-  await page.evaluate(() => document.dispatchEvent(new CustomEvent('digivated:ask-d', { detail: { prompt: 'Shorter please' } })));
-  await expect(panel.locator('.askd-me')).toHaveCount(2);
+  await page.evaluate(() => document.dispatchEvent(new CustomEvent('digivated:pilot', { detail: { prompt: 'Shorter please' } })));
+  await expect(panel.locator('.pilot-me')).toHaveCount(2);
   await expect.poll(() => sent?.turns.length).toBe(3);
   expect(sent?.turns[1].text).toContain('Notes that survive the field');
   expect(await panel.locator('[data-d-log]').evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(0);
@@ -113,10 +113,10 @@ test('on a phone the page holds still under D, and only the conversation scrolls
   const context = await browser.newContext({ viewport: { width: 390, height: 760 }, hasTouch: true, isMobile: true });
   const page = await context.newPage();
   await signedIn(page);
-  await page.addInitScript(() => { if (!sessionStorage.getItem('digivated:ask-d:v1')) sessionStorage.setItem('digivated:ask-d:v1', JSON.stringify([{ role: 'maker', text: 'Hi' }, { role: 'd', text: 'Short answer.' }])); });
+  await page.addInitScript(() => { if (!localStorage.getItem('digivated:pilot:v2')) localStorage.setItem('digivated:pilot:v2', JSON.stringify({ open: 'a', chats: [{ id: 'a', title: 'Hi', at: Date.now(), turns: [{ role: 'maker', text: 'Hi' }, { role: 'd', text: 'Short answer.' }] }] })); });
   await page.goto(base + '/pricing');
   await page.evaluate(() => scrollTo({ top: 300, behavior: 'instant' }));
-  await page.evaluate(() => document.dispatchEvent(new CustomEvent('digivated:ask-d')));
+  await page.evaluate(() => document.dispatchEvent(new CustomEvent('digivated:pilot')));
   const panel = page.locator('[data-helper]'), log = panel.locator('[data-d-log]'), touch = await context.newCDPSession(page);
   const drag = async (from: number, to: number) => {
     await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 190, y: from }] });
@@ -133,17 +133,79 @@ test('on a phone the page holds still under D, and only the conversation scrolls
   expect(await panel.boundingBox()).toEqual(before);
   expect(before!.y + before!.height).toBeCloseTo(760, 0);
   // A long conversation still scrolls by itself.
-  await page.evaluate(() => sessionStorage.setItem('digivated:ask-d:v1', JSON.stringify([{ role: 'maker', text: 'Hi' }, { role: 'd', text: Array(40).fill('A longer answer that runs on.').join('\n\n') }])));
+  await page.evaluate(() => localStorage.setItem('digivated:pilot:v2', JSON.stringify({ open: 'a', chats: [{ id: 'a', title: 'Hi', at: Date.now(), turns: [{ role: 'maker', text: 'Hi' }, { role: 'd', text: Array(40).fill('A longer answer that runs on.').join('\n\n') }] }] })));
   await page.reload();
-  await page.evaluate(() => document.dispatchEvent(new CustomEvent('digivated:ask-d')));
+  await page.evaluate(() => document.dispatchEvent(new CustomEvent('digivated:pilot')));
   await page.waitForTimeout(500);
   const end = await log.evaluate(node => node.scrollTop);
   await drag(250, 600);
   expect(await log.evaluate(node => node.scrollTop)).toBeLessThan(end - 100);
-  await panel.getByRole('button', { name: 'Close Ask D' }).click();
+  await panel.getByRole('button', { name: 'Close Pilot' }).click();
   await drag(600, 200);
   expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
   await context.close();
+});
+
+for (const width of [390, 1280]) test(`Pilot formats answers safely and keeps past chats at ${width}px`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 860 });
+  await signedIn(page);
+  const answer = '### Plan\n\nFix the **headline** first. See [pricing](/pricing), [bad](javascript:alert(1)) and https://example.com/a.\n\n- One\n- Two\n\n| Way | Points |\n| --- | --- |\n| Badge | 30 |\n\n<img src=x onerror=alert(1)>';
+  let asked = 0;
+  await page.route('**/api/agent', route => { asked++; return route.fulfill({ contentType: 'application/x-ndjson', body: JSON.stringify({ type: 'done', ai: asked < 3, ...(asked === 3 ? { basic: true } : {}), text: answer }) }); });
+  await page.goto(base + '/pricing');
+  await page.evaluate(() => document.dispatchEvent(new CustomEvent('digivated:pilot')));
+  const panel = page.locator('[data-helper]');
+  await expect(panel.locator('[data-d-send]')).toBeDisabled();
+  await panel.locator('textarea[name=ask]').fill('What should I fix?');
+  await panel.locator('[data-d-send]').click();
+  await expect(panel.locator('.pilot-text h3')).toHaveText('Plan');
+  await expect(panel.locator('.pilot-text strong')).toHaveText('headline');
+  await expect(panel.locator('.pilot-points li')).toHaveCount(2);
+  await expect(panel.locator('.pilot-table td')).toHaveCount(2);
+  expect(await panel.locator('.pilot-text a').evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual(['/pricing', 'https://example.com/a']);
+  await expect(panel.locator('.pilot-text img')).toHaveCount(0);
+  await panel.getByRole('button', { name: 'Try again' }).click();
+  await expect.poll(() => asked).toBe(2);
+  await expect(panel.locator('.pilot-me')).toHaveCount(1);
+  await panel.locator('.pilot-head').getByRole('button', { name: 'New chat' }).click();
+  await expect(panel.locator('.pilot-hello')).toBeVisible();
+  await panel.locator('textarea[name=ask]').fill('Second question');
+  await page.keyboard.press('Enter');
+  await expect(panel.locator('.pilot-note')).toContainText('quick answer');
+  await page.reload();
+  await page.evaluate(() => document.dispatchEvent(new CustomEvent('digivated:pilot')));
+  await expect(panel.locator('.pilot-me')).toHaveText('Second question');
+  await panel.getByRole('button', { name: 'Your chats' }).click();
+  await panel.getByRole('button', { name: 'What should I fix?', exact: true }).click();
+  await expect(panel.locator('.pilot-me')).toHaveText('What should I fix?');
+  expect(await panel.locator('[data-d-log]').evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test('a choice opens our own list by mouse, keyboard and touch, and still changes the form', async ({ browser }) => {
+  for (const touch of [false, true]) {
+    const context = await browser.newContext({ viewport: { width: 390, height: 760 }, hasTouch: touch, isMobile: touch }), page = await context.newPage();
+    await signedIn(page);
+    await page.goto(base + '/submit');
+    await page.locator('[data-submit-form]').evaluate(form => { (form as HTMLElement).hidden = false; });
+    const field = page.locator('[data-submit-form] select[name=category]'), list = page.locator('.pick');
+    if (touch) await field.tap(); else await field.click();
+    await expect(list).toBeVisible();
+    await expect(list.getByRole('option')).toHaveCount(7);
+    await list.getByRole('option', { name: 'Design' }).click();
+    await expect(list).toHaveCount(0);
+    await expect(field).toHaveValue('design');
+    if (!touch) {
+      await field.press('ArrowDown');
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      await expect(field).toHaveValue('marketing');
+      await expect(field).toBeFocused();
+      await field.press('Enter');
+      await page.keyboard.press('Escape');
+      await expect(list).toHaveCount(0);
+    }
+    await context.close();
+  }
 });
 
 test('when a page cannot be read, the maker keeps what they typed and can carry on', async ({ page }) => {

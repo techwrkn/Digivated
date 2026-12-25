@@ -37,7 +37,7 @@
 .wall-theme .wall-to-light,[data-theme=dark] .wall-theme .wall-to-dark{display:none}[data-theme=dark] .wall-theme .wall-to-light{display:block}
 .wall-bell-count{position:absolute;top:3px;right:1px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--wall-flame);color:var(--wall-on-flame);font-size:10px;font-weight:650;line-height:16px;text-align:center;font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px var(--wall-canvas)}
 
-/* Ask D: the helper sits in the menu on every page */
+/* Pilot: the assistant sits in the menu on every page */
 .wall-ask{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:1px solid var(--wall-line-2);border-radius:14px;background:var(--wall-card);color:var(--wall-ink);font:inherit;text-align:left;cursor:pointer;transition:border-color .2s,transform .25s var(--ease),box-shadow .25s}
 .wall-ask:hover{border-color:var(--wall-focus-line);transform:translateY(-1px);box-shadow:var(--wall-shadow-lg)}
 .wall-ask .d-eyes{width:28px;flex:none}
@@ -151,7 +151,7 @@
   @keyframes floor-in{from{opacity:0}}
 }
 @media(prefers-reduced-motion:reduce){
-  .wall-body *,.wall-body *::before,.wall-body *::after,.wall-editorial :is(.wall-top,.wall-footer,.wall-dock,.wall-helper,.askd) :is(*,*::before,*::after){animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
+  .wall-body *,.wall-body *::before,.wall-body *::after,.wall-editorial :is(.wall-top,.wall-footer,.wall-dock,.wall-helper,.pilot) :is(*,*::before,*::after){animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
 }
 
 /* The uploaded liftoff wordmark keeps the static logo's layout and accessible name. */

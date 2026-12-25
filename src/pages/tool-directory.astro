@@ -6,7 +6,7 @@ import { resourceGroups, resourceLinkCount } from '../data/link-resources.mjs';
 const total = new Intl.NumberFormat('en-US').format(resourceLinkCount);
 ---
 <Platform rail={false} width="wide" title="Tools and resources for indie makers" description={`${total} handpicked tools and sites for designers, makers and founders, sorted into ${resourceGroups.length} categories from AI to analytics. Upvote the ones that helped you.`} canonicalPath="/tool-directory">
-  <PageHead title="Tool directory">{total} sites picked by hand. Upvote the ones that helped you, so the next maker finds them first. <a href="/tools">Tell D what you need instead</a></PageHead>
+  <PageHead title="Tool directory">{total} sites picked by hand. Upvote the ones that helped you, so the next maker finds them first. <a href="/tools">Tell Pilot what you need instead</a></PageHead>
   <ToolDirectory/>
 </Platform>
 <script>import '../scripts/resource-links.js';</script>

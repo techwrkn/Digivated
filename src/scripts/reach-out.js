@@ -46,7 +46,7 @@ export function reachOut(person, { reason, profile = null } = {}) {
   const field = el('textarea', { rows: 9, maxlength: 1200, 'aria-label': 'Your message' });
   const note = el('p', { class: 'reach-note', role: 'status' });
   const ways = el('ul', { class: 'reach-ways', 'aria-label': `Ways to write to ${person.name}` }, el('li', { class: 'reach-wait' }, 'Finding their contact details…'));
-  const ask = el('button', { type: 'button', class: 'reach-ask' }, 'Ask D to improve it');
+  const ask = el('button', { type: 'button', class: 'reach-ask' }, 'Improve with Pilot');
   let from = {}, drafted = '';
   const about = () => ({ name: person.name, headline: person.headline, building: person.building, product: person.product });
   const write = () => { if (field.value === drafted) field.value = drafted = introDraft({ reason: pick.value, person: about(), me: from }); };
@@ -57,7 +57,7 @@ export function reachOut(person, { reason, profile = null } = {}) {
       const draft = await api('/api/helper', { auth: true, body: { task: 'intro', reason: pick.value, person: about(), me: from, note: field.value === drafted ? '' : field.value } });
       field.value = drafted = draft.message;
       note.textContent = draft.ai ? 'Read it once and make it yours before you send it.' : '';
-    } finally { ask.textContent = 'Ask D to improve it'; }
+    } finally { ask.textContent = 'Improve with Pilot'; }
   }));
   const face = el('span', { class: 'people-avatar', 'aria-hidden': 'true' }, person.name.slice(0, 1).toUpperCase());
   if (person.logoUrl && person.logoUrl !== '/community-avatar.svg') face.append(el('img', { src: person.logoUrl, alt: '', onerror: event => event.target.remove() }));

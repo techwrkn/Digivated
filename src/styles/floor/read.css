@@ -27,8 +27,6 @@
 .read-search.talk-search{height:64px;margin:0 0 44px;gap:14px}.read-search input:is(input){font-size:20px!important;letter-spacing:-.02em}
 .answer:not([hidden]){display:block;border-top:1px solid var(--wall-hair);interpolate-size:allow-keywords;scroll-margin-top:24px}.read-text h2+.answer,.wall-split .answer:first-child{border-top:0}
 .answer>summary{position:relative;display:block;padding:18px 44px 18px 0;font-size:18px;font-weight:620;line-height:1.35;letter-spacing:-.022em;color:var(--wall-ink);cursor:pointer;list-style:none;transition:color .2s}.answer>summary::-webkit-details-marker{display:none}.answer>summary:hover{color:var(--wall-accent)}
-/* The D's flame points at the answer once it is open. */
-.answer>summary::after{content:'';position:absolute;right:4px;top:50%;width:13px;height:12px;margin-top:-6px;background:var(--wall-line-2);clip-path:polygon(100% 0,100% 100%,0 50%);transition:rotate .35s var(--ease),background .2s}.answer>summary:hover::after{background:var(--wall-flame)}.answer[open]>summary::after{rotate:-90deg;background:var(--wall-flame)}
 .answer::details-content{height:0;overflow:hidden;opacity:0;transition:height .4s var(--ease),opacity .3s,content-visibility .4s allow-discrete}.answer[open]::details-content{height:auto;opacity:1}
 .answer>div{padding:0 44px 24px 0}.answer p{max-width:64ch;margin:0 0 .8em;font-size:16.5px;line-height:1.6;color:var(--wall-ink-2)}.answer p:last-child{margin:0}
 

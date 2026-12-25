@@ -1,0 +1,278 @@
+// The conversation with Pilot. The server (server/agent.mjs) streams what it is looking at, finished
+// pieces as cards, then the answer. Saving, posting and paying always start with a click here.
+import { accountConnection } from './account-session.js';
+import { api, copyField, domain, el } from './v2-common.js';
+import { handOver } from './helper.js';
+import { richText } from './rich-text.js';
+
+const KEEP = 'digivated:pilot:v2', WIDE = 'digivated:pilot-wide';
+const CATEGORY = { ai: 'AI', 'developer-tools': 'Developer tools', productivity: 'Productivity', design: 'Design', marketing: 'Marketing', business: 'Business', other: 'Other' };
+const panel = document.querySelector('[data-helper]');
+
+const icon = path => { const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); for (const [key, value] of Object.entries({ viewBox: '0 0 24 24', width: 18, height: 18, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.75, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) svg.setAttribute(key, value); const shape = document.createElementNS(svg.namespaceURI, 'path'); shape.setAttribute('d', path); svg.append(shape); return svg; };
+const COPY = 'M9 9h10v10H9zM5 15V5h10', DONE = 'm5 12.5 4.5 4.5L19 7.5', AGAIN = 'M19 12a7 7 0 1 1-2.05-4.95L19 9M19 4.5V9h-4.5', REMOVE = 'm7 7 10 10M17 7 7 17', CHEVRON = 'm7 10 5 5 5-5';
+const PROMPTS = {
+  grow: ['Grow my rank', 'Look at how my product is doing and plan my next seven days.', 'M4 18l6-6 4 4 6-9M20 7h-4.5M20 7v4.5'],
+  site: ['Review my website', 'Review my website like a first-time visitor. Tell me what to fix first.', 'M4 6h16v12H4zM4 10h16'],
+  posts: ['Write launch posts', 'Write launch posts for X, LinkedIn and Reddit about my product.', 'M5 19h14M7 15l.8-3.2L15.5 4 18 6.5l-7.7 7.7z'],
+  listing: ['Improve my listing', 'Rewrite my tagline and description from my website.', 'M5 6h14M5 11h14M5 16h8'],
+  free: ['Climb for free', 'How do I climb without paying?', 'M12 19V6M6 12l6-6 6 6'],
+  launch: ['Fill in my launch', 'Read my website and fill in the launch form.', 'M5 5h14v14H5zM9 12h6M12 9v6'],
+  plan: ['Free or $1 launch?', 'Should I use the free queue or an Instant Launch?', 'M12 4v16M5 8h14M5 8l-2 6h4zM19 8l-2 6h4z'],
+  thread: ['Draft a thread', 'Draft a thread asking for feedback on my product.', 'M5 5h14v10H11l-4 4v-4H5z'],
+  talk: ['What’s being discussed?', 'What are makers talking about right now?', 'M4 6h12v8H9l-3 3v-3H4zM19 10v7h-2v2.5L14.5 17H12'],
+  compare: ['Compare with mine', 'How far is my product from this one, and what does it do better?', 'M7 19V9M12 19V5M17 19v-7'],
+};
+
+function start() {
+  const find = name => panel.querySelector('[data-d-' + name + ']');
+  const form = find('form'), box = form.elements.ask, log = find('log'), list = find('turns'), status = find('status'), send = find('send');
+  let chats = [], chat = null, turns = [], running = null;
+
+  /* ---------- Kept on this device, so a page change or a new day never loses a chat ---------- */
+  const keep = () => {
+    if (chat && turns.length) { chat.turns = turns.slice(-40); chat.at = Date.now(); chats = [chat, ...chats.filter(item => item !== chat)].slice(0, 20); }
+    try { localStorage.setItem(KEEP, JSON.stringify({ open: chat?.id || '', chats })); } catch { /* It still works for this page. */ }
+  };
+  const title = text => { const line = text.replace(/\s+/g, ' ').trim(); return line.length > 46 ? line.slice(0, 45).replace(/\s+\S*$/, '') + '…' : line; };
+  try {
+    const kept = JSON.parse(localStorage.getItem(KEEP));
+    chats = (Array.isArray(kept?.chats) ? kept.chats : []).filter(item => item && Array.isArray(item.turns)).map(item => ({ ...item, title: String(item.title || 'Chat'), turns: item.turns.filter(turn => turn && ['maker', 'd'].includes(turn.role)) }));
+    // A chat left open today carries on. An older one waits in the list.
+    chat = chats.find(item => item.id === kept.open && Date.now() - Number(item.at) < 6 * 3600e3) || null;
+    turns = chat?.turns || [];
+  } catch { /* Start fresh. */ }
+
+  /* ---------- Cards ---------- */
+  const go = (label, onclick, main = false) => el('button', { type: 'button', class: main ? 'wall-btn wall-primary' : 'pilot-quiet', onclick }, label);
+  const row = (label, was, now) => now === was || !now ? null : el('div', { class: 'pilot-change' }, el('dt', {}, label), was ? el('dd', { class: 'pilot-was' }, el('span', { class: 'sr-only' }, 'Now: '), was) : null, el('dd', {}, el('span', { class: 'sr-only' }, 'New: '), now));
+
+  const cards = {
+    listing(card) {
+      const note = el('p', { class: 'pilot-note', role: 'status' });
+      const body = values => ({ edit: card.id, tagline: values.tagline, description: values.description, category: values.category });
+      const save = go('', async () => {
+        const undo = card.saved;
+        save.disabled = true; note.textContent = '';
+        try {
+          await api('/api/listings', { auth: true, body: body(undo ? card.now : card.next) });
+          card.saved = !undo; keep(); paint();
+          note.textContent = undo ? 'Back to how it was.' : 'Saved. It is live now.';
+          document.dispatchEvent(new CustomEvent('digivated:listing-saved', { detail: { id: card.id } }));
+        } catch (error) { note.textContent = error.message; }
+        save.disabled = false;
+      }, true);
+      const paint = () => { save.textContent = card.saved ? 'Undo' : 'Save to ' + card.name; save.className = card.saved ? 'pilot-quiet' : 'wall-btn wall-primary'; };
+      paint();
+      return el('section', { class: 'pilot-card', 'aria-label': 'New wording for ' + card.name }, el('h3', {}, card.name),
+        el('dl', {}, row('Tagline', card.now.tagline, card.next.tagline), row('Description', card.now.description, card.next.description), row('Category', CATEGORY[card.now.category], CATEGORY[card.next.category])),
+        el('footer', {}, save), note);
+    },
+    launch: card => el('section', { class: 'pilot-card', 'aria-label': 'Launch draft' }, el('h3', {}, card.name), el('p', { class: 'pilot-lead' }, card.tagline), card.description && card.description !== card.tagline ? el('p', {}, card.description) : null,
+      el('p', { class: 'pilot-note' }, domain(card.url) + ' in ' + CATEGORY[card.category]),
+      el('footer', {}, go('Put this in the launch form', () => handOver('listing', { ...card, ai: true }, '/submit?url=' + encodeURIComponent(card.url)), true))),
+    profile: card => el('section', { class: 'pilot-card', 'aria-label': 'Profile draft' }, el('h3', {}, 'Your profile'), el('dl', {}, row('Headline', '', card.headline), row('Bio', '', card.bio), row('Building', '', card.building), row('Skills', '', card.skills.join(', '))),
+      el('footer', {}, go('Open in my profile', () => handOver('profile', { ...card, ai: true }, '/dashboard?tab=profile'), true))),
+    thread: card => el('section', { class: 'pilot-card', 'aria-label': 'Thread draft' }, el('h3', {}, card.title), el('p', { class: 'pilot-copy' }, card.body),
+      el('footer', {}, go('Open in the composer', () => handOver('thread', card, '/threads/new?from=pilot'), true))),
+    drafts: card => el('section', { class: 'pilot-card pilot-drafts', 'aria-label': 'Drafts' }, card.drafts.map(draft => {
+      const field = el('textarea', { 'aria-label': draft.label, rows: 1 });
+      field.value = draft.text;
+      field.addEventListener('input', () => { draft.text = field.value; grow(field); keep(); });
+      const copy = go('Copy', () => copyField(field, copy, 'Copy'));
+      return el('article', {}, el('header', {}, el('h3', {}, draft.label), copy), field);
+    })),
+    links: card => el('section', { class: 'pilot-card pilot-links', 'aria-label': card.title }, el('h3', {}, card.title), el('ul', {}, card.links.map(link => {
+      const outside = !link.href.startsWith('/');
+      return el('li', {}, el('a', { href: link.href, ...(outside ? { target: '_blank', rel: 'noopener noreferrer' } : {}) }, link.name), el('span', {}, link.note));
+    }))),
+    page: card => el('p', { class: 'pilot-page' }, el('a', { href: card.href }, card.label)),
+  };
+  const safeHref = href => typeof href === 'string' && (/^\/(?!\/)/.test(href) || /^https:\/\//.test(href));
+  const draw = card => Object.hasOwn(cards, card?.kind) && !(card.links || (card.href ? [card] : [])).some(link => !safeHref(link.href)) ? cards[card.kind](card) : null;
+  const grow = field => { field.style.height = 'auto'; field.style.height = field.scrollHeight + 2 + 'px'; };
+
+  /* ---------- Turns ---------- */
+  const mark = () => { const svg = panel.querySelector('.pilot-start .d-eyes').cloneNode(true); svg.classList.remove('has-flame'); svg.setAttribute('viewBox', '0 0 100 97.7'); svg.querySelector('.d-flame')?.remove(); return svg; };
+  const tool = (label, path, onclick) => el('button', { type: 'button', class: 'pilot-icon', 'aria-label': label, title: label, onclick }, icon(path));
+  function show(turn) {
+    if (turn.role === 'maker') { const node = el('li', { class: 'pilot-me' }, el('p', {}, turn.text)); list.append(node); return { node }; }
+    const now = el('span', { class: 'pilot-now' }), looked = el('ul', { hidden: true });
+    const more = el('button', { type: 'button', class: 'pilot-more', 'aria-expanded': 'false', onclick: () => { looked.hidden = !looked.hidden; more.setAttribute('aria-expanded', String(!looked.hidden)); } }, now, icon(CHEVRON));
+    const work = el('div', { class: 'pilot-work' }, mark(), more, looked), text = el('div', { class: 'pilot-text' }), made = el('div', { class: 'pilot-made' });
+    const copy = tool('Copy', COPY, async () => { try { await navigator.clipboard.writeText(turn.text); copy.replaceChildren(icon(DONE)); setTimeout(() => copy.replaceChildren(icon(COPY)), 1600); } catch { status.textContent = 'Copying is blocked in this browser.'; } });
+    const again = tool('Try again', AGAIN, () => {
+      const at = turns.indexOf(turn);
+      if (running || at < 1) return;
+      const prompt = turns[at - 1].text;
+      turns.splice(at - 1); redraw(); void ask(prompt);
+    });
+    const tools = el('div', { class: 'pilot-tools' }, copy, again);
+    const node = el('li', { class: 'pilot-d' }, work, text, made, tools);
+    const view = {
+      node, text,
+      steps() {
+        const steps = turn.steps || [], working = node.classList.contains('is-working'), latest = steps.findLast(step => step.ok === undefined) || steps.at(-1);
+        looked.replaceChildren(...steps.map(step => el('li', { 'data-state': step.ok === undefined ? 'now' : step.ok ? 'done' : 'missed' }, step.text + (step.ok === false ? ' (couldn’t)' : ''))));
+        now.textContent = working ? steps.length ? steps.some(step => step.ok === undefined) ? latest.text : 'Putting it together' : 'Thinking' : steps.length === 1 ? latest.text : `Looked at ${steps.length} things`;
+        more.disabled = !steps.length;
+        work.hidden = !working && !steps.length;
+      },
+      words() { text.replaceChildren(...richText(turn.text || '')); },
+      cards() { made.replaceChildren(...(turn.cards || []).map(draw).filter(Boolean)); made.querySelectorAll('textarea').forEach(grow); },
+      note() { if (turn.basic) text.append(el('p', { class: 'pilot-note' }, 'This is a quick answer. The full assistant couldn’t be reached, so try again in a few minutes for more.')); },
+    };
+    list.append(node);
+    view.steps(); view.words(); view.cards(); view.note();
+    return view;
+  }
+  function frame() {
+    find('start').hidden = turns.length > 0;
+    panel.classList.toggle('is-new', !turns.length);
+    find('history').replaceChildren(...chats.map(item => el('li', { class: item === chat ? 'is-open' : undefined },
+      el('button', { type: 'button', 'aria-current': item === chat ? 'true' : undefined, onclick: () => openChat(item) }, item.title),
+      el('button', { type: 'button', class: 'pilot-icon', 'aria-label': 'Delete “' + item.title + '”', onclick: () => { chats = chats.filter(other => other !== item); if (item === chat) openChat(null); else { keep(); frame(); } } }, icon(REMOVE)))));
+    ready();
+  }
+  const ready = () => { send.disabled = !running && !box.value.trim(); };
+  function halt() { running?.abort(); running = null; panel.classList.remove('is-reading', 'is-busy'); send.setAttribute('aria-label', 'Send'); }
+  function openChat(next) { halt(); chat = next; turns = next?.turns || []; menu(false); keep(); ideas(); redraw(); toEnd(); if (!next) box.focus({ preventScroll: true }); }
+  function menu(open) { panel.classList.toggle('has-menu', open); find('menu').setAttribute('aria-expanded', String(open)); }
+  const nearEnd = () => log.scrollHeight - log.scrollTop - log.clientHeight < 90;
+  const toEnd = () => { log.scrollTop = log.scrollHeight; };
+
+  // What Pilot is told about its own earlier turns, with the pieces it made and whether they were used.
+  const spoken = turn => turn.role === 'maker' ? turn.text : [turn.text, ...(turn.cards || []).map(card => ({
+    listing: () => `[Suggested wording for ${card.name}. Tagline: ${card.next.tagline} Description: ${card.next.description} ${card.saved ? 'The maker saved it.' : 'Not saved yet.'}]`,
+    launch: () => `[Filled in the launch form for ${card.name}: ${card.tagline}]`,
+    profile: () => `[Suggested profile. Headline: ${card.headline} Bio: ${card.bio}]`,
+    thread: () => `[Drafted a thread titled ${card.title}: ${card.body.slice(0, 600)}]`,
+    drafts: () => card.drafts.map(draft => `[Draft for ${draft.label}: ${draft.text.slice(0, 900)}]`).join('\n'),
+  }[card.kind]?.() || ''))].filter(Boolean).join('\n\n') || '[No answer]';
+
+  async function token() {
+    try {
+      const connection = await accountConnection({ optional: true });
+      return connection && (await connection.client.auth.getSession()).data.session?.access_token;
+    } catch { return null; }
+  }
+
+  async function ask(prompt) {
+    if (running || !prompt.trim()) return;
+    chat ||= { id: String(Date.now()), title: title(prompt), turns: [] };
+    menu(false);
+    const stop = new AbortController(), mine = { role: 'maker', text: prompt.trim() }, reply = { role: 'd', text: '', steps: [], cards: [] };
+    running = stop;
+    turns.push(mine);
+    const sent = turns.map(turn => ({ role: turn.role, text: spoken(turn) }));
+    show(mine);
+    turns.push(reply);
+    const view = show(reply);
+    view.node.classList.add('is-working');
+    view.steps();
+    panel.classList.add('is-reading', 'is-busy');
+    send.setAttribute('aria-label', 'Stop');
+    status.textContent = 'Pilot is working on it.';
+    keep(); frame(); toEnd();
+    const follow = draw => { const stick = nearEnd(); draw(); if (stick) toEnd(); };
+    let finished = false, access = null, slow = false;
+    const timer = setTimeout(() => { slow = true; stop.abort(); }, 125000);
+    const take = event => follow(() => {
+      if (event.type === 'step') {
+        const step = reply.steps.find(item => item.id === event.id);
+        if (step) step.ok = event.ok; else { reply.steps.push({ id: event.id, text: event.text }); status.textContent = event.text; }
+        view.steps();
+      } else if (event.type === 'card') { reply.cards.push(event.card); view.cards(); }
+      else if (event.type === 'text') { reply.text += event.text; view.words(); }
+      else if (event.type === 'clear') { reply.text = ''; view.words(); }
+      else if (event.type === 'done') { reply.text = event.text; if (event.basic) reply.basic = true; finished = true; view.words(); view.note(); }
+      else if (event.type === 'error') throw Error(event.text);
+      keep();
+    });
+    try {
+      access = await token();
+      const response = await fetch('/api/agent', { method: 'POST', cache: 'no-store', signal: stop.signal,
+        headers: { 'Content-Type': 'application/json', ...(access ? { Authorization: 'Bearer ' + access } : {}) }, body: JSON.stringify({ turns: sent.slice(-16), page: location.pathname }) });
+      if (!response.ok) throw Error((await response.json().catch(() => ({}))).error || 'I could not start on that. Try again in a moment.');
+      const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+      let rest = '';
+      for (;;) {
+        const { value, done } = await reader.read();
+        const lines = (rest + (value || '')).split('\n');
+        rest = done ? '' : lines.pop();
+        for (const line of lines) if (line.trim()) take(JSON.parse(line));
+        if (done) break;
+      }
+      if (!finished) throw Error('The connection dropped before I finished. Ask me again and I will pick it up.');
+    } catch (error) {
+      const message = slow ? 'That took too long. Try a smaller piece of it.' : stop.signal.aborted ? 'Stopped.' : error instanceof TypeError || error instanceof SyntaxError ? 'I lost the connection. Try again in a moment.' : error.message;
+      reply.text = [reply.text, message].filter(Boolean).join('\n\n');
+      follow(() => { view.words(); if (slow || !stop.signal.aborted) view.text.append(el('p', { class: 'pilot-page' }, go('Try again', () => { if (running) return; turns.splice(turns.indexOf(mine)); redraw(); void ask(prompt); }))); });
+    } finally {
+      clearTimeout(timer);
+      for (const step of reply.steps) step.ok ??= false;
+      view.node.classList.remove('is-working');
+      view.steps();
+      if (running === stop) {
+        running = null;
+        panel.classList.remove('is-reading', 'is-busy');
+        send.setAttribute('aria-label', 'Send');
+        ready();
+        status.textContent = 'Pilot replied. ' + reply.text.slice(0, 300);
+        keep();
+      }
+    }
+  }
+  function redraw() { list.replaceChildren(); for (const turn of turns) show(turn); frame(); }
+
+  /* ---------- Opening, and what to ask first ---------- */
+  function ideas() {
+    const path = location.pathname;
+    const keys = path === '/submit' ? ['launch', 'plan', 'site', 'posts'] : path.startsWith('/threads') || path.startsWith('/community') ? ['talk', 'thread', 'posts', 'free']
+      : path.startsWith('/p/') ? ['compare', 'grow', 'listing', 'free'] : path === '/dashboard' ? ['grow', 'listing', 'site', 'posts'] : ['free', 'site', 'posts', 'grow'];
+    find('ideas').replaceChildren(...keys.map(key => PROMPTS[key]).map(([label, prompt, path]) => el('li', {}, el('button', { type: 'button', onclick: () => void ask(prompt) }, icon(path), el('span', {}, label)))));
+  }
+  // A drag only ever moves the conversation or a long message. Safari would pass the rest on to the page underneath.
+  let touchY = 0;
+  panel.addEventListener('touchstart', event => { touchY = event.touches[0].clientY; }, { passive: true });
+  panel.addEventListener('touchmove', event => {
+    if (event.touches.length > 1 || !event.cancelable) return;
+    const down = event.touches[0].clientY > touchY;
+    const canMove = [box, log, find('chats')].some(area => area.contains(event.target) && (down ? area.scrollTop > 0 : area.scrollTop + area.clientHeight < area.scrollHeight - 1));
+    if (!canMove) event.preventDefault();
+  }, { passive: false });
+  function open(prompt) {
+    document.getElementById('wall-mobile-menu')?.hidePopover?.();
+    if (!list.childElementCount && turns.length) redraw();
+    frame(); ideas();
+    void token().then(access => { find('guest').hidden = Boolean(access); find('member').hidden = !access; find('signin').href = '/login?next=' + encodeURIComponent(location.pathname + location.search); });
+    if (!panel.open) panel.showModal();
+    for (const field of panel.querySelectorAll('textarea')) grow(field);
+    toEnd();
+    if (prompt) { if (running) { box.value = prompt; grow(box); } else void ask(prompt); }
+    // Without this the first button opens with a focus ring around it.
+    (!prompt && matchMedia('(hover:hover)').matches ? box : log).focus({ preventScroll: true });
+  }
+  for (const button of document.querySelectorAll('[data-helper-open]')) button.addEventListener('click', () => open());
+  document.addEventListener('digivated:pilot', event => open(event.detail?.prompt));
+  panel.addEventListener('click', event => { if (event.target === panel) panel.close(); });
+  for (const button of panel.querySelectorAll('[data-d-new]')) button.addEventListener('click', () => openChat(null));
+  find('menu').addEventListener('click', () => menu(!panel.classList.contains('has-menu')));
+  find('wide').addEventListener('click', () => widen(!panel.classList.contains('is-wide')));
+  find('down').addEventListener('click', () => log.scrollTo({ top: log.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+  log.addEventListener('scroll', () => { find('down').hidden = nearEnd(); }, { passive: true });
+  function widen(on) { panel.classList.toggle('is-wide', on); find('wide').setAttribute('aria-pressed', String(on)); try { localStorage.setItem(WIDE, on ? '1' : ''); } catch { /* For this page only. */ } }
+  try { if (localStorage.getItem(WIDE)) widen(true); } catch { /* Normal width. */ }
+  box.addEventListener('input', () => { grow(box); ready(); });
+  box.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); if (!running) form.requestSubmit(); } });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (running) { running.abort(); return; }
+    const prompt = box.value;
+    if (!prompt.trim()) { box.focus(); return; }
+    box.value = ''; grow(box);
+    void ask(prompt);
+    ready();
+  });
+}
+if (panel) start();
