@@ -17,7 +17,7 @@ import { account, CATEGORIES, endpoint, inputBody, urlField, V2Error } from './v
 
 export const HELPER_DAILY_LIMIT = 30;
 const MODEL = 'claude-opus-5-6';
-const TASKS = ['coach', 'listing', 'profile', 'posts', 'title', 'intro', 'thread', 'tools'];
+const TASKS = ['logo', 'coach', 'listing', 'profile', 'posts', 'title', 'intro', 'thread', 'tools'];
 const PLACES = ['X', 'LinkedIn', 'Reddit'];
 const PLACE_LIMIT = { X: 270, LinkedIn: 900, Reddit: 1200 };
 
@@ -257,6 +257,7 @@ export async function runHelper(input, deps = {}) {
   catch (error) { throw new V2Error(400, error.message || 'That website could not be read.'); }
   const url = site.url || address;
   const base = siteDetails(site.html), extra = siteExtras(site.html, url);
+  if (task === 'logo') return { logo: await firstLogo(extra.icons, deps.readImage || readPublicImage) };
   const page = { url, name: clip(extra.name || base.name, 70), title: pageTitle(site.html), description: base.description, text: pageText(site.html) };
   const written = await (deps.ask || askClaude)(task, page, deps.env);
   const ai = Boolean(written);

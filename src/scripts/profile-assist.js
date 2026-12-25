@@ -49,12 +49,13 @@ export function profileAssist(form, { key, photo, links, repaint }) {
 
   /* ---------- Pilot writes the first version ---------- */
   async function use(result) {
-    const before = Object.fromEntries([...TEXT, 'name', 'skills', 'website'].map(name => [name, f[name].value]));
+    const before = Object.fromEntries([...TEXT, 'name', 'skills', 'website', 'social', 'github', 'linkedin'].map(name => [name, f[name].value]));
     const put = (name, value) => { if (value && f[name].value !== value) { f[name].value = value; flash(f[name]); } };
     for (const name of TEXT) put(name, result[name]);
     // A name, link, skills or photo already there is never replaced.
     if (!before.name.trim()) put('name', result.name);
     if (!before.website.trim()) put('website', result.url);
+    for (const key of ['social', 'github', 'linkedin']) if (!before[key].trim()) put(key, result[key]);
     if (!before.skills.trim() && result.skills?.length) f.skills.value = result.skills.join(', ');
     const had = photo.get();
     if (result.logo && !had && !photo.has()) { try { photo.set(await fitImage(result.logo)); } catch { /* They can choose a file. */ } }

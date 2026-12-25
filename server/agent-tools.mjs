@@ -10,6 +10,7 @@ import { isPublicProfile } from './profile-visibility.mjs';
 import { CATEGORIES, rows, SLUG, urlField, V2Error } from './v2-store.mjs';
 import { resourceGroups } from '../src/data/link-resources.mjs';
 import { forums, forumBySlug, THREAD_TITLE_MAX } from '../src/data/forums.mjs';
+import { profileLink } from '../src/lib/profile-networks.mjs';
 import { matchTools } from '../src/lib/tool-match.mjs';
 
 export const clip = (value, max) => {
@@ -261,15 +262,27 @@ export const TOOLS = [
     schema: object({ url: text('The product’s website.'), name: text('The product name, without a tagline.'), tagline: text('At most 110 characters.'), description: text('At most 500 characters.'), category: oneOf(CATEGORIES, 'The best fitting category.') }),
     async run(ctx, input) {
       const url = urlField(input.url);
+      if (!ctx.pages.has(pageKey(url))) throw new V2Error(400, 'Ask for the product URL first.');
+      if (!line(input.name, 70) || !line(input.tagline, 130)) throw new V2Error(400, 'Ask for the product name and tagline.');
       return card(ctx, { kind: 'launch', url, name: line(input.name, 70), tagline: line(input.tagline, 130), description: clip(input.description, 1200), category: CATEGORIES.includes(input.category) ? input.category : 'other' });
     },
   },
   {
     name: 'suggest_profile', step: () => 'Writing your profile',
     description: 'Prepares the maker’s public profile text. It opens in their profile form, where they check it and save. Never guess anything personal.',
-    schema: object({ headline: text('What they do, at most 70 characters.'), bio: text('One or two sentences in the first person, at most 220 characters.'), building: text('What they are building now, at most 100 characters, or empty.'), skills: { type: 'array', items: { type: 'string' }, description: 'Up to five short skills, or empty.' } }),
+    schema: object({ social: text('Maker-provided social profile URL or empty.'), github: text('Maker-provided GitHub profile URL or empty.'), linkedin: text('Maker-provided LinkedIn profile URL or empty.'), name: text('Confirmed maker name only, otherwise empty.'), url: text('Maker’s own confirmed website or empty.'), headline: text('What they do, at most 70 characters.'), bio: text('One or two sentences in the first person, at most 220 characters.'), building: text('What they are building now, at most 100 characters, or empty.'), skills: { type: 'array', items: { type: 'string' }, description: 'Up to five short skills, or empty.' } }),
     async run(ctx, input) {
-      return card(ctx, { kind: 'profile', headline: line(input.headline, 80), bio: line(input.bio, 240), building: line(input.building, 120), skills: (Array.isArray(input.skills) ? input.skills : []).map(skill => line(String(skill).replace(/,/g, ' '), 24)).filter(Boolean).slice(0, 5) });
+      const url = input.url ? urlField(input.url) : '';
+      if (url && !ctx.pages.has(pageKey(url))) throw new V2Error(400, 'Use a website the maker supplied or leave it empty.');
+      const confirmed = key => {
+        const link = input[key] && linksIn(input[key])[0];
+        return link && ctx.supplied?.has(link) && link.length <= 300 ? link : '';
+      };
+      const github = confirmed('github'), linkedin = confirmed('linkedin');
+      return card(ctx, { kind: 'profile', social: profileLink(confirmed('social')),
+        github: /^https:\/\/(www\.)?github\.com\/[\w-]+\/?$/i.test(github) ? github : '',
+        linkedin: /^https:\/\/(www\.)?linkedin\.com\/in\/[\w-]+\/?$/i.test(linkedin) ? linkedin : '',
+        name: line(input.name, 60), url, headline: line(input.headline, 80), bio: line(input.bio, 240), building: line(input.building, 120), skills: (Array.isArray(input.skills) ? input.skills : []).map(skill => line(String(skill).replace(/,/g, ' '), 24)).filter(Boolean).slice(0, 5) });
     },
   },
   {

@@ -149,3 +149,28 @@ test('the Vercel connection stays off until it is switched on, and an Anthropic 
   assert.equal(on.model, 'anthropic/claude-haiku-5.5');
   assert.equal(connect({ ASK_D_AI: 'vercel', ANTHROPIC_API_KEY: 'key' }, headers).model, undefined);
 });
+
+test('guided submission waits for the intended product and accepts a follow-up URL', async () => {
+  const question = 'Read my website and fill in the launch form.';
+  const first = await call(question);
+  assert.match(first.done.text, /product URL/);
+  const { cards, db } = await call([{ role: 'maker', text: question }, { role: 'd', text: first.done.text }, { role: 'maker', text: 'newproduct.app' }]);
+  assert.equal(cards[0].kind, 'launch');
+  assert.equal(cards[0].url, 'https://newproduct.app/');
+  assert.equal(db.calls.writes, 0);
+});
+
+test('guided creator draft carries the supplied link without guessing identity', async () => {
+  const { cards } = await call('Fill in my creator profile from mysite.app');
+  assert.equal(cards[0].kind, 'profile');
+  assert.equal(cards[0].url, 'https://mysite.app/');
+  assert.equal(cards[0].name, '');
+  assert.equal(cards[0].bio, 'A quiet place for your notes.');
+});
+
+test('profile cards only carry social URLs from the maker and reject invented links', async () => {
+  const client = fakeClient(reply('tool_use', want('suggest_profile', { name: 'Sam', github: 'https://github.com/sam', linkedin: 'https://linkedin.com/in/invented', bio: 'I build tools.' })), reply('end_turn', say('Review the draft.')));
+  const { cards } = await call('I am Sam. Fill my profile with https://github.com/sam', { client });
+  assert.equal(cards[0].github, 'https://github.com/sam');
+  assert.equal(cards[0].linkedin, '');
+});
