@@ -50,7 +50,7 @@ export function renderProductPage(html, product) {
   const tagline = String(product.tagline || '').trim();
   const body = String(product.description || '').trim();
   // Many taglines already start with the product name; don't say it twice.
-  const title = tagline.toLowerCase().startsWith(name.toLowerCase()) ? trimText(tagline, 70) : `${name}: ${trimText(tagline, 70)}`;
+  const title = trimText(!tagline || tagline.toLowerCase().startsWith(name.toLowerCase()) ? tagline || name : `${name}: ${tagline}`, 58);
   const tag = tagline.replace(/[.!?…]+$/, '');
   const description = trimText(!body ? tagline : body.toLowerCase().startsWith(tag.toLowerCase()) ? body : `${tag}. ${body}`, 160);
   const logo = product.logo_url ? new URL(product.logo_url, origin).href : '';

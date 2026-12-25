@@ -1,3 +1,4 @@
+import { seedMember } from './member-fixture';
 import { test, expect, type Page } from '@playwright/test';
 
 // Current public layout: The Floor shell, its light and dark themes, the live
@@ -285,6 +286,7 @@ test('each card says where its points come from, and an upvote moves its earned 
 for (const width of [320, 440, 700, 1280]) test(`the open score panel covers its card and the signed-in header stays apart at ${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height: 900 });
   await mockWall(page);
+  await seedMember(page);
   await page.route('**/api/wall?view=account', route => route.fulfill({ json: { wallet: 0, listings: [], assigned: [], streak: { current_day: 1, visited_today_ids: [], rated_today_ids: [] } } }));
   await page.goto(base + '/');
   await expect(page.locator('[data-wallet]')).toHaveClass(/is-signed-in/);

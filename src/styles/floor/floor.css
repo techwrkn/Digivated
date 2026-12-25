@@ -19,7 +19,7 @@
 /* The levels: the live top of the board */
 .wall-climb{position:absolute;z-index:2;inset:0;--at:calc(var(--pad)*var(--slot) + (var(--slot) - var(--d))/2);--read:calc((var(--pad) + 1)*var(--slot) + 1.4cqi);pointer-events:none}
 :is(.wall-level,.wall-climber){--below:0;position:absolute;top:calc(var(--top) + (4 - var(--s))*var(--level) + var(--below)*(var(--here) - var(--level)));display:flex;align-items:center;height:var(--level);font-size:14px;font-style:normal}
-.wall-level{left:var(--read);gap:10px;color:var(--wall-faint);font-variant-numeric:tabular-nums;transition:top 1.3s cubic-bezier(.3,.6,.1,1),opacity .5s}
+.wall-level{left:var(--read);gap:10px;color:var(--wall-muted);font-variant-numeric:tabular-nums;transition:top 1.3s cubic-bezier(.3,.6,.1,1),opacity .5s}
 .wall-level.is-here{opacity:0}
 .wall-level b{font-weight:560;letter-spacing:-.01em}
 .wall-climber{left:calc(var(--read) + 34px);max-width:calc(100% - var(--read) - 34px - 3cqi);gap:10px;color:var(--wall-ink-2);font-weight:560;text-decoration:none;opacity:0;transition:top .8s var(--ease),opacity .5s,color .2s}

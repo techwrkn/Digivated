@@ -7,8 +7,20 @@ import Cta from '../components/Cta.astro';
 import MakerStep from '../components/MakerStep.astro';
 import EditListing from '../components/EditListing.astro';
 ---
-<Wall title="Submit your product to The Floor" description="Put your product on The Floor. List it free in the launch queue, or go live today for $1 with 10 permanent points and a dofollow link.">
-  <PageHead title="Launch your product">Paste your link, check what it says, choose a day. That’s it.</PageHead>
+<Wall title="Submit an indie product or AI tool" description="Put your product on The Floor. List it free in the launch queue, or go live today for $1 with 10 permanent points and a dofollow link.">
+  <PageHead title="Launch your product">List an app, AI tool or side project on Digivated. Join the free queue or choose Instant Launch.</PageHead>
+  <section class="submit-intro" data-submit-intro>
+    <h2>What you’ll need</h2>
+    <p>Bring your website, product name, tagline, category and logo. Pilot can draft your listing from the link. Check your maker name, photo and handle before submitting.</p>
+    <p>Up to three active or queued projects can use the free queue. Up to five go live each day and stay listed for 30 days. Instant Launch costs $1 for an included spot. Each additional project costs $5 with Instant Launch included.</p>
+    <p><a href="/how-to-launch">Read the launch guide</a> or <a href="/pricing">compare pricing</a>.</p>
+  </section>
+  <style>
+    .submit-intro{max-width:68ch;margin:28px 0 20px}
+    .submit-intro h2{font-size:21px;letter-spacing:-.03em}
+    .submit-intro p{line-height:1.6;margin:12px 0;color:var(--wall-ink-2)}
+    .submit-intro a{text-decoration:underline;text-underline-offset:3px}
+  </style>
   <p data-submit-access role="status" class="wall-note">Checking your account…</p>
   <a class="wall-btn wall-primary" href="/login?next=%2Fsubmit" data-submit-login hidden style="width:max-content">Sign in or create an account</a>
   <noscript><a href="/login?next=%2Fsubmit">Sign in or create an account to submit</a></noscript>

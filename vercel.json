@@ -431,6 +431,7 @@
     { "source": "/categories/:slug", "destination": "/api/category-page?slug=:slug" },
     { "source": "/projects", "destination": "/api/project-index" },
     { "source": "/projects/", "destination": "/api/project-index" },
+    { "source": "/directory", "destination": "/api/sitemap?part=directory" },
     { "source": "/sitemap.xml", "destination": "/api/sitemap?part=index" },
     { "source": "/sitemap-core.xml", "destination": "/api/sitemap?part=core" },
     { "source": "/sitemap-news.xml", "destination": "/api/sitemap?part=news" },

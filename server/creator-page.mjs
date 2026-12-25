@@ -24,7 +24,8 @@ export function renderCreatorPage(template, { id, profile, path = '', status = 2
   const profilePath = available ? (path || creatorPath({ id, name: profile.name })) : '/creator';
   const canonical = `${origin}${profilePath}`;
   const name = available ? String(profile.name || 'Creator') : 'Creator profile';
-  const title = available ? `${name}: profile and projects | Digivated` : `${name} | Digivated`;
+  const suffix = path.endsWith('-' + String(id).slice(0, 6)) && profile?.bio ? clipPhrase(profile.bio, Math.max(18, 54 - name.length)) : 'profile and projects';
+  const title = available ? `${name}: ${suffix} | Digivated` : `${name} | Digivated`;
   const bio = available ? String(profile.bio || 'Building and sharing on Digivated.') : '';
   const description = available ? creatorDescription(name, bio) : 'Explore the builders on Digivated.';
   let html = template.replace(/<title>[^<]*<\/title>/, () => `<title>${escape(title)}</title>`)
@@ -35,7 +36,17 @@ export function renderCreatorPage(template, { id, profile, path = '', status = 2
     .replace(/<p id="creator-bio"><\/p>/, () => `<p id="creator-bio">${escape(bio)}</p>`);
   html = html.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/g, (match, start, json, end) => {
     const data = JSON.parse(json);
-    for (const node of data['@graph'] || []) if (node['@type'] === 'WebPage') Object.assign(node, { '@id':`${canonical}#webpage`, url:canonical, name, description });
+    for (const node of data['@graph'] || []) {
+      if (node['@type'] === 'WebPage') {
+        Object.assign(node, { '@id':`${canonical}#webpage`, url:canonical, name, description });
+        if (node.breadcrumb) node.breadcrumb = { '@id': canonical + '#breadcrumb' };
+      }
+      if (node['@type'] === 'BreadcrumbList') {
+        node['@id'] = canonical + '#breadcrumb';
+        const last = node.itemListElement?.at(-1);
+        if (last) Object.assign(last, { name, item: canonical });
+      }
+    }
     return start + JSON.stringify(data).replace(/</g, '\\u003c') + end;
   });
   if (available && html.includes('data-creator-id="')) {

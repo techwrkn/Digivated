@@ -256,7 +256,7 @@ export async function loadDynamicSitemapSources(env, redisFactory = redisClient)
       if (typeof raw !== 'string') continue;
       try {
         const thread = JSON.parse(raw);
-        if (thread?.status === 'published' && typeof thread.slug === 'string') threads.push({ slug: thread.slug, lastActivityAt: thread.lastActivityAt || '', createdAt: thread.createdAt || '' });
+        if (thread?.status === 'published' && typeof thread.slug === 'string') threads.push({ slug: thread.slug, title: thread.title, lastActivityAt: thread.lastActivityAt || '', createdAt: thread.createdAt || '' });
       } catch { /* Skip unreadable threads. */ }
     }
   } catch { /* Threads stay out if their index can't be read; the rest of the sitemap still builds. */ }
@@ -319,12 +319,16 @@ export async function loadPublishedSiteSources(fetcher, origin = SITE_ORIGIN) {
   return { projects, creators, liveResources: [], newsUpdatedAt, newsStories };
 }
 
-export async function collectSitemapEntries({ resources = [], env = process.env, redisFactory = redisClient, fetcher } = {}) {
+export async function collectSiteSources({ resources = [], env = process.env, redisFactory = redisClient, fetcher } = {}) {
   const dynamic = env?.SUBMISSIONS_REDIS_REST_URL && env?.SUBMISSIONS_REDIS_REST_TOKEN
     ? await loadDynamicSitemapSources(env, redisFactory)
     : fetcher ? await loadPublishedSiteSources(fetcher) : { projects: [], creators: [], liveResources: [], newsUpdatedAt: '' };
   // Directory projects and categories now forward to The Floor, which lists its own /p/ pages.
-  return buildSitemapEntries({ resources, articlesVisible: resourceArticlesVisible, ...dynamic, projects: [], categories: [], ...await loadWallSitemapSources(env) });
+  return { resources, articlesVisible: resourceArticlesVisible, ...dynamic, projects: [], categories: [], ...await loadWallSitemapSources(env) };
+}
+
+export async function collectSitemapEntries(options) {
+  return buildSitemapEntries(await collectSiteSources(options));
 }
 
 // Live Wall products and daily snapshots. A database problem leaves them out; the rest still builds.
@@ -334,7 +338,7 @@ export async function loadWallSitemapSources(env = process.env) {
     if (!v2dbConfig(env)) return {};
     const db = v2db(env);
     const [wallListings, wallDays] = await Promise.all([
-      rows(db.from('listings').select('slug,launched_at,created_at').eq('status', 'active').order('total_points', { ascending: false }).limit(20000)),
+      rows(db.from('listings').select('slug,name,tagline,category_slug,launched_at,created_at').eq('status', 'active').order('total_points', { ascending: false }).limit(20000)),
       rows(db.from('daily_snapshots').select('snapshot_date,created_at').order('snapshot_date', { ascending: false }).limit(3650)),
     ]);
     return { wallListings, wallDays };

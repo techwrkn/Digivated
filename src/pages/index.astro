@@ -21,13 +21,13 @@ const ways = [
   ['bought', 'Buy points', '$0.10 each', 'Direct boosts start at $1 for 10 points. Wallet packs can include additional points.'],
 ];
 ---
-<Wall title="The indie leaderboard" section="wall"
-  description="Digivated is the indie leaderboard. List free, go live for $1, and rise with points bought at $0.10 or earned free from reviews, referrals and badges.">
+<Wall title="Launch and discover indie products" section="wall"
+  description="Launch an indie app, AI tool or side project on Digivated. Join the free queue or launch today for $1, get feedback and climb the public leaderboard.">
   <section class="wall-hero" aria-labelledby="wall-title">
     <div class="wall-stage is-parked" data-stage data-land-tile>
       <div class="wall-stage-say">
         <h1 id="wall-title" data-letters><span class="wall-sr">Launch your product. Climb The Floor.</span><Letters text="Launch your product." swap="app.,store."/><Letters text="Climb The Floor." from={9}/></h1>
-        <p>The indie leaderboard. Start free or for $1, then move up with every visitor, upvote and review you earn.</p>
+        <p>Launch your indie app or AI tool for free or $1. Earn leaderboard points from upvotes, referrals and verified reviews.</p>
       </div>
       <div class="wall-climb" data-climb>
         {[0, 1, 2, 3, 4].map(step => <i class="wall-level" style={`--s:${step}`} aria-hidden="true"><b data-climb-rank></b></i>)}

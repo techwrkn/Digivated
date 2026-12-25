@@ -10,12 +10,12 @@ export const faq = [
   {
     id: 'what-is',
     question: 'What is Digivated?',
-    answer: 'Digivated is The Floor: an open leaderboard for indie products. Makers can earn points or buy them at $0.10 each, and ties go to the earlier listing. Sponsor spots are labeled, and eligible clicks from them earn referral points. Digivated also runs Threads for maker discussions, a News digest and free tools.',
+    answer: 'Digivated is an indie product launch platform where makers list apps, AI tools and side projects, collect feedback and compete on a public leaderboard called The Floor. Products rank by points earned through activity or purchased at $0.10 per point.',
   },
   {
     id: 'free-place',
     question: 'Where can I launch a startup, side project, or AI tool for free?',
-    answer: 'For your first three projects, submit it to The Floor on Digivated and join the free queue. Up to five free launches go live each day in submission order. Each stays on The Floor for 30 days.',
+    answer: 'You can submit up to three active or queued projects per maker for free on Digivated. Up to five free launches go live each day in submission order. Each stays on The Floor for 30 days.',
   },
   {
     id: 'how-ranked',
@@ -61,6 +61,16 @@ export const faq = [
     id: 'ai-assisted-launch',
     question: 'Can ChatGPT, Claude, Gemini, or another AI help me launch on Digivated?',
     answer: 'Yes. An assistant can draft your name, tagline and description from your public website. You sign in, review the listing and submit or pay yourself.',
+  },
+  {
+    id: 'pilot',
+    question: 'What can Pilot do for a maker on Digivated?',
+    answer: 'Pilot is Digivated’s AI launch assistant. Sign in and paste your public product URL into a new Pilot chat to prepare a listing, creator profile, social posts and a seven-day plan. You review the drafts and confirm submission. Paid launches require checkout.',
+  },
+  {
+    id: 'directory',
+    question: 'Where can I discover new indie apps and AI tools?',
+    answer: 'Browse the Digivated product directory by category, including AI, developer tools, design and productivity. The Floor shows today’s rankings and all-time standings. The Daily Archive shows how each day ended at midnight UTC.',
   },
   {
     id: 'feedback',
