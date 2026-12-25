@@ -12,9 +12,23 @@ import { forums, THREAD_BODY_MAX, THREAD_TITLE_MAX } from '../../data/forums.mjs
       <div data-new-news hidden></div>
       <div data-new-gate><p class="talk-status">Checking your account…</p></div>
       <form data-new-thread hidden>
-        <label class="ask-line"><span>Post to</span><span class="ask-pick"><select name="forum" aria-label="Topic">{forums.map(forum => <option value={forum.slug}>{forum.name}</option>)}</select></span></label>
+        <div class="compose-topic">
+          <span>Post to</span>
+          <input type="hidden" name="forum" value="general"/>
+          <details data-topics>
+            <summary aria-label="Choose a topic"><span data-topic-label>General</span></summary>
+            <div class="topic-menu">{forums.map(forum => <button type="button" data-topic={forum.slug}>
+              <UiIcon name={forum.icon} size={19}/><span><b>{forum.name}</b><small>{forum.description}</small></span>
+            </button>)}</div>
+          </details>
+        </div>
         <p class="talk-topic-note" data-new-topic-note></p>
         <label class="talk-field" data-new-name hidden><span>Display name (shown with your posts)</span><input name="displayName" maxlength="40" autocomplete="nickname"/></label>
+        <div class="write-aids">
+          <button type="button" data-use-project hidden></button>
+          <button type="button" data-add-question>Add a question</button>
+          <button type="button" data-preview-thread>Preview</button>
+        </div>
         <div class="talk-sheet">
           <span class="talk-face" data-open-face aria-hidden="true"><Rocket/></span>
           <div>
@@ -24,11 +38,16 @@ import { forums, THREAD_BODY_MAX, THREAD_TITLE_MAX } from '../../data/forums.mjs
             <textarea id="new-body" class="talk-sheet-body" name="body" required minlength="10" maxlength={THREAD_BODY_MAX} rows="6" placeholder="Give people enough context to give a useful answer." data-grow></textarea>
           </div>
         </div>
+        <section class="thread-proof" data-proof hidden>
+          <small data-proof-label></small><h2 data-proof-title></h2><p data-proof-body></p>
+          <button type="button" class="wall-btn wall-primary" data-proof-apply>Use suggestion</button>
+          <button type="button" class="wall-text-btn" data-proof-close>Close</button>
+        </section>
         <input type="hidden" name="newsId" value=""/>
         <input class="sr-only" name="company" tabindex="-1" autocomplete="off" aria-hidden="true"/>
         <div class="talk-sheet-foot">
-          <button class="talk-d" type="button" data-new-tidy><Rocket/><span>Let D word it</span></button>
-          <button class="wall-text-btn" type="button" data-new-undo hidden>Put mine back</button>
+          <button class="talk-d" type="button" data-new-tidy><Rocket/><span>Polish with D</span></button>
+          <button class="wall-text-btn" type="button" data-new-undo hidden>Undo</button>
           <span class="talk-meters"><i data-count-for="title" title="Title"></i><i data-count-for="body" title="Details"></i></span>
           <button class="wall-btn wall-primary" type="submit">Post thread</button>
         </div>

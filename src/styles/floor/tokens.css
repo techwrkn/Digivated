@@ -12,8 +12,8 @@
   --wall-accent:#0b6cb8;--wall-strong:#08568f;--wall-tint:#e6f3fd;--wall-on-accent:#fff;
   --wall-action:#0a0b0d;--wall-action-hover:#262b33;--wall-on-action:#fff;
   --wall-on-ink:#fff;--wall-tile:#0a0b0d;--wall-tile-muted:#a9b0bd;--wall-tile-line:#262c36;
-  --wall-bought:#1d9bf0;--wall-earned:#e7701b;--wall-daily:#7b5cf0;--wall-bonus:#109a62;
-  --wall-earned-text:#b04f0b;--wall-ok:#0b7a4b;--wall-ok-tint:#e6f6ee;--wall-warn:#a8560d;--wall-warn-tint:#fff4e8;--wall-bad:#b42318;
+  --wall-bought:#207bbc;--wall-earned:#a96a32;--wall-daily:#7767ac;--wall-bonus:#208473;
+  --wall-earned-text:#925d30;--wall-ok:#0b7a4b;--wall-ok-tint:#e6f6ee;--wall-warn:#a8560d;--wall-warn-tint:#fff4e8;--wall-bad:#b42318;
   --wall-select:#cde8fc;--wall-ring:0 0 0 4px #1d9bf02b;--wall-focus-line:#79c2f6;
   --wall-shadow:0 1px 2px #0a0b0d0a;--wall-shadow-lg:0 1px 2px #0a0b0d0d,0 16px 40px -16px #0a0b0d33;
   --wall-mono:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace;
@@ -33,8 +33,8 @@
   --wall-accent:#5cb8f7;--wall-strong:#8fcffb;--wall-tint:#0f2739;
   --wall-action:#fff;--wall-action-hover:#dfe4ec;--wall-on-action:#0a0b0d;
   --wall-on-ink:#0a0b0d;--wall-tile:#05070a;--wall-tile-line:#262c36;
-  --wall-bought:#3dabf5;--wall-earned:#ff9a4d;--wall-daily:#a58bff;--wall-bonus:#3fcf8e;
-  --wall-earned-text:#ffab6b;--wall-ok:#6fdca6;--wall-ok-tint:#10271c;--wall-warn:#f3b277;--wall-warn-tint:#261b10;--wall-bad:#ff8a80;
+  --wall-bought:#70b7e7;--wall-earned:#dab487;--wall-daily:#b2a7d6;--wall-bonus:#77c4b2;
+  --wall-earned-text:#dab487;--wall-ok:#6fdca6;--wall-ok-tint:#10271c;--wall-warn:#f3b277;--wall-warn-tint:#261b10;--wall-bad:#ff8a80;
   --wall-select:#124a75;--wall-ring:0 0 0 4px #1d9bf038;--wall-focus-line:#2f86c4;
   --wall-shadow:0 1px 2px #0006;--wall-shadow-lg:0 1px 2px #0008,0 16px 40px -16px #000c;
   color-scheme:dark;

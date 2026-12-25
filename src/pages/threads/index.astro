@@ -7,7 +7,7 @@ import { forums } from '../../data/forums.mjs';
 <Platform rail={false} width="wide" showBreadcrumb={false} title="Threads: ask makers for product feedback" description="Ask questions, get feedback on your product and talk about building with other independent makers on Digivated Threads. Reading is open to everyone." canonicalPath="/threads">
   <div class="talk" data-threads-page="list">
     <header class="wall-page-title">
-      <div><h1 id="talk-title" data-forum-title>Threads</h1><p data-forum-description>Ask, show, answer. The people here build things too.</p></div>
+      <div><h1 id="talk-title" data-forum-title>Threads</h1><p data-forum-description>Get a second opinion, share a release or meet another maker.</p></div>
       <form class="talk-search" action="/threads" method="get" role="search">
         <label class="sr-only" for="talk-search">Search all threads</label>
         <UiIcon name="search" size={17}/>
@@ -15,6 +15,13 @@ import { forums } from '../../data/forums.mjs';
         <button class="sr-only" type="submit">Search</button>
       </form>
     </header>
+    <section class="thread-spark" aria-label="Conversation ideas" data-spark>
+      <div class="spark-copy">
+        <div class="spark-top"><b data-spark-kind></b><button type="button" data-spark-next>Another idea ↻</button></div>
+        <a data-spark-link><strong data-spark-title></strong><span>Use this prompt ↗</span></a>
+      </div>
+      <div class="spark-art" aria-hidden="true"><i></i><i></i><Rocket/></div>
+    </section>
     <nav class="talk-topics" aria-label="Topics">
       <a href="/threads" data-forum-link="home" aria-current="page">Everything</a>
       {forums.map(forum => <a href={`/threads?forum=${forum.slug}`} data-forum-link={forum.slug}>{forum.name}<sup data-forum-count={forum.slug}></sup></a>)}
@@ -26,7 +33,7 @@ import { forums } from '../../data/forums.mjs';
           <span class="talk-face" data-open-face aria-hidden="true"><Rocket/></span>
           <input type="hidden" name="forum" value="general" data-open-forum/>
           <label class="sr-only" for="talk-open">What do you want to talk about?</label>
-          <input id="talk-open" name="title" maxlength="120" autocomplete="off" placeholder="What are you building?" data-open-title/>
+          <input id="talk-open" name="title" maxlength="120" autocomplete="off" placeholder="Ask a question or share an update…" data-open-title/>
           <button class="wall-btn wall-primary" type="submit">Start a thread</button>
         </form>
         <div class="talk-tools" data-forum-toolbar>
@@ -45,7 +52,7 @@ import { forums } from '../../data/forums.mjs';
       </section>
       <aside class="talk-side">
         <section data-today hidden aria-label="Today on Digivated"></section>
-        <section><h2>Know who you’re talking to</h2><p>See what everyone here is building and what they want help with.</p><a href="/community">Meet the community</a></section>
+        <section><h2>Meet the makers</h2><p>Find someone working on a similar problem.</p><a href="/community">Meet the community</a></section>
       </aside>
     </div>
   </div>
