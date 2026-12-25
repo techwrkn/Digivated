@@ -1,4 +1,5 @@
 ---
+import FloorTotals from '../components/FloorTotals.astro';
 import Wall from '../layouts/Wall.astro';
 import Rocket from '../components/Rocket.astro';
 import { ROCKET } from '../lib/brand.mjs';
@@ -78,15 +79,7 @@ const ways = [
       </div>
     </form>
 
-    <div class="wall-totals" data-pulse>
-      <p class="wall-live wall-live-hero" data-wall-live hidden><b data-site-online>0</b> <span>active now</span><span class="wall-sr"><b data-site-visits>0</b> site visits</span></p>
-      <dl class="wall-pulse-grid" aria-label="Floor totals" hidden>
-        <div><dt>products</dt><dd data-pulse-stat="products">—</dd></div>
-        <div><dt>clicks sent</dt><dd data-pulse-stat="clicks">—</dd></div>
-        <div><dt>points</dt><dd data-pulse-stat="points">—</dd></div>
-      </dl>
-      <p class="wall-pulse-note" data-pulse-listed>Counting the board…</p>
-    </div>
+    <FloorTotals />
   </section>
 
   <section class="wall-sponsors" aria-label="Sponsors">

@@ -187,12 +187,30 @@ if (get('[data-wallet]')) void accountData();
 // Live site numbers from /site-activity.js. The pill stays hidden until real
 // numbers arrive, then counts up to them.
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const compactCount = new Intl.NumberFormat('en-US', { notation: 'compact', maximumSignificantDigits: 3 });
+export function metricLabel(node, value) {
+  const full = number(value);
+  const label = value >= 10000 ? compactCount.format(value) : full;
+  node.classList.toggle('wide', label.length >= 5);
+  if (label !== full) {
+    node.title = full;
+    node.setAttribute('aria-label', full);
+  } else {
+    node.removeAttribute('title');
+    node.removeAttribute('aria-label');
+  }
+  return label;
+}
+
 function countTo(node, target) {
+  const hero = node.matches('.wall-live-hero [data-site-online]');
+  const label = hero ? metricLabel(node, target) : number(target);
   const from = Number(node.dataset.value || 0);
   node.dataset.value = String(target);
-  if (calm || from === target) { node.textContent = number(target); return; }
+  if (calm || from === target || (hero && Math.max(from, target) >= 10000)) { node.textContent = label; return; }
   const start = performance.now(), span = Math.min(900, 300 + Math.abs(target - from));
   const step = now => {
+    if (node.dataset.value !== String(target)) return;
     const t = Math.min(1, (now - start) / span), eased = 1 - (1 - t) ** 3;
     node.textContent = number(Math.round(from + (target - from) * eased));
     if (t < 1) requestAnimationFrame(step);
@@ -205,7 +223,7 @@ for (const pill of document.querySelectorAll('[data-wall-live]')) {
       event.preventDefault();
       const value = Number(String(event.detail).replace(/,/g, ''));
       if (!Number.isSafeInteger(value)) return;
-      pill.hidden = false;
+      if (!pill.matches('.wall-live-hero') || node.hasAttribute('data-site-online')) pill.hidden = false;
       countTo(node, value);
     });
   }

@@ -433,3 +433,33 @@ test('a maker picks a badge for their own product and copies it', async ({ page,
   expect(await sideways(page)).toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
 });
+
+test('live totals stay aligned at phone and desktop widths with large counts and reduced motion', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await mockWall(page);
+  await page.route('**/api/wall?view=stats', route => route.fulfill({
+    json: { stats: { products: 9876, clicks: 1234567, points: 235789 } },
+  }));
+  await page.goto(base + '/');
+  const strip = page.locator('[data-pulse]');
+  await expect(strip.locator('[data-pulse-stat=clicks]')).toHaveAttribute('title', '1,234,567');
+  await strip.locator('[data-site-online]').evaluate(node => {
+    node.dispatchEvent(new CustomEvent('digivated:metric', { detail: '1,287', cancelable: true }));
+  });
+  await expect(strip.locator('[data-site-online]')).toHaveText('1,287');
+  await expect(strip.locator('[data-pulse-stat]')).toHaveText(['9,876', '1.23M', '236K']);
+  for (const width of [320, 390, 768, 1440, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    const layout = await strip.evaluate(root => {
+      const labels = [...root.querySelectorAll('.caption')];
+      const boxes = labels.map(label => label.getBoundingClientRect());
+      return {
+        aligned: boxes.every(box => Math.abs(box.top - boxes[0].top) < 1),
+        fits: [...root.querySelectorAll('.metric')].every(cell => cell.scrollWidth <= cell.clientWidth + 1),
+        animations: root.getAnimations({ subtree: true }).length,
+      };
+    });
+    expect(layout).toEqual({ aligned: true, fits: true, animations: 0 });
+  }
+});

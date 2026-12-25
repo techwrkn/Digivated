@@ -1,4 +1,4 @@
-import { accountData, ago, api, bar, breakdown, BUCKETS, busy, buy, domain, el, icon, money, number, price, webUrl } from './v2-common.js';
+import { accountData, ago, api, bar, breakdown, BUCKETS, busy, buy, domain, el, icon, metricLabel, money, number, price, webUrl } from './v2-common.js';
 import { setRank } from './rank-mark.js';
 import { burst } from './burst.js';
 import { roll } from './text-motion.js';
@@ -736,7 +736,7 @@ async function refreshTotals(load) {
   }
   get('[data-pulse-listed]').hidden = true;
   get('.wall-pulse-grid').hidden = false;
-  document.querySelectorAll('[data-pulse-stat]').forEach(field => roll(field, number(stats[field.dataset.pulseStat])));
+  document.querySelectorAll('[data-pulse-stat]').forEach(field => roll(field, metricLabel(field, stats[field.dataset.pulseStat])));
 }
 
 /* ---------- Loading ---------- */
