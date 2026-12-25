@@ -17,7 +17,7 @@ import { account, endpoint, inputBody, v2db, V2Error } from './v2-store.mjs';
 
 export const AGENT_DAILY_LIMIT = 40;
 const MODEL = 'claude-opus-5-6';
-const GATEWAY = 'https://ai-gateway.vercel.sh', GATEWAY_MODEL = 'anthropic/claude-opus-5.6';
+const GATEWAY = 'https://ai-gateway.vercel.sh', GATEWAY_MODEL = 'anthropic/claude-haiku-5.5';
 const MAX_STEPS = 9;
 const TIME = 100_000;
 
@@ -73,7 +73,8 @@ export async function think(ctx, turns, client) {
   messages.at(-1).content = `<context>${about}</context>\n\n${messages.at(-1).content}`;
   const request = {
     model: ctx.model || ctx.env.ANTHROPIC_MODEL || MODEL, max_tokens: 16000,
-    betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
+    // Through Vercel, D stays on the low-cost model the budget is set for, so it never hands over to another one.
+    ...(ctx.model ? {} : { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' }),
     thinking: { type: 'adaptive' }, output_config: { effort: 'medium' },
     system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
     tools: definitions, messages,
@@ -92,6 +93,7 @@ export async function think(ctx, turns, client) {
       if (mended || step > 1 || !(error instanceof Anthropic.APIError) || ![400, 404].includes(error.status)) throw error;
       mended = true;
       if (error.status === 404) {
+        if (ctx.model) throw error;
         const available = await client.models.list({ limit: 40 });
         const found = available.data.find(item => /^claude-(opus|sonnet)-/.test(item.id));
         if (!found) throw error;

@@ -146,6 +146,6 @@ test('the Vercel connection stays off until it is switched on, and an Anthropic 
   assert.equal(on.client.baseURL, 'https://ai-gateway.vercel.sh');
   assert.equal(on.client.authToken, 'token');
   assert.equal(on.client.apiKey, null);
-  assert.match(on.model, /^anthropic\//);
+  assert.equal(on.model, 'anthropic/claude-haiku-5.5');
   assert.equal(connect({ ASK_D_AI: 'vercel', ANTHROPIC_API_KEY: 'key' }, headers).model, undefined);
 });
