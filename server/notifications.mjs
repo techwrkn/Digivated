@@ -52,7 +52,7 @@ export async function saveNotificationPreferences(redis, userId, input) {
 }
 
 // Links into a project or thread discussion, optionally to one comment.
-export const SAFE_LINK = /^\/(?:projects\/(?:listing\/)?[a-z0-9][a-z0-9-]{0,99}|threads\/[a-z0-9][a-z0-9-]{0,99})(?:#comment-[a-f0-9-]{36})?$/;
+export const SAFE_LINK = /^\/(?:p\/[a-z0-9][a-z0-9-]{0,99}|projects\/(?:listing\/)?[a-z0-9][a-z0-9-]{0,99}|threads\/[a-z0-9][a-z0-9-]{0,99})(?:#comment-[a-f0-9-]{36})?$/;
 const clip = (value, max) => typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, max) : '';
 function detail({ actorName, verb, subject, excerpt, count } = {}) {
   const text = { actor: clip(actorName, 60), verb: clip(verb, 60), subject: clip(subject, 120), excerpt: clip(excerpt, 160) };

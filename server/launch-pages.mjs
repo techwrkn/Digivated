@@ -324,7 +324,7 @@ export function makeLaunchHandler(deps = {}) {
       }
       // Projects that moved to The Floor live at /p/<slug>. Old links and embed badges forward there.
       const wallSlug = await (deps.wallSlugFor || wallSlugFor)(record.id).catch(() => '');
-      if (wallSlug) { res.statusCode = 301; res.setHeader('Location', `/p/${wallSlug}`); res.setHeader('Cache-Control', 'public, max-age=3600'); return res.end(); }
+      if (wallSlug) { const query = url.search && !url.searchParams.has('asset') ? url.search : ''; res.statusCode = 301; res.setHeader('Location', `/p/${wallSlug}${query}`); res.setHeader('Cache-Control', 'public, max-age=3600'); return res.end(); }
       const requested = requestedListing ? `/projects/listing/${id}` : `/projects/${slug}`;
       if (requested !== canonical) return redirect(res, canonical);
       if (url.searchParams.get('card') === 'launch') {
@@ -335,11 +335,14 @@ export function makeLaunchHandler(deps = {}) {
         res.statusCode = 200;
         return res.end(req.method === 'HEAD' ? undefined : image);
       }
-      const related = index.records
+      const relatedEntries = index.records
         .map(entry => projectPublic(entry, index.map))
         .filter(entry => entry && entry.id !== record.id && entry.category === (project?.category || projectCategory(record)))
-        .slice(0, 4)
-        .map(entry => ({ name: entry.name, path: entry.pageUrl, description: entry.description, image: entry.image }));
+        .slice(0, 4);
+      const related = await Promise.all(relatedEntries.map(async entry => {
+        const slug = await (deps.wallSlugFor || wallSlugFor)(entry.id).catch(() => '');
+        return { name: entry.name, path: slug ? `/p/${slug}` : entry.pageUrl, description: entry.description, image: entry.image };
+      }));
       const item = publishedPage ? { ...publishedPage, path: canonical, related } : {
         id: project.id, path: canonical, name: project.name, creator: project.creator,
         description: project.description, category: project.category, ctaLabel: 'Visit project',

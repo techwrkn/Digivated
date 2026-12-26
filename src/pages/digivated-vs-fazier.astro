@@ -1,0 +1,25 @@
+---
+import Platform from '../layouts/Platform.astro';
+import Reading from '../components/Reading.astro';
+import Answer from '../components/Answer.astro';
+import { fazierFaq } from '../data/guide-pages.mjs';
+---
+<Platform title="Digivated vs Fazier" description="Digivated versus Fazier on free queue, price, badge rules, ranking, feedback and fit. Checked December 2026, Digivated disclosed." faq={fazierFaq}>
+  <Reading title="Digivated vs Fazier" titleId="digivated-vs-fazier-title" sections={[['digivated-vs-fazier-answer', 'Short answer'], ['digivated-vs-fazier-table', 'Side by side'], ['digivated-vs-fazier-faq', 'Questions']]}>
+    <Fragment slot="lede">Digivated runs this site, so this is a disclosed comparison. Use Digivated if no badge requirement matters. Use Fazier if its audience fits and the link back is acceptable.</Fragment>
+    <section aria-labelledby="digivated-vs-fazier-answer">
+      <h2 id="digivated-vs-fazier-answer">Short answer</h2>
+      <p>Digivated offers a free daily queue for up to three projects, up to five free launches a day, 30 day free listing, and $1 Instant Launch with 10 permanent points and a dofollow link. Fazier free route is Free review with a link back. Paid route was From $29 in December 2026 comparisons checked. Recheck Fazier before planning a date.</p>
+    </section>
+    <section aria-labelledby="digivated-vs-fazier-table">
+      <h2 id="digivated-vs-fazier-table">Side by side</h2>
+      <div class="guide-table-wrap"><table class="guide-table"><thead><tr><th scope="col"> </th><th scope="col">Digivated</th><th scope="col">Fazier</th></tr></thead><tbody><tr><th scope="row">Free route</th><td>Daily queue, up to 5 launches a day</td><td>Free review with a link back</td></tr><tr><th scope="row">Paid route</th><td>Instant Launch $1 once</td><td>From $29</td></tr><tr><th scope="row">Best for</th><td>Indie apps, AI tools and side projects</td><td>Software and AI tools</td></tr><tr><th scope="row">Main catch</th><td>Smaller audience than Product Hunt</td><td>Badge or link back expected for the free route</td></tr><tr><th scope="row">Ranking</th><td>Public points, bought points shown</td><td>Board rules set by Fazier</td></tr></tbody></table></div>
+      <p>Compare all boards in <a href="/product-hunt-alternatives">Product Hunt alternatives</a> and fast routes in <a href="/launch-platforms-no-long-queue">no long free queue</a>.</p>
+      <p><a class="wall-btn wall-primary" href="/submit">Launch free on Digivated</a></p>
+    </section>
+    <section aria-labelledby="digivated-vs-fazier-faq">
+      <h2 id="digivated-vs-fazier-faq">Questions</h2>
+      {fazierFaq.map(item => <Answer id={item.id} question={item.question}><p>{item.answer}</p></Answer>)}
+    </section>
+  </Reading>
+</Platform>

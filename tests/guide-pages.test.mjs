@@ -18,6 +18,9 @@ const guides = [
   '/launch-platforms-no-long-queue',
   '/indie-launch-data',
   '/is-digivated-legit',
+  '/where-to-launch-a-saas', '/where-to-launch-a-side-project', '/get-feedback-before-product-hunt',
+  '/ranking-integrity', '/sponsor-digivated', '/launch-readiness-checklist',
+  '/digivated-vs-uneed', '/digivated-vs-fazier', '/digivated-vs-peerlist',
 ];
 
 test('launch guides are public pages with sitemap and llms entries', () => {
@@ -50,4 +53,12 @@ test('only original news writing is indexable', () => {
   assert.equal(newsIsIndexable({}), false);
   assert.equal(newsIsIndexable({ summary: 'Short original note.', summaryMethod: 'editorial-summary' }), true);
   assert.equal(newsIsIndexable({ summary: 'Owner note.', ownerEdited: true }), true);
+});
+
+test('competitor comparisons disclose Digivated and checked date', () => {
+  for (const slug of ['digivated-vs-uneed', 'digivated-vs-fazier', 'digivated-vs-peerlist']) {
+    const page = readFileSync(new URL(`../src/pages/${slug}.astro`, import.meta.url), 'utf8');
+    assert.match(page, /disclosed comparison/);
+    assert.match(page, /December 2026/);
+  }
 });

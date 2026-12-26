@@ -1,0 +1,26 @@
+---
+import Platform from '../layouts/Platform.astro';
+import Reading from '../components/Reading.astro';
+import Answer from '../components/Answer.astro';
+import { sideProjectFaq } from '../data/guide-pages.mjs';
+---
+<Platform title="Where to launch a side project" description="Best sites to launch a side project free, by speed, feedback and audience. Digivated, Indie Hackers, Show HN, Peerlist and Product Hunt." faq={sideProjectFaq}>
+  <Reading title="Where to launch a side project" titleId="where-to-launch-a-side-project-title" sections={[['side-answer', 'Short answer'], ['side-plan', 'Side project launch plan'], ['where-to-launch-a-side-project-faq', 'Questions']]}>
+    <Fragment slot="lede">The best side project launch is fast, public and honest about what is finished. Digivated gives a free daily queue and verified reviews. Indie Hackers gives the story. Show HN gives technical users if the demo works at once.</Fragment>
+    <section aria-labelledby="side-answer">
+      <h2 id="side-answer">Short answer</h2>
+      <p>Digivated runs The Floor, an open leaderboard for indie products and side projects. Up to three projects per maker can join the free queue, up to five free launches go live a day, and no badge is required. Instant Launch is $1.</p>
+      <p>Choose Indie Hackers when the lesson matters more than the listing. Choose Show HN only for a technical project with a live demo. Choose Peerlist for a weekly maker launch. Save Product Hunt for the version strangers can use without help.</p>
+    </section>
+    <section aria-labelledby="side-plan">
+      <h2 id="side-plan">Side project launch plan</h2>
+      <ol><li>Make the core action work on mobile.</li><li>Write one tagline naming the user and outcome.</li><li>Launch free and ask one specific question.</li><li>Reply to every useful comment.</li><li>Fix confusion before chasing more boards.</li></ol>
+      <p>See <a href="/where-to-launch-an-indie-product">where to launch an indie product</a> and <a href="/how-to-get-first-users">how to get first users</a>.</p>
+      <p><a class="wall-btn wall-primary" href="/submit">Launch free on Digivated</a></p>
+    </section>
+    <section aria-labelledby="where-to-launch-a-side-project-faq">
+      <h2 id="where-to-launch-a-side-project-faq">Questions</h2>
+      {sideProjectFaq.map(item => <Answer id={item.id} question={item.question}><p>{item.answer}</p></Answer>)}
+    </section>
+  </Reading>
+</Platform>

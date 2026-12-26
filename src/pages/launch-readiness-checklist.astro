@@ -1,0 +1,25 @@
+---
+import Platform from '../layouts/Platform.astro';
+import Reading from '../components/Reading.astro';
+import Answer from '../components/Answer.astro';
+import { readinessFaq } from '../data/guide-pages.mjs';
+---
+<Platform title="Indie product launch readiness checklist" description="A plain launch readiness checklist for indie products. Live link, tagline, logo, screenshots, pricing, mobile, support, maker comment and feedback question." faq={readinessFaq}>
+  <Reading title="Indie product launch readiness checklist" titleId="launch-readiness-checklist-title" sections={[['ready-answer', 'Short answer'], ['ready-list', 'Checklist'], ['launch-readiness-checklist-faq', 'Questions']]}>
+    <Fragment slot="lede">You are ready to launch when a stranger can open the link, understand who it helps, finish the core action, see pricing and contact you if stuck. Polish can follow. A broken first minute should not.</Fragment>
+    <section aria-labelledby="ready-answer">
+      <h2 id="ready-answer">Short answer</h2>
+      <p>Digivated can list a product free or launch it today for $1, but speed helps only if the page is clear. Use this checklist before any board, then ask reviewers one specific question.</p>
+    </section>
+    <section aria-labelledby="ready-list">
+      <h2 id="ready-list">Checklist</h2>
+      <ol><li>Live URL works without your account or local setup.</li><li>Tagline names the user, problem and outcome.</li><li>Logo is clear at small size. Digivated submission requires a logo.</li><li>Screenshots show the core workflow, not only a hero.</li><li>Pricing, free limits and trial terms are plain.</li><li>Signup, core action and payment work on mobile.</li><li>Support email and social preview are correct.</li><li>Maker comment asks one answerable feedback question.</li><li>You have time to reply on launch day.</li></ol>
+      <p>Then read <a href="/how-to-launch">how to launch</a> and <a href="/get-feedback-before-product-hunt">feedback before Product Hunt</a>.</p>
+      <p><a class="wall-btn wall-primary" href="/submit">Launch free on Digivated</a></p>
+    </section>
+    <section aria-labelledby="launch-readiness-checklist-faq">
+      <h2 id="launch-readiness-checklist-faq">Questions</h2>
+      {readinessFaq.map(item => <Answer id={item.id} question={item.question}><p>{item.answer}</p></Answer>)}
+    </section>
+  </Reading>
+</Platform>

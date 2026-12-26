@@ -1,0 +1,25 @@
+---
+import Platform from '../layouts/Platform.astro';
+import Reading from '../components/Reading.astro';
+import Answer from '../components/Answer.astro';
+import { peerlistFaq } from '../data/guide-pages.mjs';
+---
+<Platform title="Digivated vs Peerlist" description="Digivated versus Peerlist on free queue, price, badge rules, ranking, feedback and fit. Checked December 2026, Digivated disclosed." faq={peerlistFaq}>
+  <Reading title="Digivated vs Peerlist" titleId="digivated-vs-peerlist-title" sections={[['digivated-vs-peerlist-answer', 'Short answer'], ['digivated-vs-peerlist-table', 'Side by side'], ['digivated-vs-peerlist-faq', 'Questions']]}>
+    <Fragment slot="lede">Digivated runs this site, so this is a disclosed comparison. Use Peerlist for profile led weekly launch. Use Digivated for daily queue, verified reviews and leaderboard climb.</Fragment>
+    <section aria-labelledby="digivated-vs-peerlist-answer">
+      <h2 id="digivated-vs-peerlist-answer">Short answer</h2>
+      <p>Digivated offers a free daily queue for up to three projects, up to five free launches a day, 30 day free listing, and $1 Instant Launch with 10 permanent points and a dofollow link. Peerlist free route is Weekly launch with a verified profile. Paid route was No fee listed in comparisons checked in December 2026 comparisons checked. Recheck Peerlist before planning a date.</p>
+    </section>
+    <section aria-labelledby="digivated-vs-peerlist-table">
+      <h2 id="digivated-vs-peerlist-table">Side by side</h2>
+      <div class="guide-table-wrap"><table class="guide-table"><thead><tr><th scope="col"> </th><th scope="col">Digivated</th><th scope="col">Peerlist</th></tr></thead><tbody><tr><th scope="row">Free route</th><td>Daily queue, up to 5 launches a day</td><td>Weekly launch with a verified profile</td></tr><tr><th scope="row">Paid route</th><td>Instant Launch $1 once</td><td>No fee listed in comparisons checked</td></tr><tr><th scope="row">Best for</th><td>Indie apps, AI tools and side projects</td><td>Developers, designers and SaaS makers</td></tr><tr><th scope="row">Main catch</th><td>Smaller audience than Product Hunt</td><td>Profile must be verified</td></tr><tr><th scope="row">Ranking</th><td>Public points, bought points shown</td><td>Board rules set by Peerlist</td></tr></tbody></table></div>
+      <p>Compare all boards in <a href="/product-hunt-alternatives">Product Hunt alternatives</a> and fast routes in <a href="/launch-platforms-no-long-queue">no long free queue</a>.</p>
+      <p><a class="wall-btn wall-primary" href="/submit">Launch free on Digivated</a></p>
+    </section>
+    <section aria-labelledby="digivated-vs-peerlist-faq">
+      <h2 id="digivated-vs-peerlist-faq">Questions</h2>
+      {peerlistFaq.map(item => <Answer id={item.id} question={item.question}><p>{item.answer}</p></Answer>)}
+    </section>
+  </Reading>
+</Platform>
