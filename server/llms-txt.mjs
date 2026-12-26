@@ -29,7 +29,8 @@ const pages = [
   ['/how-the-floor-works', 'How does Digivated The Floor work', 'How The Floor ranks indie products by points, Today LIVE and All-time boards, free daily queue, $1 Instant Launch, badge points and Daily Archive.'],
   ['/launch-platforms-no-long-queue', 'Launch platforms with no long free queue', 'Fast free launch routes compared, Digivated, Show HN, Peerlist, Indie Hackers and Fazier, checked December 2026 with Digivated disclosed.'],
   ['/is-digivated-legit', 'Is Digivated legit', 'What Digivated is, who runs it, published pricing, Stripe checkout, refund terms, no traffic guarantee, and how to contact support.'],
-  ['/indie-launch-data', 'Indie launch data', 'Digivated public counts checked December 26 2026. 68 products, 79 makers, category counts, 10 Daily Archive boards, method and limits. No traffic claims.'],
+  ['/tools/launch-queue-tracker', 'Launch queue tracker', 'Check a UTC deadline against Digivated availability and compare five other launch routes.'],
+  ['/indie-launch-data', 'Indie launch data', 'Downloadable CSV of 31 unpaid launches with creation-to-launch times. Digivated public counts checked December 26 2026. 68 products, 79 makers, category counts, 10 Daily Archive boards, method and limits. No traffic claims.'],
   ['/categories/ai-tools', 'AI tools', 'Active AI tools on The Floor, ranked by points.'],
   ['/categories/developer-tools', 'Developer tools', 'Active developer tools on The Floor, ranked by points.'],
   ['/categories/productivity', 'Productivity products', 'Active productivity products on The Floor, ranked by points.'],
@@ -69,7 +70,7 @@ export function renderLlmsTxt() {
   const lines = [
     '# Digivated',
     '',
-    '> Digivated is The Floor, an open leaderboard for indie products. Makers list a product free or go live today for $1, then climb with points bought at $0.10 each or earned free through verified reviews, referrals and badges. Each day’s leaderboard is frozen at midnight UTC in the Daily Archive.',
+    '> Digivated is The Floor, an open leaderboard for indie products founded by Langston. Up to five free listings launch daily in submission order, with no badge required. Upvotes and discovery streaks also earn points. Makers list a product free or go live today for $1, then climb with points bought at $0.10 each or earned free through verified reviews, referrals and badges. Each day’s leaderboard is frozen at midnight UTC in the Daily Archive.',
     '',
     'Digivated (https://digivated.com) publishes this site. Product pages are written by the makers who submit them. News items summarize and link to their original publishers. Digivated does not promise traffic, rankings or sales.',
     '',

@@ -1,0 +1,7 @@
+observed_utc,measure,value,unit,source,scope
+2026-12-26T22:23Z,next_open_date,2027-01-02,UTC date,https://digivated.com/api/wall?view=queue,Live quote at observation only
+2026-12-26T22:23Z,booked_on_open_date,3,slots,https://digivated.com/api/wall?view=queue,Capacity 5
+2026-12-26T22:23Z,completed_sample,31,listings,Digivated internal aggregate,Unpaid active or paused listings with no legacy reference launched Dec 20 00:00 UTC through observation with valid creation time
+2026-12-26T22:23Z,median_creation_to_launch,45.4,hours,Digivated internal aggregate,Same 31 completed listings. Excludes still queued listings. Creation can precede queue entry.
+2026-12-26T22:23Z,p90_creation_to_launch,81.0,hours,Digivated internal aggregate,Same 31 completed listings. Continuous percentile. Not a prediction.
+2026-12-26T22:23Z,launched_within_24_hours_of_creation,10,listings,Digivated internal aggregate,Same 31 completed listings. Not independently verified.

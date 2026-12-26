@@ -1,5 +1,6 @@
 ---
 import Platform from '../layouts/Platform.astro';
+import QueueQuote from '../components/QueueQuote.astro';
 import Reading from '../components/Reading.astro';
 import Answer from '../components/Answer.astro';
 import { guideChecked, launchPlatforms, noQueueFaq } from '../data/guide-pages.mjs';
@@ -19,7 +20,8 @@ const schema = [{
     <section aria-labelledby="no-queue-answer">
       <h2 id="no-queue-answer">Short answer</h2>
       <p>Digivated runs this site, so Digivated is included and disclosed. Facts below come from the checked {guideChecked} comparison table on this site. Free dates change often and no wait is promised here. Check the date offered to your own account.</p>
-      <p>Long free queues are fine if you join early. They are the wrong tool when you need feedback this week.</p>
+      <QueueQuote/>
+      <p>Have a deadline? <a href="/tools/launch-queue-tracker">Compare launch dates and costs</a> or check <a href="/indie-launch-data#wait-times">recent launch times</a>.</p>
     </section>
     <section aria-labelledby="no-queue-table">
       <h2 id="no-queue-table">Compare fast free routes</h2>

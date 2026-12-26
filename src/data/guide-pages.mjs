@@ -54,7 +54,7 @@ export const aiToolFaq = [
 ];
 
 export const floorFaq = [
-  { id: 'floor-what', question: 'How does Digivated The Floor work?', answer: 'The Floor is Digivated public leaderboard for indie products. Products rank by points. Today LIVE ranks points gained today, All-time ranks total points, and ties go to the earlier listing. Points are earned free or bought at $0.10 each, and the score breakdown is public.' },
+  { id: 'floor-what', question: 'How does Digivated The Floor work?', answer: 'The Floor is Digivated’s public leaderboard for indie products. Products rank by points. Today LIVE ranks points gained today, All-time ranks total points, and ties go to the earlier listing. Points are earned free or bought at $0.10 each, and the score breakdown is public.' },
   { id: 'floor-free', question: 'How does the free Digivated queue work?', answer: 'Up to three projects per maker can join the free daily queue. Up to five free launches go live a day in submission order just after midnight UTC, and a free listing stays on The Floor for 30 days. No badge is required to list free.' },
   { id: 'floor-instant', question: 'What does Instant Launch do on The Floor?', answer: 'Instant Launch costs $1 once for the first three projects. It skips the free queue, goes live today, adds 10 permanent points, includes a dofollow link, and has no 30 day expiry.' },
   { id: 'floor-badge', question: 'How many points is the Digivated badge worth?', answer: 'A verified Digivated site badge is worth 30 points while it stays live on your site. The points are removed after seven failed daily checks in a row. The badge is optional and is not required for a free listing.' },
@@ -68,7 +68,7 @@ export const noQueueFaq = [
 ];
 
 export const dataFaq = [
-  { id: 'data-counts', question: 'How many products and makers were on Digivated on December 26 2026?', answer: 'The public Digivated directory listed 68 active product pages and 79 maker pages on December 26, 2026. The count is a link count from the public directory, not a private database total.' },
+  { id: 'data-directory-counts', question: 'How many products and makers were on Digivated on December 26 2026?', answer: 'The public Digivated directory listed 68 active product pages and 79 maker pages on December 26, 2026. The count is a link count from the public directory, not a private database total.' },
   { id: 'data-category', question: 'What was the largest Digivated product category?', answer: 'AI tools were the largest named category with 18 of 68 products, about 26.5 percent of the directory sample. Other products held 21 listings.' },
   { id: 'data-limits', question: 'What Digivated numbers are not in this data page?', answer: 'Traffic, signups, revenue, outbound clicks, review counts, badge adoption, queue length and free versus paid split were not public in the pages checked, so they are not claimed here.' },
 ];

@@ -2,33 +2,36 @@
 import Platform from '../layouts/Platform.astro';
 import Reading from '../components/Reading.astro';
 import { contactEmail, contactEmailHref } from '../lib/contact.mjs';
+const snapshot = await fetch('https://digivated.com/api/wall?view=stats',{signal:AbortSignal.timeout(3000)}).then(r=>r.ok?r.json():null).catch(()=>null);
+const initial = (key:string) => Number.isSafeInteger(snapshot?.stats?.[key]) ? snapshot.stats[key].toLocaleString('en-US') : '–';
 const about = (subject: string) => `${contactEmailHref}?subject=${encodeURIComponent(subject)}`;
 ---
 <Platform title="About Digivated and The Floor leaderboard" description="Digivated is a startup launch leaderboard and product directory. The Floor ranks indie apps, AI tools and side projects launched for free or $1.">
   <Reading title="About Digivated" titleId="about-title" class="is-about" help={false} sections={[['about-what', 'What it is'], ['about-why', 'Why it exists'], ['about-how', 'How The Floor works'], ['editorial-policy', 'Editorial policy'], ['about-contact', 'Work with us']]}>
     <Fragment slot="lede">Digivated is a startup launch leaderboard and product directory. It runs The Floor, an open leaderboard for indie apps, AI tools and side projects. Every place is earned or paid for in the open, at $0.10 a point.</Fragment>
     <dl slot="top" data-loading class="read-facts" data-about-totals aria-label="The Floor at a glance">
-      <div><dd data-total="products">–</dd><dt>products on The Floor</dt></div>
-      <div><dd data-total="makers">–</dd><dt>makers</dt></div>
-      <div><dd data-total="clicks">–</dd><dt>outbound clicks</dt></div>
-      <div><dd data-total="lifetime_points">–</dd><dt>lifetime points</dt></div>
-      <div><dd data-total="points">–</dd><dt>points in play</dt></div>
+      <div><dd data-total="products">{initial('products')}</dd><dt>products on The Floor</dt></div>
+      <div><dd data-total="makers">{initial('makers')}</dd><dt>makers</dt></div>
+      <div><dd data-total="clicks">{initial('clicks')}</dd><dt>outbound clicks</dt></div>
+      <div><dd data-total="lifetime_points">{initial('lifetime_points')}</dd><dt>lifetime points</dt></div>
+      <div><dd data-total="points">{initial('points')}</dd><dt>points in play</dt></div>
     </dl>
 
     <section aria-labelledby="about-what">
       <h2 id="about-what">What Digivated is</h2>
       <p>See <a href="/">The Floor</a>, today’s live leaderboard, browse the <a href="/discover">AI startup and indie product directory</a>, or look back through the <a href="/daily">Daily Archive</a>. Each product has its own page with its points, reviews and a link to try it. The separate <a href="/tool-directory">AI tools directory</a> lists tools and resources makers can use.</p>
       <p>Join the conversation in <a href="/community">Community</a>, catch up on <a href="/news">News</a> or meet the <a href="/community?view=makers">makers</a>.</p>
-      <p>New here? Start with <a href="/how-to-launch">How to launch</a>, compare <a href="/product-hunt-alternatives">Product Hunt alternatives</a> read <a href="/is-digivated-legit">is Digivated legit</a>, or check the <a href="/faq">FAQ</a>.</p>
+      <p>New here? Start with <a href="/how-to-launch">How to launch</a>, compare <a href="/product-hunt-alternatives">Product Hunt alternatives</a>, read <a href="/is-digivated-legit">is Digivated legit</a>, or check the <a href="/faq">FAQ</a>.</p>
     </section>
     <section aria-labelledby="about-why">
       <h2 id="about-why">Why Digivated exists</h2>
-      <p class="read-big">It’s hard to find your first users. We built Digivated so makers can share early work and help each other improve.</p>
+      <p class="read-big">Hi, I’m Langston, a grad student and the founder of Digivated.</p>
     </section>
     <section aria-labelledby="about-how">
+      <p>I built The Floor for small indie makers. I wanted a place where you could see when your product would launch, what a dollar buys and how each project earned its rank.</p>
       <h2 id="about-how">How The Floor works</h2>
       <p><a href="/launch">Submit your product free</a> to the daily queue, with up to three projects per maker, up to five free launches a day just after midnight UTC, 30 days listed and no badge required. Or go live today with Instant Launch for $1 on an included project, with 10 permanent points, a dofollow link and no expiry. Each additional project costs $5 with Instant Launch included. Products rank by points: Today LIVE counts today’s points and All-time counts every point. Ties go to the earlier listing.</p>
-      <p>Points cost $0.10 each, and you can earn them free from referral visitors, verified reviews, your site badge and the Discovery Streak. See <a href="/pricing">pricing</a> and the <a href="/faq">FAQ</a>.</p>
+      <p>Points cost $0.10 each, and you can earn them free from referral visitors, verified reviews, your site badge and the Discovery Streak. <a href="/how-the-floor-works">How does Digivated The Floor work?</a> See <a href="/pricing">pricing</a> and the <a href="/faq">FAQ</a>.</p>
     </section>
     <section aria-labelledby="editorial-policy">
       <h2 id="editorial-policy">Editorial policy</h2>

@@ -1,0 +1,68 @@
+---
+import Platform from '../../layouts/Platform.astro';
+import QueueQuote from '../../components/QueueQuote.astro';
+import { launchPlatforms } from '../../data/guide-pages.mjs';
+const routes = [
+  ['Show HN','demo','You can post a working demo directly. Readers should be able to try it without signing up.','https://news.ycombinator.com/showhn.html'],
+  ['Peerlist Launchpad','developer','Weekly launch cycle. Check your verified profile for the next opening.'],
+  ['Indie Hackers','story','Share a useful founder story when it’s ready. Posting does not guarantee placement.'],
+  ['Product Hunt','demo','Check available launch dates in your account before planning your launch day.'],
+  ['SaaSHub','developer','Manual review. Allow extra time for approval.']
+];
+---
+<Platform title="Free launch queue tracker for indie products" canonicalPath="/tools/launch-queue-tracker" description="Check whether a free Digivated launch fits your UTC deadline, compare the $1 option and explore five other ways to share an indie project.">
+  <article class="planner">
+    <h1>Free launch queue tracker</h1>
+    <p>Pick a deadline to see if your project can go live on The Floor in time. We run Digivated. All dates use UTC.</p>
+    <QueueQuote/>
+    <div class="fields">
+      <label>Launch by<input type="date" id="by-date"/></label>
+      <label>Budget<select id="budget"><option value="0">Free only</option><option value="1">Up to $1</option></select></label>
+      <label>What can you share?<select id="kind"><option value="">All options</option><option value="developer">Software or a developer tool</option><option value="demo">A working demo</option><option value="story">A founder story</option></select></label>
+    </div>
+    <p id="decision" role="status">Choose a date above. Free launches require an account and no badge.</p>
+    <p>These options cover your first three active or queued projects. Additional projects cost $5 each. Free listings last 30 days. <a href="/pricing">See pricing</a>.</p>
+    <h2>Other ways to launch</h2>
+    <p>These are general schedules from our December 2026 comparison. Confirm availability with each platform. The links below open their own sites.</p>
+    {routes.map(([name,kind,detail,url]) => <section data-kind={kind}>
+      <a href={url || launchPlatforms.find(item=>item.name===name)?.url}>{name} ↗</a>
+      <p>{detail}</p>
+    </section>)}
+    <p><a href="/launch-platforms-no-long-queue">Compare launch requirements</a> · <a href="/indie-launch-data#wait-times">See historical launch times</a></p>
+  </article>
+</Platform>
+<script>
+  const date = document.querySelector<HTMLInputElement>('#by-date')!;
+  const budget = document.querySelector<HTMLSelectElement>('#budget')!;
+  const kind = document.querySelector<HTMLSelectElement>('#kind')!;
+  const box = document.querySelector<HTMLElement>('[data-queue-info]')!;
+  function update() {
+    const today = new Date().toISOString().slice(0,10);
+    date.min = today;
+    const slot = box.dataset.date;
+    const paid = budget.value === '1' ? ' Instant Launch costs $1 and goes live today.' : '';
+    document.getElementById('decision')!.textContent = !date.value ? 'Pick a date to compare it with the next free spot.' :
+      date.value < today ? 'Choose today or a future date.' :
+      !slot ? 'Check the free date at signup before making plans.' + paid :
+      slot <= date.value ? 'The next free spot fits your deadline. No badge required. Confirm the date when you submit.' :
+      'The next free spot falls after your deadline.' + paid;
+    document.querySelectorAll<HTMLElement>('[data-kind]').forEach(el=>el.hidden=!!kind.value && kind.value!==el.dataset.kind);
+  }
+  for (const input of [date,budget,kind]) input.addEventListener('input',update);
+  box.addEventListener('quotechange',update);
+  update();
+</script>
+<style>
+.planner{max-width:800px;padding-block:var(--page-space)}
+h1,h2{letter-spacing:-.045em;line-height:1.08;margin:0}
+h1{font-size:var(--page-heading)}
+h2{margin-top:var(--page-space)}
+p{color:var(--wall-ink-2);line-height:1.65;margin:12px 0 20px}
+a{color:var(--wall-accent);font-weight:600;text-decoration:none}
+.fields{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr))}
+label{display:grid;gap:8px;font-weight:600;font-size:14px;min-width:0}
+input,select{width:100%;box-sizing:border-box;min-width:0;min-height:46px;font:400 16px var(--wall-sans);background:var(--wall-soft);border:none;border-radius:var(--r-control);color:inherit;padding:10px}
+#decision,section{background:var(--wall-soft);border-radius:var(--r-card);padding:20px;margin-block:14px}
+#decision{background:var(--wall-tint);font-weight:550}
+section p{margin:6px 0 0}
+</style>

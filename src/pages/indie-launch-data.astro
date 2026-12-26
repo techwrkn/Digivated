@@ -1,5 +1,6 @@
 ---
 import Platform from '../layouts/Platform.astro';
+import QueueQuote from '../components/QueueQuote.astro';
 import Reading from '../components/Reading.astro';
 import Answer from '../components/Answer.astro';
 import { dataFaq } from '../data/guide-pages.mjs';
@@ -8,12 +9,26 @@ const categories = [
   ['Productivity', 8, '11.8 percent'], ['Business', 7, '10.3 percent'], ['Marketing', 4, '5.9 percent'], ['Design', 2, '2.9 percent'],
 ];
 ---
-<Platform title="Indie launch data from Digivated" description="Digivated indie launch data checked December 26 2026. 68 products, 79 makers, category counts, 10 Daily Archive boards, method and limits." faq={dataFaq}>
-  <Reading title="Indie launch data" titleId="data-title" sections={[['data-answer', 'Short answer'], ['data-counts', 'Verified counts'], ['data-method', 'Method and limits'], ['data-faq', 'Questions']]}>
-    <Fragment slot="lede">Digivated public directory listed 68 active product pages and 79 maker pages on December 26, 2026. AI tools were the largest named category with 18 products. The Daily Archive held 10 frozen daily boards, December 16 to 25, 2026.</Fragment>
+<Platform title="Indie launch statistics and free queue wait times" description="Check the next free launch date and download Digivated’s December 2026 sample of 31 launches, with median times, category counts and methodology." faq={dataFaq} schema={[{
+  '@type':'Dataset',name:'Digivated launch times, December 20–26, 2026',
+  description:'Creation-to-launch intervals for 31 completed unpaid listings and a dated availability quote.',
+  url:'https://digivated.com/indie-launch-data#wait-times', temporalCoverage:'2026-12-20/2026-12-26',
+  creator:{'@type':'Organization',name:'Digivated',url:'https://digivated.com/'},
+  distribution:{'@type':'DataDownload',encodingFormat:'text/csv',contentUrl:'https://digivated.com/data/digivated-queue-2026-12-26.csv'}
+}]}>
+  <Reading title="Indie launch data and free queue wait times" titleId="data-title" sections={[['wait-times', 'Launch times'], ['data-answer', 'Directory sample'], ['data-counts', 'Verified counts'], ['data-method', 'Method and limits'], ['data-faq', 'Questions']]}>
+    <Fragment slot="lede">Across 31 unpaid Digivated launches observed December 20–26, 2026, the median time from listing creation to launch was 45.4 hours. The next free slot can be several days later.</Fragment>
+    <section aria-labelledby="wait-times">
+      <h2 id="wait-times">How long does a free launch take?</h2>
+      <QueueQuote/>
+      <p>At 22:23 UTC on December 26, the earliest available date was January 2, 2027, with two of five spots open. <a href="/tools/launch-queue-tracker">Check your deadline</a>.</p>
+      <p>Of the 31 launches, 10 went live within 24 hours of creation. The 90th percentile was 81 hours. These figures describe completed launches only. Listings still waiting were excluded, so the sample can understate long waits.</p>
+      <p>We counted unpaid, nonlegacy listings that were active or paused when checked and launched between December 20 at 00:00 UTC and December 26 at 22:23 UTC. We measured from creation because the original queue entry time was unavailable. A listing can be created before joining the queue.</p>
+      <p><a download href="/data/digivated-queue-2026-12-26.csv">Download the aggregate CSV</a> · Compiled by <a href="/about#about-why">Langston at Digivated</a></p>
+    </section>
     <section aria-labelledby="data-answer">
-      <h2 id="data-answer">Short answer</h2>
-      <p>Digivated is small and early, and the public record shows it plainly. This page counts public directory and sitemap links only. It makes no traffic, ranking, revenue, review volume or sales claim.</p>
+      <h2 id="data-answer">Directory sample</h2>
+      <p>The December 26 directory snapshot contained 68 active product pages and 79 maker pages. The directory figures below use public links. The launch times above use our internal records.</p>
       <p>The model being counted is a capped free queue. Up to three projects per maker, up to five free launches a day, a 30 day free listing, Instant Launch for $1 once, and points at $0.10 each with free ways to earn them.</p>
     </section>
     <section aria-labelledby="data-counts">
@@ -28,7 +43,7 @@ const categories = [
     <section aria-labelledby="data-method">
       <h2 id="data-method">Method and limits</h2>
       <p>Counts were taken from public pages on December 26, 2026, about 12:06am ET. Product and maker counts are link counts from the directory, not private database totals. A product or maker missing from the directory would not be counted. Duplicate maker names were counted as separate maker pages when the directory listed separate links.</p>
-      <p>Not public in the pages checked, so not claimed here. Traffic, unique visitors, signups, paid conversions, revenue, outbound clicks, review counts, badge adoption, queue length, wait time for a specific maker, and free versus paid launch split.</p>
+      <p>The directory sample excludes these measures. Traffic, unique visitors, signups, paid conversions, revenue, outbound clicks, review counts, badge adoption, queue length, wait time for a specific maker, and free versus paid launch split.</p>
       <p>Editors may cite these counts with the date and method. Recheck the live directory before republication, since listings change daily.</p>
     </section>
     <section aria-labelledby="data-faq">

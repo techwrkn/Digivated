@@ -1,0 +1,44 @@
+---
+const url = 'https://digivated.com/api/wall?view=queue';
+const quote = await fetch(url, { signal: AbortSignal.timeout(3000) }).then(r => r.ok ? r.json() : null).catch(() => null);
+const valid = quote && /^\d{4}-\d{2}-\d{2}$/.test(quote.date) && quote.capacity > quote.booked;
+---
+<aside class="quote" data-queue-info>
+  <strong>Next free launch</strong>
+  <output aria-live="polite">{valid ? `${quote.date} UTC · ${quote.capacity - quote.booked} of ${quote.capacity} open` : 'Check availability at signup'}</output>
+  <small>{valid ? 'Snapshot from ' + new Date().toISOString().slice(0,16).replace('T',' ') + ' UTC. ' : ''}Your place is confirmed when you submit.</small>
+  <a href="/launch">Check my spot →</a>
+</aside>
+<style>
+.quote{display:grid;gap:9px;margin:20px 0;padding:var(--panel-pad);border-radius:var(--r-card);background:var(--wall-card);box-shadow:var(--surface-shadow)}
+.quote strong,.quote small{font-size:14px;color:var(--wall-muted);line-height:1.5}
+.quote output{font-size:clamp(19px,2vw,25px);font-weight:660;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.quote a{color:var(--wall-accent);font-weight:600;text-decoration:none;width:fit-content}
+</style>
+<script>
+  const box = document.querySelector<HTMLElement>('[data-queue-info]');
+  if (box) {
+    const label = box.querySelector('output')!;
+    const note = box.querySelector('small')!;
+    async function refresh() {
+      if (!box || document.hidden) return;
+      delete box.dataset.date;
+      try {
+        const response = await fetch('/api/wall?view=queue', {cache:'no-store',signal:AbortSignal.timeout(8000)});
+        const {date,booked,capacity} = await response.json();
+        const now = new Date().toISOString();
+        if (!response.ok || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date < now.slice(0,10) || !Number.isInteger(booked) || !Number.isInteger(capacity) || booked<0 || capacity<=booked) throw Error();
+        box.dataset.date = date;
+        label.textContent = new Date(date+'T00:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'})+' UTC · '+(capacity-booked)+' of '+capacity+' open';
+        note.textContent = 'Checked '+now.slice(0,16).replace('T',' ')+' UTC. Your place is confirmed when you submit.';
+      } catch {
+        label.textContent = 'Check availability at signup';
+        note.textContent = 'The current date is temporarily unavailable.';
+      }
+      box.dispatchEvent(new Event('quotechange'));
+    }
+    void refresh();
+    document.addEventListener('visibilitychange',refresh);
+    setInterval(refresh, 300000);
+  }
+</script>
