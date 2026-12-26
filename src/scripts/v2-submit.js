@@ -9,6 +9,7 @@ import { editListing } from './listing-editor.js';
 import { burst } from './burst.js';
 import { roll } from './text-motion.js';
 import { makerReady, makerStep } from './maker-step.js';
+import { trackPurchaseFromUrl } from './purchase-tracking.js';
 
 let paymentChecks = 0;
 const form = document.querySelector('[data-submit-form]');
@@ -30,6 +31,15 @@ let queue;
 const BOOST_KEY = 'digivated:climb-boost';
 let pending;
 let additional = false;
+// Listing ids stay in local guards only. GA receives the event and fixed
+// launch type, never the id, slug, name or URL.
+function trackOnce(key, name, details = {}) {
+  try {
+    if (localStorage.getItem(key) === '1') return;
+    localStorage.setItem(key, '1');
+  } catch { /* Storage optional. */ }
+  window.digivatedTrack?.(name, details);
+}
 function updatePrice(count) {
   additional = count >= 3;
   const free = form.querySelector('[value="free"][name=launch]');
@@ -148,7 +158,7 @@ async function render() {
   if (query.get('payment')==='success' && query.has('launchId')) {
     const paid = user.listings.find(item=>item.id===query.get('launchId') && item.is_paid && item.status==='active');
     if (paid) {
-      try { if (sessionStorage.getItem('digivated:checkout-verified') !== '1') { sessionStorage.setItem('digivated:checkout-verified','1'); window.digivatedTrack?.('checkout_success_verified', { checkout_type: 'instant_launch' }); } } catch { window.digivatedTrack?.('checkout_success_verified', { checkout_type: 'instant_launch' }); }
+      trackOnce('digivated:launch-live:' + paid.id, 'launch_live', { launch_type: 'instant_launch' });
       query.delete('launchId');
       history.replaceState(null,'','/submit');
       message.textContent=paid.name+' is live.';
@@ -162,6 +172,15 @@ async function render() {
   const listings = [...(user.pendingProjects || []), ...user.listings];
   document.querySelector('[data-listings-section]').hidden = !listings.length;
   const extra = plannedBoost();
+  for (const item of listings) {
+    const launchedAt = Date.parse(item.launched_at || '');
+    if (item.status === 'active' && Number.isFinite(launchedAt) &&
+      Date.now() - launchedAt >= 0 && Date.now() - launchedAt <= 7 * 86400000) {
+      trackOnce('digivated:launch-live-seen:' + item.id, 'launch_live_seen', {
+        launch_type: item.is_paid ? 'instant_launch' : 'free_queue',
+      });
+    }
+  }
   list.replaceChildren(...listings.map(item => {
     const instant = el('button', { class: 'dash-wall-manage', type: 'button' }, item.status === 'paused' ? 'Launch for $5' : 'Launch now for $1');
     instant.addEventListener('click', () => busy(instant, message, () => buy('instant_launch', { listing: item.id, extraProject: item.status === 'paused' })));
@@ -321,6 +340,14 @@ form.addEventListener('submit', event => {
       }
       pending = listing;
       window.digivatedTrack?.('launch_submit', { launch_type: listing.extra_project ? 'extra_project' : fields.launch === 'instant' ? 'instant_launch' : listing.status === 'active' ? 'active' : 'free_queue' });
+      if (listing.status === 'queued') {
+        trackOnce('digivated:queue-joined:' + listing.id, 'queue_joined', { launch_type: 'free_queue' });
+      }
+      if (listing.status === 'active') {
+        trackOnce('digivated:launch-live:' + listing.id, 'launch_live', {
+          launch_type: listing.extra_project ? 'extra_project' : fields.launch === 'instant' ? 'instant_launch' : 'active',
+        });
+      }
     }
     draft.clear();
     if (listing.status === 'active') {
@@ -344,7 +371,12 @@ form.addEventListener('submit', event => {
     loadQueueDate();
   });
 });
-if (query.get('payment') === 'success') message.textContent = 'Checkout complete. Your listing will go live after Stripe confirms payment.';
+if (query.get('payment') === 'success') {
+  message.textContent = 'Checkout complete. Your listing will go live after Stripe confirms payment.';
+  // Server verification decides the purchase event, not the listing state,
+  // so a slow webhook cannot lose a paid instant launch from GA.
+  void trackPurchaseFromUrl(api);
+}
 if (query.get('payment') === 'canceled') message.textContent = 'Checkout canceled. You can resume from Your listings.';
 void render();
 

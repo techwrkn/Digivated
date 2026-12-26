@@ -359,6 +359,7 @@ test('HTTP checkout, signed payment and snipe share the same persistent ledger',
     const id = 'cs_test_' + checkout.replaceAll('-', '');
     sessions.set(id, {checkout, cents:Number(fields.get('line_items[0][price_data][unit_amount]'))});
     assert.equal(fields.get('mode'), 'payment');
+    assert.match(fields.get('success_url'), /[?&]session_id=\{CHECKOUT_SESSION_ID\}/);
     return Response.json({status:'open',url:'https://checkout.stripe.com/c/pay/' + id});
   });
 

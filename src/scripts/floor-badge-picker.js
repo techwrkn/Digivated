@@ -35,6 +35,7 @@ function setup(root) {
     clearTimeout(timer);
     try {
       await navigator.clipboard.writeText(code.textContent);
+      window.digivatedTrack?.('badge_code_copied', { placement: 'badge_picker' });
       copied.textContent = 'Copied. Paste it into your site’s HTML.';
     } catch {
       getSelection().selectAllChildren(code);

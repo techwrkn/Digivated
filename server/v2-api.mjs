@@ -7,11 +7,17 @@ import { isPublicProfile } from './profile-visibility.mjs';
 import { HANDLE_PATTERN } from '../src/lib/creator-handle.mjs';
 import { account, action, CATEGORIES, endpoint, inputBody, listingFields, rows, safeEqual, SLUG, urlField, UUID, V2Error, v2db, visitorHash } from './v2-store.mjs';
 
-const active = 'id,slug,name,tagline,description,url,category_slug,logo_url,created_at,status,is_paid,is_dofollow,queue_release_date,total_points,today_points';
+const active = 'id,slug,name,tagline,description,url,category_slug,logo_url,created_at,launched_at,status,is_paid,is_dofollow,queue_release_date,total_points,today_points';
 const cronJobs = new Set(['daily-snapshot','daily-subs','release-queue','prune-expired','verify-badges','reap-free']);
 const noStore = { accept: 'application/json' };
 const slugOk = slug => slug && slug.length <= 80 && SLUG.test(slug);
 const dateOk = date => /^\d{4}-\d{2}-\d{2}$/.test(date || '') && Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
+// A counted referral cannot send GA from the redirect itself. This code free
+// marker lets the next Digivated page send referral_visitor after consent.
+export const referralCounted = (before, after) => !before && Boolean(after);
+export const referralMarkerCookie = counted => counted
+  ? 'digivated_referral_counted=1; Path=/; Max-Age=1800; SameSite=Lax; Secure'
+  : null;
 
 async function profileMap(ids) {
   const unique = [...new Set(ids)];
@@ -269,7 +275,18 @@ export const handleReferral = endpoint('GET', async (req, res, url) => {
   const db = v2db();
   const listing = await rows(db.from('listings').select('id,url').eq('slug', slug).eq('status','active').maybeSingle());
   if (!listing) throw new V2Error(404, 'Listing not found.');
-  await rows(db.rpc('digivated_v2_referral', { target: listing.id, visitor: visitorHash(req) }));
+  const visitor = visitorHash(req);
+  const seen = async () => {
+    if (!visitor) return null;
+    try {
+      return await rows(db.from('referral_visits').select('id')
+        .eq('listing_id', listing.id).eq('visitor_hash', visitor).maybeSingle());
+    } catch { return null; }
+  };
+  const before = await seen();
+  await rows(db.rpc('digivated_v2_referral', { target: listing.id, visitor }));
+  const marker = referralMarkerCookie(referralCounted(before, await seen()));
+  if (marker) res.setHeader('Set-Cookie', marker);
   res.statusCode = 302;
   res.setHeader('Location', urlField(listing.url));
   res.end();

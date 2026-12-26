@@ -10,6 +10,7 @@ const env = { GA4_PROPERTY_ID: '123', GA4_CLIENT_EMAIL: 'viewer@example.test', G
 const report = rows => ({ rows });
 const compared = (field, entries, metadata = {}) => ({ dimensionHeaders: [field, 'dateRange'].filter(Boolean).map(name => ({name})), metadata, rows: entries.map(([dimensions, ...values]) => ({dimensionValues: dimensions.map(value => ({value})), metricValues: values.map(value => ({value:String(value)}))})) });
 const item = (label, values) => ({ dimensionValues: [{value:label}], metricValues: values.map(value => ({value:String(value)})) });
+const multi = (labels, values) => ({ dimensionValues: labels.map(value => ({value})), metricValues: values.map(value => ({value:String(value)})) });
 
 test('owner analytics returns only aggregated GA4 metrics and product events', async () => {
   let request;
@@ -21,24 +22,34 @@ test('owner analytics returns only aggregated GA4 metrics and product events', a
       report([item('20261110',[15,23])]),
       compared('sessionSourceMedium', [[['google / organic','current'],52],[['google / organic','previous'],40],[['old.example / referral','previous'],11],[['new.example / referral','current'],7]]),
       compared('pagePath', [[['/discover','current'],88],[['/discover','previous'],50]]),
-      report([item('project_open',[25]),item('membership_checkout',[4])]),
+      report([item('project_open',[25]),item('membership_checkout',[4]),item('review_complete',[3])]),
+      report([
+        multi(['google / organic','signup_complete'],[4,0]),
+        multi(['google / organic','launch_submit'],[2,0]),
+        multi(['google / organic','checkout_started'],[1,0]),
+        multi(['google / organic','purchase'],[1,5]),
+        multi(['new.example / referral','signup_complete'],[1,0]),
+      ]),
     ]})};
   };
   const data = await adminAnalytics({env,fetcher,now:new Date('2026-11-11T12:00:00Z')});
   assert.equal(data.status,'ready');
   assert.deepEqual(data.totals,{activeUsers:120,sessions:180,pageViews:470});
-  assert.deepEqual(data.actions,[{name:'project_open',count:25},{name:'membership_checkout',count:4}]);
+  assert.deepEqual(data.actions,[{name:'project_open',count:25},{name:'membership_checkout',count:4},{name:'review_complete',count:3}]);
   assert.deepEqual(data.previousTotals,{activeUsers:70,sessions:80,pageViews:240});
   assert.deepEqual(data.sources,[
-    {label:'google / organic',sessions:52,previous:40},
-    {label:'new.example / referral',sessions:7,previous:0},
-    {label:'old.example / referral',sessions:0,previous:11},
+    {label:'google / organic',sessions:52,previous:40,signups:4,launches:2,checkouts:1,purchases:1,revenue:5},
+    {label:'new.example / referral',sessions:7,previous:0,signups:1,launches:0,checkouts:0,purchases:0,revenue:0},
+    {label:'old.example / referral',sessions:0,previous:11,signups:0,launches:0,checkouts:0,purchases:0,revenue:0},
   ]);
+  assert.equal(data.sourceQualityComplete,true);
   assert.deepEqual(data.dates,{start:'2026-10-14',end:'2026-11-10',previousStart:'2026-09-16',previousEnd:'2026-10-13'});
   assert.deepEqual(data.pages,[{path:'/discover',views:88,previous:50}]);
   assert.equal(request.requests[0].dateRanges[1].startDate,'56daysAgo');
-  assert.equal(request.requests.length,5);
-  assert.deepEqual(request.requests[4].dimensionFilter.filter.inListFilter.values.includes('project_submit'),true);
+  assert.equal(request.requests.length,6);
+  assert.deepEqual(request.requests[4].dimensionFilter.filter.inListFilter.values.includes('review_complete'),true);
+  assert.deepEqual(request.requests[5].dimensions.map(dimension=>dimension.name),['sessionSourceMedium','eventName']);
+  assert.deepEqual(request.requests[5].metrics.map(metric=>metric.name),['eventCount','purchaseRevenue']);
   assert(!JSON.stringify(data).includes('viewer@example.test'));
 });
 
@@ -67,12 +78,21 @@ test('source details use the exact source and selected dates for landing pages a
     request = JSON.parse(options.body);
     return {ok:true,json:async()=>({reports:[
       report([item('/news',[16])]),
-      report([item('project_open',[8])]),
+      report([item('project_open',[8,0]),item('signup_complete',[2,0]),item('purchase',[1,5])]),
     ]})};
   };
   const source = 'invstr.app / referral';
   const data = await adminAnalytics({env,fetcher,days:7,source});
-  assert.deepEqual(data,{status:'ready',source,landingPages:[{path:'/news',sessions:16}],actions:[{name:'project_open',count:8}]});
+  assert.deepEqual(data,{
+    status:'ready',source,
+    quality:{signups:2,launches:0,checkouts:0,purchases:1,revenue:5},
+    landingPages:[{path:'/news',sessions:16}],
+    actions:[
+      {name:'project_open',count:8,revenue:0},
+      {name:'signup_complete',count:2,revenue:0},
+      {name:'purchase',count:1,revenue:5},
+    ],
+  });
   assert.deepEqual(request.requests[0].dateRanges,[{startDate:'7daysAgo',endDate:'yesterday'}]);
   const filter = request.requests[0].dimensionFilter;
   assert.equal(filter.filter.stringFilter.value,source);
@@ -87,25 +107,42 @@ test('thresholded comparisons do not turn a missing previous count into zero', a
       compared(null, [[['current'],10,20,30]], {subjectToThresholding:true}),
       report([]),
       compared('sessionSourceMedium', [[['bing / organic','current'],9]], {subjectToThresholding:true}),
-      report([]), report([]),
+      report([]), report([]), report([]),
     ]})};
   const data = await adminAnalytics({env,fetcher});
   assert.equal(data.previousTotals,null);
-  assert.deepEqual(data.sources,[{label:'bing / organic',sessions:9,previous:null}]);
+  assert.deepEqual(data.sources,[{label:'bing / organic',sessions:9,previous:null,signups:0,launches:0,checkouts:0,purchases:0,revenue:0}]);
 });
 
 
-test('campaign reporting returns only aggregated manual campaign sessions', async () => {
+test('campaign reporting joins sessions with signups launches checkouts purchases and revenue', async () => {
   const fetcher = async (url, options) => {
     if (url.includes('oauth2')) return {ok:true,json:async()=>({access_token:'fixture'})};
     const {requests} = JSON.parse(options.body);
+    assert.equal(requests.length,2);
     assert.deepEqual(requests[0].dimensions.map(dimension=>dimension.name),['sessionManualCampaignName','sessionManualSource','sessionManualMedium','sessionManualAdContent']);
+    assert.deepEqual(requests[0].metrics.map(metric=>metric.name),['sessions','engagedSessions']);
     assert.equal(requests[0].dateRanges[0].startDate,'7daysAgo');
-    return {ok:true,json:async()=>({reports:[report([{
-      dimensionValues:['weekly_launches','invstr','referral','editorial_mention'].map(value=>({value})),
-      metricValues:[{value:'14'}],
-    }])]})};
+    assert.deepEqual(requests[1].dimensions.map(dimension=>dimension.name),
+      ['sessionManualCampaignName','sessionManualSource','sessionManualMedium','sessionManualAdContent','eventName']);
+    assert.deepEqual(requests[1].metrics.map(metric=>metric.name),['eventCount','purchaseRevenue']);
+    return {ok:true,json:async()=>({reports:[
+      report([multi(['weekly_launches','x','social','monday_post'],[14,9])]),
+      report([
+        multi(['weekly_launches','x','social','monday_post','signup_complete'],[3,0]),
+        multi(['weekly_launches','x','social','monday_post','launch_submit'],[2,0]),
+        multi(['weekly_launches','x','social','monday_post','checkout_started'],[1,0]),
+        multi(['weekly_launches','x','social','monday_post','purchase'],[1,5]),
+      ]),
+    ]})};
   };
   const data = await adminAnalytics({env,fetcher,days:7,campaigns:true});
-  assert.deepEqual(data,{status:'ready',campaigns:[{campaign:'weekly_launches',source:'invstr',medium:'referral',placement:'editorial_mention',sessions:14}]});
+  assert.deepEqual(data,{
+    status:'ready',
+    qualityComplete:true,
+    campaigns:[{
+      campaign:'weekly_launches',source:'x',medium:'social',placement:'monday_post',
+      sessions:14,engagedSessions:9,signups:3,launches:2,checkouts:1,purchases:1,revenue:5,
+    }],
+  });
 });
