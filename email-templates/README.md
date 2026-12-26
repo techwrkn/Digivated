@@ -12,6 +12,8 @@ Paste each into Supabase → Authentication → Email Templates:
 | `supabase-magic-link.html` | Magic Link |
 | `supabase-reset-password.html` | Reset Password |
 | `supabase-change-email.html` | Change Email Address |
+| `supabase-invite-user.html` | Invite User, subject `You've been invited` |
+| `supabase-reauthentication.html` | Reauthentication, subject `{{ .Token }} is your verification code` |
 
 Regenerate them after changing the layout with `node scripts/render-auth-emails.mjs`.
 
