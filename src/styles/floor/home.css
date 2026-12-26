@@ -1,0 +1,157 @@
+/* The launch desk and its live rank preview share one baseline. */
+.wall-body:has(.floor-intro) {
+  --page: 1120px;
+  --wall-canvas: var(--wall-soft-0);
+  --gutter: clamp(18px, 5vw, 60px);
+  padding-left: 0;
+}
+.wall-body:has(.floor-intro) .wall-main {
+  margin: 0;
+  border-radius: 0;
+  background: var(--wall-soft-0);
+}
+.wall-body:has(.floor-intro) .wall-top {
+  background: var(--wall-card);
+  border-bottom: 1px solid var(--wall-line);
+}
+@media (min-width:1101px) {
+  .wall-body:has(.floor-intro) {
+    .wall-top { position: sticky; inset: 0 0 auto; width: 100%; overflow: visible }
+    .wall-head {
+      max-width: min(var(--page), 100% - 2 * var(--gutter));
+      margin: auto;
+      padding: 0;
+      height: 76px;
+      flex-direction: row;
+      align-items: center;
+      gap: 14px;
+    }
+    .wall-head > .wall-logo { margin: 0 auto 0 0; align-self: center }
+    .wall-main-nav, .wall-account { display: flex; margin: 0; padding: 0; border: 0 }
+    .wall-main-nav a { margin: 0; padding: 0 9px }
+    .wall-main-nav a::before, .wall-nav-mark, .wall-main-nav .duo, .wall-ask small { display: none }
+    .wall-main-nav a[aria-current] { color: var(--wall-accent); background: var(--wall-tint); box-shadow: none }
+    .wall-head > .wall-ask { width: auto; margin: 0 0 0 auto; padding: 7px 10px; gap: 6px; border-radius: 10px }
+    .wall-ask .d-eyes { width: 20px }
+    .wall-submit-link { order: 4; width: auto; margin: 0; height: 40px; gap: 10px }
+    .wall-account > * { padding-inline: 6px }
+    .wall-board { scroll-margin-top: 100px }
+  }
+}
+.wall-hero:has(.floor-intro) {
+  grid-template-columns: minmax(0,1.31fr) minmax(0,1fr);
+  gap: 36px 6%;
+  align-items: center;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  margin-top: clamp(32px,4vw,64px)!important;
+}
+.floor-intro { min-width: 0 }
+.floor-intro .wall-stage-say { width: auto; padding: 0 }
+.floor-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 550;
+  text-decoration: none;
+  color: var(--wall-muted);
+  margin-bottom: 18px;
+}
+.floor-jump:hover { color: var(--wall-accent) }
+.floor-intro h1 { font-size: min(4.8cqi,54px); line-height: 1.06; font-weight: 700 }
+.floor-intro .letters:last-child { color: var(--wall-accent) }
+.floor-intro .wall-stage-say p { max-width: 49ch; line-height: 1.6; margin-top: 16px }
+.floor-intro .wall-claim { padding: 0; gap: 12px; background: transparent; margin-top: 22px }
+.floor-intro .wall-launch-field { background: var(--wall-card); box-shadow: var(--wall-shadow) }
+.floor-intro .wall-claim-foot-row { gap: 8px; align-items: flex-start }
+.floor-intro .wall-presets { margin: 0; gap: 2px 12px }
+.floor-intro .wall-calc { gap: 4px 8px }
+.floor-intro .wall-presets button { font-size: 13px }
+.floor-intro + .wall-stage {
+  container-type: inline-size;
+  --slot: 20%;
+  --pad: 0;
+  --d: 64px;
+  --level: 42px;
+  --here: 122px;
+  --top: 66px;
+  --ground: 85px;
+  padding: 0;
+  height: calc(var(--top) + 4 * var(--level) + var(--here) + var(--ground));
+  border-radius: 24px;
+  border: 1px solid var(--wall-line);
+  box-shadow: 0 18px 40px -20px #23487233, var(--wall-shadow);
+  background: linear-gradient(165deg,var(--wall-card) 38%,var(--wall-tint));
+}
+.floor-intro + .wall-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(var(--wall-focus-line) 1px, transparent 1.2px) 0 0 / 18px 18px;
+  mask-image: linear-gradient(45deg, black, transparent 53%);
+  opacity: .56;
+}
+.floor-intro + .wall-stage .wall-climb { --read: calc(20% + 22px); inset: 0; height: auto }
+.floor-intro + .wall-stage .wall-ds > span { --skip: 1; bottom: -12px }
+.floor-intro + .wall-stage .wall-ds > span:nth-child(n+5) { display: none }
+.floor-intro + .wall-stage .wall-land .rankmark { --rankmark: 62px }
+.floor-intro ~ .wall-totals { grid-column: 1/-1; background: var(--wall-card); border: 1px solid var(--wall-line); border-radius: 16px }
+.wall-hero:has(.floor-intro) ~ .wall-column {
+  margin-top: 44px!important;
+  column-gap: 32px;
+  .wall-row, .wall-streak, .wall-ways {
+    background: var(--wall-card);
+    border: 1px solid var(--wall-line);
+    border-radius: 16px;
+    box-shadow: var(--wall-shadow);
+  }
+  .wall-row { margin: 0 0 12px; padding: 20px; transition: border-color .22s, box-shadow .22s }
+  .wall-row::before { display: none }
+  .wall-row:hover, .wall-row:focus-within { border-color: var(--wall-focus-line); box-shadow: 0 6px 18px -10px #1879bd44 }
+}
+@media(max-width: 900px) {
+  .wall-hero:has(.floor-intro) { grid-template-columns: minmax(0,1fr); gap: 24px }
+  .floor-intro h1 { font-size: clamp(26px,9.4cqi,52px) }
+  .floor-intro + .wall-stage { --level: 34px; --here: 96px; --top: 58px; --d: min(14vw,58px); --ground: calc(var(--d)*.8 + 34px) }
+  .floor-intro + .wall-stage .wall-land .rankmark { --rankmark: 48px }
+  .floor-intro + .wall-stage .wall-climb { --read: calc(20% + 8px) }
+  .wall-hero:has(.floor-intro) ~ .wall-column .wall-row { padding: 14px 12px }
+}
+
+.floor-intro .letters-word[data-swap] { display: inline-block; vertical-align: baseline }
+.floor-preview-title {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: 17px 24px;
+  font-size: 14px;
+  font-weight: 620;
+  letter-spacing: -.02em;
+  border-bottom: 1px solid var(--wall-line);
+}
+.floor-intro + .wall-stage::after {
+  content: '';
+  position: absolute;
+  inset: 54px 0 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 1.5px 9px at 7% 25%, var(--wall-flame), transparent),
+              radial-gradient(ellipse 1px 6px at 15% 60%, var(--wall-flame), transparent),
+              radial-gradient(ellipse 1px 8px at 92% 40%, var(--wall-flame), transparent);
+  opacity: 0;
+}
+@media(prefers-reduced-motion:no-preference) {
+  .floor-intro + .wall-stage.is-live::after { animation: floor-drift 6s ease-in-out infinite }
+  @keyframes floor-drift {
+    from { transform: translateY(28%) }
+    42% { opacity: .56 }
+    85%, to { transform: translateY(-12%); opacity: 0 }
+  }
+}
+@media(max-width:900px) {
+  .floor-preview-title { padding: 14px 18px }
+}
+@media(min-width:1101px) and (max-width:1240px) {
+  .wall-body:has(.floor-intro) .wall-head { gap: 6px }
+  .wall-body:has(.floor-intro) .wall-account .duo:is(.wall-if-in,.wall-if-out) { display: none }
+}
