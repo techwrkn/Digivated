@@ -144,7 +144,7 @@ test('launch tickets use the all-time board and stay private until a listing goe
   const handler = makeWallPageHandler({db, template:{product:template}});
   const page = await call(handler,'/p/fieldnotes');
   assert.match(page.body,/twitter:image" content="https:\/\/digivated.com\/p\/fieldnotes\?card=launch/);
-  const path = '/p/fieldnotes?card=launch&v=2';
+  const path = '/p/fieldnotes?card=launch&v=3';
   const card = await call(handler,path);
   assert.deepEqual(query,['digivated_v2_board',{mode:'all',category:null,product_slug:'fieldnotes',page_offset:0}]);
   assert.equal(card.headers['content-type'],'image/png');

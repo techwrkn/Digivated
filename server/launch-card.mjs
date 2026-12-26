@@ -3,7 +3,7 @@ import sharp from 'sharp';
 import { fileURLToPath } from 'node:url';
 import { rowBody, INK, BLUE } from '../src/lib/brand.mjs';
 
-const fontfile = fileURLToPath(new URL('../public/fonts/inter-latin-variable.woff2', import.meta.url));
+const fontfile = fileURLToPath(new URL('./inter-latin-variable.ttf', import.meta.url));
 const svg = (w,h,body) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${body}</svg>`);
 const muted = '#565e69';
 const pilots = [571,527,563,515,550].map((y,i) => {
