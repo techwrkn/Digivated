@@ -50,6 +50,7 @@ function updateTypedAmount() {
 
 let mode = 'all';
 let category = '';
+const VISIBLE_PAGE_SIZE = 12;
 let offset = 0;
 let generation = 0;
 let user;
@@ -727,9 +728,9 @@ async function fallback(load) {
   }
   setPulse(directory.length + (directory.length >= 25 ? '+' : '') + ' products listed');
   status.replaceChildren(el('b', {}, 'Live scores are syncing.'), ' Here are the latest launches in the meantime.');
-  const items = directory.slice(0, 20);
+  const items = directory.slice(0, VISIBLE_PAGE_SIZE);
   list.replaceChildren(...items.map(directoryRow), slotInvite());
-  if (directory.length > 20) list.append(el('li', { class: 'wall-invite is-link' }, el('a', { href: '/projects' }, 'See all ' + number(directory.length) + (directory.length >= 25 ? '+' : '') + ' products', el('span', { 'aria-hidden': 'true' }, '→'))));
+  if (directory.length > VISIBLE_PAGE_SIZE) list.append(el('li', { class: 'wall-invite is-link' }, el('a', { href: '/projects' }, 'See all ' + number(directory.length) + (directory.length >= 25 ? '+' : '') + ' products', el('span', { 'aria-hidden': 'true' }, '→'))));
 }
 
 function setPulse(listed) {
@@ -780,7 +781,7 @@ async function withDeadline(request, ms) {
 
 function scheduleRefresh() {
   clearTimeout(loadTimer);
-  if (offset > 60) return;
+  if (offset > VISIBLE_PAGE_SIZE) return;
   loadTimer = setTimeout(() => {
     if (document.hidden || streakArea.querySelector('select:focus') || document.querySelector('dialog[open], .wall-score[open]')) scheduleRefresh();
     else void refresh({ quiet: true });
@@ -808,7 +809,8 @@ async function refresh({ append = false, quiet = false } = {}) {
     own = user?.listings?.filter(item => item.status === 'active').sort((a, b) => value(b) - value(a) || Date.parse(a.created_at) - Date.parse(b.created_at))[0];
     renderStreak();
     if (!append) showNextRank(data.listings);
-    renderRows(data.listings, append);
+    const visible = data.listings.slice(0, VISIBLE_PAGE_SIZE);
+    renderRows(visible, append);
     status.hidden = append || data.listings.length > 0;
     if (!status.hidden && category) {
       status.textContent = 'No products in ' + CATEGORY[category] + (mode === 'today' ? ' today.' : '.') + ' Try another category.';
@@ -818,8 +820,8 @@ async function refresh({ append = false, quiet = false } = {}) {
         : [el('b', {}, 'The Floor is open.'), ' Be the first product on it. ']),
       el('a', { href: '#claim' }, 'Claim #1 for $1'));
     }
-    more.hidden = data.listings.length < 60;
-    offset = (append ? offset : 0) + data.listings.length;
+    more.hidden = data.listings.length <= VISIBLE_PAGE_SIZE;
+    offset = (append ? offset : 0) + visible.length;
     renderSponsors(data.sponsors);
     if (!append) void refreshTotals(load);
     scheduleRefresh();

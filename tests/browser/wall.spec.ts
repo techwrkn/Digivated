@@ -464,3 +464,24 @@ test('live totals stay aligned at phone and desktop widths with large counts and
     expect(layout).toEqual({ aligned: true, fits: true, animations: 0 });
   }
 });
+
+test('Show more appends twelve ranked projects at a time', async ({ page }) => {
+  const projects = Array.from({ length: 26 }, (_, i) => ({
+    ...listings[0], rank: i + 1, id: 'project-' + i, slug: 'project-' + i,
+  }));
+  await mockWall(page);
+  await page.route('**/api/wall?mode=*', route => {
+    const offset = Number(new URL(route.request().url()).searchParams.get('offset'));
+    return route.fulfill({ json: { listings: projects.slice(offset, offset + 60), sponsors: [] } });
+  });
+  await page.goto(base);
+  const rows = page.locator('.wall-row[data-slug]');
+  const more = page.locator('[data-more]');
+  await expect(rows).toHaveCount(12);
+  await more.click();
+  await expect(rows).toHaveCount(24);
+  await more.click();
+  await expect(rows).toHaveCount(26);
+  expect(await rows.evaluateAll(nodes => nodes.map(node => node.getAttribute('data-slug')))).toEqual(projects.map(project => project.slug));
+  await expect(more).toBeHidden();
+});
