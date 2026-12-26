@@ -90,7 +90,7 @@ export function renderProductPage(html, product, related = {}) {
     ...(product.rating_count > 0 ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: Number(product.rating_avg), ratingCount: product.rating_count, bestRating: 5, worstRating: 1 } } : {}),
     mainEntityOfPage: { '@id': `${canonical}#webpage` },
   });
-  const image = canonical + '?card=launch';
+  const image = canonical + '?card=launch&v=2';
   html = html.replace(/<meta\b[^>]*(?:property|name)="(?:og:image[^"]*|twitter:image[^"]*|twitter:card)"[^>]*>/g, '')
     .replace('</head>', () => `<meta property="og:image" content="${image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${image}"><meta property="og:image:alt" content="${escapeHtml(name+' — '+tagline)}"></head>`);
   const similar = (related.similar || []).map(productLink).filter(Boolean);
@@ -209,7 +209,13 @@ export function makeWallPageHandler(deps = {}) {
         if (url.searchParams.get('card') === 'launch') {
           if (!live) { res.statusCode=404; return res.end(); }
           const { launchCard } = await import('./launch-card.mjs');
-          const image = await launchCard(live, v2dbConfig(env)?.url);
+          let score;
+          try {
+            [score] = await rows(db.rpc('digivated_v2_board', {
+              mode:'all', category:null, product_slug:live.slug, page_offset:0
+            }));
+          } catch { /* Still render a ticket without stats if the board is unavailable. */ }
+          const image = await launchCard({...live, rank:score?.rank, total_points:score?.total_points}, v2dbConfig(env)?.url);
           res.setHeader('Content-Type','image/png');
           res.setHeader('Cache-Control','public, max-age=120, s-maxage=600');
           return res.end(req.method==='HEAD' ? undefined : image);

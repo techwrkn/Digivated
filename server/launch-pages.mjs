@@ -1,3 +1,4 @@
+import { launchCaption } from '../src/lib/launch-summary.mjs';
 import { isPublicProfile } from './profile-visibility.mjs';
 import { guestMakerFor } from './guest-makers.mjs';
 import { lineIconMarkup } from '../src/lib/line-icons.mjs';
@@ -125,7 +126,7 @@ export async function renderLaunch(item, { draft = false, origin = 'https://digi
     ? '<p class="launch-draft" role="status">Private draft preview. Only an explicit Publish launch page action makes this public.</p>'
     : '';
   const vote = draft ? '' : `<button type="button" class="launch-vote" data-like-type="project" data-like-id="${e(item.id)}" data-show-zero aria-pressed="false" aria-label="Upvote this project">${lineIconMarkup('caret', 18)}<span class="launch-vote-label" data-launch-vote-label>Upvote</span><span data-like-count hidden></span></button>`;
-  const shareTitle = encodeURIComponent(`${item.name}: ${clipPhrase(item.description, 120)}. Upvote it on Digivated`);
+  const shareTitle = encodeURIComponent(launchCaption(item));
   const shareUrl = encodeURIComponent(canonical);
   const shareControls = draft ? '' : `<div class="launch-share">
     <a class="launch-share-btn" href="https://x.com/intent/post?text=${shareTitle}&amp;url=${shareUrl}" target="_blank" rel="noopener noreferrer" aria-label="Share on X">${brandSvg('x', 14)}<span>X</span></a>
@@ -259,11 +260,9 @@ export async function renderLaunch(item, { draft = false, origin = 'https://digi
     'launch-template':e(canonical),
     'digivated-tech-markets-banner.png':e((item.image || item.logo) && !draft ? new URL(item.image || item.logo,origin).href : `${origin}/digivated-tech-markets-banner.png`)
   };
-  // Share the project's own artwork when it has one; otherwise keep the Digivated launch card.
-  const shareArt = shareImage;
+  const shareArt = draft ? '' : canonical + '?card=launch';
   if (shareArt) shell = shell
-    .replace(/(<meta\b[^>]*(?:property|name)="(?:og:image|twitter:image)"[^>]*content=")https:\/\/digivated\.com\/share\/launch\.png(")/g, (_, start, end) => `${start}${e(shareArt)}${end}`)
-    .replace(/<meta\b[^>]*property="og:image:(?:width|height|type)"[^>]*>/g, '');
+    .replace(/(<meta\b[^>]*(?:property|name)="(?:og:image|twitter:image)"[^>]*content=")https:\/\/digivated\.com\/share\/launch\.png(")/g, (_, start, end) => `${start}${e(shareArt)}${end}`);
   const hasOgUrl = /<meta\b[^>]*property="og:url"/.test(shell);
   return shell.replace(/LAUNCH_TITLE|LAUNCH_DESCRIPTION|https:\/\/digivated(?:\.vercel\.app|\.com)\/(launch-template|digivated-tech-markets-banner\.png)(?:\/)?/g,(match, asset)=>substitutions[asset || match])
     .replace('</head>',()=>`${schema}${hasOgUrl?'':`<meta property="og:url" content="${e(canonical)}">`}${draft?'<meta name="robots" content="noindex,nofollow">':''}</head>`)
@@ -328,6 +327,14 @@ export function makeLaunchHandler(deps = {}) {
       if (wallSlug) { res.statusCode = 301; res.setHeader('Location', `/p/${wallSlug}`); res.setHeader('Cache-Control', 'public, max-age=3600'); return res.end(); }
       const requested = requestedListing ? `/projects/listing/${id}` : `/projects/${slug}`;
       if (requested !== canonical) return redirect(res, canonical);
+      if (url.searchParams.get('card') === 'launch') {
+        const { launchCard } = await import('./launch-card.mjs');
+        const image = await launchCard({name:record.name, description:record.description, logo_url:projectDisplayLogo(record)});
+        res.setHeader('Content-Type','image/png');
+        res.setHeader('Cache-Control','public, max-age=120, s-maxage=600');
+        res.statusCode = 200;
+        return res.end(req.method === 'HEAD' ? undefined : image);
+      }
       const related = index.records
         .map(entry => projectPublic(entry, index.map))
         .filter(entry => entry && entry.id !== record.id && entry.category === (project?.category || projectCategory(record)))

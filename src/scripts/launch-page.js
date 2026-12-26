@@ -1,3 +1,4 @@
+import { launchCaption } from '../lib/launch-summary.mjs';
 import { mountDiscussion } from './discussion.js';
 import { followButton } from './follow-controls.js';
 import { projectLogo, resolveProjectLogo } from './project-logo.js';
@@ -34,6 +35,7 @@ function openShareSheet() {
   document.querySelector('.share-sheet')?.remove();
   const name = document.querySelector('.launch-hero h1')?.textContent?.trim() || document.title;
   const tagline = document.querySelector('[data-launch-description]')?.textContent?.trim() || '';
+  const caption = launchCaption({name,tagline});
   const votes = document.querySelector('[data-like-count]')?.textContent?.trim() || '';
   const count = /^\d+$/.test(votes) ? `${votes} upvote${votes === '1' ? '' : 's'}` : '';
   const logo = document.querySelector('.launch-identity img')?.getAttribute('src') || '';
@@ -53,13 +55,13 @@ function openShareSheet() {
   card.append(copy);
   const links = document.createElement('div');
   links.className = 'share-links';
-  const x = document.createElement('a'); x.href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(`${name}. ${tagline}`.trim())}&url=${encodeURIComponent(url)}`; x.target = '_blank'; x.rel = 'noopener noreferrer'; x.textContent = 'Share on X';
+  const x = document.createElement('a'); x.href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(caption)}&url=${encodeURIComponent(url)}`; x.target = '_blank'; x.rel = 'noopener noreferrer'; x.textContent = 'Share on X';
   const linkedin = document.createElement('a'); linkedin.href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`; linkedin.target = '_blank'; linkedin.rel = 'noopener noreferrer'; linkedin.textContent = 'Share on LinkedIn';
   const close = document.createElement('button'); close.type = 'button'; close.textContent = 'Close'; close.addEventListener('click', () => dialog.close());
   links.append(x, linkedin, close);
   if (navigator.share) {
     const native = document.createElement('button'); native.type = 'button'; native.textContent = 'More ways to share';
-    native.addEventListener('click', async () => { try { await navigator.share({ title: name, text: tagline, url }); } catch (error) { if (error.name !== 'AbortError') status.textContent = 'Sharing is unavailable. Use Copy link instead.'; } });
+    native.addEventListener('click', async () => { try { await navigator.share({ title: name, text: caption, url }); } catch (error) { if (error.name !== 'AbortError') status.textContent = 'Sharing is unavailable. Use Copy link instead.'; } });
     links.append(native);
   }
   dialog.append(card, links);

@@ -1,3 +1,4 @@
+import { launchCaption } from '../lib/launch-summary.mjs';
 // The dashboard's Analytics: one product at a time. Its place, where its points came from, and one chart
 // of what people did on its page. The daily numbers exist for directory launches (/api/maker-stats, 60 days
 // in one request, so changing the period or the measure never waits).
@@ -134,7 +135,7 @@ function share(item) {
   const post = (href, text) => el('a', { class: 'button', href, target: '_blank', rel: 'noopener noreferrer' }, text);
   return el('section', { class: 'desk-share' }, el('h3', {}, 'Bring people in'), el('p', {}, item.listing ? 'Each new person who comes through your link adds 1 point.' : 'Your launch page takes comments and upvotes.'),
     el('div', { class: 'desk-actions' }, copy('Copy your link', () => link),
-      post('https://x.com/intent/post?text=' + encodeURIComponent(`I just launched ${item.name} on Digivated. Tell me what you think:`) + '&url=' + encodeURIComponent(link), 'Post on X'),
+      post('https://x.com/intent/post?text=' + encodeURIComponent(launchCaption({...item, description:item.project?.description || item.description}, true)) + '&url=' + encodeURIComponent(link), 'Post on X'),
       post('https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(link), 'Share on LinkedIn')));
 }
 
