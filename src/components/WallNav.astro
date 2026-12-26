@@ -46,6 +46,7 @@ const dock = key => links.find(link => link[0] === key);
     </div>
     <nav class="wall-mobile-menu" id="wall-mobile-menu" popover aria-label="Mobile navigation">
       {links.map(([key, href, label, icon]) => <a href={href} aria-current={section === key ? 'page' : undefined}><DuoIcon name={icon}/>{label}</a>)}
+      <a href="/pricing" aria-current={section === 'pricing' ? 'page' : undefined}><DuoIcon name="wallet"/>Pricing</a>
       <button class="wall-ask" type="button" data-helper-open aria-haspopup="dialog"><Rocket/><span><b>Pilot</b><small>Your launch assistant</small></span></button>
       <div class="wall-mobile-account">
         <a href="/login" data-wall-signin><DuoIcon name="login" class="wall-if-out"/><DuoIcon name="dashboard" class="wall-if-in"/><span>Sign in</span></a>
