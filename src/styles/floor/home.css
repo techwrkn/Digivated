@@ -170,6 +170,9 @@
   .wall-land:has(.wall-land-name:not(:empty)) p { visibility: hidden }
   .wall-land-name { position: absolute; top: -2px; font-size: 12px; background: var(--wall-tint); max-width: 96% }
   .d-ship { transform-origin: center; transform-box: fill-box }
+  .wall-climber.is-lead .wall-climber-hop,
+  .wall-climber.is-lead .wall-climber-hop::after,
+  .wall-climber.is-lead .wall-icon { animation: none }
   .wall-climber:hover { color: var(--wall-accent) }
 }
 @media(prefers-reduced-motion:no-preference) {
