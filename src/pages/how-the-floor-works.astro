@@ -1,0 +1,48 @@
+---
+import Platform from '../layouts/Platform.astro';
+import Reading from '../components/Reading.astro';
+import Answer from '../components/Answer.astro';
+import { floorFaq } from '../data/guide-pages.mjs';
+const earning = [
+  ['Upvote', '1 point', 'While the upvote stays. One per signed in account and product, never your own.'],
+  ['Unique referral visitor', '1 point', 'Expires in 30 days.'],
+  ['Referred purchase', '5 points', 'Expires in 180 days.'],
+  ['Verified review of another product', '2 points', 'Up to 5 reviews a day. Expires in 30 days.'],
+  ['Verified site badge', '30 points', 'While the badge stays live. Removed after 7 failed daily checks in a row.'],
+  ['Instant Launch', '10 permanent points', 'Included with the $1 Instant Launch for the first three projects.'],
+  ['Bought points', '$0.10 each', 'Shown in the public score breakdown.'],
+];
+---
+<Platform title="How does Digivated The Floor work" description="How Digivated The Floor works. Points, Today LIVE and All-time ranking, the free daily queue, $1 Instant Launch, badge points and the Daily Archive." faq={floorFaq}>
+  <Reading title="How does Digivated The Floor work?" titleId="floor-title" sections={[['floor-answer', 'Short answer'], ['floor-points', 'Earning points'], ['floor-ranking', 'Ranking'], ['floor-queue', 'Free queue and Instant Launch'], ['floor-faq', 'Questions']]}>
+    <Fragment slot="lede">How does Digivated The Floor work? The Floor is Digivated public leaderboard for indie products. Products rank by points, earned free or bought at $0.10 each. Today LIVE ranks points gained today. All-time ranks total points.</Fragment>
+    <section aria-labelledby="floor-answer">
+      <h2 id="floor-answer">Short answer</h2>
+      <p>Digivated is an indie product launch platform where makers list apps, AI tools and side projects, collect feedback and compete on a public leaderboard called The Floor. Every place is earned or paid for in the open. The score breakdown shows where points came from.</p>
+      <p>Up to three projects per maker can join the free daily queue. Instant Launch costs $1, goes live today, and adds 10 permanent points with a dofollow link.</p>
+    </section>
+    <section aria-labelledby="floor-points">
+      <h2 id="floor-points">How points are earned</h2>
+      <div class="guide-table-wrap"><table class="guide-table">
+        <thead><tr><th scope="col">Action</th><th scope="col">Points</th><th scope="col">Rule</th></tr></thead>
+        <tbody>{earning.map(([action, points, rule]) => <tr><th scope="row">{action}</th><td>{points}</td><td>{rule}</td></tr>)}</tbody>
+      </table></div>
+      <p>A 30 day Discovery Streak can add a bonus when finished. See <a href="/badges">badges</a> for the optional verified badge and <a href="/pricing">pricing</a> for point packs.</p>
+    </section>
+    <section aria-labelledby="floor-ranking">
+      <h2 id="floor-ranking">Today LIVE, All-time and the Daily Archive</h2>
+      <p>Today LIVE ranks points gained today, so a new launch can climb on its launch day. All-time ranks total points across the life of the listing. Ties go to the earlier listing.</p>
+      <p>Each day Today board is frozen at midnight UTC in the <a href="/daily">Daily Archive</a>. That keeps the final standings public after the day ends.</p>
+    </section>
+    <section aria-labelledby="floor-queue">
+      <h2 id="floor-queue">Free queue and Instant Launch</h2>
+      <p>The free queue releases up to five launches a day in submission order just after midnight UTC. A free listing stays live 30 days and no badge is required. Instant Launch skips the queue, goes live today, and has no 30 day expiry.</p>
+      <p>Compare boards in <a href="/launch-platforms-no-long-queue">launch platforms with no long free queue</a>, read <a href="/product-hunt-alternatives">Product Hunt alternatives</a>, or <a href="/submit">launch free</a>.</p>
+      <p><a class="wall-btn wall-primary" href="/submit">Launch free on Digivated</a></p>
+    </section>
+    <section aria-labelledby="floor-faq">
+      <h2 id="floor-faq">Questions</h2>
+      {floorFaq.map(item => <Answer id={item.id} question={item.question}><p>{item.answer}</p></Answer>)}
+    </section>
+  </Reading>
+</Platform>
