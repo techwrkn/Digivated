@@ -115,10 +115,10 @@
 .wall-footer{color:var(--wall-muted);font-size:13px;font-family:var(--wall-sans)}
 .wall-footer-inner,.wall-footer-legal{width:min(100% - 2*var(--gutter),var(--page));margin-inline:auto}
 .wall-footer-inner{display:flex;justify-content:space-between;gap:40px;flex-wrap:wrap;padding:44px 0 32px}
-.wall-footer-brand{max-width:438px}
+.wall-footer-brand{max-width:min(438px,100%);min-width:0}
 .wall-badges{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.wall-badges a{display:block;line-height:0}
-.wall-badges img{display:block;height:54px;width:auto;max-width:100%}
+.wall-badges a{display:block;max-width:100%;line-height:0}
+.wall-badges img{display:block;height:auto;width:auto;max-width:100%}
 .wall-footer-brand p{margin:0 0 14px;line-height:1.55}.wall-footer-brand>p:first-child{max-width:22ch;font-size:19px;line-height:1.3;font-weight:600;letter-spacing:-.025em;color:var(--wall-ink);text-wrap:balance}
 .wall-footer-links{display:flex;gap:56px;flex-wrap:wrap}
 .wall-footer-links div{display:grid;gap:9px;align-content:start}
