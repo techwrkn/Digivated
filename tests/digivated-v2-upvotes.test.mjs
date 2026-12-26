@@ -77,7 +77,7 @@ test('restored upvotes count once, stay off Today and add to new votes', async t
   t.after(() => db.close());
   const target = await add('maczentra');
   await db.query("UPDATE listings SET legacy_ref = '0964eafb-d233-4a85-8b7f-cdfbf4999d24', created_at = now() - interval '30 days' WHERE id = $1", [target]);
-  const restore = await readFile(new URL('20270103_digivated_v2_restore_upvotes.sql', folder), 'utf8');
+  const restore = await readFile(new URL('20261222192228_digivated_v2_restore_upvotes.sql', folder), 'utf8');
   await db.exec(restore);
   await db.exec(restore);
   const live = await board('maczentra');

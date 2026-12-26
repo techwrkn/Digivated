@@ -52,9 +52,9 @@ test('badges installed before The Floor still count for the imported listing', (
 async function migrate(db) {
   await db.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;');
   for (const name of [
-    '20261216_digivated_v2', '20261217_digivated_v2_actions',
-    '20261218_digivated_v2_read', '20261219_digivated_v2_launch_quote', '20261221_digivated_v2_verify', '20261222_digivated_v2_own_clicks', '20261223_digivated_v2_verify_limits', '20261224_digivated_v2_visitor_cap', '20261225_digivated_v2_disputes', '20261226_digivated_v2_floor_stats', '20261227_digivated_v2_lifetime_points', '20261228_digivated_v2_five_free_launches',
-    '20261229_digivated_v2_sponsor_click', '20261230_digivated_v2_earliest_free_slot', '20261231_digivated_v2_legacy_taglines', '20270104_digivated_v2_owner_confirms',
+    '20261216174226_digivated_v2', '20261216174349_digivated_v2_actions',
+    '20261216174430_digivated_v2_read', '20261216174433_digivated_v2_launch_quote', '20261217032843_digivated_v2_verify', '20261217041509_digivated_v2_own_clicks', '20261217042319_digivated_v2_verify_limits', '20261218025250_digivated_v2_visitor_cap', '20261218030044_digivated_v2_disputes', '20261219032519_digivated_v2_floor_stats', '20261219035535_digivated_v2_lifetime_points', '20261219153200_digivated_v2_five_free_launches',
+    '20261219212820_digivated_v2_sponsor_click', '20261219222207_digivated_v2_earliest_free_slot', '20261220230122_digivated_v2_legacy_taglines', '20261225150836_digivated_v2_owner_confirms',
   ]) {
     await db.exec(await readFile(new URL('../supabase/migrations/' + name + '.sql', import.meta.url), 'utf8'));
   }
