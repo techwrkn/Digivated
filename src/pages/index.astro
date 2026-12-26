@@ -81,16 +81,15 @@ const ways = [
       <div class="wall-climb" data-climb>
         {[0, 1, 2, 3, 4].map(step => <i class="wall-level" style={`--s:${step}`} aria-hidden="true"><b data-climb-rank></b></i>)}
         <div class="wall-climb-you" data-climb-you style="--s:0">
-          <div class="wall-flight" aria-hidden="true">
-            <DuoIcon name="today" class="slot-calendar" size={28}/>
-            <DuoIcon name="placement" class="slot-chart" size={28}/>
+          <div class="wall-flight">
+            <span data-land-label>Your rank</span>
+            <span class="wall-land-name" data-climb-name aria-hidden="true"></span>
           </div>
           <div class="wall-land">
-            <p data-land-label>Launch now and you land at</p>
             <RankMark rank="1" plain data-land-mark aria-hidden="true"/>
             <span class="wall-land-date" data-land-date aria-hidden="true"></span>
-            <span class="wall-land-name" data-climb-name aria-hidden="true"></span>
-            <strong class="wall-sr" data-land aria-live="polite">#1</strong>
+            <span class="preview-points" data-entry-points></span>
+            <strong class="wall-sr" data-land aria-live="polite"></strong>
           </div>
         </div>
       </div>

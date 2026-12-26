@@ -18,7 +18,15 @@
   --wall-shadow:0 1px 2px #0a0b0d0a;--wall-shadow-lg:0 1px 2px #0a0b0d0d,0 16px 40px -16px #0a0b0d33;
   --wall-mono:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace;
   --wall-sans:Wall Geist,ui-sans-serif,system-ui,sans-serif;
-  --r-tile:22px;--r-card:16px;--r-control:10px;--r-d:4px 999px 999px 4px;
+  --r-tile:24px;--r-card:18px;--r-control:13px;--r-d:999px;
+  --surface-shadow:0 2px 4px -2px #15274c0d,0 8px 26px -10px #1329541a;
+  --surface-hover:0 4px 8px -5px #15274c12,0 12px 32px -10px #16377825;
+  --action-fill:linear-gradient(#367afa,#2254df);
+  --action-shadow:inset 0 1px 2px #ffffff52,inset 0 0 0 1px #1648be45,0 6px 16px -8px #2254df88;
+  --page-heading:clamp(32px,4vw,46px);
+  --page-space:clamp(32px,4.5vw,60px);
+  --panel-gap:clamp(16px,2vw,24px);
+  --panel-pad:clamp(18px,2.2vw,30px);
   --side:244px;--dock:0px;--page:1040px;
   --ease:cubic-bezier(.2,.8,.2,1);
   font-family:var(--wall-sans);color:var(--wall-ink);background:var(--wall-canvas);
@@ -37,6 +45,8 @@
   --wall-earned-text:#dab487;--wall-ok:#6fdca6;--wall-ok-tint:#10271c;--wall-warn:#f3b277;--wall-warn-tint:#261b10;--wall-bad:#ff8a80;
   --wall-select:#124a75;--wall-ring:0 0 0 4px #1d9bf038;--wall-focus-line:#2f86c4;
   --wall-shadow:0 1px 2px #0006;--wall-shadow-lg:0 1px 2px #0008,0 16px 40px -16px #000c;
+  --surface-shadow:inset 0 1px 0 #ffffff08,0 4px 20px -8px #0006;
+  --surface-hover:inset 0 1px 0 #ffffff0d,0 8px 24px -8px #0009;
   color-scheme:dark;
 }
 .wall-flame{fill:var(--wall-flame)}

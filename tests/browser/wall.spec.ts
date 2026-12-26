@@ -106,6 +106,7 @@ test('the climb shows where a launch lands, and moves up as points are added', a
   await page.locator('[data-presets] button', { hasText: '#1' }).click();
   await expect(page.locator('[data-land]')).toHaveText('#1');
   await expect(you).toHaveCSS('--s', '4');
+  await expect(you.locator('[data-entry-points]')).toHaveText('43 pts');
   await expect(label).toHaveText(['#5', '#4', '#3', '#2', '#1']);
   // Typing a link names the step, and a price tapped straight after still counts.
   await page.locator('#wall-launch-url').fill('acme.com');
@@ -495,13 +496,25 @@ test('mobile launch tile switches between the queue date and projected rank', as
   await page.goto(base + '/');
   await page.locator('[name=launch][value=free]').click();
   await expect(page.locator('[data-land-date]')).toHaveText('Jan 2');
-  await expect(page.locator('.slot-calendar')).toBeVisible();
-  await expect(page.locator('.slot-chart')).toBeHidden();
+  await expect(page.locator('[data-land-label]')).toHaveText('Launch');
+  await expect(page.locator('[data-entry-points]')).toHaveText('Free');
+  await expect(page.locator('[data-land-mark]')).toBeHidden();
   await page.locator('[name=launch][value=instant]').click();
   await expect(page.locator('[data-land-date]')).toBeHidden();
-  await expect(page.locator('.slot-calendar')).toBeHidden();
-  await expect(page.locator('.slot-chart')).toBeVisible();
+  await expect(page.locator('[data-land-label]')).toHaveText('Your rank');
+  await expect(page.locator('[data-entry-points]')).toHaveText('10 pts');
+  await expect(page.locator('[data-land-mark]')).toBeVisible();
   await expect(page.locator('[data-land]')).toHaveText('#5');
+  await page.locator('[data-amount]').fill('1001.00');
+  await expect(page.locator('[data-entry-points]')).toHaveText('10,010 pts');
+  const fits = await page.locator('[data-climb-you]').evaluate(tile => {
+    const outer = tile.getBoundingClientRect();
+    return ['[data-land-label]', '[data-land-mark]', '[data-entry-points]'].every(selector => {
+      const box = tile.querySelector(selector)!.getBoundingClientRect();
+      return box.left >= outer.left && box.right <= outer.right && box.bottom <= outer.bottom;
+    });
+  });
+  expect(fits).toBe(true);
 });
 
 test('desktop navigation uses direct keyboard links and gives way to the phone menu', async ({ page }) => {

@@ -21,10 +21,10 @@ form.wall-launch-form{margin:0}
 .is-filled{animation:wall-filled 1.4s ease}
 @keyframes wall-filled{0%{background:var(--wall-tint);border-color:var(--wall-accent)}}
 .wall-submit-cta{height:48px!important;padding:0 24px!important;font-size:15px;border-radius:12px}
-.wall-land-card{padding:24px;border-radius:var(--r-tile);background:var(--wall-tile);color:#fff}
+.wall-land-card{padding:var(--panel-pad);border-radius:var(--r-card);background:var(--wall-card);box-shadow:var(--surface-shadow);color:var(--wall-accent)}
 .wall-land-card>p{margin:0 0 16px;font-size:14px;font-weight:550}
-.wall-land-card .rankmark{--rankmark:40px;--rankmark-paper:var(--wall-tile);color:#fff}
-.wall-land-card .wall-land-date{font-size:44px}
+.wall-land-card .rankmark{--rankmark:40px;--rankmark-paper:var(--wall-card);color:var(--wall-ink)}
+.wall-land-card .wall-land-date{font-size:36px;color:var(--wall-ink)}
 .wall-live-row{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:center;margin-top:14px;padding:16px 0;border-bottom:1px solid var(--wall-line)}
 .wall-live-row b{display:block;font-size:16px;letter-spacing:-.018em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wall-live-row p{margin:2px 0 0;font-size:14px;line-height:1.45;color:var(--wall-ink-2);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}

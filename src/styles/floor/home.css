@@ -6,7 +6,7 @@
   border: 0;
   border-radius: inherit;
   padding: 0 var(--gutter);
-  gap: 22px;
+  gap: clamp(24px,2.5vw,34px);
   justify-items: center;
 }
 .snow-toggle {
@@ -44,10 +44,10 @@
 .floor-intro .wall-launch-field { background: var(--wall-card); border: 0; box-shadow: 0 5px 24px -5px #163c8726 }
 .wall-board .wall-totals { border: 0; background: transparent; margin-top: 8px }
 .wall-board .wall-categories { margin-top: 0 }
-.wall-board .wall-rank { border-radius: 8px; padding-inline: 7px; font-weight: 620 }
+.wall-board .wall-rank { border-radius: 999px; padding-inline: 8px; font-weight: 620 }
 .wall-board .wall-rank.is-lead { background: var(--wall-tint); color: var(--wall-accent) }
 .wall-board .wall-rank.is-podium { background: var(--wall-soft-2); color: var(--wall-ink) }
-.wall-main .wall-sponsors { margin-top: 28px!important }
+.wall-main .wall-sponsors { margin-top: clamp(24px,2.5vw,34px)!important }
 .wall-main:has(.floor-intro) { --page: 1120px }
 .floor-intro .wall-launch-modes {
   padding: 4px;
@@ -123,23 +123,21 @@
 .floor-intro .wall-presets button[aria-pressed=true] { color: var(--wall-accent); background: var(--wall-tint) }
 .floor-intro .wall-presets button[aria-pressed=true] b { color: inherit }
 @media(max-width:600px) {
-  .wall-hero:has(.floor-intro) ~ .wall-column .wall-row { padding: 14px }
   .floor-intro .wall-calc { justify-content: center }
   .floor-intro .wall-presets { flex-basis: 100%; margin: 10px 0 0 }
 }
 
 .wall-hero:has(.floor-intro) ~ .wall-column {
-  margin-top: 44px!important;
+  margin-top: var(--page-space)!important;
   column-gap: 32px;
-  .wall-row, .wall-streak, .wall-ways {
-    background: var(--wall-card);
-    border: 0;
-    border-radius: 16px;
-    box-shadow: 0 5px 22px -10px #17294b24;
+  .wall-streak, .wall-ways {
+    background: var(--wall-soft-0); border: 0; border-radius: var(--r-card);
+    padding: 22px; box-shadow: var(--surface-shadow);
   }
-  .wall-row { margin: 0 0 12px; padding: 20px; transition: box-shadow .22s }
+  .wall-row { margin: 0 0 16px; padding: 20px; transition: background .2s, box-shadow .25s }
   .wall-row::before { display: none }
-  .wall-row:hover, .wall-row:focus-within { box-shadow: 0 10px 28px -12px #1879bd44 }
+  .wall-row:not(.is-own) { background: var(--wall-card); box-shadow: var(--surface-shadow) }
+  .wall-row:hover, .wall-row:focus-within { box-shadow: var(--surface-hover) }
 }
 
 /* Five positions on one track. Slot four is the leader in the rank calculator. */
@@ -148,7 +146,7 @@
   --level: 0px;
   --here: 94px;
   --top: 0px;
-  height: 104px;
+  height: 112px;
   padding: 0;
   background: transparent;
   overflow: visible;
@@ -164,8 +162,7 @@
   }
   .wall-level {
     border-radius: 16px;
-    background: var(--wall-soft-0);
-    box-shadow: 0 4px 16px -8px #163c8728;
+    background: var(--wall-soft);
     padding: 11px 13px;
     align-items: flex-start;
     font-size: 12px;
@@ -180,19 +177,20 @@
   .wall-climber-hop, .wall-icon { width: 32px; height: 32px }
   .preview-points { color: var(--wall-muted); font-size: 12px; font-weight: 450 }
   .wall-climb-you {
-    border: 0;
-    border-radius: 16px;
-    background: var(--wall-tint);
+    background: var(--wall-card); border: 0; border-radius:16px;
+    box-shadow: var(--surface-shadow), inset 0 0 0 2px var(--wall-tint);
+    text-align:center; font-variant-numeric:tabular-nums;
   }
-  .wall-flight { inset: 12px auto auto 50%; width: 28px; height: 28px; margin-left: -14px; color: var(--wall-accent); translate: none }
-  .wall-flight svg { width: 100%; height: 100% }
-  &:is(.is-date) .slot-chart, &:not(.is-date) .slot-calendar { display: none }
-  .wall-land { inset: 45px 0 auto; height: auto; justify-items: center; gap: 2px }
-  .wall-land p { font-size: 11px; color: var(--wall-strong); text-align: center }
-  .wall-land .rankmark { --rankmark: 28px; margin: 0; color: var(--wall-accent) }
-  .wall-land-date { margin: 0; font-size: 20px }
-  .wall-land:has(.wall-land-name:not(:empty)) p { visibility: hidden }
-  .wall-land-name { position: absolute; top: -2px; font-size: 12px; background: var(--wall-tint); max-width: 96% }
+  .wall-flight {
+    inset: 14px 6px auto; width:auto; height:20px; translate:none;
+    font-size:13px; line-height:20px; font-weight:600; color:var(--wall-accent);
+  }
+  .wall-flight:has(.wall-land-name:not(:empty)) [data-land-label] { display:none }
+  .wall-land-name { font-size:inherit; padding-inline:4px }
+  .wall-land { inset:38px 0 auto; height:auto; justify-items:center; gap:6px }
+  .wall-land .rankmark { --rankmark: 32px; margin:0; color:var(--wall-ink) }
+  .wall-land-date { margin:0; font-size:22px; line-height:32px; letter-spacing:-.04em }
+  .wall-land .preview-points { font-size:13px; font-weight:520 }
 
   .wall-climber.is-lead .wall-climber-hop,
   .wall-climber.is-lead .wall-climber-hop::after,
@@ -215,12 +213,12 @@
     .wall-climber { padding-top: 16px; font-size: 11px }
     .wall-climber-hop, .wall-icon { width: 24px; height: 24px }
     .preview-points { font-size: 10px }
-    .wall-flight { top: 19px; width: 24px; height: 24px; margin-left: -12px }
-    .wall-land { top: 49px }
-    .wall-land p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
-    .wall-land-name { display: none }
-    .wall-land .rankmark { --rankmark: 22px }
-    .wall-land-date { font-size: min(14px, 4.3cqi); letter-spacing: -.025em; font-variant-numeric: tabular-nums }
+    .wall-flight { inset:10px 1px auto; font-size:clamp(10px,3cqi,12px); line-height:18px }
+    .wall-land { inset:34px 0 auto; gap:7px }
+    .wall-land .rankmark { --rankmark: min(22px,6cqi) }
+    .wall-land:has(.rankmark[data-rank*="+"]) .rankmark { --rankmark:min(16px,4.3cqi) }
+    .wall-land-date { font-size:min(15px,4cqi); line-height:21px }
+    .wall-land .preview-points { font-size:min(11px,3.25cqi) }
   }
 }
 
@@ -233,15 +231,15 @@
   .metric::before, .wall-board [data-glide]::before { display: none }
   .wall-board :is(.wall-categories,.wall-seg) { gap: 4px }
   .wall-board :is(.wall-categories,.wall-seg) button {
-    padding-inline: 12px;
-    border-radius: 12px;
+    padding-inline: 14px;
+    border-radius: 999px;
     height: 36px;
   }
   .wall-board button[aria-pressed=true]:is([data-mode],[data-category]) {
     background: var(--wall-tint);
     color: var(--wall-accent);
   }
-  .wall-list { margin-top: 18px }
+  .wall-list { margin-top: 20px }
 }
 
 .ranking-period {
@@ -250,7 +248,7 @@
   gap: 4px;
   background: var(--wall-soft-2);
   padding: 4px;
-  border-radius: 15px;
+  border-radius: 999px;
 }
 .ranking-period button {
   display: flex;
@@ -258,7 +256,7 @@
   justify-content: center;
   gap: 7px;
   border: 0;
-  border-radius: 11px;
+  border-radius: 999px;
   background: transparent;
   color: var(--wall-muted);
   font: 580 14px/1.2 var(--wall-sans);
@@ -277,4 +275,9 @@
 @media(max-width:600px) {
   .wall-board-head .ranking-period { width: 100% }
   .ranking-period button { min-height: 42px }
+}
+
+@media(max-width:760px) {
+  .wall-hero:has(.floor-intro) ~ .wall-column .wall-row { padding:18px 14px }
+  .wall-board .wall-categories button { padding-inline:12px }
 }

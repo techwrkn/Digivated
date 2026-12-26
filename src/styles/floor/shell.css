@@ -148,7 +148,7 @@ html:not([data-theme=dark]) :is(.wall-body,.wall-editorial) {
   --wall-line: #e3e7ee;
 }
 :is(.wall-body,.wall-editorial) .wall-main { margin: 0; border-radius: 0 }
-:is(.wall-body,.wall-editorial) :is(.wall-btn.wall-primary,.wall-submit-link) { border-radius: 12px }
+
 .wall-main-nav a[aria-current=page] { color: var(--wall-accent); background: var(--wall-tint); box-shadow: none }
 .wall-top { border: 0; background: var(--wall-card) }
 @media (min-width:1101px) {
@@ -158,10 +158,10 @@ html:not([data-theme=dark]) :is(.wall-body,.wall-editorial) {
   .wall-main-nav { display: grid; gap: 22px; margin-bottom: 20px }
   .menu-group { display: grid; gap: 3px }
   .menu-group > span { padding: 0 12px 5px; font-size: 12px; font-weight: 550; color: var(--wall-muted) }
-  .menu-group a { height: 42px; color: var(--wall-ink-2); border-radius: 12px }
+  .menu-group a { height: 42px; color: var(--wall-ink-2); border-radius: var(--r-control); padding-inline: 14px; font-weight: 540 }
   .menu-group a .duo { color: var(--wall-muted) }
   .menu-group a:is(:hover,:focus-visible,[aria-current]) .duo { color: var(--wall-accent) }
-  .menu-group a[aria-current] { color: var(--wall-accent); background: var(--wall-card); box-shadow: 0 3px 12px -5px #153e8226 }
+  .menu-group a[aria-current] { color: var(--wall-accent); background: var(--wall-card); box-shadow: var(--surface-shadow) }
 }
 @media(min-width:1101px) and (max-height:800px) {
   .wall-main-nav { gap: 14px; margin-bottom: 12px }

@@ -33,12 +33,12 @@ const { slug = 'your-product', rank = 5 } = Astro.props;
   fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 40px; min-width: 0; margin: 0; padding: 0; border: 0; }
   legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .badge-choice { position: relative; display: block; min-width: 0; margin: 0; cursor: pointer; }
-  .badge-choice::after { content: ''; position: absolute; inset: auto 0 0; height: 3px; border-radius: 1px 3px 3px 1px; background: var(--wall-flame); transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease); }
+  .badge-choice::after { content: '✓'; position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--wall-accent); color: var(--wall-on-accent); font-size: 13px; font-weight: 700; transform: scale(0); transition: transform .25s var(--ease); pointer-events: none; }
   .badge-choice:has(input:checked)::after { transform: none; }
   .badge-choice:has(input:focus-visible) { outline: 2px solid var(--wall-accent); outline-offset: 6px; border-radius: 4px; }
   .badge-choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
   /* The stage is the visitor's site, not ours, so its colors ignore the Digivated theme. */
-  .badge-stage { display: grid; place-items: center; height: 124px; padding: 0 12px; border-radius: 4px 30px 30px 4px; background: #f5f6f8; color: #0a0b0d; font-size: 15px; transition: background .2s, color .2s; }
+  .badge-stage { display: grid; place-items: center; height: 124px; padding: 0 12px; border-radius: var(--r-card); background: #f5f6f8; color: #0a0b0d; font-size: 15px; transition: background .2s, color .2s; }
   .badge-pick.is-dark .badge-stage { background: #0a0b0d; color: #fff; }
   .badge-stage > * { transition: transform .4s var(--ease); }
   .badge-choice:hover .badge-stage > * { transform: translateY(-3px) scale(1.04); }

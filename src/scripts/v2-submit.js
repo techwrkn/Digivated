@@ -221,7 +221,7 @@ function paint() {
   const left = 130 - fields.tagline.value.length;
   form.querySelector('[data-count=tagline]').textContent = left < 40 ? left + ' left' : '';
   document.querySelector('[data-land-tile]').classList.toggle('is-date', !instant);
-  document.querySelector('[data-land-label]').textContent = instant ? 'Lands today at' : 'Goes live on';
+  document.querySelector('[data-land-label]').textContent = instant ? 'Projected rank' : 'Goes live on';
   if (instant) {
     const rank = Number.isInteger(queue?.instantRank) ? '#' + queue.instantRank : '#1';
     setRank(document.querySelector('[data-land-mark]'), rank);

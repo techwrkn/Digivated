@@ -1,17 +1,13 @@
 /* Buttons, fields, chips, dialogs and page heads: each drawn once, used everywhere. */
-/* Two voices and no boxes. A quiet action is ink text on a line that lifts and turns blue.
-   A loud one is the logo: the D, and the blue flame that fires behind it. */
 .wall-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;padding:0;border:0;border-radius:3px;background:none;color:var(--wall-ink);font:inherit;font-weight:620;font-size:14px;letter-spacing:-.01em;font-variant-numeric:tabular-nums;cursor:pointer;text-decoration:underline 1.5px var(--wall-line-2);text-underline-offset:.42em;white-space:nowrap;transition:color .2s,text-decoration-color .2s,text-underline-offset .3s var(--ease),background .2s,transform .3s var(--ease)}
 .wall-btn:hover{text-decoration-color:var(--wall-flame);text-underline-offset:.28em}
 .wall-btn:disabled{opacity:.5;cursor:default}
-:is(.wall-primary,.wall-dark){height:42px;padding:0 21px 0 17px;border-radius:7px 21px 21px 7px;background:var(--wall-action);color:var(--wall-on-action);text-decoration:none}
+:is(.wall-primary,.wall-dark){height:42px;padding:0 20px;border-radius:999px;background:var(--wall-action);color:var(--wall-on-action);text-decoration:none}
 :is(.wall-primary,.wall-dark):hover{background:var(--wall-action-hover);color:var(--wall-on-action)}
-:is(.wall-primary,.wall-dark):not(.wall-cta)::before{content:'';position:absolute;right:calc(100% + 2px);top:50%;width:11px;height:18px;margin-top:-9px;background:var(--wall-flame);clip-path:polygon(100% 0,100% 100%,0 50%);transform:scaleX(0);transform-origin:right;transition:transform .3s var(--ease);pointer-events:none}
-@media(hover:hover){:is(.wall-primary,.wall-dark):not(.wall-cta,:disabled):hover{transform:translateX(5px)}:is(.wall-primary,.wall-dark):not(.wall-cta,:disabled):hover::before{transform:none}}
 /* The loud one, shaped like the D. The arrow climbs out of the top and a second one follows it in. */
-:is(.wall-body,.wall-editorial) .wall-cta{gap:12px;height:44px;padding:0 5px 0 18px;border-radius:9px 22px 22px 9px;font-size:14.5px;font-weight:650;letter-spacing:-.015em;white-space:nowrap}
+:is(.wall-body,.wall-editorial) .wall-cta{gap:12px;height:44px;padding:0 5px 0 18px;border-radius:999px;font-size:14.5px;font-weight:650;letter-spacing:-.015em;white-space:nowrap}
 .wall-cta-label{display:inline-block;flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
-.wall-cta-arrow{display:block;flex:none;height:34px;width:34px;margin-left:auto;overflow:hidden;border-radius:7px 17px 17px 7px;background:color-mix(in srgb,currentColor 15%,transparent);transition:background .6s}
+.wall-cta-arrow{display:block;flex:none;height:34px;width:34px;margin-left:auto;overflow:hidden;border-radius:50%;background:color-mix(in srgb,currentColor 15%,transparent);transition:background .6s}
 /* An unhurried lift-off: it eases away, then settles. */
 .wall-cta-arrow svg{display:block;width:16px;height:68px;margin:0 auto;transition:transform 1.1s cubic-bezier(.5,0,.15,1)}
 @media(hover:hover){.wall-cta:hover:not(:disabled) .wall-cta-arrow{background:color-mix(in srgb,currentColor 24%,transparent)}.wall-cta:hover:not(:disabled) .wall-cta-arrow svg{transform:translateY(-34px)}}
@@ -23,10 +19,10 @@
 .wall-c-bought{color:var(--wall-bought)}.wall-c-earned{color:var(--wall-earned)}
 
 /* Page head: same size, same place, on every page. */
-.wall-page-title{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;padding:52px 0 26px}
+.wall-page-title{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;padding:var(--page-space) 0 34px}
 .wall-page-title>div{min-width:0;flex:1 1 420px}
-.wall-page-title h1{margin:0;font-size:clamp(33px,4.6vw,50px);letter-spacing:-.05em;line-height:1.04;font-weight:720;text-wrap:balance}
-.wall-page-title p{margin:12px 0 0;max-width:58ch;font-size:17px;color:var(--wall-muted);line-height:1.55;text-wrap:pretty}
+.wall-page-title h1{margin:0;font-size:var(--page-heading);letter-spacing:-.05em;line-height:1.04;font-weight:720;text-wrap:balance}
+.wall-page-title p{margin:12px 0 0;max-width:60ch;font-size:16px;color:var(--wall-muted);line-height:1.55;text-wrap:pretty}
 .wall-page-title .wall-head-actions{display:flex;flex:none;flex-wrap:wrap;gap:8px}
 @media(max-width:760px){.wall-page-title{padding:30px 0 20px}.wall-page-title p{font-size:16px}}
 
@@ -141,7 +137,7 @@
 .wall-breakdown .wall-breakdown-total{font-weight:700}
 
 /* The D: rank chips, the character and the logo with a rolling number */
-.wall-rank{display:inline-grid;place-items:center;justify-self:start;height:28px;min-width:34px;padding:0 12px 0 8px;border-radius:4px 14px 14px 4px;background:var(--wall-soft-2);color:var(--wall-ink-2);font-size:13px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wall-rank{display:inline-grid;place-items:center;justify-self:start;height:28px;min-width:34px;padding:0 12px 0 8px;border-radius:999px;background:var(--wall-soft-2);color:var(--wall-ink-2);font-size:13px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .wall-rank.is-lead{background:var(--wall-flame);color:var(--wall-on-flame)}
 .wall-rank.is-podium{background:var(--wall-ink);color:var(--wall-on-ink)}
 .d-eyes{display:block;width:44px;height:auto;overflow:visible;color:var(--wall-ink)}
@@ -209,7 +205,7 @@
 .wall-block>p{margin:8px 0 0;max-width:62ch;font-size:15px;line-height:1.55;color:var(--wall-muted)}
 .wall-block a:not(.wall-btn){color:var(--wall-accent);font-weight:600;text-decoration:none}
 .wall-block a:not(.wall-btn):hover{text-decoration:underline;text-underline-offset:3px}
-.wall-split{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:0 56px;padding-top:36px;border-top:1px solid var(--wall-hair)}
+.wall-split{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:0 56px;padding-top:20px}
 .wall-split>:not(h2){grid-column:2}
 @media(max-width:760px){.wall-split{grid-template-columns:minmax(0,1fr);gap:14px}.wall-split>:not(h2){grid-column:1}}
 
@@ -268,12 +264,26 @@
 @media(max-width:640px){.wall-helper.wall-dialog{width:100%;padding:18px 18px calc(22px + env(safe-area-inset-bottom));max-height:92dvh}}
 @media(prefers-reduced-motion:reduce){.wall-helper[open]{animation:none}}
 
+/* One primary action across the app, including editorial and account pages. */
+:is(.wall-body,.wall-editorial) :is(.wall-btn.wall-primary,.wall-btn.wall-dark,.button.primary,.dg-btn-primary,.fl-btn-primary,.maker-navigation-launch,.weekly-fields button) {
+  color:white; background:var(--action-fill); border-radius:999px; box-shadow:var(--action-shadow);
+  text-decoration:none; font-weight:620; letter-spacing:-.012em;
+  transition:box-shadow .25s,filter .2s,transform .25s var(--ease);
+}
+@media(hover:hover) {
+  :is(.wall-body,.wall-editorial) :is(.wall-btn.wall-primary,.wall-btn.wall-dark,.button.primary,.dg-btn-primary,.fl-btn-primary,.weekly-fields button):enabled:hover,
+  :is(.wall-body,.wall-editorial) a:is(.wall-primary,.wall-dark,.button.primary,.dg-btn-primary,.fl-btn-primary):hover {
+    filter:brightness(1.045); box-shadow:var(--action-shadow),0 6px 18px -9px #2254df94;
+  }
+}
+@media(prefers-reduced-motion:no-preference) {
+  :is(.wall-body,.wall-editorial) :is(.wall-primary,.wall-dark,.button.primary,.dg-btn-primary,.fl-btn-primary):active { transform:scale(.985) }
+}
+
 /* Shared launch action in the navigation and live calculator. */
 :is(.wall-body,.wall-editorial) .wall-btn.wall-cta.launch-action {
   --rk-body:#fff; --rk-shade:#bad9ff; --rk-fin:#9ed9ff; --rk-glass:#2357bd;
-  color:#fff; background:linear-gradient(#367afa,#2254df);
   border-radius: 40px; gap: 10px; font-weight: 620;
-  box-shadow:inset 0 1px 2px #ffffff52, inset 0 0 0 1px #1648be45,0 6px 16px -8px #2254df88;
   transition:transform .24s var(--ease), box-shadow .24s;
 }
 .launch-action .launch-bay { display:grid; place-items:center; overflow:hidden; width:33px; height:36px; flex:none }

@@ -95,7 +95,8 @@ function renderCalculator() {
   if (document.activeElement !== amount && amount.validity.valid) syncAmount();
   // Free launches join the queue, so the tile shows the day they go live instead of a rank.
   const day = !instant() && quote?.date ? formatDay(quote.date) : '';
-  get('[data-land-label]').textContent = instant() ? 'Launch now and you land at' : 'Your free launch goes live on';
+  get('[data-land-label]').textContent = instant() ? 'Your rank' : 'Launch';
+  get('[data-entry-points]').textContent = instant() ? number(points) + ' pts' : 'Free';
   get('[data-land]').textContent = instant() ? rankText : day || 'the next open day';
   get('[data-land-tile]').classList.toggle('is-date', !instant());
   get('[data-land-date]').textContent = day || 'Next slot';
@@ -211,11 +212,11 @@ async function arrive(mark, delay) {
   if (!reduceMotion.matches) await pause(delay);
   mark.classList.add('is-here');
 }
-/** The D crouches, stretches as it goes, and settles where it lands. */
+/** Give a changed projected rank a short lift as the tile moves. */
 function fly(you, levels) {
-  const chart = you.querySelector('.slot-chart');
-  if (!levels || reduceMotion.matches || !chart?.animate) return;
-  chart.animate([
+  const mark = you.querySelector('[data-land-mark]');
+  if (!levels || reduceMotion.matches || !mark?.animate) return;
+  mark.animate([
     { transform: 'translateY(0)' },
     { transform: 'translateY(' + (levels > 0 ? -4 : 4) + 'px)', offset: .4 },
     { transform: 'translateY(0)' },
