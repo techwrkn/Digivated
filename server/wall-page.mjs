@@ -90,7 +90,7 @@ export function renderProductPage(html, product, related = {}) {
     ...(product.rating_count > 0 ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: Number(product.rating_avg), ratingCount: product.rating_count, bestRating: 5, worstRating: 1 } } : {}),
     mainEntityOfPage: { '@id': `${canonical}#webpage` },
   });
-  const image = canonical + '?card=launch&v=3';
+  const image = canonical + '?card=launch&v=4';
   html = html.replace(/<meta\b[^>]*(?:property|name)="(?:og:image[^"]*|twitter:image[^"]*|twitter:card)"[^>]*>/g, '')
     .replace('</head>', () => `<meta property="og:image" content="${image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${image}"><meta property="og:image:alt" content="${escapeHtml(name+' — '+tagline)}"></head>`);
   const similar = (related.similar || []).map(productLink).filter(Boolean);

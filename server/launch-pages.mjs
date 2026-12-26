@@ -260,7 +260,7 @@ export async function renderLaunch(item, { draft = false, origin = 'https://digi
     'launch-template':e(canonical),
     'digivated-tech-markets-banner.png':e((item.image || item.logo) && !draft ? new URL(item.image || item.logo,origin).href : `${origin}/digivated-tech-markets-banner.png`)
   };
-  const shareArt = draft ? '' : canonical + '?card=launch&v=3';
+  const shareArt = draft ? '' : canonical + '?card=launch&v=4';
   if (shareArt) shell = shell
     .replace(/(<meta\b[^>]*(?:property|name)="(?:og:image|twitter:image)"[^>]*content=")https:\/\/digivated\.com\/share\/launch\.png(")/g, (_, start, end) => `${start}${e(shareArt)}${end}`);
   const hasOgUrl = /<meta\b[^>]*property="og:url"/.test(shell);

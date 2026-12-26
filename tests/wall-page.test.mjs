@@ -144,7 +144,7 @@ test('launch tickets use the all-time board and stay private until a listing goe
   const handler = makeWallPageHandler({db, template:{product:template}});
   const page = await call(handler,'/p/fieldnotes');
   assert.match(page.body,/twitter:image" content="https:\/\/digivated.com\/p\/fieldnotes\?card=launch/);
-  const path = '/p/fieldnotes?card=launch&v=3';
+  const path = '/p/fieldnotes?card=launch&v=4';
   const card = await call(handler,path);
   assert.deepEqual(query,['digivated_v2_board',{mode:'all',category:null,product_slug:'fieldnotes',page_offset:0}]);
   assert.equal(card.headers['content-type'],'image/png');
@@ -163,4 +163,14 @@ test('launch posts distinguish makers from visitors and keep the first sentence'
   const item = {name:'Daymark',tagline:'Plan your day around what matters most. A second sentence.'};
   assert.equal(launchCaption(item,true),'I launched Daymark on Digivated!\n\nPlan your day around what matters most.\n\nGive it an upvote here 👇');
   assert.equal(launchCaption({name:'Daymark'}),'Daymark is live on Digivated!\n\nGive it an upvote here 👇');
+});
+
+test('launch tickets render the official horizontal wordmark with its blue flame', async () => {
+  const { launchCard } = await import('../server/launch-card.mjs');
+  const { rowBody } = await import('../src/lib/brand.mjs');
+  const { default: sharp } = await import('sharp');
+  const card = await launchCard({ ...product, rank: 3, total_points: 128 });
+  const actual = await sharp(card).extract({left:556,top:50,width:220,height:40}).raw().toBuffer();
+  const expected = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="220" height="40"><rect width="220" height="40" fill="#edf0f5"/><g transform="scale(.316)">${rowBody()}</g></svg>`)).raw().toBuffer();
+  assert.deepEqual(actual, expected);
 });
