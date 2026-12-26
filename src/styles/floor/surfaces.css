@@ -1,0 +1,73 @@
+/* Shared type scale and spacing for the page introductions. */
+.wall-page-title,.read-head{padding-block:48px 32px}
+.wall-page-title h1,.read-head h1{font-size:clamp(34px,4vw,46px);font-weight:700;letter-spacing:-.045em;line-height:1.1}
+.wall-page-title p,.read-head>p{font-size:16px;line-height:1.6;max-width:62ch}
+.wall-section{margin-top:48px;padding-top:28px}
+.wall-footer{border-top:1px solid var(--wall-line)}
+.wall-footer-links a{transition:color .2s}
+.wall-footer-links a:hover{color:var(--wall-accent)}
+
+/* Keep the motion in the rank preview and let the form and its labels stay still. */
+.wall-main:has(>.wall-hero){background:linear-gradient(var(--wall-soft-0),var(--wall-bg) 660px)}
+.wall-stage{box-shadow:0 1px 2px #10284b08,0 16px 36px -20px #19396938}
+.wall-hero .wall-totals{margin-block:36px 16px;background:transparent}
+.wall-sponsors,.wall-sponsor-grid{gap:16px}
+.wall-sponsor-slot,.wall-sponsor-open{min-height:76px;padding:16px 20px;box-shadow:var(--wall-shadow)}
+.wall-sponsor-open{border-style:dashed;border-color:var(--wall-line-2);background:var(--wall-soft-0)}
+.wall-sponsor-slot::after{top:16px;right:20px;color:var(--wall-accent);font-weight:550}
+.wall-column{margin-top:48px!important}
+.wall-board-head h2{font-size:30px;font-weight:700}
+.wall-row .wall-meta,.wall-fuel p{font-size:12px}
+.wall-row .wall-tagline{line-height:1.5}
+.wall-rail{gap:16px}
+.wall-streak,.wall-ways{border:1px solid var(--wall-line);border-radius:var(--r-card);background:var(--wall-soft-0);padding:20px}
+.wall-streak{background:linear-gradient(145deg,color-mix(in srgb,var(--wall-tint) 58%,var(--wall-card)),var(--wall-card))}
+.wall-ways{background:var(--wall-card)}
+.wall-claim .wall-launch-field{background:var(--wall-card)}
+.wall-claim .wall-presets button{font-weight:500}
+
+/* Listings, makers, discussion and the tool catalogue use the same surfaces. */
+:is(.mk-card,.kit-card,.rl-grid li:not([hidden]),.post-box,.wall-archive-row,.news-story,.wall-price-extras){
+  border:1px solid var(--wall-line);border-radius:var(--r-card);background-color:var(--wall-card);box-shadow:var(--wall-shadow)
+}
+.rl-grid{gap:12px 16px}
+.rl-grid li:not([hidden]){padding:6px 16px}
+.wall-archive-row,.news-story,.news-story:last-child{padding:20px;margin-block:12px;border:1px solid var(--wall-line)}
+.news-day{margin:32px 0 12px}
+.post-box{padding:20px;margin-block:16px}
+.wall-price-extras{padding:24px}
+.hub-grid,.wall-launch,.wall-product-body{column-gap:40px}
+.wall-product-head{padding-top:44px}
+.wall-product-body{margin-top:32px;padding-top:32px}
+.wall-product-side{gap:24px}
+.wall-fill{padding:24px;border:1px solid var(--wall-line);background:var(--wall-soft-0);--d-paper:var(--wall-soft-0)}
+.wall-launch .wall-form{gap:24px}
+.wall-land-card{box-shadow:var(--wall-shadow-lg)}
+.wall-launch .wall-live-row{padding-inline:4px}
+.prices{gap:16px;border:none}
+.prices section,.prices section:first-child,.prices section:last-child,.prices section+section{
+  min-width:0;padding:24px;border:1px solid var(--wall-line);border-radius:var(--r-card);box-shadow:var(--wall-shadow);background:var(--wall-card)
+}
+.prices section.is-pick{border-color:var(--wall-focus-line);background:linear-gradient(var(--wall-tint),var(--wall-card) 140px)}
+.prices .is-pick::before{inset:-1px 24px auto;height:3px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  :is(.wall-sponsor-slot,.mk-card,.rl-grid li,.news-story,.wall-archive-row){transition:border-color .22s,box-shadow .22s,transform .28s var(--ease)}
+  :is(.wall-sponsor-slot,.mk-card,.rl-grid li,.news-story,.wall-archive-row):hover{
+    transform:translateY(-2px);border-color:var(--wall-focus-line);box-shadow:0 8px 20px -12px #21588040
+  }
+}
+@media(max-width:760px){
+  .wall-page-title,.read-head{padding-block:28px 24px}
+  .wall-page-title p,.read-head>p{font-size:15px}
+  .wall-section{margin-top:36px;padding-top:20px}
+  .wall-hero .wall-totals{margin-block:24px 12px}
+  .wall-sponsors,.wall-sponsor-grid{gap:12px}
+  .wall-sponsor-slot,.wall-sponsor-open{min-height:68px;padding:12px}
+  .wall-sponsor-slot::after{right:12px;top:12px}
+  .wall-column{margin-top:36px!important}
+  .wall-product-head{padding-top:28px}
+  .wall-archive-row,.news-story,.news-story:last-child,.wall-fill,.post-box,.wall-price-extras{padding:16px}
+  .wall-archive-row,.news-story{column-gap:8px}
+  .wall-row .wall-take{font-size:12px}
+  .wall-board-head h2{font-size:26px}
+}

@@ -150,7 +150,14 @@ function climb(rank, label) {
   const above = Math.min((rank ?? Infinity) - 1, 4);
   const from = Number(you.style.getPropertyValue('--s'));
   you.style.setProperty('--s', String(4 - above));
-  if (label && !stage.classList.contains('is-parked')) fly(you, 4 - above - from);
+  const distance = 4 - above - from;
+  // Keep the projected rank out of the moving list until the new space opens.
+  if (!first && distance && !reduceMotion.matches) {
+    you.querySelector('.wall-land')?.animate?.([
+      { opacity: 0 }, { opacity: 0, offset: .76 }, { opacity: 1 },
+    ], { duration: 980 });
+  }
+  if (label && !stage.classList.contains('is-parked')) fly(you, distance);
   const top = leaders.slice(0, 4);
   field.querySelectorAll('[data-climb-rank]').forEach((step, index) => {
     const place = 5 - index, here = index === 4 - above;
@@ -164,7 +171,7 @@ function climb(rank, label) {
     if (!climbers.has(item.slug)) {
       const mark = el('a', { class: 'wall-climber', href: '/p/' + encodeURIComponent(item.slug) },
         el('span', { class: 'wall-climber-hop', 'aria-hidden': 'true' }, icon(item.name, item.logo_url)),
-        el('span', { class: 'wall-climber-name', 'aria-hidden': 'true' }, ...letters(item.name)));
+        el('span', { class: 'wall-climber-name', 'aria-hidden': 'true' }, item.name));
       climbers.set(item.slug, mark);
       field.append(mark);
       void arrive(mark, 300 + index * 90);
@@ -188,11 +195,6 @@ async function liftoff(you) {
   await rise?.finished.catch(() => {});
   stage.classList.remove('is-parked');
   if (instant()) fly(you, 1);
-}
-/** One span per letter, so the name can ripple when #1 lands. Scripts that join or stack their letters stay whole. */
-function letters(name) {
-  if (!/^[\u0020-\u024f]+$/.test(name)) return [name];
-  return [...name].map((letter, index) => el('i', { style: '--i:' + index }, letter));
 }
 /** The products further down look out of the windows of the Ds on the ground. */
 function crowd(items) {

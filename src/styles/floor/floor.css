@@ -1,13 +1,66 @@
 /* The Floor. The hero is the logo's own story: a row of Ds, and yours lifting off to the rank it would take.
    Widths come from the scene itself, so it keeps its proportions beside any menu. */
-.wall-hero{display:grid;grid-template-columns:minmax(0,1fr);margin-top:32px!important;border:1px solid var(--wall-line);border-radius:var(--r-tile);overflow:hidden;isolation:isolate;container-type:inline-size}
+.wall-hero{margin-top:48px!important;container-type:inline-size}
 .wall-tile{min-width:0;padding:32px}
-.wall-stage{--slot:10cqi;--d:calc(var(--slot)*.82);--pad:6;--level:40px;--here:138px;--top:38px;--ground:calc(var(--d)*.8 + 34px);
-  position:relative;box-sizing:border-box;height:calc(var(--top) + var(--level)*4 + var(--here) + var(--ground));overflow:hidden;isolation:isolate;background:var(--wall-stage)}
-.wall-hero{--wall-stage:#f3f4f6}[data-theme=dark] .wall-hero{--wall-stage:#0a0b0d}
-.wall-stage-say{position:relative;z-index:3;box-sizing:border-box;width:59cqi;padding:4.6cqi 0 0 4cqi}
-.wall-stage-say h1{margin:0;font-size:clamp(34px,5.9cqi,62px);line-height:1;letter-spacing:-.054em;font-weight:740;color:var(--wall-ink)}
-.wall-stage-say p{margin:clamp(14px,2cqi,22px) 0 0;max-width:37ch;font-size:clamp(15px,1.65cqi,17px);line-height:1.5;color:var(--wall-muted);text-wrap:pretty}
+.launch-layout{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 37%;
+  grid-template-areas:"intro scene" "claim scene";
+  gap:20px 5%;
+  align-items:center;
+}
+.wall-stage-say{grid-area:intro;align-self:end}
+.wall-stage-say h1{margin:0;font-size:5.3cqi;line-height:1.08;letter-spacing:-.052em;font-weight:720;color:var(--wall-ink)}
+.wall-stage-say .letters:last-child{color:var(--wall-accent)}
+.wall-stage-say .letters-word[data-swap]{display:inline-block}
+.wall-stage-say p{margin:16px 0 0;max-width:49ch;font-size:16px;line-height:1.6;color:var(--wall-muted);text-wrap:pretty}
+.launch-layout .wall-claim{grid-area:claim;align-self:start;padding:0;gap:12px;background:transparent}
+.launch-layout .wall-claim-top{gap:8px 16px}
+.launch-layout .wall-claim-hint,.launch-layout .wall-presets button{font-size:13px}
+.launch-layout .wall-claim-foot-row{gap:8px}
+.launch-layout .wall-presets{gap:0 14px;margin:0}
+.launch-layout .wall-calc{gap:4px 8px}
+.launch-layout .wall-launch-field{height:56px;padding:0 5px 0 16px;box-shadow:var(--wall-shadow)}
+.launch-layout .wall-claim-cta{height:44px;font-size:14px;padding-left:16px}
+.wall-hero .wall-totals{margin-top:32px;border-block:1px solid var(--wall-line);padding-block:16px}
+.wall-stage{
+  grid-area:scene;position:relative;overflow:hidden;isolation:isolate;container-type:inline-size;
+  --slot:20cqi;--d:calc(var(--slot)*.82);--pad:0;--level:38px;--here:120px;--top:16px;
+  --ground:calc(var(--d)*.8 + 34px);
+  border:1px solid var(--wall-line);border-radius:var(--r-tile);
+  background:linear-gradient(170deg,var(--wall-card) 40%,color-mix(in srgb,var(--wall-tint) 65%,var(--wall-card)));
+  box-shadow:var(--wall-shadow),0 12px 32px -18px #21588038;
+}
+.wall-stage::before{content:"";display:block;height:calc(var(--top) + var(--level)*4 + var(--here) + var(--ground))}
+.wall-stage::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(var(--wall-line-2) .8px,transparent 1px) 0 0/16px 16px;mask-image:linear-gradient(100deg,#0009,transparent 52%)}
+.wall-stage .wall-climb{--read:calc(var(--slot) + 16px)}
+.wall-stage .wall-ds>span{--skip:1}
+.wall-stage .wall-ds>span:nth-child(n+5){display:none}
+.wall-stage .wall-land .rankmark{--rankmark:64px}
+.wall-stage .wall-land-date{font-size:clamp(26px,10cqi,38px)}
+@container(max-width:760px){
+  .launch-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "claim" "scene";gap:20px}
+  .wall-stage-say h1{font-size:min(9.6cqi,48px)}
+  .wall-stage-say p{font-size:15px;margin-top:12px}
+  .wall-stage{--level:34px;--here:108px;--slot:min(20cqi,86px);--top:12px}
+  .wall-stage .wall-land .rankmark{--rankmark:52px}
+  .wall-hero .wall-totals{margin-top:20px}
+}
+@container(max-width:480px){
+  .launch-layout .wall-launch-field>svg{display:none}
+  .launch-layout .wall-launch-field{padding-left:12px}
+  .launch-layout .wall-presets{flex-basis:100%;gap:0 12px}
+  .launch-layout .wall-claim-cta{padding-left:12px}
+  .launch-layout .wall-claim-top{row-gap:4px}
+  .launch-layout .wall-claim-foot-row{row-gap:4px}
+  .launch-layout .wall-calc{row-gap:0}
+  .launch-layout .wall-presets{margin-top:0}
+}
+@container(max-width:345px){
+  .launch-layout .wall-presets{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:0 16px}
+  .launch-layout .wall-presets button{text-align:left}
+}
+@media(max-width:760px){.wall-hero{margin-top:28px!important}}
 /* Everyone on the ground. Their logos look out of the windows. */
 .wall-ds>span{position:absolute;bottom:calc(var(--d)*-.18);left:calc((var(--n) + var(--skip,0))*var(--slot) + (var(--slot) - var(--d))/2);width:var(--d);transition:transform .5s var(--ease)}
 .wall-ds>span:nth-child(n+7){--skip:1}
@@ -19,7 +72,7 @@
 /* The levels: the live top of the board */
 .wall-climb{position:absolute;z-index:2;inset:0;--at:calc(var(--pad)*var(--slot) + (var(--slot) - var(--d))/2);--read:calc((var(--pad) + 1)*var(--slot) + 1.4cqi);pointer-events:none}
 :is(.wall-level,.wall-climber){--below:0;position:absolute;top:calc(var(--top) + (4 - var(--s))*var(--level) + var(--below)*(var(--here) - var(--level)));display:flex;align-items:center;height:var(--level);font-size:14px;font-style:normal}
-.wall-level{left:var(--read);gap:10px;color:var(--wall-muted);font-variant-numeric:tabular-nums;transition:top 1.3s cubic-bezier(.3,.6,.1,1),opacity .5s}
+.wall-level{left:var(--read);gap:10px;color:var(--wall-muted);font-variant-numeric:tabular-nums;transition:top .8s var(--ease),opacity .5s}
 .wall-level.is-here{opacity:0}
 .wall-level b{font-weight:560;letter-spacing:-.01em}
 .wall-climber{left:calc(var(--read) + 34px);max-width:calc(100% - var(--read) - 34px - 3cqi);gap:10px;color:var(--wall-ink-2);font-weight:560;text-decoration:none;opacity:0;transition:top .8s var(--ease),opacity .5s,color .2s}
@@ -31,35 +84,25 @@
 .wall-climber .wall-icon{width:26px;height:26px;border-radius:7px;font-size:11px}
 .wall-climber-hop{position:relative;flex:none;display:grid;place-items:center;width:26px;transform-origin:50% 100%}
 .wall-climber-name{min-width:0;padding-block:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.01em}
-.wall-climber-name i{display:inline-block;font-style:normal;white-space:pre}
-/* Moving letters lose the ellipsis, so a long leader fades out instead. Short names never reach the faded padding. */
-.is-lead>.wall-climber-name{padding-right:18px;text-overflow:clip;mask-image:linear-gradient(to left,transparent,#000 18px)}
-/* The leader never sits still for long: it lifts off on its own flame, flips, and the landing runs through its name. */
+/* A short lift for the leader. Its name stays still for reading. */
 .wall-level.is-lead{color:var(--wall-accent)}.wall-level.is-lead b{font-weight:740}
 .wall-climber.is-lead{color:var(--wall-ink);font-weight:700}
 .is-lead>.wall-climber-hop::after{content:"";position:absolute;top:calc(100% + 2px);left:50%;width:14px;height:16px;margin-left:-7px;background:var(--wall-flame);clip-path:path("M0 0H14C14 7 9.7 10 7 16 4.3 10 0 7 0 0Z");transform:scaleY(0);transform-origin:50% 0}
 @media(hover:hover){.wall-climber.is-lead:hover{color:var(--wall-accent)}}
 @media(prefers-reduced-motion:no-preference){
-  .is-lead.is-here>.wall-climber-hop{animation:lead-hop 6s 1.6s infinite}
-  .is-lead.is-here>.wall-climber-hop::after{animation:lead-flame 6s 1.6s infinite}
-  .is-lead.is-here .wall-icon{animation:lead-flip 6s 1.6s infinite}
-  .is-lead.is-here .wall-climber-name i{animation:lead-ripple 6s calc(1.6s + var(--i)*38ms) infinite}
+  .is-lead.is-here>.wall-climber-hop{animation:lead-hop 9s 3s infinite}
+  .is-lead.is-here>.wall-climber-hop::after{animation:lead-flame 9s 3s infinite}
   .wall-climber.is-lead:is(:hover,:focus-visible) *,.wall-climber.is-lead:is(:hover,:focus-visible)>.wall-climber-hop::after{animation-play-state:paused}
 }
 @keyframes lead-hop{
-  0%{transform:none;animation-timing-function:ease-out}
-  5%{transform:scale(1.16,.78);animation-timing-function:cubic-bezier(.2,.7,.3,1)}
-  12%{transform:translateY(-20px) scale(.95,1.07);animation-timing-function:ease-in-out}
-  17%{transform:translateY(-17px);animation-timing-function:ease-in-out}
-  21%{transform:translateY(-20px);animation-timing-function:cubic-bezier(.6,0,.9,.5)}
-  25%{transform:scale(1.2,.74);animation-timing-function:ease-out}
-  28.5%{transform:translateY(-4px) scale(.96,1.06);animation-timing-function:ease-in}
-  32%,100%{transform:none}
+  0%,18%,100%{transform:none}
+  8%{transform:translateY(-7px)}
 }
-@keyframes lead-flame{0%,5%{transform:scaleY(0)}9%{transform:scaleY(1.25)}12%{transform:scaleY(.8)}15%{transform:scaleY(1.1)}18%{transform:scaleY(.75)}21%{transform:scaleY(.95)}24%,100%{transform:scaleY(0)}}
-@keyframes lead-flip{0%,10%{transform:perspective(160px) rotateY(0);animation-timing-function:cubic-bezier(.5,0,.2,1)}21%,100%{transform:perspective(160px) rotateY(360deg)}}
-@keyframes lead-ripple{0%,24.5%{transform:none;color:inherit;animation-timing-function:ease-out}27%{transform:translateY(-6px);color:var(--wall-accent);animation-timing-function:ease-in-out}30%{transform:translateY(1.5px)}35%,100%{transform:none;color:inherit}}
-.wall-climb-you{position:absolute;left:0;right:0;bottom:0;top:calc(var(--top) + (4 - var(--s))*var(--level));transition:top 1.4s cubic-bezier(.3,.6,.1,1)}
+@keyframes lead-flame{
+  0%,16%,100%{transform:scaleY(0)}
+  7%{transform:scaleY(.48)}
+}
+.wall-climb-you{position:absolute;left:0;right:0;bottom:0;top:calc(var(--top) + (4 - var(--s))*var(--level));transition:top .8s var(--ease)}
 .wall-flight{position:absolute;left:var(--at);top:18px;bottom:-4px;display:flex;flex-direction:column;width:var(--d);transition:translate 1.4s cubic-bezier(.3,.6,.1,1)}
 .wall-flight .d-eyes{flex:none;width:100%}.wall-flight .d-ship{transform-origin:50px 97.7px}
 .wall-flight-flame{flex:1;min-height:0;width:52.4%;margin:calc(var(--d)*.119) auto 0;fill:var(--wall-flame);transform-origin:50% 0;transition:scale .6s var(--ease)}
@@ -116,8 +159,9 @@
 .wall-sponsor-open:hover>span{background:var(--wall-flame);color:var(--wall-on-flame)}
 
 /* Board and rail */
-.wall-column{display:grid;grid-template-columns:minmax(0,1fr) 264px;gap:0 52px;align-items:start;margin-top:56px!important}
+.wall-column{display:grid;grid-template-columns:minmax(0,1fr) 264px;gap:0 32px;align-items:start;margin-top:40px!important}
 .wall-board{scroll-margin-top:24px}
+@media(max-width:1100px){.wall-board{scroll-margin-top:80px}}
 .wall-board-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .wall-board-head h2{margin:0;font-size:28px;letter-spacing:-.04em;line-height:1.1;font-weight:720}
 .wall-board-head p{margin:6px 0 0;font-size:14px;color:var(--wall-muted);font-variant-numeric:tabular-nums}
@@ -127,10 +171,19 @@
 .wall-list{list-style:none;margin:10px 0 0;padding:0}
 .wall-more{width:100%;height:44px;margin-top:14px}
 
-.wall-row{position:relative;display:grid;grid-template-columns:52px 48px minmax(0,1fr) auto;gap:0 14px;align-items:center;margin-inline:-14px;padding:15px 14px;border-radius:var(--r-card);transition:background .15s}
-.wall-row+.wall-row::before{content:'';position:absolute;inset:0 14px auto;height:1px;background:var(--wall-hair);transition:opacity .15s}
-.wall-row:hover{background:var(--wall-soft-0)}
-.wall-row:hover::before,.wall-row:hover+.wall-row::before{opacity:0}
+.wall-row{position:relative;display:grid;grid-template-columns:52px 48px minmax(0,1fr) auto;gap:0 14px;align-items:center;margin:0;padding:20px 16px;border:1px solid var(--wall-line);border-radius:var(--r-card);background:var(--wall-card);box-shadow:var(--wall-shadow);transition:border-color .2s,box-shadow .2s}
+.wall-rows{display:grid;gap:12px;margin-top:20px;grid-template-columns:minmax(0,1fr)}
+.wall-row:is(:hover,:focus-within){border-color:var(--wall-focus-line);box-shadow:0 6px 20px -9px #116fb32b}
+.wall-board{min-width:0}
+.wall-board .wall-categories{border-bottom:1px solid var(--wall-line);gap:20px}
+.wall-row .wall-tagline{margin-top:4px;-webkit-line-clamp:2}
+.wall-row .wall-meta{margin-top:6px}
+.wall-row .wall-up{justify-content:center;min-width:44px;padding-inline:6px;border:1px solid var(--wall-line);border-radius:8px}
+@media(max-width:760px){
+  .wall-row{padding-inline:12px}
+  .wall-row .wall-meta{gap:2px 8px}
+  .wall-row .wall-fuel{grid-column:1/-1}
+}
 .wall-row.is-own{background:color-mix(in srgb,var(--wall-tint) 50%,var(--wall-bg))}
 .wall-row:has(.wall-score[open],.wall-up-note:not(:empty)){z-index:4}
 .wall-row h3{display:flex;align-items:center;gap:6px;min-width:0;margin:0;font-size:16px;font-weight:650;letter-spacing:-.018em;line-height:1.3}
@@ -275,35 +328,27 @@ a.wall-take{display:inline-flex;align-items:center}
 @media(max-height:1100px){.wall-rail{position:static}}
 
 
-@media(max-width:1280px){.wall-column{grid-template-columns:minmax(0,1fr) 236px;gap:0 36px}}
+@media(max-width:1280px){.wall-column{grid-template-columns:minmax(0,1fr) 236px;gap:0 24px}}
 @media(max-width:1000px){
   .wall-column{display:flex;flex-direction:column;align-items:stretch;gap:36px;margin-top:40px!important}
   .wall-rail{display:contents}
   .wall-streak{order:3}.wall-ways{order:2}
 }
 @media(max-width:760px){
-  .wall-hero{margin-top:14px!important;width:calc(100% - 28px)!important;box-sizing:border-box}
+
   .wall-tile{padding:24px 22px}
-  .wall-stage{--slot:20cqi;--pad:0;--level:36px;--here:120px;--top:22px;height:auto;padding-bottom:calc(var(--top) + var(--level)*4 + var(--here) + var(--ground))}
-  .wall-climb{top:auto;height:calc(var(--top) + var(--level)*4 + var(--here) + var(--ground));--read:calc(var(--slot) + 12px)}
-  .wall-ds>span{--skip:1!important}.wall-ds>span:nth-child(n+5){display:none}
-  .wall-stage-say{width:auto;padding:26px 22px 0}
-  .wall-stage-say h1{font-size:clamp(32px,11.2cqi,58px)}
-  .wall-stage-say p{max-width:38ch;font-size:15.5px}
-  .wall-land .rankmark{--rankmark:72px}
-  .wall-claim{padding:20px 22px 22px}
   .wall-launch-field{height:58px;padding:0 6px 0 16px}.wall-launch-field>svg{display:none}
   .wall-field-go .wall-claim-cta{height:46px;padding:0 5px 0 16px;font-size:14.5px}
   @container(max-width:320px){.wall-claim-cta>svg,.wall-claim-cta .wall-cta-arrow{display:none}.wall-field-go .wall-claim-cta{padding-inline:14px 18px}}
   .wall-presets{margin-left:0;flex-basis:100%;margin-top:4px}
   /* Paid spots take the line; more than one slides. The open spot has its own line, so an ad can never push it off the screen. */
-  .wall-sponsors{display:grid;grid-template-columns:minmax(0,1fr);width:100%!important;padding-inline:14px;box-sizing:border-box}
+  .wall-sponsors{display:grid;grid-template-columns:minmax(0,1fr);width:calc(100% - 2 * var(--gutter))!important;box-sizing:border-box}
   .wall-sponsor-grid{scroll-snap-type:x mandatory}
   .wall-sponsor-slot{flex:none;box-sizing:border-box;width:100%;scroll-snap-align:start}
   .wall-sponsor-slot:not(:only-child){width:86%}
   .wall-sponsor-open{width:100%}
   .wall-row{grid-template-columns:44px minmax(0,1fr) auto;gap:0 12px;padding-block:14px}
-  .wall-row .wall-rank{position:absolute;left:14px;top:50px;z-index:1;min-width:0;height:22px;padding:0 9px 0 6px;font-size:11.5px;box-shadow:0 0 0 2px var(--wall-bg)}
+  .wall-row .wall-rank{position:absolute;left:12px;top:50px;z-index:1;min-width:0;height:22px;padding:0 9px 0 6px;font-size:11.5px;box-shadow:0 0 0 2px var(--wall-bg)}
   .wall-row:hover .wall-rank{box-shadow:0 0 0 2px var(--wall-soft-0)}
   .wall-row>.wall-icon{width:44px;height:44px;align-self:start;margin-bottom:12px}
   .wall-row{align-items:start}

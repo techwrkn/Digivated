@@ -16,10 +16,10 @@ import EditListing from '../components/EditListing.astro';
     <p><a href="/how-to-launch">Read the launch guide</a> or <a href="/pricing">compare pricing</a>.</p>
   </section>
   <style>
-    .submit-intro{max-width:68ch;margin:28px 0 20px}
-    .submit-intro h2{font-size:21px;letter-spacing:-.03em}
-    .submit-intro p{line-height:1.6;margin:12px 0;color:var(--wall-ink-2)}
-    .submit-intro a{text-decoration:underline;text-underline-offset:3px}
+    .submit-intro{box-sizing:border-box;margin:4px auto 24px;padding:clamp(18px,3vw,32px);background:var(--wall-soft-0);border:1px solid var(--wall-line);border-radius:var(--r-card)}
+    .submit-intro h2{margin:0;font-size:20px;letter-spacing:-.03em}
+    .submit-intro p{max-width:76ch;font-size:15px;line-height:1.65;margin:12px 0;color:var(--wall-ink-2)}
+    .submit-intro p:last-child{margin-bottom:0}.submit-intro a{color:var(--wall-accent);text-decoration:underline;text-underline-offset:3px}
   </style>
   <p data-submit-access role="status" class="wall-note">Checking your account…</p>
   <a class="wall-btn wall-primary" href="/login?next=%2Fsubmit" data-submit-login hidden style="width:max-content">Sign in or create an account</a>

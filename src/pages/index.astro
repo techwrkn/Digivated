@@ -28,60 +28,61 @@ const ways = [
 <Wall title="Launch and discover indie products" section="wall" faq={homeFaq}
   description="Launch an indie app, AI tool or side project on Digivated. Join the free queue or launch today for $1, get feedback and climb the public leaderboard.">
   <section class="wall-hero" aria-labelledby="wall-title">
-    <div class="wall-stage is-parked" data-stage data-land-tile>
+    <div class="launch-layout">
       <div class="wall-stage-say">
         <h1 id="wall-title" data-letters aria-label="Launch your product. Climb The Floor."><Letters text="Launch your product." swap="app.,store."/><Letters text="Climb The Floor." from={9}/></h1>
         <p>Launch your indie app or AI tool for free or $1. Earn leaderboard points from upvotes, referrals and verified reviews.</p>
       </div>
-      <div class="wall-climb" data-climb>
-        {[0, 1, 2, 3, 4].map(step => <i class="wall-level" style={`--s:${step}`} aria-hidden="true"><b data-climb-rank></b></i>)}
-        <div class="wall-climb-you" data-climb-you style="--s:0">
-          <div class="wall-flight" aria-hidden="true"><Rocket/><svg class="wall-flight-flame" viewBox="0 0 52.4 61.8" preserveAspectRatio="none"><path d="M0 0H52.4C52.4 27 36.4 39 26.2 61.8 16 39 0 27 0 0Z"/></svg></div>
-          <div class="wall-land">
-            <p data-land-label>Launch now and you land at</p>
-            <RankMark rank="1" plain data-land-mark aria-hidden="true"/>
-            <span class="wall-land-date" data-land-date aria-hidden="true"></span>
-            <span class="wall-land-name" data-climb-name aria-hidden="true"></span>
-            <strong class="wall-sr" data-land aria-live="polite">#1</strong>
+      <form class="wall-tile wall-claim" id="claim" action="/submit" method="get" data-claim novalidate>
+        <div class="wall-claim-top">
+          <fieldset class="wall-seg wall-launch-modes">
+            <legend class="wall-sr">Launch type</legend>
+            <label><input type="radio" name="launch" value="instant" checked/><span>Live today</span></label>
+            <label><input type="radio" name="launch" value="free"/><span><b class="wall-c-free">Free</b> <i data-free-label>queue</i></span></label>
+          </fieldset>
+          <p class="wall-claim-hint" data-launch-summary>10 permanent points and a dofollow link.</p>
+        </div>
+        <div class="launch-pass" role="status" aria-atomic="true">
+          <div><small>Next launch (UTC)</small><strong data-pass-date>Checking…</strong></div>
+          <div class="pass-space"><div data-pass-slots aria-hidden="true"></div><b data-pass-count></b></div>
+        </div>
+        <input type="hidden" name="boost" value="" data-boost-field disabled/>
+        <div class="wall-field-go wall-launch-field">
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.75 10h14.5M10 2.75c2 2.1 3 4.5 3 7.25s-1 5.15-3 7.25c-2-2.1-3-4.5-3-7.25s1-5.15 3-7.25Z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          <label class="wall-sr" for="wall-launch-url">Product website</label>
+          <input id="wall-launch-url" name="url" type="url" autocomplete="url" maxlength="1024" placeholder="yourproduct.com" inputmode="url"/>
+          <Cta type="submit" class="wall-claim-cta" data-launch-cta>Launch for $1</Cta>
+        </div>
+        <div class="wall-claim-foot-row">
+          <div class="wall-calc" data-calc>
+            <button type="button" class="wall-step" data-step="-1" aria-label="Pay less">−</button>
+            <label class="wall-calc-amount"><span aria-hidden="true">$</span><input type="text" inputmode="decimal" maxlength="8" value="1.00" aria-label="Launch price in US dollars" data-amount/></label>
+            <button type="button" class="wall-step" data-step="1" aria-label="Pay more">+</button>
+            <div class="wall-presets" data-presets role="group" aria-label="Price to reach a rank"></div>
+          </div>
+          <p class="wall-claim-foot" data-claim-foot><b class="wall-c-free">Free</b> listing is always available.</p>
+        </div>
+      </form>
+
+      <div class="wall-stage is-parked" data-stage data-land-tile>
+        <div class="wall-climb" data-climb>
+          {[0, 1, 2, 3, 4].map(step => <i class="wall-level" style={`--s:${step}`} aria-hidden="true"><b data-climb-rank></b></i>)}
+          <div class="wall-climb-you" data-climb-you style="--s:0">
+            <div class="wall-flight" aria-hidden="true"><Rocket/><svg class="wall-flight-flame" viewBox="0 0 52.4 61.8" preserveAspectRatio="none"><path d="M0 0H52.4C52.4 27 36.4 39 26.2 61.8 16 39 0 27 0 0Z"/></svg></div>
+            <div class="wall-land">
+              <p data-land-label>Launch now and you land at</p>
+              <RankMark rank="1" plain data-land-mark aria-hidden="true"/>
+              <span class="wall-land-date" data-land-date aria-hidden="true"></span>
+              <span class="wall-land-name" data-climb-name aria-hidden="true"></span>
+              <strong class="wall-sr" data-land aria-live="polite">#1</strong>
+            </div>
           </div>
         </div>
-      </div>
-      <div class="wall-ds" data-ds aria-hidden="true">
-        {Array.from({ length: 9 }, (_, n) => <span style={`--n:${n}`}><svg viewBox="0 0 100 97.7"><path d={ROCKET}/></svg></span>)}
+        <div class="wall-ds" data-ds aria-hidden="true">
+          {Array.from({ length: 9 }, (_, n) => <span style={`--n:${n}`}><svg viewBox="0 0 100 97.7"><path d={ROCKET}/></svg></span>)}
+        </div>
       </div>
     </div>
-
-    <form class="wall-tile wall-claim" id="claim" action="/submit" method="get" data-claim novalidate>
-      <div class="wall-claim-top">
-        <fieldset class="wall-seg wall-launch-modes">
-          <legend class="wall-sr">Launch type</legend>
-          <label><input type="radio" name="launch" value="instant" checked/><span>Live today</span></label>
-          <label><input type="radio" name="launch" value="free"/><span><b class="wall-c-free">Free</b> <i data-free-label>queue</i></span></label>
-        </fieldset>
-        <p class="wall-claim-hint" data-launch-summary>10 permanent points and a dofollow link.</p>
-      </div>
-      <div class="launch-pass" role="status" aria-atomic="true">
-        <div><small>Next launch (UTC)</small><strong data-pass-date>Checking…</strong></div>
-        <div class="pass-space"><div data-pass-slots aria-hidden="true"></div><b data-pass-count></b></div>
-      </div>
-      <input type="hidden" name="boost" value="" data-boost-field disabled/>
-      <div class="wall-field-go wall-launch-field">
-        <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.75 10h14.5M10 2.75c2 2.1 3 4.5 3 7.25s-1 5.15-3 7.25c-2-2.1-3-4.5-3-7.25s1-5.15 3-7.25Z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-        <label class="wall-sr" for="wall-launch-url">Product website</label>
-        <input id="wall-launch-url" name="url" type="url" autocomplete="url" maxlength="1024" placeholder="yourproduct.com" inputmode="url"/>
-        <Cta type="submit" class="wall-claim-cta" data-launch-cta>Launch for $1</Cta>
-      </div>
-      <div class="wall-claim-foot-row">
-        <div class="wall-calc" data-calc>
-          <button type="button" class="wall-step" data-step="-1" aria-label="Pay less">−</button>
-          <label class="wall-calc-amount"><span aria-hidden="true">$</span><input type="text" inputmode="decimal" maxlength="8" value="1.00" aria-label="Launch price in US dollars" data-amount/></label>
-          <button type="button" class="wall-step" data-step="1" aria-label="Pay more">+</button>
-          <div class="wall-presets" data-presets role="group" aria-label="Price to reach a rank"></div>
-        </div>
-        <p class="wall-claim-foot" data-claim-foot><b class="wall-c-free">Free</b> listing is always available.</p>
-      </div>
-    </form>
-
     <FloorTotals />
   </section>
 

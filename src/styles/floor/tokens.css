@@ -4,10 +4,10 @@
 @font-face{font-family:Wall Geist;src:url('/fonts/geist-variable.woff2') format('woff2');font-display:swap;font-weight:100 900}
 
 .wall-body,.wall-editorial{
-  --wall-ink:#0a0b0d;--wall-ink-2:#343c49;--wall-muted:#5b6472;--wall-faint:#69717f;
+  --wall-ink:#101928;--wall-ink-2:#364459;--wall-muted:#5b6472;--wall-faint:#69717f;
   --wall-line:#e8eaef;--wall-line-2:#d8dce4;--wall-hair:#eff1f5;
-  --wall-canvas:#eef0f4;--wall-bg:#fff;--wall-card:#fff;
-  --wall-soft-0:#fafbfc;--wall-soft:#f5f6f9;--wall-soft-2:#eaedf2;
+  --wall-canvas:#f4f6f9;--wall-bg:#fff;--wall-card:#fff;
+  --wall-soft-0:#f8f9fb;--wall-soft:#f5f6f9;--wall-soft-2:#eaedf2;
   --wall-flame:#1d9bf0;--wall-on-flame:#0a0b0d;--wall-d:#cdd5e1;
   --wall-accent:#0b6cb8;--wall-strong:#08568f;--wall-tint:#e6f3fd;--wall-on-accent:#fff;
   --wall-action:#0a0b0d;--wall-action-hover:#262b33;--wall-on-action:#fff;
@@ -18,8 +18,8 @@
   --wall-shadow:0 1px 2px #0a0b0d0a;--wall-shadow-lg:0 1px 2px #0a0b0d0d,0 16px 40px -16px #0a0b0d33;
   --wall-mono:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace;
   --wall-sans:Wall Geist,ui-sans-serif,system-ui,sans-serif;
-  --r-tile:22px;--r-card:16px;--r-control:10px;--r-d:4px 999px 999px 4px;
-  --side:244px;--dock:0px;--page:1040px;
+  --r-tile:18px;--r-card:14px;--r-control:8px;--r-d:4px 999px 999px 4px;
+  --side:0px;--dock:0px;--page:1040px;
   --ease:cubic-bezier(.2,.8,.2,1);
   font-family:var(--wall-sans);color:var(--wall-ink);background:var(--wall-canvas);
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
