@@ -1,5 +1,6 @@
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
-import { renderEmail } from './email-layout.mjs';
+import { DEFAULT_REPLY_TO, renderEmail, resendTags } from './email-layout.mjs';
+import { isEmailSuppressed } from './email-suppression.mjs';
 import { redisClient } from './submissions.mjs';
 
 const DELAY = 14 * 86_400_000;
@@ -101,6 +102,9 @@ export function makeReturnReminderHandler(deps = {}) {
           const raw = await readReminder(redis, id);
           if (!raw) continue;
           const { email, consent } = JSON.parse(raw);
+          if (await isEmailSuppressed(redis, email, env.SUBMISSIONS_REDIS_REST_TOKEN)) {
+            await clearReminder(redis, id, raw); continue;
+          }
           if (!await redis(['EVAL', CLAIM, 2, preferenceKey(id), PENDING, id, raw, now])) continue;
           const unsubscribe = `https://digivated.com/api/return-emails?action=reminder-unsubscribe&id=${id}&consent=${consent}&signature=${sign(id, consent, env.SUBMISSIONS_REDIS_REST_TOKEN)}`;
           const message = renderEmail({
@@ -115,7 +119,7 @@ export function makeReturnReminderHandler(deps = {}) {
             method: 'POST',
             headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', 'Idempotency-Key': `return-reminder-${consent}` },
             body: JSON.stringify({
-              from, to: [email], subject: 'See what’s new on Digivated', ...message,
+              from, to: [email], subject: 'See what’s new on Digivated', reply_to: DEFAULT_REPLY_TO, tags: resendTags('reminder'), ...message,
               headers: { 'List-Unsubscribe': `<${unsubscribe}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
             }),
             signal: AbortSignal.timeout(8000), redirect: 'error',

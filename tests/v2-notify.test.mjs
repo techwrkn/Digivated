@@ -60,7 +60,7 @@ test('a Wall event notifies and emails the confirmed owner exactly once', async 
   // The founder signature ends every email, in HTML and plain text.
   assert.match(sent[0].body.html, /techwrk-avatar\.png/);
   assert.match(sent[0].body.html, /Independent Builder &amp; Founder/);
-  assert.match(sent[0].body.text, /techwrk\nIndependent Builder & Founder\ntechwrk@outlook\.com\ndigivated\.com \| indiepvp\.com/);
+  assert.match(sent[0].body.text, /techwrk\nIndependent Builder & Founder\ntechwrk@outlook\.com\ndigivated\.com indiepvp\.com/);
 });
 
 test('Wall delivery never throws and skips unconfirmed addresses', async () => {

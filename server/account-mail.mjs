@@ -69,7 +69,7 @@ export function projectUpdate(previous, record) {
     paragraphs: [`${record.name || 'Your project'} is back on Digivated with its original listing and votes.`, 'Keep the badge published on your project website.'],
     cta: { label: 'View your listing', href: listing(record) },
   } : make(record);
-  return { to: record.email, subject, ...renderEmail({ ...content, preheader: content.paragraphs[0], footer }), idempotencyKey: `digivated-project-${record.id}-r${record.revision}` };
+  return { to: record.email, subject, ...renderEmail({ ...content, preheader: content.paragraphs[0], footer }), idempotencyKey: `digivated-project-${record.id}-r${record.revision}`, flow: 'project' };
 }
 
 // Emails only go to the account's confirmed address, and only if it still matches the project.
@@ -106,7 +106,7 @@ export function awardEmail(record, rank, weekStart) {
       cta: { label: 'Get your award badge', href: ACCOUNT },
       footer,
     }),
-    idempotencyKey: `digivated-award-${record.id}-${new Date(weekStart).toISOString().slice(0, 10)}`,
+    idempotencyKey: `digivated-award-${record.id}-${new Date(weekStart).toISOString().slice(0, 10)}`, flow: 'award',
   };
 }
 
@@ -122,7 +122,8 @@ export async function sendAwardEmail(record, rank, weekStart, env = process.env,
   } catch { return 'failed'; }
 }
 
-// Free launches only go live once the badge is on the maker's site.
+// Legacy launch bookings only. Current Floor listings do not require a badge.
+// The badge is optional today and worth 30 points while it stays verified.
 const launchDay = record => new Date(freeLaunchTime(record)).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'America/New_York' });
 const badgeTip = {
   title: 'Using an AI website builder?',
@@ -162,7 +163,7 @@ const badgeMessages = {
   nudge: record => ({
     subject: `One step left to launch ${record.name || 'your project'}`,
     label: 'DIGIVATED / LAUNCH', title: 'Add your badge to launch',
-    paragraphs: [`${record.name || 'Your project'} ${badgeWhen(record)}. It only goes live once the Digivated badge is on your site.`],
+    paragraphs: [`${record.name || 'Your project'} ${badgeWhen(record)} under your original launch booking. That booking needs the Digivated badge on your site before it goes live. New Floor listings do not require a badge. It is optional and worth 30 points while verified.`],
     list: badgeSteps,
     cta: { label: 'Open your badge', href: `${ACCOUNT}#project-${encodeURIComponent(record.id)}` },
     after: [badgeCheck], callout: badgeTip,
@@ -178,14 +179,14 @@ const badgeMessages = {
   verified: record => ({
     subject: `Badge found. ${record.name || 'Your project'} launches ${launchDay(record)}`,
     label: 'DIGIVATED / LAUNCH', title: 'You’re all set',
-    paragraphs: [`We found the Digivated badge on your site, so ${record.name || 'your project'} is locked in for ${launchDay(record)} at 9:00 AM Eastern.`, 'Keep your badge visible so visitors can find your listing.'],
+    paragraphs: [`We found the Digivated badge on your site, so your original launch booking for ${record.name || 'your project'} is locked in for ${launchDay(record)} at 9:00 AM Eastern.`, 'Keep your badge visible so visitors can find your listing. New Floor listings use the daily queue just after midnight UTC, and the badge there is optional for 30 points.'],
     cta: { label: 'Open your dashboard', href: ACCOUNT },
   }),
 };
 export function badgeEmail(record, stage) {
   if (!record?.accountId || !record.email || !badgeMessages[stage] || !record.launch?.scheduledAt) return null;
   const { subject, ...content } = badgeMessages[stage](record);
-  return { to: record.email, subject, ...renderEmail({ ...content, preheader: content.paragraphs[0], footer }), idempotencyKey: `digivated-badge-${stage}-${record.id}`,
+  return { to: record.email, subject, ...renderEmail({ ...content, preheader: content.paragraphs[0], footer }), idempotencyKey: `digivated-badge-${stage}-${record.id}`, flow: 'badge',
     ...(stage === 'owner-reminder' ? { replyTo: 'techwrk@outlook.com' } : {}) };
 }
 export async function sendBadgeEmail(record, stage, env = process.env, fetcher = fetch, accountClient) {

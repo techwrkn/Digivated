@@ -11,6 +11,7 @@ const item = { id: 'item-id', recipientId: 'member-id', excerpt: 'private text',
 test('all six activity email categories omit private content and use a stable provider key', async () => {
   for (const type of ['reply', 'follow', 'message', 'feedback', 'upvote', 'launch']) {
     const result = await sendActivityEmail(async command => {
+      if (command[0] === 'GET') return null;
       assert.deepEqual(command.slice(-2), [20, 6]);
       return 1;
     }, { ...item, type }, {
@@ -33,7 +34,7 @@ test('all six activity email categories omit private content and use a stable pr
 test('limits and unconfirmed addresses skip provider delivery', async () => {
   let attempted = false;
   const options = { env, accountClient: account(null), fetcher: async () => { attempted = true; } };
-  assert.equal(await sendActivityEmail(async () => 0, { ...item, type: 'reply' }, options), 'limited');
+  assert.equal(await sendActivityEmail(async () => 0, { ...item, type: 'reply' }, options), 'skipped');
   assert.equal(await sendActivityEmail(async () => 1, { ...item, type: 'reply' }, options), 'skipped');
   assert.equal(await sendActivityEmail(async () => 1, { ...item, type: 'award' }, options), 'skipped');
   assert.equal(attempted, false);

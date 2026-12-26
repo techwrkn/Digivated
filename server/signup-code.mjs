@@ -93,8 +93,9 @@ export async function handleSignup({ body, ip, env, redis, fetcher, createUser, 
     paragraphs: ['Enter this code on Digivated to finish signing up.'],
     code,
     after: ['This code expires in 30 minutes. If you didn’t request it, you can ignore this email.'],
+    signature: 'digivated',
   });
-  const delivered = await sendEmail(mailEnv, fetcher, { ...message, to: email, subject: 'Your Digivated verification code', idempotencyKey: 'signup-' + challenge }).catch(() => false);
+  const delivered = await sendEmail(mailEnv, fetcher, { ...message, to: email, subject: 'Your Digivated verification code', idempotencyKey: 'signup-' + challenge, flow: 'signup-code' }).catch(() => false);
   if (!delivered) {
     await redis(['DEL', key]);
     await redis(['LREM', recentKey, 0, challenge]).catch(() => {});

@@ -4,7 +4,8 @@ import { createClient } from '@supabase/supabase-js';
 import { verifiedAccount } from './project-account.mjs';
 import { redisClient } from './submissions.mjs';
 import { notificationPreferencesKey } from './notifications.mjs';
-import { renderEmail } from './email-layout.mjs';
+import { DEFAULT_REPLY_TO, renderEmail, resendTags } from './email-layout.mjs';
+import { isEmailSuppressed } from './email-suppression.mjs';
 import { clearReminder, enableReminder, readReminder, remindersAvailable, unsubscribeReminder, validReminderUnsubscribe } from './return-reminders.mjs';
 import { projectDisplayLogo } from './project-display-logo.mjs';
 import { weeklyMembers as MEMBERS, weeklyPreference as preference, emailSubscriberId, isEmailSubscriber, weeklyOptOut, stopWeeklyEmail } from './weekly-subscriptions.mjs';
@@ -53,14 +54,14 @@ async function sendConfirmation(redis, { id, email }, mailer, fetcher, logger) {
  await redis(['SET', key, JSON.stringify({ id, email }), 'EX', 86400]);
  const message = renderEmail({
   label: 'DIGIVATED / WEEKLY', title: 'Confirm your weekly email',
-  paragraphs: ['A short roundup of new indie products, every Monday. Confirm below to get the next one.'],
+  paragraphs: ['A short weekly roundup of new indie products on The Floor. Confirm below to get the next one.'],
   cta: { label: 'Confirm subscription', href: `https://digivated.com/emails?token=${token}` },
   after: ['If you didn’t request this, ignore this email. The link expires in 24 hours.'],
  });
  try {
   const response = await fetcher('https://api.resend.com/emails', {
-   method: 'POST', headers: { Authorization: `Bearer ${mailer.apiKey}`, 'Content-Type': 'application/json' },
-   body: JSON.stringify({ from: mailer.from, to: [email], subject: 'Confirm your Digivated weekly email', ...message }),
+   method: 'POST', headers: { Authorization: `Bearer ${mailer.apiKey}`, 'Content-Type': 'application/json', 'Idempotency-Key': `weekly-confirmation-${token}` },
+   body: JSON.stringify({ from: mailer.from, to: [email], subject: 'Confirm your Digivated weekly email', reply_to: DEFAULT_REPLY_TO, tags: resendTags('weekly-confirmation'), ...message }),
    signal: AbortSignal.timeout(8000), redirect: 'error',
   });
   if (response.ok) return { status: 200, body: pending };
@@ -93,7 +94,7 @@ export function makeReturnEmailHandler(deps={}){return async(req,res)=>{
    const id=url.searchParams.get('id'),signature=url.searchParams.get('signature');
    if(!id||!valid(signature,sign(id,env.SUBMISSIONS_REDIS_REST_TOKEN)))return json(res,400,{error:'Invalid unsubscribe link.'});
    // GET only displays a confirmation page. Email scanners cannot unsubscribe someone.
-   res.statusCode=200;res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Cache-Control','no-store');return res.end(page('Unsubscribe?','You’ll stop getting the Monday roundup of new products. Emails about your own account and listings aren’t affected.','<form method="post"><button type="submit">Unsubscribe</button></form>'));
+   res.statusCode=200;res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Cache-Control','no-store');return res.end(page('Unsubscribe?','You’ll stop getting the weekly roundup of new products. Emails about your own account and listings aren’t affected.','<form method="post"><button type="submit">Unsubscribe</button></form>'));
   }
   if(req.method==='POST'&&action==='unsubscribe'){
    const id=url.searchParams.get('id'),signature=url.searchParams.get('signature');
@@ -280,7 +281,7 @@ export function makeWeeklyDigestHandler(deps={}){return async(req,res)=>{
     const email = normalizeEmail(JSON.parse(stored).email);
     if (!email) { await stopWeeklyEmail(redis,id); skipped++; continue; }
     const emailId = emailSubscriberId(email,env.SUBMISSIONS_REDIS_REST_TOKEN);
-    if (await redis(['GET',weeklyOptOut(emailId)])) {
+    if (await redis(['GET',weeklyOptOut(emailId)]) || await isEmailSuppressed(redis,email,env.SUBMISSIONS_REDIS_REST_TOKEN)) {
      await stopWeeklyEmail(redis,id); skipped++; continue;
     }
     if (isEmailSubscriber(id)) {
@@ -302,6 +303,7 @@ export function makeWeeklyDigestHandler(deps={}){return async(req,res)=>{
      headers: { Authorization: `Bearer ${mailer.apiKey}`, 'Content-Type': 'application/json', 'Idempotency-Key': `weekly-${emailId}-${issueDate}` },
      body: JSON.stringify({
       from: mailer.from, to: [email], subject: announce ? announcementTitle : 'New projects on Digivated',
+      reply_to: DEFAULT_REPLY_TO, tags: resendTags('weekly'),
       ...digestContent(projects, unsubscribe, env.WEEKLY_EMAIL_POSTAL_ADDRESS, announce),
       headers: { 'List-Unsubscribe': `<${unsubscribe}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' }
      }),

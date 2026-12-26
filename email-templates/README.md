@@ -15,4 +15,4 @@ Paste each into Supabase → Authentication → Email Templates:
 
 Regenerate them after changing the layout with `node scripts/render-auth-emails.mjs`.
 
-`digivated-builder-introduction.html` is a one-off outreach email, also written by that script. Replace `[Business mailing address]` before sending it.
+`digivated-builder-introduction.html` is a one-off outreach email, also written by that script. It carries the confirmed mailing address. Do not send it as bulk without one click unsubscribe and suppression checks.
