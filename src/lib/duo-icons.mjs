@@ -2,6 +2,7 @@
 import { icons } from '@iconify-json/solar';
 
 const names = {
+  placement: 'chart-2',
   trophy: 'cup-star',
   calendar: 'calendar-date',
   threads: 'chat-round-dots',

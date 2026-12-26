@@ -485,3 +485,20 @@ test('Show more appends twelve ranked projects at a time', async ({ page }) => {
   expect(await rows.evaluateAll(nodes => nodes.map(node => node.getAttribute('data-slug')))).toEqual(projects.map(project => project.slug));
   await expect(more).toBeHidden();
 });
+
+test('mobile launch tile switches between the queue date and projected rank', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 820 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await mockWall(page);
+  await page.route('**/api/wall?view=queue', route => route.fulfill({ json: { date: '2027-01-02', booked: 2, capacity: 5 } }));
+  await page.goto(base + '/');
+  await page.locator('[name=launch][value=free]').click();
+  await expect(page.locator('[data-land-date]')).toHaveText('Jan 2');
+  await expect(page.locator('.slot-calendar')).toBeVisible();
+  await expect(page.locator('.slot-chart')).toBeHidden();
+  await page.locator('[name=launch][value=instant]').click();
+  await expect(page.locator('[data-land-date]')).toBeHidden();
+  await expect(page.locator('.slot-calendar')).toBeHidden();
+  await expect(page.locator('.slot-chart')).toBeVisible();
+  await expect(page.locator('[data-land]')).toHaveText('#5');
+});

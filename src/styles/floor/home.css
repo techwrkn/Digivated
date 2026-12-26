@@ -167,15 +167,16 @@
     border-radius: 16px;
     background: var(--wall-tint);
   }
-  .wall-flight { inset: 4px auto auto calc(50% - 20px); width: 40px; height: 40px; translate: none }
-  .wall-flight svg { width: 100%; height: 100%; overflow: visible }
+  .wall-flight { inset: 12px auto auto 50%; width: 28px; height: 28px; margin-left: -14px; color: var(--wall-accent); translate: none }
+  .wall-flight svg { width: 100%; height: 100% }
+  &:is(.is-date) .slot-chart, &:not(.is-date) .slot-calendar { display: none }
   .wall-land { inset: 45px 0 auto; height: auto; justify-items: center; gap: 2px }
   .wall-land p { font-size: 11px; color: var(--wall-strong); text-align: center }
   .wall-land .rankmark { --rankmark: 28px; margin: 0; color: var(--wall-accent) }
   .wall-land-date { margin: 0; font-size: 20px }
   .wall-land:has(.wall-land-name:not(:empty)) p { visibility: hidden }
   .wall-land-name { position: absolute; top: -2px; font-size: 12px; background: var(--wall-tint); max-width: 96% }
-  .d-ship { transform-origin: center; transform-box: fill-box }
+
   .wall-climber.is-lead .wall-climber-hop,
   .wall-climber.is-lead .wall-climber-hop::after,
   .wall-climber.is-lead .wall-icon { animation: none }
@@ -184,8 +185,6 @@
 @media(prefers-reduced-motion:no-preference) {
   .floor-intro + .wall-stage.is-parked .wall-flight { translate: 0 94px }
   .floor-intro + .wall-stage .wall-flight { transition: translate .85s var(--ease) }
-  .launch-plume { transform-origin: 32px 50px; animation: fire-pulse .75s ease-in-out infinite alternate }
-  @keyframes fire-pulse { to { transform: scaleY(.6) } }
 }
 @media(max-width: 960px) {
   .floor-intro h1 .letters { display: block; margin: 0 }
@@ -199,11 +198,12 @@
     .wall-climber { padding-top: 16px; font-size: 11px }
     .wall-climber-hop, .wall-icon { width: 24px; height: 24px }
     .preview-points { font-size: 10px }
-    .wall-land { top: 47px }
+    .wall-flight { top: 19px; width: 24px; height: 24px; margin-left: -12px }
+    .wall-land { top: 49px }
     .wall-land p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
     .wall-land-name { display: none }
     .wall-land .rankmark { --rankmark: 22px }
-    .wall-land-date { font-size: 14px }
+    .wall-land-date { font-size: min(14px, 4.3cqi); letter-spacing: -.025em; font-variant-numeric: tabular-nums }
   }
 }
 

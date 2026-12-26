@@ -98,7 +98,7 @@ function renderCalculator() {
   get('[data-land-label]').textContent = instant() ? 'Launch now and you land at' : 'Your free launch goes live on';
   get('[data-land]').textContent = instant() ? rankText : day || 'the next open day';
   get('[data-land-tile]').classList.toggle('is-date', !instant());
-  get('[data-land-date]').textContent = day || 'The next open day';
+  get('[data-land-date]').textContent = day || 'Next slot';
   if (instant()) setRank(get('[data-land-mark]'), rankText);
   climb(instant() ? rank : null, instant() ? rankText : '');
   get('[data-step="-1"]').disabled = boost === 0;
@@ -210,16 +210,13 @@ async function arrive(mark, delay) {
 }
 /** The D crouches, stretches as it goes, and settles where it lands. */
 function fly(you, levels) {
-  const ship = you.querySelector('.d-ship');
-  if (!levels || reduceMotion.matches || !ship.animate) return;
-  const up = levels > 0;
-  ship.animate([
-    { transform: 'none' },
-    { transform: up ? 'scale(1.1,.86)' : 'scale(.95,1.06)', offset: .16, easing: 'cubic-bezier(.3,0,.2,1)' },
-    { transform: up ? 'scale(.92,1.09)' : 'scale(1.02,.98)', offset: .45 },
-    { transform: 'scale(1.05,.95)', offset: .8 },
-    { transform: 'none' },
-  ], { duration: 1450, easing: 'ease-out' });
+  const chart = you.querySelector('.slot-chart');
+  if (!levels || reduceMotion.matches || !chart?.animate) return;
+  chart.animate([
+    { transform: 'translateY(0)' },
+    { transform: 'translateY(' + (levels > 0 ? -4 : 4) + 'px)', offset: .4 },
+    { transform: 'translateY(0)' },
+  ], { duration: 440, easing: 'ease-out' });
 }
 claim.elements.url.addEventListener('input', nameLanding);
 

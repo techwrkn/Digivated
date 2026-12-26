@@ -76,19 +76,8 @@ const ways = [
         {[0, 1, 2, 3, 4].map(step => <i class="wall-level" style={`--s:${step}`} aria-hidden="true"><b data-climb-rank></b></i>)}
         <div class="wall-climb-you" data-climb-you style="--s:0">
           <div class="wall-flight" aria-hidden="true">
-            <svg viewBox="0 0 64 64" width="44" height="44">
-              <g transform="rotate(38 32 32)">
-                <g class="d-ship">
-                  <path fill="#183ea1" d="M23 29Q10 33 11 51L26 44H38L53 51Q54 33 41 29Z"/>
-                  <path fill="#fff" stroke="#224bad" stroke-width="2" d="M32 3Q13 20 23 45H41Q51 20 32 3Z"/>
-                  <path fill="#3e79ff" d="M32 3Q26 9 24 16H40Q38 9 32 3M23 42H41L39 48H25Z"/>
-                  <circle cx="32" cy="27" r="7" fill="#153580"/><circle cx="32" cy="27" r="5" fill="#70caff"/>
-                  <circle cx="30" cy="25" r="2" fill="white"/>
-                  <path class="launch-plume" fill="#ffac42" d="M26 50Q25 56 32 63Q39 56 38 50Z"/>
-                  <path fill="#fff2a4" d="M29 50L32 58L35 50Z"/>
-                </g>
-              </g>
-            </svg>
+            <DuoIcon name="today" class="slot-calendar" size={28}/>
+            <DuoIcon name="placement" class="slot-chart" size={28}/>
           </div>
           <div class="wall-land">
             <p data-land-label>Launch now and you land at</p>
