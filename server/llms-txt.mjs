@@ -28,6 +28,7 @@ const pages = [
   ['/how-to-launch-an-ai-tool', 'How to launch an AI tool', 'How to launch an AI tool with a live demo, clear pricing and launch boards that fit, including free routes.'],
   ['/how-the-floor-works', 'How does Digivated The Floor work', 'How The Floor ranks indie products by points, Today LIVE and All-time boards, free daily queue, $1 Instant Launch, badge points and Daily Archive.'],
   ['/launch-platforms-no-long-queue', 'Launch platforms with no long free queue', 'Fast free launch routes compared, Digivated, Show HN, Peerlist, Indie Hackers and Fazier, checked December 2026 with Digivated disclosed.'],
+  ['/is-digivated-legit', 'Is Digivated legit', 'What Digivated is, who runs it, published pricing, Stripe checkout, refund terms, no traffic guarantee, and how to contact support.'],
   ['/indie-launch-data', 'Indie launch data', 'Digivated public counts checked December 26 2026. 68 products, 79 makers, category counts, 10 Daily Archive boards, method and limits. No traffic claims.'],
   ['/news', 'News', 'Short summaries of AI, tech, markets, security and indie building news. Each item links to its original publisher.'],
   ['/resources/guides', 'Guides', 'Short guides for makers, when articles are published.'],
