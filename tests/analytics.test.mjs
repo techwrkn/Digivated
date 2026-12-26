@@ -125,7 +125,7 @@ test('previously dropped events are allowlisted with safe parameters only', () =
 test('consent withdrawal stops current page and clears GA cookies', () => {
   const page = load('digivated.com', '/', { cookie: '_ga=abc; _ga_ABC=def; other=keep' });
   page.buttons['[data-consent-decline]'].click();
-  assert.equal(page.window['ga-disable-G-BRXWQ313J5'], true);
+  assert.equal(page.window['ga-disable-G-DSZW294H5S'], true);
   assert.ok(page.calls.some(call => call[0] === 'consent' && call[2].analytics_storage === 'denied'));
   assert.match(page.document.cookie, /_ga(_ABC)?=; Max-Age=0/);
   const before = page.calls.length;
