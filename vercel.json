@@ -154,6 +154,7 @@
     }
   ],
   "redirects": [
+    { "source": "/:path*", "has": [{ "type": "host", "value": "www.digivated.com" }], "destination": "https://digivated.com/:path*", "permanent": true },
     { "source": "/", "has": [{ "type": "query", "key": "s", "value": "1" }], "missing": [{ "type": "query", "key": "utm_campaign" }], "destination": "/?utm_source=simolabs&utm_medium=social&utm_campaign=1day_test_1", "permanent": false },
     { "source": "/", "has": [{ "type": "query", "key": "s", "value": "2" }], "missing": [{ "type": "query", "key": "utm_campaign" }], "destination": "/?utm_source=simolabs&utm_medium=social&utm_campaign=1day_test_2", "permanent": false },
     { "source": "/", "has": [{ "type": "query", "key": "s", "value": "3" }], "missing": [{ "type": "query", "key": "utm_campaign" }], "destination": "/?utm_source=simolabs&utm_medium=social&utm_campaign=1day_test_3", "permanent": false },

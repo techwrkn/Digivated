@@ -151,3 +151,12 @@ test('the sitemap index keeps news separate from the core pages', () => {
   assert.match(xml, /sitemap-core\.xml/);
   assert.match(xml, /sitemap-news\.xml/);
 });
+
+test('www host permanently redirects to the apex domain', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const config = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
+  const rule = config.redirects.find(r => r.has?.some(h => h.type === 'host' && h.value === 'www.digivated.com'));
+  assert.ok(rule);
+  assert.equal(rule.permanent, true);
+  assert.equal(rule.destination, 'https://digivated.com/:path*');
+});
