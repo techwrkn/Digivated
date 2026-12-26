@@ -30,7 +30,6 @@
 .wall-badges a { display: inline-flex; flex: none; align-items: center; justify-content: center; line-height: 1; border-radius: 9px }
 .wall-badges img { display: block; object-fit: contain }
 .wall-badges a:hover { transform: translateY(-2px) }
-.wall-badges [data-launchai-badge] { height: 40px; padding: 0 14px; gap: 7px; background: #171925; color: white; font-size: 17px; letter-spacing: -.04em; font-weight: 700 }
 @media(prefers-reduced-motion:no-preference) {
   .has-loop .featured-heading button { display: flex }
   .has-loop:where(:not(:has(.wall-badges a:focus-visible))) .featured-window {

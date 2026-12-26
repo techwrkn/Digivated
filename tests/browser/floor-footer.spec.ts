@@ -13,9 +13,9 @@ test('badge strip moves, pauses and exposes one set of links to the keyboard', a
   const strip = page.locator('.featured-on');
   const track = strip.locator('.wall-badges').first();
   await strip.scrollIntoViewIfNeeded();
-  await expect(strip.getByRole('link')).toHaveCount(4);
+  await expect(strip.getByRole('link')).toHaveCount(3);
   expect(await track.locator('a').evaluateAll(links => links.map(link => (link as HTMLAnchorElement).hostname))).toEqual([
-    'launchnest.io', 'launchai.tools', 'twelve.tools', 'fazier.com',
+    'launchnest.io', 'twelve.tools', 'fazier.com',
   ]);
   const nest = strip.getByRole('link', { name: 'Digivated on LaunchNest' });
   await expect(nest).toHaveAttribute('href', 'https://launchnest.io/p/digivated');
