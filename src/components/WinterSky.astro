@@ -1,0 +1,27 @@
+---
+const trees = Array.from({ length: 58 }, (_, i) => {
+  const x = i * 9 - 4;
+  const y = 138 + 18 * Math.sin(x / 122);
+  const scale = .28 + (i * 17 % 23) / 38;
+  return `translate(${x} ${y.toFixed(1)}) scale(${scale.toFixed(2)})`;
+});
+---
+<div class="winter-sky" aria-hidden="true">
+  <svg viewBox="0 0 500 180" preserveAspectRatio="none">
+    <defs>
+      <path id="snow-pine" d="M0 0V-6L-10-5L-4-17L-8-15L-3-26L-6-24L0-42L6-24L3-26L8-15L4-17L10-5L2-6V0Z"/>
+    </defs>
+    <path fill="#adc9ea" d="M0 38L26 55L70 12L131 78L170 51L218 94L306 47L339 67L400 21L420 36L467 0L500 29V180H0Z"/>
+    <path fill="#edf7ff" d="M26 55L70 12L110 55L83 40L78 46L69 34L55 52L53 43ZM360 52L400 21L420 36L467 0L500 29L473 17L465 25L459 17L426 50L399 36L383 53L384 42Z"/>
+    <path fill="#84abdb" d="M0 66L18 48L114 106L191 79L265 115L374 60L412 83L500 35V180H0Z"/>
+    <path fill="#deefff" d="M0 86Q110 132 230 117T500 81V180H0Z"/>
+    <g fill="#6994c7">{trees.map(transform => <use href="#snow-pine" transform={transform}/>)}</g>
+    <path fill="#f6fbff" d="M0 126Q170 178 340 136T500 110V180H0Z"/>
+    <path fill="#c3dcf7" d="M0 150Q107 120 234 160T500 144V180H0Z"/>
+    <g fill="#406ea7">
+      {['10 161','30 158','58 164','423 174','450 164','480 155','495 153'].map((xy,i) => <use href="#snow-pine" transform={`translate(${xy}) scale(${1 + (i%3)*.6})`}/>)}
+    </g>
+    <path fill="#eaf6ff" d="M0 155Q42 145 143 167T500 144V180H0Z"/>
+  </svg>
+  <i></i><i></i>
+</div>

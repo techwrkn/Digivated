@@ -166,18 +166,19 @@ function climb(rank, label) {
     if (!climbers.has(item.slug)) {
       const mark = el('a', { class: 'wall-climber', href: '/p/' + encodeURIComponent(item.slug) },
         el('span', { class: 'wall-climber-hop', 'aria-hidden': 'true' }, icon(item.name, item.logo_url)),
-        el('span', { class: 'wall-climber-name', 'aria-hidden': 'true' }, ...letters(item.name)));
+        el('span', { class: 'wall-climber-name', 'aria-hidden': 'true' }, ...letters(item.name)),
+        el('span', { class: 'preview-points', 'aria-hidden': 'true' }));
       climbers.set(item.slug, mark);
       field.append(mark);
       void arrive(mark, 300 + index * 90);
     }
     const passed = index >= above, mark = climbers.get(item.slug);
+    mark.querySelector('.preview-points').textContent = number(item.total_points) + ' pts';
     mark.classList.toggle('is-lead', index === 0 && !passed);
     mark.setAttribute('aria-label', item.name + ', #' + (index + 1) + ' on The Floor');
     mark.style.setProperty('--s', String(4 - index - (passed ? 1 : 0)));
     mark.style.setProperty('--below', passed ? '1' : '0');
   });
-  crowd(leaders.slice(4));
   if (first) {
     void stage.offsetHeight; // Everything takes its place unseen before the first fade and the liftoff.
     stage.classList.replace('is-setting', 'is-live');
@@ -195,19 +196,6 @@ async function liftoff(you) {
 function letters(name) {
   if (!/^[\u0020-\u024f]+$/.test(name)) return [name];
   return [...name].map((letter, index) => el('i', { style: '--i:' + index }, letter));
-}
-/** The products further down look out of the windows of the Ds on the ground. */
-function crowd(items) {
-  document.querySelectorAll('[data-ds]>span').forEach((d, index) => {
-    const item = items[index], key = item ? item.slug : '';
-    if (d.dataset.slug === key) return;
-    d.dataset.slug = key;
-    d.querySelector('.wall-icon')?.remove();
-    if (!item) return;
-    const mark = icon(item.name, item.logo_url);
-    d.prepend(mark);
-    void arrive(mark, 500 + index * 60);
-  });
 }
 /** A product appears once its picture is ready, so nobody sees an empty square. */
 async function arrive(mark, delay) {

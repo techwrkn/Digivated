@@ -69,34 +69,6 @@
 .floor-intro .wall-presets { margin: 0; gap: 2px 12px }
 .floor-intro .wall-calc { gap: 4px 8px }
 .floor-intro .wall-presets button { font-size: 13px }
-.floor-intro + .wall-stage {
-  container-type: inline-size;
-  --slot: 20%;
-  --pad: 0;
-  --d: 64px;
-  --level: 42px;
-  --here: 122px;
-  --top: 66px;
-  --ground: 85px;
-  padding: 0;
-  height: calc(var(--top) + 4 * var(--level) + var(--here) + var(--ground));
-  border-radius: 24px;
-  border: 1px solid var(--wall-line);
-  box-shadow: 0 18px 40px -20px #23487233, var(--wall-shadow);
-  background: linear-gradient(165deg,var(--wall-card) 38%,var(--wall-tint));
-}
-.floor-intro + .wall-stage::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(var(--wall-focus-line) 1px, transparent 1.2px) 0 0 / 18px 18px;
-  mask-image: linear-gradient(45deg, black, transparent 53%);
-  opacity: .56;
-}
-.floor-intro + .wall-stage .wall-climb { --read: calc(20% + 22px); inset: 0; height: auto }
-.floor-intro + .wall-stage .wall-ds > span { --skip: 1; bottom: -12px }
-.floor-intro + .wall-stage .wall-ds > span:nth-child(n+5) { display: none }
-.floor-intro + .wall-stage .wall-land .rankmark { --rankmark: 62px }
 .floor-intro ~ .wall-totals { grid-column: 1/-1; background: var(--wall-card); border: 1px solid var(--wall-line); border-radius: 16px }
 .wall-hero:has(.floor-intro) ~ .wall-column {
   margin-top: 44px!important;
@@ -114,44 +86,148 @@
 @media(max-width: 900px) {
   .wall-hero:has(.floor-intro) { grid-template-columns: minmax(0,1fr); gap: 24px }
   .floor-intro h1 { font-size: clamp(26px,9.4cqi,52px) }
-  .floor-intro + .wall-stage { --level: 34px; --here: 96px; --top: 58px; --d: min(14vw,58px); --ground: calc(var(--d)*.8 + 34px) }
-  .floor-intro + .wall-stage .wall-land .rankmark { --rankmark: 48px }
-  .floor-intro + .wall-stage .wall-climb { --read: calc(20% + 8px) }
   .wall-hero:has(.floor-intro) ~ .wall-column .wall-row { padding: 14px 12px }
 }
 
 .floor-intro .letters-word[data-swap] { display: inline-block; vertical-align: baseline }
-.floor-preview-title {
-  position: absolute;
-  inset: 0 0 auto;
-  padding: 17px 24px;
-  font-size: 14px;
-  font-weight: 620;
-  letter-spacing: -.02em;
-  border-bottom: 1px solid var(--wall-line);
-}
-.floor-intro + .wall-stage::after {
-  content: '';
-  position: absolute;
-  inset: 54px 0 0;
-  pointer-events: none;
-  background: radial-gradient(ellipse 1.5px 9px at 7% 25%, var(--wall-flame), transparent),
-              radial-gradient(ellipse 1px 6px at 15% 60%, var(--wall-flame), transparent),
-              radial-gradient(ellipse 1px 8px at 92% 40%, var(--wall-flame), transparent);
-  opacity: 0;
-}
-@media(prefers-reduced-motion:no-preference) {
-  .floor-intro + .wall-stage.is-live::after { animation: floor-drift 6s ease-in-out infinite }
-  @keyframes floor-drift {
-    from { transform: translateY(28%) }
-    42% { opacity: .56 }
-    85%, to { transform: translateY(-12%); opacity: 0 }
-  }
-}
-@media(max-width:900px) {
-  .floor-preview-title { padding: 14px 18px }
-}
 @media(min-width:1101px) and (max-width:1240px) {
   .wall-body:has(.floor-intro) .wall-head { gap: 6px }
   .wall-body:has(.floor-intro) .wall-account .duo:is(.wall-if-in,.wall-if-out) { display: none }
+}
+
+/* A quiet launch window. The rank ladder and the rocket share the same step size. */
+.floor-intro + .wall-stage {
+  container-type: inline-size;
+  --slot: 24%;
+  --pad: 0;
+  --d: clamp(42px, 5.3vw, 62px);
+  --level: 46px;
+  --here: 98px;
+  --top: 59px;
+  --ground: calc(var(--d)*.8 + 34px);
+  padding: 0;
+  height: calc(var(--top) + 4 * var(--level) + var(--here) + var(--ground));
+  border-radius: 24px;
+  box-shadow: inset 0 0 0 1px #547ab41a, 0 12px 32px -22px #224a824d;
+  background: linear-gradient(165deg,#c4defb,#f4faff 72%);
+}
+[data-theme=dark] .floor-intro + .wall-stage { background: linear-gradient(160deg,#14213e,#285785) }
+.winter-sky, .winter-sky svg { position: absolute; inset: 0; pointer-events: none }
+.winter-sky { overflow: clip }
+.winter-sky svg { top: auto; width: 100%; height: 32% }
+[data-theme=dark] .winter-sky svg { opacity: .48 }
+.winter-sky i {
+  position: absolute;
+  inset: -100% -12% 0;
+  background-image: radial-gradient(circle at 15% 24%, white 1.6px, transparent 2px),
+    radial-gradient(circle at 72% 83%, white 1px, transparent 1.5px),
+    radial-gradient(circle at 90% 42%, white 1.3px, transparent 1.8px);
+  background-size: 105px 25%;
+}
+.winter-sky i + i { background-size: 166px 33.333333%; opacity: .74 }
+@media (prefers-reduced-motion:no-preference) {
+  .winter-sky i { animation: snowfall 13s linear infinite }
+  .winter-sky i + i { animation-duration: 8s; animation-name: snowfall-near }
+  @keyframes snowfall { 50% { transform: translate(3%,12.5%) } to { transform: translateY(25%) } }
+  @keyframes snowfall-near { 50% { transform: translate(-5%,16.6667%) } to { transform: translateY(33.333333%) } }
+}
+.floor-preview-title {
+  position: relative;
+  margin: 19px 6%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 680;
+  letter-spacing: -.03em;
+  font-size: 18px;
+}
+.floor-preview-title span { font-size: 13px; letter-spacing: 0; font-weight: 500; color: var(--wall-ink-2) }
+.floor-intro + .wall-stage .wall-climb {
+  --read: 24%;
+  inset: 0;
+  height: auto;
+  margin-inline: 1%;
+  .wall-level {
+    right: 4%;
+    background: color-mix(in srgb,var(--wall-card) 88%,transparent);
+    border-radius: 12px;
+    padding-left: 12px;
+    border-block: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  .wall-climber { left: calc(var(--read) + 42px); right: 7%; gap: 8px }
+  .wall-climber-name { padding-right: 0; mask-image: none }
+  .preview-points { margin-left: auto; flex: none; font-size: 12px; color: var(--wall-muted); font-variant-numeric: tabular-nums }
+  .wall-land {
+    right: 4%;
+    top: 3px;
+    height: calc(var(--here) - 6px);
+    padding: 0 16px;
+    background: var(--wall-card);
+    border: 1px solid var(--wall-focus-line);
+    border-radius: 14px;
+    box-shadow: 0 6px 18px -8px #2b548d66;
+  }
+  .wall-land p { font-size: 13px }
+  .wall-land .rankmark { --rankmark: 44px; color: var(--wall-accent) }
+  .wall-land:has(.wall-land-name:not(:empty)) .rankmark { --rankmark: 34px }
+  .wall-flight-flame { flex: none; height: var(--d); filter: drop-shadow(0 5px 6px #218af54d) }
+}
+.floor-intro .wall-launch-modes {
+  padding: 4px;
+  gap: 0;
+  border-radius: 12px;
+  background: var(--wall-soft-2);
+}
+.floor-intro .wall-launch-modes label span { height: 34px; padding: 0 12px; border-radius: 9px; font-size: 14px }
+.floor-intro .wall-launch-modes[data-glide]::before {
+  top: 0;
+  z-index: -1;
+  height: var(--gh);
+  transform: translate(var(--gx),var(--gy));
+  border-radius: 9px;
+  background: var(--wall-card);
+  box-shadow: 0 1px 4px #102b4720;
+}
+.floor-intro .wall-claim-top { gap: 10px 14px }
+.floor-intro .wall-claim-hint { font-size: 13px }
+.floor-intro .wall-launch-field { border-radius: 16px }
+.floor-intro .wall-claim-cta { border-radius: 11px }
+.floor-intro .wall-calc-amount input { width: 6ch; border: 0; background: transparent }
+.floor-intro .wall-calc {
+  flex: 1 1 100%;
+  gap: 0;
+  min-width: 0;
+}
+.floor-intro .wall-step { border-radius: 10px; background: var(--wall-soft-2) }
+.floor-intro .wall-calc-amount { padding-left: 6px }
+.floor-intro .wall-presets {
+  flex: 1 1 276px;
+  gap: 5px;
+  margin: 0 0 0 14px;
+}
+.floor-intro .wall-presets button {
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  padding: 5px 2px;
+  border-radius: 9px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+.floor-intro .wall-presets button b { display: block; font-size: 13px }
+.floor-intro .wall-presets button::after { display: none }
+.floor-intro .wall-presets button:hover { background: var(--wall-soft-2) }
+.floor-intro .wall-presets button[aria-pressed=true] { color: var(--wall-accent); background: var(--wall-tint) }
+.floor-intro .wall-presets button[aria-pressed=true] b { color: inherit }
+@media(max-width:600px) {
+  .floor-intro + .wall-stage { --level: 41px; --here: 90px; --top: 54px }
+  .floor-intro + .wall-stage .wall-climb {
+    .wall-climber { left: calc(var(--read) + 32px); gap: 5px; font-size: 13px }
+    .wall-level { padding-left: 7px; font-size: 12px }
+    .preview-points { font-size: 11px }
+    .wall-land { padding: 0 10px }
+  }
+  .floor-intro .wall-presets { flex-basis: 100%; margin: 10px 0 0 }
 }

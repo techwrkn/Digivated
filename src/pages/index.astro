@@ -2,7 +2,7 @@
 import FloorTotals from '../components/FloorTotals.astro';
 import Wall from '../layouts/Wall.astro';
 import Rocket from '../components/Rocket.astro';
-import { ROCKET } from '../lib/brand.mjs';
+import WinterSky from '../components/WinterSky.astro';
 import RankMark from '../components/RankMark.astro';
 import Letters from '../components/Letters.astro';
 import Cta from '../components/Cta.astro';
@@ -67,7 +67,8 @@ const ways = [
       </form>
     </div>
     <div class="wall-stage is-parked" data-stage data-land-tile>
-      <div class="floor-preview-title">Rank preview</div>
+      <WinterSky/>
+      <div class="floor-preview-title">The Floor <span>Launch preview</span></div>
       <div class="wall-climb" data-climb>
         {[0, 1, 2, 3, 4].map(step => <i class="wall-level" style={`--s:${step}`} aria-hidden="true"><b data-climb-rank></b></i>)}
         <div class="wall-climb-you" data-climb-you style="--s:0">
@@ -80,9 +81,6 @@ const ways = [
             <strong class="wall-sr" data-land aria-live="polite">#1</strong>
           </div>
         </div>
-      </div>
-      <div class="wall-ds" data-ds aria-hidden="true">
-        {Array.from({ length: 9 }, (_, n) => <span style={`--n:${n}`}><svg viewBox="0 0 100 97.7"><path d={ROCKET}/></svg></span>)}
       </div>
     </div>
 
