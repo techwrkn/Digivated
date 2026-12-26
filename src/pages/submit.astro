@@ -1,4 +1,5 @@
 ---
+import { DOMAIN_RATING } from '../data/domain-rating.mjs';
 import Wall from '../layouts/Wall.astro';
 import PageHead from '../components/PageHead.astro';
 import Rocket from '../components/Rocket.astro';
@@ -69,7 +70,7 @@ import EditListing from '../components/EditListing.astro';
       <fieldset class="wall-options">
         <legend>When should it go live?</legend>
         <label><input type="radio" name="launch" value="free" checked/><span><b>Free</b><small><span data-queue-date>On the next open day.</span> Stays up for 30 days.</small></span><strong>$0</strong></label>
-        <label><input type="radio" name="launch" value="instant"/><span><b>Today</b><small>10 permanent points, a dofollow link, no expiry.</small></span><strong>$1</strong></label>
+        <label><input type="radio" name="launch" value="instant"/><span><b>Today</b><small>10 permanent points, a dofollow link from Digivated (DR {DOMAIN_RATING}), no expiry.</small></span><strong>$1</strong></label>
       </fieldset>
       <p class="wall-plan" data-climb-plan hidden style="margin:0"></p>
       <div class="wall-form-actions"><Cta class="wall-submit-cta" type="submit">Join the free queue</Cta><p class="wall-kept" data-draft-kept hidden>Kept on this device. <button type="button" class="wall-text-btn" data-draft-clear>Start over</button></p></div>

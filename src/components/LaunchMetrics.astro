@@ -1,0 +1,63 @@
+---
+import { v2db, v2dbConfig } from '../../server/v2-store.mjs';
+import { DOMAIN_RATING } from '../data/domain-rating.mjs';
+
+// The public board counts active listings. Count all recorded launches at
+// build time, including past launches. Only the aggregate goes into HTML.
+async function launches() {
+  if (!v2dbConfig()) return null;
+  const {count} = await v2db().from('listings').select('id', { head: true, count: 'exact' })
+    .not('launched_at', 'is', null).abortSignal(AbortSignal.timeout(4000));
+  return count;
+}
+async function visits() {
+  const response = await fetch('https://digivated.com/api/site-activity', { signal: AbortSignal.timeout(4000) });
+  return response.ok ? (await response.json()).visits : null;
+}
+// The preview cannot register visits. Fall back to the last verified counts.
+const [total, traffic] = await Promise.all([launches().catch(() => null), visits().catch(() => null)]);
+const values = [
+  ['Site visits', Number.isSafeInteger(traffic) ? traffic : 25109, 'M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0'],
+  ['Domain Rating', DOMAIN_RATING, 'M12 2L21 6V11Q21 18 12 22Q3 18 3 11V6ZM8 12L11 15L16 9'],
+  ['Total launches', total ?? 70, 'M9 15L6 12Q11 3 21 3Q21 13 12 18ZM7 11L3 10L6 7L10 7M13 17L14 21L17 18L17 14M7 17L3 21M15 9h.1'],
+] as const;
+---
+<dl class="launch-metrics" aria-label="Digivated statistics">
+  {values.map(([label,value,path]) => <div>
+    <dt><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d={path}/></svg>{label}</dt>
+    <dd data-site-visits={label === 'Site visits' ? '' : undefined}>{value.toLocaleString('en-US')}</dd>
+  </div>)}
+</dl>
+<style>
+  :global(.wall-main) .launch-metrics {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-block: 32px 0;
+    width: 100%;
+    padding: 26px var(--gutter);
+    border-block: 1px solid var(--wall-line);
+    background: var(--wall-soft);
+  }
+  .launch-metrics div {
+    display: grid;
+    align-content: center;
+    position: relative;
+    flex: 0 1 202px;
+    padding: 14px 12px 14px 66px;
+    border: 1px solid var(--wall-line);
+    background: var(--wall-card);
+    border-radius: 15px;
+    box-shadow: 0 3px 9px -6px #1a38632b;
+  }
+  dt { font-size: 13px; font-weight: 500; color: var(--wall-muted) }
+  dd { grid-row: 1; margin: 0; font-size: 23px; letter-spacing: -.04em; font-weight: 680; font-variant-numeric: tabular-nums }
+  svg { position: absolute; top: 50%; left: 16px; transform: translateY(-50%); box-sizing: content-box; padding: 9px; color: var(--wall-accent); background: var(--wall-tint); border-radius: 12px }
+  @media(max-width:650px) {
+    :global(.wall-main) .launch-metrics { padding: 16px 10px; gap: 6px; margin-top: 20px }
+    .launch-metrics div { text-align: center; padding: 12px 0; border-radius: 12px }
+    svg { display: none }
+    dt { font-size: clamp(10px, 2.8vw, 13px) }
+    dd { font-size: 19px }
+  }
+</style>

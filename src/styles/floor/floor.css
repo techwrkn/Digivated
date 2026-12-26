@@ -303,9 +303,8 @@ a.wall-take{display:inline-flex;align-items:center}
   .wall-sponsor-slot:not(:only-child){width:86%}
   .wall-sponsor-open{width:100%}
   .wall-row{grid-template-columns:44px minmax(0,1fr) auto;gap:0 12px;padding-block:14px}
-  .wall-row .wall-rank{position:absolute;left:14px;top:50px;z-index:1;min-width:0;height:22px;padding:0 9px 0 6px;font-size:11.5px;box-shadow:0 0 0 2px var(--wall-bg)}
-  .wall-row:hover .wall-rank{box-shadow:0 0 0 2px var(--wall-soft-0)}
-  .wall-row>.wall-icon{width:44px;height:44px;align-self:start;margin-bottom:12px}
+  .wall-row>.wall-rank{grid-column:1;grid-row:1;align-self:start;justify-self:center;margin-top:52px;min-width:0;height:21px;padding:0 6px;font-size:11.5px}
+  .wall-row>.wall-icon{grid-column:1;grid-row:1;width:44px;height:44px;align-self:start}
   .wall-row{align-items:start}
   .wall-tagline{-webkit-line-clamp:2}
   .wall-fuel{grid-column:2/-1}.wall-fuel p{column-gap:11px}

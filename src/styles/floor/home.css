@@ -51,7 +51,13 @@
 .floor-intro .wall-claim-top { justify-content: center }
 .floor-intro .wall-claim-foot-row { justify-content: center; gap: 8px; text-align: center }
 .floor-intro .wall-launch-field { background: var(--wall-card); box-shadow: 0 4px 16px -8px #163c8733 }
-.floor-intro ~ .wall-totals { width: min(100%,740px); border: 0; background: transparent }
+.wall-board .wall-totals { border: 0; background: transparent; margin-top: 8px }
+.wall-board .wall-categories { margin-top: 0 }
+.wall-board .wall-rank { border-radius: 8px; padding-inline: 7px; font-weight: 620 }
+.wall-board .wall-rank.is-lead { background: var(--wall-tint); color: var(--wall-accent) }
+.wall-board .wall-rank.is-podium { background: var(--wall-soft-2); color: var(--wall-ink) }
+.wall-main .wall-sponsors { margin-top: 28px!important }
+.wall-main:has(.floor-intro) { --page: 1120px }
 .floor-intro .wall-launch-modes {
   padding: 4px;
   gap: 0;

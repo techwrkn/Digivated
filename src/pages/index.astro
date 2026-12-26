@@ -1,4 +1,6 @@
 ---
+import { DOMAIN_RATING } from '../data/domain-rating.mjs';
+import LaunchMetrics from '../components/LaunchMetrics.astro';
 import FloorTotals from '../components/FloorTotals.astro';
 import Wall from '../layouts/Wall.astro';
 
@@ -43,7 +45,7 @@ const ways = [
             <label><input type="radio" name="launch" value="instant" checked/><span>Live today</span></label>
             <label><input type="radio" name="launch" value="free"/><span><b class="wall-c-free">Free</b> <i data-free-label>queue</i></span></label>
           </fieldset>
-          <p class="wall-claim-hint" data-launch-summary>10 permanent points and a dofollow link.</p>
+          <p class="wall-claim-hint" data-launch-summary>10 permanent points and a dofollow link from Digivated (DR {DOMAIN_RATING}).</p>
         </div>
         <div class="launch-pass" role="status" aria-atomic="true">
           <div><small>Next launch (UTC)</small><strong data-pass-date>Checking…</strong></div>
@@ -98,13 +100,14 @@ const ways = [
       </div>
     </div>
 
-    <FloorTotals />
   </section>
 
   <section class="wall-sponsors" aria-label="Sponsors">
     <div class="wall-sponsor-grid" data-sponsors></div>
     <button class="wall-sponsor-open" type="button" data-sponsor><span aria-hidden="true">+</span><b>Your product here</b><small data-sponsor-left>Sponsor spot, $3 a week</small></button>
   </section>
+
+  <LaunchMetrics/>
 
   <div class="wall-column">
     <section class="wall-board" id="leaderboard" aria-labelledby="leaderboard-title">
@@ -115,6 +118,7 @@ const ways = [
           <button type="button" data-mode="today" aria-pressed="false"><span class="wall-live-dot" aria-hidden="true"></span>Today</button>
         </div>
       </header>
+      <FloorTotals/>
       <div class="wall-categories" role="group" aria-label="Filter by category">
         {filters.map(([value, label]) => <button type="button" data-category={value} aria-pressed={value === '' ? 'true' : 'false'}>{label}</button>)}
       </div>

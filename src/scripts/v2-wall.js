@@ -1,3 +1,4 @@
+import { DOMAIN_RATING } from '../data/domain-rating.mjs';
 import { accountData, ago, api, bar, breakdown, BUCKETS, busy, buy, domain, el, icon, metricLabel, money, number, price, webUrl } from './v2-common.js';
 import { setRank } from './rank-mark.js';
 import { burst } from './burst.js';
@@ -122,7 +123,7 @@ function renderCalculator() {
   const foot = get('[data-claim-foot]');
   if (instant()) {
     roll(cta, 'Launch for ' + price(paid));
-    summary.textContent = number(points) + ' permanent points and a dofollow link.';
+    summary.textContent = number(points) + ' permanent points and a dofollow link from Digivated (DR ' + DOMAIN_RATING + ').';
     foot.replaceChildren(boost
       ? '$1 launch plus ' + number(boost) + ' points for ' + price(boost * 10) + '. '
       : '',

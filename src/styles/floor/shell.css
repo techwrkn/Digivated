@@ -181,7 +181,7 @@
 
 /* Shared public shell */
 :is(.wall-body,.wall-editorial) {
-  --side: 214px;
+  --side: 0px;
   --wall-mono: var(--wall-sans);
   --wall-action: #285cef;
   --wall-action-hover: #1948d5;
@@ -190,19 +190,36 @@
 html:not([data-theme=dark]) :is(.wall-body,.wall-editorial) {
   --wall-accent: #2258dc;
   --wall-ink: #131928;
-  --wall-bg: #f8f9fc;
+  --wall-bg: #fcfcfd;
   --wall-canvas: #fff;
   --wall-tint: #eaf1ff;
   --wall-line: #e3e7ee;
 }
 :is(.wall-body,.wall-editorial) .wall-main { margin: 0; border-radius: 0 }
 :is(.wall-body,.wall-editorial) :is(.wall-btn.wall-primary,.wall-submit-link) { border-radius: 12px }
-.wall-top { border-right: 1px solid var(--wall-line) }
 .wall-main-nav a[aria-current=page] { color: var(--wall-accent); background: var(--wall-tint); box-shadow: none }
 .wall-nav-mark { display: none }
-@media(min-width:1101px) {
-  .wall-head { padding: 26px 16px 18px; gap: 8px }
-  .wall-head>.wall-logo { margin: 0 0 22px 6px }
-  .wall-main-nav { gap: 5px }
-  .wall-main-nav a { height: 42px; font-weight: 540 }
+.wall-top { border: 0; border-bottom: 1px solid var(--wall-line); background: var(--wall-card) }
+@media (min-width:1101px) {
+  :is(.wall-body,.wall-editorial) {
+    .wall-top { position: relative; inset: 0 0 auto; width: 100%; overflow: visible }
+    .wall-head {
+      max-width: min(1120px, 100% - 64px);
+      margin: auto;
+      padding: 0;
+      height: 76px;
+      flex-direction: row;
+      align-items: center;
+      gap: 14px;
+    }
+    .wall-head > .wall-logo { margin: 0 auto 0 0; align-self: center }
+    .wall-main-nav, .wall-account { display: flex; margin: 0; padding: 0; border: 0 }
+    .wall-main-nav a { margin: 0; padding: 0 9px }
+    .wall-main-nav a::before, .wall-nav-mark, .wall-main-nav .duo, .wall-ask small { display: none }
+    .wall-head > .wall-ask { width: auto; margin: 0 0 0 auto; padding: 7px 10px; gap: 6px; border-radius: 10px }
+    .wall-ask .d-eyes { width: 20px }
+    .wall-submit-link { order: 4; width: auto; margin: 0; height: 40px; gap: 10px }
+    .wall-account > * { padding-inline: 6px }
+    .wall-board { scroll-margin-top: 100px }
+  }
 }
