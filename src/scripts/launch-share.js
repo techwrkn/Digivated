@@ -1,3 +1,4 @@
+import { launchSummary } from '../lib/launch-summary.mjs';
 import { el } from './v2-common.js';
 import '../styles/launch-share.css';
 
@@ -5,10 +6,10 @@ export function shareLaunch(item, owner = true) {
   if (document.querySelector('.launch-share')) return;
   const url = 'https://digivated.com/p/' + item.slug;
   const image = url + '?card=launch';
-  const line = (item.tagline || item.description || '').replace(/\s+/g,' ').trim();
+  const line = launchSummary(item);
   const copy = owner ? 'I just launched '+item.name+' on Digivated!' : 'Check out '+item.name+' on Digivated.';
   const text = el('textarea',{rows:3, maxlength:240, 'aria-label':'Edit your post'});
-  text.value = copy + (line ? '\n'+(line.length>115 ? line.slice(0,114).replace(/\s+\S*$/,'')+'…' : line) : '');
+  text.value = copy + (line ? '\n'+line : '');
   const note = el('div',{role:'status'});
   const button = (label,onclick) => el('button',{type:'button',class:'wall-btn',onclick},label);
   const close = button('Close',()=>dialog.close());

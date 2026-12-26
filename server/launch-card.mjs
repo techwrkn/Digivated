@@ -1,3 +1,4 @@
+import { launchSummary } from '../src/lib/launch-summary.mjs';
 import sharp from 'sharp';
 import { fileURLToPath } from 'node:url';
 import { ROCKET, BLUE, FLAME } from '../src/lib/brand.mjs';
@@ -27,7 +28,7 @@ async function typeset(value, size, width, height, color, weight) {
 
 async function logoImage(source, storage) {
   const url = new URL(source,'https://digivated.com');
-  const local = url.origin==='https://digivated.com' && url.pathname==='/api/projects' && url.searchParams.has('image');
+  const local = url.origin==='https://digivated.com' && ((url.pathname==='/api/projects' && url.searchParams.has('image')) || url.pathname.startsWith('/media/project-logos/'));
   if (!local && !(url.origin===storage && url.pathname.startsWith('/storage/v1/object/public/wall-logos/'))) throw Error('Unsupported logo');
   const response = await fetch(url,{redirect:'error',signal:AbortSignal.timeout(4500)});
   if (!response.ok) throw Error('Logo unavailable');
@@ -43,8 +44,7 @@ async function logoImage(source, storage) {
 }
 
 export async function launchCard(product, storage) {
-  const summary = (product.tagline || product.description || 'Discover this project on Digivated').trim().replace(/\s+/g,' ');
-  const brief = summary.length>106 ? summary.slice(0,105).replace(/\s+\S*$/,'')+'…' : summary;
+  const brief = launchSummary(product) || 'Discover this project on Digivated';
   const [logo,title,description,signature] = await Promise.all([
     logoImage(product.logo_url,storage),
     typeset(product.name.trim(),108,690,194,'#ffffff',800),
