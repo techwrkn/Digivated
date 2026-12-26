@@ -4,36 +4,25 @@
   margin-top: 0!important;
   width: 100%!important;
   border: 0;
-  border-radius: 0;
-  padding: 58px var(--gutter) 0;
+  border-radius: inherit;
+  padding: 42px var(--gutter) 0;
   gap: 22px;
   justify-items: center;
 }
-.winter-sky { position: absolute; inset: 0 0 auto; height: clamp(130px,18vw,240px); overflow: clip; pointer-events: none; z-index: -1 }
-.winter-sky svg { width: 100%; height: 100% }
-[data-theme=dark] .winter-sky svg { opacity: .54 }
-.winter-sky i {
-  position: absolute;
-  inset: -100% -12% 0;
-  background-image: radial-gradient(circle at 15% 24%, white 1.6px, transparent 2px),
-    radial-gradient(circle at 72% 83%, white 1px, transparent 1.5px),
-    radial-gradient(circle at 90% 42%, white 1.3px, transparent 1.8px);
-  background-size: 105px 25%;
+.snow-toggle {
+  position: absolute; z-index: 4; top: 16px; right: 16px; cursor: pointer;
+  display: grid; place-content: center; border: 0; border-radius: 50%; width: 38px; height: 38px;
+  background: color-mix(in srgb,var(--wall-card) 70%,transparent); color: var(--wall-accent);
+  transition: transform .4s var(--ease), background .25s;
 }
-.winter-sky i + i { background-size: 166px 33.333333%; opacity: .74 }
-@media (prefers-reduced-motion:no-preference) {
-  .winter-sky i { animation: snowfall 13s linear infinite }
-  .winter-sky i + i { animation-duration: 8s; animation-name: snowfall-near }
-  @keyframes snowfall { 50% { transform: translate(3%,12.5%) } to { transform: translateY(25%) } }
-  @keyframes snowfall-near { 50% { transform: translate(-5%,16.6667%) } to { transform: translateY(33.333333%) } }
-}
-
+.snow-toggle[aria-pressed=false] { color: var(--wall-muted); background: transparent }
+.snow-toggle:hover { transform: rotate(30deg); background: var(--wall-card) }
 .floor-intro { width: min(100%, 920px); min-width: 0 }
 .floor-intro .wall-stage-say { width: 100%; padding: 0; text-align: center }
 .floor-jump {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 7px;
   font-size: 13px;
   font-weight: 580;
   background: var(--wall-card);
@@ -41,12 +30,14 @@
   border: 0;
   border-radius: 30px;
   margin-bottom: 16px;
+  box-shadow: 0 3px 14px -5px #326fc735;
   text-decoration: none;
 }
-.floor-intro h1 { font-size: clamp(32px,4.6cqi,48px); letter-spacing: -.055em; line-height: 1.09; font-weight: 690 }
-.floor-intro .letters { display: inline-block }
-.floor-intro .letters:last-child { color: var(--wall-accent); margin-inline-start: .2em }
-.floor-intro .wall-stage-say p { max-width: 53ch; margin: 14px auto 0; line-height: 1.6; font-size: 16px; text-wrap: balance }
+.floor-jump .duo { color: var(--wall-accent) }
+.floor-intro h1 { font-size: clamp(38px, 5.6cqi, 62px); letter-spacing: -.06em; line-height: 1.04; font-weight: 690 }
+.floor-intro .letters { display: block }
+.floor-intro .letters:last-child { color: var(--wall-accent) }
+.floor-intro .wall-stage-say p { max-width: 54ch; margin: 16px auto 0; line-height: 1.55; font-size: 16px; text-wrap: balance; color: var(--wall-ink-2) }
 .floor-intro .wall-claim { width: min(100%,640px); margin: 24px auto 0; padding: 0; gap: 12px; background: transparent }
 .floor-intro .wall-claim-top { justify-content: center }
 .floor-intro .wall-claim-foot-row { justify-content: center; gap: 8px; text-align: center }
@@ -75,7 +66,7 @@
   box-shadow: 0 1px 4px #102b4720;
 }
 .floor-intro .wall-claim-top { gap: 10px 14px }
-.floor-intro .wall-claim-hint { font-size: 13px }
+.floor-intro .wall-claim-hint { font-size: 13px; text-align: center; text-wrap: balance; line-height: 1.5 }
 .floor-intro .wall-launch-field { border-radius: 16px }
 .floor-intro .wall-claim-cta { border-radius: 11px }
 .floor-intro .wall-calc-amount input { width: 6ch; border: 0; background: transparent }
@@ -108,6 +99,7 @@
 .floor-intro .wall-presets button[aria-pressed=true] b { color: inherit }
 @media(max-width:600px) {
   .wall-hero:has(.floor-intro) ~ .wall-column .wall-row { padding: 14px }
+  .floor-intro .wall-calc { justify-content: center }
   .floor-intro .wall-presets { flex-basis: 100%; margin: 10px 0 0 }
 }
 
@@ -147,8 +139,8 @@
   }
   .wall-level {
     border-radius: 16px;
-    background: var(--wall-card);
-    box-shadow: 0 5px 20px -9px #163c872b;
+    background: var(--wall-soft-0);
+    box-shadow: 0 4px 16px -8px #163c8728;
     padding: 11px 13px;
     align-items: flex-start;
     font-size: 12px;
@@ -187,7 +179,8 @@
   .floor-intro + .wall-stage .wall-flight { transition: translate .85s var(--ease) }
 }
 @media(max-width: 960px) {
-  .floor-intro h1 .letters { display: block; margin: 0 }
+  .wall-main > .wall-hero { padding-top: 30px }
+  .floor-intro .wall-stage-say p { font-size: 15px; max-width: min(48ch, 85%) }
   .floor-intro h1 { font-size: min(9.2cqi,44px) }
 }
 @container (max-width: 660px) {

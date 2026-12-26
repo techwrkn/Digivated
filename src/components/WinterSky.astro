@@ -1,26 +1,98 @@
 ---
-// A fixed, tiled screen of dots. The curves are generated once at build time.
-const bands = Array.from({length: 4}, (_, layer) => {
-  const points = Array.from({length:101}, (_, i) => {
-    const x = i * 10;
-    const distance = Math.abs(i - 50) / 50;
-    const y = 6 + distance ** 2 * (152 - layer * 34) + (12 + 22 * distance) * Math.sin(i * .17 + layer * .8) + 8 * Math.cos(i * .39);
-    return x + ',' + Math.round(y);
+// Layered ridgelines frame the headline. Reuse a small silhouette for the treeline.
+const trees = (count: number, width: number, base: number, height: number) =>
+  Array.from({length: count}, (_, i) => {
+    const x = i * width / count;
+    const y = base + 75 * (i / count) + 5 * Math.sin(i * .35);
+    const scale = height * (.5 + .45 * Math.cos(i * 7.98)) * (1 - x / width * .7);
+    return `translate(${Math.round(x)} ${Math.round(y)}) scale(${scale.toFixed(2)})`;
   });
-  return '0,0 ' + points.join(' ') + ' 1000,0';
-});
 ---
 <div class="winter-sky" aria-hidden="true">
-  <svg viewBox="0 0 1000 210" preserveAspectRatio="none">
+  <svg viewBox="0 0 1200 420" preserveAspectRatio="none" width="1200" height="420">
     <defs>
-      <pattern id="ice" width="7" height="7" patternUnits="userSpaceOnUse">
-        <circle cx="3.5" cy="3.5" r="2.6" fill="white"/>
-      </pattern>
-      <mask id="drift"><rect width="100%" height="100%" fill="url(#ice)"/></mask>
+      <linearGradient id="ridge" x2="0" y2="1">
+        <stop stop-color="var(--ridge)"/><stop offset="1" stop-color="var(--mist)"/>
+      </linearGradient>
+      <linearGradient id="snowcap" x2=".4" y2="1">
+        <stop stop-color="var(--cap)"/><stop offset=".9" stop-color="var(--mist)"/>
+      </linearGradient>
+      <linearGradient id="drift" x2="0" y2="1">
+        <stop stop-color="var(--drift)"/><stop offset="1" stop-color="var(--wall-bg)"/>
+      </linearGradient>
+      <path id="fir" d="M0-76 7-54 4-55 11-40 6-42 15-24 9-26 19-6 2-9 2 0H-2V-9L-18-6-10-25-15-23-7-42-11-40-4-55-7-54Z"/>
+      <g id="pines">
+        <g fill="var(--ridge)" opacity=".65">
+          {trees(52,316,298,.64).map(transform => <use href="#fir" transform={transform}/>)}
+        </g>
+        <path fill="var(--mist)" d="M0 283q115 9 380 95H0Z"/>
+        <g fill="var(--forest)">
+          {trees(28,230,324,1.23).map(transform => <use href="#fir" transform={transform}/>)}
+        </g>
+      </g>
     </defs>
-    <g mask="url(#drift)">
-      {bands.map((points,i) => <polygon points={points} fill={['#dceaff','#9acbff','#549bff','#2963ee'][i]}/>)}
+    <g fill="var(--cap)" opacity=".54">
+      <path d="M-10 82q36-9 62-6 25-22 58-8 44 0 55 10l77 6Z"/>
+      <path d="M820 123q52-6 76-8 31-17 58-6 29-2 42 8l52 7Z"/>
+      <path d="M1120 65q25-9 39-7 22-9 51-6v13Z"/>
     </g>
+    <g opacity=".52">
+      <path fill="url(#ridge)" d="M0 197 68 155 88 160 134 122 149 126 167 107 223 162 237 158 292 208 315 198 435 270 700 270 815 219 840 225 924 145 986 205 1044 137 1080 165 1145 100 1200 161V360H0Z"/>
+      <path fill="var(--cap)" d="m167 107-16 45 2-14-23 16 5-15-47 21 46-38 15 4Z M924 145l-9 27 8-9 8 25 8-8 22 17-12-27Z M1145 100l-7 25-11 4-8 26-5-12-35 24Z"/>
+    </g>
+    <path fill="url(#snowcap)" d="M0 155 38 173 80 131 93 134 104 120 163 181 188 171 240 225 310 263 418 335H0Z"/>
+    <path fill="url(#ridge)" d="m104 120 59 61 25-10 52 54 70 38 55 64H0V215l42-38 38-46-20 48 17-11-12 29 35-29-15 46 39-40Z"/>
+    <path fill="var(--cap)" opacity=".9" d="m104 120 22 53 30 39-17-35 23 11-19-28Z M188 171l12 40-15-12-29 43 16-45-18 11Z M0 155l41 19-41 62Z"/>
+    <path fill="var(--ridge)" opacity=".62" d="M0 197 40 177 0 262Z M126 173l41 103-27-36-2 8-34-19Z"/>
+    <path fill="url(#snowcap)" d="M770 340 890 250 944 234 978 202 996 205 1068 119 1091 137 1104 162 1132 177 1160 213 1200 179V380Z"/>
+    <path fill="url(#ridge)" d="m1068 119 23 18 13 25 28 15 28 36 40-34v160H920l76-82 46-40-7 21 41-61-13 6 13-27Z"/>
+    <path fill="var(--cap)" d="m1068 119-72 86 33-21-14 31 35-40 7 5Z M1091 137l10 46 23 25-10-25 22 11-18-25-14-7Z M978 202l-34 32 21-8-1 15 23-35Z"/>
+    <path fill="var(--ridge)" opacity=".6" d="m1068 119-12 37-16 14-18 47 36-38 6 8Z M978 202l11 18-32 45 48-40Z"/>
+    <g transform="translate(1068 119)">
+      <path stroke="var(--forest)" stroke-width="2.5" d="M0 1v-47"/>
+      <path class="summit-flag" fill="var(--flag)" d="M0-46c13-9 24 7 41-1l-8 11 8 10C25-18 13-34 0-25Z"/>
+    </g>
+    <path fill="url(#ridge)" opacity=".62" d="M0 193q56 8 136 54t239 76l380 22q237-21 336-89t109-44v175H0Z"/>
+    <use href="#pines"/>
+    <use href="#pines" transform="translate(1200 -9) scale(-1 1.05)"/>
+    <path fill="url(#drift)" d="M0 303c101 0 219 68 405 43l330 28c198-3 354-42 465-83v129H0Z"/>
+    <path fill="var(--wall-bg)" opacity=".55" d="M0 364q158-70 454-7l240 61H0Z M1200 349q-185-41-470 46l-1 25h471Z"/>
   </svg>
-  <i></i><i></i>
 </div>
+<style>
+  .winter-sky {
+    --ridge: #92b9ef; --cap: #fff; --mist: #e3f1ff; --forest: #668fd1; --drift: #f7fbff; --flag: #275dff;
+    position: absolute; inset: 0 0 auto; height: clamp(360px, 35vw, 448px);
+    background: linear-gradient(180deg,#cee5ff, #f4faff 53%, var(--wall-bg));
+    overflow: hidden; pointer-events: none; z-index: -1;
+  }
+  .winter-sky svg { width: 100%; height: 100%; display: block }
+  .winter-sky::after {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 49% 94% at 50% 68%,var(--wall-bg) 20%,color-mix(in srgb,var(--wall-bg) 87%,transparent) 53%,transparent 94%),
+      linear-gradient(transparent 53%, var(--wall-bg) 97%);
+  }
+  :global([data-theme=dark]) .winter-sky {
+    --ridge: #315590; --cap: #7399d2; --mist: #182b4d; --forest: #0c182a; --drift: #223859; --flag: #6fcaff;
+    background: linear-gradient(#112348, #233e69 50%,var(--wall-bg));
+  }
+  @media(max-width:760px) {
+    .winter-sky { height: 310px }
+    .winter-sky svg { position: absolute; height: 76%; bottom: 5% }
+    .winter-sky::after {
+      background: radial-gradient(ellipse 60% 86% at 50% 60%,var(--wall-bg) 34%,transparent 92%),
+        linear-gradient(transparent 50%,var(--wall-bg) 92%);
+    }
+  }
+  @media(max-width:550px) {
+    .winter-sky svg { width: 107%; left: -3.5%; height: 62%; bottom: 6% }
+    .winter-sky::after {
+      background: radial-gradient(ellipse 63% 90% at 50% 58%,var(--wall-bg) 38%,transparent 81%),
+        linear-gradient(transparent 55%,var(--wall-bg) 96%);
+    }
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .summit-flag { transform-origin: 0 -46px; animation: breeze 4s ease-in-out infinite }
+    @keyframes breeze { 50% { transform: skewY(6deg) scaleX(.9) } }
+  }
+</style>

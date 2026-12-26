@@ -1,0 +1,45 @@
+---
+interface Props { name: 'visits' | 'rating' | 'launches' }
+const { name } = Astro.props;
+const id = 'metric-' + name;
+---
+<svg class="metric-art" width="48" height="48" viewBox="0 0 56 56" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id={id} x1="0" x2=".74" y1="0" y2="1">
+      <stop stop-color="#88deff"/><stop offset=".48" stop-color="#3886ff"/><stop offset="1" stop-color="#2344dd"/>
+    </linearGradient>
+    <linearGradient id={id+'-light'} x2=".5" y2="1">
+      <stop stop-color="#f0faff"/><stop offset="1" stop-color="#83c2ff"/>
+    </linearGradient>
+  </defs>
+  {name === 'visits' && (
+    <g>
+      <g transform="rotate(-22 25 26)">
+        <circle cx="25" cy="26" r="20.5" fill={`url(#${id})`}/>
+        <g fill="none" stroke="#e4f7ff" stroke-width="1.9" opacity=".9">
+          <ellipse cx="25" cy="26" rx="9" ry="19.5"/>
+          <path d="M7.7 16q17.3 7.5 34.6 0M5 26h40M7.7 36q17.3-7.5 34.6 0"/>
+        </g>
+      </g>
+      <path d="m30 27 21 9-8.7 3 6.6 8.4-5.2 4.1-6.5-8.4-4.5 7Z" stroke="var(--wall-card)" stroke-linejoin="round" stroke-width="3.5" fill="#18368f" paint-order="stroke"/>
+    </g>
+  )}
+  {name === 'rating' && (
+    <g>
+      <path d="M28 3 49 11v13q0 17-21 28Q7 41 7 24V11Z" fill={`url(#${id}-light)`}/>
+      <path d="m28 8 17 6v10q0 14-17 23Q11 38 11 24V14Z" fill={`url(#${id})`}/>
+      <path d="M28 8v39q17-9 17-23V14Z" fill="#1729a6" opacity=".24"/>
+      <path d="m19.5 26 6 6 11-12" fill="none" stroke="white" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  )}
+  {name === 'launches' && (
+    <g stroke-linejoin="round">
+      <path d="m4 24 47-19-15 45-11-12-8 7-1-14Z" fill={`url(#${id})`} stroke="#3f88ff" stroke-width="2"/>
+      <path d="m15 30 35-24-28 27-5 12Z" fill={`url(#${id}-light)`}/>
+      <path d="m22 33-5 12 10-7Z" fill="#1533ac"/>
+      <path d="m22 33 29-28-15 45Z" fill={`url(#${id})`}/>
+      <path d="m22 33 29-28-23 30Z" fill="#c4ecff" opacity=".5"/>
+      <path d="M4 43l5-5m-1 12 3-3" stroke="#81b7ff" stroke-linecap="round" stroke-width="3"/>
+    </g>
+  )}
+</svg>

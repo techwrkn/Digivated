@@ -36,13 +36,6 @@
 .wall-theme .wall-to-light,[data-theme=dark] .wall-theme .wall-to-dark{display:none}[data-theme=dark] .wall-theme .wall-to-light{display:block}
 .wall-bell-count{position:absolute;top:3px;right:1px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--wall-flame);color:var(--wall-on-flame);font-size:10px;font-weight:650;line-height:16px;text-align:center;font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px var(--wall-canvas)}
 
-/* Pilot: the assistant sits in the menu on every page */
-.wall-ask{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:1px solid var(--wall-line-2);border-radius:14px;background:var(--wall-card);color:var(--wall-ink);font:inherit;text-align:left;cursor:pointer;transition:border-color .2s,transform .25s var(--ease),box-shadow .25s}
-.wall-ask:hover{border-color:var(--wall-focus-line);transform:translateY(-1px);box-shadow:var(--wall-shadow-lg)}
-.wall-ask .d-eyes{width:28px;flex:none}
-.wall-ask b{display:block;font-size:13.5px;font-weight:650;letter-spacing:-.01em}
-.wall-ask small{display:block;margin-top:1px;font-size:12px;color:var(--wall-muted);line-height:1.35}
-
 @media(min-width:1101px){
   :is(.wall-body,.wall-editorial){padding-left:var(--side)}
 
@@ -51,7 +44,7 @@
   .wall-head>.wall-logo{align-self:flex-start;margin:0 0 20px 10px}
   :is(.wall-body,.wall-editorial) .wall-submit-link{width:100%;height:46px;padding-left:16px;margin-bottom:16px}
   .wall-head>.wall-ask{margin-top:auto}
-  .wall-account{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:2px;margin-top:8px;padding-top:8px;border-top:1px solid var(--wall-line-2)}
+  .wall-account{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:2px;margin-top:8px;padding-top:8px}
   .wall-account .wall-wallet{grid-column:1/-1;grid-row:1;justify-content:flex-start}
   .wall-account .wall-signin{grid-column:1;grid-row:2;justify-content:flex-start}
   .wall-account .wall-bell{grid-column:2;grid-row:2}
@@ -60,7 +53,7 @@
   .wall-wallet [data-wallet-label]{display:flex;flex:1;gap:4px}
   .wall-menu-trigger,.wall-mobile-menu,.wall-dock{display:none}
 }
-@media(min-width:1101px) and (max-height:620px){.wall-head{padding-top:14px}.wall-head>.wall-logo{margin-bottom:12px}.wall-submit-link{margin-bottom:8px}.wall-ask small{display:none}}
+@media(min-width:1101px) and (max-height:620px){.wall-head{padding-top:14px}.wall-head>.wall-logo{margin-bottom:12px}.wall-submit-link{margin-bottom:8px}}
 
 @media(max-width:1100px){
   :is(.wall-body,.wall-editorial){--dock:calc(62px + env(safe-area-inset-bottom));padding-bottom:var(--dock)}
@@ -78,7 +71,7 @@
   .wall-mobile-menu>a,.wall-mobile-account>a:not(.wall-btn){display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:var(--r-control);text-decoration:none;color:var(--wall-ink);font-size:15px;font-weight:500}
   .wall-mobile-menu>a:not(:hover,[aria-current=page]) .duo{color:var(--wall-muted)}
   .wall-mobile-menu>a:hover,.wall-mobile-menu>a[aria-current=page]{background:var(--wall-soft);font-weight:600}
-  .wall-mobile-menu>.wall-ask{margin-top:8px;border-color:transparent;background:var(--wall-soft)}
+  .wall-mobile-menu>.wall-ask{margin-top:8px}
   .wall-mobile-account{margin-top:8px;padding-top:8px;border-top:1px solid var(--wall-line);display:flex;align-items:center;justify-content:space-between}
   /* The dock: the four places people go, and launching in the middle. */
   .wall-dock{position:fixed;z-index:29;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:var(--dock);padding:0 8px env(safe-area-inset-bottom);background:color-mix(in srgb,var(--wall-bg) 92%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-top:1px solid var(--wall-line)}
@@ -155,23 +148,10 @@
   .wall-body *,.wall-body *::before,.wall-body *::after,.wall-editorial :is(.wall-top,.wall-footer,.wall-dock,.wall-helper,.pilot) :is(*,*::before,*::after){animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
 }
 
-/* The uploaded liftoff wordmark keeps the static logo's layout and accessible name. */
-@media (prefers-reduced-motion:no-preference) {
-  .wall-head .wall-logo { position:relative }
-  .wall-head .wall-logo .logo { opacity:0 }
-  .wall-head .wall-logo::before {
-    content:"";
-    position:absolute;
-    pointer-events:none;
-    width:104%;
-    left:-2%;
-    top:50%;
-    transform:translateY(-52%);
-    aspect-ratio:448/288;
-    background:center/contain no-repeat url('/liftoff-light.webp');
-    mask-image:linear-gradient(transparent,black 22%,black 86%,transparent);
-  }
-  [data-theme=dark] .wall-head .wall-logo::before { background-image:url('/liftoff-dark.webp') }
+/* Keep the entire SVG wordmark visible throughout the launch motion. */
+@media(prefers-reduced-motion:no-preference) {
+  .wall-logo .logo-fire { animation: logo-thrust 3s ease-in-out infinite }
+  @keyframes logo-thrust { 50% { transform: scaleY(.66) } }
 }
 
 /* Shared public shell */
@@ -198,57 +178,17 @@ html:not([data-theme=dark]) :is(.wall-body,.wall-editorial) {
   html:not([data-theme=dark]) :is(.wall-body,.wall-editorial) { --wall-canvas: #eef0f4; --wall-bg: #fff }
   :is(.wall-body,.wall-editorial) .wall-main { margin: 10px 10px 0 0; border-radius: var(--r-tile) }
   .wall-top { background: var(--wall-canvas) }
-  .wall-main-nav { display: grid; gap: 12px; margin-bottom: 16px }
-  .nav-branch summary {
-    display: flex; align-items: center; gap: 10px; list-style: none;
-    border-radius: 10px; padding: 0 10px; height: 38px; cursor: pointer;
-    color: var(--wall-ink); font: 620 14px/1 var(--wall-sans);
-  }
-  .nav-branch summary::-webkit-details-marker { display: none }
-  .nav-branch summary:hover { background: var(--wall-soft) }
-  .nav-branch:has([aria-current]) summary .duo { color: var(--wall-accent) }
-  .branch-toggle { margin-left: auto; color: var(--wall-muted); transition: transform .2s var(--ease) }
-  .nav-branch:not([open]) .branch-toggle { transform: rotate(-90deg) }
-  .branch-links { display: grid; padding: 0 4px 0 41px }
-  .branch-links a { margin-block: 2px; padding: 0 10px; transition: background .16s }
-  .branch-links a[aria-current] { --effect: 1; background: var(--wall-card); box-shadow: var(--wall-shadow) }
-  .branch-label {
-    display: inline-flex; align-items: center; gap: 10px;
-    transform: translateX(calc(var(--effect, 0) * 3px));
-    color: color-mix(in srgb, var(--wall-accent) calc(var(--effect, 0) * 100%), var(--wall-muted));
-  }
-  .branch-links a:is(:focus-visible,:hover,[aria-current]) .branch-label { color: var(--wall-accent) }
-  .branch-path {
-    position: absolute; left: -22px; top: -2px; height: calc(100% + 4px);
-    stroke: color-mix(in srgb, var(--wall-muted) 26%, transparent); stroke-width: 1.8;
-    transform-origin: 1px center; transform: scaleX(calc(1 + var(--effect, 0) * .18));
-    pointer-events: none;
-  }
-  .branch-turn { stroke: color-mix(in srgb, var(--wall-accent) calc(var(--effect, 0) * 100%), color-mix(in srgb, var(--wall-muted) 26%, transparent)) }
-  .branch-links a:is(:hover,:focus-visible,[aria-current]) .branch-turn,
-  .branch-links a:has(~ [aria-current]) .branch-trunk { stroke: var(--wall-accent) }
-  @media (prefers-reduced-motion:no-preference) {
-    .nav-branch[open]:not(:has(:focus-visible)) .branch-path {
-      animation: draw-branch 295ms var(--ease) var(--branch-delay) both;
-    }
-    @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
-      .nav-branch::details-content {
-        interpolate-size: allow-keywords;
-        block-size: 0;
-        overflow: clip;
-        transition: block-size .3s var(--ease), content-visibility .3s allow-discrete;
-      }
-      .nav-branch[open]::details-content { block-size: auto }
-      .nav-branch:has(:focus-visible)::details-content { transition: none }
-    }
-  }
+  .wall-main-nav { display: grid; gap: 22px; margin-bottom: 20px }
+  .menu-group { display: grid; gap: 3px }
+  .menu-group > span { padding: 0 12px 5px; font-size: 12px; font-weight: 550; color: var(--wall-muted) }
+  .menu-group a { height: 42px; color: var(--wall-ink-2); border-radius: 12px }
+  .menu-group a .duo { color: var(--wall-muted) }
+  .menu-group a:is(:hover,:focus-visible,[aria-current]) .duo { color: var(--wall-accent) }
+  .menu-group a[aria-current] { color: var(--wall-accent); background: var(--wall-card); box-shadow: 0 3px 12px -5px #153e8226 }
 }
-@keyframes draw-branch { from { clip-path: inset(0 0 100% 0) } to { clip-path: inset(0) } }
 @media(min-width:1101px) and (max-height:800px) {
-  .wall-main-nav { gap: 4px; margin-bottom: 8px }
-  .wall-head > .wall-ask { padding: 8px 12px }
-  .wall-ask small { display: none }
-  .branch-links a { height: 34px }
+  .wall-main-nav { gap: 14px; margin-bottom: 12px }
+  .menu-group a { height: 36px }
 }
 
 .wall-socials { display: flex; gap: 10px; margin: 20px 0 }

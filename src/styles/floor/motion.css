@@ -37,7 +37,6 @@
   .wall-row:hover .wall-icon{transform:scale(1.06) rotate(-2deg)}
   .wall-row:hover .wall-rank{transform:translateX(3px)}
   .wall-main-nav a:hover .duo,.wall-mobile-menu a:hover .duo{animation:wall-nudge .45s var(--ease)}
-  .wall-ask:hover .d-eyes{animation:wall-nudge .45s var(--ease)}
 }
 @keyframes wall-nudge{35%{transform:translateY(-3px) rotate(-4deg)}70%{transform:translateY(1px)}}
 .wall-rows{transition:opacity .2s}

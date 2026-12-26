@@ -1,7 +1,7 @@
 ---
 import DuoIcon from './DuoIcon.astro';
 import Cta from './Cta.astro';
-import Rocket from './Rocket.astro';
+import PilotCard from './PilotCard.astro';
 import Pilot from './Pilot.astro';
 import Logo from './Logo.astro';
 
@@ -13,11 +13,11 @@ const links = [
   ['news', '/news', 'News', 'news'],
   ['tools', '/tools', 'Tools', 'tools'],
 ];
-const branches = [
-  { label: 'Explore', icon: 'branch', items: [
+const groups = [
+  { label: 'Explore', items: [
     links[0], links[1], ['directory', '/directory', 'Directory', 'directory'], links[2], links[3],
   ] },
-  { label: 'For makers', icon: 'toolbox', items: [
+  { label: 'For makers', items: [
     links[4], ['badges', '/badges', 'Site badges', 'rating'], ['pricing', '/pricing', 'Pricing', 'wallet'],
   ] },
 ];
@@ -29,29 +29,18 @@ const dock = key => links.find(link => link[0] === key);
     <a class="wall-logo" href="/" aria-label="Digivated home"><Logo width={124}/></a>
     <Cta class="wall-submit-link" href="/#claim">Take a spot</Cta>
     <nav aria-label="Main navigation" class="wall-main-nav">
-      {branches.map(({ label, icon, items }) => (
-        <details class="nav-branch" open>
-          <summary>
-            <DuoIcon name={icon} size={20}/>{label}
-            <svg class="branch-toggle" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-              <path d="m5 7 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </summary>
-          <div class="branch-links">
-            {items.map(([key, href, text, glyph], i) => (
-              <a href={href} style={`--branch-delay:${i * 35}ms`} aria-current={(section ? section === key : path === href) ? 'page' : undefined}>
-                <svg class="branch-path" viewBox="0 0 18 44" preserveAspectRatio="none" width="18" height="44" fill="none" aria-hidden="true">
-                  {i < items.length - 1 && <path class="branch-trunk" d="M1 0v44" vector-effect="non-scaling-stroke"/>}
-                  <path class="branch-turn" d="M1 0v14a8 8 0 0 0 8 8h9" vector-effect="non-scaling-stroke"/>
-                </svg>
-                <span class="branch-label"><DuoIcon name={glyph} size={19}/>{text}</span>
-              </a>
-            ))}
-          </div>
-        </details>
+      {groups.map(({ label, items }) => (
+        <div class="menu-group" role="group" aria-label={label}>
+          <span aria-hidden="true">{label}</span>
+          {items.map(([key, href, text, glyph]) => (
+            <a href={href} aria-current={(section ? section === key : path === href) ? 'page' : undefined}>
+              <DuoIcon name={glyph} size={20}/>{text}
+            </a>
+          ))}
+        </div>
       ))}
     </nav>
-    <button class="wall-ask" type="button" data-helper-open aria-haspopup="dialog"><Rocket/><span><b>Pilot</b><small>Your launch assistant</small></span></button>
+    <PilotCard/>
     <div class="wall-account">
       <button class="wall-theme" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode">
         <DuoIcon name="moon" class="wall-to-dark"/>
@@ -76,7 +65,7 @@ const dock = key => links.find(link => link[0] === key);
     <nav class="wall-mobile-menu" id="wall-mobile-menu" popover aria-label="Mobile navigation">
       {links.map(([key, href, label, icon]) => <a href={href} aria-current={section === key ? 'page' : undefined}><DuoIcon name={icon}/>{label}</a>)}
       <a href="/pricing" aria-current={section === 'pricing' ? 'page' : undefined}><DuoIcon name="wallet"/>Pricing</a>
-      <button class="wall-ask" type="button" data-helper-open aria-haspopup="dialog"><Rocket/><span><b>Pilot</b><small>Your launch assistant</small></span></button>
+      <PilotCard/>
       <div class="wall-mobile-account">
         <a href="/login" data-wall-signin><DuoIcon name="login" class="wall-if-out"/><DuoIcon name="dashboard" class="wall-if-in"/><span>Sign in</span></a>
         <Cta href="/#claim">Take a spot</Cta>
@@ -100,4 +89,4 @@ const dock = key => links.find(link => link[0] === key);
   <p class="wall-note" data-wallet-message role="status"></p>
 </dialog>
 <Pilot/>
-<script>import '../scripts/line-sidebar.js'; import '../scripts/v2-common.js'; import '../scripts/theme-switch.js'; import '../scripts/d-eyes.js'; import '../scripts/glide.js'; import '../scripts/pick.js';</script>
+<script>import '../scripts/v2-common.js'; import '../scripts/theme-switch.js'; import '../scripts/d-eyes.js'; import '../scripts/glide.js'; import '../scripts/pick.js';</script>

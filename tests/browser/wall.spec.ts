@@ -399,6 +399,7 @@ test('the header wordmark keeps its capital D', async ({ page }) => {
   await page.goto(base + '/');
   const box = await page.locator('svg.logo').first().boundingBox();
   expect(box && box.width).toBeGreaterThan(100);
+  await expect(page.locator('svg.logo').first()).toHaveCSS('opacity', '1');
   await expect(page.locator('svg.logo').first()).toHaveAttribute('aria-label', 'Digivated');
 });
 
@@ -503,19 +504,18 @@ test('mobile launch tile switches between the queue date and projected rank', as
   await expect(page.locator('[data-land]')).toHaveText('#5');
 });
 
-test('desktop navigation branches work with the keyboard and give way to the phone menu', async ({ page }) => {
+test('desktop navigation uses direct keyboard links and gives way to the phone menu', async ({ page }) => {
   await mockWall(page);
   await page.setViewportSize({ width: 1101, height: 768 });
   await page.goto(base + '/');
   const nav = page.getByRole('navigation', { name: 'Main navigation', exact: true });
-  const explore = nav.locator('summary', { hasText: 'Explore' });
   await expect(nav.locator('[aria-current=page]')).toHaveText('The Floor');
-  await explore.press('Enter');
-  await expect(nav.locator('a[href="/daily"]')).toBeHidden();
-  await expect(nav.locator('a[href="/badges"]')).toBeVisible();
-  await explore.press('Space');
-  await expect(nav.locator('a[href="/daily"]')).toBeVisible();
-  await nav.locator('a[href="/badges"]').click();
+  await expect(nav.locator('details')).toHaveCount(0);
+  await expect(nav.getByRole('link')).toHaveCount(8);
+  await nav.getByRole('link', { name: 'The Floor' }).focus();
+  await page.keyboard.press('Tab');
+  await expect(nav.getByRole('link', { name: 'Daily' })).toBeFocused();
+  await nav.getByRole('link', { name: 'Site badges' }).press('Enter');
   await expect(nav.locator('[aria-current=page]')).toHaveText('Site badges');
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(nav).toBeHidden();
@@ -523,19 +523,35 @@ test('desktop navigation branches work with the keyboard and give way to the pho
   await expect(page.getByRole('navigation', { name: 'Mobile navigation' })).toBeVisible();
 });
 
-test('the desktop rail stays docked and tracks pointer proximity unless motion is reduced', async ({ page }) => {
+test('the desktop rail stays docked and Pilot opens from its card', async ({ page }) => {
   await mockWall(page);
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto(base + '/');
   const rail = page.locator('.wall-top');
   await expect(rail).toHaveCSS('position', 'fixed');
   await expect(rail).toHaveCSS('width', '244px');
-  const daily = rail.locator('.branch-links a[href="/daily"]');
-  await daily.hover();
-  await expect.poll(() => daily.evaluate(el => Number(getComputedStyle(el).getPropertyValue('--effect')))).toBeGreaterThan(.85);
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(daily.locator('.branch-label')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
   await page.evaluate(() => window.scrollBy(0, 500));
   expect((await rail.boundingBox())?.y).toBe(0);
+  await rail.getByRole('button', {name: /Pilot/}).click();
+  await expect(page.locator('#wall-pilot')).toBeVisible();
+});
+
+test('snow follows the viewport, remembers the toggle and respects reduced motion', async ({ page }) => {
+  await mockWall(page);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(base + '/');
+  const snow = page.locator('.snowfall');
+  const toggle = page.getByRole('button', { name: 'Falling snow' });
+  await expect(snow).toHaveCSS('position', 'fixed');
+  await expect(snow).toHaveCSS('pointer-events', 'none');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await toggle.click();
+  await expect(snow).toBeHidden();
+  await page.reload();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await toggle.click();
+  await expect(snow).toBeVisible();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(snow).toBeHidden();
+  await expect(toggle).toBeHidden();
 });

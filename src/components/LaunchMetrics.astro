@@ -1,5 +1,5 @@
 ---
-import DuoIcon from './DuoIcon.astro';
+import MetricArt from './MetricArt.astro';
 import { v2db, v2dbConfig } from '../../server/v2-store.mjs';
 import { DOMAIN_RATING } from '../data/domain-rating.mjs';
 
@@ -25,7 +25,7 @@ const values = [
 ---
 <dl class="launch-metrics" aria-label="Digivated statistics">
   {values.map(([label,value,icon]) => <div>
-    <dt><DuoIcon name={icon} size={23}/>{label}</dt>
+    <dt><MetricArt name={icon}/>{label}</dt>
     <dd data-site-visits={label === 'Site visits' ? '' : undefined}>{label === 'Domain Rating' ? (
       <a href="https://ahrefs.com/website-authority-checker/?input=digivated.com" target="_blank" rel="noopener noreferrer" aria-label={`Verify Digivated’s Domain Rating of ${value} on Ahrefs (opens in a new tab)`}>
         {value}<span aria-hidden="true">↗</span>
@@ -59,8 +59,8 @@ const values = [
     display: grid;
     align-content: center;
     position: relative;
-    flex: 0 1 202px;
-    padding: 14px 12px 14px 66px;
+    flex: 0 1 218px;
+    padding: 16px 14px 16px 80px;
 
     background: var(--wall-card);
     border-radius: 15px;
@@ -72,11 +72,18 @@ const values = [
   .launch-metrics div:has(a:is(:hover,:focus-visible)) { background: var(--wall-tint); color: var(--wall-accent) }
   dt { font-size: 13px; font-weight: 500; color: var(--wall-muted) }
   dd { grid-row: 1; margin: 0; font-size: 23px; letter-spacing: -.04em; font-weight: 680; font-variant-numeric: tabular-nums }
-  dt :global(.duo) { position: absolute; top: 50%; left: 16px; transform: translateY(-50%); box-sizing: content-box; padding: 9px; color: var(--wall-accent); background: var(--wall-tint); border-radius: 12px }
+  dt :global(.metric-art) {
+    position: absolute; left: 18px; top: 50%; translate: 0 -50%;
+    filter: drop-shadow(0 4px 5px #135ce520);
+    transition: transform .35s var(--ease);
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .launch-metrics div:has(a:is(:hover,:focus-visible)) :global(.metric-art) { transform: translateY(-2px) rotate(-5deg) }
+  }
   @media(max-width:650px) {
     :global(.wall-main) .launch-metrics { padding: 16px 10px 0; gap: 6px; margin-top: 20px }
-    .launch-metrics div { text-align: center; padding: 12px 0; border-radius: 12px }
-    dt :global(.duo) { display: none }
+    .launch-metrics div { text-align: center; padding: 43px 0 11px; border-radius: 12px }
+    dt :global(.metric-art) { width: 30px; height: 30px; top: 10px; left: 50%; translate: -50% 0 }
     dt { font-size: clamp(10px, 2.8vw, 13px) }
     dd { font-size: 19px }
   }

@@ -5,6 +5,7 @@ import LaunchMetrics from '../components/LaunchMetrics.astro';
 import FloorTotals from '../components/FloorTotals.astro';
 import Wall from '../layouts/Wall.astro';
 
+import Snowfall from '../components/Snowfall.astro';
 import WinterSky from '../components/WinterSky.astro';
 import RankMark from '../components/RankMark.astro';
 import Letters from '../components/Letters.astro';
@@ -32,9 +33,14 @@ const ways = [
   description="Digivated is a startup launch leaderboard and product directory for indie apps, AI tools and side projects. Join the free daily queue with no badge required, or launch today for $1 and climb The Floor.">
   <section class="wall-hero" aria-labelledby="wall-title">
     <WinterSky/>
+    <button class="snow-toggle" type="button" aria-label="Falling snow" data-snow hidden>
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        {[0,60,120].map(angle => <path transform={`rotate(${angle} 12 12)`} d="M12 1v22M9 3l3 3 3-3M9 21l3-3 3 3"/>)}
+      </svg>
+    </button>
     <div class="floor-intro">
       <div class="wall-stage-say">
-        <a class="floor-jump" href="#leaderboard"><span class="wall-live-dot" aria-hidden="true"></span>The Floor ↓</a>
+        <a class="floor-jump" href="#leaderboard"><DuoIcon name="trophy" size={17}/>The Floor<svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></a>
         <h1 id="wall-title" data-letters aria-label="Launch your product. Climb The Floor."><Letters text="Launch your product."/><Letters text="Climb The Floor." from={9}/></h1>
         <p>Launch your indie app or AI tool for free or $1. Earn leaderboard points from upvotes, referrals and verified reviews.</p>
       </div>
@@ -98,6 +104,7 @@ const ways = [
   </section>
 
   <LaunchMetrics/>
+  <Snowfall/>
 
   <div class="wall-column">
     <section class="wall-board" id="leaderboard" aria-labelledby="leaderboard-title">
