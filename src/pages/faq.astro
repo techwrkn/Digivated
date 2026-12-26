@@ -20,7 +20,7 @@ const byId = new Map(faq.map(item => [item.id, item]));
   faq={faq}
 >
   <Reading title="Questions about Digivated" titleId="faq-title" sections={groups.map(([id, label]) => [`about-${id}`, label])}>
-    <Fragment slot="lede">For a walkthrough, see <a href="/how-to-launch">how to launch</a>.</Fragment>
+    <Fragment slot="lede">For a walkthrough, see <a href="/how-to-launch">how to launch</a>. Comparing boards? See <a href="/product-hunt-alternatives">Product Hunt alternatives</a> and <a href="/digivated-vs-product-hunt">Digivated vs Product Hunt</a>.</Fragment>
     <label slot="top" class="read-search talk-search"><UiIcon name="search" size={19}/><span class="sr-only">Search the answers</span><input type="search" data-answer-search maxlength="90" placeholder="What do you want to know?" autocomplete="off"/></label>
     {groups.map(([id, label, ids], at) => <section data-answer-group aria-labelledby={`about-${id}`}>
       <h2 id={`about-${id}`}>{label}</h2>

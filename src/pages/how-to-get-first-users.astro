@@ -1,0 +1,53 @@
+---
+import Platform from '../layouts/Platform.astro';
+import Reading from '../components/Reading.astro';
+import Answer from '../components/Answer.astro';
+import { firstUsersFaq } from '../data/guide-pages.mjs';
+---
+<Platform
+  title="How to get first users for an indie app"
+  description="How to get first users for an indie app or AI tool without ads. Launch boards, communities, directories, search pages and direct outreach that compound."
+  faq={firstUsersFaq}
+>
+  <Reading title="How to get first users" titleId="first-users-title" sections={[['first-answer', 'Short answer'], ['first-channels', 'Channels'], ['first-week', 'First week'], ['first-faq', 'Questions']]}>
+    <Fragment slot="lede">Your first users come from conversations, not a launch spike. Use a launch board for discovery, one community for trust, directories for search, and direct outreach to people who already described the problem.</Fragment>
+
+    <section aria-labelledby="first-answer">
+      <h2 id="first-answer">Short answer</h2>
+      <p>Launch where builders try new products, ask one specific feedback question, and follow up with every person who replies. Digivated lets you join a free daily launch queue or go live today for $1, then collect verified reviews on your product page while you climb The Floor.</p>
+    </section>
+
+    <section aria-labelledby="first-channels">
+      <h2 id="first-channels">Channels that compound</h2>
+      <h3>Launch boards</h3>
+      <p>Boards give you a public page, a ranking and early reviewers. Start with the <a href="/product-hunt-alternatives">Product Hunt alternatives</a> table and join long free queues early.</p>
+      <h3>Communities</h3>
+      <p>Post a useful story, not an ad. Share what you built, what broke, what users said and what changed. Indie Hackers, relevant subreddits and maker Discords reward honesty.</p>
+      <h3>Directories and search</h3>
+      <p>Add SaaSHub and AlternativeTo once positioning is clear. Write pages that answer real questions your buyers ask, with tables and direct answers.</p>
+      <h3>Direct outreach</h3>
+      <p>Find people who described the problem in public and offer a short trial. Personalize the first line, keep the ask small, and stop after one follow up.</p>
+      <h3>Partnerships</h3>
+      <p>Adjacent tools, newsletters and communities already have your users. Offer them something useful first, such as data, a guide or a free resource for their readers.</p>
+    </section>
+
+    <section aria-labelledby="first-week">
+      <h2 id="first-week">Your first week</h2>
+      <ol>
+        <li>Day 1. Submit to Digivated and join long free queues.</li>
+        <li>Day 2. Post the build story in one community.</li>
+        <li>Day 3. Message five target users and book short trials.</li>
+        <li>Day 4. Fix the clearest confusion from reviews and calls.</li>
+        <li>Day 5. Tell reviewers what changed and ask them to try again.</li>
+        <li>Day 6. Add directories and one search page that answers a buyer question.</li>
+        <li>Day 7. Review which channel sent people who stayed, then do more of that.</li>
+      </ol>
+      <p>Ready to start? Read <a href="/how-to-launch">how to launch</a> or <a href="/submit">submit your product</a>.</p>
+    </section>
+
+    <section aria-labelledby="first-faq">
+      <h2 id="first-faq">Questions</h2>
+      {firstUsersFaq.map(item => <Answer id={item.id} question={item.question}><p>{item.answer}</p></Answer>)}
+    </section>
+  </Reading>
+</Platform>

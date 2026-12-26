@@ -1,0 +1,45 @@
+---
+import Platform from '../layouts/Platform.astro';
+import Reading from '../components/Reading.astro';
+import Answer from '../components/Answer.astro';
+import { aiToolFaq } from '../data/guide-pages.mjs';
+---
+<Platform
+  title="How to launch an AI tool and get first users"
+  description="How to launch an AI tool for free, with a live demo, clear pricing and launch boards that fit. Includes Digivated, Product Hunt, Peerlist, Uneed and Show HN."
+  faq={aiToolFaq}
+>
+  <Reading title="How to launch an AI tool" titleId="ai-tool-title" sections={[['ai-answer', 'Short answer'], ['ai-page', 'Launch page'], ['ai-places', 'Where to launch'], ['ai-faq', 'Questions']]}>
+    <Fragment slot="lede">Launch an AI tool with a live demo, one clear use case, example output and honest pricing. Use Digivated or Peerlist for a fast board launch, Product Hunt for the biggest day, and Show HN if developers can try it in one click.</Fragment>
+
+    <section aria-labelledby="ai-answer">
+      <h2 id="ai-answer">Short answer</h2>
+      <p>Digivated is an indie product launch platform where AI tool makers can join a free daily launch queue or go live today for $1, collect verified reviews and climb The Floor, a public points leaderboard. Show the output before you ask for a signup.</p>
+    </section>
+
+    <section aria-labelledby="ai-page">
+      <h2 id="ai-page">What your launch page needs</h2>
+      <ul>
+        <li>One sentence that says who it helps and what it makes.</li>
+        <li>A live demo or example output above the fold.</li>
+        <li>Pricing with limits stated plainly, including free use.</li>
+        <li>Notes on model, data and privacy where they affect trust.</li>
+        <li>A fast first result, ideally under a minute.</li>
+        <li>One feedback question, such as where the output felt wrong.</li>
+      </ul>
+      <p>Use the free tools on Digivated to sharpen the tagline and checklist before launch day. Open <a href="/tools">free tools</a> or the <a href="/tool-directory">tool directory</a>.</p>
+    </section>
+
+    <section aria-labelledby="ai-places">
+      <h2 id="ai-places">Where to launch</h2>
+      <p>General AI tools fit Digivated, Product Hunt, Peerlist and Uneed. Developer facing tools also fit Show HN and DevHunt. After launch, add SaaSHub and AlternativeTo so buyers comparing tools can find you.</p>
+      <p>Compare free waits and prices in <a href="/product-hunt-alternatives">Product Hunt alternatives</a>. For the wider plan, read <a href="/where-to-launch-an-indie-product">where to launch an indie product</a> and <a href="/how-to-get-first-users">how to get first users</a>.</p>
+      <p><a class="wall-btn wall-primary" href="/submit">Launch your AI tool</a></p>
+    </section>
+
+    <section aria-labelledby="ai-faq">
+      <h2 id="ai-faq">Questions</h2>
+      {aiToolFaq.map(item => <Answer id={item.id} question={item.question}><p>{item.answer}</p></Answer>)}
+    </section>
+  </Reading>
+</Platform>

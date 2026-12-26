@@ -75,3 +75,12 @@
   .wall-price-extras{margin-top:0}.flight li{padding-left:58px}.answer>div{padding-right:0}.read-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(prefers-reduced-motion:reduce){:is(.read,.badge-page,.prices,.spend,.wall-split) :is(*,::before,::after){animation:none!important;transition:none!important}.answer::details-content{transition:none}}
+
+/* Launch guide comparison tables. Plain rows, no pills, scrolls on phones. */
+.guide-table-wrap{overflow-x:auto;margin:22px 0;-webkit-overflow-scrolling:touch}
+.guide-table{width:100%;min-width:680px;border-collapse:collapse;font-size:15px;line-height:1.45}
+.guide-table th,.guide-table td{padding:12px 14px 12px 0;border-top:1px solid var(--wall-hair);text-align:left;vertical-align:top;color:var(--wall-ink-2);font-variant-numeric:tabular-nums}
+.guide-table thead th{border-top:0;color:var(--wall-ink);font-weight:680}
+.guide-table tbody th{color:var(--wall-ink);font-weight:640;white-space:nowrap}
+.guide-table a{color:var(--wall-accent);text-decoration:none}
+.guide-table a:hover{text-decoration:underline;text-underline-offset:.28em}

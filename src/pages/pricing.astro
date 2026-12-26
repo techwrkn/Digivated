@@ -19,7 +19,7 @@ const schema = [{
   ],
 }];
 ---
-<Wall title="Pricing: list free, go live for $1, rise at $0.10" section="pricing" faq={questions} schema={schema}
+<Wall title="Pricing: free, $1 launch, $0.10 points" section="pricing" faq={questions} schema={schema}
   description={`Queue up to three projects free, or go live today for ${money(WALL.instantLaunchCents)}. Extra projects cost $5 each, and points to rise start at ${money(WALL.pointCents)}.`}>
   <PageHead title="Pricing">Your first 3 active or queued projects can join free. Each additional project costs $5 once and goes live immediately after payment.</PageHead>
 
@@ -76,7 +76,7 @@ const schema = [{
   <section class="wall-block wall-split" aria-labelledby="price-faq">
     <h2 id="price-faq">Questions</h2>
     <div>{questions.map(item => <Answer question={item.question}><p>{item.answer}</p></Answer>)}</div>
-    <p class="wall-note">More answers on the <a href="/faq">FAQ</a> and in <a href="/how-to-launch">How to launch</a>.</p>
+    <p class="wall-note">More answers on the <a href="/faq">FAQ</a>, in <a href="/how-to-launch">How to launch</a>, and in <a href="/product-hunt-alternatives">Product Hunt alternatives</a>.</p>
   </section>
   <script>import '../scripts/spend.js';</script>
 </Wall>

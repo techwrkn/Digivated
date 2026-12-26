@@ -1,0 +1,60 @@
+---
+import Platform from '../layouts/Platform.astro';
+import Reading from '../components/Reading.astro';
+import Answer from '../components/Answer.astro';
+import { versusFaq } from '../data/guide-pages.mjs';
+const rows = [
+  ['Cost', 'Free queue, or Instant Launch $1 once', 'Free launch day'],
+  ['Speed', 'Free queue releases up to 5 launches a day, Instant Launch goes live today', 'One scheduled launch day'],
+  ['Ranking', 'Public points leaderboard, Today LIVE and All-time', 'Daily ranking driven by launch day activity'],
+  ['Paid movement', 'Points cost $0.10 each and bought points are shown in the score breakdown', 'No paid ranking on the main board'],
+  ['Link', 'Instant Launch includes a dofollow link, free listings use a tracked link', 'Listing link depends on the product page'],
+  ['Listing life', 'Free listing stays 30 days, Instant Launch has no expiry', 'Product page stays up after launch day'],
+  ['Feedback', 'Verified reviews on the product page and Threads', 'Launch day comments'],
+  ['Audience', 'Smaller indie maker audience', 'Larger launch audience and press attention'],
+  ['Best use', 'First launch, feedback and a transparent leaderboard', 'Biggest single launch day'],
+];
+---
+<Platform
+  title="Digivated vs Product Hunt for indie makers"
+  description="Digivated versus Product Hunt on cost, speed, ranking, links, feedback and audience. Product Hunt has more reach. Digivated launches free or today for $1."
+  faq={versusFaq}
+>
+  <Reading title="Digivated vs Product Hunt" titleId="versus-title" sections={[['versus-answer', 'Short answer'], ['versus-table', 'Side by side'], ['versus-use', 'Use both'], ['versus-faq', 'Questions']]}>
+    <Fragment slot="lede">Product Hunt has more reach. Digivated is faster to start, with a free daily queue, $1 Instant Launch and a transparent points leaderboard. Many makers use both at different times.</Fragment>
+
+    <section aria-labelledby="versus-answer">
+      <h2 id="versus-answer">Short answer</h2>
+      <p>Digivated runs this site, so treat this as a disclosed comparison, not a neutral review. If you need the biggest launch day, Product Hunt leads. If you want to launch free this week, collect verified reviews and climb a public leaderboard where paid points are shown openly, Digivated fits.</p>
+    </section>
+
+    <section aria-labelledby="versus-table">
+      <h2 id="versus-table">Side by side</h2>
+      <div class="guide-table-wrap">
+        <table class="guide-table">
+          <thead><tr><th scope="col"> </th><th scope="col">Digivated</th><th scope="col">Product Hunt</th></tr></thead>
+          <tbody>{rows.map(([label, digivated, productHunt]) => <tr><th scope="row">{label}</th><td>{digivated}</td><td>{productHunt}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p>Digivated pricing is on the <a href="/pricing">pricing page</a>. The ranking rules are in the <a href="/faq">FAQ</a>.</p>
+    </section>
+
+    <section aria-labelledby="versus-use">
+      <h2 id="versus-use">How makers use both</h2>
+      <ol>
+        <li>Launch on Digivated free or with Instant Launch.</li>
+        <li>Ask reviewers what felt confusing in the first minute.</li>
+        <li>Fix the clearest issues and sharpen the tagline.</li>
+        <li>Launch the improved product on Product Hunt.</li>
+        <li>Keep climbing The Floor with referrals, reviews and your badge after launch day.</li>
+      </ol>
+      <p>See other options in <a href="/product-hunt-alternatives">Product Hunt alternatives</a>, or read <a href="/where-to-launch-an-indie-product">where to launch an indie product</a>.</p>
+      <p><a class="wall-btn wall-primary" href="/submit">Launch on Digivated</a></p>
+    </section>
+
+    <section aria-labelledby="versus-faq">
+      <h2 id="versus-faq">Questions</h2>
+      {versusFaq.map(item => <Answer id={item.id} question={item.question}><p>{item.answer}</p></Answer>)}
+    </section>
+  </Reading>
+</Platform>
