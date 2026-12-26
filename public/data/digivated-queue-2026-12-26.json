@@ -1,0 +1,53 @@
+{
+  "source": "https://digivated.com/indie-launch-data#wait-times",
+  "observations": [
+    {
+      "observed_utc": "2026-12-26T22:23Z",
+      "measure": "next_open_date",
+      "value": "2027-01-02",
+      "unit": "UTC date",
+      "source": "https://digivated.com/api/wall?view=queue",
+      "scope": "Live quote at observation only"
+    },
+    {
+      "observed_utc": "2026-12-26T22:23Z",
+      "measure": "booked_on_open_date",
+      "value": 3,
+      "unit": "slots",
+      "source": "https://digivated.com/api/wall?view=queue",
+      "scope": "Capacity 5"
+    },
+    {
+      "observed_utc": "2026-12-26T22:23Z",
+      "measure": "completed_sample",
+      "value": 31,
+      "unit": "listings",
+      "source": "Digivated internal aggregate",
+      "scope": "Unpaid active or paused listings with no legacy reference launched Dec 20 00:00 UTC through observation with valid creation time"
+    },
+    {
+      "observed_utc": "2026-12-26T22:23Z",
+      "measure": "median_creation_to_launch",
+      "value": 45.4,
+      "unit": "hours",
+      "source": "Digivated internal aggregate",
+      "scope": "Same 31 completed listings. Excludes still queued listings. Creation can precede queue entry."
+    },
+    {
+      "observed_utc": "2026-12-26T22:23Z",
+      "measure": "p90_creation_to_launch",
+      "value": 81.0,
+      "unit": "hours",
+      "source": "Digivated internal aggregate",
+      "scope": "Same 31 completed listings. Continuous percentile. Not a prediction."
+    },
+    {
+      "observed_utc": "2026-12-26T22:23Z",
+      "measure": "launched_within_24_hours_of_creation",
+      "value": 10,
+      "unit": "listings",
+      "source": "Digivated internal aggregate",
+      "scope": "Same 31 completed listings. Not independently verified."
+    }
+  ]
+}

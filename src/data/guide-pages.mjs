@@ -62,12 +62,13 @@ export const floorFaq = [
 ];
 
 export const noQueueFaq = [
-  { id: 'no-queue-best', question: 'Which launch platforms have no long free queue?', answer: 'Digivated releases up to five free launches a day, Peerlist Launchpad runs weekly with a verified profile, and Show HN is a free post for technical products people can try. Indie Hackers is a free community route. Exact dates change, so check the date offered to your account.' },
-  { id: 'no-queue-fastest', question: 'What is the fastest free way to launch an indie product?', answer: 'For a general indie app or AI tool, a capped daily board such as Digivated is usually faster than a months long free queue. For a technical demo, Show HN can be same day. For a founder story, Indie Hackers can be same day. Speed depends on fit and review.' },
+  { id: 'no-queue-best', question: 'Which launch platforms have no long free queue?', answer: 'Show HN accepts posts about technical products people can try. Indie Hackers lets founders share a useful story. Both can be same day, subject to community rules. Digivated shows the next free date before signup and releases up to five launches daily. Peerlist Launchpad runs weekly.' },
+  { id: 'no-queue-fastest', question: 'What is the fastest free way to launch an indie product?', answer: 'For a working technical demo, consider Show HN. For a founder story, consider Indie Hackers. For a scheduled listing, compare the next available date with your deadline. A daily board can already be full for several days.' },
   { id: 'no-queue-badge', question: 'Do fast free launch platforms require a badge?', answer: 'Not all of them. Digivated does not require a badge for a free listing, though a verified badge earns 30 points. Some other boards expect a badge or link back for the free route, so read the fine print before you submit.' },
 ];
 
 export const dataFaq = [
+  { id: 'data-duration', question: 'How long did free launches take on Digivated in December 2026?', answer: 'Among 31 unpaid listings launched December 20–26, the median time from creation to launch was 45.4 hours. Ten went live within 24 hours. The sample excludes listings still waiting. Creation can precede queue entry, so use the current free date to plan a launch.' },
   { id: 'data-directory-counts', question: 'How many products and makers were on Digivated on December 26 2026?', answer: 'The public Digivated directory listed 68 active product pages and 79 maker pages on December 26, 2026. The count is a link count from the public directory, not a private database total.' },
   { id: 'data-category', question: 'What was the largest Digivated product category?', answer: 'AI tools were the largest named category with 18 of 68 products, about 26.5 percent of the directory sample. Other products held 21 listings.' },
   { id: 'data-limits', question: 'What Digivated numbers are not in this data page?', answer: 'Traffic, signups, revenue, outbound clicks, review counts, badge adoption, queue length and free versus paid split were not public in the pages checked, so they are not claimed here.' },

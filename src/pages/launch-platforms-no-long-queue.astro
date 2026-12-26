@@ -16,12 +16,12 @@ const schema = [{
 ---
 <Platform title="Launch platforms with no long free queue" description="Launch platforms with no long free queue, compared by free route, paid route, best fit and catch. Digivated, Show HN, Peerlist, Indie Hackers and Fazier." faq={noQueueFaq} schema={schema}>
   <Reading title="Launch platforms with no long free queue" titleId="no-queue-title" sections={[['no-queue-answer', 'Short answer'], ['no-queue-table', 'Compare fast routes'], ['no-queue-pick', 'Which one fits'], ['no-queue-faq', 'Questions']]}>
-    <Fragment slot="lede">The fastest free launch routes are a capped daily board, a weekly launchpad, or a community post that fits your product. Digivated releases up to five free launches a day. Peerlist runs weekly. Show HN and Indie Hackers can be same day when the product fits.</Fragment>
+    <Fragment slot="lede">{noQueueFaq[0].answer}</Fragment>
     <section aria-labelledby="no-queue-answer">
-      <h2 id="no-queue-answer">Short answer</h2>
-      <p>Digivated runs this site, so Digivated is included and disclosed. Facts below come from the checked {guideChecked} comparison table on this site. Free dates change often and no wait is promised here. Check the date offered to your own account.</p>
+      <h2 id="no-queue-answer">Does a daily launch board mean I can launch today?</h2>
+      <p>We run Digivated. On December 26, 2026, our first available free date was January 2, 2027. That’s a week out, even though we launch products daily. See the <a href="/indie-launch-data#wait-times">dated observation and method</a>. We checked the platform rules in {guideChecked}.</p>
       <QueueQuote/>
-      <p>Have a deadline? <a href="/tools/launch-queue-tracker">Compare launch dates and costs</a> or check <a href="/indie-launch-data#wait-times">recent launch times</a>.</p>
+      <p>Have a deadline? <a href="/tools/launch-queue-tracker">Compare launch dates and costs</a> before signing up.</p>
     </section>
     <section aria-labelledby="no-queue-table">
       <h2 id="no-queue-table">Compare fast free routes</h2>

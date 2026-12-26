@@ -62,3 +62,13 @@ test('competitor comparisons disclose Digivated and checked date', () => {
     assert.match(page, /December 2026/);
   }
 });
+
+test('December launch data downloads agree on values, units, sources and limitations', () => {
+  const path = 'public/data/digivated-queue-2026-12-26';
+  const { observations, source } = JSON.parse(readFileSync(path + '.json', 'utf8'));
+  assert.equal(source, 'https://digivated.com/indie-launch-data#wait-times');
+  const [header, ...rows] = readFileSync(path + '.csv', 'utf8').trim().split(/\r?\n/);
+  assert.deepEqual(observations.map(row => header.split(',').map(key => String(row[key]))),
+    rows.map(line => line.split(',').map((value, i) =>
+      i === 2 && Number.isFinite(Number(value)) ? String(Number(value)) : value)));
+});

@@ -10,11 +10,19 @@ const categories = [
 ];
 ---
 <Platform title="Indie launch statistics and free queue wait times" description="Check the next free launch date and download Digivated’s December 2026 sample of 31 launches, with median times, category counts and methodology." faq={dataFaq} schema={[{
-  '@type':'Dataset',name:'Digivated launch times, December 20–26, 2026',
+  '@type':'Dataset','@id':'https://digivated.com/indie-launch-data#wait-times',
+  isPartOf:{'@id':'https://digivated.com/indie-launch-data#webpage'},
+  datePublished:'2026-12-26', isAccessibleForFree:true,
+  measurementTechnique:'Elapsed hours between listing creation and launch for completed unpaid listings. Pending listings excluded.',
+  variableMeasured:['Completed unpaid launches','Median creation-to-launch hours','90th percentile creation-to-launch hours','Launches within 24 hours of creation','Next available date at observation'],
+  name:'Digivated launch times, December 20–26, 2026',
   description:'Creation-to-launch intervals for 31 completed unpaid listings and a dated availability quote.',
   url:'https://digivated.com/indie-launch-data#wait-times', temporalCoverage:'2026-12-20/2026-12-26',
-  creator:{'@type':'Organization',name:'Digivated',url:'https://digivated.com/'},
-  distribution:{'@type':'DataDownload',encodingFormat:'text/csv',contentUrl:'https://digivated.com/data/digivated-queue-2026-12-26.csv'}
+  creator:{'@type':'Organization','@id':'https://digivated.com/#organization',name:'Digivated',url:'https://digivated.com/'},
+  distribution:['csv','json'].map(ext => ({
+    '@type':'DataDownload',encodingFormat:ext === 'csv' ? 'text/csv' : 'application/json',
+    contentUrl:'https://digivated.com/data/digivated-queue-2026-12-26.'+ext
+  }))
 }]}>
   <Reading title="Indie launch data and free queue wait times" titleId="data-title" sections={[['wait-times', 'Launch times'], ['data-answer', 'Directory sample'], ['data-counts', 'Verified counts'], ['data-method', 'Method and limits'], ['data-faq', 'Questions']]}>
     <Fragment slot="lede">Across 31 unpaid Digivated launches observed December 20–26, 2026, the median time from listing creation to launch was 45.4 hours. The next free slot can be several days later.</Fragment>
@@ -24,7 +32,9 @@ const categories = [
       <p>At 22:23 UTC on December 26, the earliest available date was January 2, 2027, with two of five spots open. <a href="/tools/launch-queue-tracker">Check your deadline</a>.</p>
       <p>Of the 31 launches, 10 went live within 24 hours of creation. The 90th percentile was 81 hours. These figures describe completed launches only. Listings still waiting were excluded, so the sample can understate long waits.</p>
       <p>We counted unpaid, nonlegacy listings that were active or paused when checked and launched between December 20 at 00:00 UTC and December 26 at 22:23 UTC. We measured from creation because the original queue entry time was unavailable. A listing can be created before joining the queue.</p>
-      <p><a download href="/data/digivated-queue-2026-12-26.csv">Download the aggregate CSV</a> · Compiled by <a href="/about#about-why">Langston at Digivated</a></p>
+      <p><a download href="/data/digivated-queue-2026-12-26.csv">Download the aggregate CSV</a> · <a download href="/data/digivated-queue-2026-12-26.json">Download JSON</a></p>
+      <h3>Suggested citation</h3>
+      <p>Digivated. <a href="#wait-times">Launch times, December 20–26, 2026</a>. Aggregate data for 31 completed unpaid listings. Compiled by <a href="/about#about-why">Langston at Digivated</a></p>
     </section>
     <section aria-labelledby="data-answer">
       <h2 id="data-answer">Directory sample</h2>
