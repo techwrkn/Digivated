@@ -1,0 +1,2 @@
+-- History marker for already-applied version 20261116042210. No SQL to replay.
+-- Pre-Floor shared database history. Fresh installs need the existing baseline schema.

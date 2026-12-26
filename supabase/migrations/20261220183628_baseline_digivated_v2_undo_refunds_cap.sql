@@ -1,0 +1,2 @@
+-- History marker for already-applied version 20261220183628. No SQL to replay.
+-- Refund cap and its reversal cancel each other out.
