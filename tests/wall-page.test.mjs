@@ -4,7 +4,7 @@ import { makeWallPageHandler, renderArchivePage, renderProductPage, wallTarget }
 import { buildSitemapEntries } from '../server/sitemap.mjs';
 import { makePublicRouter } from '../server/public-router.mjs';
 
-const template = `<!doctype html><html><head><title>Product | Digivated</title><meta name="description" content="x"><meta name="robots" content="noindex,follow"><link rel="canonical" href="https://digivated.com/wall-product"><meta property="og:url" content="https://digivated.com/wall-product"><meta property="og:title" content="x"><meta name="twitter:title" content="x"><script type="application/ld+json">{}</script></head><body><div class="wall-product-heading" data-product-heading><h1>Product details</h1></div><p data-product-status role="status">Loading product…</p><p class="wall-description" data-description></p></body></html>`;
+const template = `<!doctype html><html><head><title>Product | Digivated</title><meta name="description" content="x"><meta name="robots" content="noindex,follow"><link rel="canonical" href="https://digivated.com/wall-product"><meta property="og:url" content="https://digivated.com/wall-product"><meta property="og:title" content="x"><meta name="twitter:title" content="x"><script type="application/ld+json">{}</script></head><body><div class="wall-product-heading" data-product-heading><h1>Product details</h1></div><p data-product-status role="status">Loading product…</p><p class="wall-description" data-description></p><nav class="internal-links" data-internal-links hidden></nav></body></html>`;
 const archive = `<!doctype html><html><head><title>Daily Archive | Digivated</title><meta name="description" content="x"><meta name="robots" content="noindex,follow"><link rel="canonical" href="https://digivated.com/daily"><script type="application/ld+json">{}</script></head><body><h1>Daily Archive<span>.</span></h1><p class="wall-note" data-archive-status role="status">Loading the archive…</p><div data-archive-results></div></body></html>`;
 const product = { slug: 'fieldnotes', name: 'Fieldnotes <b>', tagline: 'Notes for field teams', description: 'Capture notes offline.', url: 'https://fieldnotes.example', status: 'active', rating_avg: 4.5, rating_count: 2, logo_url: null, launched_at: '2026-12-01T00:00:00Z' };
 
@@ -84,4 +84,16 @@ test('the sitemap lists live wall products and daily snapshots', () => {
   assert.ok(locs.includes('https://digivated.com/submit'));
   assert.ok(!locs.includes('https://digivated.com/launch'));
   assert.ok(!locs.some(loc => loc.includes('..')));
+});
+
+test('a live product page links similar and maker products server side', () => {
+  const html = renderProductPage(template, { ...product, category_slug: 'productivity' }, {
+    similar: [{ slug: 'notes-two', name: 'Notes Two' }, { slug: 'Bad Slug', name: 'Nope' }],
+    maker: [{ slug: 'maker-tool', name: 'Maker Tool' }],
+  });
+  assert.match(html, /More productivity <a href="\/p\/notes-two">Notes Two<\/a>/);
+  assert.match(html, /More from this maker <a href="\/p\/maker-tool">Maker Tool<\/a>/);
+  assert.match(html, /href="\/directory#productivity"/);
+  assert.match(html, /href="\/daily\/2026-12-01"/);
+  assert.doesNotMatch(html, /Bad Slug/);
 });

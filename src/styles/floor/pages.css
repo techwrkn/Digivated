@@ -78,6 +78,12 @@ form.wall-launch-form{margin:0}
 @media(max-width:900px){.wall-product-body{grid-template-columns:minmax(0,1fr);gap:40px}.wall-product-side{position:static}}
 @media(max-width:560px){.wall-product-head{padding-top:26px}.wall-product-heading{gap:14px}.wall-product-heading .wall-icon{width:62px;height:62px;border-radius:16px}.wall-product-tagline{font-size:17.5px}.wall-owner .wall-btn{width:100%}}
 
+.internal-links{margin-top:40px;padding-top:24px;border-top:1px solid var(--wall-hair);font-size:14.5px;line-height:1.7;color:var(--wall-muted)}
+.internal-links h2{margin:0 0 6px;font-size:16px;font-weight:680;letter-spacing:-.02em;color:var(--wall-ink)}
+.internal-links p{margin:0}
+.internal-links a{color:var(--wall-ink);text-decoration:underline;text-underline-offset:3px}
+.internal-links a:hover{color:var(--wall-accent)}
+
 /* Daily archive */
 
 /* Pricing */

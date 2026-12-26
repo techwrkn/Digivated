@@ -42,7 +42,10 @@ function setHead(html, { title, description, canonical, schema, indexable }) {
   return html;
 }
 
-export function renderProductPage(html, product) {
+const categoryLabels = { ai: 'AI tools', 'developer-tools': 'Developer tools', productivity: 'Productivity', design: 'Design', marketing: 'Marketing', business: 'Business', other: 'Other products' };
+const productLink = item => item && validSlug(item.slug) && item.name ? `<a href="/p/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a>` : '';
+
+export function renderProductPage(html, product, related = {}) {
   if (!product) return setHead(html, { title: 'Product not found | Digivated', description: 'This product is not on The Floor.', canonical: `${origin}/`, indexable: false })
     .replace(/(<p\b[^>]*data-product-status[^>]*>)[^<]*(<\/p>)/, (_, open, close) => `${open}This product isn’t on The Floor. <a href="/">Browse The Floor →</a>${close}`);
   const canonical = `${origin}/p/${product.slug}`;
@@ -70,6 +73,17 @@ export function renderProductPage(html, product) {
   const image = canonical + '?card=launch';
   html = html.replace(/<meta\b[^>]*(?:property|name)="(?:og:image[^"]*|twitter:image[^"]*|twitter:card)"[^>]*>/g, '')
     .replace('</head>', () => `<meta property="og:image" content="${image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${image}"><meta property="og:image:alt" content="${escapeHtml(name+' — '+tagline)}"></head>`);
+  const similar = (related.similar || []).map(productLink).filter(Boolean);
+  const maker = (related.maker || []).map(productLink).filter(Boolean);
+  const category = categoryLabels[product.category_slug] ? product.category_slug : 'other';
+  const day = String(product.launched_at || '').slice(0, 10);
+  const lines = [
+    similar.length ? `<p>More ${escapeHtml(categoryLabels[category].toLowerCase())} ${similar.join(' ')}</p>` : '',
+    maker.length ? `<p>More from this maker ${maker.join(' ')}</p>` : '',
+    `<p>Browse <a href="/directory#${category}">${escapeHtml(categoryLabels[category])}</a>${validDate(day) ? ` or see <a href="/daily/${day}">the board on ${day}</a>` : ''}</p>`,
+  ].filter(Boolean).join('');
+  const links = `<h2>More on The Floor</h2>${lines}`;
+  html = html.replace(/<nav\b[^>]*data-internal-links[^>]*><\/nav>/, () => `<nav class="internal-links" data-internal-links aria-label="More on The Floor">${links}</nav>`);
   return setHead(html, { title: `${title} | Digivated`, description, canonical, schema, indexable: true })
     .replace(/(<div\b[^>]*data-product-heading[^>]*>)\s*<h1\b[^>]*>[^<]*<\/h1>/, (_, open) => `${open}<h1>${escapeHtml(product.name)}</h1>`)
     .replace(/(<p\b[^>]*data-product-status[^>]*>)[^<]*(<\/p>)/, (_, open, close) => open + escapeHtml(product.tagline) + close)
@@ -120,7 +134,7 @@ export function makeWallPageHandler(deps = {}) {
         if (!snapshot) status = 404;
         body = renderArchivePage(html, validDate(target?.key) ? target.key : 'unknown', snapshot);
       } else {
-        const product = validSlug(target?.key) ? await rows(db.from('listings').select('slug,name,tagline,description,url,logo_url,status,launched_at,rating_avg,rating_count').eq('slug', target.key).maybeSingle()) : null;
+        const product = validSlug(target?.key) ? await rows(db.from('listings').select('slug,name,tagline,description,url,logo_url,status,launched_at,rating_avg,rating_count,category_slug,user_id').eq('slug', target.key).maybeSingle()) : null;
         const live = product?.status === 'active' ? product : null;
         if (url.searchParams.get('card') === 'launch') {
           if (!live) { res.statusCode=404; return res.end(); }
@@ -132,7 +146,18 @@ export function makeWallPageHandler(deps = {}) {
         }
         // Queued listings are still shown to their owner by the browser script, so the page keeps its template.
         if (!live) status = 404;
-        body = renderProductPage(html, live);
+        let related = {};
+        if (live) {
+          try {
+            const [similar, maker] = await Promise.all([
+              rows(db.from('listings').select('slug,name').eq('status', 'active').eq('category_slug', live.category_slug || 'other').neq('slug', live.slug).order('total_points', { ascending: false }).limit(6)),
+              live.user_id ? rows(db.from('listings').select('slug,name').eq('status', 'active').eq('user_id', live.user_id).neq('slug', live.slug).order('total_points', { ascending: false }).limit(6)) : [],
+            ]);
+            const seen = new Set();
+            related = { similar: (similar || []).filter(item => !seen.has(item.slug) && seen.add(item.slug)), maker: (maker || []).filter(item => !seen.has(item.slug) && seen.add(item.slug)) };
+          } catch { related = {}; }
+        }
+        body = renderProductPage(html, live, related);
       }
     } catch {
       if (url.searchParams.get('card')==='launch') {
