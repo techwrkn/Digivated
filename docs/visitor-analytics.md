@@ -4,7 +4,7 @@ The home page card reads `/api/visitors`. It shows unique users for the last 30 
 
 To connect real data:
 
-1. Use the Digivated Google Analytics 4 property. The production site now loads measurement ID `G-BRXWQ313J5` through `public/analytics.js`.
+1. Use the Digivated Google Analytics 4 property. The production site now loads measurement ID `G-DSZW294H5S` through `public/analytics.js`.
 2. Enable Google Analytics Data API in the service account's Google Cloud project.
 3. Grant that service account Viewer access in GA4 Property Access Management.
 4. Add `GA4_PROPERTY_ID` (numeric property ID), `GA4_CLIENT_EMAIL`, and `GA4_PRIVATE_KEY` to the production Vercel environment and redeploy. The PEM key accepts real newlines or escaped `\n` characters.
