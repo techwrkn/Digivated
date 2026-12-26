@@ -7,7 +7,7 @@ const valid = quote && /^\d{4}-\d{2}-\d{2}$/.test(quote.date) && quote.capacity 
   <strong>Next free launch</strong>
   <output aria-live="polite">{valid ? `${quote.date} UTC · ${quote.capacity - quote.booked} of ${quote.capacity} open` : 'Check availability at signup'}</output>
   <small>{valid ? 'Snapshot from ' + new Date().toISOString().slice(0,16).replace('T',' ') + ' UTC. ' : ''}Your place is confirmed when you submit.</small>
-  <a href="/launch">Check my spot →</a>
+  <a href="/submit">Check my spot →</a>
 </aside>
 <style>
 .quote{display:grid;gap:9px;margin:20px 0;padding:var(--panel-pad);border-radius:var(--r-card);background:var(--wall-card);box-shadow:var(--surface-shadow)}

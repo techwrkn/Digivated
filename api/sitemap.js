@@ -1,3 +1,4 @@
+import { categoryDestination } from '../server/category-links.mjs';
 import { readFile } from 'node:fs/promises';
 import { renderDirectory } from '../server/directory-page.mjs';
 import resources from '../src/data/resources.json' with { type: 'json' };
@@ -14,6 +15,15 @@ export default async function handler(req, res) {
   try {
     const url = new URL(req.url || '/sitemap.xml', 'https://digivated.com');
     const part = url.searchParams.get('part') || (url.pathname.endsWith('sitemap-news.xml') ? 'news' : url.pathname.endsWith('sitemap-core.xml') ? 'core' : 'index');
+    if (part === 'directory' || url.pathname === '/directory') {
+      const destination = categoryDestination(url.searchParams);
+      if (destination) {
+        res.statusCode = 301;
+        res.setHeader('Location', destination);
+        res.end();
+        return;
+      }
+    }
     const sources = await collectSiteSources({
       resources,
       env: process.env,

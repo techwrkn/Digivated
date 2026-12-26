@@ -1,3 +1,4 @@
+import { categoryAliases as aliases } from './category-links.mjs';
 import { readFile } from 'node:fs/promises';
 import { escapeHtml } from '../src/lib/news-story.mjs';
 import { siteSchema } from '../src/lib/site-schema.mjs';
@@ -192,11 +193,6 @@ export function makeWallPageHandler(deps = {}) {
     try {
       const db = deps.db || v2db(env);
       if (kind === 'category') {
-        const aliases = {
-          ai: 'ai-tools', other: 'other-products', 'ai-agents': 'ai-tools',
-          'design-creative': 'design', 'marketing-seo': 'marketing',
-          'business-operations': 'business', apps: 'productivity',
-        };
         if (Object.hasOwn(aliases, target?.key)) {
           res.statusCode = 301;
           res.setHeader('Location', `/categories/${aliases[target.key]}`);

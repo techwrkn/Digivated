@@ -17,3 +17,14 @@ test('directory links only to canonical sitemap entries and encodes public text'
   assert.match(html, /A &amp; B/);
   assert.doesNotMatch(html, /Private|admin|<script>/);
 });
+
+test('old directory categories resolve to a known topic and retain campaign tags', async () => {
+  const { categoryDestination } = await import('../server/category-links.mjs');
+  for (const [old, target] of [['AI Agents','ai-tools'], ['Apps','productivity'], ['Design & Creative','design'], ['Developer Tools','developer-tools'], ['Marketing & SEO','marketing'], ['Business & Operations','business'], ['Other','other-products']]) {
+    const params = new URLSearchParams({ category: old, part: 'directory', utm_source: 'old link' });
+    assert.equal(categoryDestination(params), '/categories/' + target + '?utm_source=old+link');
+  }
+  for (const category of ['', 'unknown', 'constructor', '//example.com']) {
+    assert.equal(categoryDestination(new URLSearchParams({ category })), '');
+  }
+});
