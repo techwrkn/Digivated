@@ -86,3 +86,15 @@ test('answer engine references explain visitor limits and direct reports to Digi
   assert.match(text, /ranking-integrity#report/);
   assert.doesNotMatch(text, /producthunt\.com\/products\/digivated/);
 });
+
+test('comparison counts Product Hunt once and preserves dated source evidence', () => {
+  const names = launchPlatforms.map(item => item.name);
+  assert.equal(names.filter(name => name !== 'Product Hunt').length, 14);
+  const csv = readFileSync('public/data/launch-platforms-2026-12-26.csv', 'utf8').trim().split(/\r?\n/);
+  assert.equal(csv.length, 11);
+  for (const row of csv.slice(1)) {
+    assert.match(row, /^"2026-12-26","[^"]+",.*,"https:\/\/[^"]+"$/);
+    assert.equal(row.split('","').length, 6);
+  }
+  assert.equal(new Set(csv.slice(1).map(row => row.split('","')[1])).size, 10);
+});

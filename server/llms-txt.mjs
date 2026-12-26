@@ -21,7 +21,7 @@ const pages = [
   ['/community?view=makers', 'Makers', 'Find and follow makers by name, what they build or what they are looking for.'],
   ['/tools', 'Tools', 'Free launch tools include a website audit, a ranking calculator, a tagline editor and a launch checklist, plus a categorized resource directory.'],
   ['/tool-directory', 'Tool directory', 'A categorized directory of tools for indie makers, with launch, marketing, design and developer resources.'],
-  ['/product-hunt-alternatives', 'Product Hunt alternatives', 'A comparison of 15 launch platforms by free route, paid route, best fit and main catch, checked December 2026. Digivated is included and disclosed.'],
+  ['/product-hunt-alternatives', 'Product Hunt alternatives', 'Product Hunt and 14 alternatives by cost and wait. Ten offers checked against published terms on December 26, 2026, including Digivated. Source links and CSV in the comparison.'],
   ['/where-to-launch-an-indie-product', 'Where to launch an indie product', 'Where to launch an indie app, AI tool or side project by product type, with a launch order that staggers boards, communities and directories.'],
   ['/digivated-vs-product-hunt', 'Digivated vs Product Hunt', 'A disclosed comparison of Digivated and Product Hunt on cost, speed, ranking, links, feedback and audience.'],
   ['/how-to-get-first-users', 'How to get first users', 'How to get first users for an indie app without ads, using launch boards, communities, directories, search pages and direct outreach.'],

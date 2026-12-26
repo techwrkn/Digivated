@@ -27,9 +27,9 @@ const schema = [{
       <h2 id="no-queue-table">Compare fast free routes</h2>
       <div class="guide-table-wrap"><table class="guide-table">
         <thead><tr><th scope="col">Platform</th><th scope="col">Free route</th><th scope="col">Paid route</th><th scope="col">Best for</th><th scope="col">Main catch</th></tr></thead>
-        <tbody>{rows.map(platform => <tr><th scope="row"><a href={platform.url}>{platform.name}</a></th><td>{platform.free}</td><td>{platform.paid}</td><td>{platform.best}</td><td>{platform.catch}</td></tr>)}</tbody>
+        <tbody>{rows.map(platform => <tr><th scope="row"><a href={platform.source ?? platform.url}>{platform.name}</a></th><td>{platform.free}</td><td>{platform.paid}</td><td>{platform.best}</td><td>{platform.catch}</td></tr>)}</tbody>
       </table></div>
-      <p>Fazier is included as a free review route, not as a promised fast date. Its free route expects a badge or link back in the checked table. If a board does not state your date plainly, treat the wait as unknown.</p>
+      <p>Fazier is included as a free review route, not as a promised fast date. Its free route requires a backlink on your homepage or in your footer. If a board does not state your date plainly, treat the wait as unknown.</p>
     </section>
     <section aria-labelledby="no-queue-pick">
       <h2 id="no-queue-pick">Which one fits?</h2>

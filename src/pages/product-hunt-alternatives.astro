@@ -6,7 +6,7 @@ import { alternativesFaq, guideChecked, launchPlatforms } from '../data/guide-pa
 const schema = [{
   '@type': 'ItemList',
   '@id': 'https://digivated.com/product-hunt-alternatives#platforms',
-  name: 'Product Hunt alternatives for free indie launches',
+  name: 'Product Hunt and 14 alternative launch platforms',
   numberOfItems: launchPlatforms.length,
   itemListElement: launchPlatforms.map((platform, index) => ({
     '@type': 'ListItem', position: index + 1, name: platform.name, url: platform.url,
@@ -14,8 +14,8 @@ const schema = [{
 }];
 ---
 <Platform
-  title="15 Product Hunt alternatives for free indie launches"
-  description="Compare 15 Product Hunt alternatives by free wait, price, badge rules and best fit. Includes Digivated, Peerlist, Uneed, Fazier and Show HN."
+  title="14 Product Hunt alternatives compared by cost and wait"
+  description="Compare Product Hunt with 14 alternatives by free wait, price, badge rules and fit. Includes Digivated, Peerlist, Uneed, Fazier and Show HN."
   faq={alternativesFaq}
   schema={schema}
 >
@@ -35,13 +35,16 @@ const schema = [{
           <thead><tr><th scope="col">Platform</th><th scope="col">Free route</th><th scope="col">Paid route</th><th scope="col">Best for</th><th scope="col">Main catch</th></tr></thead>
           <tbody>
             {launchPlatforms.map(platform => <tr>
-              <th scope="row"><a href={platform.url}>{platform.name}</a></th>
+              <th scope="row"><a href={platform.source ?? platform.url}>{platform.name}</a></th>
               <td>{platform.free}</td><td>{platform.paid}</td><td>{platform.best}</td><td>{platform.catch}</td>
             </tr>)}
           </tbody>
         </table>
       </div>
-      <p>Last checked {guideChecked}. Free usually costs time instead of money. The cost can be a queue, a badge on your homepage, votes for other makers, a verified profile or a community post that takes real work.</p>
+      <h3 id="sources">How we checked these offers</h3>
+      <p>We compared Product Hunt with 14 alternatives. On December 26, 2026, we checked ten of these platforms against their own published terms, including Digivated. The remaining five rows are from our December comparison. Click a platform name to check its current offer.</p>
+      <p>A free listing can mean a directory page, a scheduled launch or a community post. For example, DevHunt offers a free tool page but charges for a launch week. Prices are in US dollars. We did not test checkout or measure traffic.</p>
+      <p><a href="/data/launch-platforms-2026-12-26.csv" download>Download ten checked offers and their sources (CSV)</a></p>
     </section>
 
     <section aria-labelledby="alternatives-pick">

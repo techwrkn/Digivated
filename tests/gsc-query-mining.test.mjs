@@ -56,7 +56,7 @@ test('homepage, about and alternatives state the brand and current launch rules 
   assert.match(about, /Each additional project costs \$5 with Instant Launch included/);
 
   const alternatives = page('product-hunt-alternatives');
-  assert.match(alternatives, /title="15 Product Hunt alternatives for free indie launches"/);
+  assert.match(alternatives, /title="14 Product Hunt alternatives compared by cost and wait"/);
   assert.match(alternatives, /Up to three projects per maker can join the free daily queue/);
   assert.match(alternatives, /30 days listed and no badge required/);
   assert.match(alternatives, /href="\/discover">AI startup and indie product directory<\/a>/);
