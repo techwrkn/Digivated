@@ -1,7 +1,7 @@
 ---
 import FloorTotals from '../components/FloorTotals.astro';
 import Wall from '../layouts/Wall.astro';
-import Rocket from '../components/Rocket.astro';
+
 import WinterSky from '../components/WinterSky.astro';
 import RankMark from '../components/RankMark.astro';
 import Letters from '../components/Letters.astro';
@@ -28,10 +28,11 @@ const ways = [
 <Wall title="Startup launch leaderboard and product directory" section="wall" faq={homeFaq}
   description="Digivated is a startup launch leaderboard and product directory for indie apps, AI tools and side projects. Join the free daily queue with no badge required, or launch today for $1 and climb The Floor.">
   <section class="wall-hero" aria-labelledby="wall-title">
+    <WinterSky/>
     <div class="floor-intro">
       <div class="wall-stage-say">
-        <a class="floor-jump" href="#leaderboard"><span class="wall-live-dot" aria-hidden="true"></span>Explore The Floor ↓</a>
-        <h1 id="wall-title" data-letters aria-label="Launch your product. Climb The Floor."><Letters text="Launch your product." swap="app.,store."/><Letters text="Climb The Floor." from={9}/></h1>
+        <a class="floor-jump" href="#leaderboard"><span class="wall-live-dot" aria-hidden="true"></span>The Floor ↓</a>
+        <h1 id="wall-title" data-letters aria-label="Launch your product. Climb The Floor."><Letters text="Launch your product."/><Letters text="Climb The Floor." from={9}/></h1>
         <p>Launch your indie app or AI tool for free or $1. Earn leaderboard points from upvotes, referrals and verified reviews.</p>
       </div>
 
@@ -67,12 +68,25 @@ const ways = [
       </form>
     </div>
     <div class="wall-stage is-parked" data-stage data-land-tile>
-      <WinterSky/>
-      <div class="floor-preview-title">The Floor <span>Launch preview</span></div>
+
       <div class="wall-climb" data-climb>
         {[0, 1, 2, 3, 4].map(step => <i class="wall-level" style={`--s:${step}`} aria-hidden="true"><b data-climb-rank></b></i>)}
         <div class="wall-climb-you" data-climb-you style="--s:0">
-          <div class="wall-flight" aria-hidden="true"><Rocket/><svg class="wall-flight-flame" viewBox="0 0 52.4 61.8" preserveAspectRatio="none"><path d="M0 0H52.4C52.4 27 36.4 39 26.2 61.8 16 39 0 27 0 0Z"/></svg></div>
+          <div class="wall-flight" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="44" height="44">
+              <g transform="rotate(38 32 32)">
+                <g class="d-ship">
+                  <path fill="#183ea1" d="M23 29Q10 33 11 51L26 44H38L53 51Q54 33 41 29Z"/>
+                  <path fill="#fff" stroke="#224bad" stroke-width="2" d="M32 3Q13 20 23 45H41Q51 20 32 3Z"/>
+                  <path fill="#3e79ff" d="M32 3Q26 9 24 16H40Q38 9 32 3M23 42H41L39 48H25Z"/>
+                  <circle cx="32" cy="27" r="7" fill="#153580"/><circle cx="32" cy="27" r="5" fill="#70caff"/>
+                  <circle cx="30" cy="25" r="2" fill="white"/>
+                  <path class="launch-plume" fill="#ffac42" d="M26 50Q25 56 32 63Q39 56 38 50Z"/>
+                  <path fill="#fff2a4" d="M29 50L32 58L35 50Z"/>
+                </g>
+              </g>
+            </svg>
+          </div>
           <div class="wall-land">
             <p data-land-label>Launch now and you land at</p>
             <RankMark rank="1" plain data-land-mark aria-hidden="true"/>

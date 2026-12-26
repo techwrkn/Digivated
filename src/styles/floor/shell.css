@@ -178,3 +178,31 @@
   }
   [data-theme=dark] .wall-head .wall-logo::before { background-image:url('/liftoff-dark.webp') }
 }
+
+/* Shared public shell */
+:is(.wall-body,.wall-editorial) {
+  --side: 214px;
+  --wall-mono: var(--wall-sans);
+  --wall-action: #285cef;
+  --wall-action-hover: #1948d5;
+  --wall-on-action: white;
+}
+html:not([data-theme=dark]) :is(.wall-body,.wall-editorial) {
+  --wall-accent: #2258dc;
+  --wall-ink: #131928;
+  --wall-bg: #f8f9fc;
+  --wall-canvas: #fff;
+  --wall-tint: #eaf1ff;
+  --wall-line: #e3e7ee;
+}
+:is(.wall-body,.wall-editorial) .wall-main { margin: 0; border-radius: 0 }
+:is(.wall-body,.wall-editorial) :is(.wall-btn.wall-primary,.wall-submit-link) { border-radius: 12px }
+.wall-top { border-right: 1px solid var(--wall-line) }
+.wall-main-nav a[aria-current=page] { color: var(--wall-accent); background: var(--wall-tint); box-shadow: none }
+.wall-nav-mark { display: none }
+@media(min-width:1101px) {
+  .wall-head { padding: 26px 16px 18px; gap: 8px }
+  .wall-head>.wall-logo { margin: 0 0 22px 6px }
+  .wall-main-nav { gap: 5px }
+  .wall-main-nav a { height: 42px; font-weight: 540 }
+}
