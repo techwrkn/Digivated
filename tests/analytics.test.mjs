@@ -5,7 +5,7 @@ import test from 'node:test';
 
 const source = readFileSync(new URL('../public/analytics.js', import.meta.url), 'utf8');
 
-function load(hostname, path = '/news?q=private#story', { consent = 'granted', gpc = false } = {}) {
+function load(hostname, path = '/news?q=private#story', { consent = 'granted', gpc = false, referrer = 'https://search.example/results?q=private' } = {}) {
   const calls = [];
   const listeners = new Map();
   const head = { appendChild: node => { head.tag = node; } };
@@ -14,7 +14,7 @@ function load(hostname, path = '/news?q=private#story', { consent = 'granted', g
   const banner = { hidden: true, querySelector: selector => (buttons[selector] ??= { addEventListener: (type, callback) => { buttons[selector].click = callback; } }) };
   const document = {
     readyState: 'complete',
-    referrer: 'https://search.example/results?q=private',
+    referrer,
     querySelector: selector => selector === '[data-cookie-consent]' ? banner : null,
     createElement: () => ({ dataset: {} }),
     addEventListener: (type, callback) => listeners.set(type, callback),
@@ -84,4 +84,14 @@ test('Global Privacy Control counts as a refusal without showing the banner', ()
   const gpc = load('digivated.com', '/', { consent: '', gpc: true });
   assert.equal(gpc.head.tag, undefined);
   assert.equal(gpc.banner.hidden, true);
+});
+
+test('AI referrals are counted by source name only, after consent', () => {
+  const ai = load('digivated.com', '/faq', { referrer: 'https://chatgpt.com/c/private-conversation' });
+  const event = ai.calls.find(call => call[0] === 'event' && call[1] === 'ai_referral');
+  assert.deepEqual(JSON.parse(JSON.stringify(event[2])), { ai_source: 'chatgpt' });
+  const utm = load('digivated.com', '/?utm_source=perplexity');
+  assert.ok(utm.calls.some(call => call[1] === 'ai_referral' && call[2].ai_source === 'perplexity'));
+  const declined = load('digivated.com', '/', { consent: 'denied', referrer: 'https://claude.ai/chat/private' });
+  assert.equal(declined.calls.length, 0);
 });

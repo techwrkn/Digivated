@@ -8,7 +8,7 @@ import Letters from '../components/Letters.astro';
 import Cta from '../components/Cta.astro';
 import Answer from '../components/Answer.astro';
 import { faq } from '../data/public-answers.mjs';
-const homeFaq = faq.filter(item => ['what-is', 'how-ranked', 'free-place', 'price'].includes(item.id));
+const homeFaq = ['what-is', 'free-place', 'how-ranked', 'price'].map(id => faq.find(item => item.id === id));
 
 const filters = [
   ['', 'All'], ['ai', 'AI'], ['developer-tools', 'Developer'],
@@ -130,11 +130,11 @@ const ways = [
     </aside>
   </div>
 
-  <section class="wall-block wall-split" aria-labelledby="home-answers">
-    <h2 id="home-answers">What is Digivated?</h2>
+  <section class="wall-block wall-split" aria-labelledby="what-is">
+    <h2 id="what-is">What is Digivated?</h2>
     <div>
-      <p>Digivated is an indie product launch platform where makers list apps, AI tools and side projects, collect feedback and compete on a public leaderboard called The Floor. Up to three projects can join the free daily queue. Instant Launch costs $1 and goes live today with 10 permanent points and a dofollow link.</p>
-      {homeFaq.slice(1).map(item => <Answer id={`home-${item.id}`} question={item.question}><p>{item.answer}</p></Answer>)}
+      <p>{homeFaq[0].answer}</p>
+      {homeFaq.slice(1).map(item => <Answer id={item.id} question={item.question}><p>{item.answer}</p></Answer>)}
       <p class="wall-note">Compare <a href="/product-hunt-alternatives">Product Hunt alternatives</a>, read <a href="/where-to-launch-an-indie-product">where to launch an indie product</a>, see <a href="/how-the-floor-works">how The Floor works</a>, <a href="/launch-platforms-no-long-queue">launch platforms with no long free queue</a>, <a href="/indie-launch-data">indie launch data</a>, or <a href="/how-to-launch">how to launch</a>.</p>
     </div>
   </section>

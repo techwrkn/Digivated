@@ -58,3 +58,11 @@ test('without storage the template is served unchanged so the page still loads',
   assert.equal(body, template);
   assert.ok(renderThreadPage(template, { slug: 'x', thread: null, status: 404 }).includes('noindex'));
 });
+
+test('the bare thread template is noindex and removed from public output', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const page = await readFile(new URL('../src/pages/threads/thread.astro', import.meta.url), 'utf8');
+  assert.match(page, /noindex=\{true\}/);
+  const build = await readFile(new URL('../scripts/build-launch-template.mjs', import.meta.url), 'utf8');
+  assert.match(build, /rm\('dist\/threads\/thread'/);
+});

@@ -3,12 +3,17 @@ import { escapeHtml } from '../src/lib/news-story.mjs';
 import { siteSchema } from '../src/lib/site-schema.mjs';
 import { socialProfiles } from '../src/data/site-navigation.mjs';
 import { SLUG, rows, v2db, v2dbConfig } from './v2-store.mjs';
+import { isPublicProfile } from './profile-visibility.mjs';
+import { creatorPath } from '../src/lib/public-slug.mjs';
+import { loadCreatorSlugMap } from './slug-index.mjs';
+import { redisClient } from './submissions.mjs';
 
 const origin = 'https://digivated.com';
 // Literal paths so Vercel's file tracing bundles both templates with the function.
 const loaders = {
   product: () => readFile(new URL('./generated/wall-product.html', import.meta.url), 'utf8'),
   archive: () => readFile(new URL('./generated/wall-archive.html', import.meta.url), 'utf8'),
+  category: () => readFile(new URL('./generated/directory.html', import.meta.url), 'utf8'),
 };
 
 export function trimText(value, limit = 160) {
@@ -26,6 +31,8 @@ export function wallTarget(pathname) {
   if (product) return { kind: 'product', key: decodeURIComponent(product) };
   const day = /^\/daily\/([^/]+)\/?$/.exec(pathname)?.[1];
   if (day) return { kind: 'archive', key: day };
+  const category = /^\/categories\/([^/]+)\/?$/.exec(pathname)?.[1];
+  if (category) return { kind: 'category', key: decodeURIComponent(category) };
   return null;
 }
 
@@ -43,6 +50,19 @@ function setHead(html, { title, description, canonical, schema, indexable }) {
 }
 
 const categoryLabels = { ai: 'AI tools', 'developer-tools': 'Developer tools', productivity: 'Productivity', design: 'Design', marketing: 'Marketing', business: 'Business', other: 'Other products' };
+export const floorCategories = {
+  'ai-tools': { slug: 'ai', label: 'AI tools' },
+  'developer-tools': { slug: 'developer-tools', label: 'Developer tools' },
+  productivity: { slug: 'productivity', label: 'Productivity' },
+  design: { slug: 'design', label: 'Design' },
+  marketing: { slug: 'marketing', label: 'Marketing' },
+  business: { slug: 'business', label: 'Business' },
+  'other-products': { slug: 'other', label: 'Other products' },
+};
+export const floorCategoryPath = slug => {
+  const found = Object.entries(floorCategories).find(([, value]) => value.slug === slug);
+  return found ? `/categories/${found[0]}` : '/categories/other-products';
+};
 const productLink = item => item && validSlug(item.slug) && item.name ? `<a href="/p/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a>` : '';
 
 export function renderProductPage(html, product, related = {}) {
@@ -79,8 +99,9 @@ export function renderProductPage(html, product, related = {}) {
   const day = String(product.launched_at || '').slice(0, 10);
   const lines = [
     similar.length ? `<p>More ${escapeHtml(categoryLabels[category].toLowerCase())} ${similar.join(' ')}</p>` : '',
+    related.makerProfile?.path && related.makerProfile?.name ? `<p>Made by <a href="${escapeHtml(related.makerProfile.path)}">${escapeHtml(related.makerProfile.name)}</a></p>` : '',
     maker.length ? `<p>More from this maker ${maker.join(' ')}</p>` : '',
-    `<p>Browse <a href="/directory#${category}">${escapeHtml(categoryLabels[category])}</a>${validDate(day) ? ` or see <a href="/daily/${day}">the board on ${day}</a>` : ''}</p>`,
+    `<p>Browse <a href="${floorCategoryPath(category)}">${escapeHtml(categoryLabels[category])}</a>${validDate(day) ? ` or see <a href="/daily/${day}">the board on ${day}</a>` : ''}</p>`,
   ].filter(Boolean).join('');
   const links = `<h2>More on The Floor</h2>${lines}`;
   html = html.replace(/<nav\b[^>]*data-internal-links[^>]*><\/nav>/, () => `<nav class="internal-links" data-internal-links aria-label="More on The Floor">${links}</nav>`);
@@ -105,12 +126,44 @@ export function renderArchivePage(html, date, snapshot) {
     '@type': 'ItemList', '@id': `${canonical}#list`, name: title, numberOfItems: ranked.length,
     itemListElement: ranked.slice(0, 50).map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: item.name, url: `${origin}/p/${item.slug}` })),
   });
-  const list = ranked.length
+  const answer = ranked.length
+    ? `<p class="wall-note">On ${escapeHtml(date)} UTC, ${ranked.length} product${ranked.length === 1 ? '' : 's'} earned points on The Floor. The board below is the frozen Today LIVE ranking for that day, ordered by points gained that day. Ties went to the earlier listing. Read <a href="/how-the-floor-works">how The Floor works</a>, browse the <a href="/directory">product directory</a>, or see <a href="/daily">every archived day</a>.</p>`
+    : '<p class="wall-note">No products earned points on this date. See <a href="/daily">every archived day</a> or <a href="/">today’s leaderboard</a>.</p>';
+  const list = answer + (ranked.length
     ? `<ol class="race-lanes">${ranked.map((item, index) => `<li class="wall-archive-row"><span class="race-place">${index + 1}</span><a href="/p/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a><strong>${Number(item.points) || 0} pts</strong></li>`).join('')}</ol>`
-    : '<p class="wall-note">No products earned points on this date.</p>';
-  return setHead(html, { title: `${title} | Digivated`, description, canonical, schema, indexable: true })
+    : '');
+  return setHead(html, { title: `${title} | Digivated`, description, canonical, schema, indexable: ranked.length > 0 })
     .replace(/(<h1\b[^>]*>)Daily Archive(?=<)/, (_, open) => open + escapeHtml(date))
+    .replace(/(<p\b[^>]*data-archive-status[^>]*>)[^<]*(<\/p>)/, (_, open, close) => `${open}${ranked.length ? `${ranked.length} product${ranked.length === 1 ? '' : 's'} earned points on ${escapeHtml(date)}.` : `No products earned points on ${escapeHtml(date)}.`}${close}`)
     .replace(/(<div\b[^>]*data-archive-results[^>]*>)(<\/div>)/, (_, open, close) => open + list + close);
+}
+
+export function renderCategoryPage(html, key, listings = []) {
+  const category = floorCategories[key];
+  if (!category) return null;
+  const canonical = `${origin}/categories/${key}`;
+  const items = listings.filter(item => item && validSlug(item.slug) && item.name);
+  const title = `${category.label} launched by indie makers`;
+  const description = trimText(items.length
+    ? `Browse ${items.length} ${category.label.toLowerCase()} on Digivated, ranked by points on The Floor. ${items.slice(0, 3).map(item => item.name).join(', ')} are listed now.`
+    : `No ${category.label.toLowerCase()} are live on Digivated yet. Browse the full product directory.`, 160);
+  const schema = siteSchema({ path: `/categories/${key}`, title, description, canonicalUrl: canonical, pageType: 'CollectionPage', breadcrumb: category.label, showBreadcrumb: true, socialProfiles });
+  if (items.length) schema['@graph'].push({
+    '@type': 'ItemList', '@id': `${canonical}#list`, name: title, numberOfItems: items.length,
+    itemListElement: items.slice(0, 50).map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: item.name, url: `${origin}/p/${item.slug}` })),
+  });
+  const rows = items.map(item => `<li><a href="/p/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a>${item.tagline ? `<small>${escapeHtml(item.tagline)}</small>` : ''}</li>`).join('');
+  const others = Object.entries(floorCategories).filter(([other]) => other !== key)
+    .map(([other, value]) => `<a href="/categories/${other}">${escapeHtml(value.label)}</a>`).join(' ');
+  const body = `<section id="${escapeHtml(category.slug)}"><h2>${escapeHtml(category.label)} on The Floor</h2>`
+    + `<p>${items.length} active product${items.length === 1 ? '' : 's'} in this category, ordered by total points. Points are earned through upvotes, referrals and verified reviews, or bought at $0.10 each. Read <a href="/how-the-floor-works">how The Floor works</a> or <a href="/submit">launch your product</a>.</p>`
+    + (rows ? `<ul>${rows}</ul>` : '<p>Nothing live here yet.</p>')
+    + `<p>Other categories ${others}</p></section>`;
+  // Thin categories stay readable and linked, but out of the index until
+  // they hold enough real listings to answer a search on their own.
+  return setHead(html, { title: `${title} | Digivated`, description, canonical, schema, indexable: items.length >= 5 })
+    .replace(/(<h1\b[^>]*>)[^<]*(<\/h1>)/, (_, open, close) => open + escapeHtml(title) + close)
+    .replace('<div id="directory-entries"></div>', () => `<div id="directory-entries">${body}</div>`);
 }
 
 export function makeWallPageHandler(deps = {}) {
@@ -119,9 +172,9 @@ export function makeWallPageHandler(deps = {}) {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     if (!['GET', 'HEAD'].includes(req.method)) { res.statusCode = 405; res.setHeader('Allow', 'GET, HEAD'); res.end(); return; }
     const url = new URL(req.url, origin);
-    const fromQuery = url.searchParams.get('slug') ? { kind: 'product', key: url.searchParams.get('slug') } : url.searchParams.get('date') ? { kind: 'archive', key: url.searchParams.get('date') } : null;
+    const fromQuery = url.searchParams.get('slug') ? { kind: 'product', key: url.searchParams.get('slug') } : url.searchParams.get('date') ? { kind: 'archive', key: url.searchParams.get('date') } : url.searchParams.get('category') ? { kind: 'category', key: url.searchParams.get('category') } : null;
     const target = wallTarget(url.pathname) || fromQuery;
-    const kind = target?.kind === 'archive' ? 'archive' : 'product';
+    const kind = target?.kind === 'archive' ? 'archive' : target?.kind === 'category' ? 'category' : 'product';
     const html = deps.template?.[kind] ?? await loaders[kind]();
     const env = deps.env || process.env;
     // Without the database (local previews) the browser loads everything itself.
@@ -129,7 +182,24 @@ export function makeWallPageHandler(deps = {}) {
     let body, status = 200;
     try {
       const db = deps.db || v2db(env);
-      if (kind === 'archive') {
+      if (kind === 'category') {
+        const aliases = { ai: 'ai-tools', other: 'other-products' };
+        if (aliases[target?.key]) {
+          res.statusCode = 301;
+          res.setHeader('Location', `/categories/${aliases[target.key]}`);
+          res.setHeader('Cache-Control', 'public, max-age=3600');
+          return res.end(req.method === 'HEAD' ? '' : '');
+        }
+        const category = floorCategories[target?.key];
+        if (!category) {
+          status = 404;
+          body = setHead(html, { title: 'Category not found | Digivated', description: 'This category is not on The Floor.', canonical: `${origin}/directory`, indexable: false })
+            .replace('<div id="directory-entries"></div>', '<div id="directory-entries"><section><h2>Category not found</h2><p><a href="/directory">Browse the directory</a></p></section></div>');
+        } else {
+          const listings = await rows(db.from('listings').select('slug,name,tagline,category_slug,total_points').eq('status', 'active').eq('category_slug', category.slug).order('total_points', { ascending: false }).limit(200));
+          body = renderCategoryPage(html, target.key, listings || []);
+        }
+      } else if (kind === 'archive') {
         const snapshot = validDate(target?.key) ? await rows(db.from('daily_snapshots').select('snapshot_date,rankings').eq('snapshot_date', target.key).maybeSingle()) : null;
         if (!snapshot) status = 404;
         body = renderArchivePage(html, validDate(target?.key) ? target.key : 'unknown', snapshot);
@@ -155,6 +225,23 @@ export function makeWallPageHandler(deps = {}) {
             ]);
             const seen = new Set();
             related = { similar: (similar || []).filter(item => !seen.has(item.slug) && seen.add(item.slug)), maker: (maker || []).filter(item => !seen.has(item.slug) && seen.add(item.slug)) };
+            // Maker profile link, resolved server side. The user id stays
+            // in the query and is never rendered. Any failure just omits it.
+            if (live.user_id && (deps.redis || env.SUBMISSIONS_REDIS_REST_URL)) {
+              try {
+                const redis = deps.redis || redisClient(env);
+                const raw = await redis(['GET', `digivated:creator:profile:${live.user_id}`]);
+                const profile = typeof raw === 'string' ? JSON.parse(raw) : null;
+                if (isPublicProfile(profile) && profile.name) {
+                  const slugs = (await loadCreatorSlugMap(redis)).map;
+                  // Only link profiles in the public index, so the slug
+                  // resolves to a real page instead of a dead redirect.
+                  if (slugs.has(String(live.user_id))) {
+                    related.makerProfile = { name: String(profile.name).slice(0, 60), path: creatorPath({ id: live.user_id, name: profile.name }, slugs) };
+                  }
+                }
+              } catch { /* Profile link is optional. */ }
+            }
           } catch { related = {}; }
         }
         body = renderProductPage(html, live, related);

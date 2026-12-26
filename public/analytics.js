@@ -38,7 +38,7 @@
   // Keep product events intentionally small and free of account, search, or URL data.
   const events = new Set(['project_open', 'project_site_visit', 'project_feedback_open', 'project_submit',
     'membership_checkout', 'membership_verified', 'news_category_select',
-    'creator_post_publish', 'creator_reply_publish']);
+    'creator_post_publish', 'creator_reply_publish', 'ai_referral']);
   const categories = new Set(['all', 'ai-tech', 'markets', 'security', 'indie-building']);
   window.digivatedTrack = (name, details = {}) => {
     if (!events.has(name)) return;
@@ -48,6 +48,8 @@
     if (categories.has(details.news_category)) parameters.news_category = details.news_category;
     if (details.media_type === 'image' || details.media_type === 'video' || details.media_type === 'text')
       parameters.media_type = details.media_type;
+    if (['chatgpt', 'perplexity', 'claude', 'gemini', 'copilot', 'other_ai'].includes(details.ai_source))
+      parameters.ai_source = details.ai_source;
     window.gtag('event', name, parameters);
   };
   document.addEventListener('click', event => {
@@ -61,6 +63,21 @@
     if (target.matches('.wall-focus-actions a[target="_blank"], [data-launch-id] .dg-visit')) window.digivatedTrack('project_site_visit', { project_category });
     if (target.matches('[data-comment-type="project"]')) window.digivatedTrack('project_feedback_open', { project_category });
   }, { capture: true, passive: true });
+  // AI referral measurement, consent gated with the rest of GA. Only the
+  // source name is sent, never the referring URL, query, or page path.
+  try {
+    const host = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : '';
+    const utm = new URL(window.location.href).searchParams.get('utm_source') || '';
+    const sources = [
+      ['chatgpt', /(^|\.)chatgpt\.com$|(^|\.)chat\.openai\.com$/],
+      ['perplexity', /(^|\.)perplexity\.ai$/],
+      ['claude', /(^|\.)claude\.ai$/],
+      ['gemini', /(^|\.)gemini\.google\.com$/],
+      ['copilot', /(^|\.)copilot\.microsoft\.com$/],
+    ];
+    const found = sources.find(([name, pattern]) => pattern.test(host) || utm.toLowerCase() === name);
+    if (found) window.digivatedTrack('ai_referral', { ai_source: found[0] });
+  } catch { /* Referrer parsing is optional. */ }
   const tag = document.createElement('script');
   tag.async = true;
   tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;

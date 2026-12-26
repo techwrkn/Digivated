@@ -81,7 +81,10 @@ export function makeNewsPageHandler(deps = {}) {
     const template = deps.template || await readFile(new URL('./generated/news.html', import.meta.url), 'utf8').catch(() => '');
     const url = new URL(req.url, ORIGIN);
     const requested = url.searchParams.get('category') || 'all';
-    const category = Object.hasOwn(NEWS_CATEGORIES, requested) ? requested : 'all';
+    if (!Object.hasOwn(NEWS_CATEGORIES, requested)) {
+      res.statusCode = 301; res.setHeader('Location', '/news'); res.setHeader('Cache-Control', 'public, max-age=3600'); res.end(); return;
+    }
+    const category = requested;
     const finish = html => { res.statusCode = 200; res.end(req.method === 'HEAD' ? '' : html); };
     if (!template) { res.statusCode = 503; res.setHeader('Cache-Control', 'no-store'); res.end('News is temporarily unavailable.'); return; }
     try {
@@ -95,12 +98,12 @@ export function makeNewsPageHandler(deps = {}) {
       if (q) params.set('q', q);
       if (stock) params.set('stock', stock);
       const payload = await readJson(handler, `/api/news${params.size ? `?${params}` : ''}`);
-      if (!payload?.items) return finish(template);
+      if (!payload?.items) { res.statusCode = 503; res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Robots-Tag', 'noindex, follow'); res.end('News is temporarily unavailable.'); return; }
       const boot = { items: payload.items, featured: payload.featured || null, stocks: payload.stocks || [], next: payload.next || null, pipeline: payload.pipeline || null, updatedAt: payload.updatedAt || null, category, q, stock };
       return finish(renderNewsIndex(template, { items: payload.items, featured: payload.featured, category, boot }));
     } catch {
-      res.setHeader('Cache-Control', 'no-store');
-      return finish(template);
+      res.statusCode = 503; res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Robots-Tag', 'noindex, follow');
+      res.end('News is temporarily unavailable.'); return;
     }
   };
 }

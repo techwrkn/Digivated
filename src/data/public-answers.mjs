@@ -10,7 +10,7 @@ export const faq = [
   {
     id: 'what-is',
     question: 'What is Digivated?',
-    answer: 'Digivated is an indie product launch platform where makers list apps, AI tools and side projects, collect feedback and compete on a public leaderboard called The Floor. Products rank by points earned through activity or purchased at $0.10 per point.',
+    answer: 'Digivated is an indie product launch platform where makers list apps, AI tools and side projects, collect feedback and compete on a public leaderboard called The Floor. Up to three projects can join the free daily queue. Instant Launch costs $1 and goes live today with 10 permanent points and a dofollow link.',
   },
   {
     id: 'free-place',

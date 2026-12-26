@@ -1,4 +1,4 @@
-import { publicPagePaths } from '../src/data/public-pages.mjs';
+import { indexablePublicPagePaths } from '../src/data/public-pages.mjs';
 import { resourceGroups } from '../src/data/link-resources.mjs';
 import { isPublicProfile } from './profile-visibility.mjs';
 import { resourceArticlesVisible } from '../src/data/resource-publication.mjs';
@@ -13,7 +13,7 @@ export const SITE_ORIGIN = 'https://digivated.com';
 const SITEMAP_LIMIT = 50000;
 
 // Public HTML that is not a private account, an auth form, or a redirected alias.
-export const staticPublicPages = publicPagePaths;
+export const staticPublicPages = indexablePublicPagePaths;
 
 const blockedPath = /^\/(?:admin|api|rankings|community(?=\/)|carousels|video-player|launch-template)(?:\/|$)|^\/(?:connect-x\.html|research\.html|dashboard|account|login|inbox|notifications|saved|emails|email-preferences)(?:\/|$)/;
 
@@ -82,10 +82,9 @@ export function buildSitemapEntries({
   const pages = new Map();
   const guidesIndexable = articlesVisible || resources.some(resource => resource?.status === 'published' && resource.slug && !['guides', 'read'].includes(resource.slug));
   for (const path of staticPublicPages) {
-    if (path === '/invstr') continue;
-    if (path === '/resources/guides' && !guidesIndexable) continue;
     remember(pages, path, path === '/news' ? newsUpdatedAt : '');
   }
+  if (guidesIndexable) remember(pages, '/resources/guides');
   for (const group of resourceGroups) remember(pages, `/tools/${group.slug}`);
   for (const name of categories) remember(pages, categoryPath(name));
   for (const resource of resources) {
@@ -112,12 +111,20 @@ export function buildSitemapEntries({
     remember(pages, `/threads/${thread.slug}`, thread.lastActivityAt || thread.updatedAt || thread.createdAt || '');
   }
   // The Floor: each live product page and each frozen daily leaderboard.
+  const categoryCounts = new Map();
   for (const listing of wallListings) {
     if (!threadSlug.test(listing?.slug || '')) continue;
     remember(pages, `/p/${listing.slug}`, listing.launched_at || listing.created_at || '');
+    const category = ['ai', 'developer-tools', 'productivity', 'design', 'marketing', 'business', 'other'].includes(listing.category_slug) ? listing.category_slug : 'other';
+    categoryCounts.set(category, (categoryCounts.get(category) || 0) + 1);
+  }
+  const categoryPaths = { ai: '/categories/ai-tools', other: '/categories/other-products' };
+  for (const [category, count] of categoryCounts) {
+    if (count >= 5) remember(pages, categoryPaths[category] || `/categories/${category}`);
   }
   for (const day of wallDays) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day?.snapshot_date || '')) continue;
+    if (Array.isArray(day.rankings) && day.rankings.length === 0) continue;
     remember(pages, `/daily/${day.snapshot_date}`, day.created_at || day.snapshot_date);
   }
   if (articlesVisible) {
@@ -339,7 +346,7 @@ export async function loadWallSitemapSources(env = process.env) {
     const db = v2db(env);
     const [wallListings, wallDays] = await Promise.all([
       rows(db.from('listings').select('slug,name,tagline,category_slug,launched_at,created_at').eq('status', 'active').order('total_points', { ascending: false }).limit(20000)),
-      rows(db.from('daily_snapshots').select('snapshot_date,created_at').order('snapshot_date', { ascending: false }).limit(3650)),
+      rows(db.from('daily_snapshots').select('snapshot_date,created_at,rankings').order('snapshot_date', { ascending: false }).limit(3650)),
     ]);
     return { wallListings, wallDays };
   } catch { return {}; }
