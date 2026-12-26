@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { renderEmail, sendEmail } from './email-layout.mjs';
+import { isEmailSuppressed } from './email-suppression.mjs';
 
 const notificationsUrl = 'https://digivated.com/notifications';
 const emailTitles = Object.freeze({
@@ -35,10 +36,6 @@ export async function sendActivityEmail(redis, item, {
       (!accountClient && (!env.COMMUNITY_SUPABASE_URL || !env.COMMUNITY_SUPABASE_SECRET_KEY))) return 'unavailable';
 
   try {
-    const day = new Date(now).toISOString().slice(0, 10);
-    const budget = await redis(['EVAL', reserve, 2, `digivated:activity-email:day:${day}`,
-      `digivated:activity-email:member:${day}:${item.recipientId}`, 20, 6]);
-    if (Number(budget) !== 1) return 'limited';
     const signal = AbortSignal.timeout(4500);
     const boundedFetch = (input, init) => fetcher(input, { ...init, signal });
     const client = accountClient || createClient(env.COMMUNITY_SUPABASE_URL, env.COMMUNITY_SUPABASE_SECRET_KEY, {
@@ -49,6 +46,13 @@ export async function sendActivityEmail(redis, item, {
     if (error) return 'failed';
     const user = data?.user;
     if (!user?.email_confirmed_at || !user.email) return 'skipped';
+    if (await isEmailSuppressed(redis, user.email, env.SUBMISSIONS_REDIS_REST_TOKEN)) return 'skipped';
+    // Reserve budget only after the confirmed recipient is known, so failed
+    // lookups and suppressed mailboxes do not consume the daily cap.
+    const day = new Date(now).toISOString().slice(0, 10);
+    const budget = await redis(['EVAL', reserve, 2, `digivated:activity-email:day:${day}`,
+      `digivated:activity-email:member:${day}:${item.recipientId}`, 20, 6]);
+    if (Number(budget) !== 1) return 'limited';
 
     const title = emailTitles[item.type];
     const message = renderEmail({
@@ -60,7 +64,7 @@ export async function sendActivityEmail(redis, item, {
       footer: [{ label: 'Manage activity emails', href: `${notificationsUrl}#notification-preferences` }],
     });
     return await sendEmail(mailEnv, boundedFetch, {
-      ...message, to: user.email, subject: `${title} on Digivated`, idempotencyKey: `activity-${item.id}`,
+      ...message, to: user.email, subject: `${title} on Digivated`, idempotencyKey: `activity-${item.id}`, flow: 'activity',
     }) ? 'sent' : 'failed';
   } catch {
     return 'failed';

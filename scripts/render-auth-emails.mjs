@@ -4,10 +4,10 @@ import { writeFileSync } from 'node:fs';
 const { renderEmail } = await import('../server/email-layout.mjs');
 const url = 'https://digivated.invalid/CONFIRMATION_URL';
 const make = (file, opts) => writeFileSync(`email-templates/${file}`, renderEmail(opts).html.replaceAll(url, '{{ .ConfirmationURL }}'));
-make('supabase-confirm-signup.html', { label: 'DIGIVATED / ACCOUNT', title: 'Confirm your email', preheader: 'Confirm your email to finish creating your Digivated account.', paragraphs: ['Welcome to Digivated. Confirm your email to finish creating your account and put your product on The Floor.'], cta: { label: 'Confirm email', href: url }, after: ['If you didn’t sign up, you can ignore this email.'] });
-make('supabase-magic-link.html', { label: 'DIGIVATED / SIGN IN', title: 'Your sign-in link', preheader: 'Use this link to sign in to Digivated.', paragraphs: ['Use the button below to sign in to Digivated. The link works once and expires soon.'], cta: { label: 'Sign in to Digivated', href: url }, after: ['If you didn’t ask to sign in, you can ignore this email.'] });
-make('supabase-reset-password.html', { label: 'DIGIVATED / ACCOUNT', title: 'Reset your password', preheader: 'Choose a new password for Digivated.', paragraphs: ['Someone asked to reset the password for your Digivated account.'], cta: { label: 'Choose a new password', href: url }, after: ['If this wasn’t you, ignore this email. Your password stays the same.'] });
-make('supabase-change-email.html', { label: 'DIGIVATED / ACCOUNT', title: 'Confirm your new email', preheader: 'Confirm the new email address for your Digivated account.', paragraphs: ['Confirm this address to use it for your Digivated account.'], cta: { label: 'Confirm new email', href: url }, after: ['If you didn’t request this, ignore this email.'] });
+make('supabase-confirm-signup.html', { signature: 'digivated', label: 'DIGIVATED / ACCOUNT', title: 'Confirm your email', preheader: 'Confirm your email to finish creating your Digivated account.', paragraphs: ['Welcome to Digivated. Confirm your email to finish creating your account and put your product on The Floor.'], cta: { label: 'Confirm email', href: url }, after: ['If you didn’t sign up, you can ignore this email.'] });
+make('supabase-magic-link.html', { signature: 'digivated', label: 'DIGIVATED / SIGN IN', title: 'Your sign-in link', preheader: 'Use this link to sign in to Digivated.', paragraphs: ['Use the button below to sign in to Digivated. The link works once and expires soon.'], cta: { label: 'Sign in to Digivated', href: url }, after: ['If you didn’t ask to sign in, you can ignore this email.'] });
+make('supabase-reset-password.html', { signature: 'digivated', label: 'DIGIVATED / ACCOUNT', title: 'Reset your password', preheader: 'Choose a new password for Digivated.', paragraphs: ['Someone asked to reset the password for your Digivated account.'], cta: { label: 'Choose a new password', href: url }, after: ['If this wasn’t you, ignore this email. Your password stays the same.'] });
+make('supabase-change-email.html', { signature: 'digivated', label: 'DIGIVATED / ACCOUNT', title: 'Confirm your new email', preheader: 'Confirm the new email address for your Digivated account.', paragraphs: ['Confirm this address to use it for your Digivated account.'], cta: { label: 'Confirm new email', href: url }, after: ['If you didn’t request this, ignore this email.'] });
 
 // One-off outreach introduction (not sent by the app).
 writeFileSync('email-templates/digivated-builder-introduction.html', renderEmail({
@@ -21,7 +21,7 @@ writeFileSync('email-templates/digivated-builder-introduction.html', renderEmail
     { label: 'Instant Launch for $1', note: 'Skip the queue with 10 permanent points and a dofollow link.' },
     { label: 'Earn points without paying', note: 'Referral visitors, verified reviews, your site badge and the 30-day Discovery Streak all add points.' },
   ],
-  cta: { label: 'Submit your product', href: 'https://digivated.com/submit' },
+  cta: { label: 'Launch your product', href: 'https://digivated.com/launch' },
   after: ['Any questions? Reply to this email. I read every one.'],
-  footer: ['You’re receiving this one-time introduction because your work looked relevant to Digivated. Reply “unsubscribe” and we won’t email you again.', 'Digivated · [Business mailing address]'],
+  footer: ['You’re receiving this one-time introduction because your work looked relevant to Digivated. Reply “unsubscribe” and we won’t email you again.', 'Digivated, 2100 Cobb Parkway SE, Smyrna GA 30080'],
 }).html);

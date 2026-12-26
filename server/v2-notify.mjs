@@ -93,8 +93,8 @@ export async function notifyWallEvent(db, event, context, deps = {}) {
         const to = await ownerEmail(db, userId);
         if (to) {
           const { subject, key, title, paragraphs, list, cta, after } = message;
-          const { html, text } = renderEmail({ label: 'DIGIVATED / THE FLOOR', preheader: paragraphs[0], footer, title, paragraphs, list, cta, after });
-          emailed = await sendEmail(mailEnv, deps.fetcher || fetch, { to, subject, html, text, idempotencyKey: 'digivated-wall-' + key.replace(/:/g, '-') });
+          const { html, text } = renderEmail({ label: 'DIGIVATED / THE FLOOR', preheader: paragraphs[0], footer, title, paragraphs, list, cta, after, signature: event === 'payment' ? 'digivated' : true });
+          emailed = await sendEmail(mailEnv, deps.fetcher || fetch, { to, subject, html, text, idempotencyKey: 'digivated-wall-' + key.replace(/:/g, '-'), flow: event === 'payment' ? 'receipt' : 'floor' });
         }
       }
     } catch (error) { console.warn('Wall email failed', { event, error: error?.message }); }

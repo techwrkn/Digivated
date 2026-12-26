@@ -17,13 +17,15 @@ export const SIGNATURE = Object.freeze({
   sites: [{ label: 'digivated.com', href: 'https://digivated.com' }, { label: 'indiepvp.com', href: 'https://indiepvp.com' }],
 });
 const signLink = (href, label, color) => `<a href="${href}" style="display:inline-block;margin-right:14px;color:${color};text-decoration:none;white-space:nowrap">${label}</a>`;
-const signatureHtml = `<table role="presentation" cellpadding="0" cellspacing="0"><tr>
+const signatureHtmlFor = sites => `<table role="presentation" cellpadding="0" cellspacing="0"><tr>
 <td valign="middle" style="padding-right:14px"><img src="${HOME}email/techwrk-avatar.png" width="28" height="48" alt="techwrk" style="display:block;border:0"></td>
 <td valign="middle">
 <p style="margin:0;color:${INK};font:600 15px/1.4 ${SANS}"><span style="display:inline-block;margin-right:8px">${SIGNATURE.name}</span> <span style="display:inline-block;color:${MUTED};font-weight:400;font-size:13px">${escape(SIGNATURE.role)}</span></p>
-<p style="margin:3px 0 0;color:${MUTED};font:13px/1.6 ${SANS}">${[signLink(`mailto:${SIGNATURE.email}`, SIGNATURE.email, MUTED), ...SIGNATURE.sites.map(site => signLink(site.href, site.label, MUTED))].join(' ')}</p>
+<p style="margin:3px 0 0;color:${MUTED};font:13px/1.6 ${SANS}">${[signLink(`mailto:${SIGNATURE.email}`, SIGNATURE.email, MUTED), ...sites.map(site => signLink(site.href, site.label, MUTED))].join(' ')}</p>
 </td></tr></table>`;
-const signatureText = ['—', SIGNATURE.name, SIGNATURE.role, SIGNATURE.email, SIGNATURE.sites.map(site => site.label).join(' | ')].join('\n');
+const signatureTextFor = sites => ['—', SIGNATURE.name, SIGNATURE.role, SIGNATURE.email, sites.map(site => site.label).join(' ')].join('\n');
+export const DEFAULT_REPLY_TO = 'techwrk@outlook.com';
+export const resendTags = flow => flow ? [{ name: 'flow', value: String(flow).toLowerCase().replace(/[^a-z0-9_-]/g, '-').slice(0, 50) }] : undefined;
 
 // The three colours of a score bar on The Floor: bought, earned and bonus points.
 const bar = `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 18px"><tr>${[[26, '#1d9bf0'], [15, '#e7701b'], [9, '#109a62']]
@@ -54,6 +56,7 @@ export function renderEmail({
   label = 'DIGIVATED', title, preheader = '', paragraphs = [], list = [], listTitle,
   links = [], code, cta, after = [], callout, footer = [], signature = true,
 }) {
+  const signatureSites = signature === 'digivated' ? SIGNATURE.sites.filter(site => site.label === 'digivated.com') : SIGNATURE.sites;
   const category = label.replace(/^DIGIVATED(?:\s*\/\s*)?/i, '');
   const codeCard = code ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 18px;border:1px solid ${LINE};border-radius:12px;background-color:${SOFT}"><tr><td align="center" style="padding:22px 12px">
 <p dir="ltr" style="margin:0;color:${INK};font:700 36px/1.2 ${MONO};letter-spacing:6px">${escape(code)}</p>
@@ -80,36 +83,35 @@ ${paragraphs.map(paragraph).join('')}${codeCard}
 ${links.map(link => `<p style="margin:0 0 16px;font:600 14px/1.5 ${SANS}">${textLink(link)}</p>`).join('')}
 ${renderRows(list, listTitle)}${button}${after.map(paragraph).join('')}${aside}
 </td></tr>
-${signature ? `<tr><td style="padding:8px 28px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="padding-top:18px;border-top:1px solid ${LINE}">${signatureHtml}</td></tr></table></td></tr>` : '<tr><td style="padding:0 0 18px"></td></tr>'}
+${signature ? `<tr><td style="padding:8px 28px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="padding-top:18px;border-top:1px solid ${LINE}">${signatureHtmlFor(signatureSites)}</td></tr></table></td></tr>` : '<tr><td style="padding:0 0 18px"></td></tr>'}
 </table>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px"><tr><td align="center" style="padding:16px 12px 4px;color:${MUTED};font:12px/1.7 ${SANS}">${foot ? `${foot}<br>` : ''}<a href="${HOME}" style="color:${MUTED};text-decoration:none">Digivated</a>, the indie leaderboard</td></tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px"><tr><td align="center" style="padding:16px 12px 4px;color:${MUTED};font:12px/1.7 ${SANS}">${foot ? `${foot}<br>` : ''}<a href="${HOME}" style="color:${MUTED};text-decoration:none">Digivated</a> runs The Floor, the open leaderboard for indie products</td></tr></table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr></table></body></html>`;
   const text = [
     category ? `Digivated / ${category}` : 'Digivated', title, ...paragraphs,
     ...(code ? [`Your Digivated verification code is ${code}.`] : []),
     ...links.map(asTextLink), ...(list.length && listTitle ? [listTitle] : []),
-    ...list.map((item, index) => `${item.step ? `${index + 1}.` : '-'} ${item.href ? asTextLink(item) : item.label}${item.note ? `\n  ${item.note}` : ''}`),
+    ...list.map((item, index) => `${index + 1}. ${item.href ? asTextLink(item) : item.label}${item.note ? `\n  ${item.note}` : ''}`),
     ...(cta ? [asTextLink(cta)] : []), ...after,
     ...(callout ? [`${callout.title}\n${callout.body}`] : []),
-    ...(signature ? [signatureText] : []),
+    ...(signature ? [signatureTextFor(signatureSites)] : []),
     ['Digivated', ...footer.map(line => typeof line === 'string' ? line : asTextLink(line))].join('\n'),
   ].join('\n\n');
   return { html, text };
 }
 
-const postEmail = (key, from, fetcher, { to, subject, html, text, idempotencyKey, headers, replyTo }) => fetcher('https://api.resend.com/emails', {
+const postEmail = (key, from, fetcher, { to, subject, html, text, idempotencyKey, headers, replyTo, flow }) => fetcher('https://api.resend.com/emails', {
   method: 'POST',
   headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}) },
-  body: JSON.stringify({ from, to: [to], subject, html, text, ...(headers ? { headers } : {}), ...(replyTo ? { reply_to: replyTo } : {}) }),
+  body: JSON.stringify({ from, to: [to], subject, html, text, reply_to: replyTo || DEFAULT_REPLY_TO, ...(resendTags(flow) ? { tags: resendTags(flow) } : {}), ...(headers ? { headers } : {}) }),
   signal: AbortSignal.timeout(8000),
   redirect: 'error',
 });
 
-// A rejected key or sender (401/403/422), a rate limit or a provider error
-// gets one retry through the sign-in sender, which is a separate verified key.
-// A malformed message (400) is not retried.
-const retryable = status => [401, 403, 422, 429].includes(status) || status >= 500;
+// Only a rejected key or sender (401/403) gets one retry through the sign-in
+// sender. Other failures may already have been accepted or will fail again.
+const retryable = status => [401, 403].includes(status);
 
 export async function sendEmail(env, fetcher, message) {
   const response = await postEmail(env.RESEND_API_KEY, env.ACCOUNT_EMAIL_FROM, fetcher, message);
@@ -119,8 +121,7 @@ export async function sendEmail(env, fetcher, message) {
     console.warn('Email provider rejected send', { status: response.status ?? null });
     return false;
   }
-  const retry = await postEmail(env.SIGNUP_RESEND_API_KEY, env.SIGNUP_EMAIL_FROM, fetcher,
-    { ...message, ...(message.idempotencyKey ? { idempotencyKey: `${message.idempotencyKey}:fallback` } : {}) });
+  const retry = await postEmail(env.SIGNUP_RESEND_API_KEY, env.SIGNUP_EMAIL_FROM, fetcher, message);
   console.warn('Email provider rejected send', { status: response.status ?? null, fallback: retry.ok ? 'sent' : (retry.status ?? null) });
   return retry.ok;
 }
