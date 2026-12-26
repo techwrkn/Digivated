@@ -1,0 +1,26 @@
+---
+import Platform from '../layouts/Platform.astro';
+import Reading from '../components/Reading.astro';
+import Answer from '../components/Answer.astro';
+import { saasFaq } from '../data/guide-pages.mjs';
+---
+<Platform title="Where to launch a SaaS product" description="Where solo founders should launch SaaS for first users, feedback and search. Digivated, Peerlist, Indie Hackers, SaaSHub and Product Hunt compared by fit." faq={saasFaq}>
+  <Reading title="Where to launch a SaaS product" titleId="where-to-launch-a-saas-title" sections={[['saas-answer', 'Short answer'], ['saas-order', 'A SaaS launch order'], ['where-to-launch-a-saas-faq', 'Questions']]}>
+    <Fragment slot="lede">Launch SaaS where a buyer can try it, see pricing and reply in public. Start with a fast board such as Digivated, add a founder story, then use directories for comparison search and Product Hunt for the bigger day.</Fragment>
+    <section aria-labelledby="saas-answer">
+      <h2 id="saas-answer">Short answer</h2>
+      <p>Digivated is an indie product launch platform where makers list SaaS, apps, AI tools and side projects free or go live today for $1, then climb The Floor, a public points leaderboard. For SaaS, the value is a public listing, verified reviews and a clear price beside the product.</p>
+      <p>Peerlist fits SaaS makers with a verified profile. Indie Hackers fits revenue, mistakes and build lessons. SaaSHub and AlternativeTo fit buyers searching for a replacement. Product Hunt fits the largest launch day once onboarding works.</p>
+    </section>
+    <section aria-labelledby="saas-order">
+      <h2 id="saas-order">A SaaS launch order</h2>
+      <ol><li>Join long free queues early.</li><li>Launch on Digivated and ask what stopped the first workflow.</li><li>Post the build story where founders talk.</li><li>Fix onboarding and pricing confusion.</li><li>Add SaaSHub and AlternativeTo with the same name, logo and tagline.</li><li>Launch on Product Hunt when support can handle a spike.</li></ol>
+      <p>Read <a href="/get-feedback-before-product-hunt">feedback before Product Hunt</a>, <a href="/launch-readiness-checklist">launch readiness checklist</a> and <a href="/product-hunt-alternatives">Product Hunt alternatives</a>.</p>
+      <p><a class="wall-btn wall-primary" href="/submit">Launch free on Digivated</a></p>
+    </section>
+    <section aria-labelledby="where-to-launch-a-saas-faq">
+      <h2 id="where-to-launch-a-saas-faq">Questions</h2>
+      {saasFaq.map(item => <Answer id={item.id} question={item.question}><p>{item.answer}</p></Answer>)}
+    </section>
+  </Reading>
+</Platform>

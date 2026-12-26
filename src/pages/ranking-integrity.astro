@@ -1,0 +1,24 @@
+---
+import Platform from '../layouts/Platform.astro';
+import Reading from '../components/Reading.astro';
+import Answer from '../components/Answer.astro';
+import { integrityFaq } from '../data/guide-pages.mjs';
+---
+<Platform title="Digivated ranking integrity and abuse rules" description="Can you buy Digivated rank? Points cost $0.10 and are shown publicly. Self voting is banned, sponsors are labeled, badge and referral abuse rules explained." faq={integrityFaq}>
+  <Reading title="Digivated ranking integrity and abuse rules" titleId="ranking-integrity-title" sections={[['integrity-answer', 'Short answer'], ['integrity-rules', 'Rules that protect the board'], ['ranking-integrity-faq', 'Questions']]}>
+    <Fragment slot="lede">Digivated rank can be bought in the open, and that is stated plainly. Extra points cost $0.10 each and appear in the public score breakdown. Self voting, fake accounts and hidden sponsor rank are not allowed.</Fragment>
+    <section aria-labelledby="integrity-answer">
+      <h2 id="integrity-answer">Short answer</h2>
+      <p>The Floor ranks products by points. Points can be earned through upvotes, referral visitors, referred purchases, verified reviews and a verified badge. Points can also be bought. The score breakdown shows the mix, so readers can judge a rank instead of guessing.</p>
+    </section>
+    <section aria-labelledby="integrity-rules">
+      <h2 id="integrity-rules">Rules that protect the board</h2>
+      <ol><li>One upvote per signed in account and product, never your own.</li><li>Verified reviews are for another product, capped each day.</li><li>Badge points stay only while the badge stays live.</li><li>Sponsors are labeled placement and do not secretly change points.</li><li>Fake accounts, bought votes sold as organic and referral abuse can lose points or the listing.</li></ol>
+      <p>Read <a href="/how-the-floor-works">how The Floor works</a>, <a href="/pricing">pricing</a> and <a href="/terms">terms</a>.</p>
+    </section>
+    <section aria-labelledby="ranking-integrity-faq">
+      <h2 id="ranking-integrity-faq">Questions</h2>
+      {integrityFaq.map(item => <Answer id={item.id} question={item.question}><p>{item.answer}</p></Answer>)}
+    </section>
+  </Reading>
+</Platform>

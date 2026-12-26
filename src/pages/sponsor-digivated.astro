@@ -1,0 +1,25 @@
+---
+import Platform from '../layouts/Platform.astro';
+import Reading from '../components/Reading.astro';
+import Answer from '../components/Answer.astro';
+import { sponsorFaq } from '../data/guide-pages.mjs';
+---
+<Platform title="Sponsor Digivated or Always on Today" description="Sponsor Digivated for $3 a week or keep your listing Always on Today for $3 a month. Fit, dofollow link cost, labeled placement and no results guarantee." faq={sponsorFaq}>
+  <Reading title="Sponsor Digivated or Always on Today" titleId="sponsor-digivated-title" sections={[['sponsor-answer', 'Short answer'], ['sponsor-compare', 'Which one fits'], ['sponsor-digivated-faq', 'Questions']]}>
+    <Fragment slot="lede">Sponsor Digivated if indie makers are your buyers. Sponsor slots are $3 a week for labeled placement. Always on Today is $3 a month to keep your own listing present with a daily point and dofollow link.</Fragment>
+    <section aria-labelledby="sponsor-answer">
+      <h2 id="sponsor-answer">Short answer</h2>
+      <p>Digivated audience is indie makers launching apps, AI tools and side projects. Sponsorship fits launch tools, maker services, communities and products builders buy. It does not fit mass consumer reach.</p>
+    </section>
+    <section aria-labelledby="sponsor-compare">
+      <h2 id="sponsor-compare">Which one fits</h2>
+      <div class="guide-table-wrap"><table class="guide-table"><thead><tr><th scope="col">Option</th><th scope="col">Price</th><th scope="col">Best for</th><th scope="col">Catch</th></tr></thead><tbody><tr><th scope="row">Always on Today</th><td>$3 a month</td><td>Your listing staying present</td><td>Daily point and dofollow link, no campaign placement</td></tr><tr><th scope="row">Sponsor slot</th><td>$3 a week</td><td>Campaign to makers</td><td>Labeled placement, dofollow link plus $2 a week</td></tr></tbody></table></div>
+      <p>No traffic, clicks, rankings or sales are guaranteed. See <a href="/pricing">pricing</a> and <a href="/ranking-integrity">ranking integrity</a>.</p>
+      <p><a class="wall-btn wall-primary" href="/submit">Launch free on Digivated</a></p>
+    </section>
+    <section aria-labelledby="sponsor-digivated-faq">
+      <h2 id="sponsor-digivated-faq">Questions</h2>
+      {sponsorFaq.map(item => <Answer id={item.id} question={item.question}><p>{item.answer}</p></Answer>)}
+    </section>
+  </Reading>
+</Platform>

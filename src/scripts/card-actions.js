@@ -65,7 +65,7 @@ document.addEventListener('click',async event=>{
   if(target.dataset.commentType==='project'){
    // Project discussions live on the project page, like Product Hunt.
    const card=target.closest('[data-project],article,li');
-   const pageUrl=card?.querySelector('a[href^="/projects/"]')?.getAttribute('href')||'';
+   const pageUrl=card?.querySelector('a[href^="/p/"],a[href^="/projects/"]')?.getAttribute('href')||'';
    location.href=projectFeedbackHref(target.dataset.commentId,pageUrl.split('#')[0]);
    return;
   }

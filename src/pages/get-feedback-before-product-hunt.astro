@@ -1,0 +1,25 @@
+---
+import Platform from '../layouts/Platform.astro';
+import Reading from '../components/Reading.astro';
+import Answer from '../components/Answer.astro';
+import { feedbackFaq } from '../data/guide-pages.mjs';
+---
+<Platform title="How to get feedback before Product Hunt" description="Get useful product feedback before Product Hunt with a smaller launch, one specific question, verified reviews and a fix list sorted by confusion, taste and audience." faq={feedbackFaq}>
+  <Reading title="How to get feedback before Product Hunt" titleId="get-feedback-before-product-hunt-title" sections={[['feedback-answer', 'Short answer'], ['feedback-sort', 'Sort feedback before you rebuild'], ['get-feedback-before-product-hunt-faq', 'Questions']]}>
+    <Fragment slot="lede">Launch smaller first. Ask what confused people in the first minute, sort replies into confusion, taste and wrong audience, fix confusion, then take the clearer product to Product Hunt.</Fragment>
+    <section aria-labelledby="feedback-answer">
+      <h2 id="feedback-answer">Short answer</h2>
+      <p>Digivated is built for the launch before the big launch. List free or go live today for $1, collect verified reviews on the product page, and watch The Floor score in public. The goal is not vanity rank. The goal is finding the sentence, screen or price that stops a stranger.</p>
+    </section>
+    <section aria-labelledby="feedback-sort">
+      <h2 id="feedback-sort">Sort feedback before you rebuild</h2>
+      <ol><li>Confusion means the product or page failed. Fix it first.</li><li>Taste means a preference. Note it, do not chase every taste.</li><li>Wrong audience means the visitor was never the buyer. Sharpen who it is for.</li><li>Bug means trust is at risk. Fix before more traffic.</li></ol>
+      <p>Thank reviewers, ship the clearest fix, and tell them what changed. Read <a href="/digivated-vs-product-hunt">Digivated vs Product Hunt</a> and <a href="/launch-readiness-checklist">readiness checklist</a>.</p>
+      <p><a class="wall-btn wall-primary" href="/submit">Launch free on Digivated</a></p>
+    </section>
+    <section aria-labelledby="get-feedback-before-product-hunt-faq">
+      <h2 id="get-feedback-before-product-hunt-faq">Questions</h2>
+      {feedbackFaq.map(item => <Answer id={item.id} question={item.question}><p>{item.answer}</p></Answer>)}
+    </section>
+  </Reading>
+</Platform>

@@ -120,7 +120,7 @@ function loadRelatedProjects() {
     .then(data => {
       if (!Array.isArray(data?.items)) return;
       const projects = data.items.filter(project => project.id !== currentId && project.category === category
-        && /^\/projects\/(?:listing\/)?[a-z0-9][a-z0-9-]*$/.test(project.pageUrl || '')).slice(0, 4);
+        && /^\/(?:p|projects\/(?:listing\/)?)[a-z0-9][a-z0-9-]*$/.test(project.pageUrl || '')).slice(0, 4);
       if (!projects.length) return;
       const list = relatedPanel.querySelector('ul');
       for (const project of projects) {

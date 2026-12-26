@@ -7,6 +7,7 @@ export const publicPagePaths = [
   '/product-hunt-alternatives', '/where-to-launch-an-indie-product', '/digivated-vs-product-hunt',
   '/how-to-get-first-users', '/how-to-launch-an-ai-tool',
   '/how-the-floor-works', '/launch-platforms-no-long-queue', '/indie-launch-data', '/is-digivated-legit',
+  '/where-to-launch-a-saas', '/where-to-launch-a-side-project', '/get-feedback-before-product-hunt', '/ranking-integrity', '/sponsor-digivated', '/launch-readiness-checklist', '/digivated-vs-uneed', '/digivated-vs-fazier', '/digivated-vs-peerlist',
   '/privacy', '/terms',
 ];
 
