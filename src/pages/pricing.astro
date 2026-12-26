@@ -23,14 +23,14 @@ const schema = [{
   description={`Queue up to three projects free, or go live today for ${money(WALL.instantLaunchCents)}. Extra projects cost $5 each, and points to rise start at ${money(WALL.pointCents)}.`}>
   <PageHead title="Pricing">Your first 3 active or queued projects can join free. Each additional project costs $5 once and goes live immediately after payment.</PageHead>
 
-  <div class="prices">
+  <div class="prices" id="offers">
     <section aria-labelledby="price-free">
       <h2 id="price-free">Free listing</h2>
       <p class="price"><b>$0</b></p>
       <ul>
-        <li>Joins the daily launch queue, first come first served</li>
+        <li>Up to five free launches per UTC day, in submission order</li>
         <li>Live for {WALL.freeDays} days once it launches</li>
-        <li>Earn points free with reviews, referrals and a badge</li>
+        <li>No badge required. <a href="/tools/launch-queue-tracker">Check the next free date</a></li>
       </ul>
       <a class="wall-btn" href="/submit">List free</a>
     </section>
@@ -75,8 +75,11 @@ const schema = [{
 
   <section class="wall-block wall-split" aria-labelledby="price-faq">
     <h2 id="price-faq">Questions</h2>
-    <div>{questions.map(item => <Answer question={item.question}><p>{item.answer}</p></Answer>)}</div>
-    <p class="wall-note"><a href="/how-the-floor-works">How does Digivated The Floor work?</a> More answers on the <a href="/faq">FAQ</a>, in <a href="/how-to-launch">How to launch</a>, in <a href="/product-hunt-alternatives">Product Hunt alternatives</a>, and in <a href="/is-digivated-legit">is Digivated legit</a>, and in <a href="/sponsor-digivated">sponsor Digivated or Always on Today</a>.</p>
+    <div>{questions.map(item => <Answer id={item.id} question={item.question}><p>{item.answer}</p></Answer>)}</div>
+    <p class="wall-note"><a href="/how-the-floor-works">How does Digivated The Floor work?</a> See <a href="/ranking-integrity">how paid points affect rankings</a>, <a href="/is-digivated-legit#legit-payment">payment and refund terms</a> or <a href="/sponsor-digivated">sponsorship options</a>.</p>
   </section>
-  <script>import '../scripts/spend.js';</script>
+  <script>
+    import '../scripts/spend.js';
+    import '../scripts/reading.js';
+  </script>
 </Wall>

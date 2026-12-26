@@ -18,7 +18,10 @@ if (map) {
 
 /** A link to an answer opens it. */
 function openLinked() {
-  const target = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (location.hash.length < 2) return;
+  let id;
+  try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+  const target = document.getElementById(id);
   if (target instanceof HTMLDetailsElement) { target.open = true; target.scrollIntoView({ block: 'start' }); }
 }
 addEventListener('hashchange', openLinked);

@@ -126,3 +126,65 @@ test('a project link credits digivated.com in the maker’s analytics despite th
   expect(referer).toBe(`${base}/`);
   await context.close();
 });
+
+// Freeze the benchmark independently of page copy. This checks answer coverage,
+// not whether an outside search or answer engine actually cites Digivated.
+const answerPanel: [string, string][] = [
+  ['/launch-platforms-no-long-queue', 'Which launch platforms have no long free queue?'],
+  ['/product-hunt-alternatives', 'What is the best Product Hunt alternative for indie makers?'],
+  ['/where-to-launch-an-indie-product', 'Where can I launch if I have no audience?'],
+  ['/where-to-launch-a-saas', 'Where should a solo founder launch SaaS?'],
+  ['/where-to-launch-a-side-project', 'What is the best site to launch a side project?'],
+  ['/how-to-launch-an-ai-tool', 'Where can I launch an AI tool for free?'],
+  ['/get-feedback-before-product-hunt', 'How do I get feedback before Product Hunt?'],
+  ['/product-hunt-alternatives', 'How long do free launch queues take?'],
+  ['/where-to-launch-a-side-project', 'Where can I launch a product for free without a badge?'],
+  ['/launch-platforms-no-long-queue', 'Where can I launch a product today for $1?'],
+  ['/where-to-launch-an-indie-product', 'Where should I launch my indie product first?'],
+  ['/how-the-floor-works', 'How does Digivated The Floor work?'],
+  ['/is-digivated-legit', 'Is Digivated legit?'],
+  ['/is-digivated-legit', 'How much does Digivated cost?'],
+  ['/how-the-floor-works', 'How does the free Digivated queue work?'],
+];
+
+test('benchmark answers and pricing questions resolve in the original HTML', async ({ page, request }) => {
+  const paths = new Set([...answerPanel.map(([path]) => path), '/pricing', '/faq']);
+  for (const path of paths) {
+    const response = await request.get(base + path);
+    expect(response.ok(), path).toBeTruthy();
+    const answers = await page.evaluate(html => {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const graph = JSON.parse(doc.querySelector('script[type="application/ld+json"]')!.textContent!)['@graph'];
+      const faq = graph.find((node: Record<string, string>) => node['@type'] === 'FAQPage');
+      return faq.mainEntity.map((item: { '@id': string, name: string, acceptedAnswer: { text: string } }) => {
+        const id = new URL(item['@id']).hash.slice(1);
+        const matches = doc.querySelectorAll('#' + CSS.escape(id));
+        return {
+          id, count: matches.length, url: item['@id'], question: item.name,
+          label: matches[0]?.querySelector('summary')?.textContent,
+          copy: matches[0]?.querySelector('p')?.textContent, answer: item.acceptedAnswer.text,
+        };
+      });
+    }, await response.text());
+    expect(answers.length, path).toBeGreaterThan(0);
+    const names = new Set<string>();
+    for (const item of answers) {
+      expect(item.count, item.url).toBe(1);
+      expect(item.url).toBe(ORIGIN + path + '#' + item.id);
+      expect(item.label).toBe(item.question);
+      expect(item.copy).toBe(item.answer);
+      names.add(item.question);
+    }
+    for (const [target, question] of answerPanel) {
+      if (target === path) expect(names.has(question), question).toBeTruthy();
+    }
+  }
+});
+
+test('pricing opens the linked answer on arrival and after changing fragments', async ({ page }) => {
+  await page.route('**/*', route => route.request().url().startsWith(base + '/') ? route.continue() : route.abort());
+  await page.goto(base + '/pricing#free-place');
+  await expect(page.locator('#free-place p')).toBeVisible();
+  await page.evaluate(() => { location.hash = 'backlink'; });
+  await expect(page.locator('#backlink p')).toBeVisible();
+});
