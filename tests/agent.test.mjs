@@ -282,3 +282,27 @@ test('guests receive usable navigation and rank answers avoid missing competitor
   assert.doesNotMatch((await call('Plan my climb to #12')).done.text, /undefined/);
   assert.match((await call('How do I reach #100?')).done.text, /top 50/);
 });
+
+test('Pilot answers visitor questions and follows up with published badge steps', async () => {
+  const guest = { account: async () => null };
+  const clicks = await call('Why did clicks not add points?', guest);
+  assert.equal(clicks.cards[0].href, '/faq#clicks-and-points');
+  assert.match(clicks.done.text, /eligible/);
+  const steps = await call([{role:'maker', text:'How does the badge work?'}, {role:'d', text:'See badges'}, {role:'maker', text:'How do I do that?'}], guest);
+  assert.equal(steps.cards[0].href, '/badges');
+  assert.match(steps.done.text, /Paste it unchanged/);
+  assert.doesNotMatch(steps.done.text, /undefined/);
+  assert.equal((await call('How long is the queue?', guest)).cards[0].href, '/tools/launch-queue-tracker');
+});
+
+test('Pilot checks the public queue without booking or promising a date', async () => {
+  for (const date of ['2020-01-01','2099-01-01']) {
+    const db = { rpc(name) {
+      assert.equal(name, 'digivated_v2_launch_quote');
+      return { data: { date, capacity: 5, booked: 3 } };
+    } };
+    const { done } = await call('How long is the free queue?', { account: async () => null, db });
+    if (date === '2020-01-01') assert.match(done.text, /couldn’t verify/);
+    else assert.match(done.text, /2099-01-01 UTC.*2 of 5/);
+  }
+});

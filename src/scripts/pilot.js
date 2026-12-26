@@ -14,6 +14,10 @@ const panel = document.querySelector('[data-helper]');
 const icon = path => { const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); for (const [key, value] of Object.entries({ viewBox: '0 0 24 24', width: 18, height: 18, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.75, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) svg.setAttribute(key, value); const shape = document.createElementNS(svg.namespaceURI, 'path'); shape.setAttribute('d', path); svg.append(shape); return svg; };
 const COPY = 'M9 9h10v10H9zM5 15V5h10', DONE = 'm5 12.5 4.5 4.5L19 7.5', AGAIN = 'M19 12a7 7 0 1 1-2.05-4.95L19 9M19 4.5V9h-4.5', REMOVE = 'm7 7 10 10M17 7 7 17', CHEVRON = 'm7 10 5 5 5-5';
 const PROMPTS = {
+  clicks: ['Explain click points', 'Why did clicks not add points?', 'M4 4l6 16 2-7 7-2zM14 14l6 6'],
+  badge: ['Set up my badge', 'Walk me through installing my badge.', 'M12 3l8 3v6q0 5-8 9-8-4-8-9V6zM9 12l2 2 4-4'],
+  queue: ['Check the free queue', 'How does the free queue work and where can I check availability?', 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4'],
+  archive: ['Explore past rankings', 'How does the daily archive work?', 'M4 4h16v5H4zM6 9v11h12V9M10 13h4'],
   kit: ['Prepare a launch kit', 'Prepare my launch kit.', 'M3 6h18v15H3zM8 6V3h8v3M3 12h18'],
   people: ['Find collaborators', 'Find creators and discover products and discussions matching my interests.', 'M4 20v-3a6 6 0 0112 0v3M14 6a4 4 0 11-8 0 4 4 0 018 0'],
   daily: ['What should I do today?', 'What should I do today? Check my traffic and launch readiness.', 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4'],
@@ -52,6 +56,7 @@ function start() {
     if (id === owner) return;
     halt();
     owner = id;
+    find('search').value = '';
     chats = [];
     chat = null;
     turns = [];
@@ -164,11 +169,15 @@ function start() {
   function frame() {
     find('start').hidden = turns.length > 0;
     panel.classList.toggle('is-new', !turns.length);
-    find('history').replaceChildren(...chats.map(item => el('li', { class: item === chat ? 'is-open' : undefined },
+    const query = find('search').value.trim().toLowerCase();
+    const visible = query ? chats.filter(item => item.turns.some(t => t.text?.toLowerCase().includes(query))) : chats;
+    panel.querySelector('.pilot-recent').textContent = query ? (visible.length ? 'Matching chats' : 'No matching chats') : 'Recent chats';
+    find('history').replaceChildren(...visible.map(item => el('li', { class: item === chat ? 'is-open' : undefined },
       el('button', { type: 'button', 'aria-current': item === chat ? 'true' : undefined, onclick: () => openChat(item) }, item.title),
       el('button', { type: 'button', class: 'pilot-icon', 'aria-label': 'Delete “' + item.title + '”', onclick: () => { chats = chats.filter(other => other !== item); if (item === chat) openChat(null); else { keep(); frame(); } } }, icon(REMOVE)))));
     ready();
   }
+  find('search').addEventListener('input', frame);
   const ready = () => { send.disabled = !running && !box.value.trim(); };
   function halt() { running?.abort(); running = null; panel.classList.remove('is-reading', 'is-busy'); send.setAttribute('aria-label', 'Send'); }
   function openChat(next) { jobs.show(false); halt(); chat = next; turns = next?.turns || []; menu(false); keep(); ideas(); redraw(); reveal(list.lastElementChild); if (!next) box.focus({ preventScroll: true }); }
@@ -361,14 +370,31 @@ function start() {
   function ideas() {
     const path = location.pathname.replace(/\/$/, '') || '/';
     const profile = path.startsWith('/@') || path === '/creator' || (path === '/dashboard' && new URLSearchParams(location.search).get('tab') === 'profile');
+    const [headline, intro] = ({
+      '/': ['What are we building?', 'Bring a product link, a rough idea or a question about The Floor.'],
+      '/tools/launch-queue-tracker': ['When can you go live?', 'Check the next opening before choosing a launch date.'],
+      '/directory': ['What are you looking for?', 'Explore projects, meet makers or prepare your own launch.'],
+      '/community': ['Start a conversation', 'Find makers, ask for feedback or draft a post.'],
+      '/dashboard': ['What’s next for your launch?', 'Check your traffic, sharpen your listing or plan the week.'],
+      '/pricing': ['Find your launch plan', 'Compare the free queue with going live today.'],
+      '/badges': ['Let’s set up your badge', 'From the first line of HTML to verification.'],
+      '/submit': ['Ready to launch?', 'Paste a public product link to start a draft you can review.'],
+      '/daily': ['Explore the archive', 'See how daily results and all-time ranks fit together.'],
+    })[path] || ['How can I help?', 'Ask about Digivated or share a product link to work on your launch.'];
+    find('hello').textContent = headline;
+    find('intro').textContent = intro;
     const keys = profile ? ['profile', 'kit', 'site', 'people']
-      : path === '/submit' ? ['launch', 'kit', 'plan', 'site']
+      : path === '/tools/launch-queue-tracker' ? ['queue', 'price', 'launch', 'kit']
+      : path === '/directory' ? ['people', 'tools', 'launch', 'kit']
+      : path === '/badges' ? ['badge', 'clicks', 'price', 'site']
+      : path === '/daily' ? ['archive', 'clicks', 'grow', 'queue']
+      : path === '/submit' ? ['launch', 'kit', 'queue', 'site']
       : path.startsWith('/threads') || path.startsWith('/community') ? ['talk', 'people', 'thread', 'posts']
       : path.startsWith('/p/') ? ['compare', 'grow', 'listing', 'people']
       : path === '/dashboard' ? ['daily', 'listing', 'profile', 'kit']
-      : path === '/pricing' ? ['price', 'free', 'launch', 'grow']
+      : path === '/pricing' ? ['price', 'queue', 'launch', 'badge']
       : path.startsWith('/tools') ? ['tools', 'site', 'posts', 'kit']
-      : ['launch', 'profile', 'kit', 'people'];
+      : ['launch', 'site', 'clicks', 'queue'];
     find('ideas').replaceChildren(...keys.map(key => PROMPTS[key]).map(([label, prompt, path]) => el('li', {}, el('button', { type: 'button', onclick: () => void ask(prompt) }, icon(path), el('span', {}, label)))));
   }
   // A drag only ever moves the conversation or a long message. Safari would pass the rest on to the page underneath.
@@ -430,8 +456,25 @@ function start() {
     log.scrollTo({ top: log.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
   log.addEventListener('scroll', () => { if (!nearEnd()) followLatest = false; find('down').hidden = nearEnd(); }, { passive: true });
-  function widen(on) { panel.classList.toggle('is-wide', on); find('wide').setAttribute('aria-pressed', String(on)); try { localStorage.setItem(WIDE, on ? '1' : ''); } catch { /* For this page only. */ } }
-  try { if (localStorage.getItem(WIDE)) widen(true); } catch { /* Normal width. */ }
+  const desktop = matchMedia('(min-width: 761px)');
+  let prefersWide = matchMedia('(min-width: 1024px)').matches;
+  try {
+    const saved = localStorage.getItem(WIDE);
+    if (saved !== null) prefersWide = saved === '1';
+  } catch { /* Use the viewport default. */ }
+  function layout() {
+    const wide = prefersWide && desktop.matches;
+    panel.classList.toggle('is-wide', wide);
+    find('wide').setAttribute('aria-pressed', String(wide));
+    menu(false);
+  }
+  function widen(on) {
+    prefersWide = on;
+    layout();
+    try { localStorage.setItem(WIDE, on ? '1' : ''); } catch { /* For this page only. */ }
+  }
+  desktop.addEventListener('change', layout);
+  layout();
   box.addEventListener('input', () => { grow(box); ready(); });
   box.addEventListener('keydown', event => { if (!event.isComposing && event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); if (!running) form.requestSubmit(); } });
   form.addEventListener('submit', event => {

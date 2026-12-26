@@ -223,3 +223,22 @@ test('a buffered answer grows before the first draft card appears', async ({ pag
   expect(samples.at(-1)).toEqual({ words: text, card: true });
   expect(samples.every((sample, i) => sample.words.startsWith(samples[i - 1]?.words || '') && (!sample.card || sample.words === text))).toBe(true);
 });
+
+test('Pilot searches local replies and keeps chats reachable when resized', async ({ page }) => {
+  await page.route('**/api/**', route => route.request().url().includes('/api/agent')
+    ? route.fulfill({body: JSON.stringify({type:'done',text:'Next availability is tentative.'})+'\n'})
+    : route.fulfill({json:{}}));
+  await page.goto('http://127.0.0.1:4321/pricing');
+  await page.locator('[data-helper-open]:visible').first().click();
+  const pilot = page.locator('#wall-pilot');
+  await pilot.getByRole('button', {name:'Check the free queue'}).click();
+  await expect(pilot.getByText('Next availability is tentative.', {exact:true})).toBeVisible();
+  const search = pilot.getByLabel('Search chats');
+  await search.fill('no matching phrase');
+  await expect(pilot.getByText('No matching chats')).toBeVisible();
+  await search.fill('tentative');
+  await expect(pilot.locator('[data-d-history] li')).toHaveCount(1);
+  await page.setViewportSize({width:390,height:844});
+  await pilot.getByRole('button',{name:'Your chats'}).click();
+  await expect(search).toBeVisible();
+});

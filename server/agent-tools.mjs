@@ -25,7 +25,10 @@ const line = (value, max) => clip(String(value ?? '').replace(/\s+/g, ' '), max)
 const words = html => String(html).replace(/<(script|style|noscript|svg|template)\b[\s\S]*?<\/\1\s*>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ')
   .replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;/g, '&').replace(/&#39;|&rsquo;/g, '’').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
 
+import { guidePages } from './pilot-guide.mjs';
+
 export const PAGES = {
+  ...guidePages,
   '/tools#audit': 'Audit your website', '/tools#rank': 'Calculate a rank', '/tools#post': 'Build a launch post',
   '/tools#tagline': 'Work on a tagline', '/community?view=makers': 'Meet makers', '/news': 'Read News',
   '/submit': 'Launch a product', '/submit?launch=instant': 'Start an Instant Launch', '/dashboard': 'Open your dashboard', '/dashboard?tab=analytics': 'Open your analytics',

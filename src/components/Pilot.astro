@@ -6,6 +6,8 @@ const icon = (path: string) => `<svg viewBox="0 0 24 24" width="20" height="20" 
 <dialog class="wall-dialog pilot" id="wall-pilot" aria-labelledby="pilot-title" data-helper>
   <aside class="pilot-chats" data-d-chats aria-label="Your chats">
     <button class="pilot-fresh" type="button" data-d-new><Fragment set:html={icon('<path d="M12 5v14M5 12h14"/>')}/>New chat</button>
+    <input type="search" data-d-search aria-label="Search chats" placeholder="Search chats" autocomplete="off" />
+    <span class="pilot-recent">Recent chats</span>
     <ul data-d-history></ul>
     <p>Chats are kept on this device until you sign out.</p>
   </aside>
@@ -23,7 +25,8 @@ const icon = (path: string) => `<svg viewBox="0 0 24 24" width="20" height="20" 
       <div class="pilot-column">
         <section class="pilot-start" data-d-start>
           <Rocket flame/>
-          <p class="pilot-hello">How can I help?</p>
+          <p class="pilot-hello" data-d-hello>What are we building?</p>
+          <p class="pilot-intro" data-d-intro></p>
           <div class="pilot-suggestion" data-d-suggestion></div>
           <ul data-d-ideas></ul>
         </section>
@@ -35,7 +38,7 @@ const icon = (path: string) => `<svg viewBox="0 0 24 24" width="20" height="20" 
       <button class="pilot-down" type="button" data-d-down aria-label="Go to the latest message" hidden><Fragment set:html={icon('<path d="M12 5v14M6 13l6 6 6-6"/>')}/></button>
       <form class="pilot-write" data-d-form novalidate>
         <label class="sr-only" for="pilot-text">Message Pilot</label>
-        <textarea id="pilot-text" name="ask" rows="1" maxlength="4000" placeholder="Ask anything, or paste a link"></textarea>
+        <textarea id="pilot-text" name="ask" rows="1" maxlength="4000" placeholder="Ask Pilot or paste your product URL…"></textarea>
         <button class="pilot-send" type="submit" aria-label="Send" disabled data-d-send><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="pilot-arrow" d="M12 19V5M6 11l6-6 6 6"/><path class="pilot-stop" d="M8 8h8v8H8z"/></svg></button>
       </form>
       <p class="pilot-small"><span data-d-guest hidden><a href="/login" data-d-signin>Sign in</a> for full answers, your stats and writing help.</span><span data-d-member>Pilot can make mistakes, so check anything important.</span></p>
