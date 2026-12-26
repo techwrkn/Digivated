@@ -33,7 +33,12 @@ async function logoImage(source, storage) {
   if (!response.ok) throw Error('Logo unavailable');
   const bytes = Buffer.from(await response.arrayBuffer());
   const mask = Buffer.from('<svg width="264" height="264"><rect width="264" height="264" rx="62" fill="white"/></svg>');
-  return sharp(bytes,{limitInputPixels:25000000}).rotate().resize(264,264,{fit:'contain',background:'#ffffff'})
+  const sourceImage = sharp(bytes,{limitInputPixels:25000000});
+  const {width,height} = await sourceImage.metadata();
+  const padding = width === height ? 0 : 14;
+  const size = 264 - 2 * padding;
+  return sourceImage.rotate().resize(size,size,{fit:'contain',background:'#ffffff'})
+    .extend({top:padding,bottom:padding,left:padding,right:padding,background:'#ffffff'})
     .flatten({background:'#ffffff'}).ensureAlpha().composite([{input:mask,blend:'dest-in'}]).png().toBuffer();
 }
 
