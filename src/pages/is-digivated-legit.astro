@@ -1,0 +1,51 @@
+---
+import Platform from '../layouts/Platform.astro';
+import Reading from '../components/Reading.astro';
+import Answer from '../components/Answer.astro';
+import { legitFaq } from '../data/guide-pages.mjs';
+import { contactEmail, contactEmailHref } from '../lib/contact.mjs';
+const prices = [
+  ['Free listing', '$0', 'Up to three projects per maker in the daily queue. Up to five free launches a day. Live 30 days. No badge required.'],
+  ['Instant Launch', '$1 once', 'First three projects. Live today, 10 permanent points, dofollow link, no 30 day expiry.'],
+  ['Extra points', '$0.10 each', 'From $1 for 10. Wallet packs are $2 for 20, $5 for 55 and $10 for 120.'],
+  ['Always on Today', '$3 a month', 'Daily presence on Today LIVE with a dofollow link.'],
+  ['Sponsor slot', '$3 a week', 'Plus $2 a week for a dofollow link.'],
+];
+---
+<Platform title="Is Digivated legit" description="Is Digivated legit. What Digivated is, who runs it, published pricing, Stripe checkout, refund terms, no traffic guarantee, and how to contact support." faq={legitFaq}>
+  <Reading title="Is Digivated legit?" titleId="legit-title" sections={[['legit-answer', 'Short answer'], ['legit-prices', 'Published prices'], ['legit-payment', 'Payment and refunds'], ['legit-limits', 'What is not promised'], ['legit-contact', 'Who runs it'], ['legit-faq', 'Questions']]}>
+    <Fragment slot="lede">Is Digivated legit? Digivated is a real indie product launch platform with public listings, a public points leaderboard called The Floor, published pricing and a named founder. It does not guarantee traffic, search rankings or sales.</Fragment>
+    <section aria-labelledby="legit-answer">
+      <h2 id="legit-answer">Short answer</h2>
+      <p>Digivated is an indie product launch platform where makers list apps, AI tools and side projects, collect feedback and compete on a public leaderboard called The Floor. Every place is earned or paid for in the open, and the score breakdown shows where points came from.</p>
+      <p>You can check the board before you pay anything. Read <a href="/how-the-floor-works">how The Floor works</a>, browse the <a href="/directory">product directory</a>, or start with the free queue.</p>
+    </section>
+    <section aria-labelledby="legit-prices">
+      <h2 id="legit-prices">Published prices</h2>
+      <div class="guide-table-wrap"><table class="guide-table">
+        <thead><tr><th scope="col">Route</th><th scope="col">Price</th><th scope="col">What it includes</th></tr></thead>
+        <tbody>{prices.map(([route, price, includes]) => <tr><th scope="row">{route}</th><td>{price}</td><td>{includes}</td></tr>)}</tbody>
+      </table></div>
+      <p>Full detail is on the <a href="/pricing">pricing page</a>. Each additional project after the first three costs $5 once with Instant Launch included.</p>
+    </section>
+    <section aria-labelledby="legit-payment">
+      <h2 id="legit-payment">Payment and refunds</h2>
+      <p>Stripe handles checkout and receipts. Prices are in US dollars. Purchases are final except where a refund is required by law, and the terms shown at checkout apply.</p>
+      <p>A bank dispute suspends the benefits of the disputed purchase. Those benefits are restored if Digivated wins the dispute. Read the <a href="/terms">terms</a> before you buy points or placement.</p>
+    </section>
+    <section aria-labelledby="legit-limits">
+      <h2 id="legit-limits">What is not promised</h2>
+      <p>Digivated does not guarantee traffic, engagement, search rankings or sales. Paid placement buys position on The Floor, not results. Listings carry no performance guarantee, and makers run the projects listed here.</p>
+      <p>That limit is the honest test. A legit launch board shows its prices, its ranking rules and its limits in public. It does not sell certainty.</p>
+    </section>
+    <section aria-labelledby="legit-contact">
+      <h2 id="legit-contact">Who runs Digivated</h2>
+      <p>Digivated was built by Langston McCovery and is independently run. Email <a href={contactEmailHref}>{contactEmail}</a> or message <a href="https://x.com/digivatedx">@digivatedx on X</a> for support, a mistake in a listing, or a billing question.</p>
+      <p><a class="wall-btn wall-primary" href="/submit">Launch free on Digivated</a></p>
+    </section>
+    <section aria-labelledby="legit-faq">
+      <h2 id="legit-faq">Questions</h2>
+      {legitFaq.map(item => <Answer id={item.id} question={item.question}><p>{item.answer}</p></Answer>)}
+    </section>
+  </Reading>
+</Platform>

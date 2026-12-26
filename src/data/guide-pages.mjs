@@ -72,3 +72,11 @@ export const dataFaq = [
   { id: 'data-category', question: 'What was the largest Digivated product category?', answer: 'AI tools were the largest named category with 18 of 68 products, about 26.5 percent of the directory sample. Other products held 21 listings.' },
   { id: 'data-limits', question: 'What Digivated numbers are not in this data page?', answer: 'Traffic, signups, revenue, outbound clicks, review counts, badge adoption, queue length and free versus paid split were not public in the pages checked, so they are not claimed here.' },
 ];
+
+export const legitFaq = [
+  { id: 'legit-real', question: 'Is Digivated legit?', answer: 'Digivated is a real indie product launch platform with public listings, a public points leaderboard called The Floor, published pricing and a named founder. It does not guarantee traffic, search rankings or sales. Judge it by the public board, the pricing page and the terms before you pay anything.' },
+  { id: 'legit-cost', question: 'How much does Digivated cost?', answer: 'Listing free costs nothing for up to three projects per maker. Instant Launch costs $1 once for the first three projects. Extra points cost $0.10 each. Always on Today is $3 a month and sponsor slots are $3 a week, plus $2 a week for a dofollow link.' },
+  { id: 'legit-payment', question: 'How does Digivated take payment?', answer: 'Stripe handles checkout and receipts. Prices are in US dollars. Purchases are final except where a refund is required by law, and the terms shown at checkout apply.' },
+  { id: 'legit-guarantee', question: 'Does Digivated guarantee traffic or sales?', answer: 'No. Digivated does not guarantee traffic, engagement, search rankings or sales. A listing can earn referral visitors, feedback and reviews, and paid placement buys position on The Floor, not results.' },
+  { id: 'legit-contact', question: 'Who runs Digivated and how do I contact them?', answer: 'Digivated was built by Langston McCovery and is independently run. Email techwrk@outlook.com or message @digivatedx on X for support, a mistake in a listing, or a billing question.' },
+];

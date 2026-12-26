@@ -17,6 +17,7 @@ const guides = [
   '/how-the-floor-works',
   '/launch-platforms-no-long-queue',
   '/indie-launch-data',
+  '/is-digivated-legit',
 ];
 
 test('launch guides are public pages with sitemap and llms entries', () => {

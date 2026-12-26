@@ -30,6 +30,7 @@ export const sectionNames = {
   '/how-the-floor-works': 'How The Floor works',
   '/launch-platforms-no-long-queue': 'No long free queue',
   '/indie-launch-data': 'Indie launch data',
+  '/is-digivated-legit': 'Is Digivated legit',
   '/privacy': 'Privacy & Data',
   '/terms': 'Terms of Use',
 };
