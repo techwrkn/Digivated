@@ -11,19 +11,19 @@ export function renderDirectory(template, entries, sources) {
   const allowed = new Set(entries.map(({ loc }) => loc));
   const visited = new Set();
   const parts = [];
-  function section(label, items, id = '') {
+  function section(label, items, id = '', href = '') {
     const rows = [];
     for (const [path, name, detail] of items) {
       if (!name || !allowed.has('https://digivated.com' + path) || visited.has(path)) continue;
       visited.add(path);
       rows.push(`<li><a href="${escapeHtml(path)}">${escapeHtml(name)}</a>${detail ? '<small>' + escapeHtml(detail) + '</small>' : ''}</li>`);
     }
-    if (rows.length) parts.push(`<section${id ? ` id="${id}"` : ''}><h2>${label}</h2><ul>${rows.join('')}</ul></section>`);
+    if (rows.length) parts.push(`<section${id ? ` id="${id}"` : ''}><h2>${href ? `<a href="${href}">${label}</a>` : label}</h2><ul>${rows.join('')}</ul></section>`);
   }
   const products = sources.wallListings || [];
   for (const [key, label] of categories) {
     section(label, products.filter(item => (categories.has(item.category_slug) ? item.category_slug : 'other') === key)
-      .map(item => ['/p/' + item.slug, item.name, item.tagline]), key);
+      .map(item => ['/p/' + item.slug, item.name, item.tagline]), key, '/categories/' + ({ ai: 'ai-tools', other: 'other-products' }[key] || key));
   }
   section('Makers', (sources.creators || []).filter(c => !UNLISTED_FROM_PEOPLE.has(c.id))
     .map(c => [c.path, c.name]).sort((a, b) => a[1].localeCompare(b[1])));

@@ -3,7 +3,7 @@ import Platform from '../../layouts/Platform.astro';
 import UiIcon from '../../components/UiIcon.astro';
 // Served for /threads/<slug> through a rewrite; the thread loads from its URL.
 ---
-<Platform rail={false} width="wide" showBreadcrumb={false} title="Thread" description="A discussion on Digivated Threads." noindex={false}>
+<Platform rail={false} width="wide" showBreadcrumb={false} title="Thread" description="A discussion on Digivated Threads." noindex={true}>
   <div class="talk talk-page" data-threads-page="thread">
     <a class="talk-back" href="/community" data-thread-back><UiIcon name="arrow-left" size={17}/><span>Community</span></a>
     <div class="talk-grid">

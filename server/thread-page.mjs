@@ -36,6 +36,7 @@ export function renderThreadPage(template, { slug, thread, status = 200 }) {
     });
     return start + JSON.stringify(data).replace(/</g, '\\u003c') + end;
   });
+  html = html.replace(/<meta\b[^>]*name="robots"[^>]*>/g, '');
   if (!available) html = html.replace('</head>', '<meta name="robots" content="noindex,follow"></head>');
   return html;
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { makeWallPageHandler, renderArchivePage, renderProductPage, wallTarget } from '../server/wall-page.mjs';
+import { makeWallPageHandler, renderArchivePage, renderCategoryPage, renderProductPage, wallTarget } from '../server/wall-page.mjs';
 import { buildSitemapEntries } from '../server/sitemap.mjs';
 import { makePublicRouter } from '../server/public-router.mjs';
 
@@ -93,7 +93,43 @@ test('a live product page links similar and maker products server side', () => {
   });
   assert.match(html, /More productivity <a href="\/p\/notes-two">Notes Two<\/a>/);
   assert.match(html, /More from this maker <a href="\/p\/maker-tool">Maker Tool<\/a>/);
-  assert.match(html, /href="\/directory#productivity"/);
+  assert.match(html, /href="\/categories\/productivity"/);
   assert.match(html, /href="\/daily\/2026-12-01"/);
   assert.doesNotMatch(html, /Bad Slug/);
+});
+
+test('category pages are real, thin ones noindex, unknown ones 404', async () => {
+  const dirTemplate = '<!doctype html><html><head><title>Directory | Digivated</title><meta name="description" content="x"><link rel="canonical" href="https://digivated.com/directory"><script type="application/ld+json">{}</script></head><body><h1>Product and maker directory</h1><div id="directory-entries"></div></body></html>';
+  const items = Array.from({ length: 6 }, (_, i) => ({ slug: 'tool-' + i, name: 'Tool ' + i, tagline: 'Does a thing' }));
+  const html = renderCategoryPage(dirTemplate, 'ai-tools', items);
+  assert.match(html, /<title>AI tools launched by indie makers \| Digivated<\/title>/);
+  assert.match(html, /rel="canonical" href="https:\/\/digivated\.com\/categories\/ai-tools"/);
+  assert.match(html, /href="\/p\/tool-0"/);
+  assert.doesNotMatch(html, /noindex/);
+  const thin = renderCategoryPage(dirTemplate, 'design', items.slice(0, 2));
+  assert.match(thin, /noindex/);
+  assert.equal(renderCategoryPage(dirTemplate, 'nope', items), null);
+  assert.deepEqual(wallTarget('/categories/ai-tools'), { kind: 'category', key: 'ai-tools' });
+  const locs = buildSitemapEntries({ wallListings: items.map(item => ({ ...item, category_slug: 'ai' })) }).map(e => e.loc);
+  assert.ok(locs.includes('https://digivated.com/categories/ai-tools'));
+  const thinLocs = buildSitemapEntries({ wallListings: items.slice(0, 2).map(item => ({ ...item, category_slug: 'design' })) }).map(e => e.loc);
+  assert.equal(thinLocs.includes('https://digivated.com/categories/design'), false);
+});
+
+test('empty daily boards are noindex and archive pages explain themselves', () => {
+  const empty = renderArchivePage(archive, '2026-12-02', { rankings: [] });
+  assert.match(empty, /noindex/);
+  assert.match(empty, /No products earned points/);
+  const html = renderArchivePage(archive, '2026-12-01', { rankings: [{ slug: 'fieldnotes', name: 'Fieldnotes', points: 12 }] });
+  assert.match(html, /frozen Today LIVE ranking/);
+  assert.match(html, /href="\/how-the-floor-works"/);
+  assert.doesNotMatch(html, /noindex/);
+});
+
+test('product page links the maker profile server side without the user id', () => {
+  const html = renderProductPage(template, { ...product, category_slug: 'ai' }, {
+    makerProfile: { name: 'Ada <b>', path: '/creator/ada' },
+  });
+  assert.match(html, /Made by <a href="\/creator\/ada">Ada &lt;b&gt;<\/a>/);
+  assert.match(html, /href="\/categories\/ai-tools"/);
 });

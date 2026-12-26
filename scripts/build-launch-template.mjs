@@ -6,6 +6,8 @@ await writeFile('server/generated/project.html',await readFile('dist/launch-temp
 await rm('dist/launch-template',{recursive:true});
 await writeFile('server/generated/creator.html',await readFile('dist/creator/index.html'));
 await writeFile('server/generated/thread.html',await readFile('dist/threads/thread/index.html'));
+// The bare thread template is not a public page; real threads are served by the handler.
+await rm('dist/threads/thread',{recursive:true});
 await writeFile('server/generated/news-story.html',await readFile('dist/news/story/index.html'));
 await writeFile('server/generated/news.html',await readFile('dist/news/index.html'));
 // Story pages are served at /news/<headline>-<id>. The bare template is not a public page.

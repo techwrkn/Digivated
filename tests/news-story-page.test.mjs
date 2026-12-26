@@ -110,3 +110,12 @@ test('the sitemap lists original stories and leaves syndicated excerpts out', ()
   assert.ok(!entries.some(entry => entry.loc.includes('/news/x')));
   assert.match(renderNewsStoryPage(template, { id:story.id, story, status:200 }), /noindex,follow/);
 });
+
+test('owner edited stories stay indexable through the public projection', async () => {
+  const { publicNewsItem } = await import('../server/news-handler.mjs');
+  const { newsIsIndexable } = await import('../src/lib/news-editorial.mjs');
+  const projected = publicNewsItem({ ...story, ownerEdited: true, summaryMethod: 'syndicated' });
+  assert.equal(projected.ownerEdited, true);
+  assert.equal(newsIsIndexable(projected), true);
+  assert.doesNotMatch(renderNewsStoryPage(template, { id: story.id, story: projected, status: 200 }), /noindex/);
+});

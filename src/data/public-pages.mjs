@@ -1,6 +1,6 @@
-// Public HTML routes that belong in the sitemap, llms.txt and IndexNow.
-// llms.txt and llms-full.txt stay out of the sitemap. They are text files, not pages.
-// Account, admin, and API paths stay out.
+// Public HTML routes. Indexable paths belong in the sitemap and IndexNow.
+// llms.txt may also describe noindex utility pages, clearly as pages to read,
+// not pages to index. Account, admin, and API paths stay out of both lists.
 export const publicPagePaths = [
   '/', '/directory', '/submit', '/daily', '/news', '/tools', '/tool-directory', '/resources/guides',
   '/community', '/invstr', '/pricing', '/how-to-launch', '/badges', '/about', '/faq',
@@ -9,3 +9,10 @@ export const publicPagePaths = [
   '/how-the-floor-works', '/launch-platforms-no-long-queue', '/indie-launch-data', '/is-digivated-legit',
   '/privacy', '/terms',
 ];
+
+// /invstr is noindex. /resources/guides is noindex while no guides are
+// published, so neither is submitted for indexing until that changes.
+export const indexablePublicPagePaths = publicPagePaths.filter(
+  path => path !== '/invstr' && path !== '/resources/guides',
+);
+export const llmsPagePaths = publicPagePaths;

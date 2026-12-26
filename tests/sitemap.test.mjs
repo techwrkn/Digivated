@@ -137,12 +137,12 @@ test('dynamic sitemap reads public projects, creators, and news dates only', asy
   assert.equal(locs.some(loc => loc.includes('removed-thread')), false);
   assert.equal(entries.find(entry => entry.loc === 'https://digivated.com/news').lastmod, '2026-09-02');
   assert.equal(JSON.stringify(entries).includes('hidden@example.com'), false);
-  assert.equal(entries.filter(entry => staticPublicPages.some(path => entry.loc === new URL(path, 'https://digivated.com').href)).length, staticPublicPages.length - 2);
+  assert.equal(entries.filter(entry => staticPublicPages.some(path => entry.loc === new URL(path, 'https://digivated.com').href)).length, staticPublicPages.length);
 });
 
 test('sitemap stays static when public storage is not configured', async () => {
   const entries = await collectSitemapEntries({ resources: [], env: {} });
-  assert.equal(entries.length, staticPublicPages.length - 2 + resourceGroups.length);
+  assert.equal(entries.length, staticPublicPages.length + resourceGroups.length);
   assert.equal(entries.some(entry => entry.loc.endsWith('/resources/guides')), false);
   assert.equal(entries.some(entry => entry.loc.endsWith('/invstr')), false);
   assert.equal(entries.some(entry => entry.loc.includes('/projects/')), false);

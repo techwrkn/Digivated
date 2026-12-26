@@ -46,8 +46,6 @@ export function whyItMattersLine(reason) {
 // readable and linked, but noindex, so news summaries do not dilute the
 // launch platform in search or AI answers. Owner edited and editorial
 // summaries stay in the news sitemap.
-export const NEWS_INDEX_MIN = 400;
-
 export function newsIsIndexable(story) {
   if (!story || typeof story !== 'object') return false;
   return story.ownerEdited === true || story.summaryMethod === 'owner-edited' || story.summaryMethod === 'editorial-summary';

@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PLANS } from '../src/lib/plans.mjs';
 import { badgeAssistantPrompt, faq, launchAssistantBadgeSteps, launchAssistantPrompt, launchAssistantSteps, launchSteps } from '../src/data/public-answers.mjs';
-import { publicPagePaths } from '../src/data/public-pages.mjs';
+import { indexablePublicPagePaths, publicPagePaths } from '../src/data/public-pages.mjs';
 import { siteSchema } from '../src/lib/site-schema.mjs';
 import { renderLlmsTxt, renderLlmsFullTxt } from '../server/llms-txt.mjs';
 import { crawlerAgents, renderRobotsTxt, robotDisallows } from '../server/robots-txt.mjs';
-import { indexNowPayload } from '../scripts/indexnow.mjs';
+import { indexNowPayload, pingIndexNow } from '../scripts/indexnow.mjs';
 import { launchSchemaGraph } from '../server/launch-schema.mjs';
 
 const emDash = '—';
@@ -136,4 +136,26 @@ test('IndexNow payload uses the public key and only public URLs', () => {
   assert.ok(payload.urlList.includes('https://digivated.com/faq'));
   assert.ok(payload.urlList.includes('https://digivated.com/how-to-launch'));
   assert.equal(payload.urlList.some(url => /\/(?:admin|api|dashboard|login)/.test(url)), false);
+  assert.equal(payload.urlList.includes('https://digivated.com/invstr'), false);
+  assert.equal(payload.urlList.includes('https://digivated.com/resources/guides'), false);
+  assert.ok(payload.urlList.some(url => url.startsWith('https://digivated.com/tools/')));
+  assert.equal(new Set(payload.urlList).size, payload.urlList.length);
+  for (const path of indexablePublicPagePaths) assert.ok(payload.urlList.includes('https://digivated.com' + (path === '/' ? '/' : path)), path);
+});
+
+test('IndexNow rejects private, query and duplicate paths and surfaces failures', async () => {
+  const payload = indexNowPayload('a'.repeat(32), ['/faq', '/faq', '/notifications', '/saved', '/faq#x', '/community?view=makers', '/invstr', '/resources/guides']);
+  assert.deepEqual(payload.urlList, ['https://digivated.com/faq']);
+  await assert.rejects(() => pingIndexNow(async () => ({ status: 403, text: async () => 'bad key' }), ['/faq']), /403/);
+  const ok = await pingIndexNow(async () => ({ status: 202, text: async () => '' }), ['/faq']);
+  assert.deepEqual(ok, { status: 202, count: 1 });
+});
+
+test('homepage FAQ schema text and ids match the visible answers', () => {
+  const home = readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
+  assert.match(home, /\['what-is', 'free-place', 'how-ranked', 'price'\]\.map/);
+  assert.match(home, /<h2 id="what-is">What is Digivated\?<\/h2>/);
+  assert.match(home, /<p>\{homeFaq\[0\]\.answer\}<\/p>/);
+  assert.match(home, /<Answer id=\{item\.id\}/);
+  assert.equal(home.includes('home-${item.id}'), false);
 });

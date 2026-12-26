@@ -1,6 +1,6 @@
 import { contactEmail } from '../src/lib/contact.mjs';
 import { WALL, badgeAssistantPrompt, faq, launchAssistantBadgeSteps, launchAssistantPrompt, launchAssistantSteps, launchSteps } from '../src/data/public-answers.mjs';
-import { publicPagePaths } from '../src/data/public-pages.mjs';
+import { llmsPagePaths } from '../src/data/public-pages.mjs';
 
 const ORIGIN = 'https://digivated.com';
 const link = path => path === '/' ? `${ORIGIN}/` : `${ORIGIN}${path}`;
@@ -30,6 +30,11 @@ const pages = [
   ['/launch-platforms-no-long-queue', 'Launch platforms with no long free queue', 'Fast free launch routes compared, Digivated, Show HN, Peerlist, Indie Hackers and Fazier, checked December 2026 with Digivated disclosed.'],
   ['/is-digivated-legit', 'Is Digivated legit', 'What Digivated is, who runs it, published pricing, Stripe checkout, refund terms, no traffic guarantee, and how to contact support.'],
   ['/indie-launch-data', 'Indie launch data', 'Digivated public counts checked December 26 2026. 68 products, 79 makers, category counts, 10 Daily Archive boards, method and limits. No traffic claims.'],
+  ['/categories/ai-tools', 'AI tools', 'Active AI tools on The Floor, ranked by points.'],
+  ['/categories/developer-tools', 'Developer tools', 'Active developer tools on The Floor, ranked by points.'],
+  ['/categories/productivity', 'Productivity products', 'Active productivity products on The Floor, ranked by points.'],
+  ['/categories/business', 'Business products', 'Active business products on The Floor, ranked by points.'],
+  ['/categories/other-products', 'Other products', 'Active indie products outside the named Floor categories, ranked by points.'],
   ['/news', 'News', 'Short summaries of AI, tech, markets, security and indie building news. Each item links to its original publisher.'],
   ['/resources/guides', 'Guides', 'Short guides for makers, when articles are published.'],
   ['/about', 'About', 'What Digivated is, how The Floor ranks products, who runs the site, and the editorial policy.'],
@@ -41,9 +46,12 @@ const pages = [
 
 function assertPagesCovered() {
   const listed = new Set(pages.map(([path]) => path));
-  for (const path of publicPagePaths) {
-    if (path.endsWith('.txt')) continue;
+  const expected = new Set([...llmsPagePaths, '/community?view=makers', '/categories/ai-tools', '/categories/developer-tools', '/categories/productivity', '/categories/business', '/categories/other-products']);
+  for (const path of expected) {
     if (!listed.has(path)) throw new Error(`llms.txt is missing ${path}`);
+  }
+  for (const path of listed) {
+    if (!expected.has(path)) throw new Error(`llms.txt lists unexpected ${path}`);
   }
 }
 
@@ -85,7 +93,7 @@ export function renderLlmsTxt() {
     '## More detail',
     '',
     `- [Full description](${ORIGIN}/llms-full.txt): the same facts, plus the FAQ and the launch steps`,
-    `- [Sitemap](${ORIGIN}/sitemap.xml): public URLs, including live Floor products, daily snapshots, threads and news pages`,
+    `- [Sitemap](${ORIGIN}/sitemap.xml): public URLs, including live Floor products, daily snapshots, threads and original Digivated news stories`,
     '',
   ];
   return lines.join('\n');
