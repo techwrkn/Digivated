@@ -30,7 +30,7 @@ const pages = [
   ['/launch-platforms-no-long-queue', 'Launch platforms with no long free queue', 'Fast free launch routes compared, Digivated, Show HN, Peerlist, Indie Hackers and Fazier, checked December 2026 with Digivated disclosed.'],
   ['/is-digivated-legit', 'Is Digivated legit', 'What Digivated is, who runs it, published pricing, Stripe checkout, refund terms, no traffic guarantee, and how to contact support.'],
   ['/tools/launch-queue-tracker', 'Launch queue tracker', 'Check a UTC deadline against Digivated availability and compare five other launch routes.'],
-  ['/indie-launch-data', 'Indie launch data', 'CSV and JSON aggregates for 31 completed unpaid launches, December 20–26, 2026. Median creation to launch was 45.4 hours. Pending listings excluded. Digivated public counts checked December 26 2026. 68 products, 79 makers, category counts, 10 Daily Archive boards, method and limits. No traffic claims.'],
+  ['/indie-launch-data', 'Indie launch data', 'CSV and JSON aggregates for 31 completed unpaid launches, December 20–26, 2026. Median creation to launch was 45.4 hours. Pending listings excluded. The daily score table covers December 16–25, 2026. Of 63 product-day entries, 31 gained exactly one point. These are not vote counts. Digivated public counts checked December 26 2026. 68 products, 79 makers, category counts, 10 Daily Archive boards, method and limits. No traffic claims.'],
   ['/categories/ai-tools', 'AI tools', 'Active AI tools on The Floor, ranked by points.'],
   ['/categories/developer-tools', 'Developer tools', 'Active developer tools on The Floor, ranked by points.'],
   ['/categories/productivity', 'Productivity products', 'Active productivity products on The Floor, ranked by points.'],

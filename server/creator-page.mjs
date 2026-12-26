@@ -25,9 +25,12 @@ export function renderCreatorPage(template, { id, profile, path = '', status = 2
   const profilePath = available ? (path || creatorPath({ id, name: profile.name })) : '/creator';
   const canonical = `${origin}${profilePath}`;
   const name = available ? String(profile.name || 'Creator') : 'Creator profile';
+  const listed = available ? products.filter(item => item && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug || '') && item.name) : [];
+  const productLinks = listed.map(item => `<a href="/p/${escape(item.slug)}">${escape(item.name)}</a>`);
   const suffix = path.endsWith('-' + String(id).slice(0, 6)) && profile?.bio ? clipPhrase(profile.bio, Math.max(18, 54 - name.length)) : 'profile and projects';
   const title = available ? `${name}: ${suffix} | Digivated` : `${name} | Digivated`;
-  const bio = available ? String(profile.bio || 'Building and sharing on Digivated.') : '';
+  const fallback = listed.length ? `${name} launched ${listed.slice(0, 3).map(item => item.name).join(', ')} on Digivated.` : 'Building and sharing on Digivated.';
+  const bio = available ? String(profile.bio || fallback) : '';
   const description = available ? creatorDescription(name, bio) : 'Explore the builders on Digivated.';
   let html = template.replace(/<title>[^<]*<\/title>/, () => `<title>${escape(title)}</title>`)
     .replace(/<link\b[^>]*rel="canonical"[^>]*>/, () => `<link rel="canonical" href="${escape(canonical)}">`)
@@ -40,6 +43,10 @@ export function renderCreatorPage(template, { id, profile, path = '', status = 2
     for (const node of data['@graph'] || []) {
       if (node['@type'] === 'WebPage') {
         Object.assign(node, { '@id':`${canonical}#webpage`, url:canonical, name, description });
+        if (listed.length) node.hasPart = listed.map(item => ({
+          '@type': 'WebPage', '@id': origin + '/p/' + item.slug + '#webpage',
+          name: item.name, url: origin + '/p/' + item.slug,
+        }));
         if (node.breadcrumb) node.breadcrumb = { '@id': canonical + '#breadcrumb' };
       }
       if (node['@type'] === 'BreadcrumbList') {
@@ -53,8 +60,6 @@ export function renderCreatorPage(template, { id, profile, path = '', status = 2
   if (available && html.includes('data-creator-id="')) {
     html = html.replace(/data-creator-id="[^"]*"/, `data-creator-id="${escape(id)}"`).replace(/data-creator-path="[^"]*"/, `data-creator-path="${escape(profilePath)}"`);
   } else if (available) html = html.replace('<body>', `<body data-creator-id="${escape(id)}" data-creator-path="${escape(profilePath)}">`);
-  const productLinks = available ? products.filter(item => item && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug || '') && item.name)
-    .map(item => `<a href="/p/${escape(item.slug)}">${escape(item.name)}</a>`) : [];
   if (productLinks.length) html = html.replace(/<nav\b[^>]*data-creator-product-links[^>]*><\/nav>/,
     () => `<nav class="internal-links" data-creator-product-links aria-label="Products by this maker"><h2>Products by ${escape(name)}</h2><p>${productLinks.join(' ')}</p></nav>`);
   if (!available) html = html.replace('</head>', '<meta name="robots" content="noindex,follow"></head>');

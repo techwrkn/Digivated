@@ -74,3 +74,12 @@ test('creator page links active products server side',()=>{
  assert.ok(html.includes('<a href="/p/fieldnotes">Fieldnotes</a>'));
  assert.equal(html.includes('Bad Slug'),false);
 });
+
+test('creator structured links include only listed product paths', () => {
+  const html = renderCreatorPage(template, { id, profile: { name: 'Ada' },
+    products: [{ name: 'Notes', slug: 'notes' }, { name: 'Skip', slug: '../skip' }] });
+  assert.match(html, /Ada launched Notes on Digivated/);
+  assert.match(html, /"hasPart":\[\{"@type":"WebPage"/);
+  assert.ok(html.includes('https://digivated.com/p/notes#webpage'));
+  assert.ok(!html.includes('Skip'));
+});

@@ -69,6 +69,7 @@ export function renderProductPage(html, product, related = {}) {
   if (!product) return setHead(html, { title: 'Product not found | Digivated', description: 'This product is not on The Floor.', canonical: `${origin}/`, indexable: false })
     .replace(/(<p\b[^>]*data-product-status[^>]*>)[^<]*(<\/p>)/, (_, open, close) => `${open}This product isn’t on The Floor. <a href="/">Browse The Floor →</a>${close}`);
   const canonical = `${origin}/p/${product.slug}`;
+  const category = Object.hasOwn(categoryLabels, product.category_slug) ? product.category_slug : 'other';
   const name = String(product.name || '').trim();
   const tagline = String(product.tagline || '').trim();
   const body = String(product.description || '').trim();
@@ -84,24 +85,29 @@ export function renderProductPage(html, product, related = {}) {
     name: product.name,
     description: trimText(product.description || product.tagline, 500),
     url: product.url,
-    applicationCategory: 'BusinessApplication',
+    ...(category !== 'other' ? { applicationCategory: categoryLabels[category] } : {}),
+    ...(related.makerProfile?.path && related.makerProfile.name ? {
+      creator: { name: related.makerProfile.name, url: origin + related.makerProfile.path },
+    } : {}),
     ...(logo ? { image: logo } : {}),
     ...(product.launched_at ? { datePublished: product.launched_at } : {}),
     ...(product.rating_count > 0 ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: Number(product.rating_avg), ratingCount: product.rating_count, bestRating: 5, worstRating: 1 } } : {}),
     mainEntityOfPage: { '@id': `${canonical}#webpage` },
   });
+  const page = schema['@graph'].find(node => node['@type'] === 'WebPage');
+  page.mainEntity = { '@id': canonical + '#product' };
+  page.about = { '@id': origin + floorCategoryPath(category) + '#webpage' };
   const image = canonical + '?card=launch&v=4';
   html = html.replace(/<meta\b[^>]*(?:property|name)="(?:og:image[^"]*|twitter:image[^"]*|twitter:card)"[^>]*>/g, '')
     .replace('</head>', () => `<meta property="og:image" content="${image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${image}"><meta property="og:image:alt" content="${escapeHtml(name+' — '+tagline)}"></head>`);
   const similar = (related.similar || []).map(productLink).filter(Boolean);
   const maker = (related.maker || []).map(productLink).filter(Boolean);
-  const category = categoryLabels[product.category_slug] ? product.category_slug : 'other';
   const day = String(product.launched_at || '').slice(0, 10);
   const lines = [
     similar.length ? `<p>More ${escapeHtml(categoryLabels[category].toLowerCase())} ${similar.join(' ')}</p>` : '',
     related.makerProfile?.path && related.makerProfile?.name ? `<p>Made by <a href="${escapeHtml(related.makerProfile.path)}">${escapeHtml(related.makerProfile.name)}</a></p>` : '',
     maker.length ? `<p>More from this maker ${maker.join(' ')}</p>` : '',
-    `<p>Browse <a href="${floorCategoryPath(category)}">${escapeHtml(categoryLabels[category])}</a>${validDate(day) ? ` or see <a href="/daily/${day}">the board on ${day}</a>` : ''}</p>`,
+    `<p>Browse <a href="${floorCategoryPath(category)}">${escapeHtml(categoryLabels[category])}</a>${validDate(day) && related.archiveDate === day ? ` or see <a href="/daily/${day}">the board on ${day}</a>` : ' or explore the <a href="/daily">Daily Archive</a>'}</p>`,
   ].filter(Boolean).join('');
   const links = `<h2>More on The Floor</h2>${lines}`;
   html = html.replace(/<nav\b[^>]*data-internal-links[^>]*><\/nav>/, () => `<nav class="internal-links" data-internal-links aria-label="More on The Floor">${links}</nav>`);
@@ -150,9 +156,12 @@ export function renderCategoryPage(html, key, listings = []) {
   const schema = siteSchema({ path: `/categories/${key}`, title, description, canonicalUrl: canonical, pageType: 'CollectionPage', breadcrumb: category.label, showBreadcrumb: true, socialProfiles });
   if (items.length) schema['@graph'].push({
     '@type': 'ItemList', '@id': `${canonical}#list`, name: title, numberOfItems: items.length,
-    itemListElement: items.slice(0, 50).map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: item.name, url: `${origin}/p/${item.slug}` })),
+    itemListElement: items.map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: item.name, url: `${origin}/p/${item.slug}` })),
   });
-  const rows = items.map(item => `<li><a href="/p/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a>${item.tagline ? `<small>${escapeHtml(item.tagline)}</small>` : ''}</li>`).join('');
+  if (items.length) {
+    schema['@graph'].find(node => node['@type'] === 'CollectionPage').mainEntity = { '@id': canonical + '#list' };
+  }
+  const rows = items.map(item => `<li><a href="/p/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a>${Number.isSafeInteger(item.total_points) ? ` <small>${item.total_points} pts</small>` : ''}${item.tagline ? `<small>${escapeHtml(item.tagline)}</small>` : ''}</li>`).join('');
   const others = Object.entries(floorCategories).filter(([other]) => other !== key)
     .map(([other, value]) => `<a href="/categories/${other}">${escapeHtml(value.label)}</a>`).join(' ');
   const body = `<section id="${escapeHtml(category.slug)}"><h2>${escapeHtml(category.label)} on The Floor</h2>`
@@ -183,20 +192,24 @@ export function makeWallPageHandler(deps = {}) {
     try {
       const db = deps.db || v2db(env);
       if (kind === 'category') {
-        const aliases = { ai: 'ai-tools', other: 'other-products' };
-        if (aliases[target?.key]) {
+        const aliases = {
+          ai: 'ai-tools', other: 'other-products', 'ai-agents': 'ai-tools',
+          'design-creative': 'design', 'marketing-seo': 'marketing',
+          'business-operations': 'business', apps: 'productivity',
+        };
+        if (Object.hasOwn(aliases, target?.key)) {
           res.statusCode = 301;
           res.setHeader('Location', `/categories/${aliases[target.key]}`);
           res.setHeader('Cache-Control', 'public, max-age=3600');
           return res.end(req.method === 'HEAD' ? '' : '');
         }
-        const category = floorCategories[target?.key];
+        const category = Object.hasOwn(floorCategories, target?.key) ? floorCategories[target.key] : null;
         if (!category) {
           status = 404;
           body = setHead(html, { title: 'Category not found | Digivated', description: 'This category is not on The Floor.', canonical: `${origin}/directory`, indexable: false })
             .replace('<div id="directory-entries"></div>', '<div id="directory-entries"><section><h2>Category not found</h2><p><a href="/directory">Browse the directory</a></p></section></div>');
         } else {
-          const listings = await rows(db.from('listings').select('slug,name,tagline,category_slug,total_points').eq('status', 'active').eq('category_slug', category.slug).order('total_points', { ascending: false }).limit(200));
+          const listings = await rows(db.from('listings').select('slug,name,tagline,category_slug,total_points').eq('status', 'active').eq('category_slug', category.slug).order('total_points', { ascending: false }).order('launched_at', { ascending: true }).limit(200));
           body = renderCategoryPage(html, target.key, listings || []);
         }
       } else if (kind === 'archive') {
@@ -225,12 +238,14 @@ export function makeWallPageHandler(deps = {}) {
         let related = {};
         if (live) {
           try {
-            const [similar, maker] = await Promise.all([
+            const day = String(live.launched_at || '').slice(0, 10);
+            const [similar, maker, snapshot] = await Promise.all([
               rows(db.from('listings').select('slug,name').eq('status', 'active').eq('category_slug', live.category_slug || 'other').neq('slug', live.slug).order('total_points', { ascending: false }).limit(6)),
               live.user_id ? rows(db.from('listings').select('slug,name').eq('status', 'active').eq('user_id', live.user_id).neq('slug', live.slug).order('total_points', { ascending: false }).limit(6)) : [],
+              validDate(day) ? rows(db.from('daily_snapshots').select('snapshot_date').eq('snapshot_date', day).maybeSingle()).catch(() => null) : null,
             ]);
             const seen = new Set();
-            related = { similar: (similar || []).filter(item => !seen.has(item.slug) && seen.add(item.slug)), maker: (maker || []).filter(item => !seen.has(item.slug) && seen.add(item.slug)) };
+            related = { archiveDate: snapshot?.snapshot_date, similar: (similar || []).filter(item => !seen.has(item.slug) && seen.add(item.slug)), maker: (maker || []).filter(item => !seen.has(item.slug) && seen.add(item.slug)) };
             // Maker profile link, resolved server side. The user id stays
             // in the query and is never rendered. Any failure just omits it.
             if (live.user_id && (deps.redis || env.SUBMISSIONS_REDIS_REST_URL)) {

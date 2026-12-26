@@ -88,6 +88,7 @@ test('the sitemap lists live wall products and daily snapshots', () => {
 
 test('a live product page links similar and maker products server side', () => {
   const html = renderProductPage(template, { ...product, category_slug: 'productivity' }, {
+    archiveDate: '2026-12-01',
     similar: [{ slug: 'notes-two', name: 'Notes Two' }, { slug: 'Bad Slug', name: 'Nope' }],
     maker: [{ slug: 'maker-tool', name: 'Maker Tool' }],
   });
@@ -173,4 +174,24 @@ test('launch tickets render the official horizontal wordmark with its blue flame
   const actual = await sharp(card).extract({left:556,top:50,width:220,height:40}).raw().toBuffer();
   const expected = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="220" height="40"><rect width="220" height="40" fill="#edf0f5"/><g transform="scale(.316)">${rowBody()}</g></svg>`)).raw().toBuffer();
   assert.deepEqual(actual, expected);
+});
+
+test('product markup uses the listed category and never invents a daily board', () => {
+  const html = renderProductPage(template, { ...product, category_slug: 'ai' });
+  assert.match(html, /"applicationCategory":"AI tools"/);
+  assert.match(html, /href="\/daily"/);
+  assert.doesNotMatch(html, /href="\/daily\/2026-12-01"/);
+  assert.doesNotMatch(renderProductPage(template, product), /BusinessApplication/);
+});
+
+test('retired category names permanently resolve to the matching topic', async () => {
+  const handle = makeWallPageHandler({ db: fakeDb(null), template: { category: template } });
+  for (const [old, current] of Object.entries({
+    'ai-agents':'ai-tools', 'design-creative':'design', 'marketing-seo':'marketing',
+    'business-operations':'business', apps:'productivity',
+  })) {
+    const result = await call(handle, '/categories/' + old);
+    assert.equal(result.status, 301);
+    assert.equal(result.headers.location, '/categories/' + current);
+  }
 });

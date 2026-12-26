@@ -4,6 +4,9 @@ import QueueQuote from '../components/QueueQuote.astro';
 import Reading from '../components/Reading.astro';
 import Answer from '../components/Answer.astro';
 import { dataFaq } from '../data/guide-pages.mjs';
+import { readFileSync } from 'node:fs';
+const archiveCsv = readFileSync('public/data/daily-floor-2026-12-16-to-25.csv', 'utf8');
+const days = archiveCsv.trim().split(/\r?\n/).slice(1).map(row => row.split(','));
 const categories = [
   ['AI tools', 18, '26.5 percent'], ['Other products', 21, '30.9 percent'], ['Developer tools', 8, '11.8 percent'],
   ['Productivity', 8, '11.8 percent'], ['Business', 7, '10.3 percent'], ['Marketing', 4, '5.9 percent'], ['Design', 2, '2.9 percent'],
@@ -24,7 +27,7 @@ const categories = [
     contentUrl:'https://digivated.com/data/digivated-queue-2026-12-26.'+ext
   }))
 }]}>
-  <Reading title="Indie launch data and free queue wait times" titleId="data-title" sections={[['wait-times', 'Launch times'], ['data-answer', 'Directory sample'], ['data-counts', 'Verified counts'], ['data-method', 'Method and limits'], ['data-faq', 'Questions']]}>
+  <Reading title="Indie launch data and free queue wait times" titleId="data-title" sections={[['wait-times', 'Launch times'], ['daily-points', 'Daily scores'], ['data-answer', 'Directory sample'], ['data-counts', 'Verified counts'], ['data-method', 'Method and limits'], ['data-faq', 'Questions']]}>
     <Fragment slot="lede">Across 31 unpaid Digivated launches observed December 20–26, 2026, the median time from listing creation to launch was 45.4 hours. The next free slot can be several days later.</Fragment>
     <section aria-labelledby="wait-times">
       <h2 id="wait-times">How long does a free launch take?</h2>
@@ -35,6 +38,17 @@ const categories = [
       <p><a download href="/data/digivated-queue-2026-12-26.csv">Download the aggregate CSV</a> · <a download href="/data/digivated-queue-2026-12-26.json">Download JSON</a></p>
       <h3>Suggested citation</h3>
       <p>Digivated. <a href="#wait-times">Launch times, December 20–26, 2026</a>. Aggregate data for 31 completed unpaid listings. Compiled by <a href="/about#about-why">Langston at Digivated</a></p>
+    </section>
+    <section aria-labelledby="daily-points">
+      <h2 id="daily-points">How many points did products gain in a day?</h2>
+      <p>From December 16 through 25, 2026, 31 of 63 ranked entries on Digivated’s daily leaderboard gained exactly one point (49.2%). On December 17 and 22, one point was enough for a share of the highest score. On December 24, the leader gained 42.</p>
+      <div class="guide-table-wrap"><table class="guide-table">
+        <thead><tr><th scope="col">Day (UTC)</th><th scope="col">Ranked products</th><th scope="col">With one point</th><th scope="col">Highest score</th></tr></thead>
+        <tbody>{days.map(([date,count,top,one,url]) => <tr><th scope="row"><a href={url}>{date}</a></th><td>{count}</td><td>{one}</td><td>{top || 'No leader'}</td></tr>)}</tbody>
+      </table></div>
+      <p>We counted each product once per day it appeared in the <a href="/daily">Daily Archive</a>. A product can appear on several days. December 18 had no entries. Each date links to its original board.</p>
+      <p>Points can be earned or purchased. The archive alone cannot tell us how many people voted, how many visitors arrived or whether paying helped. This ten-day sample describes Digivated only. See <a href="/how-the-floor-works#floor-ranking">how ties and rankings work</a>.</p>
+      <p><a href="/data/daily-floor-2026-12-16-to-25.csv" download>Download all ten days with source URLs (CSV)</a></p>
     </section>
     <section aria-labelledby="data-answer">
       <h2 id="data-answer">Directory sample</h2>
