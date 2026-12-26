@@ -122,7 +122,6 @@
 .wall-footer-links b{margin-bottom:3px;font-size:13px;color:var(--wall-ink);font-weight:650}
 .wall-footer-links a{color:var(--wall-muted);text-decoration:none}
 .wall-footer-links a:hover{color:var(--wall-ink)}
-.wall-listed{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.wall-listed span{font-size:12px;color:var(--wall-faint)}.wall-listed a{padding:5px 10px;border:1px solid var(--wall-line-2);color:var(--wall-ink-2);font-size:12.5px;font-weight:600;line-height:1;text-decoration:none}.wall-listed a:hover{border-color:var(--wall-ink-2);color:var(--wall-ink)}
 /* The sign-off: the name at full width. D hops off its v and lands again as you reach it. */
 .wall-signoff{display:block;width:min(100% - 2*var(--gutter),var(--page));margin:clamp(8px,3vw,36px) auto clamp(18px,3vw,34px);color:var(--wall-ink)}
 .wall-signoff .logo{display:block;width:100%;height:auto}
