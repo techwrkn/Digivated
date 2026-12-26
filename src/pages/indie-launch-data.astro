@@ -1,0 +1,39 @@
+---
+import Platform from '../layouts/Platform.astro';
+import Reading from '../components/Reading.astro';
+import Answer from '../components/Answer.astro';
+import { dataFaq } from '../data/guide-pages.mjs';
+const categories = [
+  ['AI tools', 18, '26.5 percent'], ['Other products', 21, '30.9 percent'], ['Developer tools', 8, '11.8 percent'],
+  ['Productivity', 8, '11.8 percent'], ['Business', 7, '10.3 percent'], ['Marketing', 4, '5.9 percent'], ['Design', 2, '2.9 percent'],
+];
+---
+<Platform title="Indie launch data from Digivated" description="Digivated indie launch data checked December 26 2026. 68 products, 79 makers, category counts, 10 Daily Archive boards, method and limits." faq={dataFaq}>
+  <Reading title="Indie launch data" titleId="data-title" sections={[['data-answer', 'Short answer'], ['data-counts', 'Verified counts'], ['data-method', 'Method and limits'], ['data-faq', 'Questions']]}>
+    <Fragment slot="lede">Digivated public directory listed 68 active product pages and 79 maker pages on December 26, 2026. AI tools were the largest named category with 18 products. The Daily Archive held 10 frozen daily boards, December 16 to 25, 2026.</Fragment>
+    <section aria-labelledby="data-answer">
+      <h2 id="data-answer">Short answer</h2>
+      <p>Digivated is small and early, and the public record shows it plainly. This page counts public directory and sitemap links only. It makes no traffic, ranking, revenue, review volume or sales claim.</p>
+      <p>The model being counted is a capped free queue. Up to three projects per maker, up to five free launches a day, a 30 day free listing, Instant Launch for $1 once, and points at $0.10 each with free ways to earn them.</p>
+    </section>
+    <section aria-labelledby="data-counts">
+      <h2 id="data-counts">Verified counts, December 26 2026</h2>
+      <div class="guide-table-wrap"><table class="guide-table">
+        <thead><tr><th scope="col">Category</th><th scope="col">Products</th><th scope="col">Share of 68</th></tr></thead>
+        <tbody>{categories.map(([name, count, share]) => <tr><th scope="row">{name}</th><td>{count}</td><td>{share}</td></tr>)}</tbody>
+      </table></div>
+      <p>Also counted that day. 79 maker pages, 7 product categories, 10 Daily Archive boards from December 16 to 25, 10 free founder tools, and 29 tool directory category pages in the core sitemap.</p>
+      <p>Browse the live <a href="/directory">product and maker directory</a>, the <a href="/daily">Daily Archive</a>, or <a href="/how-the-floor-works">how The Floor works</a>.</p>
+    </section>
+    <section aria-labelledby="data-method">
+      <h2 id="data-method">Method and limits</h2>
+      <p>Counts were taken from public pages on December 26, 2026, about 12:06am ET. Product and maker counts are link counts from the directory, not private database totals. A product or maker missing from the directory would not be counted. Duplicate maker names were counted as separate maker pages when the directory listed separate links.</p>
+      <p>Not public in the pages checked, so not claimed here. Traffic, unique visitors, signups, paid conversions, revenue, outbound clicks, review counts, badge adoption, queue length, wait time for a specific maker, and free versus paid launch split.</p>
+      <p>Editors may cite these counts with the date and method. Recheck the live directory before republication, since listings change daily.</p>
+    </section>
+    <section aria-labelledby="data-faq">
+      <h2 id="data-faq">Questions</h2>
+      {dataFaq.map(item => <Answer id={item.id} question={item.question}><p>{item.answer}</p></Answer>)}
+    </section>
+  </Reading>
+</Platform>

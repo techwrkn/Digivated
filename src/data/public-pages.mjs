@@ -6,5 +6,6 @@ export const publicPagePaths = [
   '/community', '/invstr', '/pricing', '/how-to-launch', '/badges', '/about', '/faq',
   '/product-hunt-alternatives', '/where-to-launch-an-indie-product', '/digivated-vs-product-hunt',
   '/how-to-get-first-users', '/how-to-launch-an-ai-tool',
+  '/how-the-floor-works', '/launch-platforms-no-long-queue', '/indie-launch-data',
   '/privacy', '/terms',
 ];

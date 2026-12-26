@@ -1,0 +1,47 @@
+---
+import Platform from '../layouts/Platform.astro';
+import Reading from '../components/Reading.astro';
+import Answer from '../components/Answer.astro';
+import { guideChecked, launchPlatforms, noQueueFaq } from '../data/guide-pages.mjs';
+const names = ['Digivated', 'Show HN', 'Peerlist Launchpad', 'Indie Hackers', 'Product Hunt', 'Fazier', 'DevHunt', 'SaaSHub'];
+const rows = names.map(name => launchPlatforms.find(platform => platform.name === name)).filter(Boolean);
+const schema = [{
+  '@type': 'ItemList',
+  '@id': 'https://digivated.com/launch-platforms-no-long-queue#platforms',
+  name: 'Launch platforms with no long free queue',
+  numberOfItems: rows.length,
+  itemListElement: rows.map((platform, index) => ({ '@type': 'ListItem', position: index + 1, name: platform.name, url: platform.url })),
+}];
+---
+<Platform title="Launch platforms with no long free queue" description="Launch platforms with no long free queue, compared by free route, paid route, best fit and catch. Digivated, Show HN, Peerlist, Indie Hackers and Fazier." faq={noQueueFaq} schema={schema}>
+  <Reading title="Launch platforms with no long free queue" titleId="no-queue-title" sections={[['no-queue-answer', 'Short answer'], ['no-queue-table', 'Compare fast routes'], ['no-queue-pick', 'Which one fits'], ['no-queue-faq', 'Questions']]}>
+    <Fragment slot="lede">The fastest free launch routes are a capped daily board, a weekly launchpad, or a community post that fits your product. Digivated releases up to five free launches a day. Peerlist runs weekly. Show HN and Indie Hackers can be same day when the product fits.</Fragment>
+    <section aria-labelledby="no-queue-answer">
+      <h2 id="no-queue-answer">Short answer</h2>
+      <p>Digivated runs this site, so Digivated is included and disclosed. Facts below come from the checked {guideChecked} comparison table on this site. Free dates change often and no wait is promised here. Check the date offered to your own account.</p>
+      <p>Long free queues are fine if you join early. They are the wrong tool when you need feedback this week.</p>
+    </section>
+    <section aria-labelledby="no-queue-table">
+      <h2 id="no-queue-table">Compare fast free routes</h2>
+      <div class="guide-table-wrap"><table class="guide-table">
+        <thead><tr><th scope="col">Platform</th><th scope="col">Free route</th><th scope="col">Paid route</th><th scope="col">Best for</th><th scope="col">Main catch</th></tr></thead>
+        <tbody>{rows.map(platform => <tr><th scope="row"><a href={platform.url}>{platform.name}</a></th><td>{platform.free}</td><td>{platform.paid}</td><td>{platform.best}</td><td>{platform.catch}</td></tr>)}</tbody>
+      </table></div>
+      <p>Fazier is included as a free review route, not as a promised fast date. Its free route expects a badge or link back in the checked table. If a board does not state your date plainly, treat the wait as unknown.</p>
+    </section>
+    <section aria-labelledby="no-queue-pick">
+      <h2 id="no-queue-pick">Which one fits?</h2>
+      <h3>General indie app or AI tool</h3>
+      <p>Start with <a href="/how-the-floor-works">how The Floor works</a>, then list free on Digivated or use $1 Instant Launch when timing matters. Read the full <a href="/product-hunt-alternatives">Product Hunt alternatives</a> table for slower boards worth joining early.</p>
+      <h3>Technical product with a live demo</h3>
+      <p>Show HN fits developer tools and open source people can try in one click. DevHunt fits developer tools only. A weak demo will not be saved by a fast queue.</p>
+      <h3>Founder story and feedback</h3>
+      <p>Indie Hackers rewards a useful build story, not pure promotion. Peerlist fits makers with a verified profile who can join the weekly rhythm.</p>
+      <p><a class="wall-btn wall-primary" href="/submit">Launch free on Digivated</a></p>
+    </section>
+    <section aria-labelledby="no-queue-faq">
+      <h2 id="no-queue-faq">Questions</h2>
+      {noQueueFaq.map(item => <Answer id={item.id} question={item.question}><p>{item.answer}</p></Answer>)}
+    </section>
+  </Reading>
+</Platform>

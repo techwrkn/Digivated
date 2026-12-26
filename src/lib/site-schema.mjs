@@ -27,6 +27,9 @@ export const sectionNames = {
   '/how-to-get-first-users': 'First users',
   '/how-to-launch-an-ai-tool': 'Launch an AI tool',
   '/tool-directory': 'Tool directory',
+  '/how-the-floor-works': 'How The Floor works',
+  '/launch-platforms-no-long-queue': 'No long free queue',
+  '/indie-launch-data': 'Indie launch data',
   '/privacy': 'Privacy & Data',
   '/terms': 'Terms of Use',
 };

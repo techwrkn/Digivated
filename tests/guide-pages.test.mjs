@@ -14,6 +14,9 @@ const guides = [
   '/how-to-get-first-users',
   '/how-to-launch-an-ai-tool',
   '/tool-directory',
+  '/how-the-floor-works',
+  '/launch-platforms-no-long-queue',
+  '/indie-launch-data',
 ];
 
 test('launch guides are public pages with sitemap and llms entries', () => {
