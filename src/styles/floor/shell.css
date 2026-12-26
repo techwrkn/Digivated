@@ -195,13 +195,10 @@ html:not([data-theme=dark]) :is(.wall-body,.wall-editorial) {
 .wall-main-nav a[aria-current=page] { color: var(--wall-accent); background: var(--wall-tint); box-shadow: none }
 .wall-top { border: 0; background: var(--wall-card) }
 @media (min-width:1101px) {
-  :is(.wall-body,.wall-editorial) { --side: clamp(228px, 18vw, 256px); --gutter: clamp(28px, 3vw, 52px) }
-  .wall-top { box-shadow: 6px 0 36px -16px #12295012 }
-  .wall-head { padding: 28px 18px 18px }
-  .wall-head > .wall-logo { margin-bottom: 24px }
-  .wall-head > .wall-ask { border: 0; background: var(--wall-soft); padding: 13px; border-radius: 14px }
-  .wall-account { border: 0; padding: 0 }
-  .wall-main-nav { display: grid; gap: 16px; margin: 2px 0 22px }
+  html:not([data-theme=dark]) :is(.wall-body,.wall-editorial) { --wall-canvas: #eef0f4; --wall-bg: #fff }
+  :is(.wall-body,.wall-editorial) .wall-main { margin: 10px 10px 0 0; border-radius: var(--r-tile) }
+  .wall-top { background: var(--wall-canvas) }
+  .wall-main-nav { display: grid; gap: 12px; margin-bottom: 16px }
   .nav-branch summary {
     display: flex; align-items: center; gap: 10px; list-style: none;
     border-radius: 10px; padding: 0 10px; height: 38px; cursor: pointer;
@@ -212,30 +209,46 @@ html:not([data-theme=dark]) :is(.wall-body,.wall-editorial) {
   .nav-branch:has([aria-current]) summary .duo { color: var(--wall-accent) }
   .branch-toggle { margin-left: auto; color: var(--wall-muted); transition: transform .2s var(--ease) }
   .nav-branch:not([open]) .branch-toggle { transform: rotate(-90deg) }
-  .branch-links { display: grid; padding-left: 46px }
-  .branch-links a { margin-block: 2px; height: 40px; gap: 10px; padding: 0 10px }
-  .branch-path {
-    position: absolute; left: -29px; top: -2px;
-    stroke: var(--wall-line-2); stroke-width: 2.4; pointer-events: none;
+  .branch-links { display: grid; padding: 0 4px 0 41px }
+  .branch-links a { margin-block: 2px; padding: 0 10px; transition: background .16s }
+  .branch-links a[aria-current] { --effect: 1; background: var(--wall-card); box-shadow: var(--wall-shadow) }
+  .branch-label {
+    display: inline-flex; align-items: center; gap: 10px;
+    transform: translateX(calc(var(--effect, 0) * 3px));
+    color: color-mix(in srgb, var(--wall-accent) calc(var(--effect, 0) * 100%), var(--wall-muted));
   }
-  .branch-path circle { fill: var(--wall-card) }
-  .branch-links a:is(:hover,:focus-visible,[aria-current]) :is(.branch-turn,circle) { stroke: var(--wall-accent) }
-  .branch-links a:has(~ [aria-current]) .branch-path > path:first-child { stroke: var(--wall-accent) }
-  .branch-links a[aria-current] circle { fill: var(--wall-accent) }
-  .branch-links a:hover { color: var(--wall-accent) }
+  .branch-links a:is(:focus-visible,:hover,[aria-current]) .branch-label { color: var(--wall-accent) }
+  .branch-path {
+    position: absolute; left: -22px; top: -2px; height: calc(100% + 4px);
+    stroke: color-mix(in srgb, var(--wall-muted) 26%, transparent); stroke-width: 1.8;
+    transform-origin: 1px center; transform: scaleX(calc(1 + var(--effect, 0) * .18));
+    pointer-events: none;
+  }
+  .branch-turn { stroke: color-mix(in srgb, var(--wall-accent) calc(var(--effect, 0) * 100%), color-mix(in srgb, var(--wall-muted) 26%, transparent)) }
+  .branch-links a:is(:hover,:focus-visible,[aria-current]) .branch-turn,
+  .branch-links a:has(~ [aria-current]) .branch-trunk { stroke: var(--wall-accent) }
   @media (prefers-reduced-motion:no-preference) {
-    .nav-branch[open] .branch-links { animation: unfold-menu .24s var(--ease) }
-    .branch-links a:is(:hover,:focus-visible) .branch-turn { animation: trace-link .28s var(--ease) }
+    .nav-branch[open]:not(:has(:focus-visible)) .branch-path {
+      animation: draw-branch 295ms var(--ease) var(--branch-delay) both;
+    }
+    @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+      .nav-branch::details-content {
+        interpolate-size: allow-keywords;
+        block-size: 0;
+        overflow: clip;
+        transition: block-size .3s var(--ease), content-visibility .3s allow-discrete;
+      }
+      .nav-branch[open]::details-content { block-size: auto }
+      .nav-branch:has(:focus-visible)::details-content { transition: none }
+    }
   }
 }
-@keyframes unfold-menu { from { opacity: 0; transform: translateY(-5px) } }
-@keyframes trace-link { from { stroke-dasharray: 40; stroke-dashoffset: 40 } to { stroke-dasharray: 40; stroke-dashoffset: 0 } }
+@keyframes draw-branch { from { clip-path: inset(0 0 100% 0) } to { clip-path: inset(0) } }
 @media(min-width:1101px) and (max-height:800px) {
-  .wall-head { padding-block: 16px }
-  .wall-head > .wall-logo { margin-bottom: 12px }
-  .wall-main-nav { gap: 6px; margin-bottom: 10px }
+  .wall-main-nav { gap: 4px; margin-bottom: 8px }
   .wall-head > .wall-ask { padding: 8px 12px }
   .wall-ask small { display: none }
+  .branch-links a { height: 34px }
 }
 
 .wall-socials { display: flex; gap: 10px; margin: 20px 0 }

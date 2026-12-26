@@ -522,3 +522,20 @@ test('desktop navigation branches work with the keyboard and give way to the pho
   await page.getByRole('button', { name: 'Open navigation' }).click();
   await expect(page.getByRole('navigation', { name: 'Mobile navigation' })).toBeVisible();
 });
+
+test('the desktop rail stays docked and tracks pointer proximity unless motion is reduced', async ({ page }) => {
+  await mockWall(page);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(base + '/');
+  const rail = page.locator('.wall-top');
+  await expect(rail).toHaveCSS('position', 'fixed');
+  await expect(rail).toHaveCSS('width', '244px');
+  const daily = rail.locator('.branch-links a[href="/daily"]');
+  await daily.hover();
+  await expect.poll(() => daily.evaluate(el => Number(getComputedStyle(el).getPropertyValue('--effect')))).toBeGreaterThan(.85);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(daily.locator('.branch-label')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
+  await page.evaluate(() => window.scrollBy(0, 500));
+  expect((await rail.boundingBox())?.y).toBe(0);
+});
