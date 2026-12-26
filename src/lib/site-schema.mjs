@@ -21,6 +21,12 @@ export const sectionNames = {
   '/about': 'About',
   '/faq': 'FAQ',
   '/how-to-launch': 'How to launch',
+  '/product-hunt-alternatives': 'Product Hunt alternatives',
+  '/where-to-launch-an-indie-product': 'Where to launch',
+  '/digivated-vs-product-hunt': 'Digivated vs Product Hunt',
+  '/how-to-get-first-users': 'First users',
+  '/how-to-launch-an-ai-tool': 'Launch an AI tool',
+  '/tool-directory': 'Tool directory',
   '/privacy': 'Privacy & Data',
   '/terms': 'Terms of Use',
 };

@@ -1,7 +1,10 @@
-// Public HTML and text routes that belong in the sitemap and llms.txt.
+// Public HTML routes that belong in the sitemap, llms.txt and IndexNow.
+// llms.txt and llms-full.txt stay out of the sitemap. They are text files, not pages.
 // Account, admin, and API paths stay out.
 export const publicPagePaths = [
-  '/', '/directory', '/submit', '/daily', '/news', '/tools', '/resources/guides',
+  '/', '/directory', '/submit', '/daily', '/news', '/tools', '/tool-directory', '/resources/guides',
   '/community', '/invstr', '/pricing', '/how-to-launch', '/badges', '/about', '/faq',
-  '/privacy', '/terms', '/llms.txt', '/llms-full.txt',
+  '/product-hunt-alternatives', '/where-to-launch-an-indie-product', '/digivated-vs-product-hunt',
+  '/how-to-get-first-users', '/how-to-launch-an-ai-tool',
+  '/privacy', '/terms',
 ];

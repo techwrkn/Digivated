@@ -20,6 +20,12 @@ const pages = [
   ['/community', 'Community', 'Posts, questions and new launches from makers. Search uses /community?q=.'],
   ['/community?view=makers', 'Makers', 'Find and follow makers by name, what they build or what they are looking for.'],
   ['/tools', 'Tools', 'Free launch tools include a website audit, a ranking calculator, a tagline editor and a launch checklist, plus a categorized resource directory.'],
+  ['/tool-directory', 'Tool directory', 'A categorized directory of tools for indie makers, with launch, marketing, design and developer resources.'],
+  ['/product-hunt-alternatives', 'Product Hunt alternatives', 'A comparison of 15 launch platforms by free route, paid route, best fit and main catch, checked December 2026. Digivated is included and disclosed.'],
+  ['/where-to-launch-an-indie-product', 'Where to launch an indie product', 'Where to launch an indie app, AI tool or side project by product type, with a launch order that staggers boards, communities and directories.'],
+  ['/digivated-vs-product-hunt', 'Digivated vs Product Hunt', 'A disclosed comparison of Digivated and Product Hunt on cost, speed, ranking, links, feedback and audience.'],
+  ['/how-to-get-first-users', 'How to get first users', 'How to get first users for an indie app without ads, using launch boards, communities, directories, search pages and direct outreach.'],
+  ['/how-to-launch-an-ai-tool', 'How to launch an AI tool', 'How to launch an AI tool with a live demo, clear pricing and launch boards that fit, including free routes.'],
   ['/news', 'News', 'Short summaries of AI, tech, markets, security and indie building news. Each item links to its original publisher.'],
   ['/resources/guides', 'Guides', 'Short guides for makers, when articles are published.'],
   ['/about', 'About', 'What Digivated is, how The Floor ranks products, who runs the site, and the editorial policy.'],
@@ -32,7 +38,7 @@ const pages = [
 function assertPagesCovered() {
   const listed = new Set(pages.map(([path]) => path));
   for (const path of publicPagePaths) {
-    if (path === '/llms.txt' || path === '/llms-full.txt') continue;
+    if (path.endsWith('.txt')) continue;
     if (!listed.has(path)) throw new Error(`llms.txt is missing ${path}`);
   }
 }

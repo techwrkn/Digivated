@@ -1,0 +1,60 @@
+---
+import Platform from '../layouts/Platform.astro';
+import Reading from '../components/Reading.astro';
+import Answer from '../components/Answer.astro';
+import { whereToLaunchFaq } from '../data/guide-pages.mjs';
+const rows = [
+  ['Indie app or side project', 'Digivated, Peerlist, Indie Hackers', 'Fast feedback and a public listing'],
+  ['AI tool', 'Digivated, Product Hunt, Uneed', 'Builders trying new software'],
+  ['Developer tool', 'Show HN, DevHunt, Peerlist', 'Technical users and blunt feedback'],
+  ['SaaS', 'Product Hunt, BetaList, SaaSHub', 'Buyers, waitlists and evergreen search'],
+  ['No code app', 'Digivated, Indie Hackers, relevant communities', 'Makers who care about the outcome'],
+  ['Open source', 'Show HN, Product Hunt, DevHunt', 'Developers who can try it in one click'],
+];
+---
+<Platform
+  title="Where to launch an indie product for free"
+  description="Where to launch an indie app, AI tool or side project for free, by product type, speed, cost and audience. Includes Digivated, Peerlist, Show HN and Product Hunt."
+  faq={whereToLaunchFaq}
+>
+  <Reading title="Where to launch an indie product" titleId="where-launch-title" sections={[['where-answer', 'Short answer'], ['where-table', 'By product type'], ['where-order', 'Launch order'], ['where-faq', 'Questions']]}>
+    <Fragment slot="lede">Launch where your first users already look. Use Digivated and Peerlist for a fast board launch, Indie Hackers for feedback, Show HN for developer tools, Product Hunt for the biggest day, and directories after positioning is clear.</Fragment>
+
+    <section aria-labelledby="where-answer">
+      <h2 id="where-answer">Short answer</h2>
+      <p>Digivated is an indie product launch platform where makers list apps, AI tools and side projects free or go live today for $1, then climb The Floor, a public points leaderboard. It fits a first launch because the free queue releases up to five launches a day and reviewers can leave verified feedback on your product page.</p>
+      <p>No single site gives you users by itself. A good launch combines one board, one community, one directory and direct conversations with people who have the problem.</p>
+    </section>
+
+    <section aria-labelledby="where-table">
+      <h2 id="where-table">By product type</h2>
+      <div class="guide-table-wrap">
+        <table class="guide-table">
+          <thead><tr><th scope="col">Product</th><th scope="col">Start here</th><th scope="col">Why</th></tr></thead>
+          <tbody>{rows.map(([product, places, why]) => <tr><th scope="row">{product}</th><td>{places}</td><td>{why}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p>Compare prices and free waits in the full <a href="/product-hunt-alternatives">Product Hunt alternatives</a> table.</p>
+    </section>
+
+    <section aria-labelledby="where-order">
+      <h2 id="where-order">A launch order that works</h2>
+      <ol>
+        <li>Join long free queues first, because they cost nothing but time.</li>
+        <li>Launch on a fast board and ask one specific feedback question.</li>
+        <li>Post the build story in one community where your users talk.</li>
+        <li>Fix the clearest confusion reviewers found, then tell them what changed.</li>
+        <li>Launch on Product Hunt when the product can handle a spike.</li>
+        <li>Add directories such as SaaSHub and AlternativeTo for evergreen search.</li>
+        <li>Keep every listing updated with the same name, logo, tagline and URL.</li>
+      </ol>
+      <p>For the Digivated steps, read <a href="/how-to-launch">how to launch</a>. For pricing, see <a href="/pricing">pricing</a>. To browse products already on The Floor, open the <a href="/directory">directory</a>.</p>
+      <p><a class="wall-btn wall-primary" href="/submit">Submit your product</a></p>
+    </section>
+
+    <section aria-labelledby="where-faq">
+      <h2 id="where-faq">Questions</h2>
+      {whereToLaunchFaq.map(item => <Answer id={item.id} question={item.question}><p>{item.answer}</p></Answer>)}
+    </section>
+  </Reading>
+</Platform>

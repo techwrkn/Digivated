@@ -1,0 +1,49 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { publicPagePaths } from '../src/data/public-pages.mjs';
+import { alternativesFaq, launchPlatforms } from '../src/data/guide-pages.mjs';
+import { buildSitemapEntries } from '../server/sitemap.mjs';
+import { renderLlmsTxt } from '../server/llms-txt.mjs';
+import { newsIsIndexable } from '../src/lib/news-editorial.mjs';
+
+const guides = [
+  '/product-hunt-alternatives',
+  '/where-to-launch-an-indie-product',
+  '/digivated-vs-product-hunt',
+  '/how-to-get-first-users',
+  '/how-to-launch-an-ai-tool',
+  '/tool-directory',
+];
+
+test('launch guides are public pages with sitemap and llms entries', () => {
+  const locs = buildSitemapEntries({}).map(entry => entry.loc);
+  const llms = renderLlmsTxt();
+  for (const path of guides) {
+    assert.ok(publicPagePaths.includes(path), path);
+    assert.ok(locs.includes(`https://digivated.com${path}`), path);
+    assert.ok(llms.includes(`https://digivated.com${path}`), path);
+    assert.ok(existsSync(new URL(`../src/pages${path}.astro`, import.meta.url)), path);
+  }
+  assert.equal(locs.some(loc => loc.endsWith('.txt')), false);
+});
+
+test('comparison data is complete and disclosed on the page', () => {
+  assert.equal(launchPlatforms.length, 15);
+  assert.equal(new Set(launchPlatforms.map(platform => platform.name)).size, 15);
+  for (const platform of launchPlatforms) {
+    assert.ok(platform.free && platform.paid && platform.best && platform.catch, platform.name);
+    assert.match(platform.url, /^https:\/\//);
+  }
+  const page = readFileSync(new URL('../src/pages/product-hunt-alternatives.astro', import.meta.url), 'utf8');
+  assert.match(page, /Digivated runs this site/);
+  assert.match(page, /alternativesFaq\.map/);
+  assert.ok(alternativesFaq.length >= 5);
+});
+
+test('only original news writing is indexable', () => {
+  assert.equal(newsIsIndexable({ summary: 'word '.repeat(200) }), false);
+  assert.equal(newsIsIndexable({}), false);
+  assert.equal(newsIsIndexable({ summary: 'Short original note.', summaryMethod: 'editorial-summary' }), true);
+  assert.equal(newsIsIndexable({ summary: 'Owner note.', ownerEdited: true }), true);
+});

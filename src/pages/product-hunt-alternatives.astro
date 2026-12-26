@@ -1,0 +1,82 @@
+---
+import Platform from '../layouts/Platform.astro';
+import Reading from '../components/Reading.astro';
+import Answer from '../components/Answer.astro';
+import { alternativesFaq, guideChecked, launchPlatforms } from '../data/guide-pages.mjs';
+const schema = [{
+  '@type': 'ItemList',
+  '@id': 'https://digivated.com/product-hunt-alternatives#platforms',
+  name: 'Product Hunt alternatives for free indie launches',
+  numberOfItems: launchPlatforms.length,
+  itemListElement: launchPlatforms.map((platform, index) => ({
+    '@type': 'ListItem', position: index + 1, name: platform.name, url: platform.url,
+  })),
+}];
+---
+<Platform
+  title="15 Product Hunt alternatives for free indie launches"
+  description="Compare 15 Product Hunt alternatives by free wait, price, badge rules and best fit. Includes Digivated, Peerlist, Uneed, Fazier and Show HN."
+  faq={alternativesFaq}
+  schema={schema}
+>
+  <Reading title="Product Hunt alternatives" titleId="alternatives-title" sections={[['alternatives-answer', 'Short answer'], ['alternatives-table', 'Compare launch sites'], ['alternatives-pick', 'Which one fits'], ['alternatives-plan', 'Free launch plan'], ['alternatives-faq', 'Questions']]}>
+    <Fragment slot="lede">The best free Product Hunt alternative depends on how fast you need to go live. Digivated, Peerlist Launchpad, Indie Hackers and Show HN can put a product in front of builders without a long paid queue. Product Hunt is still the biggest single launch day.</Fragment>
+
+    <section aria-labelledby="alternatives-answer">
+      <h2 id="alternatives-answer">Short answer</h2>
+      <p>Digivated runs this site, so Digivated is included in the list. Prices and free waits were checked in {guideChecked} and change often. Check each platform before you plan a launch date.</p>
+      <p>Use smaller boards before and after Product Hunt to keep getting feedback. Join long free queues early, launch fast where you can, and save the biggest day for the version that can handle attention.</p>
+    </section>
+
+    <section aria-labelledby="alternatives-table">
+      <h2 id="alternatives-table">Compare launch sites</h2>
+      <div class="guide-table-wrap">
+        <table class="guide-table">
+          <thead><tr><th scope="col">Platform</th><th scope="col">Free route</th><th scope="col">Paid route</th><th scope="col">Best for</th><th scope="col">Main catch</th></tr></thead>
+          <tbody>
+            {launchPlatforms.map(platform => <tr>
+              <th scope="row"><a href={platform.url}>{platform.name}</a></th>
+              <td>{platform.free}</td><td>{platform.paid}</td><td>{platform.best}</td><td>{platform.catch}</td>
+            </tr>)}
+          </tbody>
+        </table>
+      </div>
+      <p>Last checked {guideChecked}. Free usually costs time instead of money. The cost can be a queue, a badge on your homepage, votes for other makers, a verified profile or a community post that takes real work.</p>
+    </section>
+
+    <section aria-labelledby="alternatives-pick">
+      <h2 id="alternatives-pick">Which one should you pick?</h2>
+      <h3>Pick Digivated if you want to launch free and keep climbing</h3>
+      <p>Digivated is an indie product launch platform where makers list apps, AI tools and side projects, collect feedback and compete on a public leaderboard called The Floor. Up to three projects can join the free daily queue. Instant Launch costs $1 and goes live today with 10 permanent points and a dofollow link.</p>
+      <p>Digivated is not a Product Hunt replacement for reach. It is a smaller, transparent board where ranking rules and paid points are shown in public and each day is kept in the <a href="/daily">Daily Archive</a>.</p>
+      <h3>Pick Product Hunt if launch day reach matters most</h3>
+      <p>Product Hunt is still the name most buyers and journalists know. A strong launch needs a clear tagline, good gallery images, a maker comment and a product that works without help. Read <a href="/digivated-vs-product-hunt">Digivated versus Product Hunt</a> for the honest trade off.</p>
+      <h3>Pick Peerlist, Indie Hackers or Show HN for community feedback</h3>
+      <p>Peerlist fits makers with a real profile and a weekly launch rhythm. Indie Hackers fits a story about building, revenue, mistakes and lessons. Show HN fits a technical product with a demo people can try in one click.</p>
+      <h3>Pick Uneed, Fazier or Smol Launch if you can wait</h3>
+      <p>These boards can send useful early users, but free usually means a queue, a badge or votes for other products. Join the free queue early, then launch on faster boards while you wait.</p>
+      <h3>Pick SaaSHub or AlternativeTo after launch</h3>
+      <p>Directories compound slowly. They help when buyers search for alternatives to a known tool. Add them after your landing page, pricing and screenshots are stable.</p>
+    </section>
+
+    <section aria-labelledby="alternatives-plan">
+      <h2 id="alternatives-plan">A simple free launch plan</h2>
+      <ol>
+        <li>List on <a href="/submit">Digivated free</a> or use Instant Launch if timing matters. Ask for specific feedback, not upvotes.</li>
+        <li>Post the build story on Indie Hackers or a relevant community. Follow each community rule.</li>
+        <li>Join free queues at Uneed, Fazier, Smol Launch and TinyLaunch early.</li>
+        <li>Launch on Peerlist in the next weekly round if your profile is verified.</li>
+        <li>Use Show HN only if the product is technical and easy to try.</li>
+        <li>Save Product Hunt for the version that can handle attention.</li>
+        <li>Add SaaSHub and AlternativeTo once positioning is clear.</li>
+      </ol>
+      <p>Not sure where your product fits? Read <a href="/where-to-launch-an-indie-product">where to launch an indie product</a> or start with <a href="/how-to-launch">how to launch</a>.</p>
+      <p><a class="wall-btn wall-primary" href="/submit">Launch free on Digivated</a></p>
+    </section>
+
+    <section aria-labelledby="alternatives-faq">
+      <h2 id="alternatives-faq">Questions</h2>
+      {alternativesFaq.map(item => <Answer id={item.id} question={item.question}><p>{item.answer}</p></Answer>)}
+    </section>
+  </Reading>
+</Platform>

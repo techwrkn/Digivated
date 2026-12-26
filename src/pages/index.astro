@@ -6,6 +6,9 @@ import { ROCKET } from '../lib/brand.mjs';
 import RankMark from '../components/RankMark.astro';
 import Letters from '../components/Letters.astro';
 import Cta from '../components/Cta.astro';
+import Answer from '../components/Answer.astro';
+import { faq } from '../data/public-answers.mjs';
+const homeFaq = faq.filter(item => ['what-is', 'how-ranked', 'free-place', 'price'].includes(item.id));
 
 const filters = [
   ['', 'All'], ['ai', 'AI'], ['developer-tools', 'Developer'],
@@ -22,12 +25,12 @@ const ways = [
   ['bought', 'Buy points', '$0.10 each', 'Direct boosts start at $1 for 10 points. Wallet packs can include additional points.'],
 ];
 ---
-<Wall title="Launch and discover indie products" section="wall"
+<Wall title="Launch and discover indie products" section="wall" faq={homeFaq}
   description="Launch an indie app, AI tool or side project on Digivated. Join the free queue or launch today for $1, get feedback and climb the public leaderboard.">
   <section class="wall-hero" aria-labelledby="wall-title">
     <div class="wall-stage is-parked" data-stage data-land-tile>
       <div class="wall-stage-say">
-        <h1 id="wall-title" data-letters><span class="wall-sr">Launch your product. Climb The Floor.</span><Letters text="Launch your product." swap="app.,store."/><Letters text="Climb The Floor." from={9}/></h1>
+        <h1 id="wall-title" data-letters aria-label="Launch your product. Climb The Floor."><Letters text="Launch your product." swap="app.,store."/><Letters text="Climb The Floor." from={9}/></h1>
         <p>Launch your indie app or AI tool for free or $1. Earn leaderboard points from upvotes, referrals and verified reviews.</p>
       </div>
       <div class="wall-climb" data-climb>
@@ -127,6 +130,15 @@ const ways = [
     </aside>
   </div>
 
-  <dialog class="wall-dialog" id="wall-action" aria-labelledby="wall-action-title"><div class="wall-dialog-head"><h2 id="wall-action-title" data-action-title></h2><form method="dialog"><button class="wall-close" aria-label="Close">×</button></form></div><div class="wall-dialog-body" data-action-body></div><p class="wall-note" data-action-message role="status"></p></dialog>
+  <section class="wall-block wall-split" aria-labelledby="home-answers">
+    <h2 id="home-answers">What is Digivated?</h2>
+    <div>
+      <p>Digivated is an indie product launch platform where makers list apps, AI tools and side projects, collect feedback and compete on a public leaderboard called The Floor. Up to three projects can join the free daily queue. Instant Launch costs $1 and goes live today with 10 permanent points and a dofollow link.</p>
+      {homeFaq.slice(1).map(item => <Answer id={`home-${item.id}`} question={item.question}><p>{item.answer}</p></Answer>)}
+      <p class="wall-note">Compare <a href="/product-hunt-alternatives">Product Hunt alternatives</a>, read <a href="/where-to-launch-an-indie-product">where to launch an indie product</a>, or see <a href="/how-to-launch">how to launch</a>.</p>
+    </div>
+  </section>
+
+  <dialog class="wall-dialog" id="wall-action" aria-labelledby="wall-action-title"><div class="wall-dialog-head"><h2 id="wall-action-title" data-action-title>Product action</h2><form method="dialog"><button class="wall-close" aria-label="Close">×</button></form></div><div class="wall-dialog-body" data-action-body></div><p class="wall-note" data-action-message role="status"></p></dialog>
   <script>import '../scripts/v2-wall.js';</script>
 </Wall>
