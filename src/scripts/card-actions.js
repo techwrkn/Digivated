@@ -1,3 +1,4 @@
+import { launchCaption } from '../lib/launch-summary.mjs';
 import { cardFeedback, showToast } from './motion.js';
 import { cardIconMarkup } from '../lib/card-icons.mjs';
 import { projectFeedbackHref } from '../lib/project-links.mjs';
@@ -73,7 +74,9 @@ document.addEventListener('click',async event=>{
   const url=new URL(target.dataset.shareUrl,location.origin).href;
   const name=(target.getAttribute('aria-label')||'').replace(/^Share\s+/i,'').trim();
   const message=name&&name.toLowerCase()!=='share'?{title:`${name} | Digivated`,text:`${name} on Digivated`,url}:{title:'Digivated',text:'Found on Digivated',url};
-  try{if(navigator.share)await navigator.share(message);else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);notice('Link copied.');}else notice('Share this link: '+url);}catch(error){if(error.name!=='AbortError')notice('Could not share this link. Try again.');}return;
+  const project = name && /^\/(p|projects)\/./.test(new URL(url).pathname);
+  if(project)message.text=launchCaption({name});
+  try{if(navigator.share)await navigator.share(message);else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(project ? message.text+'\n'+url : url);notice(project?'Post copied.':'Link copied.');}else notice('Share this link: '+url);}catch(error){if(error.name!=='AbortError')notice('Could not share this link. Try again.');}return;
  }
  if(target.matches('[data-like-id]')){
   const type=target.dataset.likeType,id=target.dataset.likeId,item=key(type,id);

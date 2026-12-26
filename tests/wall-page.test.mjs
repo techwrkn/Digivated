@@ -133,3 +133,34 @@ test('product page links the maker profile server side without the user id', () 
   assert.match(html, /Made by <a href="\/creator\/ada">Ada &lt;b&gt;<\/a>/);
   assert.match(html, /href="\/categories\/ai-tools"/);
 });
+
+test('launch tickets use the all-time board and stay private until a listing goes live', async () => {
+  const db = fakeDb(product);
+  let query;
+  db.rpc = async (name,params) => {
+    query = [name,params];
+    return { data:[{rank:3,total_points:128}], error:null };
+  };
+  const handler = makeWallPageHandler({db, template:{product:template}});
+  const page = await call(handler,'/p/fieldnotes');
+  assert.match(page.body,/twitter:image" content="https:\/\/digivated.com\/p\/fieldnotes\?card=launch/);
+  const path = '/p/fieldnotes?card=launch&v=2';
+  const card = await call(handler,path);
+  assert.deepEqual(query,['digivated_v2_board',{mode:'all',category:null,product_slug:'fieldnotes',page_offset:0}]);
+  assert.equal(card.headers['content-type'],'image/png');
+  assert.equal(card.body.readUInt32BE(16),1200);
+  assert.equal(card.body.readUInt32BE(20),630);
+  const queued = await call(makeWallPageHandler({db:fakeDb({...product,status:'queued'}),template:{product:template}}),path);
+  assert.equal(queued.status,404);
+  db.rpc = async () => { throw Error('Offline'); };
+  const fallback = await call(handler,path);
+  assert.equal(fallback.headers['content-type'],'image/png');
+  assert.notDeepEqual(fallback.body,card.body);
+});
+
+test('launch posts distinguish makers from visitors and keep the first sentence', async () => {
+  const { launchCaption } = await import('../src/lib/launch-summary.mjs');
+  const item = {name:'Daymark',tagline:'Plan your day around what matters most. A second sentence.'};
+  assert.equal(launchCaption(item,true),'I launched Daymark on Digivated!\n\nPlan your day around what matters most.\n\nGive it an upvote here 👇');
+  assert.equal(launchCaption({name:'Daymark'}),'Daymark is live on Digivated!\n\nGive it an upvote here 👇');
+});
