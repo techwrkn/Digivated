@@ -8,11 +8,25 @@
   const hide = () => { const box = banner(); if (box) box.hidden = true; };
   const show = () => { const box = banner(); if (box) box.hidden = false; };
 
+  let analyticsEnabled = false;
+  const measurementId = 'G-BRXWQ313J5';
+  const privateRoute = () => /^\/(admin|dashboard|login|account|inbox|notifications|saved|emails|email-preferences|checkout)(\/|$)/.test(window.location.pathname || '/');
+  function stopAnalytics() {
+    analyticsEnabled = false;
+    window['ga-disable-' + measurementId] = true;
+    if (window.gtag) window.gtag('consent', 'update', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    // Clear GA cookies on this host and parent domain variants.
+    try {
+      const names = document.cookie.split(';').map(part => part.trim().split('=')[0]).filter(name => name === '_ga' || name.startsWith('_ga_') || name === '_gid' || name === '_gat');
+      for (const name of names) for (const domain of ['', '; domain=' + window.location.hostname, '; domain=.' + window.location.hostname]) document.cookie = name + '=; Max-Age=0; path=/' + domain + '; SameSite=Lax';
+    } catch { /* Cookie cleanup is best effort. */ }
+  }
   function loadAnalytics() {
   // Public GA4 measurement ID. Run only on the public production hostname.
   if (window.location.hostname !== 'digivated.com') return;
-  if (document.querySelector('script[data-digivated-analytics]')) return;
-  const measurementId = 'G-BRXWQ313J5';
+  analyticsEnabled = true;
+  if (document.querySelector('script[data-digivated-analytics]')) { window['ga-disable-' + measurementId] = false; if (window.gtag) window.gtag('consent', 'update', { analytics_storage: 'granted' }); return; }
+  window['ga-disable-' + measurementId] = false;
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
   const safeUrl = value => {
@@ -30,18 +44,21 @@
   };
   window.gtag('js', new Date());
   window.gtag('config', measurementId, {
-    page_location: campaignLocation(),
+    send_page_view: !privateRoute(),
+    page_location: privateRoute() ? window.location.origin + '/' : campaignLocation(),
     page_referrer: safeUrl(document.referrer),
     allow_google_signals: false,
     allow_ad_personalization_signals: false
   });
   // Keep product events intentionally small and free of account, search, or URL data.
   const events = new Set(['project_open', 'project_site_visit', 'project_feedback_open', 'project_submit',
-    'membership_checkout', 'membership_verified', 'news_category_select',
+    'launch_submit', 'signup_complete', 'login_complete', 'checkout_started', 'checkout_success_verified',
+    'membership_checkout', 'membership_verified', 'news_category_select', 'news_story_open',
+    'news_story_share', 'news_stock_select',
     'creator_post_publish', 'creator_reply_publish', 'ai_referral']);
   const categories = new Set(['all', 'ai-tech', 'markets', 'security', 'indie-building']);
   window.digivatedTrack = (name, details = {}) => {
-    if (!events.has(name)) return;
+    if (!analyticsEnabled || !events.has(name)) return;
     const parameters = {};
     if (typeof details.project_category === 'string' && /^[a-zA-Z0-9 &/+.-]{1,40}$/.test(details.project_category))
       parameters.project_category = details.project_category;
@@ -50,6 +67,9 @@
       parameters.media_type = details.media_type;
     if (['chatgpt', 'perplexity', 'claude', 'gemini', 'copilot', 'other_ai'].includes(details.ai_source))
       parameters.ai_source = details.ai_source;
+    if (typeof details.symbol === 'string' && /^[A-Z][A-Z0-9.-]{0,9}$/.test(details.symbol)) parameters.symbol = details.symbol;
+    if (['free_queue', 'instant_launch', 'extra_project', 'active'].includes(details.launch_type)) parameters.launch_type = details.launch_type;
+    if (['instant_launch', 'boost', 'membership', 'wallet', 'sponsor', 'other'].includes(details.checkout_type)) parameters.checkout_type = details.checkout_type;
     window.gtag('event', name, parameters);
   };
   document.addEventListener('click', event => {
@@ -76,7 +96,12 @@
       ['copilot', /(^|\.)copilot\.microsoft\.com$/],
     ];
     const found = sources.find(([name, pattern]) => pattern.test(host) || utm.toLowerCase() === name);
-    if (found) window.digivatedTrack('ai_referral', { ai_source: found[0] });
+    if (found) {
+      const key = 'digivated:ai-referral:' + found[0];
+      let seen = false;
+      try { seen = sessionStorage.getItem(key) === '1'; if (!seen) sessionStorage.setItem(key, '1'); } catch { /* Session storage optional. */ }
+      if (!seen) window.digivatedTrack('ai_referral', { ai_source: found[0] });
+    }
   } catch { /* Referrer parsing is optional. */ }
   const tag = document.createElement('script');
   tag.async = true;
@@ -90,7 +115,7 @@
     save(value);
     hide();
     if (value === 'granted') loadAnalytics();
-    // A withdrawn choice stops collection on the next page load.
+    else stopAnalytics();
   }
 
   function wire() {

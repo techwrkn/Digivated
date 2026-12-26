@@ -88,7 +88,7 @@ if(form){
    }
    const {data,error}=await client.auth.signInWithPassword({email:address,password:password.value});
    if(error)throw error;
-   if(data.session){password.value='';say(communityReturn?'Signed in. Taking you back…':(submitReturn||destination==='/launch')?'Signed in. Taking you back to your launch…':'Signed in. Taking you to your dashboard…','ok');location.replace(destination);return;}
+   if(data.session){window.digivatedTrack?.('login_complete');password.value='';say(communityReturn?'Signed in. Taking you back…':(submitReturn||destination==='/launch')?'Signed in. Taking you back to your launch…':'Signed in. Taking you to your dashboard…','ok');location.replace(destination);return;}
    say('Please try signing in again.','error');
   },{needsPassword:true});
  };
@@ -109,7 +109,7 @@ if(form){
    await signupRequest({email:address,challenge,code:code.value,password:password.value});
    const {data}=await client.auth.signInWithPassword({email:address,password:password.value}).catch(()=>({}));
    password.value='';
-   if(data?.session){location.replace(welcome);return;}
+   window.digivatedTrack?.('signup_complete');if(data?.session){location.replace(welcome);return;}
    hideCode();mode='signin';render();
    say('Your account is verified. Sign in with your password to continue.', 'ok');
   });

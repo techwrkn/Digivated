@@ -125,6 +125,7 @@ async function showBell() {
 export async function buy(kind, values = {}) {
   const result = await api('/api/checkout', { auth: true, body: { kind, requestId: crypto.randomUUID(), ...values } });
   if (new URL(result.url).origin !== 'https://checkout.stripe.com') throw Error('Checkout is unavailable.');
+  window.digivatedTrack?.('checkout_started', { checkout_type: ['instant_launch','boost','wallet','sponsor'].includes(kind) ? kind : 'other' });
   location.assign(result.url);
 }
 

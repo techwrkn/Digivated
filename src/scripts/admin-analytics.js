@@ -27,7 +27,11 @@ const labels = {
   project_feedback_open: 'Feedback opened', project_submit: 'Projects submitted',
   membership_checkout: 'Checkout clicks', membership_verified: 'Pro verified',
   news_category_select: 'News category choices', creator_post_publish: 'Creator posts',
-  creator_reply_publish: 'Creator replies',
+  creator_reply_publish: 'Creator replies', launch_submit: 'Launches submitted',
+  signup_complete: 'Signups completed', login_complete: 'Logins completed',
+  checkout_started: 'Checkouts started', checkout_success_verified: 'Verified checkout success',
+  news_story_open: 'News stories opened', news_story_share: 'News shares',
+  news_stock_select: 'News stock selections', ai_referral: 'AI referrals',
 };
 let csrf = '';
 let report;
