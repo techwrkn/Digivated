@@ -5,7 +5,7 @@ import '../styles/launch-share.css';
 export function shareLaunch(item, owner = true) {
   if (document.querySelector('.launch-share')) return;
   const url = 'https://digivated.com/p/' + item.slug;
-  const image = url + '?card=launch&v=2';
+  const image = url + '?card=launch&v=3';
   const text = el('textarea',{rows:6, maxlength:240, 'aria-label':'Edit your post'});
   text.value = launchCaption(item,owner);
   const note = el('div',{role:'status'});
