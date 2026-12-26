@@ -38,7 +38,7 @@
   font-weight: 580;
   background: var(--wall-card);
   padding: 6px 13px;
-  border: 1px solid var(--wall-line);
+  border: 0;
   border-radius: 30px;
   margin-bottom: 16px;
   text-decoration: none;
@@ -50,7 +50,7 @@
 .floor-intro .wall-claim { width: min(100%,640px); margin: 24px auto 0; padding: 0; gap: 12px; background: transparent }
 .floor-intro .wall-claim-top { justify-content: center }
 .floor-intro .wall-claim-foot-row { justify-content: center; gap: 8px; text-align: center }
-.floor-intro .wall-launch-field { background: var(--wall-card); box-shadow: 0 4px 16px -8px #163c8733 }
+.floor-intro .wall-launch-field { background: var(--wall-card); border: 0; box-shadow: 0 5px 24px -5px #163c8726 }
 .wall-board .wall-totals { border: 0; background: transparent; margin-top: 8px }
 .wall-board .wall-categories { margin-top: 0 }
 .wall-board .wall-rank { border-radius: 8px; padding-inline: 7px; font-weight: 620 }
@@ -116,13 +116,13 @@
   column-gap: 32px;
   .wall-row, .wall-streak, .wall-ways {
     background: var(--wall-card);
-    border: 1px solid var(--wall-line);
+    border: 0;
     border-radius: 16px;
-    box-shadow: var(--wall-shadow);
+    box-shadow: 0 5px 22px -10px #17294b24;
   }
-  .wall-row { margin: 0 0 12px; padding: 20px; transition: border-color .22s, box-shadow .22s }
+  .wall-row { margin: 0 0 12px; padding: 20px; transition: box-shadow .22s }
   .wall-row::before { display: none }
-  .wall-row:hover, .wall-row:focus-within { border-color: var(--wall-focus-line); box-shadow: 0 6px 18px -10px #1879bd44 }
+  .wall-row:hover, .wall-row:focus-within { box-shadow: 0 10px 28px -12px #1879bd44 }
 }
 
 /* Five positions on one track. Slot four is the leader in the rank calculator. */
@@ -148,7 +148,7 @@
   .wall-level {
     border-radius: 16px;
     background: var(--wall-card);
-    border: 1px solid var(--wall-line);
+    box-shadow: 0 5px 20px -9px #163c872b;
     padding: 11px 13px;
     align-items: flex-start;
     font-size: 12px;
@@ -163,7 +163,7 @@
   .wall-climber-hop, .wall-icon { width: 32px; height: 32px }
   .preview-points { color: var(--wall-muted); font-size: 12px; font-weight: 450 }
   .wall-climb-you {
-    border: 1px solid var(--wall-focus-line);
+    border: 0;
     border-radius: 16px;
     background: var(--wall-tint);
   }
@@ -205,4 +205,24 @@
     .wall-land .rankmark { --rankmark: 22px }
     .wall-land-date { font-size: 14px }
   }
+}
+
+.wall-main:has(.floor-intro) {
+  .wall-launch-field:focus-within { box-shadow: var(--wall-ring) }
+  .wall-sponsor-slot, .wall-sponsor-open { border: 0; background: var(--wall-soft) }
+  .wall-sponsor-slot:hover, .wall-sponsor-open:hover { background: var(--wall-tint) }
+  .wall-ways details, .way-picker { border: 0 }
+  .way-picker input:checked + span { box-shadow: none; color: var(--wall-accent) }
+  .metric::before, .wall-board [data-glide]::before { display: none }
+  .wall-board :is(.wall-categories,.wall-seg) { gap: 4px }
+  .wall-board :is(.wall-categories,.wall-seg) button {
+    padding-inline: 12px;
+    border-radius: 12px;
+    height: 36px;
+  }
+  .wall-board button[aria-pressed=true]:is([data-mode],[data-category]) {
+    background: var(--wall-tint);
+    color: var(--wall-accent);
+  }
+  .wall-list { margin-top: 18px }
 }

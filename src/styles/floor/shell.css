@@ -199,7 +199,7 @@ html:not([data-theme=dark]) :is(.wall-body,.wall-editorial) {
 :is(.wall-body,.wall-editorial) :is(.wall-btn.wall-primary,.wall-submit-link) { border-radius: 12px }
 .wall-main-nav a[aria-current=page] { color: var(--wall-accent); background: var(--wall-tint); box-shadow: none }
 .wall-nav-mark { display: none }
-.wall-top { border: 0; border-bottom: 1px solid var(--wall-line); background: var(--wall-card) }
+.wall-top { border: 0; background: var(--wall-card) }
 @media (min-width:1101px) {
   :is(.wall-body,.wall-editorial) {
     .wall-top { position: relative; inset: 0 0 auto; width: 100%; overflow: visible }
@@ -216,7 +216,7 @@ html:not([data-theme=dark]) :is(.wall-body,.wall-editorial) {
     .wall-main-nav, .wall-account { display: flex; margin: 0; padding: 0; border: 0 }
     .wall-main-nav a { margin: 0; padding: 0 9px }
     .wall-main-nav a::before, .wall-nav-mark, .wall-main-nav .duo, .wall-ask small { display: none }
-    .wall-head > .wall-ask { width: auto; margin: 0 0 0 auto; padding: 7px 10px; gap: 6px; border-radius: 10px }
+    .wall-head > .wall-ask { width: auto; border: 0; background: var(--wall-soft); margin: 0 0 0 auto; padding: 7px 10px; gap: 6px; border-radius: 10px }
     .wall-ask .d-eyes { width: 20px }
     .wall-submit-link { order: 4; width: auto; margin: 0; height: 40px; gap: 10px }
     .wall-account > * { padding-inline: 6px }
