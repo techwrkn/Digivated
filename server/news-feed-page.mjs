@@ -81,7 +81,7 @@ export function makeNewsPageHandler(deps = {}) {
     const template = deps.template || await readFile(new URL('./generated/news.html', import.meta.url), 'utf8').catch(() => '');
     const url = new URL(req.url, ORIGIN);
     const requested = url.searchParams.get('category') || 'all';
-    if (!Object.hasOwn(NEWS_CATEGORIES, requested)) {
+    if (requested !== 'all' && !Object.hasOwn(NEWS_CATEGORIES, requested)) {
       res.statusCode = 301; res.setHeader('Location', '/news'); res.setHeader('Cache-Control', 'public, max-age=3600'); res.end(); return;
     }
     const category = requested;
