@@ -1,5 +1,6 @@
 ---
 import { DOMAIN_RATING } from '../data/domain-rating.mjs';
+import DuoIcon from '../components/DuoIcon.astro';
 import LaunchMetrics from '../components/LaunchMetrics.astro';
 import FloorTotals from '../components/FloorTotals.astro';
 import Wall from '../layouts/Wall.astro';
@@ -113,9 +114,9 @@ const ways = [
     <section class="wall-board" id="leaderboard" aria-labelledby="leaderboard-title">
       <header class="wall-board-head">
         <div><h2 id="leaderboard-title">The Floor</h2><p><span data-all-caption>Ranked by total points</span><span data-today-caption hidden>Points gained today. Resets in <span data-countdown>00:00:00</span><span data-today-price></span></span></p></div>
-        <div class="wall-seg" role="group" aria-label="Ranking period">
-          <button type="button" data-mode="all" aria-pressed="true">All-time</button>
-          <button type="button" data-mode="today" aria-pressed="false"><span class="wall-live-dot" aria-hidden="true"></span>Today</button>
+        <div class="ranking-period" role="group" aria-label="Ranking period">
+          <button type="button" data-mode="all" aria-pressed="true"><DuoIcon name="history"/>All-time</button>
+          <button type="button" data-mode="today" aria-pressed="false"><DuoIcon name="today"/>Today</button>
         </div>
       </header>
       <FloorTotals/>

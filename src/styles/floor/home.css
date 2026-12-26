@@ -226,3 +226,38 @@
   }
   .wall-list { margin-top: 18px }
 }
+
+.ranking-period {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  background: var(--wall-soft-2);
+  padding: 4px;
+  border-radius: 15px;
+}
+.ranking-period button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--wall-muted);
+  font: 580 14px/1.2 var(--wall-sans);
+  padding: 0 14px;
+  min-height: 38px;
+  cursor: pointer;
+  transition: background .2s, color .2s, box-shadow .2s;
+}
+.ranking-period button:hover { color: var(--wall-ink) }
+.ranking-period button[aria-pressed=true] {
+  color: var(--wall-ink);
+  background: var(--wall-card);
+  box-shadow: 0 2px 6px #11255012;
+}
+.ranking-period [aria-pressed=true] .duo { color: var(--wall-accent) }
+@media(max-width:600px) {
+  .wall-board-head .ranking-period { width: 100% }
+  .ranking-period button { min-height: 42px }
+}

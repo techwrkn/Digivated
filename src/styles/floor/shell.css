@@ -214,12 +214,35 @@ html:not([data-theme=dark]) :is(.wall-body,.wall-editorial) {
     }
     .wall-head > .wall-logo { margin: 0 auto 0 0; align-self: center }
     .wall-main-nav, .wall-account { display: flex; margin: 0; padding: 0; border: 0 }
-    .wall-main-nav a { margin: 0; padding: 0 9px }
-    .wall-main-nav a::before, .wall-nav-mark, .wall-main-nav .duo, .wall-ask small { display: none }
+    .wall-main-nav a { margin: 0; padding: 0 8px; gap: 6px }
+    .wall-main-nav a::before, .wall-nav-mark, .wall-ask small { display: none }
     .wall-head > .wall-ask { width: auto; border: 0; background: var(--wall-soft); margin: 0 0 0 auto; padding: 7px 10px; gap: 6px; border-radius: 10px }
     .wall-ask .d-eyes { width: 20px }
     .wall-submit-link { order: 4; width: auto; margin: 0; height: 40px; gap: 10px }
     .wall-account > * { padding-inline: 6px }
     .wall-board { scroll-margin-top: 100px }
   }
+}
+
+.wall-socials { display: flex; gap: 10px; margin: 20px 0 }
+.wall-socials a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--wall-soft-2);
+  color: var(--wall-ink-2);
+  transition: background .2s, color .2s, transform .2s var(--ease);
+}
+.wall-socials a:is(:hover,:focus-visible) {
+  color: var(--wall-accent);
+  background: var(--wall-tint);
+  transform: translateY(-2px);
+}
+@media(min-width:1101px) and (max-width:1260px) {
+  :is(.wall-body,.wall-editorial) .wall-head { gap: 6px }
+  .wall-head .wall-main-nav a { padding-inline: 5px }
+  .wall-head .wall-ask span { display: none }
+  .wall-account .wall-wallet-more { display: none }
 }

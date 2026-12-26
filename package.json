@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.25.0",
+    "@iconify-json/solar": "1.2.18",
     "@sentry/astro": "11.16.0",
     "@sentry/browser": "11.16.0",
     "@sentry/node": "11.16.0",
