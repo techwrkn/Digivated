@@ -119,10 +119,13 @@ function renderCalculator() {
   }));
 
   const cta = get('[data-launch-cta] [data-roll]');
+  const cost = get('[data-launch-price]');
+  cost.hidden = !instant();
   const summary = get('[data-launch-summary]');
   const foot = get('[data-claim-foot]');
   if (instant()) {
-    roll(cta, 'Launch for ' + price(paid));
+    roll(cta, 'Launch My Product');
+    roll(cost, price(paid));
     summary.textContent = number(points) + ' permanent points and a dofollow link from Digivated (DR ' + DOMAIN_RATING + ').';
     foot.replaceChildren(boost
       ? '$1 launch plus ' + number(boost) + ' points for ' + price(boost * 10) + '. '

@@ -555,3 +555,34 @@ test('snow follows the viewport, remembers the toggle and respects reduced motio
   await expect(snow).toBeHidden();
   await expect(toggle).toBeHidden();
 });
+
+for (const [width, mode] of [[320, 'instant'], [1440, 'free']] as const) {
+  test(`pixel launch button carries the ${mode} selection through guest login at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 860 });
+    await page.addInitScript(() => localStorage.setItem('digivated:consent:analytics', 'declined'));
+    await mockWall(page);
+    await page.route('**/api/wall?view=queue', route => route.fulfill({ json: { date: '2027-01-02', booked: 2, capacity: 5 } }));
+    await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
+    const button = page.locator('[data-launch-cta]');
+    const price = button.locator('[data-launch-price]');
+    await expect(page.locator('.launch-sky .rise-rocket')).toHaveCount(2);
+    await expect(button.locator('.launch-rocket')).toBeVisible();
+    await expect(price).toHaveText('$1');
+    await page.locator('#wall-launch-url').fill('example.com');
+    await page.locator('[data-amount]').fill('999.90');
+    await expect(price).toHaveText('$999.90');
+    expect(await button.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    if (mode === 'free') {
+      await page.locator('[name=launch][value=free]').click();
+      await expect(price).toBeHidden();
+      await expect(button).toHaveAccessibleName('Join free queue');
+    }
+    await button.click();
+    await expect(page).toHaveURL(/\/login\/?\?next=/);
+    const target = new URL(new URL(page.url()).searchParams.get('next')!, base);
+    expect(target.pathname).toBe('/submit');
+    expect(target.searchParams.get('launch')).toBe(mode);
+    expect(target.searchParams.get('url')).toBe('https://example.com');
+    expect(target.searchParams.get('boost')).toBe(mode === 'instant' ? '9989' : null);
+  });
+}

@@ -267,3 +267,32 @@
 .wall-helper [hidden] { display:none!important }
 @media(max-width:640px){.wall-helper.wall-dialog{width:100%;padding:18px 18px calc(22px + env(safe-area-inset-bottom));max-height:92dvh}}
 @media(prefers-reduced-motion:reduce){.wall-helper[open]{animation:none}}
+
+/* Shared launch action in the navigation and live calculator. */
+:is(.wall-body,.wall-editorial) .wall-btn.wall-cta.launch-action {
+  --rk-body:#fff; --rk-shade:#bad9ff; --rk-fin:#9ed9ff; --rk-glass:#2357bd;
+  color:#fff; background:linear-gradient(#367afa,#2254df);
+  border-radius: 40px; gap: 10px; font-weight: 620;
+  box-shadow:inset 0 1px 2px #ffffff52, inset 0 0 0 1px #1648be45,0 6px 16px -8px #2254df88;
+  transition:transform .24s var(--ease), box-shadow .24s;
+}
+.launch-action .launch-bay { display:grid; place-items:center; overflow:hidden; width:33px; height:36px; flex:none }
+.wall-top .launch-action .launch-bay { margin-left:auto; margin-right:5px }
+.launch-bay .launch-rocket { display:block }
+@media(hover:hover) {
+  .wall-btn.launch-action:hover { filter:brightness(1.04) }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .launch-action:is(:hover,:focus-visible) .launch-rocket { animation:depart .85s var(--ease) }
+  @keyframes depart {
+    25% { transform:translate(-2px,2px) rotate(-7deg) }
+    55% { transform:translate(30px,-32px); opacity:1 }
+    56% { transform:translate(-28px,32px); opacity:0 }
+    100% { transform:none; opacity:1 }
+  }
+}
+
+@media(forced-colors:active) {
+  .launch-action .launch-bay,.launch-sky { display:none }
+  .wall-btn.launch-action { border:2px solid ButtonText }
+}

@@ -6,7 +6,7 @@ import FloorTotals from '../components/FloorTotals.astro';
 import Wall from '../layouts/Wall.astro';
 
 import Snowfall from '../components/Snowfall.astro';
-import WinterSky from '../components/WinterSky.astro';
+import LaunchSky from '../components/LaunchSky.astro';
 import RankMark from '../components/RankMark.astro';
 import Letters from '../components/Letters.astro';
 import Cta from '../components/Cta.astro';
@@ -32,7 +32,6 @@ const ways = [
 <Wall title="Startup launch leaderboard and product directory" section="wall" faq={homeFaq}
   description="Digivated is a startup launch leaderboard and product directory. Join the free daily queue with no badge required, or launch your app or AI tool today for $1.">
   <section class="wall-hero" aria-labelledby="wall-title">
-    <WinterSky/>
     <button class="snow-toggle" type="button" aria-label="Falling snow" data-snow hidden>
       <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         {[0,60,120].map(angle => <path transform={`rotate(${angle} 12 12)`} d="M12 1v22M9 3l3 3 3-3M9 21l3-3 3 3"/>)}
@@ -40,6 +39,7 @@ const ways = [
     </button>
     <div class="floor-intro">
       <div class="wall-stage-say">
+        <LaunchSky/>
         <a class="floor-jump" href="#leaderboard"><DuoIcon name="trophy" size={17}/>The Floor<svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></a>
         <h1 id="wall-title" data-letters aria-label="Launch your product. Climb The Floor."><Letters text="Launch your product."/><Letters text="Climb The Floor." from={9}/></h1>
         <p>Launch your indie app or AI tool for free or $1. Earn leaderboard points from upvotes, referrals and verified reviews.</p>
@@ -63,7 +63,7 @@ const ways = [
           <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.75 10h14.5M10 2.75c2 2.1 3 4.5 3 7.25s-1 5.15-3 7.25c-2-2.1-3-4.5-3-7.25s1-5.15 3-7.25Z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
           <label class="wall-sr" for="wall-launch-url">Product website</label>
           <input id="wall-launch-url" name="url" type="url" autocomplete="url" maxlength="1024" placeholder="yourproduct.com" inputmode="url"/>
-          <Cta type="submit" class="wall-claim-cta" data-launch-cta>Launch for $1</Cta>
+          <Cta launch type="submit" class="wall-claim-cta" data-launch-cta>Launch My Product<span slot="amount" data-launch-price>$1</span></Cta>
         </div>
         <div class="wall-claim-foot-row">
           <div class="wall-calc" data-calc>

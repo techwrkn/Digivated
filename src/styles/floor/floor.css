@@ -294,7 +294,6 @@ a.wall-take{display:inline-flex;align-items:center}
   .wall-claim{padding:20px 22px 22px}
   .wall-launch-field{height:58px;padding:0 6px 0 16px}.wall-launch-field>svg{display:none}
   .wall-field-go .wall-claim-cta{height:46px;padding:0 5px 0 16px;font-size:14.5px}
-  @container(max-width:320px){.wall-claim-cta>svg,.wall-claim-cta .wall-cta-arrow{display:none}.wall-field-go .wall-claim-cta{padding-inline:14px 18px}}
   .wall-presets{margin-left:0;flex-basis:100%;margin-top:4px}
   /* Paid spots take the line; more than one slides. The open spot has its own line, so an ad can never push it off the screen. */
   .wall-sponsors{display:grid;grid-template-columns:minmax(0,1fr);width:100%!important;padding-inline:14px;box-sizing:border-box}
@@ -336,7 +335,4 @@ a.wall-take{display:inline-flex;align-items:center}
 @media (max-width:540px) {
   .is-free .launch-pass { padding:14px; gap:12px }
   [data-pass-slots] i { width:18px; height:21px }
-  .is-free .wall-launch-field { display:grid; height:auto; padding:6px; border-radius:16px }
-  .wall-body .is-free .wall-launch-field input[type=url] { width:100%; height:44px; padding-inline:10px; box-sizing:border-box }
-  .is-free .wall-launch-field .wall-claim-cta { width:100%; justify-content:space-between }
 }
