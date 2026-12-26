@@ -148,6 +148,7 @@ async function render() {
   if (query.get('payment')==='success' && query.has('launchId')) {
     const paid = user.listings.find(item=>item.id===query.get('launchId') && item.is_paid && item.status==='active');
     if (paid) {
+      try { if (sessionStorage.getItem('digivated:checkout-verified') !== '1') { sessionStorage.setItem('digivated:checkout-verified','1'); window.digivatedTrack?.('checkout_success_verified', { checkout_type: 'instant_launch' }); } } catch { window.digivatedTrack?.('checkout_success_verified', { checkout_type: 'instant_launch' }); }
       query.delete('launchId');
       history.replaceState(null,'','/submit');
       message.textContent=paid.name+' is live.';
@@ -319,6 +320,7 @@ form.addEventListener('submit', event => {
         throw error;
       }
       pending = listing;
+      window.digivatedTrack?.('launch_submit', { launch_type: listing.extra_project ? 'extra_project' : fields.launch === 'instant' ? 'instant_launch' : listing.status === 'active' ? 'active' : 'free_queue' });
     }
     draft.clear();
     if (listing.status === 'active') {

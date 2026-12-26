@@ -3,7 +3,9 @@ import { analyticsToken } from './visitors.mjs';
 const productEvents = [
   'project_open', 'project_site_visit', 'project_feedback_open', 'project_submit',
   'membership_checkout', 'membership_verified', 'news_category_select',
-  'creator_post_publish', 'creator_reply_publish',
+  'creator_post_publish', 'creator_reply_publish', 'launch_submit', 'signup_complete',
+  'login_complete', 'checkout_started', 'checkout_success_verified', 'news_story_open',
+  'news_story_share', 'news_stock_select', 'ai_referral',
 ];
 export const analyticsPeriods = [7, 14, 21, 28, 30, 90];
 const metric = name => ({ name });
