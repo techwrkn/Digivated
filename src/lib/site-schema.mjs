@@ -98,7 +98,7 @@ export function siteSchema({
       logo: brandImage,
       description: 'Digivated runs The Floor, an open leaderboard for indie products where every place is earned or paid for in the open at $0.10 a point.',
       email: contactEmail,
-      sameAs: [...socialProfiles, 'https://www.producthunt.com/products/digivated'],
+      sameAs: [...socialProfiles, 'https://www.producthunt.com/products/digivated', 'https://www.crunchbase.com/organization/digivated'],
       contactPoint: [{
         '@type': 'ContactPoint',
         contactType: 'customer support',
