@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {primaryLinks,workspaceLinks,moreLinks,footerGroups} from '../src/data/site-navigation.mjs';
+import {primaryLinks,workspaceLinks,moreLinks,footerGroups,footerSocial} from '../src/data/site-navigation.mjs';
 import {lineIcons} from '../src/lib/line-icons.mjs';
 test('shared public destinations use canonical current routes without repeated footer links',async()=>{
  const header=[...primaryLinks,...workspaceLinks,...moreLinks];
@@ -28,4 +28,10 @@ test('shared public destinations use canonical current routes without repeated f
  for(const source of ['/membership','/products','/promote','/founding-members']){
   assert.deepEqual(config.redirects.find(r=>r.source===source),{source,destination:'/pricing',permanent:true});
  }
+});
+
+test('footer socials retain X and Pinterest without a Product Hunt icon',()=>{
+ assert.ok(footerSocial.some(([brand])=>brand==='x'));
+ assert.ok(footerSocial.some(([brand])=>brand==='pinterest'));
+ assert.ok(!footerSocial.some(([brand,href])=>brand==='producthunt'||href.includes('producthunt.com')));
 });

@@ -43,7 +43,6 @@ export const footerGroups = [
 export const footerSocial = [
   ['x', 'https://x.com/digivatedx', 'Digivated on X'],
   ['pinterest', 'https://www.pinterest.com/digivated/', 'Digivated on Pinterest'],
-  ['producthunt', 'https://www.producthunt.com/products/digivated', 'Digivated on Product Hunt'],
 ];
 
 export const socialProfiles = [
