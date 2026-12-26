@@ -9,7 +9,7 @@
   const show = () => { const box = banner(); if (box) box.hidden = false; };
 
   let analyticsEnabled = false;
-  const measurementId = 'G-DSZW294H5S';
+  const measurementId = 'G-BRXWQ313J5';
   const privateRoute = () => /^\/(admin|dashboard|login|account|inbox|notifications|saved|emails|email-preferences|checkout)(\/|$)/.test(window.location.pathname || '/');
   function stopAnalytics() {
     analyticsEnabled = false;
