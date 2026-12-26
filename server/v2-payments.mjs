@@ -107,7 +107,7 @@ export const handleCheckout = endpoint('POST', async req => {
         'subscription_data[metadata][digivated_v2_checkout]': checkout.id,
       } : {}),
       expires_at: String(Math.floor(Date.parse(checkout.expires_at) / 1000)),
-      success_url: url + successPath + '?payment=success',
+      success_url: url + successPath + '?payment=success' + (offer.mode === 'instant_launch' ? '&launchId=' + offer.listing : ''),
       cancel_url: url + successPath + '?payment=canceled',
     },
   });

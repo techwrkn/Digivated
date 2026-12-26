@@ -67,6 +67,9 @@ export function renderProductPage(html, product) {
     ...(product.rating_count > 0 ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: Number(product.rating_avg), ratingCount: product.rating_count, bestRating: 5, worstRating: 1 } } : {}),
     mainEntityOfPage: { '@id': `${canonical}#webpage` },
   });
+  const image = canonical + '?card=launch';
+  html = html.replace(/<meta\b[^>]*(?:property|name)="(?:og:image[^"]*|twitter:image[^"]*|twitter:card)"[^>]*>/g, '')
+    .replace('</head>', () => `<meta property="og:image" content="${image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${image}"><meta property="og:image:alt" content="${escapeHtml(name+' — '+tagline)}"></head>`);
   return setHead(html, { title: `${title} | Digivated`, description, canonical, schema, indexable: true })
     .replace(/(<div\b[^>]*data-product-heading[^>]*>)\s*<h1\b[^>]*>[^<]*<\/h1>/, (_, open) => `${open}<h1>${escapeHtml(product.name)}</h1>`)
     .replace(/(<p\b[^>]*data-product-status[^>]*>)[^<]*(<\/p>)/, (_, open, close) => open + escapeHtml(product.tagline) + close)
@@ -119,11 +122,24 @@ export function makeWallPageHandler(deps = {}) {
       } else {
         const product = validSlug(target?.key) ? await rows(db.from('listings').select('slug,name,tagline,description,url,logo_url,status,launched_at,rating_avg,rating_count').eq('slug', target.key).maybeSingle()) : null;
         const live = product?.status === 'active' ? product : null;
+        if (url.searchParams.get('card') === 'launch') {
+          if (!live) { res.statusCode=404; return res.end(); }
+          const { launchCard } = await import('./launch-card.mjs');
+          const image = await launchCard(live, v2dbConfig(env)?.url);
+          res.setHeader('Content-Type','image/png');
+          res.setHeader('Cache-Control','public, max-age=120, s-maxage=600');
+          return res.end(req.method==='HEAD' ? undefined : image);
+        }
         // Queued listings are still shown to their owner by the browser script, so the page keeps its template.
         if (!live) status = 404;
         body = renderProductPage(html, live);
       }
     } catch {
+      if (url.searchParams.get('card')==='launch') {
+        res.statusCode=503;
+        res.setHeader('Cache-Control','no-store');
+        return res.end();
+      }
       // A database hiccup should not take the page down: the browser script retries the load.
       status = 200; body = html; res.setHeader('Cache-Control', 'no-store');
     }

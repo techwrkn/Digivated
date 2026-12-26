@@ -1,0 +1,6 @@
+.wall-dialog.launch-share{width:min(520px,94vw);max-height:90dvh;overflow:auto;padding:22px}
+.launch-share img{width:100%;height:auto;border-radius:14px;margin:16px 0}
+.launch-share textarea{display:block;width:100%;box-sizing:border-box;color:inherit;font:inherit;font-size:16px;line-height:1.45;background:transparent;border:1px solid #8995a466;border-radius:12px;padding:12px;resize:vertical}
+.launch-share .share-url{display:block;color:inherit;font-size:13px;overflow-wrap:anywhere;margin:8px 0 18px}
+.share-actions{display:flex;flex-wrap:wrap;gap:8px}
+.launch-share [role=status]:not(:empty){margin-top:10px;font-size:14px}

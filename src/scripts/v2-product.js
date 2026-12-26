@@ -1,3 +1,4 @@
+import { shareLaunch } from './launch-share.js';
 import { keepDraft } from './keep-draft.js';
 import { presentScore } from './v2-score-motion.js';
 import { upvoteButton } from './v2-upvote.js';
@@ -159,6 +160,11 @@ async function render() {
         void fetch('/api/ref/' + item.slug, { redirect: 'manual', keepalive: true }).catch(() => {});
       } : undefined,
     }, 'Visit website ↗'), upvoteButton(item, { onChange: () => void refreshStats() }) || '');
+    get('[data-product-links]').append(el('button',{type:'button',class:'wall-btn',onclick:()=>shareLaunch(item,item.owned)},'Share'));
+    if (item.owned && location.hash==='#share') {
+      history.replaceState(null,'',location.pathname+location.search);
+      shareLaunch(item);
+    }
     presentScore(item);
     get('[data-referral]').value = location.origin + '/api/ref/' + item.slug;
     get('[data-badge-section]').hidden = !item.owned;

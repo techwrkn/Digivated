@@ -27,12 +27,12 @@ export const WALL_MESSAGES = {
     list: [instantTip], cta: { label: 'Open your listings', href: SITE + '/submit' },
   }),
   live: ({ listing }) => ({
-    key: 'live:' + listing.id, verb: 'is live on The Floor', href: page(listing),
+    key: 'live:' + listing.id, verb: 'is live on The Floor', href: page(listing) + '#share',
     subject: `${listing.name} is live on The Floor`,
     title: `${listing.name} is live`,
     paragraphs: [`${listing.name} is now ranked on The Floor. Every point counts toward its place today and all-time.`],
     list: listing.is_paid ? [] : [{ label: 'Free listing', note: 'Free listings stay up for 30 days. Instant Launch keeps yours permanently for $1.' }],
-    cta: { label: 'View your listing', href: SITE + page(listing) }, after: [referralTip],
+    cta: { label: 'Share your launch', href: SITE + page(listing) + '#share' }, after: [referralTip],
   }),
   expiring: ({ listing }) => ({
     key: 'expiring:' + listing.id, verb: 'leaves The Floor in 3 days', href: '/submit',

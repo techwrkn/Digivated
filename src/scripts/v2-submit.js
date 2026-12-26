@@ -1,3 +1,4 @@
+import { shareLaunch } from './launch-share.js';
 import { accountConnection } from './account-session.js';
 import { accountData, api, busy, buy, el, money, number } from './v2-common.js';
 import { askD, openD, takeDraft } from './helper.js';
@@ -9,6 +10,7 @@ import { burst } from './burst.js';
 import { roll } from './text-motion.js';
 import { makerReady, makerStep } from './maker-step.js';
 
+let paymentChecks = 0;
 const form = document.querySelector('[data-submit-form]');
 const button = form.querySelector('[type=submit]');
 const label = button.querySelector('[data-roll]');
@@ -143,6 +145,17 @@ async function render() {
     access.textContent = 'Could not check your account. Refresh to try again.';
     return;
   }
+  if (query.get('payment')==='success' && query.has('launchId')) {
+    const paid = user.listings.find(item=>item.id===query.get('launchId') && item.is_paid && item.status==='active');
+    if (paid) {
+      query.delete('launchId');
+      history.replaceState(null,'','/submit');
+      message.textContent=paid.name+' is live.';
+      shareLaunch(paid);
+    } else if (paymentChecks++ < 5) {
+      setTimeout(()=>void render(),2500);
+    }
+  }
   updatePrice(user.listings.length);
   openForm();
   const listings = [...(user.pendingProjects || []), ...user.listings];
@@ -161,6 +174,7 @@ async function render() {
         item.status === 'active' ? el('a', { href: '/p/' + item.slug }, item.name) : el('b', {}, item.name),
         el('small', {}, item.status === 'paused' ? 'Awaiting payment' : item.status === 'queued' ? 'Live on ' + day(item.queue_release_date) : 'Live, ' + number(item.total_points) + ' pts')),
       item.status === 'paused' ? null : el('button', { class: 'dash-wall-manage', type: 'button', onclick: () => editListing(item, () => void render()) }, 'Edit'),
+      item.status === 'active' ? el('button',{type:'button',class:'dash-wall-manage',onclick:()=>shareLaunch(item)},'Share') : null,
       item.status !== 'active' ? instant : item.status === 'active' && extra ? boost : null);
   }));
 }
@@ -308,7 +322,7 @@ form.addEventListener('submit', event => {
     }
     draft.clear();
     if (listing.status === 'active') {
-      location.assign('/p/' + listing.slug);
+      location.assign('/p/' + listing.slug + '#share');
       return;
     }
     if (listing.extra_project && !additional) {
