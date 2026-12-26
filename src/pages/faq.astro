@@ -26,6 +26,8 @@ const byId = new Map(faq.map(item => [item.id, item]));
       <h2 id={`about-${id}`}>{label}</h2>
       {ids.map((key, index) => { const item = byId.get(key)!; return <Answer id={item.id} question={item.question} open={at === 0 && index === 0}>
         <p>{item.answer}</p>
+        {item.id === 'how-ranked' && <p><a href="/how-the-floor-works#floor-ranking">See how Today and All-time ranks differ</a> or <a href="/ranking-integrity">check the ranking rules</a>.</p>}
+        {item.id === 'free-place' && <p><a href="/tools/launch-queue-tracker">Check your deadline</a> or <a href="/launch-platforms-no-long-queue">compare free launch routes</a>.</p>}
         {item.id === 'pilot' && <p><a href="/submit">Prepare your launch</a></p>}
         {item.id === 'directory' && <p><a href="/directory">Browse products and makers</a></p>}
         {item.id === 'price' && <p><a href="/pricing">Compare launch options</a></p>}

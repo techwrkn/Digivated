@@ -23,15 +23,15 @@ export const launchPlatforms = [
 
 export const alternativesFaq = [
   { id: 'where-free', question: 'Where can I launch a startup, side project or AI tool for free?', answer: 'You can launch free on Digivated through the daily queue, on Product Hunt on launch day, on Peerlist Launchpad with a verified profile, and through Indie Hackers or Show HN if your product fits those communities. Uneed, Fazier, Smol Launch and TinyLaunch also have free routes, usually with a longer wait or a badge.' },
-  { id: 'best-alternative', question: 'What is the best Product Hunt alternative for indie makers?', answer: 'For a fast free launch with a public leaderboard, Digivated is built for indie makers. For community feedback, Indie Hackers and Peerlist are strong. For developer tools, Show HN and DevHunt fit better. For the biggest single day, Product Hunt still leads.' },
-  { id: 'queue-times', question: 'How long do free launch queues take?', answer: 'It changes every month. In December 2026 comparisons, some free queues were measured in months, while Peerlist ran weekly and Digivated released up to five free launches a day. Always check the date offered to your own account before planning around it.' },
+  { id: 'best-alternative', question: 'What is the best Product Hunt alternative for indie makers?', answer: 'Choose Digivated for a public points leaderboard with a free queue and a $1 same-day option. Choose Peerlist Launchpad for a weekly launch with a verified profile, or Show HN for a technical demo that visitors can try immediately.' },
+  { id: 'queue-times', question: 'How long do free launch queues take?', answer: 'The release schedule and the wait are different. Digivated releases up to five free launches daily. On December 26, 2026, its next available date was January 2, 2027. Check the current slot before planning a launch.' },
   { id: 'seo', question: 'Do launch sites help SEO?', answer: 'A launch listing can send referral traffic and, on some platforms, a followed link. Digivated Instant Launch includes a dofollow link. No launch site can guarantee search rankings, traffic or sales. The lasting value is feedback, early users, reviews and a public page that describes your product clearly.' },
   { id: 'same-day', question: 'Should I launch everywhere on the same day?', answer: 'Usually no. Stagger launches so you can answer comments, fix bugs and learn which message works. Join long free queues early, use fast boards for feedback, then bring the improved product to Product Hunt.' },
 ];
 
 export const whereToLaunchFaq = [
   { id: 'first-place', question: 'Where should I launch my indie product first?', answer: 'Launch first where you can get specific feedback fast. For most indie apps and AI tools that means a launch board such as Digivated or Peerlist, plus one community where your users already talk. Save Product Hunt for the version that can handle a spike.' },
-  { id: 'no-audience', question: 'Where can I launch if I have no audience?', answer: 'Use boards with a built in audience and a free route. Digivated releases up to five free launches a day, Peerlist runs weekly launches, and Indie Hackers lets you post a product page and a build story. Join longer free queues early while you use faster boards.' },
+  { id: 'no-audience', question: 'Where can I launch if I have no audience?', answer: 'Start with one group whose members already do the task your product helps with. Share a working example where community rules allow it. For a public listing without a follower requirement, Digivated offers a free queue. Visibility and feedback vary.' },
   { id: 'ai-tool', question: 'Where should I launch an AI tool?', answer: 'Launch an AI tool where builders try new software, with a live demo and clear pricing. Digivated, Product Hunt, Uneed and Peerlist fit general AI tools. Show HN and DevHunt fit developer facing tools. Add SaaSHub and AlternativeTo after positioning is clear.' },
 ];
 
@@ -48,7 +48,7 @@ export const firstUsersFaq = [
 ];
 
 export const aiToolFaq = [
-  { id: 'ai-launch-where', question: 'Where can I launch an AI tool for free?', answer: 'Digivated offers a free daily launch queue for AI tools, and Instant Launch for $1. Product Hunt, Peerlist and Uneed also list AI tools. Developer facing AI tools can also use Show HN and DevHunt if there is a working demo.' },
+  { id: 'ai-launch-where', question: 'Where can I launch an AI tool for free?', answer: 'Digivated accepts AI tools through its free daily queue. Peerlist Launchpad offers a weekly route for verified profiles. Show HN fits technical demos that people can try without signing up. Include a sample input, the output and any usage limits.' },
   { id: 'ai-demo', question: 'What does an AI tool launch page need?', answer: 'A live demo, one clear use case, example output, honest pricing, model or data notes where they affect trust, and a fast first result. Show the output before asking for a signup.' },
   { id: 'ai-pricing', question: 'Should an AI tool launch free or paid?', answer: 'Offer a free way to see the value, then charge for volume, speed, seats or saved work. State limits plainly so launch traffic does not turn into surprise bills for you or your users.' },
 ];
@@ -62,6 +62,7 @@ export const floorFaq = [
 ];
 
 export const noQueueFaq = [
+  { id: 'same-day-dollar', question: 'Where can I launch a product today for $1?', answer: 'On Digivated, Instant Launch costs $1 once for each of your first three active or queued projects. It skips the queue, includes 10 permanent points and has no expiry. Each additional project costs $5 with Instant Launch included.' },
   { id: 'no-queue-best', question: 'Which launch platforms have no long free queue?', answer: 'Show HN accepts posts about technical products people can try. Indie Hackers lets founders share a useful story. Both can be same day, subject to community rules. Digivated shows the next free date before signup and releases up to five launches daily. Peerlist Launchpad runs weekly.' },
   { id: 'no-queue-fastest', question: 'What is the fastest free way to launch an indie product?', answer: 'For a working technical demo, consider Show HN. For a founder story, consider Indie Hackers. For a scheduled listing, compare the next available date with your deadline. A daily board can already be full for several days.' },
   { id: 'no-queue-badge', question: 'Do fast free launch platforms require a badge?', answer: 'Not all of them. Digivated does not require a badge for a free listing, though a verified badge earns 30 points. Some other boards expect a badge or link back for the free route, so read the fine print before you submit.' },
@@ -83,15 +84,16 @@ export const legitFaq = [
 ];
 
 export const saasFaq=[
- {id:'saas-where',question:'Where should a solo founder launch SaaS?',answer:'Start where buyers can try the product and reply in public. Digivated gives a free daily queue or $1 Instant Launch, Peerlist fits SaaS makers with a verified profile, and Indie Hackers fits the build story. Add SaaSHub and AlternativeTo when buyers compare you with a known tool.'},
+ {id:'saas-where',question:'Where should a solo founder launch SaaS?',answer:'For a SaaS product replacing an existing tool, start with a comparison directory such as AlternativeTo. For an early prototype, find people who already do the task and ask them to try it. Digivated offers a public listing while you collect feedback.'},
  {id:'saas-before-ph',question:'Should SaaS launch before Product Hunt?',answer:'Usually yes. A smaller launch shows whether pricing, onboarding and the first screen make sense before a larger launch day. Fix the clearest confusion, then bring the improved SaaS to Product Hunt.'},
  {id:'saas-assets',question:'What does a SaaS launch page need?',answer:'A working trial or demo, one buyer and outcome in the tagline, screenshots of the core workflow, plain pricing, limits, and support contact. Do not hide price behind a call if self serve buyers are the target.'}];
 export const sideProjectFaq=[
- {id:'side-best',question:'What is the best site to launch a side project?',answer:'Digivated fits side projects that need a fast public listing, verified reviews and a leaderboard without a badge requirement. Indie Hackers fits the story behind the project. Show HN fits technical side projects people can try at once.'},
+ {id:'side-no-badge',question:'Where can I launch a product for free without a badge?',answer:'Digivated lets makers list up to three active or queued projects free without adding a badge or link to their site. Free listings last 30 days after launch. A verified badge is optional and adds 30 points.'},
+ {id:'side-best',question:'What is the best site to launch a side project?',answer:'For a weekend project with a working demo, try Show HN if it is technical or Digivated if you want a public listing with no required badge. Indie Hackers fits a write-up about how you built it.'},
  {id:'side-free',question:'Can I launch a side project free?',answer:'Yes. Up to three projects per maker can use the Digivated free daily queue, with up to five free launches a day and a 30 day listing. Instant Launch is $1 if you want to go live today.'},
  {id:'side-unfinished',question:'Can I launch an unfinished side project?',answer:'Launch when a stranger can open it, understand the point and complete the core action without your help. A waitlist can work for a clear problem, but a working demo earns better feedback.'}];
 export const feedbackFaq=[
- {id:'feedback-before',question:'How do I get feedback before Product Hunt?',answer:'Launch first on a smaller board such as Digivated, ask one specific question, and sort replies into confusion, taste and wrong audience. Fix confusion before Product Hunt, keep taste notes for later, and do not rebuild for the wrong audience.'},
+ {id:'feedback-before',question:'How do I get feedback before Product Hunt?',answer:'Give a first-time user one task without instructions, watch where they pause, then ask what they expected next. You can collect public feedback on Digivated before Product Hunt. Test the revised flow with a different person.'},
  {id:'feedback-question',question:'What feedback question should I ask?',answer:'Ask what felt confusing in the first minute, or what stopped you finishing the main action. One answerable question gets more useful replies than asking for general thoughts.'},
  {id:'feedback-reviews',question:'Are Digivated reviews verified?',answer:'Verified reviews are tied to signed in makers reviewing another product. A verified review earns 2 points, up to five reviews a day. Reviews are feedback, not a guarantee of quality or sales.'}];
 export const integrityFaq=[

@@ -16,7 +16,7 @@ const schema = [{
 ---
 <Platform title="Launch platforms with no long free queue" description="Launch platforms with no long free queue, compared by free route, paid route, best fit and catch. Digivated, Show HN, Peerlist, Indie Hackers and Fazier." faq={noQueueFaq} schema={schema}>
   <Reading title="Launch platforms with no long free queue" titleId="no-queue-title" sections={[['no-queue-answer', 'Short answer'], ['no-queue-table', 'Compare fast routes'], ['no-queue-pick', 'Which one fits'], ['no-queue-faq', 'Questions']]}>
-    <Fragment slot="lede">{noQueueFaq[0].answer}</Fragment>
+    <Fragment slot="lede">{noQueueFaq.find(item => item.id === 'no-queue-best')?.answer}</Fragment>
     <section aria-labelledby="no-queue-answer">
       <h2 id="no-queue-answer">Does a daily launch board mean I can launch today?</h2>
       <p>We run Digivated. On December 26, 2026, our first available free date was January 2, 2027. That’s a week out, even though we launch products daily. See the <a href="/indie-launch-data#wait-times">dated observation and method</a>. We checked the platform rules in {guideChecked}.</p>
