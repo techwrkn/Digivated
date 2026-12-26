@@ -32,7 +32,10 @@ test('every Wall event has a signed email and an in-app line that links inside t
   for (const [event, context] of cases) {
     const message = WALL_MESSAGES[event](context);
     assert.ok(message.subject && message.title && message.paragraphs.length, event);
-    assert.match(message.href, /^\/(p\/pocketlog|submit|dashboard)$/);
+    if (event === 'live') {
+      assert.equal(message.href, '/p/pocketlog#share');
+      assert.equal(message.cta.href, 'https://digivated.com/p/pocketlog#share');
+    } else assert.match(message.href, /^\/(p\/pocketlog|submit|dashboard)$/);
     assert.match(message.key, /^[a-z_]+:[0-9a-f-]{36}$/);
   }
   assert.match(WALL_MESSAGES.queued({ listing }).verb, /queued for Saturday, December 19/);
@@ -48,7 +51,7 @@ test('a Wall event notifies and emails the confirmed owner exactly once', async 
   assert.deepEqual(first, { notified: true, emailed: true });
   assert.deepEqual(await notifyWallEvent(db(), 'live', { listing: { ...listing, status: 'active' } }, { redis, env, fetcher }), { notified: false, emailed: false });
   assert.equal(items.length, 1);
-  assert.deepEqual([items[0].type, items[0].href, items[0].actor, items[0].verb], ['wall', '/p/pocketlog', 'Pocketlog', 'is live on The Floor']);
+  assert.deepEqual([items[0].type, items[0].href, items[0].actor, items[0].verb], ['wall', '/p/pocketlog#share', 'Pocketlog', 'is live on The Floor']);
   assert.equal(sent.length, 1);
   assert.equal(sent[0].url, 'https://api.resend.com/emails');
   assert.deepEqual(sent[0].body.to, ['maker@example.com']);
