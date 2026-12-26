@@ -246,6 +246,8 @@ html[data-theme="dark"] .topbar-theme .theme-to-light { display: contents; }
 .footer-badge-pill:hover { border-color: var(--line-strong); text-decoration: none; }
 .footer-badges a[href="https://twelve.tools"] { display: block; line-height: 0; }
 .footer-badges a[href="https://twelve.tools"] img { display: block; width: 200px; height: 54px; max-width: 100%; }
+.footer-badges a[href="https://fazier.com"] { display: block; line-height: 0; }
+.footer-badges a[href="https://fazier.com"] img { display: block; width: 126px; height: 54px; max-width: 100%; }
 .footer-badge-seal { display: block; width: 44px; height: 44px; overflow: hidden; border-radius: 50%; }
 .only-dark { display: none !important; }
 html[data-theme="dark"] .only-dark { display: block !important; }
