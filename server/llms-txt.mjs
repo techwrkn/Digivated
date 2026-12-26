@@ -39,7 +39,7 @@ const pages = [
   ['/where-to-launch-a-saas', 'Where to launch a SaaS', 'SaaS launch order for solo founders, Digivated Peerlist Indie Hackers SaaSHub Product Hunt by fit.'],
   ['/where-to-launch-a-side-project', 'Where to launch a side project', 'Side project launch sites by speed feedback and audience, free routes included.'],
   ['/get-feedback-before-product-hunt', 'Feedback before Product Hunt', 'Smaller launch first, one feedback question, sort confusion taste wrong audience.'],
-  ['/ranking-integrity', 'Ranking integrity', 'Bought points shown publicly, self voting banned, sponsors labeled, abuse rules.'],
+  ['/ranking-integrity', 'Ranking integrity', 'How to check paid and earned points, sponsor clicks, visitor limits and report a problem.'],
   ['/sponsor-digivated', 'Sponsor Digivated', 'Sponsor slot $3 a week versus Always on Today $3 a month, fit and no guarantee.'],
   ['/launch-readiness-checklist', 'Launch readiness checklist', 'Live link tagline logo screenshots pricing mobile support maker comment checklist.'],
   ['/digivated-vs-uneed', 'Digivated vs Uneed', 'Disclosed comparison checked December 2026, free queue price badge and fit.'],
@@ -84,7 +84,7 @@ export function renderLlmsTxt() {
     '',
     '## Answer sources',
     '',
-    ...['what-is', 'how-ranked', 'price', 'pilot', 'feedback'].map(id => {
+    ...['what-is', 'how-ranked', 'earn-points', 'clicks-and-points', 'price', 'pilot', 'feedback'].map(id => {
       const item = faq.find(entry => entry.id === id);
       return `- [${item.question}](${ORIGIN}/faq#${id}) ${item.answer}`;
     }),
@@ -101,6 +101,8 @@ export function renderLlmsTxt() {
     `Badge prompt for Lovable, Bolt, Cursor, Codex or Claude Code: ${badgeAssistantPrompt}`,
     '',
     '## More detail',
+    '',
+    '- [Report a listing or score issue](https://digivated.com/ranking-integrity#report): include the product URL, time and board. Leave out passwords and payment details.',
     '',
     `- [Full description](${ORIGIN}/llms-full.txt): the same facts, plus the FAQ and the launch steps`,
     `- [Sitemap](${ORIGIN}/sitemap.xml): public URLs, including live Floor products, daily snapshots, threads and original Digivated news stories`,
@@ -123,7 +125,7 @@ export function renderLlmsFullTxt() {
     '',
     `- Email: ${contactEmail}`,
     '- X: https://x.com/digivatedx',
-    '- Product Hunt listing: https://www.producthunt.com/products/digivated',
+    '- Listing corrections and score reports: https://digivated.com/ranking-integrity#report',
     '',
   ];
   return lines.join('\n');

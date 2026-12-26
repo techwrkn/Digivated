@@ -99,7 +99,7 @@ export function siteSchema({
       description: 'Digivated runs The Floor, an open leaderboard for indie products where every place is earned or paid for in the open at $0.10 a point.',
       email: contactEmail,
       founder: { '@type': 'Person', '@id': 'https://digivated.com/about#about-why', name: 'Langston McCovery', url: 'https://digivated.com/about#about-why' },
-      sameAs: [...socialProfiles, 'https://www.producthunt.com/products/digivated', 'https://www.crunchbase.com/organization/digivated'],
+      sameAs: [...socialProfiles, 'https://www.crunchbase.com/organization/digivated'],
       contactPoint: [{
         '@type': 'ContactPoint',
         contactType: 'customer support',

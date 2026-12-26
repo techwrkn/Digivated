@@ -1,11 +1,12 @@
 ---
+import { contactEmail, contactEmailHref } from '../lib/contact.mjs';
 import Platform from '../layouts/Platform.astro';
 import Reading from '../components/Reading.astro';
 import Answer from '../components/Answer.astro';
 import { integrityFaq } from '../data/guide-pages.mjs';
 ---
 <Platform title="Digivated ranking integrity and abuse rules" description="Can you buy Digivated rank? Points cost $0.10 and are shown publicly. Self voting is banned, sponsors are labeled, badge and referral abuse rules explained." faq={integrityFaq}>
-  <Reading title="Digivated ranking integrity and abuse rules" titleId="ranking-integrity-title" sections={[['integrity-answer', 'Short answer'], ['integrity-rules', 'Rules that protect the board'], ['ranking-integrity-faq', 'Questions']]}>
+  <Reading title="Digivated ranking integrity and abuse rules" titleId="ranking-integrity-title" sections={[['integrity-answer', 'Short answer'], ['integrity-rules', 'Rules that protect the board'], ['report', 'Report a problem'], ['ranking-integrity-faq', 'Questions']]}>
     <Fragment slot="lede">Digivated rank can be bought in the open, and that is stated plainly. Extra points cost $0.10 each and appear in the public score breakdown. Self voting, fake accounts and hidden sponsor rank are not allowed.</Fragment>
     <section aria-labelledby="integrity-answer">
       <h2 id="integrity-answer">Short answer</h2>
@@ -13,8 +14,13 @@ import { integrityFaq } from '../data/guide-pages.mjs';
     </section>
     <section aria-labelledby="integrity-rules">
       <h2 id="integrity-rules">Rules that protect the board</h2>
-      <ol><li>One upvote per signed in account and product, never your own.</li><li>Verified reviews are for another product, capped each day.</li><li>Badge points stay only while the badge stays live.</li><li>Sponsors are labeled placement and do not secretly change points.</li><li>Fake accounts, bought votes sold as organic and referral abuse can lose points or the listing.</li></ol>
+      <ol><li>One upvote per signed in account and product, never your own.</li><li>Verified reviews are for another product, capped each day.</li><li>The badge is optional. Seven consecutive failed daily checks remove its 30 points.</li><li>A sponsor slot buys labeled placement. An eligible new visitor from that slot can earn the same point as another referral.</li><li>Fake accounts, bought votes sold as organic and referral abuse can lose points or the listing.</li></ol>
       <p>Read <a href="/how-the-floor-works">how The Floor works</a>, <a href="/pricing">pricing</a> and <a href="/terms">terms</a>.</p>
+    </section>
+    <section aria-labelledby="report">
+      <h2 id="report">How to check or report a score</h2>
+      <p>Open a product on <a href="/">The Floor</a> and look at its score breakdown. Compare the same time period. Today counts gains since midnight UTC. All-time shows the current total, including purchased points. <a href="/faq#clicks-and-points">Clicks and points can differ</a>.</p>
+      <p>For a listing correction or suspected abuse, email <a href={contactEmailHref + '?subject=Digivated%20listing%20report'}>{contactEmail}</a> with the product URL, what you saw and when. For a score issue, include the board and the expected score. Leave out passwords and payment details.</p>
     </section>
     <section aria-labelledby="ranking-integrity-faq">
       <h2 id="ranking-integrity-faq">Questions</h2>

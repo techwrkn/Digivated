@@ -6,7 +6,7 @@ import UiIcon from '../components/UiIcon.astro';
 import { faq } from '../data/public-answers.mjs';
 const plan: [string, string, string[]][] = [
   ['start', 'Getting listed', ['what-is', 'share-product', 'free-place', 'when', 'pilot', 'ai-assisted-launch']],
-  ['points', 'Points and places', ['how-ranked', 'earn-points', 'snipe', 'badge']],
+  ['points', 'Points and places', ['how-ranked', 'earn-points', 'clicks-and-points', 'snipe', 'badge']],
   ['money', 'Price and links', ['price', 'backlink']],
 ];
 const placed = new Set(plan.flatMap(([, , ids]) => ids));

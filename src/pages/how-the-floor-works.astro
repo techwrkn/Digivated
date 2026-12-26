@@ -5,7 +5,7 @@ import Answer from '../components/Answer.astro';
 import { floorFaq } from '../data/guide-pages.mjs';
 const earning = [
   ['Upvote', '1 point', 'While the upvote stays. One per signed in account and product, never your own.'],
-  ['Unique referral visitor', '1 point', 'Expires in 30 days.'],
+  ['Unique referral visitor', '1 point', 'Up to 100 visitor points per listing per UTC day. Expires in 30 days.'],
   ['Referred purchase', '5 points', 'Expires in 180 days.'],
   ['Verified review of another product', '2 points', 'Up to 5 reviews a day. Expires in 30 days.'],
   ['Verified site badge', '30 points', 'While the badge stays live. Removed after 7 failed daily checks in a row.'],
@@ -27,7 +27,7 @@ const earning = [
         <thead><tr><th scope="col">Action</th><th scope="col">Points</th><th scope="col">Rule</th></tr></thead>
         <tbody>{earning.map(([action, points, rule]) => <tr><th scope="row">{action}</th><td>{points}</td><td>{rule}</td></tr>)}</tbody>
       </table></div>
-      <p>A 30 day Discovery Streak can add a bonus when finished. See <a href="/badges">badges</a> for the optional verified badge and <a href="/pricing">pricing</a> for point packs.</p>
+      <p><a href="/faq#clicks-and-points">Why can clicks exceed visitor points?</a> A 30-day Discovery Streak can add a bonus when finished. See <a href="/badges">badges</a> for the optional verified badge and <a href="/pricing">pricing</a> for point packs.</p>
     </section>
     <section aria-labelledby="floor-ranking">
       <h2 id="floor-ranking">Today LIVE, All-time and the Daily Archive</h2>

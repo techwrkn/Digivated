@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { publicPagePaths } from '../src/data/public-pages.mjs';
-import { alternativesFaq, launchPlatforms } from '../src/data/guide-pages.mjs';
+import { alternativesFaq, launchPlatforms, legitFaq } from '../src/data/guide-pages.mjs';
 import { buildSitemapEntries } from '../server/sitemap.mjs';
 import { renderLlmsTxt } from '../server/llms-txt.mjs';
 import { newsIsIndexable } from '../src/lib/news-editorial.mjs';
@@ -71,4 +71,18 @@ test('December launch data downloads agree on values, units, sources and limitat
   assert.deepEqual(observations.map(row => header.split(',').map(key => String(row[key]))),
     rows.map(line => line.split(',').map((value, i) =>
       i === 2 && Number.isFinite(Number(value)) ? String(Number(value)) : value)));
+});
+
+test('trust guide FAQ links do not collide with section headings', () => {
+  const page = readFileSync('src/pages/is-digivated-legit.astro', 'utf8');
+  const ids = [...page.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
+  ids.push(...legitFaq.map(item => item.id));
+  assert.equal(new Set(ids).size, ids.length);
+});
+
+test('answer engine references explain visitor limits and direct reports to Digivated', () => {
+  const text = renderLlmsTxt();
+  assert.match(text, /100 visitor points per listing per UTC day/);
+  assert.match(text, /ranking-integrity#report/);
+  assert.doesNotMatch(text, /producthunt\.com\/products\/digivated/);
 });

@@ -4,7 +4,7 @@ export const footerSections = [
   ['Explore', [
     ['The Floor', '/'], ['Product directory', '/directory'], ['Daily archive', '/daily'],
     ['Community', '/community'], ['Makers', '/community?view=makers'], ['News', '/news'],
-    ['Launch data', '/indie-launch-data'],
+    ['Launch data', '/indie-launch-data'], ['Before you pay', '/is-digivated-legit'],
   ]],
   ['Launch', [
     ['Submit a product', '/submit'], ['How it works', '/how-the-floor-works'], ['Pricing', '/pricing'],

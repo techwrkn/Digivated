@@ -30,7 +30,12 @@ export const faq = [
   {
     id: 'earn-points',
     question: 'Can I earn points without paying?',
-    answer: 'Yes. Each upvote on your product adds 1 point for as long as it stays. Each unique visitor from your referral link adds 1 point for 30 days, and a referred purchase adds 5 points for 180 days. A verified review of another product adds 2 points for 30 days, up to 5 reviews a day. A verified Digivated badge on your site adds 30 points while it stays up. The 30-day Discovery Streak adds a bonus when you finish it.',
+    answer: 'Yes. Each upvote on your product adds 1 point for as long as it stays. Each eligible unique referral visitor adds 1 point for 30 days, up to 100 visitor points per listing per UTC day, and a referred purchase adds 5 points for 180 days. A verified review of another product adds 2 points for 30 days, up to 5 reviews a day. A verified Digivated badge on your site adds 30 points while it stays up. The 30-day Discovery Streak adds a bonus when you finish it.',
+  },
+  {
+    id: 'clicks-and-points',
+    question: 'Why do clicks and points differ on Digivated?',
+    answer: 'A click records activity. A new eligible referral visitor earns one point for the listing, including through a sponsor slot. Repeat clicks from the same recognized visitor and visits identified as your own earn no extra points. Each listing can earn up to 100 visitor points per UTC day. Visitor points expire after 30 days.',
   },
   {
     id: 'snipe',
