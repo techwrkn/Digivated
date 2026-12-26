@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { renderCreatorPage, makeCreatorPageHandler } from '../server/creator-page.mjs';
 import { creatorPath } from '../src/lib/public-slug.mjs';
 const id='e89d2693-ace8-4e03-a1a5-b853ecade2ba';
-const template='<html><head><title>Creator profile | Digivated</title><link rel="canonical" href="https://digivated.com/creator"><meta name="description" content="Generic"><meta property="og:url" content="https://digivated.com/creator"><meta property="og:title" content="Creator"><meta name="twitter:title" content="Creator"><script type="application/ld+json">{"@graph":[{"@type":"WebPage","url":"https://digivated.com/creator"}]}</script></head><body><h1 id="creator-title">Creator profile</h1><p id="creator-bio"></p><button id="creator-follow" hidden>Follow</button></body></html>';
+const template='<html><head><title>Creator profile | Digivated</title><link rel="canonical" href="https://digivated.com/creator"><meta name="description" content="Generic"><meta property="og:url" content="https://digivated.com/creator"><meta property="og:title" content="Creator"><meta name="twitter:title" content="Creator"><script type="application/ld+json">{"@graph":[{"@type":"WebPage","url":"https://digivated.com/creator"}]}</script></head><body><h1 id="creator-title">Creator profile</h1><p id="creator-bio"></p><nav class="internal-links" data-creator-product-links hidden></nav><button id="creator-follow" hidden>Follow</button></body></html>';
 function response(){return {headers:{},statusCode:0,setHeader(k,v){this.headers[k]=v;},end(body){this.body=body;}};}
 test('creator SEO is present without JavaScript and untrusted profile text is escaped',()=>{
  const name='Maker $& </script><script>alert(1)</script>',bio='Build <b>helpful</b> software & tools';
@@ -14,7 +14,7 @@ test('creator SEO is present without JavaScript and untrusted profile text is es
  assert.ok(html.includes(`property="og:url" content="https://digivated.com${path}"`));
  assert.ok(html.includes('Maker $&amp; &lt;/script&gt;'));
  assert.ok(html.includes('Build &lt;b&gt;helpful&lt;/b&gt; software &amp; tools'));
- assert.ok(html.includes('<button id="creator-follow" hidden>Follow</button>'));
+ assert.ok(html.includes('<nav class="internal-links" data-creator-product-links hidden></nav><button id="creator-follow" hidden>Follow</button>'));
  assert.equal(html.includes('<script>alert(1)</script>'),false);
  const schema=JSON.parse(html.match(/application\/ld\+json">(.*?)<\/script>/)[1]);
  assert.equal(schema['@graph'][0].url,`https://digivated.com${path}`);
@@ -66,4 +66,11 @@ test('Vercel creator rewrites dispatch with either the original or destination U
   const res=response();await router({method:'GET',url:`${path}?id=${id}`},res);
   assert.equal(res.statusCode,301,path);assert.equal(res.headers.Location,creatorPath({id,name:'Maker'}));
  }
+});
+
+test('creator page links active products server side',()=>{
+ const html=renderCreatorPage(template,{id,profile:{name:'Maker',bio:'Building'},products:[{slug:'fieldnotes',name:'Fieldnotes'},{slug:'Bad Slug',name:'Nope'}]});
+ assert.ok(html.includes('Products by Maker'));
+ assert.ok(html.includes('<a href="/p/fieldnotes">Fieldnotes</a>'));
+ assert.equal(html.includes('Bad Slug'),false);
 });

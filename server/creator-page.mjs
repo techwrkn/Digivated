@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { redisClient } from './submissions.mjs';
 import { handleOwner } from './creator-handle.mjs';
 import { normalizeHandle, handleProblem } from '../src/lib/creator-handle.mjs';
+import { rows, v2db, v2dbConfig } from './v2-store.mjs';
 
 const origin = 'https://digivated.com';
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
@@ -19,7 +20,7 @@ function creatorDescription(name, bio) {
 }
 
 // Render the existing built page so CSS, script hooks, and interactions stay identical.
-export function renderCreatorPage(template, { id, profile, path = '', status = 200 }) {
+export function renderCreatorPage(template, { id, profile, path = '', status = 200, products = [] }) {
   const available = status === 200 && profile;
   const profilePath = available ? (path || creatorPath({ id, name: profile.name })) : '/creator';
   const canonical = `${origin}${profilePath}`;
@@ -52,6 +53,10 @@ export function renderCreatorPage(template, { id, profile, path = '', status = 2
   if (available && html.includes('data-creator-id="')) {
     html = html.replace(/data-creator-id="[^"]*"/, `data-creator-id="${escape(id)}"`).replace(/data-creator-path="[^"]*"/, `data-creator-path="${escape(profilePath)}"`);
   } else if (available) html = html.replace('<body>', `<body data-creator-id="${escape(id)}" data-creator-path="${escape(profilePath)}">`);
+  const productLinks = available ? products.filter(item => item && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug || '') && item.name)
+    .map(item => `<a href="/p/${escape(item.slug)}">${escape(item.name)}</a>`) : [];
+  if (productLinks.length) html = html.replace(/<nav\b[^>]*data-creator-product-links[^>]*><\/nav>/,
+    () => `<nav class="internal-links" data-creator-product-links aria-label="Products by this maker"><h2>Products by ${escape(name)}</h2><p>${productLinks.join(' ')}</p></nav>`);
   if (!available) html = html.replace('</head>', '<meta name="robots" content="noindex,follow"></head>');
   return html;
 }
@@ -131,8 +136,15 @@ export function makeCreatorPageHandler(deps = {}) {
         }
       }
     } catch { status = 503; res.setHeader('Retry-After', '60'); }
+    let products = [];
+    if (status === 200 && uuid.test(String(id || '')) && (deps.db || v2dbConfig(env))) {
+      try {
+        const db = deps.db || v2db(env);
+        products = await rows(db.from('listings').select('slug,name').eq('status', 'active').eq('user_id', id).order('total_points', { ascending: false }).limit(12)) || [];
+      } catch { products = []; }
+    }
     res.statusCode = status;
     if (status !== 200) res.setHeader('X-Robots-Tag', 'noindex, follow');
-    res.end(req.method === 'HEAD' ? '' : renderCreatorPage(template, { id, profile, path, status }));
+    res.end(req.method === 'HEAD' ? '' : renderCreatorPage(template, { id, profile, path, status, products }));
   };
 }
