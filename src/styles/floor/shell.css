@@ -21,7 +21,6 @@
 .wall-main-nav a{position:relative;display:flex;align-items:center;gap:11px;height:38px;padding:0 12px;border-radius:var(--r-control);font-size:14px;font-weight:500;color:var(--wall-muted);text-decoration:none;white-space:nowrap;transition:color .15s,background .15s}
 .wall-main-nav a:hover{color:var(--wall-ink);background:color-mix(in srgb,var(--wall-ink) 5%,transparent)}
 .wall-main-nav a[aria-current=page]{color:var(--wall-ink);font-weight:600;background:var(--wall-card);box-shadow:var(--wall-shadow)}
-.wall-nav-mark{position:absolute;left:0;top:11px;width:7px;height:16px;border-radius:1px 8px 8px 1px;background:var(--wall-flame)}
 :is(.wall-main-nav,.wall-mobile-menu,.wall-account,.wall-dock) .duo{flex:none}
 .wall-head:has(.wall-wallet.is-signed-in) .wall-if-out,.wall-head:not(:has(.wall-wallet.is-signed-in)) .wall-if-in{display:none}
 
@@ -46,14 +45,11 @@
 
 @media(min-width:1101px){
   :is(.wall-body,.wall-editorial){padding-left:var(--side)}
-  .wall-main{margin:10px 10px 0 0;border-radius:var(--r-tile)}
+
   .wall-top{position:fixed;z-index:30;inset:0 auto 0 0;width:var(--side);overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
   .wall-head{display:flex;flex-direction:column;gap:4px;min-height:100%;padding:22px 14px 14px}
   .wall-head>.wall-logo{align-self:flex-start;margin:0 0 20px 10px}
   :is(.wall-body,.wall-editorial) .wall-submit-link{width:100%;height:46px;padding-left:16px;margin-bottom:16px}
-  .wall-main-nav{display:grid;gap:2px}
-  .wall-main-nav a:is(:nth-child(3),:nth-child(6)){margin-top:15px}
-  .wall-main-nav a:is(:nth-child(3),:nth-child(6))::before{content:'';position:absolute;left:12px;right:12px;top:-8px;height:1px;background:var(--wall-line-2)}
   .wall-head>.wall-ask{margin-top:auto}
   .wall-account{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:2px;margin-top:8px;padding-top:8px;border-top:1px solid var(--wall-line-2)}
   .wall-account .wall-wallet{grid-column:1/-1;grid-row:1;justify-content:flex-start}
@@ -146,11 +142,10 @@
 @media(prefers-reduced-motion:no-preference){
   .wall-top{view-transition-name:floor-menu}
   .wall-dock{view-transition-name:floor-dock}
-  .wall-nav-mark{view-transition-name:floor-mark}
   ::view-transition-group(floor-menu),::view-transition-group(floor-dock){animation:none;z-index:2}
   ::view-transition-old(floor-menu),::view-transition-old(floor-dock){display:none}
   ::view-transition-new(floor-menu),::view-transition-new(floor-dock){animation:none}
-  ::view-transition-group(floor-mark){z-index:3;animation-duration:.42s;animation-timing-function:cubic-bezier(.3,1.3,.5,1)}
+
   ::view-transition-old(root){animation:none;mix-blend-mode:normal}
   ::view-transition-new(root){animation:floor-in .24s ease both;mix-blend-mode:normal}
   ::view-transition-group(floor-product){animation-duration:.38s;animation-timing-function:cubic-bezier(.2,.8,.2,1);z-index:1}
@@ -181,7 +176,7 @@
 
 /* Shared public shell */
 :is(.wall-body,.wall-editorial) {
-  --side: 0px;
+
   --wall-mono: var(--wall-sans);
   --wall-action: #285cef;
   --wall-action-hover: #1948d5;
@@ -198,30 +193,49 @@ html:not([data-theme=dark]) :is(.wall-body,.wall-editorial) {
 :is(.wall-body,.wall-editorial) .wall-main { margin: 0; border-radius: 0 }
 :is(.wall-body,.wall-editorial) :is(.wall-btn.wall-primary,.wall-submit-link) { border-radius: 12px }
 .wall-main-nav a[aria-current=page] { color: var(--wall-accent); background: var(--wall-tint); box-shadow: none }
-.wall-nav-mark { display: none }
 .wall-top { border: 0; background: var(--wall-card) }
 @media (min-width:1101px) {
-  :is(.wall-body,.wall-editorial) {
-    .wall-top { position: relative; inset: 0 0 auto; width: 100%; overflow: visible }
-    .wall-head {
-      max-width: min(1120px, 100% - 64px);
-      margin: auto;
-      padding: 0;
-      height: 76px;
-      flex-direction: row;
-      align-items: center;
-      gap: 14px;
-    }
-    .wall-head > .wall-logo { margin: 0 auto 0 0; align-self: center }
-    .wall-main-nav, .wall-account { display: flex; margin: 0; padding: 0; border: 0 }
-    .wall-main-nav a { margin: 0; padding: 0 8px; gap: 6px }
-    .wall-main-nav a::before, .wall-nav-mark, .wall-ask small { display: none }
-    .wall-head > .wall-ask { width: auto; border: 0; background: var(--wall-soft); margin: 0 0 0 auto; padding: 7px 10px; gap: 6px; border-radius: 10px }
-    .wall-ask .d-eyes { width: 20px }
-    .wall-submit-link { order: 4; width: auto; margin: 0; height: 40px; gap: 10px }
-    .wall-account > * { padding-inline: 6px }
-    .wall-board { scroll-margin-top: 100px }
+  :is(.wall-body,.wall-editorial) { --side: clamp(228px, 18vw, 256px); --gutter: clamp(28px, 3vw, 52px) }
+  .wall-top { box-shadow: 6px 0 36px -16px #12295012 }
+  .wall-head { padding: 28px 18px 18px }
+  .wall-head > .wall-logo { margin-bottom: 24px }
+  .wall-head > .wall-ask { border: 0; background: var(--wall-soft); padding: 13px; border-radius: 14px }
+  .wall-account { border: 0; padding: 0 }
+  .wall-main-nav { display: grid; gap: 16px; margin: 2px 0 22px }
+  .nav-branch summary {
+    display: flex; align-items: center; gap: 10px; list-style: none;
+    border-radius: 10px; padding: 0 10px; height: 38px; cursor: pointer;
+    color: var(--wall-ink); font: 620 14px/1 var(--wall-sans);
   }
+  .nav-branch summary::-webkit-details-marker { display: none }
+  .nav-branch summary:hover { background: var(--wall-soft) }
+  .nav-branch:has([aria-current]) summary .duo { color: var(--wall-accent) }
+  .branch-toggle { margin-left: auto; color: var(--wall-muted); transition: transform .2s var(--ease) }
+  .nav-branch:not([open]) .branch-toggle { transform: rotate(-90deg) }
+  .branch-links { display: grid; padding-left: 46px }
+  .branch-links a { margin-block: 2px; height: 40px; gap: 10px; padding: 0 10px }
+  .branch-path {
+    position: absolute; left: -29px; top: -2px;
+    stroke: var(--wall-line-2); stroke-width: 2.4; pointer-events: none;
+  }
+  .branch-path circle { fill: var(--wall-card) }
+  .branch-links a:is(:hover,:focus-visible,[aria-current]) :is(.branch-turn,circle) { stroke: var(--wall-accent) }
+  .branch-links a:has(~ [aria-current]) .branch-path > path:first-child { stroke: var(--wall-accent) }
+  .branch-links a[aria-current] circle { fill: var(--wall-accent) }
+  .branch-links a:hover { color: var(--wall-accent) }
+  @media (prefers-reduced-motion:no-preference) {
+    .nav-branch[open] .branch-links { animation: unfold-menu .24s var(--ease) }
+    .branch-links a:is(:hover,:focus-visible) .branch-turn { animation: trace-link .28s var(--ease) }
+  }
+}
+@keyframes unfold-menu { from { opacity: 0; transform: translateY(-5px) } }
+@keyframes trace-link { from { stroke-dasharray: 40; stroke-dashoffset: 40 } to { stroke-dasharray: 40; stroke-dashoffset: 0 } }
+@media(min-width:1101px) and (max-height:800px) {
+  .wall-head { padding-block: 16px }
+  .wall-head > .wall-logo { margin-bottom: 12px }
+  .wall-main-nav { gap: 6px; margin-bottom: 10px }
+  .wall-head > .wall-ask { padding: 8px 12px }
+  .wall-ask small { display: none }
 }
 
 .wall-socials { display: flex; gap: 10px; margin: 20px 0 }
@@ -239,10 +253,4 @@ html:not([data-theme=dark]) :is(.wall-body,.wall-editorial) {
   color: var(--wall-accent);
   background: var(--wall-tint);
   transform: translateY(-2px);
-}
-@media(min-width:1101px) and (max-width:1260px) {
-  :is(.wall-body,.wall-editorial) .wall-head { gap: 6px }
-  .wall-head .wall-main-nav a { padding-inline: 5px }
-  .wall-head .wall-ask span { display: none }
-  .wall-account .wall-wallet-more { display: none }
 }

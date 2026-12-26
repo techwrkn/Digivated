@@ -502,3 +502,23 @@ test('mobile launch tile switches between the queue date and projected rank', as
   await expect(page.locator('.slot-chart')).toBeVisible();
   await expect(page.locator('[data-land]')).toHaveText('#5');
 });
+
+test('desktop navigation branches work with the keyboard and give way to the phone menu', async ({ page }) => {
+  await mockWall(page);
+  await page.setViewportSize({ width: 1101, height: 768 });
+  await page.goto(base + '/');
+  const nav = page.getByRole('navigation', { name: 'Main navigation', exact: true });
+  const explore = nav.locator('summary', { hasText: 'Explore' });
+  await expect(nav.locator('[aria-current=page]')).toHaveText('The Floor');
+  await explore.press('Enter');
+  await expect(nav.locator('a[href="/daily"]')).toBeHidden();
+  await expect(nav.locator('a[href="/badges"]')).toBeVisible();
+  await explore.press('Space');
+  await expect(nav.locator('a[href="/daily"]')).toBeVisible();
+  await nav.locator('a[href="/badges"]').click();
+  await expect(nav.locator('[aria-current=page]')).toHaveText('Site badges');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(nav).toBeHidden();
+  await page.getByRole('button', { name: 'Open navigation' }).click();
+  await expect(page.getByRole('navigation', { name: 'Mobile navigation' })).toBeVisible();
+});

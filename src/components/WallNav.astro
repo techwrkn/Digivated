@@ -13,6 +13,15 @@ const links = [
   ['news', '/news', 'News', 'news'],
   ['tools', '/tools', 'Tools', 'tools'],
 ];
+const branches = [
+  { label: 'Explore', icon: 'branch', items: [
+    links[0], links[1], ['directory', '/directory', 'Directory', 'directory'], links[2], links[3],
+  ] },
+  { label: 'For makers', icon: 'toolbox', items: [
+    links[4], ['badges', '/badges', 'Site badges', 'rating'], ['pricing', '/pricing', 'Pricing', 'wallet'],
+  ] },
+];
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const dock = key => links.find(link => link[0] === key);
 ---
 <header class="wall-top" data-wall-header>
@@ -20,7 +29,28 @@ const dock = key => links.find(link => link[0] === key);
     <a class="wall-logo" href="/" aria-label="Digivated home"><Logo width={124}/></a>
     <Cta class="wall-submit-link" href="/#claim">Take a spot</Cta>
     <nav aria-label="Main navigation" class="wall-main-nav">
-      {links.map(([key, href, label, icon]) => <a href={href} aria-current={section === key ? 'page' : undefined}>{section === key && <i class="wall-nav-mark" aria-hidden="true"></i>}<DuoIcon name={icon} size={18}/>{label}</a>)}
+      {branches.map(({ label, icon, items }) => (
+        <details class="nav-branch" open>
+          <summary>
+            <DuoIcon name={icon} size={20}/>{label}
+            <svg class="branch-toggle" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="m5 7 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </summary>
+          <div class="branch-links">
+            {items.map(([key, href, text, glyph], i) => (
+              <a href={href} aria-current={(section ? section === key : path === href) ? 'page' : undefined}>
+                <svg class="branch-path" viewBox="0 0 28 44" width="28" height="44" fill="none" aria-hidden="true">
+                  {i < items.length - 1 && <path d="M3 0V44"/>}
+                  <path class="branch-turn" d="M3 0v9q0 13 13 13h5"/>
+                  <circle cx="21" cy="22" r="3"/>
+                </svg>
+                <DuoIcon name={glyph} size={19}/>{text}
+              </a>
+            ))}
+          </div>
+        </details>
+      ))}
     </nav>
     <button class="wall-ask" type="button" data-helper-open aria-haspopup="dialog"><Rocket/><span><b>Pilot</b><small>Your launch assistant</small></span></button>
     <div class="wall-account">
