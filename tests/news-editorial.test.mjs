@@ -4,7 +4,7 @@ import { assessCandidate } from '../server/news-verification.mjs';
 import { NEWS_SOURCES } from '../server/news-sources.mjs';
 import { runNewsIngest } from '../server/news-pipeline.mjs';
 import { renderNewsStoryPage } from '../server/news-story-page.mjs';
-import { renderNewsIndex } from '../server/news-feed-page.mjs';
+import { makeNewsPageHandler, renderNewsIndex } from '../server/news-feed-page.mjs';
 import { makeNewsHandler } from '../server/news-handler.mjs';
 import {
   clusterNewsItems,
@@ -248,4 +248,22 @@ test('the news index can be server rendered without a loading shell', () => {
   assert.match(html, /A real story/);
   assert.match(html, /id="news-boot">\{/);
   assert.equal(html.includes('news-toolbar" hidden'), false);
+});
+
+test('plain news page does not redirect to itself', async () => {
+  const handler = makeNewsPageHandler({ template: '<html><body>News</body></html>', env: {} });
+  for (const url of ['/news', '/news/', '/news?category=all']) {
+    const headers = {};
+    let body = '';
+    const res = { statusCode: 0, setHeader: (key, value) => { headers[key] = value; }, end: value => { body = value || ''; } };
+    await handler({ method: 'GET', url }, res);
+    assert.equal(res.statusCode, 200, url);
+    assert.equal(headers.Location, undefined, url);
+    assert.match(body, /News/);
+  }
+  const headers = {};
+  const res = { statusCode: 0, setHeader: (key, value) => { headers[key] = value; }, end() {} };
+  await handler({ method: 'GET', url: '/news?category=nope' }, res);
+  assert.equal(res.statusCode, 301);
+  assert.equal(headers.Location, '/news');
 });
