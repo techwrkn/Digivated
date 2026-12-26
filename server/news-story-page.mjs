@@ -5,6 +5,10 @@ import { NEWS_CATEGORIES, escapeHtml, newsArticleMarkup, newsIdFromPath, newsMis
 import { newsIsIndexable, truncateOnWord } from '../src/lib/news-editorial.mjs';
 
 const origin = 'https://digivated.com';
+const isoDate = value => {
+  const time = Date.parse(value);
+  return Number.isFinite(time) ? new Date(time).toISOString() : '';
+};
 
 // Story pages are one static template. The server fills in the story itself, so the
 // page arrives complete: no loading flash, and link previews get the real headline.
@@ -15,6 +19,8 @@ export function renderNewsStoryPage(template, { id = '', story = null, related =
   const description = available
     ? (truncateOnWord(story.summary, 160) || `${NEWS_CATEGORIES[story.category] || 'News'} from ${story.sourceName || 'the source'}, on Digivated News.`)
     : 'Source-linked news on AI and technology, markets, and security.';
+  const datePublished = available ? isoDate(story.sourcePublishedAt || story.publishedAt) : '';
+  const dateModified = available ? isoDate(story.correctedAt || story.updatedAt || story.publishedAt) : '';
   let html = template.replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(title)}</title>`)
     .replace(/<link\b[^>]*rel="canonical"[^>]*>/, () => `<link rel="canonical" href="${escapeHtml(canonical)}">`)
     .replace(/<meta\b[^>]*(?:name|property)="(description|og:description|twitter:description|og:title|twitter:title|og:url|og:type)"[^>]*>/g,
@@ -28,14 +34,21 @@ export function renderNewsStoryPage(template, { id = '', story = null, related =
       '@type':'NewsArticle', '@id':`${canonical}#article`, mainEntityOfPage:{ '@id':`${canonical}#webpage` },
       headline:truncateOnWord(story.headline, 110), description, url:canonical,
       articleSection:NEWS_CATEGORIES[story.category] || 'News',
-      ...(story.sourcePublishedAt || story.publishedAt ? { datePublished:story.sourcePublishedAt || story.publishedAt } : {}),
-      ...(story.correctedAt || story.publishedAt ? { dateModified:story.correctedAt || story.publishedAt } : {}),
+      ...(datePublished ? { datePublished } : {}),
+      ...(dateModified ? { dateModified } : {}),
       ...(safeSourceUrl(story.sourceUrl) ? { isBasedOn:safeSourceUrl(story.sourceUrl) } : {}),
       publisher:{ '@id':'https://digivated.com/#organization' },
       isPartOf:{ '@id':'https://digivated.com/#website' }
     });
     return start + JSON.stringify(data).replace(/</g, '\\u003c') + end;
   });
+  if (available && (datePublished || dateModified)) {
+    const articleDates = [
+      datePublished ? `<meta property="article:published_time" content="${datePublished}">` : '',
+      dateModified ? `<meta property="article:modified_time" content="${dateModified}">` : '',
+    ].join('');
+    html = html.replace('</head>', `${articleDates}</head>`);
+  }
   const body = available ? newsArticleMarkup(story, related) : newsMissingMarkup(status);
   html = html.replace(/(<div\b[^>]*data-news-story-root[^>]*>)\s*<p\b[^>]*data-news-story-status[^>]*>[^<]*<\/p>/, (match, open) => open.replace('data-news-story-root', 'data-news-story-root data-news-story-ready') + body);
   if (!available || !newsIsIndexable(story)) html = html.replace('</head>', '<meta name="robots" content="noindex,follow"></head>');

@@ -27,7 +27,7 @@ import '../../styles/admin/admin-analytics.css';
     <div class="analytics-columns" id="analytics-reports">
       <section class="analytics-panel analytics-trend" aria-labelledby="analytics-trend-title"><header><h2 id="analytics-trend-title">Audience trend</h2><span>Select a day to see users and sessions</span></header><p id="day-detail" aria-live="polite"></p><ol id="analytics-trend" aria-label="Daily active users"></ol></section>
       <section class="analytics-panel" aria-labelledby="analytics-actions-title"><header><h2 id="analytics-actions-title">Product actions</h2><span>Completed actions and clicks</span></header><div id="analytics-events" class="analytics-list"></div></section>
-      <section class="analytics-panel" aria-labelledby="analytics-sources-title"><header><h2 id="analytics-sources-title">Traffic sources</h2><span>Sessions by source / medium</span></header><div class="analytics-source-controls"><label for="analytics-source-order">Sort sources</label><select id="analytics-source-order"><option value="sessions">Most sessions</option><option value="change">Biggest changes</option></select></div>
+      <section class="analytics-panel" aria-labelledby="analytics-sources-title"><header><h2 id="analytics-sources-title">Traffic sources</h2><span>Sessions and quality by source / medium</span></header><div class="analytics-source-controls"><label for="analytics-source-order">Sort sources</label><select id="analytics-source-order"><option value="sessions">Most sessions</option><option value="change">Biggest changes</option></select></div>
         <p class="analytics-empty">Select a source to see where its visitors entered and what they did.</p>
         <div id="analytics-sources" class="analytics-list"></div>
         <button class="button" id="analytics-more-sources" type="button" hidden>Show more sources</button>
@@ -41,21 +41,21 @@ import '../../styles/admin/admin-analytics.css';
     </div>
     <details class="analytics-panel analytics-campaigns">
       <summary>Campaign tracking</summary>
-      <p class="analytics-empty">Tag links for newsletters, partner placements, and social posts. Use plain labels without names or email addresses.</p>
+      <p class="analytics-empty">Tag owned links for X, email, newsletters, communities and partners. Directory listing URLs stay clean. Use lowercase labels without names or email addresses.</p>
       <form id="analytics-campaign-builder">
         <label>Destination<select name="destination"><option value="/">Product directory</option><option value="/submit">Submit a product</option><option value="/news?category=indie-building">Indie Building news</option><option value="/about">About Digivated</option><option value="/">Homepage</option></select></label>
-        <label>Source<input name="source" placeholder="invstr" required maxlength="80" pattern="[a-zA-Z0-9][a-zA-Z0-9_.\-]{0,79}"/></label>
-        <label>Medium<select name="medium"><option>referral</option><option>email</option><option>social</option></select></label>
-        <label>Campaign<input name="campaign" placeholder="weekly_launches" required maxlength="80" pattern="[a-zA-Z0-9][a-zA-Z0-9_.\-]{0,79}"/></label>
-        <label>Placement (optional)<input name="content" placeholder="sidebar_card" maxlength="80" pattern="[a-zA-Z0-9][a-zA-Z0-9_.\-]{0,79}"/></label>
+        <label>Source<input name="source" placeholder="x or partner_name" required maxlength="80"/></label>
+        <label>Medium<select name="medium"><option>social</option><option>email</option><option>newsletter</option><option>directory</option><option>community</option><option>referral</option><option>partner</option></select></label>
+        <label>Campaign<input name="campaign" placeholder="weekly_launches_2026_12" required maxlength="80"/></label>
+        <label>Placement (optional)<input name="content" placeholder="profile_link or monday_post" maxlength="80"/></label>
         <button type="submit" class="button">Build link</button>
         <label class="analytics-campaign-output" id="analytics-campaign-output" hidden>Tagged link<input id="analytics-campaign-url" readonly/></label>
       </form>
-      <button class="button" type="button" id="analytics-load-campaigns">Load campaign sessions</button>
+      <button class="button" type="button" id="analytics-load-campaigns">Load campaign quality</button>
       <p id="analytics-campaign-status" class="analytics-empty" role="status"></p>
       <div id="analytics-campaign-rows" class="analytics-list"></div>
     </details>
-    <p class="analytics-footnote">Checkout clicks open Stripe Checkout and are not purchases; paid sales are in your Stripe dashboard. GA4 totals may differ from Digivated’s own project-view counters.</p>
+    <p class="analytics-footnote">Source and campaign quality uses GA session attribution. Purchases are server verified Stripe Checkout returns, so renewals, declined consent and buyers who never return to Digivated are not in GA revenue. Stripe remains the revenue record.</p>
   </section>
   <script>import '../../scripts/admin-analytics.js';</script>
 </Admin>

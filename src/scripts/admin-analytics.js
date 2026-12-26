@@ -1,4 +1,5 @@
 import {period} from './desk-window.js';
+import {buildCampaignUrl} from './campaign-link.js';
 let signalId=0;
 async function signals(days){
  const ticket=++signalId,host=$('signals');
@@ -22,6 +23,15 @@ async function signals(days){
 }
 const $ = id => document.getElementById(id);
 const format = value => new Intl.NumberFormat().format(value || 0);
+const money = value => new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(value || 0);
+const qualityText = item => [
+  item.engagedSessions == null ? '' : format(item.engagedSessions) + ' engaged',
+  format(item.signups) + ' signups',
+  format(item.launches) + ' launches',
+  format(item.checkouts) + ' checkouts',
+  format(item.purchases) + ' purchases',
+  money(item.revenue) + ' revenue',
+].filter(Boolean).join(' · ');
 const labels = {
   project_open: 'Project opens', project_site_visit: 'Project website visits',
   project_feedback_open: 'Feedback opened', project_submit: 'Projects submitted',
@@ -29,9 +39,15 @@ const labels = {
   news_category_select: 'News category choices', creator_post_publish: 'Creator posts',
   creator_reply_publish: 'Creator replies', launch_submit: 'Launches submitted',
   signup_complete: 'Signups completed', login_complete: 'Logins completed',
-  checkout_started: 'Checkouts started', checkout_success_verified: 'Verified checkout success',
+  checkout_started: 'Checkouts started', purchase: 'Purchases',
   news_story_open: 'News stories opened', news_story_share: 'News shares',
   news_stock_select: 'News stock selections', ai_referral: 'AI referrals',
+  review_complete: 'Reviews completed', project_feedback_complete: 'Project feedback completed',
+  badge_verified: 'Badges verified', badge_code_copied: 'Badge code copied',
+  referral_visitor: 'Referral visitors counted', sponsor_click: 'Sponsor clicks',
+  queue_joined: 'Free queue joined', launch_live: 'Launches live',
+  launch_live_seen: 'Queued launches seen live', boost_used: 'Boosts used',
+  discovery_streak_complete: 'Discovery streak days completed',
 };
 let csrf = '';
 let report;
@@ -69,7 +85,7 @@ async function request(path = '') {
   if (!response.ok) throw new Error(data.error || 'Analytics could not be loaded.');
   return data;
 }
-function row(label, value, previous, onSelect, share) {
+function row(label, value, previous, onSelect, share, detail = '') {
   const item = document.createElement('div'); item.className = 'analytics-row';
   const name = document.createElement(onSelect ? 'button' : 'span');
   name.textContent = label;
@@ -84,6 +100,12 @@ function row(label, value, previous, onSelect, share) {
   values.append(number);
   if (previous !== undefined) values.append(changeLabel(value, previous));
   item.append(name, values);
+  if (detail) {
+    const quality = document.createElement('small');
+    quality.className = 'analytics-quality';
+    quality.textContent = detail;
+    item.append(quality);
+  }
   if (Number.isFinite(share)) {
     const bar = document.createElement('div');
     bar.className = 'analytics-source-share';
@@ -110,6 +132,7 @@ function renderSources() {
   else container.replaceChildren(...items.slice(0, sourceLimit).map(item => row(
     item.label, item.sessions, item.previous, button => openSource(item.label, button),
     report.totals.sessions ? 100 * item.sessions / report.totals.sessions : 0,
+    qualityText(item),
   )));
   $('analytics-more-sources').hidden = sourceLimit >= items.length;
 }
@@ -134,8 +157,11 @@ async function openSource(source, button) {
     if (current !== detailRequest) return;
     if (data.status !== 'ready') throw new Error('Source details are temporarily unavailable.');
     list('analytics-landing-pages', data.landingPages, 'path', 'sessions', 'No landing pages recorded for this source.');
-    list('analytics-source-events', data.actions.map(item => ({...item, label: labels[item.name]})), 'label', 'count', 'No tracked actions recorded for this source.');
-    $('analytics-source-status').textContent = '';
+    list('analytics-source-events', data.actions.map(item => ({
+      ...item,
+      label: (labels[item.name] || item.name) + (item.name === 'purchase' && item.revenue ? ' · ' + money(item.revenue) : ''),
+    })), 'label', 'count', 'No tracked actions recorded for this source.');
+    $('analytics-source-status').textContent = data.quality ? qualityText(data.quality) : '';
   } catch (error) {
     if (current === detailRequest) $('analytics-source-status').textContent = error.message;
   }
@@ -213,13 +239,22 @@ async function load() {
 $('analytics-campaign-builder').addEventListener('submit', event => {
   event.preventDefault();
   const form = new FormData(event.currentTarget);
-  const url = new URL(form.get('destination'), 'https://digivated.com');
-  for (const field of ['source', 'medium', 'campaign', 'content']) {
-    const value = String(form.get(field) || '').toLowerCase();
-    if (value) url.searchParams.set('utm_' + field, value);
-  }
+  const url = buildCampaignUrl({
+    destination: String(form.get('destination') || '/'),
+    source: String(form.get('source') || ''),
+    medium: String(form.get('medium') || ''),
+    campaign: String(form.get('campaign') || ''),
+    content: String(form.get('content') || ''),
+  });
   const output = $('analytics-campaign-url');
-  output.value = url.href;
+  if (!url) {
+    output.value = '';
+    $('analytics-campaign-output').hidden = true;
+    $('analytics-campaign-status').textContent = 'Use plain lowercase labels with letters, numbers, underscores, dots or hyphens. No names or email addresses.';
+    return;
+  }
+  $('analytics-campaign-status').textContent = '';
+  output.value = url;
   $('analytics-campaign-output').hidden = false;
   output.focus();
   output.select();
@@ -229,15 +264,22 @@ $('analytics-load-campaigns').addEventListener('click', async () => {
   const current = ++campaignRequest;
   const status = $('analytics-campaign-status');
   button.disabled = true;
-  status.textContent = 'Loading campaign sessions…';
+  status.textContent = 'Loading campaign quality…';
   $('analytics-campaign-rows').replaceChildren();
   try {
     const data = await request('?action=analytics&view=campaigns&days=' + $('analytics-days').value);
     if (current !== campaignRequest) return;
     if (data.status !== 'ready') throw new Error('Campaign reporting is temporarily unavailable.');
-    const campaigns = data.campaigns.map(item => ({...item, label: [item.campaign, item.source + ' / ' + item.medium, item.placement].filter(value => value && value !== '(not set)').join(' · ')}));
-    list('analytics-campaign-rows', campaigns, 'label', 'sessions', 'No tagged campaign sessions in this period.');
-    status.textContent = 'Sessions in the selected date range';
+    const campaigns = data.campaigns;
+    const container = $('analytics-campaign-rows');
+    if (!campaigns.length) list('analytics-campaign-rows', [], '', '', 'No tagged campaign sessions in this period.');
+    else container.replaceChildren(...campaigns.map(item => row(
+      [item.campaign, item.source + ' / ' + item.medium, item.placement]
+        .filter(value => value && value !== '(not set)').join(' · '),
+      item.sessions, undefined, null, undefined, qualityText(item),
+    )));
+    status.textContent = 'Session attributed quality in the selected date range' +
+      (data.qualityComplete === false ? '. GA thresholding or row limits may hide some actions.' : '');
   } catch (error) {
     if (current === campaignRequest) status.textContent = error.message;
   } finally { if (current === campaignRequest) button.disabled = false; }

@@ -129,6 +129,8 @@ export function newsArticleMarkup(story, related = []) {
     ['Source', escapeHtml(sourceName)],
     ['Published by source', timeTag(story.sourcePublishedAt, absoluteTime(story.sourcePublishedAt))],
     ['Added to Digivated', timeTag(story.publishedAt, absoluteTime(story.publishedAt))],
+    ...(story.updatedAt && story.updatedAt !== story.publishedAt && story.updatedAt !== story.correctedAt
+      ? [['Updated', timeTag(story.updatedAt, absoluteTime(story.updatedAt))]] : []),
     ...(story.correctedAt ? [['Corrected', timeTag(story.correctedAt, absoluteTime(story.correctedAt))]] : []),
   ].filter(([, value]) => value);
   const more = related.filter(item => item && item.id !== story.id && validNewsId(item.id)).slice(0, 4);

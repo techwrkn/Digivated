@@ -4,9 +4,9 @@ import Reading from '../components/Reading.astro';
 import { contactEmail, contactEmailHref } from '../lib/contact.mjs';
 const about = (subject: string) => `${contactEmailHref}?subject=${encodeURIComponent(subject)}`;
 ---
-<Platform title="About The Floor, the indie leaderboard" description="Digivated runs The Floor, an open leaderboard for indie products: launch free or for $1, rise at $0.10 a point or earn points free. Ties go to earlier listings.">
+<Platform title="About Digivated and The Floor leaderboard" description="Digivated is a startup launch leaderboard and product directory. The Floor ranks indie apps, AI tools and side projects in public, with a free daily queue and $1 Instant Launch.">
   <Reading title="About Digivated" titleId="about-title" class="is-about" help={false} sections={[['about-what', 'What it is'], ['about-why', 'Why it exists'], ['about-how', 'How The Floor works'], ['editorial-policy', 'Editorial policy'], ['about-contact', 'Work with us']]}>
-    <Fragment slot="lede">Digivated runs The Floor, an open leaderboard for indie products. Every place is earned or paid for in the open, at $0.10 a point.</Fragment>
+    <Fragment slot="lede">Digivated is a startup launch leaderboard and product directory. It runs The Floor, an open leaderboard for indie apps, AI tools and side projects. Every place is earned or paid for in the open, at $0.10 a point.</Fragment>
     <dl slot="top" data-loading class="read-facts" data-about-totals aria-label="The Floor at a glance">
       <div><dd data-total="products">–</dd><dt>products on The Floor</dt></div>
       <div><dd data-total="makers">–</dd><dt>makers</dt></div>
@@ -17,7 +17,7 @@ const about = (subject: string) => `${contactEmailHref}?subject=${encodeURICompo
 
     <section aria-labelledby="about-what">
       <h2 id="about-what">What Digivated is</h2>
-      <p>See <a href="/">The Floor</a>, today’s live leaderboard, or look back through the <a href="/daily">Daily Archive</a>. Each product has its own page with its points, reviews and a link to try it.</p>
+      <p>See <a href="/">The Floor</a>, today’s live leaderboard, browse the <a href="/discover">AI startup and indie product directory</a>, or look back through the <a href="/daily">Daily Archive</a>. Each product has its own page with its points, reviews and a link to try it. The separate <a href="/tool-directory">AI tools directory</a> lists tools and resources makers can use.</p>
       <p>Join the conversation in <a href="/community">Community</a>, catch up on <a href="/news">News</a> or meet the <a href="/community?view=makers">makers</a>.</p>
       <p>New here? Start with <a href="/how-to-launch">How to launch</a>, compare <a href="/product-hunt-alternatives">Product Hunt alternatives</a> read <a href="/is-digivated-legit">is Digivated legit</a>, or check the <a href="/faq">FAQ</a>.</p>
     </section>
@@ -27,7 +27,7 @@ const about = (subject: string) => `${contactEmailHref}?subject=${encodeURICompo
     </section>
     <section aria-labelledby="about-how">
       <h2 id="about-how">How The Floor works</h2>
-      <p><a href="/submit">Submit your product</a> to the free queue, which releases up to five launches a day, or go live now with Instant Launch for $1. Products rank by points: Today LIVE counts today’s points and All-time counts every point. Ties go to the earlier listing.</p>
+      <p><a href="/launch">Submit your product free</a> to the daily queue, with up to three projects per maker, up to five free launches a day just after midnight UTC, 30 days listed and no badge required. Or go live today with Instant Launch for $1 on an included project, with 10 permanent points, a dofollow link and no expiry. Each additional project costs $5 with Instant Launch included. Products rank by points: Today LIVE counts today’s points and All-time counts every point. Ties go to the earlier listing.</p>
       <p>Points cost $0.10 each, and you can earn them free from referral visitors, verified reviews, your site badge and the Discovery Streak. See <a href="/pricing">pricing</a> and the <a href="/faq">FAQ</a>.</p>
     </section>
     <section aria-labelledby="editorial-policy">

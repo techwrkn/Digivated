@@ -74,3 +74,5 @@ html#digivated-root body.owner #analytics-campaign-builder { display:grid; grid-
 html#digivated-root body.owner #analytics-campaign-builder label { display:grid; gap:5px; }
 html#digivated-root body.owner #analytics-campaign-builder select { width:100%; }
 html#digivated-root body.owner .analytics-campaign-output { grid-column:1/-1; }
+
+html#digivated-root body.owner .analytics-quality { flex:0 0 100%; color:var(--dg-muted); font-size:11px; line-height:1.5; font-variant-numeric:tabular-nums; }

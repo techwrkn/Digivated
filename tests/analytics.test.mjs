@@ -140,3 +140,93 @@ test('AI referral fires once per session per source', () => {
   assert.equal(first.calls.filter(call => call[1] === 'ai_referral').length, 1);
   assert.equal(second.calls.filter(call => call[1] === 'ai_referral').length, 0);
 });
+
+test('purchase events pass only with a strict server verified shape', () => {
+  const { window, calls } = load('digivated.com', '/?payment=success&session_id=cs_live_secret');
+  assert.equal(calls[1][2].page_location, 'https://digivated.com/');
+  const valid = {
+    transaction_id: 'BBBBBBBB-BBBB-4BBB-8BBB-BBBBBBBBBBBB', value: 5, currency: 'USD',
+    checkout_type: 'instant_launch', email: 'private@example.com',
+    items: [{ item_id: 'extra_project_instant_launch', item_name: 'Digivated extra project · Instant Launch', price: 5, quantity: 1, listing_id: 'private' }],
+  };
+  window.digivatedTrack('purchase', valid);
+  const event = calls.find(call => call[0] === 'event' && call[1] === 'purchase');
+  assert.deepEqual(JSON.parse(JSON.stringify(event[2])), {
+    checkout_type: 'instant_launch',
+    transaction_id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+    value: 5, currency: 'USD',
+    items: [{ item_id: 'extra_project_instant_launch', item_name: 'Digivated extra project · Instant Launch', price: 5, quantity: 1 }],
+  });
+  const before = calls.length;
+  for (const bad of [
+    { ...valid, transaction_id: 'cs_live_secret' },
+    { ...valid, value: 0 },
+    { ...valid, value: 100000 },
+    { ...valid, value: 5.001 },
+    { ...valid, currency: 'EUR' },
+    { ...valid, checkout_type: 'membership' },
+    { ...valid, items: [{ item_id: 'boost', item_name: 'Leaderboard Boost', price: 5, quantity: 1 }] },
+    { ...valid, items: [{ item_id: 'extra_project_instant_launch', item_name: 'Private listing', price: 5, quantity: 1 }] },
+    { ...valid, items: [{ item_id: 'extra_project_instant_launch', item_name: 'Digivated extra project · Instant Launch', price: 1, quantity: 1 }] },
+    { ...valid, items: [] },
+  ]) window.digivatedTrack('purchase', bad);
+  assert.equal(calls.length, before);
+});
+
+test('checkout_started accepts every Floor offer type', () => {
+  const { window, calls } = load('digivated.com');
+  for (const checkout_type of ['instant_launch', 'boost', 'wallet_topup', 'always_on_today', 'sponsor_slot', 'streak_freeze']) {
+    window.digivatedTrack('checkout_started', { checkout_type });
+  }
+  assert.deepEqual(calls.slice(2).map(call => call[2].checkout_type),
+    ['instant_launch', 'boost', 'wallet_topup', 'always_on_today', 'sponsor_slot', 'streak_freeze']);
+});
+
+test('campaign tags normalize case spaces and hyphens before GA', () => {
+  const { calls } = load('digivated.com', '/submit?utm_source=X&utm_medium=Social&utm_campaign=Weekly%20Launches-2026&utm_content=Monday%20Post&utm_term=private');
+  assert.equal(calls[1][2].page_location,
+    'https://digivated.com/submit?utm_source=x&utm_medium=social&utm_campaign=weekly_launches_2026&utm_content=monday_post');
+});
+
+test('product action events accept only fixed safe parameters', () => {
+  const { window, calls } = load('digivated.com');
+  window.digivatedTrack('review_complete', { body: 'private review', listing_id: 'private' });
+  window.digivatedTrack('badge_verified', { url: 'https://private.example' });
+  window.digivatedTrack('badge_code_copied', { placement: 'badge_picker', slug: 'private' });
+  window.digivatedTrack('sponsor_click', { placement: 'sponsor_slot', sponsor: 'Private Sponsor' });
+  window.digivatedTrack('queue_joined', { launch_type: 'free_queue', listing_id: 'private' });
+  window.digivatedTrack('launch_live', { launch_type: 'instant_launch', slug: 'private' });
+  window.digivatedTrack('launch_live_seen', { launch_type: 'free_queue', name: 'Private' });
+  window.digivatedTrack('boost_used', { boost_type: 'wallet_points', points: 10 });
+  window.digivatedTrack('boost_used', { boost_type: 'paid_points', transaction_id: 'private' });
+  window.digivatedTrack('discovery_streak_complete', { user_id: 'private' });
+  window.digivatedTrack('project_site_visit', { placement: 'listing', url: 'https://private.example' });
+  window.digivatedTrack('sponsor_click', { placement: 'private-placement' });
+  assert.deepEqual(calls.slice(2).map(call => JSON.parse(JSON.stringify([call[1], call[2]]))), [
+    ['review_complete', {}],
+    ['badge_verified', {}],
+    ['badge_code_copied', { placement: 'badge_picker' }],
+    ['sponsor_click', { placement: 'sponsor_slot' }],
+    ['queue_joined', { launch_type: 'free_queue' }],
+    ['launch_live', { launch_type: 'instant_launch' }],
+    ['launch_live_seen', { launch_type: 'free_queue' }],
+    ['boost_used', { boost_type: 'wallet_points' }],
+    ['boost_used', { boost_type: 'paid_points' }],
+    ['discovery_streak_complete', {}],
+    ['project_site_visit', { placement: 'listing' }],
+    ['sponsor_click', {}],
+  ]);
+});
+
+test('counted referral marker fires once after consent and clears', () => {
+  const page = load('digivated.com', '/', { cookie: 'digivated_referral_counted=1; other=keep' });
+  const events = page.calls.filter(call => call[0] === 'event' && call[1] === 'referral_visitor');
+  assert.equal(events.length, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(events[0][2])), {});
+  assert.match(page.document.cookie, /digivated_referral_counted=; Max-Age=0/);
+
+  const declined = load('digivated.com', '/', {
+    consent: 'denied', cookie: 'digivated_referral_counted=1',
+  });
+  assert.equal(declined.calls.length, 0);
+});

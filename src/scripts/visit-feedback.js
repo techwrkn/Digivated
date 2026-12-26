@@ -61,6 +61,7 @@ function form(viewerNeedsName) {
     send.disabled = true; send.setAttribute('aria-busy', 'true'); status.textContent = 'Posting…';
     try {
       const data = await api('/api/feedback-points', { action: 'review', id: visit.id, token: visit.token, comment: area.value, ...(nameInput ? { displayName: nameInput.value } : {}) });
+      window.digivatedTrack?.('project_feedback_complete');
       document.dispatchEvent(new CustomEvent('digivated:project-feedback-posted', { detail: { id: visit.id } }));
       done(data);
     } catch (error) { status.textContent = error.message; send.disabled = false; }

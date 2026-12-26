@@ -3,6 +3,7 @@ import { setRank } from './rank-mark.js';
 import { burst } from './burst.js';
 import { roll } from './text-motion.js';
 import { upvoteButton } from './v2-upvote.js';
+import { trackPurchaseFromUrl } from './purchase-tracking.js';
 
 const get = selector => document.querySelector(selector);
 const list = get('[data-leaderboard]');
@@ -419,6 +420,7 @@ function commerce(item) {
           await api('/api/wallet/snipe', { auth: true, body: {
             listing: own.id, competitor: item.slug, points: needed, today: mode === 'today', requestId: unlock,
           } });
+          window.digivatedTrack?.('boost_used', { boost_type: 'wallet_points' });
           dialog.close();
           await refresh();
         }),
@@ -634,7 +636,17 @@ function renderStreak() {
   const streak = user.streak;
   const visited = streak.visited_today_ids || [];
   const rated = streak.rated_today_ids || [];
-  const completed = streak.last_completed_date === new Date().toISOString().slice(0, 10);
+  const today = new Date().toISOString().slice(0, 10);
+  const completed = streak.last_completed_date === today;
+  if (completed) {
+    const key = 'digivated:streak-complete:' + today;
+    try {
+      if (localStorage.getItem(key) !== '1') {
+        localStorage.setItem(key, '1');
+        window.digivatedTrack?.('discovery_streak_complete');
+      }
+    } catch { /* Storage optional. */ }
+  }
   const day = completed ? (streak.current_day === 1 ? 30 : streak.current_day - 1) : streak.current_day;
   const area = streakArea;
   const done = completed ? 5 : Math.min(5, visited.length);
@@ -852,7 +864,7 @@ if (payment) {
     ? 'Checkout complete. Your listing or wallet updates as soon as the payment is confirmed.'
     : 'Checkout was canceled. Nothing was charged.');
   get('.wall-hero').before(toast);
-  if (payment === 'success') burst(toast);
+  if (payment === 'success') { burst(toast); void trackPurchaseFromUrl(api); }
 }
 
 renderCalculator();

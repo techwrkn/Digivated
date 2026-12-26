@@ -1,4 +1,5 @@
 import { accountConnection } from './account-session.js';
+import { checkoutTypeForKind } from './purchase-tracking.js';
 
 const get = selector => document.querySelector(selector);
 let walletState;
@@ -125,7 +126,7 @@ async function showBell() {
 export async function buy(kind, values = {}) {
   const result = await api('/api/checkout', { auth: true, body: { kind, requestId: crypto.randomUUID(), ...values } });
   if (new URL(result.url).origin !== 'https://checkout.stripe.com') throw Error('Checkout is unavailable.');
-  window.digivatedTrack?.('checkout_started', { checkout_type: ['instant_launch','boost','wallet','sponsor'].includes(kind) ? kind : 'other' });
+  window.digivatedTrack?.('checkout_started', { checkout_type: checkoutTypeForKind(kind) });
   location.assign(result.url);
 }
 

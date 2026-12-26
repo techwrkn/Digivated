@@ -1,5 +1,5 @@
 import { STRIPE_API, verifyStripeSignature } from './stripe-billing.mjs';
-import { account, action, endpoint, inputBody, requestOrigin, UUID, V2Error, v2db, visitorHash } from './v2-store.mjs';
+import { account, action, endpoint, inputBody, requestOrigin, rows, UUID, V2Error, v2db, visitorHash } from './v2-store.mjs';
 import { notifyPayment } from './v2-notify.mjs';
 
 const packs = new Map([[200, 20], [500, 55], [1000, 120]]);
@@ -12,6 +12,65 @@ const offers = {
   streak_freeze: '7-day Discovery Streak Freeze',
 };
 const recurring = new Map([['always_on_today', 'month'], ['sponsor_slot', 'week']]);
+
+// Fixed GA item identity per offer. The extra-project instant launch is its
+// own item so $5 sales stay distinct from the $1 launch in GA reports.
+const purchaseItems = {
+  instant_launch: ['instant_launch', 'Instant Launch'],
+  extra_project_instant_launch: ['extra_project_instant_launch', 'Digivated extra project · Instant Launch'],
+  boost: ['boost', 'Leaderboard Boost'],
+  wallet_topup: ['wallet_topup', 'Prepaid Point Wallet'],
+  always_on_today: ['always_on_today', 'Always on Today'],
+  sponsor_slot: ['sponsor_slot', 'Sponsor Slot'],
+  streak_freeze: ['streak_freeze', '7-day Discovery Streak Freeze'],
+};
+
+export function purchasePayload(checkout) {
+  const itemKey = checkout.kind === 'instant_launch' && checkout.amount_cents === 500
+    ? 'extra_project_instant_launch' : checkout.kind;
+  const [item_id, item_name] = purchaseItems[itemKey] || [];
+  if (!item_id || !UUID.test(checkout.id || '') || !Number.isInteger(checkout.amount_cents) || checkout.amount_cents <= 0) {
+    throw new V2Error(400, 'This checkout cannot be verified.');
+  }
+  const value = checkout.amount_cents / 100;
+  return {
+    transaction_id: checkout.id,
+    value,
+    currency: 'USD',
+    checkout_type: checkout.kind,
+    items: [{ item_id, item_name, price: value, quantity: 1 }],
+  };
+}
+
+/**
+ * Verify a Stripe Checkout Session against the signed-in user and the
+ * server checkout record. Returns a safe GA purchase payload, or a pending
+ * marker while Stripe has not finished recording the payment. The amount
+ * and offer always come from the database record, never from the browser.
+ * Subscription renewals never pass through here: they have no browser
+ * return and no stored GA client id or consent, so they are not counted
+ * in GA rather than attributed by guesswork.
+ */
+export function verifyPurchaseSession(session, user, checkout, live) {
+  if (!session || session.object !== 'checkout.session' || session.livemode !== live) {
+    throw new V2Error(400, 'This checkout cannot be verified.');
+  }
+  if (session.status === 'open') return { status: 'pending' };
+  if (session.status !== 'complete') throw new V2Error(400, 'This checkout cannot be verified.');
+  const checkoutId = session.metadata?.digivated_v2_checkout;
+  if (!UUID.test(checkoutId || '') || session.client_reference_id !== user?.id ||
+      !checkout || checkout.id !== checkoutId || checkout.user_id !== user.id ||
+      !Object.hasOwn(offers, checkout.kind)) {
+    throw new V2Error(403, 'This checkout does not belong to your account.');
+  }
+  const expectedMode = recurring.has(checkout.kind) ? 'subscription' : 'payment';
+  if (session.mode !== expectedMode || session.currency !== 'usd' ||
+      session.amount_total !== checkout.amount_cents) {
+    throw new V2Error(400, 'This checkout cannot be verified.');
+  }
+  if (session.payment_status !== 'paid') return { status: 'pending' };
+  return { status: 'verified', purchase: purchasePayload(checkout) };
+}
 
 export function checkoutOffer(body) {
   const mode = body.kind;
@@ -70,7 +129,7 @@ async function stripe(config, path, { form, idempotency } = {}) {
   });
   if (!response.ok) {
     console.warn('Digivated v2 Stripe request failed', response.status);
-    throw new V2Error(503, 'Checkout is temporarily unavailable.');
+    throw new V2Error(response.status === 404 ? 404 : 503, response.status === 404 ? 'Checkout not found.' : 'Checkout is temporarily unavailable.');
   }
   return response.json();
 }
@@ -107,7 +166,7 @@ export const handleCheckout = endpoint('POST', async req => {
         'subscription_data[metadata][digivated_v2_checkout]': checkout.id,
       } : {}),
       expires_at: String(Math.floor(Date.parse(checkout.expires_at) / 1000)),
-      success_url: url + successPath + '?payment=success' + (offer.mode === 'instant_launch' ? '&launchId=' + offer.listing : ''),
+      success_url: url + successPath + '?payment=success&session_id={CHECKOUT_SESSION_ID}' + (offer.mode === 'instant_launch' ? '&launchId=' + offer.listing : ''),
       cancel_url: url + successPath + '?payment=canceled',
     },
   });
@@ -115,6 +174,25 @@ export const handleCheckout = endpoint('POST', async req => {
     throw new V2Error(409, 'This checkout has already finished. Refresh before trying again.');
   }
   return { url: session.url };
+});
+
+// Authenticated verification for the GA purchase event on the success
+// return. The browser supplies only the Stripe session id; Stripe and the
+// checkout record decide whether a purchase happened and for how much.
+export const handleCheckoutVerify = endpoint('POST', async req => {
+  const body = await inputBody(req);
+  const config = paymentConfig();
+  const user = await account(req);
+  if (!/^cs_(?:test|live)_[A-Za-z0-9]+$/.test(body.sessionId || '')) {
+    throw new V2Error(400, 'This checkout cannot be verified.');
+  }
+  const session = await stripe(config, '/checkout/sessions/' + encodeURIComponent(body.sessionId));
+  const checkoutId = session.metadata?.digivated_v2_checkout;
+  const checkout = UUID.test(checkoutId || '')
+    ? await rows(v2db().from('digivated_v2_checkout')
+        .select('id,user_id,kind,amount_cents').eq('id', checkoutId).maybeSingle())
+    : null;
+  return verifyPurchaseSession(session, user, checkout, config.live);
 });
 
 async function rawBody(req) {

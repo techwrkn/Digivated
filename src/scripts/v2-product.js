@@ -156,9 +156,10 @@ async function render() {
     get('[data-description]').hidden = !full || full === intro;
     get('[data-product-links]').replaceChildren(el('a', { class: 'wall-btn wall-primary', href: item.is_dofollow ? item.url : '/api/ref/' + item.slug,
       target: '_blank', rel: item.is_dofollow ? 'noopener' : 'nofollow noopener',
-      onclick: item.is_dofollow ? () => {
-        void fetch('/api/ref/' + item.slug, { redirect: 'manual', keepalive: true }).catch(() => {});
-      } : undefined,
+      onclick: () => {
+        window.digivatedTrack?.('project_site_visit', { placement: 'listing' });
+        if (item.is_dofollow) void fetch('/api/ref/' + item.slug, { redirect: 'manual', keepalive: true }).catch(() => {});
+      },
     }, 'Visit website ↗'), upvoteButton(item, { onChange: () => void refreshStats() }) || '');
     get('[data-product-links]').append(el('button',{type:'button',class:'wall-btn',onclick:()=>shareLaunch(item,item.owned)},'Share'));
     if (item.owned && location.hash==='#share') {
@@ -199,6 +200,7 @@ reviewForm.addEventListener('submit', event => {
   const fields = new FormData(reviewForm);
   void busy(reviewForm.querySelector('[type=submit]'), get('[data-review-message]'), async () => {
     await api('/api/reviews', { auth: true, body: { listing: item.id, rating: Number(fields.get('rating')), body: fields.get('body'), named: true } });
+    window.digivatedTrack?.('review_complete');
     reviewDraft.clear();
     reviewForm.reset();
     progress();
@@ -211,7 +213,9 @@ badgeForm.addEventListener('submit', event => {
   event.preventDefault();
   const notice = get('[data-badge-message]');
   void busy(badgeForm.querySelector('button'), notice, async () => {
+    const wasVerified = Boolean(item.badge_active);
     const result = await api('/api/badge/verify', { auth: true, body: { listing: item.id, url: badgeForm.elements.url.value } });
+    if (result.found && !wasVerified) window.digivatedTrack?.('badge_verified');
     if (result.found) await render();
     else notice.textContent = 'The Digivated link was not found on that page.';
   });
