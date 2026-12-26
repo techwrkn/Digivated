@@ -15,7 +15,7 @@ const pilots = [571,527,563,515,550].map((y,i) => {
 }).join('');
 const backdrop = svg(1200,630,`
   <rect width="1200" height="630" fill="#edf0f5"/>
-  <g transform="translate(534 50) scale(.316)">${rowBody(INK,'none')}</g>
+  <g transform="translate(556 50) scale(.316)">${rowBody()}</g>
   <rect x="556" y="398" width="464" height="72" rx="36" fill="${INK}"/>
   <path d="M604 448v-28m-13 13 13-13 13 13" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
   ${pilots}`);

@@ -85,8 +85,8 @@
 .guide-table a{color:var(--wall-accent);text-decoration:none}
 .guide-table a:hover{text-decoration:underline;text-underline-offset:.28em}
 
-/* Guide steps. Numbered lines, no bullets, ink numbers, tabular. */
-.read-text :is(ol,ul){margin:18px 0;padding:0;list-style:none;counter-reset:guide-step}
-.read-text :is(ol,ul)>li{counter-increment:guide-step;position:relative;max-width:64ch;padding:9px 0 9px 34px;border-top:1px solid var(--wall-hair);font-size:16.5px;line-height:1.55;color:var(--wall-ink-2)}
-.read-text :is(ol,ul)>li::before{content:counter(guide-step);position:absolute;left:0;font-weight:680;color:var(--wall-ink);font-variant-numeric:tabular-nums}
-.read-text :is(ol,ul)>li:last-child{border-bottom:1px solid var(--wall-hair)}
+/* Plain reading lists. Flight steps have their own spacing, counters and contrasting markers. */
+.read-text :is(ol,ul):where(:not(.flight)){margin:18px 0;padding:0;list-style:none;counter-reset:guide-step}
+.read-text :is(ol,ul):where(:not(.flight))>li{counter-increment:guide-step;position:relative;max-width:64ch;padding:9px 0 9px 34px;border-top:1px solid var(--wall-hair);font-size:16.5px;line-height:1.55;color:var(--wall-ink-2)}
+.read-text :is(ol,ul):where(:not(.flight))>li::before{content:counter(guide-step);position:absolute;left:0;font-weight:680;color:var(--wall-ink);font-variant-numeric:tabular-nums}
+.read-text :is(ol,ul):where(:not(.flight))>li:last-child{border-bottom:1px solid var(--wall-hair)}
