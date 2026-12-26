@@ -38,7 +38,7 @@
   }
   .has-loop:where(:not(:has(.wall-badges a:focus-visible))) .wall-badges {
     display: flex; flex-wrap: nowrap; min-width: max-content; justify-content: space-around;
-    padding-inline: 24px; animation: badge-loop 38s linear infinite;
+    column-gap: 48px; padding-inline: 24px; animation: badge-loop 38s linear infinite;
   }
   .featured-on:is(.is-paused,.is-away) .featured-window .wall-badges { animation-play-state: paused }
   @media(hover:hover) {
