@@ -3,3 +3,7 @@ https://www.figma.com/community/file/1166831539721848736
 Licensed under Creative Commons Attribution 4.0
 https://creativecommons.org/licenses/by/4.0/
 Displayed in Digivated's interface colors.
+
+AI service icons from LobeHub Icons 1.107.0, MIT
+https://github.com/lobehub/lobe-icons
+See /ai/LICENSE.txt

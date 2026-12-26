@@ -7,6 +7,7 @@ import { notificationPreferencesKey } from './notifications.mjs';
 import { DEFAULT_REPLY_TO, renderEmail, resendTags } from './email-layout.mjs';
 import { isEmailSuppressed } from './email-suppression.mjs';
 import { clearReminder, enableReminder, readReminder, remindersAvailable, unsubscribeReminder, validReminderUnsubscribe } from './return-reminders.mjs';
+import { rows, v2db, v2dbConfig } from './v2-store.mjs';
 import { projectDisplayLogo } from './project-display-logo.mjs';
 import { weeklyMembers as MEMBERS, weeklyPreference as preference, emailSubscriberId, isEmailSubscriber, weeklyOptOut, stopWeeklyEmail } from './weekly-subscriptions.mjs';
 
@@ -134,7 +135,7 @@ export function makeReturnEmailHandler(deps={}){return async(req,res)=>{
    const attempts=Number(await redis(['INCR',limit]));
    if(attempts===1)await redis(['EXPIRE',limit,86400]);
    if(attempts>8)return json(res,429,{error:'Too many signup attempts. Try again tomorrow.'});
-   if(await redis(['GET',preference(id)]))return json(res,200,pending);
+   if(await redis(['GET',preference(id)]) || await isEmailSuppressed(redis,email,secret))return json(res,200,pending);
    const cooldown=`digivated:weekly:signup-cooldown:${id}`;
    if(await redis(['SET',cooldown,'1','NX','EX',900])!=='OK')return json(res,200,pending);
    const result=await sendConfirmation(redis,{id,email},mailer,deps.fetcher||fetch,logger);
@@ -229,6 +230,36 @@ function digestContent(projects, unsubscribe, address, announce = false) {
  });
 }
 
+// Keep the same issue window and subscriber ledger when a deployment uses The Floor.
+// Only active, public launch fields may appear in an email.
+async function weeklyProjects(redis, since, issue, floorDb, env) {
+ if (floorDb || v2dbConfig(env)) {
+  const db = floorDb || v2db(env);
+  const listings = await rows(db.from('listings')
+   .select('slug,name,tagline,launched_at').eq('status', 'active')
+   .gt('launched_at', new Date(since).toISOString()).lte('launched_at', issue.toISOString())
+   .order('launched_at', { ascending: false }).order('slug').limit(3));
+  return listings.map(({ slug, name, tagline }) => ({
+   label: name, note: digestDescription(tagline),
+   href: new URL('/p/' + encodeURIComponent(slug), floorUrl).href,
+   art: { initials: name.trim().split(/\s+/, 2).map(word => Array.from(word)[0]).join('').toUpperCase() },
+  }));
+ }
+ return legacyWeeklyProjects(redis, since, issue);
+}
+
+async function legacyWeeklyProjects(redis, since, issue) {
+  const ids = await redis(['ZREVRANGE','digivated:public:submissions',0,199]);
+  const rows = ids.length ? await redis(['MGET',...ids.map(id => `digivated:submission:${id}`)]) : [];
+  return rows.flatMap((raw, index) => {
+   if (!raw) return [];
+   const project = JSON.parse(raw);
+   const published = Date.parse(project.publishedAt || project.reviewedAt);
+   return ['approved', 'featured'].includes(project.status) && published > since && published <= +issue
+    ? [{ id: ids[index], project, published }] : [];
+  }).sort((a,b) => b.published - a.published).slice(0,3).map(digestProject);
+}
+
 export function makeWeeklyDigestHandler(deps={}){return async(req,res)=>{
  const env=deps.env||process.env;
  if(req.method!=='GET'||!env.CRON_SECRET||!valid(req.headers.authorization,`Bearer ${env.CRON_SECRET}`))return json(res,401,{error:'Unauthorized.'});
@@ -251,15 +282,7 @@ export function makeWeeklyDigestHandler(deps={}){return async(req,res)=>{
    logger.info('weekly-digest result', { issue: issueDate, ...summary });
    return json(res, status, summary);
   };
-  const ids = await redis(['ZREVRANGE','digivated:public:submissions',0,199]);
-  const rows = ids.length ? await redis(['MGET',...ids.map(id => `digivated:submission:${id}`)]) : [];
-  const projects = rows.flatMap((raw, index) => {
-   if (!raw) return [];
-   const project = JSON.parse(raw);
-   const published = Date.parse(project.publishedAt || project.reviewedAt);
-   return ['approved', 'featured'].includes(project.status) && published > since && published <= +issue
-    ? [{ id: ids[index], project, published }] : [];
-  }).sort((a,b) => b.published - a.published).slice(0,3).map(digestProject);
+  const projects = await weeklyProjects(redis, since, issue, deps.floorDb, env);
   const announcementWeek = issueDate === announcementIssue;
   if (!projects.length && !announcementWeek) return finish(200, { sent: 0, reason: 'no new projects' });
   const candidates = await redis(['ZRANGEBYSCORE', MEMBERS, 0, +issue - 1, 'LIMIT', 0, projects.length ? 10 : 100]);

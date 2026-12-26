@@ -202,3 +202,46 @@ test('the November update reaches confirmed weekly readers with activity on, onc
  const nextWeek=makeWeeklyDigestHandler({...f.deps,now:()=>Date.parse('2026-11-22T15:01:00Z')});
  assert.equal((await f.invoke(nextWeek,'GET','/api/weekly-digest',undefined,{authorization:`Bearer ${env.CRON_SECRET}`})).body.sent,0);
 });
+
+test('confirmed newsletter uses current Floor launches, the Monday window, and public listing links', async () => {
+ const f=fixture();
+ const signup=makeReturnEmailHandler(f.deps);
+ const result=await f.invoke(signup,'POST','/api/return-emails?action=subscribe',{email},{'x-real-ip':'203.0.113.7'});
+ assert.equal(result.body.pending,true);
+ assert.equal(f.members.size,0);
+ const token=new URL(f.sent[0].text.match(/https:\/\/digivated\.com\/emails\?token=[a-f0-9]+/)[0]).searchParams.get('token');
+ assert.equal((await f.invoke(signup,'POST','/api/return-emails?action=confirm',{token})).status,200);
+ const calls=[];
+ const floorDb={
+  from(table){calls.push(['from',table]);return this;},
+  select(fields){calls.push(['select',fields]);return this;},
+  eq(...args){calls.push(['eq',...args]);return this;},
+  gt(...args){calls.push(['gt',...args]);return this;},
+  lte(...args){calls.push(['lte',...args]);return this;},
+  order(...args){calls.push(['order',...args]);return this;},
+  limit(n){calls.push(['limit',n]);return {data:[{name:'Indie & Co',slug:'indie-co',tagline:'Make things.'}]};},
+ };
+ const digest=makeWeeklyDigestHandler({...f.deps,floorDb,now:()=>Date.parse('2026-12-28T15:04:00Z')});
+ const send=()=>f.invoke(digest,'GET','/api/weekly-digest',undefined,{authorization:'Bearer '+env.CRON_SECRET});
+ assert.equal((await send()).body.sent,1);
+ assert.deepEqual(calls,[
+  ['from','listings'], ['select','slug,name,tagline,launched_at'], ['eq','status','active'],
+  ['gt','launched_at','2026-12-21T15:00:00.000Z'], ['lte','launched_at','2026-12-28T15:00:00.000Z'],
+  ['order','launched_at',{ascending:false}], ['order','slug'], ['limit',3],
+ ]);
+ assert.match(f.sent[1].html,/Indie &amp; Co/);
+ assert.match(f.sent[1].text,/https:\/\/digivated\.com\/p\/indie-co/);
+ assert.doesNotMatch(f.sent[1].text,/projects\/listing/);
+ assert.equal((await send()).body.sent,0);
+ assert.equal(f.sent.length,2);
+});
+
+test('suppressed addresses do not receive footer confirmations', async () => {
+ const {suppressionKey}=await import('../server/email-suppression.mjs');
+ const f=fixture();
+ f.entries.set(suppressionKey(email,env.SUBMISSIONS_REDIS_REST_TOKEN),'bounce');
+ const r=await f.invoke(makeReturnEmailHandler(f.deps),'POST','/api/return-emails?action=subscribe',{email},{'x-real-ip':'203.0.113.7'});
+ assert.equal(r.body.pending,true);
+ assert.equal(f.sent.length,0);
+ assert.equal(f.members.size,0);
+});

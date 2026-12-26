@@ -1,27 +1,62 @@
 ---
 import { footerSocial } from '../data/site-navigation.mjs';
+import { footerSections, summaryLinks } from '../data/footer.mjs';
 import { brandSvg } from '../lib/social-brands.mjs';
+import { contactEmailHref } from '../lib/contact.mjs';
 import Logo from './Logo.astro';
+import FeaturedOn from './FeaturedOn.astro';
 const year = new Date().getUTCFullYear();
 ---
 <footer class="wall-footer">
+  <FeaturedOn/>
   <div class="wall-footer-inner">
     <div class="wall-footer-brand">
-      <p>The indie leaderboard. Earn your place, or buy points at $0.10 each.</p>
-      <p class="wall-badges"><a href="https://swapfire.co/p/digivated?ref=badge" rel="sponsored noopener"><img src="https://swapfire.co/badge/digivated.svg" alt="Digivated on Swapfire" width="222" height="54" loading="lazy" decoding="async"/></a><a href="https://twelve.tools" target="_blank" rel="noopener noreferrer"><img src="https://twelve.tools/badge0-light.svg" alt="Featured on Twelve Tools" width="200" height="54" loading="lazy" decoding="async"></a><a href="https://fazier.com" target="_blank" rel="noopener noreferrer"><img src="https://fazier.com/api/v1/public/badges/launch_badges.svg?badge_type=launched&theme=light" alt="Launched on Fazier" width="103" height="44" loading="lazy" decoding="async"></a></p>
-      <nav class="wall-socials" aria-label="Digivated on social media">
-        {footerSocial.map(([brand, href, label]) => (
-          <a href={href} rel="me noopener noreferrer" target="_blank" aria-label={label} title={label} set:html={brandSvg(brand, 20)}/>
-        ))}
+      <a class="footer-logo" href="/" aria-label="Digivated home"><Logo width={146}/></a>
+      <p>Discover indie products and meet the makers behind them.</p>
+      <form action="/api/return-emails?action=subscribe" method="post" data-footer-digest aria-labelledby="weekly-title">
+        <h2 id="weekly-title">Get the newsletter</h2>
+        <p>Up to three new launches on Mondays. Unsubscribe anytime.</p>
+        <div class="weekly-fields">
+          <input aria-label="Newsletter email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required/>
+          <button type="submit">Subscribe</button>
+        </div>
+        <p role="status" data-footer-digest-status></p>
+      </form>
+      <nav class="footer-ai" aria-label="Summarize with AI">
+        <h2>Summarize with AI</h2>
+        <div>
+          {summaryLinks.map(({ name, icon, href }) => (
+            <a href={href} target="_blank" rel="noopener noreferrer" title={name} aria-label={`Summarize Digivated with ${name}`}>
+              <img src={`/ai/${icon}.svg`} width="22" height="22" loading="lazy" alt=""/>
+            </a>
+          ))}
+        </div>
       </nav>
-      <p class="wall-live" data-wall-live hidden><span class="wall-live-dot" aria-hidden="true"></span><span><b data-site-online>0</b> active now</span><span><b data-site-visits>0</b> site visits</span></p>
     </div>
     <nav class="wall-footer-links" aria-label="Footer">
-      <div><b>Compete</b><a href="/">The Floor</a><a href="/directory">Product directory</a><a href="/daily">Daily Archive</a><a href="/submit">Submit a product</a><a href="/pricing">Pricing</a><a href="/badges">Embed badge</a></div>
-      <div><b>Community</b><a href="/community">Feed</a><a href="/community?view=makers">Makers</a><a href="/news">News</a><a href="/tools">Free Tools</a></div>
-      <div><b>Digivated</b><a href="/how-to-launch">Launch guide</a><a href="/product-hunt-alternatives">Product Hunt alternatives</a><a href="/where-to-launch-an-indie-product">Where to launch</a><a href="/about">About</a><a href="/faq">FAQ</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
+      {footerSections.map(([title, links]) => (
+        <div>
+          <h2>{title}</h2>
+          {links.map(([label, href]) => <a href={href}>{label}</a>)}
+        </div>
+      ))}
     </nav>
   </div>
-  <a class="wall-signoff" href="/" aria-label="Digivated home"><Logo kind="word" width={949}/></a>
-  <p class="wall-footer-legal">© {year} Digivated. Ties go to the earlier listing.</p>
+  <div class="footer-base">
+    <div class="wall-footer-meta">
+      <p>© {year} Digivated</p>
+      <p class="wall-live" data-wall-live hidden><span class="wall-live-dot" aria-hidden="true"></span><span><b data-site-online>0</b> active now</span><span><b data-site-visits>0</b> site visits</span></p>
+    </div>
+    <nav class="footer-info" aria-label="About Digivated">
+      <a href="/about">About</a><a href="/faq">FAQ</a><a href="/ranking-integrity">Ranking rules</a>
+      <a href="/privacy">Privacy</a><a href="/terms">Terms</a>
+      <a href="/privacy#privacy-analytics" data-cookie-settings>Cookie settings</a><a href={contactEmailHref}>Support</a>
+    </nav>
+    <nav class="wall-socials" aria-label="Digivated on social media">
+      {footerSocial.map(([brand, href, label]) => (
+        <a href={href} rel="me noopener noreferrer" target="_blank" aria-label={label} title={label} set:html={brandSvg(brand, 19)}/>
+      ))}
+    </nav>
+  </div>
 </footer>
+<script>import '../scripts/weekly-signup.ts';</script>

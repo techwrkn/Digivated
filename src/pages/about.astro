@@ -4,7 +4,7 @@ import Reading from '../components/Reading.astro';
 import { contactEmail, contactEmailHref } from '../lib/contact.mjs';
 const about = (subject: string) => `${contactEmailHref}?subject=${encodeURIComponent(subject)}`;
 ---
-<Platform title="About Digivated and The Floor leaderboard" description="Digivated is a startup launch leaderboard and product directory. The Floor ranks indie apps, AI tools and side projects in public, with a free daily queue and $1 Instant Launch.">
+<Platform title="About Digivated and The Floor leaderboard" description="Digivated is a startup launch leaderboard and product directory. The Floor ranks indie apps, AI tools and side projects launched for free or $1.">
   <Reading title="About Digivated" titleId="about-title" class="is-about" help={false} sections={[['about-what', 'What it is'], ['about-why', 'Why it exists'], ['about-how', 'How The Floor works'], ['editorial-policy', 'Editorial policy'], ['about-contact', 'Work with us']]}>
     <Fragment slot="lede">Digivated is a startup launch leaderboard and product directory. It runs The Floor, an open leaderboard for indie apps, AI tools and side projects. Every place is earned or paid for in the open, at $0.10 a point.</Fragment>
     <dl slot="top" data-loading class="read-facts" data-about-totals aria-label="The Floor at a glance">

@@ -1,0 +1,40 @@
+<section class="featured-on" aria-labelledby="featured-heading">
+  <div class="featured-heading">
+    <h2 id="featured-heading">Also featured on</h2>
+    <button type="button" aria-label="Pause badges" data-badge-pause hidden>
+      <svg viewBox="0 0 16 16" height="14" width="14" aria-hidden="true" fill="currentColor">
+        <path d="M4 2h3v12H4zm5 0h3v12H9z"/>
+        <path d="M4 2v12l10-6z"/>
+      </svg>
+    </button>
+  </div>
+  <div class="featured-window">
+    <div class="wall-badges">
+      <a href="https://swapfire.co/p/digivated?ref=badge" rel="sponsored noopener"><img src="https://swapfire.co/badge/digivated.svg" alt="Digivated on Swapfire" width="210" height="40" loading="lazy" decoding="async"/></a>
+      <a href="https://twelve.tools" target="_blank" rel="noopener noreferrer"><img src="https://twelve.tools/badge0-light.svg" alt="Featured on Twelve Tools" width="148" height="40" loading="lazy" decoding="async"/></a>
+      <a href="https://softwareindex.org/software/digivated" target="_blank" rel="noopener noreferrer"><img src="https://softwareindex.org/badges/digivated/listed-seal-dark.svg" alt="Listed on Software Index" width="64" height="64" loading="lazy" decoding="async"/></a>
+      <a href="https://fazier.com" target="_blank" rel="noopener noreferrer"><img src="https://fazier.com/api/v1/public/badges/launch_badges.svg?badge_type=launched&theme=light" alt="Launched on Fazier" width="94" height="40" loading="lazy" decoding="async"/></a>
+      <a href="https://launchai.tools" target="_blank" rel="noopener noreferrer" data-launchai-badge="featured" aria-label="Featured on LaunchAI"><img src="/media/launchai-rocket-mark.webp" alt="" width="23" height="23" loading="lazy" decoding="async"/>LaunchAI</a>
+    </div>
+  </div>
+</section>
+<script>
+  const section = document.querySelector<HTMLElement>('.featured-on');
+  const track = section?.querySelector<HTMLElement>('.wall-badges');
+  const pause = section?.querySelector<HTMLButtonElement>('[data-badge-pause]');
+  if (section && track && pause) {
+    const copy = track.cloneNode(true) as HTMLElement;
+    copy.setAttribute('aria-hidden', 'true');
+    copy.querySelectorAll('a').forEach(link => { link.tabIndex = -1; });
+    track.after(copy);
+    section.classList.add('has-loop');
+    pause.hidden = false;
+    pause.addEventListener('click', () => {
+      const paused = section.classList.toggle('is-paused');
+      pause.setAttribute('aria-label', paused ? 'Resume badges' : 'Pause badges');
+    });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => section.classList.toggle('is-away', !entry.isIntersecting)).observe(section);
+    }
+  }
+</script>
