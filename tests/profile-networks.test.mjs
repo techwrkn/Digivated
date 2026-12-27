@@ -18,7 +18,7 @@ test('extra profiles cannot leak credentials, bypass hidden LinkedIn, or spoof h
   assert.deepEqual(publicExtras({socialLinks:[value]}).socialLinks,[]);
  }
  assert.ok(profileExtras({socialLinks:['x.com/ada','https://x.com/ada']}).error);
- assert.ok(profileExtras({socialLinks:Array.from({length:7},(_,i)=>'x.com/a'+i)}).error);
+ assert.ok(profileExtras({socialLinks:Array.from({length:14},(_,i)=>'x.com/a'+i)}).error);
 });
 test('omission differs from explicitly clearing links for older clients',()=>{
  assert.equal(Object.hasOwn(profileExtras({}).fields,'socialLinks'),false);

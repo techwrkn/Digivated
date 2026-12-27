@@ -29,3 +29,15 @@ Then in Supabase (the Digivated project): Authentication → Sign In / Providers
 Supabase links a sign-in to the existing account with the same verified email, so members keep their products. The server accepts one of these sessions only when that provider says the email is verified and it matches the account. See `verifiedAccount` in `server/project-account.mjs` and its tests in `tests/project-account.test.mjs`.
 
 New accounts continue to `/welcome`. If the provider gave a name, username or picture, the profile step is filled in with them, ready to change. Pictures are read by our server, and only from those providers' own image hosts.
+
+## Linking socials to a profile
+
+"Your socials" on the dashboard and the edit window uses the same GitHub, X and Discord apps to put someone's account on their creator profile in one tap. It does not add a way to sign in.
+
+It needs **Allow manual linking** switched on in Supabase, in Authentication → Sign In / Providers. While it is off, those three tiles ask for a name instead, like the others.
+
+1. The tile opens the network, which returns to `/connect`.
+2. `/connect` takes what came back out of the address before any other script runs, and closes the extra session Supabase opens.
+3. `server/creator-connect.mjs` reads the public name from the account's own Supabase identity, saves the link, then removes that identity unless it has the account's own verified email.
+
+The networks this works for are `ONE_TAP` in `src/lib/profile-networks.mjs`. LinkedIn is not one of them because its sign-in does not share the profile address.

@@ -115,6 +115,8 @@
 .creator-profile-links a[hidden]{display:none}
 .creator-profile-links a:hover [data-link-label]{color:var(--wall-accent)}
 .creator-profile-links [data-link-label]{min-width:0;overflow-wrap:anywhere;transition:color .2s}
+.creator-links-add{grid-column:2;justify-self:start}.creator-profile-links:not(:has(a:not([hidden]))){display:none}
+.link-tick{display:grid;flex:none;margin-left:-2px}.link-tick .tick-shape{fill:var(--wall-accent)}.link-tick .tick-mark{fill:none;stroke:var(--wall-on-accent);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .creator-link-icon{display:grid;flex:none;color:var(--wall-muted)}.creator-link-icon svg{width:17px;height:17px}
 .creator-stats{display:block;margin:0;padding:0}
 .creator-stats>div{display:flex;flex-direction:row-reverse;align-items:baseline;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--wall-hair)}

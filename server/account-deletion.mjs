@@ -227,7 +227,7 @@ export async function eraseMedia(storage, id) {
 async function clearPersonalData(redis, account, secret) {
   const id = account.id;
   // Maker profile and photo.
-  await redis(['DEL', `digivated:creator:profile:${id}`, `digivated:creator:logo:${id}`, `digivated:creator:role:${id}`]);
+  await redis(['DEL', `digivated:creator:profile:${id}`, `digivated:creator:logo:${id}`, `digivated:creator:role:${id}`, `digivated:creator:connected:${id}`]);
   await redis(['ZREM', 'digivated:creator:public', id]);
   // Follows, both directions.
   const following = await redis(['SMEMBERS', `digivated:creator:following:${id}`]);

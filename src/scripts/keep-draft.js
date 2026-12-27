@@ -41,6 +41,8 @@ export function keepDraft(form, key, { extra = () => ({}), onKept = () => {}, sk
       }
       return draft.extra || {};
     },
+    /** Brings a kept draft up to date after a change that saved itself. Without one, nothing is kept. */
+    touch() { let kept = null; try { kept = localStorage.getItem(key); } catch { /* Storage can be unavailable. */ } if (kept || timer) save(); },
     /** Saved for real: forget the draft. */
     clear() { clearTimeout(timer); timer = 0; drop(); },
     /** Nothing typed after this is kept until resume(). */

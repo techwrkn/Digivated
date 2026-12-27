@@ -16,17 +16,12 @@
 .wall-editorial .maker-role-option input:checked+span{border:0;background:none;box-shadow:none}.wall-editorial .maker-role-option input:checked+span::before{transform:none}
 .wall-editorial .maker-role-option strong{font-size:16px}.wall-editorial .maker-role-option small{font-size:14px}.wall-editorial .maker-role-option:not(:hover) input:not(:checked)+span strong{color:var(--wall-muted)}
 
-/* Skills and links in the profile form */
+/* Skills in the profile form */
 .wall-editorial .pe-title small{padding:0;background:none;font-size:14px;font-weight:500}
 .wall-editorial .pe-tags{gap:2px 18px}
 .wall-editorial .pe-tools .pe-action{min-height:36px;padding:0;border:0;border-radius:0;background:none;color:var(--wall-ink);font-size:15px;font-weight:600;letter-spacing:-.01em;text-decoration:none;transition:color .2s}
 .wall-editorial .pe-tools .pe-suggestions .pe-action{color:var(--wall-muted);font-weight:540}.wall-editorial .pe-tools .pe-action:hover{color:var(--wall-accent)}
 .wall-editorial .pe-tools .pe-line{gap:18px}.wall-editorial .pe-tools .pe-line .pe-action{padding:0 4px;color:var(--wall-accent);font-weight:640}
-.wall-editorial .pe-networks .pe-tags{gap:4px}.wall-editorial .pe-networks .pe-tags .pe-action{position:relative;min-height:44px;color:var(--wall-muted)}
-.wall-editorial .pe-networks .pe-tags .pe-action::after{content:'';position:absolute;inset:auto 22% 2px;height:2px;border-radius:2px;background:var(--wall-flame);transform:scaleX(0);transition:transform .3s var(--ease)}
-.wall-editorial .pe-networks .pe-tags .pe-action:is(:hover,[aria-pressed=true]){color:var(--wall-ink)}.wall-editorial .pe-networks .pe-tags .pe-action[aria-pressed=true]::after{transform:none}
-.wall-editorial .pe-icon svg{width:19px;height:19px}
-.wall-editorial .pe-list{gap:0}.wall-editorial .pe-item{gap:12px;padding:10px 0;border:0;border-bottom:1px solid var(--wall-hair);border-radius:0}.wall-editorial .pe-address{font-size:15px}
 
 @media(max-width:760px){
   .wall-editorial .maker-navigation-sections{display:flex;flex:1 1 100%;justify-content:space-between;gap:0 16px;overflow:auto hidden;border-bottom:1px solid var(--wall-hair)}

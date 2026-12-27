@@ -165,6 +165,7 @@ for (const width of [390, 1280]) test(`your own profile has Edit profile, saves 
  const posts: any[] = [];
  await page.route('**/api/creator-profile*', route => {
   const url = new URL(route.request().url());
+  if (url.searchParams.get('action') === 'social') { saved.socialLinks = ['https://instagram.com/' + route.request().postDataJSON().value.split('/').at(-1)]; return route.fulfill({ json: { profile: { social: saved.social, github: saved.github, linkedin: saved.linkedin, socialLinks: saved.socialLinks }, connected: {} } }); }
   if (route.request().method() === 'POST') { const body = route.request().postDataJSON(); posts.push(body); saved = { ...saved, ...body, skills: String(body.skills).split(',').map(s => s.trim()).filter(Boolean) }; return route.fulfill({ json: { profile: saved, id: person.id } }); }
   if (url.searchParams.get('action') === 'posts') return route.fulfill({ json: { posts: [], next: null } });
   if (url.searchParams.get('action') === 'avatar') return route.fulfill({ status: 204, body: '' });
@@ -178,11 +179,16 @@ for (const width of [390, 1280]) test(`your own profile has Edit profile, saves 
  await expect(dialog).toBeVisible();
  await expect(dialog.getByLabel('Name')).toHaveValue(person.name);
  await expect(dialog.getByLabel('Headline')).toHaveValue('Old headline');
- await dialog.getByLabel('Additional social links').fill('instagram.com/ada');
- await dialog.getByLabel('Additional social links').press('Enter');
- await dialog.getByRole('button',{name:'Edit',exact:true}).click();
- await dialog.getByLabel('Additional social links').fill('@adastudio');
- await dialog.getByRole('button',{name:'Update'}).click();
+ // A link saves itself, and the page behind shows it before anything else is saved.
+ await dialog.getByRole('button',{name:'Instagram'}).click();
+ await dialog.getByLabel('Your Instagram').fill('instagram.com/ada');
+ await dialog.getByLabel('Your Instagram').press('Enter');
+ await expect(page.locator('[data-network=instagram]')).toHaveAttribute('href','https://instagram.com/ada');
+ await dialog.getByRole('button',{name:'Instagram @ada'}).click();
+ await dialog.getByRole('button',{name:'Change',exact:true}).click();
+ await dialog.getByLabel('Your Instagram').fill('@adastudio');
+ await dialog.getByLabel('Your Instagram').press('Enter');
+ await expect(page.locator('[data-network=instagram]')).toHaveAttribute('href','https://instagram.com/adastudio');
  await dialog.getByLabel('Headline').fill('Indie maker');
  await dialog.getByLabel('Website').fill('adamaker.dev');
  await dialog.getByLabel('Contact email').fill('ada@adamaker.dev');
@@ -248,8 +254,9 @@ for(const width of [320,390,1280]) test(`profile tools fit and save skills and n
  const profile={...person,hasLogo:true,skills:['Design'],openTo:['feedback'],social:'https://x.com/ada',socialLinks:['https://threads.net/@ada']};
  let body;
  await page.route('**/api/creator-profile*',route=>{
-  if(route.request().method()==='POST')body=route.request().postDataJSON();
-  return route.fulfill({json:{profile,id:person.id,role:'maker',projects:[],ownProfile:true,posts:[]}});
+  const social=route.request().url().includes('action=social');
+  if(route.request().method()==='POST'&&!social)body=route.request().postDataJSON();
+  return route.fulfill({json:social?{profile:null,connected:{}}:{profile,id:person.id,role:'maker',projects:[],ownProfile:true,posts:[]}});
  });
  await page.goto(base+'/dashboard?tab=profile');
  const form=page.locator('#creator-profile-form');
@@ -259,14 +266,18 @@ for(const width of [320,390,1280]) test(`profile tools fit and save skills and n
  await form.getByLabel('Add a skill').fill('Research, Research');
  await form.getByLabel('Add a skill').press('Enter');
  await form.getByLabel('Collaborators').check();
- await form.getByRole('button',{name:'Instagram',exact:true}).click();
- const links=form.getByLabel('Additional social links');
- await links.fill('@ada');
- await links.press('Enter');
- await links.fill('youtube.com/@ada https://producthunt.com/@ada');
- await links.press('Enter');
- await expect(form.locator('.pe-item')).toHaveCount(4);
- await form.getByRole('button',{name:'Remove Threads link'}).click();
+ const add=async(name,value)=>{
+  await form.getByRole('button',{name}).click();
+  await form.getByLabel('Your '+name).fill(value);
+  await form.getByLabel('Your '+name).press('Enter');
+  await expect(form.getByRole('button',{name:name+' @ada'})).toBeVisible();
+ };
+ await add('Instagram','@ada');
+ await add('YouTube','youtube.com/@ada');
+ await add('Product Hunt','https://producthunt.com/@ada?ref=me');
+ await form.getByRole('button',{name:'Threads'}).click();
+ await form.getByRole('button',{name:'Remove',exact:true}).click();
+ await expect(form.locator('.social.is-linked')).toHaveCount(4);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
  await form.screenshot({path:test.info().outputPath('profile-'+width+'.png')});
  await form.getByRole('button',{name:'Save profile'}).click();

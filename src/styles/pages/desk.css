@@ -256,6 +256,7 @@ p.desk-empty:not([hidden]){display:block}.desk-empty a:not(.button){color:var(--
 .desk-card-role{font-weight:620;color:var(--wall-accent)}.desk-card p{margin-top:8px;color:var(--wall-muted)}.desk-card :is(span,p):empty{display:none}
 .desk-card .desk-card-sky{display:block}.desk-card-place{margin-top:6px;font-size:14px;color:var(--wall-muted)}
 .desk-card-skills{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:8px;font-size:14px;font-weight:600;color:var(--wall-ink)}.desk-card-skills:empty{display:none}
+.desk-card-links{display:flex;flex-wrap:wrap;gap:10px 15px;margin-top:12px;color:var(--wall-ink-2)}.desk-card-links:empty{display:none}.desk-card-links svg{display:block}
 .desk .profile-meter{margin:0;padding-top:16px;border-top:1px solid var(--wall-hair)}
 
 /* Settings: one list in one card. What it is on the left, what you can do on the right. */

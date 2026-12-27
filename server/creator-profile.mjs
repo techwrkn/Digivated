@@ -2,7 +2,8 @@ import { readPublicImage } from './project-site.mjs';
 import { REASON_IDS } from '../src/lib/reasons.mjs';
 import { brandFor } from '../src/lib/social-brands.mjs';
 import { needsSetup } from '../src/lib/starter-profile.mjs';
-import {profileLink} from '../src/lib/profile-networks.mjs';
+import {MAX_LINKS,profileLink} from '../src/lib/profile-networks.mjs';
+import {connectSocial,readConnected,setSocial,shownConnected,withConnected} from './creator-connect.mjs';
 import {isPublicProfile} from './profile-visibility.mjs';
 import {loadCreatorSlugMap} from './slug-index.mjs';
 import {creatorPath} from '../src/lib/public-slug.mjs';
@@ -48,7 +49,7 @@ export function profileExtras(body){
   fields[field]=href;
  }
  if(Object.hasOwn(body||{},'socialLinks')){
-  if(!Array.isArray(body.socialLinks)||body.socialLinks.length>6)return {error:'Add up to six additional social links.'};
+  if(!Array.isArray(body.socialLinks)||body.socialLinks.length>MAX_LINKS)return {error:'Your profile has too many links. Remove one first.'};
   fields.socialLinks=body.socialLinks.map(value=>profileLink(value));
   if(fields.socialLinks.includes('')||new Set(fields.socialLinks).size!==fields.socialLinks.length)return {error:'Check your additional links for duplicates or unsupported addresses.'};
  }
@@ -56,7 +57,7 @@ export function profileExtras(body){
 }
 function safeLink(value){try{const url=new URL(value);return ['https:','http:'].includes(url.protocol)&&!url.username&&!url.password?url.href:'';}catch{return '';}}
 export function publicExtras(profile){
- return {...(Array.isArray(profile?.socialLinks)?{socialLinks:profile.socialLinks.slice(0,6).map(value=>profileLink(value)).filter(Boolean)}:{}),headline:String(profile?.headline||''),location:String(profile?.location||''),building:String(profile?.building||''),skills:Array.isArray(profile?.skills)?profile.skills.slice(0,8):[],openTo:Array.isArray(profile?.openTo)?profile.openTo.filter(v=>OPEN_TO.includes(v)):[],github:String(profile?.github||''),linkedin:String(profile?.linkedin||''),email:String(profile?.email||'')};
+ return {...(Array.isArray(profile?.socialLinks)?{socialLinks:profile.socialLinks.slice(0,MAX_LINKS).map(value=>profileLink(value)).filter(Boolean)}:{}),headline:String(profile?.headline||''),location:String(profile?.location||''),building:String(profile?.building||''),skills:Array.isArray(profile?.skills)?profile.skills.slice(0,8):[],openTo:Array.isArray(profile?.openTo)?profile.openTo.filter(v=>OPEN_TO.includes(v)):[],github:String(profile?.github||''),linkedin:String(profile?.linkedin||''),email:String(profile?.email||'')};
 }
 
 // What Community shows about someone: what they want and which ways to write to them exist.
@@ -242,7 +243,8 @@ export function makeCreatorProfileHandler(deps={}){
     const role=(await readRoles(redis,[id])).get(id)||'maker';
     const display=creatorDisplayDetails(id,profile,projects);
     const badges=await earnedMakerBadges(redis,id,projects);
-    return send(200,{profile:{...(reputation ? { reputation } : {}),name:profile.name,handle:String(profile.handle||''),bio:display.bio,website:display.website,social:display.social||'',...publicExtras(display),role,...(profile.guest?{claimable:true}:{}),joinedAt:profile.createdAt||profile.updatedAt||'',logoUrl:display.logoUrl,id},projects,followers,followingCount,following,ownProfile:viewer?.id===id,badges});
+    const connected=shownConnected(await readConnected(redis,id),{...display,socialLinks:profile.socialLinks});
+    return send(200,{profile:{...(reputation ? { reputation } : {}),...(Object.keys(connected).length?{connected}:{}),name:profile.name,handle:String(profile.handle||''),bio:display.bio,website:display.website,social:display.social||'',...publicExtras(display),role,...(profile.guest?{claimable:true}:{}),joinedAt:profile.createdAt||profile.updatedAt||'',logoUrl:display.logoUrl,id},projects,followers,followingCount,following,ownProfile:viewer?.id===id,badges});
    }
    if(!['GET','POST'].includes(req.method))return send(405,{error:'Method not allowed.'});
    const account=await(deps.verifyAccount||verifiedAccount)(req,env,deps.fetcher||fetch);if(!account)return send(401,{error:'Sign in to manage your profile.'});
@@ -271,7 +273,7 @@ export function makeCreatorProfileHandler(deps={}){
      const launched=(await makersOfLaunches(redis).catch(()=>[])).some(({maker})=>maker===account.id);
      if(launched){await redis(['SET',roleKey(account.id),'maker','NX']).catch(()=>null);chosenRole=await redis(['GET',roleKey(account.id)]).catch(()=>'maker')||'maker';}
     }
-    return send(200,{profile:raw?JSON.parse(raw):{name:'',bio:'',website:'',social:'',public:true},id:account.id,role:ROLES.includes(chosenRole)?chosenRole:null,followers:Number(await redis(['SCARD',`digivated:creator:followers:${account.id}`]))||0,following:Number(await redis(['SCARD',`digivated:creator:following:${account.id}`]))||0,followingIds:await redis(['SMEMBERS',`digivated:creator:following:${account.id}`])});
+    return send(200,{profile:raw?JSON.parse(raw):{name:'',bio:'',website:'',social:'',public:true},id:account.id,role:ROLES.includes(chosenRole)?chosenRole:null,connected:await readConnected(redis,account.id),followers:Number(await redis(['SCARD',`digivated:creator:followers:${account.id}`]))||0,following:Number(await redis(['SCARD',`digivated:creator:following:${account.id}`]))||0,followingIds:await redis(['SMEMBERS',`digivated:creator:following:${account.id}`])});
    }
    if(req.headers.origin!=='https://digivated.com'||req.headers['sec-fetch-site']==='cross-site'||!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return send(403,{error:'Open your account on Digivated.'});
    const body=typeof req.body==='string'?JSON.parse(req.body):req.body;
@@ -334,6 +336,8 @@ export function makeCreatorProfileHandler(deps={}){
     await redis(['SET',logoKey(account.id),body.image]);await redis(['SET',key(account.id),JSON.stringify(profile)]);
     return send(200,{logoUrl:`/api/creator-profile?logo=${account.id}`});
    }
+   if(url.searchParams.get('action')==='connect'){const done=await connectSocial({redis,account,body,authorization:req.headers.authorization,env,fetcher:deps.fetcher||fetch});return send(done.code,done.body);}
+   if(url.searchParams.get('action')==='social'){const done=await setSocial({redis,account,body});return send(done.code,done.body);}
    if(url.searchParams.get('action')==='role'){
     const role=String(body?.role||'');if(!ROLES.includes(role))return send(400,{error:'Choose Maker or Browser.'});
     await redis(['SET',roleKey(account.id),role]);
@@ -351,6 +355,7 @@ export function makeCreatorProfileHandler(deps={}){
     const wanted=normalizeHandle(body?.handle),problem=accountHandleProblem(wanted,account);
     if(problem)return send(400,{error:problem});
     const previous=await redis(['GET',key(account.id)]);let before={};try{before=previous?JSON.parse(previous):{};}catch{}
+    if(!before.name)before=withConnected(before,await readConnected(redis,account.id));
     const photo=photoFrom(body,before);if(photo.error)return send(400,{error:photo.error});
     const bio=String(body?.bio||'').trim(),site=String(body?.website||'').trim();
     if(bio.length>240||site.length>300||site&&!safeUrl(site))return send(400,{error:'Check your bio and link.'});
