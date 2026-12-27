@@ -13,13 +13,18 @@ test('badge strip moves, pauses and exposes one set of links to the keyboard', a
   const strip = page.locator('.featured-on');
   const track = strip.locator('.wall-badges').first();
   await strip.scrollIntoViewIfNeeded();
-  await expect(strip.getByRole('link')).toHaveCount(3);
-  expect(await track.locator('a').evaluateAll(links => links.map(link => (link as HTMLAnchorElement).hostname))).toEqual([
-    'launchnest.io', 'twelve.tools', 'fazier.com',
+  await expect(strip.getByRole('link')).toHaveCount(6);
+  expect(await track.locator('a').evaluateAll(links => links.map(link => (link as HTMLAnchorElement).href))).toEqual([
+    'https://launchnest.io/p/digivated',
+    'https://twelve.tools/digivated',
+    'https://fazier.com/launches/digivated',
+    'https://turbo0.com/item/digivated',
+    'https://www.showmysites.com/techwrk/digivated/',
+    'https://sumodir.com/',
   ]);
-  const nest = strip.getByRole('link', { name: 'Digivated on LaunchNest' });
-  await expect(nest).toHaveAttribute('href', 'https://launchnest.io/p/digivated');
-  await expect(nest.locator('img')).toHaveAttribute('src', 'https://launchnest.io/badge/digivated.svg?variant=featured');
+  for (const rel of await track.locator('a').evaluateAll(links => links.map(link => (link as HTMLAnchorElement).rel))) {
+    expect(rel).not.toMatch(/nofollow|sponsored|ugc/);
+  }
   await expect(track).toHaveCSS('animation-play-state', 'running');
   const x = () => track.evaluate(el => el.getBoundingClientRect().x);
   const start = await x();
