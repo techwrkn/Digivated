@@ -4,7 +4,11 @@ import { footerSections } from '../data/footer.mjs';
 import { brandSvg } from '../lib/social-brands.mjs';
 import { contactEmailHref } from '../lib/contact.mjs';
 import Logo from './Logo.astro';
+import { aiSummaryLinks, aiSummaryPageType } from '../lib/ai-summary.mjs';
 import FeaturedOn from './FeaturedOn.astro';
+const { path = '/', title = 'Digivated', canonicalUrl = 'https://digivated.com/', showAiSummary = true } = Astro.props;
+const summaryLinks = showAiSummary ? aiSummaryLinks({ path, title, canonicalUrl }) : [];
+const summaryPageType = aiSummaryPageType(path);
 const year = new Date().getUTCFullYear();
 ---
 <footer class="wall-footer">
@@ -22,6 +26,27 @@ const year = new Date().getUTCFullYear();
         </div>
         <p role="status" data-footer-digest-status></p>
       </form>
+      {summaryLinks.length > 0 && (
+        <nav class="footer-ai" aria-label="Summarize with AI">
+          <h2>Summarize with AI</h2>
+          <div>
+            {summaryLinks.map(link => (
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={link.name}
+                aria-label={`Summarize this page with ${link.name}`}
+                data-ai-summary
+                data-ai-service={link.id}
+                data-ai-page-type={summaryPageType}
+              >
+                <img src={`/ai/${link.icon}.svg`} width="22" height="22" loading="lazy" decoding="async" alt=""/>
+              </a>
+            ))}
+          </div>
+        </nav>
+      )}
     </div>
     <nav class="wall-footer-links" aria-label="Footer">
       {footerSections.map(([title, links]) => (

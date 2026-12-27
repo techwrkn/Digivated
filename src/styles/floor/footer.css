@@ -117,24 +117,4 @@
   .wall-badges { gap: 18px 36px }
 }
 
-/* Summarize with AI: one labelled section above the footer, never icon-only. */
-.ai-summary { width:min(100% - 2 * var(--gutter,20px),1120px); margin: clamp(36px,6vw,72px) auto 0; padding: clamp(22px,4vw,36px); display:grid; grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr); gap:clamp(22px,4vw,48px); background:var(--wall-bg); border:1px solid var(--wall-line); border-radius:18px; color:var(--wall-ink); font-family:var(--wall-sans); box-sizing:border-box }
-.ai-summary h2 { margin:0 0 10px; font-size:clamp(20px,2.4vw,28px); line-height:1.15; letter-spacing:-.035em }
-.ai-summary p { margin:0; color:var(--wall-ink-2); line-height:1.6 }
-.ai-summary-answer { font-size:16px }
-.ai-summary-note { margin-top:10px!important; font-size:13px }
-.ai-summary-internal { display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:16px }
-.ai-summary-internal a { color:var(--wall-ink); text-decoration:underline; text-underline-offset:3px; font-weight:600; font-size:14px }
-.ai-summary-links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; align-content:start }
-.ai-summary-links a { min-height:58px; display:flex; align-items:center; gap:11px; padding:10px 13px; border:1px solid var(--wall-line); border-radius:12px; color:var(--wall-ink); text-decoration:none; background:var(--wall-card,#fff); box-sizing:border-box }
-.ai-summary-links a:hover { border-color:var(--wall-accent); color:var(--wall-accent) }
-.ai-summary-links img { flex:none }
-.ai-summary-links span { display:grid; gap:1px; min-width:0 }
-.ai-summary-links strong { font-size:14px; line-height:1.25 }
-.ai-summary-links small { color:var(--wall-muted); font-size:11.5px; line-height:1.3 }
-.ai-summary-status { grid-column:1/-1; min-height:1.4em; font-size:13px }
-.ai-summary-status:empty { display:none }
-.ai-summary :focus-visible { outline:2px solid var(--wall-accent); outline-offset:3px }
-@media (max-width:780px) { .ai-summary { grid-template-columns:1fr; margin-top:36px } .ai-summary-links a { min-height:60px } }
-@media (max-width:430px) { .ai-summary-links { grid-template-columns:1fr } .ai-summary { padding:20px } }
-@media (prefers-reduced-motion:reduce) { .ai-summary-links a { transition:none } }
+@media (prefers-reduced-motion: reduce) { .footer-ai a:hover { transform: none } }

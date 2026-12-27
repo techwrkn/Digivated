@@ -102,7 +102,7 @@ export function renderLlmsTxt() {
     `Badge prompt for Lovable, Bolt, Cursor, Codex or Claude Code: ${badgeAssistantPrompt}`,
     '',
     '## Summarize with AI',
-    'Public pages include labelled ChatGPT, Claude, Perplexity and Gemini options. Prompts cite the canonical page, ask for current costs and limits, and separate facts from unknowns. Gemini copies the prompt because it does not read prompts from links.',
+    'Public pages include clean footer icons for ChatGPT, Perplexity, Claude, Grok and Google AI Mode. Each prompt is specific to the page, cites its canonical URL, asks for current costs and limits, and separates facts from unknowns.',
     '',
     '## More detail',
     '',
