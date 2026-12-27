@@ -25,7 +25,40 @@ if (has(reason, params.get('for'))) reason.value = params.get('for');
 
 const words = () => query.toLowerCase().split(/\s+/).filter(Boolean);
 const matches = text => { const hay = text.toLowerCase(); return words().every(word => hay.includes(word)); };
+const filters = get('hub-filter'), choices = document.getElementById('hub-options');
+const activeSelect = () => view === 'makers' ? reason : topic;
+function toggleFilters(open) {
+  choices.hidden = !open;
+  filters.setAttribute('aria-expanded', String(open));
+}
+function chooseFilter(index) {
+  const select = activeSelect();
+  select.selectedIndex = index;
+  toggleFilters(false);
+  filters.focus({ preventScroll: true });
+  select.dispatchEvent(new Event('change'));
+}
+function renderFilters() {
+  const select = activeSelect();
+  const label = option => option.text.trim().replace(/^./, c => c.toUpperCase());
+  choices.replaceChildren(...Array.from(select.options, (option, i) =>
+    el('button', { type: 'button', 'aria-pressed': String(option.selected), onclick: () => chooseFilter(i) }, label(option))));
+  const selected = get('hub-selection');
+  selected.replaceChildren();
+  if (select.selectedIndex > 0) {
+    const text = label(select.selectedOptions[0]);
+    selected.append(el('button', { type: 'button', 'aria-label': 'Clear filter: ' + text, onclick: () => chooseFilter(0) }, text, el('span', { 'aria-hidden': 'true' }, '×')));
+  }
+}
+filters.addEventListener('click', () => toggleFilters(choices.hidden));
+root.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !choices.hidden) {
+    toggleFilters(false);
+    filters.focus();
+  }
+});
 function remember() {
+  renderFilters();
   const next = new URLSearchParams();
   if (view === 'makers') { next.set('view', 'makers'); if (reason.value !== 'all') next.set('for', reason.value); }
   else if (topic.value) next.set('forum', topic.value);
@@ -283,7 +316,9 @@ function show(next, push = false) {
   root.dataset.view = view;
   for (const panel of root.querySelectorAll('[data-hub-panel]')) panel.hidden = panel.dataset.hubPanel !== view;
   for (const tab of root.querySelectorAll('[data-hub-tab]')) tab.dataset.hubTab === view ? tab.setAttribute('aria-current', 'page') : tab.removeAttribute('aria-current');
-  get('hub-show').hidden = view !== 'feed';
+  search.placeholder = view === 'makers' ? 'Search makers, products or skills' : 'Search posts and launches';
+  toggleFilters(false);
+  if (!push) renderFilters();
   if (push) remember();
 }
 root.addEventListener('click', event => {

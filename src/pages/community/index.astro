@@ -10,14 +10,15 @@ const kinds = [['show', 'Show a build'], ['feedback', 'Get feedback'], ['introdu
 ---
 <Platform rail={false} width="wide" showBreadcrumb={false} title="Community of indie makers" description="See what independent makers are launching, ask for feedback, and meet the people behind the products. Reading is open to everyone.">
   <div class="talk hub" data-hub data-view="feed">
-    <PageHead title="Community">Talk with the people behind the products in the <a href="/discover">AI startup and indie product directory</a>.<label slot="actions" class="talk-search hub-search"><UiIcon name="search" size={17}/><span class="sr-only">Search Community</span><input type="search" data-hub-search placeholder="Search" maxlength="80" autocomplete="off"/></label></PageHead>
+    <PageHead title="Community">Talk with the people behind the products in the <a href="/discover">AI startup and indie product directory</a>.<label slot="actions" class="talk-search hub-search"><UiIcon name="search" size={17}/><span class="sr-only">Search Community</span><input type="search" data-hub-search placeholder="Search posts and launches" maxlength="80" autocomplete="off"/></label></PageHead>
 
     <div class="hub-bar">
       <nav class="talk-topics hub-views" aria-label="Views">
         <a href="/community" data-hub-tab="feed" aria-current="page">Feed</a>
         <a href="/community?view=makers" data-hub-tab="makers">Makers<sup data-hub-count></sup></a>
       </nav>
-      <div class="hub-pick" data-hub-show><select data-hub-topic aria-label="Show">
+      <button type="button" class="hub-filter" data-hub-filter aria-expanded="false" aria-controls="hub-options"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7h4m6 0h8M3 17h9m6 0h3"/><circle cx="10" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>Filters</button>
+      <div hidden><select data-hub-topic aria-label="Show">
         <option value="">Everything</option>
         <option value="following">People you follow</option>
         <option value="launches">New launches</option>
@@ -25,6 +26,8 @@ const kinds = [['show', 'Show a build'], ['feedback', 'Get feedback'], ['introdu
       </select></div>
     </div>
 
+    <div id="hub-options" class="hub-options" role="group" aria-label="Filters" hidden></div>
+    <div class="hub-selection" data-hub-selection></div>
     <div class="hub-grid" data-hub-panel="feed">
       <section class="hub-main" aria-label="Feed">
         <form class="post-box" data-post novalidate>
@@ -60,11 +63,11 @@ const kinds = [['show', 'Show a build'], ['feedback', 'Get feedback'], ['introdu
     </div>
 
     <section class="hub-makers" data-hub-panel="makers" aria-label="Makers" hidden>
-      <label class="ask-line"><span>I want to</span> <span class="ask-pick"><select data-makers-reason aria-label="I want to">
+      <div hidden><select data-makers-reason aria-label="I want to">
         <option value="all">meet everyone</option>
         {REASONS.map(reason => <option value={reason.id}>{reason.to}</option>)}
         <option value="browser">find early adopters</option>
-      </select></span></label>
+      </select></div>
       <p class="talk-status" data-makers-status role="status" aria-live="polite">Loading makers…</p>
       <ul class="mk-grid" data-makers aria-label="Makers"></ul>
       <button type="button" class="wall-btn talk-more" data-makers-more hidden>Show more makers</button>
