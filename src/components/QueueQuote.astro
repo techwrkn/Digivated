@@ -10,12 +10,12 @@ const valid = quote && /^\d{4}-\d{2}-\d{2}$/.test(quote.date) && quote.capacity 
   <a href="/submit">Check my spot →</a>
 </aside>
 <style>
-.quote{display:grid;gap:8px;background:linear-gradient(110deg,var(--wall-tint),var(--wall-card));margin:20px 0;padding:var(--panel-pad);border-radius:var(--r-card);box-shadow:var(--surface-shadow)}
+.quote{display:grid;gap:8px;background:var(--sky-wash);margin:20px 0;padding:var(--panel-pad);border-radius:var(--r-card);box-shadow:var(--surface-shadow)}
 .quote strong,.quote small{font-size:14px;color:var(--wall-muted);line-height:1.5}
 .quote output{font-size:clamp(19px,2vw,25px);font-weight:660;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .quote a{color:var(--wall-accent);font-weight:600;text-decoration:none;width:fit-content}
 .quote strong{color:var(--wall-accent);font-weight:650}
-.quote a{justify-self:start;margin-top:8px;padding:11px 18px;background:var(--action-fill);color:var(--wall-on-action)!important;border-radius:24px;font-size:15px;box-shadow:var(--action-shadow)}
+.quote a{justify-self:start;margin-top:8px;padding:11px 18px;background:var(--action-fill);color:var(--wall-on-action)!important;border-radius:var(--r-d);font-size:15px;box-shadow:var(--action-shadow)}
 .quote a:hover{background:var(--wall-action-hover)}
 </style>
 <script>

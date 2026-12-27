@@ -50,7 +50,7 @@
 .points-meter { display: flex; align-items: center; gap: 14px; }
 .points-meter-copy { display: grid; gap: 7px; flex: 1; color: var(--muted); font-size: .8125rem; }
 .points-track { height: 8px; overflow: hidden; border-radius: var(--pill); background: var(--surface-3); }
-.points-track span { display: block; height: 100%; width: calc(var(--points-progress, 0) * 100%); min-width: 4px; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--ok)); transition: width .6s var(--ease); }
+.points-track span { display: block; height: 100%; width: calc(var(--points-progress, 0) * 100%); min-width: 4px; border-radius: inherit; background: var(--accent); transition: width .6s var(--ease); }
 .points-ring { width: 52px; height: 52px; flex-shrink: 0; }
 .points-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
 .points-ring circle { fill: none; stroke-width: 3.5; }
@@ -59,7 +59,7 @@
 [data-points-empty]:not([hidden]) { display: block; }
 
 /* Rewards version: hero */
-.reputation-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: 24px; align-items: center; padding: 28px; border: 1px solid var(--line); border-radius: 22px; background: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--ink) 8%, transparent) 1px, transparent 0) 0 0 / 14px 14px, var(--surface); }
+.reputation-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: 24px; align-items: center; padding: 28px; border: 1px solid var(--line); border-radius: 22px; background: var(--sky-wash, var(--surface)); }
 .studio-label { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: 1px solid var(--gold-line); border-radius: var(--pill); background: var(--gold-soft); color: var(--gold-text); font-size: .75rem; font-weight: 650; }
 .studio-label svg { width: 14px; height: 14px; }
 .reputation-hero h1 { margin: 14px 0 8px; font-size: clamp(2rem, 4vw, 2.75rem); letter-spacing: -.035em; }

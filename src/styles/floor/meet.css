@@ -87,8 +87,8 @@
 
 /* A maker's page: who they are on top, then plain answers to what you would ask them. */
 .creator-public{padding-top:26px}
-.creator-cover{position:relative;height:118px;overflow:hidden;border-radius:var(--r-tile);background:var(--wall-flame)}
-.creator-cover span{position:absolute;inset:0 auto 0 0;width:62%;border-radius:0 118px 118px 0;background:#0a0b0d}
+.creator-cover{position:relative;height:118px;overflow:hidden;border-radius:var(--r-tile);background:var(--sky)}
+.creator-cover span{position:absolute;inset:0 auto 0 0;width:62%;border-radius:0 118px 118px 0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--wall-card) 55%,transparent))}
 .creator-public-intro{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;padding:0 0 0 26px}
 .wall-main .creator-public-intro>.creator-avatar{width:116px;height:116px;margin-top:-44px;border:6px solid var(--wall-bg);border-radius:24px 50% 50% 24px;box-shadow:none;background:var(--wall-d);color:var(--wall-ink)}
 .creator-identity-main{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:14px 28px;min-width:0;padding-top:18px}

@@ -207,3 +207,13 @@ The owner found the member list bare and half empty, and asked for one clean, en
 - **Nobody is a blank row:** a maker without a profile is introduced by their product. A member with neither is counted, and found by name in a search.
 - **Someone to meet:** one maker at a time, in an order that changes once a day. Beside the feed on a wide screen, inside it on a phone.
 - **Nothing is invented:** every item is a real post, a real launch, or something a maker says on their own profile.
+
+### Crisp cards and one kind of tab — December 27, 2026
+
+The owner asked for a consistent finish with the crispness of launchnest.io. These notes win over the ones above where they differ. The pass is styling only: titles, headings, copy, links and structured data did not change.
+
+- **Corners:** `--r-d` and `--r-control` are 12px, for every button and field. Nothing that can be pressed is fully round.
+- **Cards:** `--surface-shadow` starts with a 1px hairline (`--wall-line`) and a short shadow, so an edge shows on white and in the dark theme. Do not add a second border to a card that uses it.
+- **Tabs and filters:** the board, News, Community, Tools, sign-in and account views all use words with the one sliding blue line. Add a new group to `GROUPS` in `src/scripts/glide.js`; never give the chosen word a tinted background.
+- **Board rows:** rank and category are plain words. The bought, earned and bonus figures wear the colour of their part of the bar, so they need no dots.
+- **Gradients:** one sky, defined once in `tokens.css`. `--sky` for covers, `--sky-wash` for a card that deserves a little light (page openings, the picked price, the side panels), `--sky-night` under white text, `--action-fill` for the main button. The light always falls from the top or the top right, and fades out before it meets text. Do not write a new decorative gradient in a component.

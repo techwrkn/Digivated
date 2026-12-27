@@ -179,7 +179,7 @@
 
 /* Threads */
 .talk-side section,.thread-proof {
-  background:linear-gradient(130deg,var(--wall-soft),color-mix(in srgb,var(--wall-flame) 8%,var(--wall-card)));
+  background:var(--sky-wash);
   border-radius:20px; padding:20px;
 }
 .thread-proof[hidden] { display:none }

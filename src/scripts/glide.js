@@ -1,6 +1,6 @@
 // The marker behind a chosen tab or filter slides to the next one instead of jumping.
 // Styled in src/styles/floor/motion.css. It only reads which option is on, so each switch keeps its own logic.
-const GROUPS = '.wall-seg,.wall-categories,.dg-forum-sort,.creator-tabs,.press-mode,.rl-sorts,.login-tabs,.creator-connections-tabs,.news-filters,.talk-topics,.notifications-filter';
+const GROUPS = '.wall-seg,.wall-categories,.dg-forum-sort,.creator-tabs,.press-mode,.rl-sorts,.login-tabs,.creator-connections-tabs,.news-filters,.bench-filter,.ranking-period,.talk-topics,.notifications-filter';
 const ON = '[aria-pressed=true],[aria-selected=true],[aria-current=page],.active,label:has(input:checked)';
 
 function place(group) {

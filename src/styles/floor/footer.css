@@ -59,9 +59,10 @@
 .wall-footer-brand form { margin: 24px 0 22px }
 .wall-footer-brand form p { margin-block: 6px 12px; font-size: 13px }
 .weekly-fields {
-  display: flex; gap: 6px; border-radius: 32px; background: var(--wall-card);
+  display: flex; gap: 6px; border-radius: 15px; background: var(--wall-card);
   padding: 5px; box-shadow: 0 5px 22px -9px #10254c25, 0 0 0 1px #7992bb1c;
 }
+@media(min-width:761px) { .wall-footer .weekly-fields input[type=email] { font-size: 13.5px; padding-left: 10px } }
 .weekly-fields:focus-within { box-shadow: var(--wall-ring) }
 .wall-footer .weekly-fields input[type=email] {
   border: 0; box-shadow: none; height: 40px;
@@ -71,7 +72,7 @@
 .weekly-fields input::placeholder { color: var(--wall-muted) }
 .weekly-fields button {
   padding: 0 15px; min-height: 40px; font-weight: 600; font-size: 13px;
-  background: var(--wall-action); color: var(--wall-on-action); border-radius: 999px;
+  background: var(--wall-action); color: var(--wall-on-action); border-radius: 10px;
 }
 .weekly-fields button:hover { background: var(--wall-action-hover) }
 .weekly-fields button:disabled { opacity: .7; cursor: wait }

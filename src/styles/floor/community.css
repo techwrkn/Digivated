@@ -6,11 +6,9 @@
 
 /* Two views and one filter on a single line */
 .hub-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-block:8px}
-.hub-views{border:0;gap:4px;margin:0;padding:0;overflow:auto}.hub-views::before{display:none}
-.hub-views a{height:38px;font-size:14px;padding-inline:14px;border-radius:999px}
-.hub-views a[aria-current=page]{background:var(--wall-tint);color:var(--wall-accent)}
+.hub-views{border:0;margin:0;padding:0}
 .hub .talk-item.is-thread{padding:20px;border:0;border-radius:var(--r-card);background:var(--wall-card);box-shadow:var(--surface-shadow);margin-block:14px}
-.hub .hub-search{padding-inline:14px;background:var(--wall-soft);border:0;border-radius:999px}
+.hub .hub-search{padding-inline:14px;background:var(--wall-soft);border:0;border-radius:var(--r-control)}
 .hub-pick{position:relative;display:block;flex:none;min-width:0;height:52px;margin:0}.hub-pick[hidden]{display:none}
 .hub-pick::after{content:'';position:absolute;right:3px;top:50%;width:6px;height:6px;margin-top:-5px;border:solid var(--wall-faint);border-width:0 1.6px 1.6px 0;transform:rotate(45deg);pointer-events:none}
 .hub-pick select:is(select){appearance:none;field-sizing:content;max-width:100%;display:block;height:auto;min-height:0;margin:0;padding:14px 20px 14px 0;line-height:24px;border:0;border-radius:0;outline-offset:-6px;background:none;box-shadow:none;color:var(--wall-muted);font:inherit;font-size:15px;font-weight:560;text-overflow:ellipsis;cursor:pointer}
@@ -155,7 +153,7 @@
 }
 @media(max-width:640px){
   .hub .wall-page-title{gap:6px 24px;padding-bottom:6px}.hub .wall-head-actions{flex:1 1 100%}.hub-search{flex:1 1 100%}
-  .hub-bar{gap:6px;flex-wrap:wrap}.hub-views a{padding-inline:10px}
+  .hub-bar{gap:6px;flex-wrap:wrap}.hub-views{margin-inline:0}
   .post-box{gap:12px;padding:14px 0 12px}.post-box textarea:is(textarea){font-size:18px}
   .post-foot{flex-wrap:wrap;gap:6px 14px}.post-kinds{flex-basis:100%;gap:0 18px}.post-foot .wall-primary{margin-left:auto}
   .lift-card{gap:13px;padding:12px 14px 12px 12px}
@@ -166,7 +164,7 @@
 /* The same header and controls stay in place across both views. */
 .hub .wall-page-title{
   margin:20px 0; padding:clamp(20px,3vw,34px); border-radius:24px;
-  background:radial-gradient(ellipse at right top,var(--wall-tint),transparent 75%),var(--wall-card);
+  background:var(--sky-wash);
   box-shadow:var(--surface-shadow); gap:18px
 }
 .hub .wall-page-title p{max-width:48ch;line-height:1.55;text-wrap:pretty}
@@ -176,16 +174,15 @@
 .hub-search input::-webkit-search-cancel-button{appearance:auto;cursor:pointer}
 .hub .hub-search:focus-within{box-shadow:var(--wall-ring),0 0 0 1px var(--wall-focus-line)}
 .hub .hub-bar{margin:0 0 18px;gap:8px}
-.hub .hub-views{padding:4px;background:var(--wall-soft);border-radius:16px;gap:0}
-.hub .hub-views a{border-radius:13px;min-height:38px;padding:0 16px;font-weight:610}
-.hub .hub-views a[aria-current]{background:var(--wall-card);color:var(--wall-accent);box-shadow:0 2px 7px #1823490d}
 .hub .hub-views sup{vertical-align:baseline;color:inherit;font-size:12px;opacity:.8}
-.hub-filter,.hub-options button,.hub-selection button{
+.hub-filter{display:flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;color:var(--wall-muted);font:inherit;font-size:15px;font-weight:580;letter-spacing:-.012em;cursor:pointer;transition:color .2s}
+.hub-filter:is(:hover,[aria-expanded=true]){color:var(--wall-accent)}
+.hub-options button,.hub-selection button{
   display:flex;align-items:center;gap:8px;border:0;background:var(--wall-soft);color:var(--wall-ink-2);
   min-height:44px;padding:10px 15px;font:inherit;font-weight:580;font-size:14px;line-height:1.35;
   border-radius:14px;cursor:pointer;text-align:left
 }
-.hub-filter[aria-expanded=true],.hub-selection button,.hub-options button[aria-pressed=true]{background:var(--wall-tint);color:var(--wall-strong)}
+.hub-selection button,.hub-options button[aria-pressed=true]{background:var(--wall-tint);color:var(--wall-strong)}
 .hub-options:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr));gap:7px;margin-bottom:18px;padding:12px;border-radius:20px;background:var(--wall-card);box-shadow:var(--surface-shadow)}
 .hub-options button[aria-pressed=true]::after{content:'✓';margin-left:auto}
 .hub-selection:not(:empty){margin-bottom:16px}
@@ -197,22 +194,20 @@
 }
 .hub .post-box:focus-within{box-shadow:var(--surface-shadow),0 0 0 2px var(--wall-tint)}
 .hub .post-box textarea:is(textarea){font-size:17px;line-height:1.5}
-.hub .hub-side .meet,.hub .meet-slot{background:linear-gradient(150deg,var(--wall-tint),var(--wall-card) 72%)}
+.hub .hub-side .meet,.hub .meet-slot{background:var(--sky-wash)}
 .hub .lift-card,.hub .mk-made:not(.is-none){background:var(--wall-soft);padding:14px;border:0;border-radius:16px}
 .hub .mk-grid{margin-top:14px;gap:18px}
 .hub .mk-card{gap:14px;align-content:start}
 .hub .mk-made em{font-weight:650;color:var(--wall-accent)}
 .hub .mk-wants{font-size:13.5px}
 .hub .mk-do{gap:10px;flex-wrap:wrap}
-.hub .mk-do :is(.wall-btn,.dg-follow){display:inline-flex;align-items:center;justify-content:center;min-height:42px;border-radius:24px;background:var(--wall-soft);text-decoration:none;border:0;padding:0 16px;color:var(--wall-ink);font-size:14px;font-weight:610}
+.hub .mk-do :is(.wall-btn,.dg-follow){display:inline-flex;align-items:center;justify-content:center;min-height:42px;border-radius:var(--r-d);background:var(--wall-soft);text-decoration:none;border:0;padding:0 16px;color:var(--wall-ink);font-size:14px;font-weight:610}
 .hub .mk-do .wall-btn{background:var(--action-fill);color:var(--wall-on-action);box-shadow:var(--action-shadow)}
 .hub .mk-do .dg-follow.is-following{background:var(--wall-tint);color:var(--wall-strong)}
 .hub .mk-made.is-none{visibility:hidden}
 @media(max-width:760px){
   .hub .wall-page-title{margin:10px 0 16px;padding:18px;gap:14px}
   .hub .wall-page-title .wall-head-actions,.hub .hub-search{width:100%;min-width:0;flex:1 1 100%}
-  .hub .hub-views a{padding-inline:11px}
-  .hub .hub-filter{padding-inline:12px}
   .hub-options:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));padding:8px}
   .hub-options button{padding:10px;font-size:13px}
   .hub .mk-card,.hub .talk-item.is-thread,.hub .meet-slot{padding:16px}
@@ -226,7 +221,7 @@
   .hub .mk-grid{gap:14px}
 }
 @media(hover:hover){
-  .hub-options button:hover,.hub-filter:hover,.hub .mk-do .dg-follow:hover{background:var(--wall-tint);color:var(--wall-strong)}
+  .hub-options button:hover,.hub .mk-do .dg-follow:hover{background:var(--wall-tint);color:var(--wall-strong)}
   .hub .mk-do .wall-btn:hover{background:var(--wall-action-hover)}
 }
 @media(prefers-reduced-motion:no-preference){

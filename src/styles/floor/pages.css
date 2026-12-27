@@ -176,7 +176,7 @@ form.wall-launch-form{margin:0}
 .maker-open-to{margin:0;padding:0;border:0;min-width:0}.maker-open-to legend,.maker-role-group legend{margin-bottom:8px;padding:0;font-size:13.5px;font-weight:600;color:var(--wall-ink)}
 .maker-role-group{margin:0;padding:18px 0 0;border:0;border-top:1px solid var(--wall-hair);min-width:0}
 .wall-editorial .creator-profile-editor .creator-profile-actions{position:sticky;bottom:calc(var(--dock) + 10px);z-index:5;padding:12px 0;background:linear-gradient(transparent,var(--wall-bg) 30%)}
-.wall-editorial .maker-preview-cover{background:linear-gradient(90deg,#0a0b0d 50%,#1d9bf0 50%)}
+.wall-editorial .maker-preview-cover{border:0;background:var(--sky)}
 .wall-editorial .maker-preview-card{border:0;background:var(--wall-soft)}
 .wall-editorial .maker-preview-avatar{border-color:var(--wall-soft);border-radius:14px 50% 50% 14px}
 .profile-meter{--fill:0%;display:flex;align-items:center;gap:14px;margin-bottom:16px}
@@ -240,3 +240,7 @@ form.wall-launch-form{margin:0}
 @keyframes maker-in{from{transform:scale(1.12);opacity:0}}
 @media(max-width:900px){[data-welcome] .wall-launch-side{order:-1;margin:0 0 26px}[data-welcome] .maker-card{grid-template-columns:76px minmax(0,1fr);gap:0 18px;padding:18px}[data-welcome] .maker-card-photo{grid-row:1/4;width:76px;height:76px;margin:0;border-radius:10px 38px 38px 10px}[data-welcome] .maker-card-photo .d-eyes{width:34px}[data-welcome] .maker-card strong{font-size:21px;align-self:end}[data-welcome] .maker-card p{margin-top:6px;font-size:14px}[data-welcome] .wall-side-note{display:none}}
 @media(max-width:560px){.maker-photo{grid-template-columns:84px minmax(0,1fr);gap:16px;align-items:start}.maker-faces{display:grid;grid-template-columns:repeat(6,minmax(0,40px));gap:5px}.maker-faces button{width:auto;height:auto;aspect-ratio:1}.maker-photo-face{width:84px;height:84px;border-radius:10px 42px 42px 10px}.maker-step .wall-form-actions .wall-primary{width:100%}}
+
+/* Links at the foot of a product or a maker page: set apart by space. */
+nav:is(.wall-note,[aria-label="Explore Digivated"]:not([class])){display:flex;flex-wrap:wrap;gap:8px 26px}
+.internal-links p:first-of-type a+a{margin-left:12px}

@@ -20,7 +20,7 @@
 ## UI & Design Constraints
 - One calm app: a grey frame, one white sheet, one 1040px column (`--page`) and one page head (`PageHead.astro`). The tokens are in `src/styles/floor/tokens.css`. The full guide is the last section of `DESIGN.md`.
 - Ink acts, blue moves. Buttons and text are ink; blue is for what is chosen, moving or linked. Use `tabular-nums` on all ranks, scores and prices.
-- No pill components. Labels are words. Quiet actions are underlined text; the one loud action on a view takes the logo's D shape. Tabs and filters are words with one sliding blue line.
+- No pill components. Labels are words. Quiet actions are underlined text; the one loud action on a view is a solid blue button with the site's 12px corner (`--r-d`). Tabs and filters are words with one sliding blue line.
 - No bullets or dots between pieces of text. Use space, or a new line.
 - All motion stops under reduced motion.
 - **Community** (`/community`) is one place: the feed of threads and launches, and the makers behind them. Thread pages stay at `/threads/<slug>`; the old `/threads` list redirects. Preserve **News**, **Daily Archive** and **Free Tools** in the main navigation.

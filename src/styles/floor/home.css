@@ -28,7 +28,7 @@
   background: var(--wall-card);
   padding: 6px 13px;
   border: 0;
-  border-radius: 30px;
+  border-radius: 10px;
   margin-bottom: 16px;
   box-shadow: 0 3px 14px -5px #326fc735;
   text-decoration: none;
@@ -41,12 +41,12 @@
 .floor-intro .wall-claim { width: min(100%,640px); margin: 24px auto 0; padding: 0; gap: 12px; background: transparent }
 .floor-intro .wall-claim-top { justify-content: center }
 .floor-intro .wall-claim-foot-row { justify-content: center; gap: 8px; text-align: center }
-.floor-intro .wall-launch-field { background: var(--wall-card); border: 0; box-shadow: 0 5px 24px -5px #163c8726 }
+.floor-intro .wall-launch-field { background: var(--wall-card); border: 0; box-shadow: 0 0 0 1px var(--wall-line-2), 0 8px 26px -8px #163c8726 }
 .wall-board .wall-totals { border: 0; background: transparent; margin-top: 8px }
 .wall-board .wall-categories { margin-top: 0 }
-.wall-board .wall-rank { border-radius: 999px; padding-inline: 8px; font-weight: 620 }
-.wall-board .wall-rank.is-lead { background: var(--wall-tint); color: var(--wall-accent) }
-.wall-board .wall-rank.is-podium { background: var(--wall-soft-2); color: var(--wall-ink) }
+.wall-board .wall-rank { padding: 0; min-width: 0; background: none; font-weight: 680 }
+.wall-board .wall-rank.is-lead { color: var(--wall-accent) }
+.wall-board .wall-rank.is-podium { color: var(--wall-ink) }
 .wall-main .wall-sponsors { margin-top: clamp(24px,2.5vw,34px)!important }
 .wall-main:has(.floor-intro) { --page: 1120px }
 .floor-intro .wall-launch-modes {
@@ -73,7 +73,7 @@
   .floor-intro .wall-claim { margin-top: 18px }
   .wall-hero .snow-toggle { top: 7px; right: 7px; width: 32px; height: 32px }
 }
-.floor-intro .wall-launch-field { border-radius: 34px; padding-left: 22px }
+.floor-intro .wall-launch-field { border-radius: 18px; padding-left: 22px }
 .floor-intro .wall-launch-field .launch-action { padding-inline: 22px 11px; height: 50px }
 .floor-intro [data-launch-price] {
   font-variant-numeric: tabular-nums; font-size: .93em; line-height: 1.6;
@@ -87,7 +87,7 @@
   .floor-intro .wall-launch-field > svg { display: none }
   .wall-body .floor-intro .wall-claim .wall-launch-field input[type=url] {
     width: 100%; height: 48px; padding-inline: 18px; font-size: 16px;
-    background: var(--wall-soft); border-radius: 28px; text-align: center;
+    background: var(--wall-soft); border-radius: var(--r-control); text-align: center;
   }
   .wall-body .floor-intro .wall-claim .wall-launch-field input[type=url]:focus { box-shadow: var(--wall-ring) }
   .floor-intro .wall-claim .wall-launch-field .launch-action {
@@ -228,27 +228,13 @@
   .wall-sponsor-slot:hover, .wall-sponsor-open:hover { background: var(--wall-tint) }
   .wall-ways details, .way-picker { border: 0 }
   .way-picker input:checked + span { box-shadow: none; color: var(--wall-accent) }
-  .metric::before, .wall-board [data-glide]::before { display: none }
-  .wall-board :is(.wall-categories,.wall-seg) { gap: 4px }
-  .wall-board :is(.wall-categories,.wall-seg) button {
-    padding-inline: 14px;
-    border-radius: 999px;
-    height: 36px;
-  }
-  .wall-board button[aria-pressed=true]:is([data-mode],[data-category]) {
-    background: var(--wall-tint);
-    color: var(--wall-accent);
-  }
+  .metric::before { display: none }
   .wall-list { margin-top: 20px }
 }
 
 .ranking-period {
-  display: inline-grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  background: var(--wall-soft-2);
-  padding: 4px;
-  border-radius: 999px;
+  display: inline-flex;
+  gap: 24px;
 }
 .ranking-period button {
   display: flex;
@@ -256,21 +242,17 @@
   justify-content: center;
   gap: 7px;
   border: 0;
-  border-radius: 999px;
-  background: transparent;
+  background: none;
   color: var(--wall-muted);
-  font: 580 14px/1.2 var(--wall-sans);
-  padding: 0 14px;
-  min-height: 38px;
+  font: 600 14.5px/1.2 var(--wall-sans);
+  letter-spacing: -.01em;
+  padding: 0;
+  min-height: 40px;
   cursor: pointer;
-  transition: background .2s, color .2s, box-shadow .2s;
+  transition: color .2s;
 }
 .ranking-period button:hover { color: var(--wall-ink) }
-.ranking-period button[aria-pressed=true] {
-  color: var(--wall-ink);
-  background: var(--wall-card);
-  box-shadow: 0 2px 6px #11255012;
-}
+.ranking-period button[aria-pressed=true] { color: var(--wall-ink) }
 .ranking-period [aria-pressed=true] .duo { color: var(--wall-accent) }
 @media(max-width:600px) {
   .wall-board-head .ranking-period { width: 100% }
@@ -279,7 +261,6 @@
 
 @media(max-width:760px) {
   .wall-hero:has(.floor-intro) ~ .wall-column .wall-row { padding:18px 14px }
-  .wall-board .wall-categories button { padding-inline:12px }
 }
 
 .maker-invite { display:grid; place-items:center; min-height:32px; margin:14px auto 0 }
