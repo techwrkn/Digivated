@@ -51,52 +51,64 @@ test('badges installed before The Floor still count for the imported listing', (
 
 async function migrate(db) {
   await db.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;');
+  // The owner desk joins Supabase's auth table, which PGlite does not have.
+  await db.exec('CREATE SCHEMA IF NOT EXISTS auth; CREATE TABLE IF NOT EXISTS auth.users (id uuid PRIMARY KEY, email text, email_confirmed_at timestamptz, created_at timestamptz, last_sign_in_at timestamptz, raw_user_meta_data jsonb);');
   for (const name of [
     '20261216174226_digivated_v2', '20261216174349_digivated_v2_actions',
     '20261216174430_digivated_v2_read', '20261216174433_digivated_v2_launch_quote', '20261217032843_digivated_v2_verify', '20261217041509_digivated_v2_own_clicks', '20261217042319_digivated_v2_verify_limits', '20261218025250_digivated_v2_visitor_cap', '20261218030044_digivated_v2_disputes', '20261219032519_digivated_v2_floor_stats', '20261219035535_digivated_v2_lifetime_points', '20261219153200_digivated_v2_five_free_launches',
-    '20261219212820_digivated_v2_sponsor_click', '20261219222207_digivated_v2_earliest_free_slot', '20261220230122_digivated_v2_legacy_taglines', '20261225150836_digivated_v2_owner_confirms',
+    '20261219212820_digivated_v2_sponsor_click', '20261219222207_digivated_v2_earliest_free_slot', '20261220230122_digivated_v2_legacy_taglines', '20261225093033_three_included_projects', '20261225093842_private_owner_launch_desk', '20261225150836_digivated_v2_owner_confirms', '20261227193411_ten_free_launches',
   ]) {
     await db.exec(await readFile(new URL('../supabase/migrations/' + name + '.sql', import.meta.url), 'utf8'));
   }
 }
 
-test('free launches fill five slots per day and a cron retry cannot exceed the cap', async () => {
+test('free launches fill ten slots per day and a cron retry cannot exceed the cap', async () => {
   const db = new PGlite();
   try {
     await migrate(db);
     const action = async (op, actor = null, input = {}) =>
       (await db.query('SELECT digivated_v2_action($1, $2, $3) AS result', [op, actor, JSON.stringify(input)])).rows[0].result;
-    const submit = index => action('submit', alice, {
+    // Each maker has three free places, so spread the queue across makers.
+    const maker = index => `0400000${Math.floor(index / 3)}-0000-4000-8000-000000000004`;
+    const submit = index => action('submit', maker(index), {
       name: 'Queue ' + index, slug: 'queue-' + index, tagline: 'Made for makers', url: 'https://example.com', category: 'ai',
     });
     const launchQuote = async () => (await db.query('SELECT digivated_v2_launch_quote() AS quote')).rows[0].quote;
     const queue = [];
-    for (let index = 0; index < 6; index++) queue.push(await submit(index));
-    assert.equal(new Set(queue.slice(0, 5).map(item => item.queue_release_date)).size, 1);
-    assert.ok(queue[5].queue_release_date > queue[4].queue_release_date);
+    for (let index = 0; index < 11; index++) queue.push(await submit(index));
+    assert.equal(new Set(queue.slice(0, 10).map(item => item.queue_release_date)).size, 1);
+    assert.ok(queue[10].queue_release_date > queue[9].queue_release_date);
     const quote = await launchQuote();
-    assert.equal(quote.date, queue[5].queue_release_date);
-    assert.equal(quote.capacity, 5);
+    assert.equal(quote.date, queue[10].queue_release_date);
+    assert.equal(quote.capacity, 10);
     assert.equal(quote.booked, 1);
 
     await db.exec('BEGIN');
+    // The owner desk honours the same cap: day one is full, day two has room.
+    const schedule = (id, date) => db.query("SELECT owner_listing_change($1, '{}', 'schedule', $2) AS result", [id, date]);
+    await schedule(queue[0].id, queue[10].queue_release_date);
+    await schedule(queue[10].id, queue[1].queue_release_date);
+    await assert.rejects(schedule(queue[0].id, queue[1].queue_release_date), /open spot/);
+    await db.exec('ROLLBACK');
+
+    await db.exec('BEGIN');
     // A later booking must not hide an opening on an earlier release date.
-    await db.query('UPDATE listings SET queue_release_date = queue_release_date + 3 WHERE id = $1', [queue[4].id]);
+    await db.query('UPDATE listings SET queue_release_date = queue_release_date + 3 WHERE id = $1', [queue[9].id]);
     assert.equal((await launchQuote()).date, queue[0].queue_release_date);
-    assert.equal((await launchQuote()).booked, 4);
-    assert.equal((await submit(6)).queue_release_date, queue[0].queue_release_date);
-    assert.equal((await launchQuote()).date, queue[5].queue_release_date);
+    assert.equal((await launchQuote()).booked, 9);
+    assert.equal((await submit(11)).queue_release_date, queue[0].queue_release_date);
+    assert.equal((await launchQuote()).date, queue[10].queue_release_date);
     await db.exec('ROLLBACK');
 
     await db.exec("UPDATE listings SET queue_release_date = (now() AT TIME ZONE 'UTC')::date");
-    assert.equal((await launchQuote()).date, queue[5].queue_release_date);
+    assert.equal((await launchQuote()).date, queue[10].queue_release_date);
     assert.equal((await launchQuote()).booked, 1);
-    assert.equal((await action('release-queue')).released, 5);
+    assert.equal((await action('release-queue')).released, 10);
     assert.equal((await action('release-queue')).released, 0);
     assert.equal((await launchQuote()).date, queue[0].queue_release_date);
     assert.equal((await launchQuote()).booked, 1);
     const { rows } = await db.query("SELECT status, count(*)::int AS total FROM listings GROUP BY status ORDER BY status");
-    assert.deepEqual(rows, [{ status: 'queued', total: 1 }, { status: 'active', total: 5 }]);
+    assert.deepEqual(rows, [{ status: 'queued', total: 1 }, { status: 'active', total: 10 }]);
   } finally {
     await db.close();
   }

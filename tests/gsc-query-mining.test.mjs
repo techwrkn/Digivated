@@ -20,7 +20,7 @@ test('launch and submit metadata use current free and Instant Launch facts', () 
   const launchIntro = page('launch').split('<div class="submission-layout')[0];
   assert.match(launchIntro, /<h1>Submit your product free<\/h1>/);
   assert.match(launchIntro, /Up to three projects per maker/);
-  assert.match(launchIntro, /Up to five free launches go live each day just after midnight UTC/);
+  assert.match(launchIntro, /Up to ten free launches go live each day just after midnight UTC/);
   assert.match(launchIntro, /stay listed for 30 days/);
   assert.match(launchIntro, /Each additional project costs \$5 with Instant Launch included/);
   assert.doesNotMatch(launchIntro, /weekly board|pick a day|Free with a verified badge|Free with a badge|Starter and Pro/);

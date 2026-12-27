@@ -320,7 +320,7 @@ async function guided(ctx, turns, interrupted) {
         await use(ctx, 'offer_page', { page: '/dashboard' });
       } else {
         if (!goal.open) plan.push(`#${target} is held by ${goal.now_held_by} with ${count(goal.their_points, 'point')}. A new launch would pass it for ${usd(goal.total_usd)} today: $1 for Instant Launch${goal.extra_points_to_buy ? ` and ${usd(goal.extra_points_to_buy / 10)} for ${goal.extra_points_to_buy} more points` : ', which comes with 10 points'}.`);
-        plan.push('You can also start free.\n\n1. Write one plain sentence that says who it is for and what they can do.\n2. Join the free queue. Five launches go live each day, and each stays up for 30 days.\n3. On launch day, put the badge on your site for 30 points and share your referral link with a short demo.\n4. The next day, ask one focused question in Threads and fix the thing people mention most.');
+        plan.push('You can also start free.\n\n1. Write one plain sentence that says who it is for and what they can do.\n2. Join the free queue. Ten launches go live each day, and each stays up for 30 days.\n3. On launch day, put the badge on your site for 30 points and share your referral link with a short demo.\n4. The next day, ask one focused question in Threads and fix the thing people mention most.');
         await use(ctx, 'offer_page', { page: '/submit' });
       }
       parts.push(plan.join('\n\n'));

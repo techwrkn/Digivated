@@ -23,7 +23,7 @@ export const WALL_MESSAGES = {
     key: 'queued:' + listing.id, verb: `is queued for ${day(listing.queue_release_date)}`, href: '/submit',
     subject: `${listing.name} is in the free queue`,
     title: 'You’re in the free queue',
-    paragraphs: [`${listing.name} goes live on The Floor on ${day(listing.queue_release_date)} (UTC). Up to five free launches are released each day in submission order.`],
+    paragraphs: [`${listing.name} goes live on The Floor on ${day(listing.queue_release_date)} (UTC). Up to ten free launches are released each day in submission order.`],
     list: [instantTip], cta: { label: 'Open your listings', href: SITE + '/submit' },
   }),
   live: ({ listing }) => ({
@@ -121,7 +121,7 @@ export async function notifyReleased(db, deps, now = new Date()) {
   try {
     const midnight = new Date(+now - 864e5).toISOString().slice(0, 10) + 'T00:00:00Z';
     const { data } = await db.from('listings').select(LISTING).eq('status', 'active').eq('is_paid', false)
-      .not('free_expires_at', 'is', null).gte('launched_at', midnight).order('launched_at', { ascending: false }).limit(20);
+      .not('free_expires_at', 'is', null).gte('launched_at', midnight).order('launched_at', { ascending: false }).limit(50);
     for (const listing of data || []) await notifyWallEvent(db, 'live', { listing }, deps);
     return (data || []).length;
   } catch (error) { console.warn('Wall release notice failed', error?.message); return 0; }

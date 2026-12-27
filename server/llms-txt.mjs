@@ -71,7 +71,7 @@ export function renderLlmsTxt() {
   const lines = [
     '# Digivated',
     '',
-    '> Digivated is The Floor, an open leaderboard for indie products founded by Langston. Up to five free listings launch daily in submission order, with no badge required. Upvotes and discovery streaks also earn points. Makers list a product free or go live today for $1, then climb with points bought at $0.10 each or earned free through verified reviews, referrals and badges. Each day’s leaderboard is frozen at midnight UTC in the Daily Archive.',
+    '> Digivated is The Floor, an open leaderboard for indie products founded by Langston. Up to ten free listings launch daily in submission order, with no badge required. Upvotes and discovery streaks also earn points. Makers list a product free or go live today for $1, then climb with points bought at $0.10 each or earned free through verified reviews, referrals and badges. Each day’s leaderboard is frozen at midnight UTC in the Daily Archive.',
     '',
     'Digivated (https://digivated.com) publishes this site. Product pages are written by the makers who submit them. News items summarize and link to their original publishers. Digivated does not promise traffic, rankings or sales.',
     '',

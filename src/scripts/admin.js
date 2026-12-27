@@ -34,6 +34,7 @@ const wallDay = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone
 function wallDate(value) {
   return value && Number.isFinite(Date.parse(value)) ? wallDay.format(new Date(value)) : '';
 }
+const DAILY_FREE_LAUNCHES=10; // Matches the cap in owner_listing_change.
 let roster=[], lane='queued', dayFilter='', flagged=false;
 const deskButton=(title,run,cls='')=>{
   const b=element('button',title,cls); b.type='button'; b.onclick=run; return b;
@@ -55,7 +56,7 @@ function renderDesk() {
   let free='';
   for(let i=1;i<=Math.max(7,queued.length+1);i++){
     const date=new Date(Date.now()+i*86400000).toISOString().slice(0,10);
-    if(!free&&queued.filter(x=>x.queue_release_date===date).length<5)free=date;
+    if(!free&&queued.filter(x=>x.queue_release_date===date).length<DAILY_FREE_LAUNCHES)free=date;
     if(i<=7||date===free) dates.add(date);
   }
   $('flight-info').textContent='Last '+period()+' days and all upcoming launches. '+queued.length+' queued across '+new Set(queued.map(x=>x.user_id)).size+' makers. Next opening '+wallDate(free)+' UTC.';
@@ -63,8 +64,8 @@ function renderDesk() {
     const n=queued.filter(x=>x.queue_release_date===d).length;
     const b=deskButton(new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}),()=>{dayFilter=dayFilter===d?'':d;renderDesk();});
     b.setAttribute('aria-pressed',String(dayFilter===d));
-    const meter=element('span');for(let i=0;i<5;i++)meter.append(element('i','',i<n?'taken':''));
-    b.append(meter,element('small',n===5?'Full':n+' / 5 booked')); days.append(b);
+    const meter=element('span');for(let i=0;i<DAILY_FREE_LAUNCHES;i++)meter.append(element('i','',i<n?'taken':''));
+    b.append(meter,element('small',n>=DAILY_FREE_LAUNCHES?'Full':n+' / '+DAILY_FREE_LAUNCHES+' booked')); days.append(b);
   }
   document.querySelectorAll('[data-wall-filter]').forEach(b=>{
     const k=b.dataset.wallFilter;
