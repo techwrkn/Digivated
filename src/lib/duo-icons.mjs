@@ -8,6 +8,7 @@ const names = {
   calendar: 'calendar-date',
   threads: 'chat-round-dots',
   community: 'users-group-rounded',
+  maker: 'user-rounded',
   news: 'document-text',
   tools: 'widget',
   moon: 'moon-stars',

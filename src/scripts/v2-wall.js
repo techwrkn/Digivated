@@ -253,8 +253,9 @@ async function refreshQueue() {
   count.textContent = 'Availability pending';
   if (day && Number.isInteger(capacity) && capacity > 0 && capacity <= 20 &&
       Number.isInteger(booked) && booked >= 0 && booked < capacity) {
+    const person = get('[data-pass-icon]').content.firstElementChild;
     slots.replaceChildren(...Array.from({ length: capacity }, (_, index) =>
-      el('i', { class: index < booked ? 'is-booked' : '' })));
+      el('i', { class: index < booked ? 'is-booked' : '' }, person.cloneNode(true))));
     count.textContent = (capacity - booked) + ' of ' + capacity + ' spots open';
   }
   renderCalculator();

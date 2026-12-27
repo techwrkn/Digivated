@@ -495,6 +495,8 @@ test('mobile launch tile switches between the queue date and projected rank', as
   await page.route('**/api/wall?view=queue', route => route.fulfill({ json: { date: '2027-01-02', booked: 2, capacity: 5 } }));
   await page.goto(base + '/');
   await page.locator('[name=launch][value=free]').click();
+  await expect(page.locator('[data-pass-slots] svg')).toHaveCount(5);
+  await expect(page.locator('[data-pass-slots] .is-booked')).toHaveCount(2);
   await expect(page.locator('[data-land-date]')).toHaveText('Jan 2');
   await expect(page.locator('[data-land-label]')).toHaveText('Launch');
   await expect(page.locator('[data-entry-points]')).toHaveText('Free');
