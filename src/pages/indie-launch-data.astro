@@ -13,8 +13,20 @@ const categories = [
 ];
 ---
 <Platform title="Indie launch statistics and free queue wait times" description="Check the next free launch date and download Digivated’s December 2026 sample of 31 launches, with median times, category counts and methodology." faq={dataFaq} schema={[{
+  '@type':'DataCatalog','@id':'https://digivated.com/indie-launch-data#data-catalog',
+  name:'Digivated indie launch data',
+  description:'Aggregate launch timing, daily leaderboard and directory data published by Digivated with dated methods and downloadable files.',
+  url:'https://digivated.com/indie-launch-data',
+  isPartOf:{'@type':'WebSite','@id':'https://digivated.com/#website'},
+  publisher:{'@type':'Organization','@id':'https://digivated.com/#organization',name:'Digivated',url:'https://digivated.com/'},
+  dataset:{'@id':'https://digivated.com/indie-launch-data#wait-times'}
+},{
   '@type':'Dataset','@id':'https://digivated.com/indie-launch-data#wait-times',
-  isPartOf:{'@id':'https://digivated.com/indie-launch-data#webpage'},
+  includedInDataCatalog:{'@type':'DataCatalog','@id':'https://digivated.com/indie-launch-data#data-catalog'},
+  isPartOf:{'@type':'DataCatalog','@id':'https://digivated.com/indie-launch-data#data-catalog'},
+  mainEntityOfPage:{'@id':'https://digivated.com/indie-launch-data#webpage'},
+  license:'https://digivated.com/indie-launch-data#data-reuse',
+  keywords:['indie product launches','launch queue','free launch wait time','Digivated'],
   datePublished:'2026-12-26', isAccessibleForFree:true,
   measurementTechnique:'Elapsed hours between listing creation and launch for completed unpaid listings. Pending listings excluded.',
   variableMeasured:['Completed unpaid launches','Median creation-to-launch hours','90th percentile creation-to-launch hours','Launches within 24 hours of creation','Next available date at observation'],
@@ -22,6 +34,7 @@ const categories = [
   description:'Creation-to-launch intervals for 31 completed unpaid listings and a dated availability quote.',
   url:'https://digivated.com/indie-launch-data#wait-times', temporalCoverage:'2026-12-20/2026-12-26',
   creator:{'@type':'Organization','@id':'https://digivated.com/#organization',name:'Digivated',url:'https://digivated.com/'},
+  publisher:{'@type':'Organization','@id':'https://digivated.com/#organization',name:'Digivated',url:'https://digivated.com/'},
   distribution:['csv','json'].map(ext => ({
     '@type':'DataDownload',encodingFormat:ext === 'csv' ? 'text/csv' : 'application/json',
     contentUrl:'https://digivated.com/data/digivated-queue-2026-12-26.'+ext
@@ -38,6 +51,8 @@ const categories = [
       <p><a download href="/data/digivated-queue-2026-12-26.csv">Download the aggregate CSV</a> · <a download href="/data/digivated-queue-2026-12-26.json">Download JSON</a></p>
       <h3>Suggested citation</h3>
       <p>Digivated. <a href="#wait-times">Launch times, December 20–26, 2026</a>. Aggregate data for 31 completed unpaid listings. Compiled by <a href="/about#about-why">Langston at Digivated</a></p>
+      <h3 id="data-reuse">Reuse and license</h3>
+      <p>You may reuse the aggregate figures and downloadable files on this page with attribution to Digivated, the observation date and method, and a link to this page. This permission covers Digivated’s aggregate data only. It does not grant rights in the Digivated name or logo, individual listings, or maker content, and it does not imply endorsement.</p>
     </section>
     <section aria-labelledby="daily-points">
       <h2 id="daily-points">How many points did products gain in a day?</h2>
