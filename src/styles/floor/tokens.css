@@ -1,27 +1,27 @@
 /* Digivated: one set of values for the whole site.
-   Ink, blue and mist come from the logo (src/lib/brand.mjs). Ink is for actions, blue is what moves: the flame.
-   Links use a deeper blue that stays readable. Orange, violet and green are point colours only. */
+   Royal blue identifies interactive controls. The logo and score categories keep their own colors. */
 @font-face{font-family:Wall Geist;src:url('/fonts/geist-variable.woff2') format('woff2');font-display:swap;font-weight:100 900}
 
 .wall-body,.wall-editorial{
-  --wall-ink:#0a0b0d;--wall-ink-2:#343c49;--wall-muted:#5b6472;--wall-faint:#69717f;
-  --wall-line:#e8eaef;--wall-line-2:#d8dce4;--wall-hair:#eff1f5;
+  --wall-ink:#131928;--wall-ink-2:#343c49;--wall-muted:#5b6472;--wall-faint:#626c7d;
+  --wall-line:#e3e7ee;--wall-line-2:#d8dce4;--wall-hair:#eff1f5;
   --wall-canvas:#eef0f4;--wall-bg:#fff;--wall-card:#fff;
   --wall-soft-0:#fafbfc;--wall-soft:#f5f6f9;--wall-soft-2:#eaedf2;
-  --wall-flame:#1d9bf0;--wall-on-flame:#0a0b0d;--wall-d:#cdd5e1;
-  --wall-accent:#0b6cb8;--wall-strong:#08568f;--wall-tint:#e6f3fd;--wall-on-accent:#fff;
-  --wall-action:#0a0b0d;--wall-action-hover:#262b33;--wall-on-action:#fff;
+  --brand-flame:#1d9bf0;
+  --wall-flame:var(--wall-accent);--wall-on-flame:var(--wall-on-accent);--wall-d:#cdd5e1;
+  --wall-accent:#2258dc;--wall-strong:var(--wall-accent);--wall-tint:#eaf1ff;--wall-on-accent:#fff;
+  --wall-action:#2258dc;--wall-action-hover:#1948c4;--wall-on-action:#fff;
   --wall-on-ink:#fff;--wall-tile:#0a0b0d;--wall-tile-muted:#a9b0bd;--wall-tile-line:#262c36;
   --wall-bought:#207bbc;--wall-earned:#a96a32;--wall-daily:#7767ac;--wall-bonus:#208473;
   --wall-earned-text:#925d30;--wall-ok:#0b7a4b;--wall-ok-tint:#e6f6ee;--wall-warn:#a8560d;--wall-warn-tint:#fff4e8;--wall-bad:#b42318;
-  --wall-select:#cde8fc;--wall-ring:0 0 0 4px #1d9bf02b;--wall-focus-line:#79c2f6;
+  --wall-select:#d8e5ff;--wall-ring:0 0 0 4px color-mix(in srgb,var(--wall-accent) 18%,transparent);--wall-focus-line:var(--wall-accent);
   --wall-shadow:0 1px 2px #0a0b0d0a;--wall-shadow-lg:0 1px 2px #0a0b0d0d,0 16px 40px -16px #0a0b0d33;
   --wall-mono:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace;
   --wall-sans:Wall Geist,ui-sans-serif,system-ui,sans-serif;
   --r-tile:24px;--r-card:18px;--r-control:13px;--r-d:999px;
   --surface-shadow:0 2px 4px -2px #15274c0d,0 8px 26px -10px #1329541a;
   --surface-hover:0 4px 8px -5px #15274c12,0 12px 32px -10px #16377825;
-  --action-fill:linear-gradient(#367afa,#2254df);
+  --action-fill:linear-gradient(#3065eb,var(--wall-action));
   --action-shadow:inset 0 1px 2px #ffffff52,inset 0 0 0 1px #1648be45,0 6px 16px -8px #2254df88;
   --page-heading:clamp(32px,4vw,46px);
   --page-space:clamp(32px,4.5vw,60px);
@@ -38,18 +38,17 @@
   --wall-canvas:#09090b;--wall-bg:#101318;--wall-card:#14181e;
   --wall-soft-0:#13171d;--wall-soft:#191d24;--wall-soft-2:#222831;
   --wall-d:#2b303a;
-  --wall-accent:#5cb8f7;--wall-strong:#8fcffb;--wall-tint:#0f2739;
-  --wall-action:#fff;--wall-action-hover:#dfe4ec;--wall-on-action:#0a0b0d;
+  --wall-accent:#98b7ff;--wall-on-accent:#101828;--wall-tint:#1c2b4a;
   --wall-on-ink:#0a0b0d;--wall-tile:#05070a;--wall-tile-line:#262c36;
   --wall-bought:#70b7e7;--wall-earned:#dab487;--wall-daily:#b2a7d6;--wall-bonus:#77c4b2;
   --wall-earned-text:#dab487;--wall-ok:#6fdca6;--wall-ok-tint:#10271c;--wall-warn:#f3b277;--wall-warn-tint:#261b10;--wall-bad:#ff8a80;
-  --wall-select:#124a75;--wall-ring:0 0 0 4px #1d9bf038;--wall-focus-line:#2f86c4;
+  --wall-select:#28447b;
   --wall-shadow:0 1px 2px #0006;--wall-shadow-lg:0 1px 2px #0008,0 16px 40px -16px #000c;
   --surface-shadow:inset 0 1px 0 #ffffff08,0 4px 20px -8px #0006;
   --surface-hover:inset 0 1px 0 #ffffff0d,0 8px 24px -8px #0009;
   color-scheme:dark;
 }
-.wall-flame{fill:var(--wall-flame)}
+.wall-flame{fill:var(--brand-flame)}
 
 /* Shared parts written against the design-system names read the same values. */
 .wall-editorial{

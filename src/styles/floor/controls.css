@@ -142,7 +142,7 @@
 .wall-rank.is-podium{background:var(--wall-ink);color:var(--wall-on-ink)}
 .d-eyes{display:block;width:44px;height:auto;overflow:visible;color:var(--wall-ink)}
 .d-eyes .d-body{fill:currentColor}
-.d-eyes .d-flame{fill:var(--wall-flame,#1d9bf0);transform-origin:50px 109.6px}
+.d-eyes .d-flame{fill:var(--brand-flame,#1d9bf0);transform-origin:50px 109.6px}
 .d-eyes .d-pupil{fill:currentColor;transition:transform .18s ease-out;transform:translate(var(--look-x,4.5px),var(--look-y,-4.5px))}
 .d-eyes .d-lids{transform-box:fill-box;transform-origin:center;animation:d-blink 6.5s linear infinite}
 @keyframes d-blink{0%,43%,46.5%,90%,93%,94%,97%,100%{transform:scaleY(1)}44.7%,91.5%,95.5%{transform:scaleY(.08)}}
@@ -273,7 +273,7 @@
 @media(hover:hover) {
   :is(.wall-body,.wall-editorial) :is(.wall-btn.wall-primary,.wall-btn.wall-dark,.button.primary,.dg-btn-primary,.fl-btn-primary,.weekly-fields button):enabled:hover,
   :is(.wall-body,.wall-editorial) a:is(.wall-primary,.wall-dark,.button.primary,.dg-btn-primary,.fl-btn-primary):hover {
-    filter:brightness(1.045); box-shadow:var(--action-shadow),0 6px 18px -9px #2254df94;
+    filter:brightness(.96); box-shadow:var(--action-shadow),0 6px 18px -9px #2254df94;
   }
 }
 @media(prefers-reduced-motion:no-preference) {
@@ -290,7 +290,7 @@
 .wall-top .launch-action .launch-bay { margin-left:auto; margin-right:5px }
 .launch-bay .launch-rocket { display:block }
 @media(hover:hover) {
-  .wall-btn.launch-action:hover { filter:brightness(1.04) }
+  .wall-btn.launch-action:hover { filter:brightness(.96) }
 }
 @media(prefers-reduced-motion:no-preference) {
   .launch-action:is(:hover,:focus-visible) .launch-rocket { animation:depart .85s var(--ease) }

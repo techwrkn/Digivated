@@ -159,14 +159,14 @@
 .pilot-jobs form button{display:inline-block;margin-right:16px}
 .pilot-jobs p{color:var(--wall-muted);font-size:14px}
 .pilot-suggestion:not(:empty){border-bottom:1px solid var(--wall-line);padding-bottom:10px;margin-bottom:8px}
-.pilot-guide{position:fixed;z-index:9999;inset:auto 12px max(16px,env(safe-area-inset-bottom));max-width:550px;margin:auto;display:flex;align-items:center;gap:12px;padding:16px;background:white;color:#17202b;border:1px solid #d8dce2;border-radius:12px;box-shadow:0 5px 28px #1112;font:15px/1.4 system-ui}
+.pilot-guide{position:fixed;z-index:9999;inset:auto 12px max(16px,env(safe-area-inset-bottom));max-width:550px;margin:auto;display:flex;align-items:center;gap:12px;padding:16px;background:var(--wall-card);color:var(--wall-ink);border:1px solid var(--wall-line);border-radius:var(--r-card);box-shadow:var(--wall-shadow-lg);font:15px/1.4 var(--wall-sans)}
 .pilot-guide span{flex:1}
-.pilot-target{outline:3px solid #2367df!important;outline-offset:4px}
+.pilot-target{outline:3px solid var(--wall-focus-line)!important;outline-offset:4px}
 
 /* The conversation workspace */
 .pilot.wall-dialog {
   --col: 654px;
-  --pilot-blue: light-dark(#2454df, #91b5ff);
+  --pilot-blue: var(--wall-accent);
   background:var(--wall-card);
 }
 .pilot-main { background:linear-gradient(165deg,color-mix(in srgb,var(--wall-tint) 24%,transparent),transparent 48%),var(--wall-card) }
@@ -189,8 +189,8 @@
 .pilot-start li button:is(:hover,:focus-visible) { background:var(--wall-tint); transform:translateY(-2px) }
 .pilot-me { background:var(--wall-soft); border-radius:20px }
 .pilot-write { padding:14px 12px 12px 20px; border-color:var(--wall-line); box-shadow:0 6px 28px #1124520d,0 2px 5px #11245208 }
-.pilot-write:focus-within { border-color:color-mix(in srgb,var(--pilot-blue) 45%,transparent); box-shadow:0 5px 25px #285bf012 }
-.pilot-send:not(:disabled) { background:#2454df;color:white;box-shadow:0 4px 10px #2454df24 }
+.pilot-write:focus-within { border-color:var(--wall-focus-line); box-shadow:var(--wall-ring) }
+.pilot-send:not(:disabled) { background:var(--action-fill);color:var(--wall-on-action);box-shadow:var(--action-shadow) }
 .pilot-send { border-radius:14px }
 @media(min-width:641px){
   .pilot.wall-dialog { border-radius:26px }

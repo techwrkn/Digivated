@@ -4,7 +4,7 @@
 .kit-want{flex:none;color:var(--wall-muted);cursor:text}
 .kit-find input:is(#kit-want){flex:1;min-width:0;width:100%;height:auto;min-height:0;margin:0;padding:0 0 .1em;border:0;border-bottom:.055em solid var(--wall-line-2);border-radius:0;outline:0;background:none;box-shadow:none;color:var(--wall-ink);font:inherit;font-size:inherit!important;letter-spacing:inherit;caret-color:var(--wall-flame);transition:border-color .3s}
 .kit-find input:is(#kit-want):focus{border-color:var(--wall-flame)}
-.kit-find input::placeholder{color:var(--wall-line-2);opacity:1}[data-theme=dark] .kit-find input::placeholder{color:var(--wall-faint)}
+.kit-find input::placeholder{color:var(--wall-faint);opacity:1}
 .kit-try:not([hidden]){display:flex;flex-wrap:wrap;gap:4px 20px;margin:18px 0 0;color:var(--wall-muted);font-size:15px}.kit-try .wall-text-btn{font-size:15px}
 .kit-found:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 44px;margin:26px 0 0;padding:0;list-style:none}
 .kit-found li{border-bottom:1px solid var(--wall-hair);animation:kit-in .45s var(--ease) backwards}.kit-found li:nth-child(2){animation-delay:40ms}.kit-found li:nth-child(3){animation-delay:80ms}.kit-found li:nth-child(4){animation-delay:120ms}.kit-found li:nth-child(5){animation-delay:160ms}.kit-found li:nth-child(6){animation-delay:200ms}

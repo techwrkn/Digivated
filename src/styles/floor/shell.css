@@ -15,7 +15,7 @@
 
 /* Logo and menu */
 .wall-logo{display:inline-flex;align-items:center;color:var(--wall-ink);text-decoration:none}
-.logo{overflow:visible}.logo :is(.logo-fire,.logo-v){fill:var(--wall-flame,#1d9bf0)}
+.logo{overflow:visible}.logo :is(.logo-fire,.logo-v){fill:var(--brand-flame,#1d9bf0)}
 .logo-word .logo-fire{opacity:0}
 .wall-logo .logo{display:block;width:132px;height:auto}
 .wall-main-nav a{position:relative;display:flex;align-items:center;gap:11px;height:38px;padding:0 12px;border-radius:var(--r-control);font-size:14px;font-weight:500;color:var(--wall-muted);text-decoration:none;white-space:nowrap;transition:color .15s,background .15s}
@@ -79,7 +79,7 @@
   .wall-dock a .duo{transition:transform .25s var(--ease)}
   .wall-dock a:active .duo{transform:scale(.86)}
   .wall-dock a[aria-current=page]{color:var(--wall-ink)}
-  .wall-dock-go span{display:grid;place-items:center;width:46px;height:38px;border-radius:5px 19px 19px 5px;background:var(--wall-action);color:var(--wall-on-action);transition:transform .2s var(--ease)}
+  .wall-dock-go span{display:grid;place-items:center;width:46px;height:38px;border-radius:5px 19px 19px 5px;background:var(--action-fill);box-shadow:var(--action-shadow);color:var(--wall-on-action);transition:transform .2s var(--ease)}
   .wall-dock-go:active span{transform:scale(.93)}
 }
 @keyframes wall-menu{from{opacity:0;transform:scale(.96) translateY(-6px)}}
@@ -135,17 +135,10 @@
 :is(.wall-body,.wall-editorial) {
 
   --wall-mono: var(--wall-sans);
-  --wall-action: #285cef;
-  --wall-action-hover: #1948d5;
-  --wall-on-action: white;
 }
 html:not([data-theme=dark]) :is(.wall-body,.wall-editorial) {
-  --wall-accent: #2258dc;
-  --wall-ink: #131928;
   --wall-bg: #fcfcfd;
   --wall-canvas: #fff;
-  --wall-tint: #eaf1ff;
-  --wall-line: #e3e7ee;
 }
 :is(.wall-body,.wall-editorial) .wall-main { margin: 0; border-radius: 0 }
 

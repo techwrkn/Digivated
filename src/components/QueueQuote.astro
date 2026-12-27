@@ -15,8 +15,8 @@ const valid = quote && /^\d{4}-\d{2}-\d{2}$/.test(quote.date) && quote.capacity 
 .quote output{font-size:clamp(19px,2vw,25px);font-weight:660;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .quote a{color:var(--wall-accent);font-weight:600;text-decoration:none;width:fit-content}
 .quote strong{color:var(--wall-accent);font-weight:650}
-.quote a{justify-self:start;margin-top:8px;padding:11px 18px;background:#2454df;color:white!important;border-radius:24px;font-size:15px;box-shadow:0 4px 12px #2454df24}
-.quote a:hover{background:#163fbe}
+.quote a{justify-self:start;margin-top:8px;padding:11px 18px;background:var(--action-fill);color:var(--wall-on-action)!important;border-radius:24px;font-size:15px;box-shadow:var(--action-shadow)}
+.quote a:hover{background:var(--wall-action-hover)}
 </style>
 <script>
   const box = document.querySelector<HTMLElement>('[data-queue-info]');
