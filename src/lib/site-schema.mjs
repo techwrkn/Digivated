@@ -2,7 +2,8 @@ import { contactEmail } from './contact.mjs';
 export const SITE = 'https://digivated.com';
 const ORG_ID = `${SITE}/#organization`;
 const SITE_ID = `${SITE}/#website`;
-const brandImage = `${SITE}/digivated-logo-blue.png`;
+const brandImage = `${SITE}/digivated-indie-product-launch-leaderboard-logo.png`;
+const brandImageObject = { '@type': 'ImageObject', contentUrl: brandImage, url: brandImage, width: 1024, height: 1024, name: 'Digivated indie product launch leaderboard logo', caption: 'Digivated logo, the indie product launch leaderboard at digivated.com' };
 
 export const sectionNames = {
   '/threads': 'Threads',
@@ -42,6 +43,7 @@ export const sectionNames = {
   '/digivated-vs-peerlist': 'Digivated vs Peerlist',
   '/privacy': 'Privacy & Data',
   '/terms': 'Terms of Use',
+  '/brand': 'Logo and brand',
 };
 
 export function breadcrumbItems(path, currentName, canonicalUrl) {
@@ -84,7 +86,7 @@ export function siteSchema({
     author: { '@type': 'Organization', '@id': ORG_ID },
     inLanguage: 'en',
     ...(accessible ? { isAccessibleForFree: true } : {}),
-    ...(path === '/' ? { primaryImageOfPage: { '@type': 'ImageObject', contentUrl: brandImage, width: 1024, height: 1024 } } : {}),
+    ...(path === '/' ? { primaryImageOfPage: brandImageObject } : {}),
     ...(crumbs.length > 1 ? { breadcrumb: { '@id': `${canonicalUrl}#breadcrumb` } } : {}),
     ...(faq.length ? { mainEntity: { '@id': faqId } } : {}),
   };
@@ -95,7 +97,8 @@ export function siteSchema({
       name: 'Digivated',
       alternateName: ['Digivated.com', 'Digivated The Floor'],
       url: `${SITE}/`,
-      logo: brandImage,
+      logo: brandImageObject,
+      image: brandImageObject,
       description: 'Digivated is an online indie product launch platform at digivated.com. It runs The Floor, an open leaderboard where makers list apps, AI tools and side projects free in a daily queue or go live today for $1, and every place is earned or paid for in the open at $0.10 a point.',
       disambiguatingDescription: 'Digivated is the indie launch leaderboard at digivated.com. It is not Digivate, a London digital agency, and it is not a residential apartment complex. It has no public street address; it operates online.',
       email: contactEmail,

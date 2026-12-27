@@ -6,7 +6,13 @@ import { mkdir } from 'node:fs/promises';
 
 const mark = (size) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 100 100"><rect width="100" height="100" fill="#ffffff"/><path fill="#1d9bf0" d="M0 50C0 12 12 0 50 0S100 12 100 50 88 100 50 100 0 88 0 50Z"/><g transform="translate(26.663 10.6)scale(0.467)"><path fill="#ffffff" d="M0 50A50 50 0 0 1 100 50V92.8Q100 97.7 95 97.7H5Q0 97.7 0 92.8ZM50 29.7A16.7 16.7 0 1 0 50 63.1 16.7 16.7 0 1 0 50 29.7Z"/><path fill="#0a0b0d" d="M23.8 109.6H76.2C76.2 136.6 60.2 148.6 50 171.4 39.8 148.6 23.8 136.6 23.8 109.6Z"/></g></svg>`);
 
+// Canonical descriptive names for search and AI answers, plus every legacy
+// logo filename regenerated blue in place so old hotlinks and Google Images
+// results update instead of breaking.
 const icons = [
+  ['digivated-indie-product-launch-leaderboard-logo.png', 1024],
+  ['digivated-indie-product-launch-leaderboard-icon-512.png', 512],
+  ['digivated-indie-product-launch-leaderboard-icon-192.png', 192],
   ['digivated-daylight-mark.png', 96],
   ['apple-touch-icon.png', 180],
   ['digivated-favicon.png', 64],
@@ -14,13 +20,26 @@ const icons = [
   ['digivated-icon-512.png', 512],
   ['digivated-logo-blue.png', 1024],
   ['digivated-logo-transparent.png', 1024],
+  ['digivated-logo.png', 256],
+  ['digivated-ascii-art.png', 384],
+  ['digivated-ascii-icon.png', 384],
+  ['digivated-ascii-icon-transparent.png', 384],
+  ['digivated-ascii-touch.png', 384],
+  ['digivated-ascii-touch-transparent.png', 384],
+  ['email/digivated-profile.jpg', 144],
 ];
 
-await mkdir('dist', { recursive: true });
+await mkdir('dist/email', { recursive: true });
 for (const [name, size] of icons) {
-  await sharp(mark(size)).png().toFile(`dist/${name}`);
+  const image = sharp(mark(size));
+  await (name.endsWith('.jpg') ? image.jpeg({ quality: 92 }) : image.png()).toFile(`dist/${name}`);
 }
+await sharp(mark(256)).jpeg({ quality: 92 }).toFile('dist/digivated-logo.jpg');
+await sharp(mark(1024)).jpeg({ quality: 92 }).toFile('dist/digivated-logo-site.jpg');
+await sharp(mark(512)).webp({ quality: 92 }).toFile('dist/digivated-logo.webp');
 
+const wordmark = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#ffffff"/><path fill="#1d9bf0" d="M120 315C190 255 250 240 300 245V385C250 390 190 375 120 315Z"/><text x="330" y="385" font-family="sans-serif" font-size="150" font-weight="800" letter-spacing="-6" fill="#0a0b0d">Digivated</text></svg>`);
+await sharp(wordmark).png().toFile('dist/digivated-indie-product-launch-leaderboard-wordmark.png');
 const card = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
 <rect width="1200" height="630" fill="#ffffff"/>
 <text x="72" y="108" font-family="sans-serif" font-size="44" font-weight="700" fill="#0a0b0d">Digivated</text>
@@ -32,5 +51,12 @@ const card = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" h
 <g transform="translate(820 90) scale(3)"><path fill="#1d9bf0" d="M0 50C0 12 12 0 50 0S100 12 100 50 88 100 50 100 0 88 0 50Z"/><g transform="translate(26.663 10.6)scale(0.467)"><path fill="#ffffff" d="M0 50A50 50 0 0 1 100 50V92.8Q100 97.7 95 97.7H5Q0 97.7 0 92.8ZM50 29.7A16.7 16.7 0 1 0 50 63.1 16.7 16.7 0 1 0 50 29.7Z"/><path fill="#0a0b0d" d="M23.8 109.6H76.2C76.2 136.6 60.2 148.6 50 171.4 39.8 148.6 23.8 136.6 23.8 109.6Z"/></g></g>
 <rect y="616" width="1200" height="14" fill="#1d9bf0"/>
 </svg>`);
-await sharp(card).png().toFile('dist/digivated-social-card-v10.png');
+for (const name of [
+  'digivated-indie-product-launch-leaderboard-social-card.png',
+  'digivated-social-card-v10.png', 'digivated-social-card-v9.png',
+  'digivated-social-card-v8.png', 'digivated-social-card-v7.png',
+  'digivated-social-card-v6.png', 'digivated-social-card-v5.png',
+  'digivated-social-card-v4.png', 'digivated-social-card-v3.png',
+  'digivated-social-card-v2.png', 'digivated-og-card.png',
+]) await sharp(card).png().toFile(`dist/${name}`);
 console.log('brand assets generated');

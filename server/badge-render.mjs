@@ -3,8 +3,8 @@ import { markBody } from '../src/lib/brand.mjs';
 
 // Pure SVG drawing for embed badges. No Node APIs, so the browser picker can
 // draw exact previews without a network request.
-// The current Digivated logo in a dark tile, so its light glyphs read on any badge background.
-const mark = tile => `<g transform="translate(11 10)"><rect x=".5" y=".5" width="33" height="33" rx="7" fill="#0d0d0d" stroke="${tile}"/><g transform="translate(10.8 6.8)scale(.123)">${markBody('#fff')}</g></g>`;
+// The current blue Digivated logo tile, white rocket and black flame, on any badge background.
+const mark = tile => `<g transform="translate(11 10)"><rect x=".5" y=".5" width="33" height="33" rx="7" fill="#1d9bf0" stroke="${tile}"/><g transform="translate(10.8 6.8)scale(.123)">${markBody('#fff', '#0a0b0d')}</g></g>`;
 const SANS = "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
 const MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace";
 export const BADGE_THEMES = {

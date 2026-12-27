@@ -51,6 +51,7 @@ const pages = [
   ['/faq', 'FAQ', 'Direct answers about free listings, points, pricing, the Daily Archive, badges and links to a product site.'],
   ['/invstr', 'For investors', 'A page that embeds the Invstr market dashboard.'],
   ['/privacy', 'Privacy', 'What Digivated collects, who handles it, and how to delete an account.'],
+  ['/brand', 'Digivated logo and brand assets', 'Official blue Digivated logo, wordmark and social card for the indie product launch leaderboard. The old black D mark is retired. Logo file: https://digivated.com/digivated-indie-product-launch-leaderboard-logo.png'],
   ['/terms', 'Terms', 'Listing rules, payments, and the fact that makers run their own products.'],
 ];
 

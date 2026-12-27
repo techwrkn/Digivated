@@ -12,7 +12,7 @@ const {
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const canonicalUrl = new URL(canonicalPath || path, 'https://digivated.com').href;
 const pageTitle = path === '/' ? `Digivated | ${title}` : `${title} | Digivated`;
-const socialImage = 'https://digivated.com/digivated-social-card-v10.png';
+const socialImage = 'https://digivated.com/digivated-indie-product-launch-leaderboard-social-card.png';
 const structured = siteSchema({ path, title, description, canonicalUrl, pageType, breadcrumb: title, showBreadcrumb: path !== '/', faq, socialProfiles });
 structured['@graph'].push(...schema);
 ---
@@ -27,9 +27,9 @@ structured['@graph'].push(...schema);
     {noindex && <meta name="robots" content="noindex,follow"/>}
     <link rel="canonical" href={canonicalUrl}/>
     <meta name="theme-color" content="#eef0f4"/>
-    <link rel="icon" href="/digivated-daylight-mark.png?v=3" type="image/png" sizes="96x96"/>
-    <link rel="icon" href="/digivated-tab.svg?v=3" type="image/svg+xml" sizes="any"/>
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3"/><link rel="icon" href="/digivated-icon-192.png?v=3" type="image/png" sizes="192x192"/><link rel="manifest" href="/manifest.webmanifest"/>
+    <link rel="icon" href="/digivated-daylight-mark.png?v=4" type="image/png" sizes="96x96"/>
+    <link rel="icon" href="/digivated-tab.svg?v=4" type="image/svg+xml" sizes="any"/>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4"/><link rel="icon" href="/digivated-icon-192.png?v=4" type="image/png" sizes="192x192"/><link rel="manifest" href="/manifest.webmanifest"/>
     <link rel="alternate" type="text/plain" title="llms.txt" href="https://digivated.com/llms.txt"/>
     <link rel="alternate" type="application/rss+xml" title="Digivated News" href="https://digivated.com/news/feed.xml"/>
     <meta property="og:url" content={canonicalUrl}/>
