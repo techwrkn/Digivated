@@ -113,7 +113,11 @@ export const handleWall = endpoint('GET POST', async (req, _res, url) => {
   }
   if (type === 'directory') return directory();
   const db = v2db();
-  if (type === 'queue') return rows(db.rpc('digivated_v2_launch_quote'));
+  if (type === 'queue') {
+    // Signed-in makers see their own next day; an expired session still gets the public quote.
+    const user = await account(req, true).catch(() => null);
+    return rows(db.rpc('digivated_v2_launch_quote', user ? { maker: user.id } : {}));
+  }
   if (type === 'stats') return { stats: await rows(db.rpc('digivated_v2_floor_stats')) };
   if (type === 'maker') {
     const maker = url.searchParams.get('id') || '';

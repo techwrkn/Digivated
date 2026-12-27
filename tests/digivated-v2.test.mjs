@@ -56,7 +56,7 @@ async function migrate(db) {
   for (const name of [
     '20261216174226_digivated_v2', '20261216174349_digivated_v2_actions',
     '20261216174430_digivated_v2_read', '20261216174433_digivated_v2_launch_quote', '20261217032843_digivated_v2_verify', '20261217041509_digivated_v2_own_clicks', '20261217042319_digivated_v2_verify_limits', '20261218025250_digivated_v2_visitor_cap', '20261218030044_digivated_v2_disputes', '20261219032519_digivated_v2_floor_stats', '20261219035535_digivated_v2_lifetime_points', '20261219153200_digivated_v2_five_free_launches',
-    '20261219212820_digivated_v2_sponsor_click', '20261219222207_digivated_v2_earliest_free_slot', '20261220230122_digivated_v2_legacy_taglines', '20261225093033_three_included_projects', '20261225093842_private_owner_launch_desk', '20261225150836_digivated_v2_owner_confirms', '20261227193411_ten_free_launches',
+    '20261219212820_digivated_v2_sponsor_click', '20261219222207_digivated_v2_earliest_free_slot', '20261220230122_digivated_v2_legacy_taglines', '20261225093033_three_included_projects', '20261225093842_private_owner_launch_desk', '20261225150836_digivated_v2_owner_confirms', '20261227193411_ten_free_launches', '20261227195333_one_free_launch_per_maker_per_day',
   ]) {
     await db.exec(await readFile(new URL('../supabase/migrations/' + name + '.sql', import.meta.url), 'utf8'));
   }
@@ -68,8 +68,7 @@ test('free launches fill ten slots per day and a cron retry cannot exceed the ca
     await migrate(db);
     const action = async (op, actor = null, input = {}) =>
       (await db.query('SELECT digivated_v2_action($1, $2, $3) AS result', [op, actor, JSON.stringify(input)])).rows[0].result;
-    // Each maker has three free places, so spread the queue across makers.
-    const maker = index => `0400000${Math.floor(index / 3)}-0000-4000-8000-000000000004`;
+    const maker = index => `040000${String(index).padStart(2, '0')}-0000-4000-8000-000000000004`;
     const submit = index => action('submit', maker(index), {
       name: 'Queue ' + index, slug: 'queue-' + index, tagline: 'Made for makers', url: 'https://example.com', category: 'ai',
     });
@@ -109,6 +108,37 @@ test('free launches fill ten slots per day and a cron retry cannot exceed the ca
     assert.equal((await launchQuote()).booked, 1);
     const { rows } = await db.query("SELECT status, count(*)::int AS total FROM listings GROUP BY status ORDER BY status");
     assert.deepEqual(rows, [{ status: 'queued', total: 1 }, { status: 'active', total: 10 }]);
+  } finally {
+    await db.close();
+  }
+});
+
+test('a maker gets one free launch per day and other makers fill the gaps', async () => {
+  const db = new PGlite();
+  try {
+    await migrate(db);
+    let index = 0;
+    const submit = async actor => (await db.query("SELECT digivated_v2_action('submit', $1, $2) AS result", [actor, JSON.stringify({
+      name: 'Spread ' + ++index, slug: 'spread-' + index, tagline: 'Made for makers', url: 'https://example.com', category: 'ai',
+    })])).rows[0].result;
+    const quote = async maker => (await db.query('SELECT digivated_v2_launch_quote($1) AS quote', [maker])).rows[0].quote;
+    const days = date => Math.round((Date.parse(date) - Date.parse(new Date().toISOString().slice(0, 10))) / 864e5);
+    const mine = [await submit(alice), await submit(alice), await submit(alice)];
+    assert.deepEqual(mine.map(item => days(item.queue_release_date)), [1, 2, 3]);
+    assert.equal(days((await quote(alice)).date), 4);
+    assert.equal(days((await quote(null)).date), 1);
+    assert.equal(days((await submit(bob)).queue_release_date), 1);
+
+    // Fill day one: the next maker moves to day two, and Bob skips to it as well.
+    for (let other = 0; other < 8; other++) await submit(`050000${String(other).padStart(2, '0')}-0000-4000-8000-000000000005`);
+    assert.deepEqual([days((await quote(carol)).date), (await quote(carol)).booked], [2, 1]);
+    assert.equal(days((await submit(bob)).queue_release_date), 2);
+
+    // Restoring a paused listing follows the same rule.
+    const change = async (id, command) => (await db.query("SELECT owner_listing_change($1, '{}', $2) AS result", [id, command])).rows[0].result;
+    await change(mine[0].id, 'pause');
+    await submit(carol);
+    assert.equal(days((await change(mine[0].id, 'restore')).date), 4);
   } finally {
     await db.close();
   }
@@ -358,7 +388,7 @@ test('HTTP checkout, signed payment and snipe share the same persistent ledger',
       const input = await req.json();
       const rpc = {
         digivated_v2_action: ['SELECT digivated_v2_action($1,$2,$3) AS value',[input.operation,input.actor,JSON.stringify(input.input)]],
-        digivated_v2_launch_quote: ['SELECT digivated_v2_launch_quote() AS value',[]],
+        digivated_v2_launch_quote: ['SELECT digivated_v2_launch_quote($1) AS value',[input.maker ?? null]],
       };
       const [sql, args] = rpc[url.pathname.split('/').at(-1)];
       try { return Response.json((await db.query(sql,args)).rows[0].value); }

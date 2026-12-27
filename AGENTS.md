@@ -3,6 +3,7 @@
 ## Product & Pricing Rules (Source of Truth)
 - **Unit Rate:** `$0.10 = 1 pt` (`10 cents` per point).
 - **Instant Launch:** `$1.00` (grants `10` permanent `base` points, skips the free FIFO queue, enables `dofollow`, and exempts from 30-day free deletion).
+- **Free Queue:** Up to `10` free launches per UTC day in submission order, one per maker per day. The owner desk can still place a listing on any open day.
 - **Direct Checkout Floor:** `$1.00` (`10 pts` minimum for direct card/checkout payments).
 - **Prepaid Point Wallet:** Users can top up packs (`$2 -> 20 pts`, `$5 -> 55 pts`, `$10 -> 120 pts`) and spend as little as `1 pt` (`$0.10`) for 1-click "Snipe" overtakes when a competitor is less than `10 pts` ahead.
 - **Always on Today Subscription:** `$3.00/mo` (credits `+1` permanent point daily at `00:01 UTC`, ensuring daily presence on Today LIVE + `dofollow`).

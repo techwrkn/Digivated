@@ -15,7 +15,7 @@ export const faq = [
   {
     id: 'free-place',
     question: 'Where can I launch a startup, side project, or AI tool for free?',
-    answer: 'You can submit up to three active or queued projects per maker for free on Digivated. Up to ten free launches go live each day in submission order. Each stays on The Floor for 30 days.',
+    answer: 'You can submit up to three active or queued projects per maker for free on Digivated. Up to ten free launches go live each day in submission order, one per maker per day. Each stays on The Floor for 30 days.',
   },
   {
     id: 'how-ranked',
@@ -45,7 +45,7 @@ export const faq = [
   {
     id: 'when',
     question: 'When does a launch go live?',
-    answer: 'Instant Launch goes live as soon as Stripe confirms the $1 payment. Free launches are released up to ten a day, just after midnight UTC, in submission order. The submit page shows your queue date before you join.',
+    answer: 'Instant Launch goes live as soon as Stripe confirms the $1 payment. Free launches are released up to ten a day, just after midnight UTC, in submission order, one per maker per day. The submit page shows your queue date before you join.',
   },
   {
     id: 'backlink',

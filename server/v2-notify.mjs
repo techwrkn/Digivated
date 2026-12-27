@@ -23,7 +23,7 @@ export const WALL_MESSAGES = {
     key: 'queued:' + listing.id, verb: `is queued for ${day(listing.queue_release_date)}`, href: '/submit',
     subject: `${listing.name} is in the free queue`,
     title: 'You’re in the free queue',
-    paragraphs: [`${listing.name} goes live on The Floor on ${day(listing.queue_release_date)} (UTC). Up to ten free launches are released each day in submission order.`],
+    paragraphs: [`${listing.name} goes live on The Floor on ${day(listing.queue_release_date)} (UTC). Up to ten free launches are released each day in submission order, one per maker per day.`],
     list: [instantTip], cta: { label: 'Open your listings', href: SITE + '/submit' },
   }),
   live: ({ listing }) => ({

@@ -397,7 +397,7 @@ function showDone(listing, url) {
 
 // Reloaded after each free submit, since that listing may have filled the day.
 function loadQueueDate() {
-  void api('/api/wall?view=queue').then(result => {
+  void api('/api/wall?view=queue', { auth: true }).then(result => {
     queue = result;
     if (result.date) {
       form.querySelector('[data-queue-date]').textContent = 'Goes live ' + day(result.date) + '.';
