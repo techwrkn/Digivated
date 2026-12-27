@@ -37,7 +37,7 @@ const svg = (box, body, attributes = '') => `<svg xmlns="http://www.w3.org/2000/
 export const markBody = (body = INK, fire = BLUE) => `<path fill="${body}" d="${ROCKET}"/><path fill="${fire}" d="${FLAME}"/>`;
 export const markSvg = (body, fire) => svg(MARK_BOX, markBody(body, fire));
 /** App icon. `fill` is how much of the tile's height the mark takes: small sizes need more. */
-export const tileBody = ({ tile = INK, body = PAPER, fire = BLUE, fill = .677, shape = TILE } = {}) => {
+export const tileBody = ({ tile = BLUE, body = PAPER, fire = INK, fill = .677, shape = TILE } = {}) => {
   const scale = fill * 100 / MARK_BOX[1];
   const round = value => Math.round(value * 1000) / 1000;
   return `<path fill="${tile}" d="${shape}"/><g transform="translate(${round(50 - 50 * scale)} ${round(50.6 - fill * 50)})scale(${round(scale)})">${markBody(body, fire)}</g>`;

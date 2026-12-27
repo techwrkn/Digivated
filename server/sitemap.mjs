@@ -137,15 +137,26 @@ export function buildSitemapEntries({
   return [...pages].map(([loc, lastmod]) => ({ loc, lastmod }));
 }
 
+const brandImages = {
+  '/': [['/digivated-indie-product-launch-leaderboard-logo.png', 'Digivated indie product launch leaderboard logo']],
+  '/about': [['/digivated-indie-product-launch-leaderboard-logo.png', 'Digivated indie product launch leaderboard logo']],
+  '/brand': [
+    ['/digivated-indie-product-launch-leaderboard-logo.png', 'Digivated indie product launch leaderboard logo'],
+    ['/digivated-indie-product-launch-leaderboard-wordmark.png', 'Digivated wordmark, indie product launch leaderboard'],
+    ['/digivated-indie-product-launch-leaderboard-social-card.png', 'Digivated social card. Launch your product and climb The Floor'],
+  ],
+};
+
 export function renderSitemap(entries) {
   if (entries.length > SITEMAP_LIMIT) throw new Error(`Sitemap has ${entries.length} URLs. Split it into a sitemap index before ${SITEMAP_LIMIT}.`);
   const body = entries.map(entry => {
     const loc = entry.loc.startsWith(`${SITE_ORIGIN}/`) || entry.loc === `${SITE_ORIGIN}/` ? entry.loc : absoluteLoc(entry.loc);
     if (!loc) return '';
     const lastmod = sitemapLastmod(entry.lastmod);
-    return `<url><loc>${escapeXml(loc)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`;
+    const images = (brandImages[new URL(loc).pathname] || []).map(([src, title]) => `<image:image><image:loc>${escapeXml(SITE_ORIGIN + src)}</image:loc><image:title>${escapeXml(title)}</image:title></image:image>`).join('');
+    return `<url><loc>${escapeXml(loc)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}${images}</url>`;
   }).filter(Boolean).join('');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${body}</urlset>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${body}</urlset>\n`;
 }
 
 export function splitSitemap(entries) {

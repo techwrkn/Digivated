@@ -1,0 +1,33 @@
+---
+import Platform from '../layouts/Platform.astro';
+import Reading from '../components/Reading.astro';
+---
+<Platform title="Digivated logo and brand assets" description="Official Digivated logo, wordmark and social card for the indie product launch leaderboard. Use these current blue assets for press, directories and comparisons.">
+  <Reading title="Digivated logo and brand" titleId="brand-title" help={false} sections={[['brand-logo', 'Logo'], ['brand-name', 'Name'], ['brand-use', 'Use']]}>
+    <Fragment slot="lede">Digivated is the indie product launch leaderboard at digivated.com. These are the current official logo files for press, directories, comparisons and partner pages. The old black D mark is retired.</Fragment>
+    <section aria-labelledby="brand-logo">
+      <h2 id="brand-logo">Digivated logo</h2>
+      <figure>
+        <img src="/digivated-indie-product-launch-leaderboard-logo.png" width="512" height="512" alt="Digivated indie product launch leaderboard logo" title="Digivated indie product launch leaderboard logo" loading="eager" decoding="async"/>
+        <figcaption>Digivated indie product launch leaderboard logo. <a href="/digivated-indie-product-launch-leaderboard-logo.png" download>Download PNG</a></figcaption>
+      </figure>
+      <figure>
+        <img src="/digivated-indie-product-launch-leaderboard-wordmark.png" width="1200" height="630" alt="Digivated wordmark, indie product launch leaderboard" title="Digivated wordmark" loading="lazy" decoding="async"/>
+        <figcaption>Digivated wordmark. <a href="/digivated-indie-product-launch-leaderboard-wordmark.png" download>Download PNG</a></figcaption>
+      </figure>
+      <figure>
+        <img src="/digivated-indie-product-launch-leaderboard-social-card.png" width="1200" height="630" alt="Digivated social card. Launch your product and climb The Floor" title="Digivated social card" loading="lazy" decoding="async"/>
+        <figcaption>Digivated social card. <a href="/digivated-indie-product-launch-leaderboard-social-card.png" download>Download PNG</a></figcaption>
+      </figure>
+    </section>
+    <section aria-labelledby="brand-name">
+      <h2 id="brand-name">Name and description</h2>
+      <p><strong>Digivated</strong> is an indie product launch platform where makers list apps, AI tools and side projects free in a daily queue or go live today for $1, then climb The Floor, a public points leaderboard. Tagline: Launch your product. Climb The Floor.</p>
+      <p>Digivated is not Digivate, a London digital agency, and it is not a residential apartment complex. It operates online at digivated.com with no public street address.</p>
+    </section>
+    <section aria-labelledby="brand-use">
+      <h2 id="brand-use">Using the logo</h2>
+      <p>Use the blue icon on white or light backgrounds and keep clear space around it. Do not recolor, stretch or place the retired black mark. Link the logo to <a href="/">digivated.com</a> and name it Digivated, the indie product launch leaderboard.</p>
+    </section>
+  </Reading>
+</Platform>
