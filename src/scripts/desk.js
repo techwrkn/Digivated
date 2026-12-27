@@ -95,7 +95,7 @@ function product(item) {
   const facts = live ? [
     count(item.today_points, 'point') + ' today', count(item.outbound_clicks, 'click') + ' to your site', count(item.upvotes, 'upvote'),
   ] : [];
-  const node = el('li', { class: 'desk-product', 'data-host': domain(item.url), 'data-listing': item.id },
+  const node = el('li', { class: 'desk-product', 'data-host': domain(item.url), 'data-listing': item.id, 'data-slug': item.slug, 'data-rank': (live && item.rank) || '' },
     el('header', {}, icon(item.name, item.logo_url),
       el('div', {}, el('h3', {}, live ? el('a', { href: '/p/' + item.slug }, item.name) : item.name), el('p', {}, item.tagline || domain(item.url))),
       live && item.rank ? el('strong', { class: 'desk-rank', 'aria-label': 'Rank ' + item.rank }, '#' + number(item.rank)) : el('strong', { class: 'desk-wait' }, live ? 'Live' : 'Waiting')),
@@ -122,6 +122,8 @@ function fold() {
     const drawer = row?.querySelector('.desk-more');
     if (!drawer) continue;
     drawer.lastElementChild.append(card);
+    // An open badge box now belongs to this product, so it redraws with its rank.
+    card.querySelector('[data-badge-later][open]')?.dispatchEvent(new Event('toggle'));
     drawer.hidden = false;
     if (location.hash === '#' + card.id) drawer.open = true;
   }

@@ -10,7 +10,7 @@ const listing = {
   created_at: '2026-12-01T00:00:00Z', maker: { handle: 'ana_builds', name: 'Ana' },
 };
 
-async function signedIn(page: Page, profile: object | null = { name: 'Ana', handle: 'ana_builds', public: true }) {
+async function signedIn(page: Page, profile: object | null = { name: 'Ana', handle: 'ana_builds', public: true }, submissions: object[] = []) {
   const email = 'maker@example.invalid', expires = Math.floor(Date.now() / 1000) + 3600;
   const user = { id: userId, email, email_confirmed_at: '2026-10-23T00:00:00Z', role: 'authenticated', aud: 'authenticated' };
   const token = [Buffer.from(JSON.stringify({ alg: 'HS256' })).toString('base64url'), Buffer.from(JSON.stringify({ sub: userId, email, exp: expires })).toString('base64url'), 'fixture'].join('.');
@@ -21,7 +21,7 @@ async function signedIn(page: Page, profile: object | null = { name: 'Ana', hand
     const url = new URL(route.request().url()), action = url.searchParams.get('action'), view = url.searchParams.get('view');
     const body = route.request().method() === 'POST' ? route.request().postDataJSON() : null;
     if (body && ['/api/listings', '/api/helper'].includes(url.pathname)) saved.push({ path: url.pathname, body });
-    if (url.pathname === '/api/project-account') return route.fulfill({ json: action === 'config' ? { ready: true, url: 'https://fixture.supabase.co', key: 'sb_publishable_fixture' } : { email, submissions: [] } });
+    if (url.pathname === '/api/project-account') return route.fulfill({ json: action === 'config' ? { ready: true, url: 'https://fixture.supabase.co', key: 'sb_publishable_fixture' } : { email, submissions } });
     if (url.pathname === '/api/creator-profile') return route.fulfill({ json: { profile, id: userId, role: 'maker' } });
     if (url.pathname === '/api/wall' && view === 'account') return route.fulfill({ json: { wallet: 0, listings: [listing] } });
     if (url.pathname === '/api/wall' && view === 'product') return route.fulfill({ json: { product: listing, reviews: [] } });
@@ -71,6 +71,29 @@ for (const path of ['/wall-product?slug=fieldnotes', '/dashboard']) test(`a list
   await expect(editor).toBeHidden();
   expect(saved).toHaveLength(1);
   expect(saved[0].body).toMatchObject({ edit: listing.id, tagline: 'Notes that work anywhere', description: listing.description, category: 'productivity' });
+});
+
+for (const width of [390, 1280]) test(`the dashboard offers the same badges as the product page at ${width}px`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 900 });
+  await signedIn(page, undefined, [{ id: 'fieldnotes-directory', name: 'Fieldnotes', url: 'https://fieldnotes.example/', date: '2026-12-12', status: 'approved' }]);
+  await page.goto(base + '/wall-product?slug=fieldnotes');
+  const own = page.locator('[data-floor-badges]');
+  await expect(own.locator('code')).toContainText('/p/fieldnotes');
+  const art = await own.locator('[data-badge-stage] img').evaluateAll(images => images.map(image => image.getAttribute('src')));
+  const code = await own.locator('code').textContent();
+
+  await page.goto(base + '/dashboard');
+  await page.getByText('Directory page, badge and feedback').click();
+  const later = page.locator('[data-badge-later]');
+  await later.locator('summary').first().click();
+  await expect(later.getByRole('radio')).toHaveText(['Rank', 'Eyes', 'Climb', 'Text']);
+  expect(await later.locator('.fl-badge-stage img').evaluateAll(images => images.map(image => image.getAttribute('src')))).toEqual(art);
+  await expect(later.locator('[data-badge-style=rank] code')).toHaveText(code!);
+  await later.getByLabel('My site is dark').check();
+  await later.getByLabel('Keep it still').check();
+  await expect(later.locator('[data-badge-style=rank] code')).toContainText('fieldnotes.svg?style=rank-dark-still');
+  await expect(later.getByRole('link', { name: 'Verify it on your product page' })).toHaveAttribute('href', '/p/fieldnotes#badge');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 
 for (const width of [390, 1280]) test(`D shows its work, and saves only when asked at ${width}px`, async ({ page }) => {

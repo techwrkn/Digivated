@@ -18,8 +18,6 @@ export const isCountedBadge = key => COUNTED_BADGE_STYLES.some(style => style.ke
 export const badgeStyle = key => [...BADGE_STYLES, ...LEGACY_BADGE_STYLES].find(s => s.key === key) || BADGE_STYLES[0];
 export const badgeCss = style => style.key === 'text' ? '' :
   `color:${style.ink};background:${style.paper};display:inline-block;padding:5px 10px;border-radius:7px;font:500 13px/1.5 ui-monospace,monospace;text-decoration:none`;
-// Keep the preview faithful under Digivated’s global theme without forcing styles on other sites.
-export const badgePreviewCss = style => badgeCss(style).replace(/[^;]+/g, '$& !important');
 export const BADGE_WIDTH = 250;
 export const BADGE_HEIGHT = 54;
 export const listingUrl = id => `https://digivated.com/projects/listing/${id}`;

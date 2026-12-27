@@ -1,4 +1,5 @@
 import { FIND_US, LINE_GLYPHS, ON_DIGIVATED, RANK_GLYPHS, WORDMARK } from './floor-badge-art.mjs';
+import { listingUrl } from './badge-snippets.mjs';
 import { BLUE, INK, PAPER, ROCKET, FLAME } from '../src/lib/brand.mjs';
 
 // The embed badges for products on The Floor. Pure drawing with no Node APIs, so the
@@ -123,9 +124,15 @@ export const floorBadgePreview = (choice, rank) => 'data:image/svg+xml,' + encod
 export const floorListingUrl = slug => `https://digivated.com/p/${encodeURIComponent(slug)}`;
 export const floorBadgeUrl = (slug, choice) => `https://digivated.com/badge/${encodeURIComponent(slug)}.svg?style=${styleKey(choice)}`;
 
+const badgeInside = (name, choice) => choice.style === 'text' ? FLOOR_BADGE_TEXT
+  : `<img src="${floorBadgeUrl(name, choice)}" alt="${FLOOR_BADGE_TEXT}" height="${FLOOR_BADGE_HEIGHT[choice.style]}">`;
+
 /** One real link to the listing, which is what the daily check looks for. The image inside is decoration. */
-export function floorBadgeSnippet(slug, choice = { style: 'text' }) {
-  const inside = choice.style === 'text' ? FLOOR_BADGE_TEXT
-    : `<img src="${floorBadgeUrl(slug, choice)}" alt="${FLOOR_BADGE_TEXT}" height="${FLOOR_BADGE_HEIGHT[choice.style]}">`;
-  return `<a href="${floorListingUrl(slug)}">${inside}</a>`;
+export const floorBadgeSnippet = (slug, choice = { style: 'text' }) =>
+  `<a href="${floorListingUrl(slug)}">${badgeInside(slug, choice)}</a>`;
+
+/** The same badges for a project that isn't on The Floor. Its own check looks for this link and project ID. */
+export function directoryBadgeSnippet(id, choice = { style: 'text' }) {
+  const safeId = encodeURIComponent(id);
+  return `<a href="${listingUrl(safeId)}" data-digivated-project="${safeId}">${badgeInside(id, choice)}</a>`;
 }

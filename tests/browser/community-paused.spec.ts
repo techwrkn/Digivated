@@ -127,16 +127,16 @@ for (const width of [390, 1440]) test(`free launch can verify the badge and subm
  }
 
  await expect(page.locator('#badge-first-later, #badge-first-later-note')).toHaveCount(0);
- const copyPrompt = page.getByRole('button', { name: 'Copy an AI prompt for the Plain badge' });
+ const copyPrompt = page.getByRole('button', { name: 'Copy an AI prompt for the Eyes badge' });
  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
  await copyPrompt.click();
  await expect(copyPrompt).toHaveText('Copied ✓');
  const copiedPrompt=await page.evaluate(() => navigator.clipboard.readText());
  expect(copiedPrompt).toContain(reservedId);
- expect(copiedPrompt).toContain('[ listed on Digivated ]');
+ expect(copiedPrompt).toContain('Find us on Digivated');
  expect(copiedPrompt).toContain('without JavaScript');
 
- const badgeCode = page.locator('#badge-first [data-badge-style=text] code');
+ const badgeCode = page.locator('#badge-first [data-badge-style=eyes] code');
  await expect(badgeCode).toContainText(reservedId);
  await expect(badgeCode).toBeHidden();
  await page.evaluate(() => Object.defineProperty(navigator.clipboard, 'writeText', {
@@ -144,13 +144,13 @@ for (const width of [390, 1440]) test(`free launch can verify the badge and subm
  }));
  await copyPrompt.click();
  await expect.poll(() => page.evaluate(() => getSelection()?.toString())).toBe(copiedPrompt);
- await page.getByRole('button', { name: 'Copy Plain badge code' }).click();
+ await page.getByRole('button', { name: 'Copy Eyes badge code' }).click();
  await expect(badgeCode).toBeVisible();
  await expect.poll(() => page.evaluate(() => getSelection()?.toString())).toContain(reservedId);
- await expect(page.locator('#badge-first [data-badge-style=minimal-light]')).toBeHidden();
- await page.locator('#badge-first').getByRole('radio', { name: 'White', exact: true }).click();
- await expect(page.locator('#badge-first [data-badge-style=minimal-light]')).toBeVisible();
- await expect(page.locator('#badge-first [data-badge-style=text]')).toBeHidden();
+ await expect(page.locator('#badge-first [data-badge-style=climb]')).toBeHidden();
+ await page.locator('#badge-first').getByRole('radio', { name: 'Climb', exact: true }).click();
+ await expect(page.locator('#badge-first [data-badge-style=climb]')).toBeVisible();
+ await expect(page.locator('#badge-first [data-badge-style=eyes]')).toBeHidden();
  await expect(page.locator('#badge-first [data-badge-style=text] code')).toContainText(reservedId);
  await page.locator('#project-form [name=name]').fill('Studio Notes');
  await page.locator('#project-form [name=url]').fill('https://example.com');

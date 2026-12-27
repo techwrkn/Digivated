@@ -126,13 +126,20 @@ export function badgeLater(item, stage) {
   if (item.shared) return null; // badges are for makers, not for products someone shared
   const copy = stage.key === 'scheduled' && !item.launch?.planApprovedAt
     ? 'Keep your badge on your site.'
-    : stage.key === 'live' ? 'Your badge links to your listing. Change the color anytime.'
+    : stage.key === 'live' ? 'Your badge links to your listing. Change the style anytime.'
     : 'Add a link to your listing.';
   const body = el('div', { className: 'fl-badge-later-body' }, el('p', { className: 'fl-hint', textContent: copy }));
   const details = el('details', { className: 'fl-badge-later' }, el('summary', {}, el('span', { textContent: 'Your badge' }), el('small', { textContent: 'Get the embed code' })), body);
   details.setAttribute('data-badge-later', item.id);
   details.addEventListener('toggle', () => {
-    if (details.open && !body.querySelector('[data-badge-picker]')) body.append(badgePicker(item.id, { label: `Badge styles for ${item.name}` }));
+    if (!details.open) return;
+    // Under a product on The Floor, the badge is that product's: its page and its live rank.
+    const { slug = '', rank = '' } = details.closest('[data-listing]')?.dataset || {};
+    const badge = slug + ' ' + rank;
+    if (body.dataset.badge === badge) return;
+    body.dataset.badge = badge;
+    body.querySelector('[data-badge-picker]')?.remove();
+    body.append(badgePicker(item.id, { label: `Badge styles for ${item.name}`, slug, rank: Number(rank) || null }));
   });
   return details;
 }

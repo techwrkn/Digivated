@@ -2,7 +2,7 @@ import { launchCaption } from '../lib/launch-summary.mjs';
 import { mountDiscussion } from './discussion.js';
 import { followButton } from './follow-controls.js';
 import { projectLogo, resolveProjectLogo } from './project-logo.js';
-import { badgeSnippet } from '../../server/badge-snippets.mjs';
+import { directoryBadgeSnippet } from '../../server/floor-badges.mjs';
 import { paintMakerBadges } from './maker-badges-view.js';
 
 const comments = document.querySelector('[data-project-comments]');
@@ -27,7 +27,7 @@ document.querySelector('[data-copy-link]')?.addEventListener('click',async event
 document.querySelector('[data-copy-badge]')?.addEventListener('click', async event => {
   const id = document.querySelector('[data-like-type="project"][data-like-id]')?.dataset.likeId;
   if (!id) { status.textContent = 'Embed code is not available for this page.'; return; }
-  try { await navigator.clipboard.writeText(badgeSnippet(id)); status.textContent = 'Embed code copied.'; markCopied(event.currentTarget); }
+  try { await navigator.clipboard.writeText(directoryBadgeSnippet(id)); status.textContent = 'Embed code copied.'; markCopied(event.currentTarget); }
   catch { status.textContent = 'Copy the embed code from your project dashboard.'; }
 });
 document.querySelector('[data-share-sheet]')?.addEventListener('click', () => openShareSheet());

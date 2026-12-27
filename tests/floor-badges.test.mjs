@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FLOOR_BADGES, floorBadgePreview, floorBadgeSnippet, floorBadgeStyle, floorBadgeUrl, rankSteps, renderFloorBadge } from '../server/floor-badges.mjs';
+import { FLOOR_BADGES, directoryBadgeSnippet, floorBadgePreview, floorBadgeSnippet, floorBadgeStyle, floorBadgeUrl, rankSteps, renderFloorBadge } from '../server/floor-badges.mjs';
 import { makeBadgeHandler } from '../server/badge.mjs';
 import { badgeSnippet } from '../server/badge-snippets.mjs';
+import { hasProjectBadge } from '../server/project-site.mjs';
 import { hasBadge } from '../server/v2-badge.mjs';
 import { makePublicRouter, defaultPublicHandlers } from '../server/public-router.mjs';
 
@@ -26,6 +27,16 @@ test('every badge a maker can copy passes the daily check for their listing only
   assert.equal(floorBadgeSnippet('indiepvp'), '<a href="https://digivated.com/p/indiepvp">Find us on Digivated</a>');
   assert.equal(floorBadgeSnippet('indiepvp', { style: 'climb', dark: true, still: true }),
     '<a href="https://digivated.com/p/indiepvp"><img src="https://digivated.com/badge/indiepvp.svg?style=climb-dark-still" alt="Find us on Digivated" height="46"></a>');
+});
+
+test('the same badges pass the older check for a project that is only in the directory', () => {
+  const id = 'badge-fixture';
+  for (const { key } of FLOOR_BADGES) for (const dark of [false, true]) for (const still of [false, true]) {
+    const html = directoryBadgeSnippet(id, { style: key, dark, still });
+    assert.ok(hasProjectBadge(html, id), html);
+    assert.ok(!hasProjectBadge(html, 'someone-else'), html);
+  }
+  assert.equal(directoryBadgeSnippet(id), '<a href="https://digivated.com/projects/listing/badge-fixture" data-digivated-project="badge-fixture">Find us on Digivated</a>');
 });
 
 test('a badge address reads back as the badge that was picked', () => {
