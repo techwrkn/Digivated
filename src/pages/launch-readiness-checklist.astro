@@ -13,7 +13,12 @@ import { readinessFaq } from '../data/guide-pages.mjs';
     </section>
     <section aria-labelledby="ready-list">
       <h2 id="ready-list">Checklist</h2>
-      <ol><li>Live URL works without your account or local setup.</li><li>Tagline names the user, problem and outcome.</li><li>Logo is clear at small size. Digivated submission requires a logo.</li><li>Screenshots show the core workflow, not only a hero.</li><li>Pricing, free limits and trial terms are plain.</li><li>Signup, core action and payment work on mobile.</li><li>Support email and social preview are correct.</li><li>Maker comment asks one answerable feedback question.</li><li>You have time to reply on launch day.</li></ol>
+      <div class="ready-progress" hidden>
+        <output aria-live="polite"></output>
+        <button type="button">Reset</button>
+        <progress aria-label="Launch checklist completion"></progress>
+      </div>
+      <ol class="ready-tasks"><li><label><input type="checkbox"/><span>Live URL works without your account or local setup.</span></label></li><li><label><input type="checkbox"/><span>Tagline names the user, problem and outcome.</span></label></li><li><label><input type="checkbox"/><span>Logo is clear at small size. Digivated submission requires a logo.</span></label></li><li><label><input type="checkbox"/><span>Screenshots show the core workflow, not only a hero.</span></label></li><li><label><input type="checkbox"/><span>Pricing, free limits and trial terms are plain.</span></label></li><li><label><input type="checkbox"/><span>Signup, core action and payment work on mobile.</span></label></li><li><label><input type="checkbox"/><span>Support email and social preview are correct.</span></label></li><li><label><input type="checkbox"/><span>Maker comment asks one answerable feedback question.</span></label></li><li><label><input type="checkbox"/><span>You have time to reply on launch day.</span></label></li></ol>
       <p>Then read <a href="/how-to-launch">how to launch</a>, <a href="/get-feedback-before-product-hunt">feedback before Product Hunt</a>, and, for a subscription product, <a href="/where-to-launch-a-saas">the best places to launch a SaaS</a>.</p>
       <p><a class="wall-btn wall-primary" href="/submit">Launch free on Digivated</a></p>
     </section>
@@ -23,3 +28,31 @@ import { readinessFaq } from '../data/guide-pages.mjs';
     </section>
   </Reading>
 </Platform>
+
+<script>
+  const tasks = Array.from(document.querySelectorAll<HTMLInputElement>('.ready-tasks input'));
+  const summary = document.querySelector<HTMLElement>('.ready-progress')!;
+  const progress = summary.querySelector('progress')!;
+  const reset = summary.querySelector('button')!;
+  const key = 'digivated:launch-readiness:v1';
+  progress.max = tasks.length;
+  function update() {
+    const done = tasks.filter(task => task.checked).length;
+    progress.value = done;
+    summary.querySelector('output')!.textContent = done + ' of ' + tasks.length + ' complete';
+    reset.disabled = !done;
+    try { localStorage.setItem(key, JSON.stringify(tasks.map(task => task.checked))); } catch { /* This visit only. */ }
+  }
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) || '[]');
+    if (Array.isArray(saved)) tasks.forEach((task, i) => task.checked = saved[i] === true);
+  } catch { /* Start empty. */ }
+  tasks.forEach(task => task.addEventListener('change', update));
+  reset.addEventListener('click', () => {
+    tasks.forEach(task => task.checked = false);
+    update();
+    tasks[0].focus({preventScroll:true});
+  });
+  summary.hidden = false;
+  update();
+</script>

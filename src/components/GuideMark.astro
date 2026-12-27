@@ -1,14 +1,19 @@
 ---
 const path = Astro.url.pathname;
-const label = path.includes('indie-launch-data') ? 'Launch data'
+const label = path.startsWith('/brand') ? 'Brand assets'
+  : path.startsWith('/launch-readiness-checklist') ? 'Launch checklist'
+  : path.includes('indie-launch-data') ? 'Launch data'
   : path.includes('tracker') ? 'Launch planner'
   : /digivated-vs-|alternatives|no-long-queue/.test(path) ? 'Platform comparison'
   : /^\/(about|terms|privacy|faq|ranking-integrity|is-digivated-legit|sponsor-digivated)/.test(path) ? 'Digivated' : 'Launch guide';
 ---
 <div class="guide-mark">
   <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <path opacity=".28" d="M3 4Q8 3 11 6v15Q8 18 3 19z"/>
-    <path d="M13 6q3-3 8-2v15q-5-1-8 2z"/>
+    {label === 'Launch data' ? <path d="M3 13h4v8H3zm7-6h4v14h-4zm7-4h4v18h-4z"/> :
+      label === 'Launch checklist' ? <path fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" d="m2 6 2 2 4-5m3 3h10M2 16l2 2 4-5m3 3h10"/> :
+      label === 'Brand assets' ? <path d="M12 1 15 9 23 12 15 15 12 23 9 15 1 12 9 9Z"/> :
+      <Fragment><path opacity=".28" d="M3 4Q8 3 11 6v15Q8 18 3 19z"/>
+    <path d="M13 6q3-3 8-2v15q-5-1-8 2z"/></Fragment>}
   </svg>{label}
 </div>
 <svg class="guide-wave" viewBox="0 0 400 220" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
