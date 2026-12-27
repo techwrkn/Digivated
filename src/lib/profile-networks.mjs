@@ -14,6 +14,8 @@ export const ONE_TAP = ['x', 'github', 'discord', 'bluesky'];
 export const ONE_TAP_WITH_KEY = ['instagram', 'youtube', 'tiktok', 'threads', 'producthunt', 'twitch', 'dribbble'];
 /** Every network on a profile, in the order the editor shows them. */
 export const SOCIALS = [...ONE_TAP, 'linkedin', 'instagram', 'youtube', 'tiktok', 'threads', 'producthunt', 'facebook', 'reddit', 'twitch', 'dribbble', 'behance', 'medium'];
+/** How many of them show before "Show all". An even number fills the last line on a wide screen. */
+export const FIRST_SOCIALS = 8;
 /** Links kept in `socialLinks`: everything except the fields of their own (social, github, linkedin). */
 export const MAX_LINKS = 13;
 /** Where someone finds their own page on a network that cannot tell us their name. */
@@ -43,6 +45,9 @@ export function profileLink(value, platform = '') {
 
 /** What sits in front of the name in the box where someone types it. */
 export const prefixOf = network => ({ github: 'github.com/', linkedin: 'linkedin.com/in/', discord: '' })[network] ?? networks[network] ?? '';
+
+/** The network's plain address, shown until there is a name to show. */
+export const addressOf = network => prefixOf(network).split('/')[0] || 'discord.com';
 
 /** A typed name or a pasted address as that network's public link, or '' when it is neither. */
 export function socialLink(network, value) {
@@ -123,6 +128,3 @@ export function dropSocial(profile, href) {
 }
 
 export const networkName = id => brands[id]?.name || '';
-
-/** The line above the tiles: which ones need no typing. */
-export const tapHint = (oneTap = ONE_TAP) => 'Tap one to add it. ' + (oneTap.length > 5 ? 'Most link by themselves.' : new Intl.ListFormat('en-GB').format(oneTap.map(networkName)) + ' link by themselves.');

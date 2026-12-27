@@ -8,8 +8,8 @@
 .connect p{margin:0;font-size:16px;color:var(--wall-muted)}
 .connect-pair{display:flex;align-items:center;gap:18px;margin-bottom:26px}
 .connect-d svg{display:block;width:76px;height:auto;color:var(--wall-ink)}.connect-d :is(.d-body,.d-pupil){fill:currentColor}.connect-d .d-pupil{transform:translateX(6px)}
-.connect-pair .social{width:auto;grid-template-rows:auto;cursor:default}.connect-pair .social[hidden]{display:none}
-.connect-pair .social-d{width:78px;height:76px;border-radius:39px 39px 4px 4px;color:var(--brand)}.connect-pair .social-d svg{width:30px;height:30px}
+.connect-pair .social{display:block;width:auto;height:auto;padding:0;cursor:default}.connect-pair .social[hidden]{display:none}
+.connect-pair .social-d{width:76px;height:74px;border-radius:38px 38px 4px 4px;color:var(--brand)}.connect-pair .social-d svg{width:30px;height:30px}
 .connect-line{position:relative;width:88px;height:4px;overflow:hidden;border-radius:2px;background:var(--wall-soft-2)}
 .connect-line::before{content:'';position:absolute;inset:0;border-radius:2px;background:var(--wall-accent);transform:translateX(-100%);animation:connect-run 1.2s var(--ease) infinite}
 @keyframes connect-run{to{transform:translateX(100%)}}

@@ -90,7 +90,7 @@ test('a network we ask ourselves hands its one-time code to the server and nowhe
   const state = await room(page, { profile: { ...saved }, answer: '?iss=https%3A%2F%2Fbsky.social&state=bluesky.dashboard.abc&code=one-time' });
   await page.goto(base + '/dashboard?tab=profile');
   const socials = page.locator('#creator-profile-form [data-socials]');
-  await expect(socials.getByText('X, GitHub, Discord and Bluesky link by themselves.')).toBeVisible();
+  await expect(socials.getByRole('button', { name: 'Bluesky' })).toContainText('Connect');
   await socials.getByRole('button', { name: 'Bluesky' }).click();
   await expect(page.getByRole('heading', { name: 'Linked as @ana.bsky.social' })).toBeVisible();
   expect(page.url()).toBe(base + '/connect');
@@ -128,6 +128,30 @@ test('when one tap is switched off the same tile takes a name', async ({ page })
   // No profile yet: the link waits in the form for its first save.
   await expect(socials.getByRole('status')).toHaveText('GitHub added. It goes live when you save your profile.');
   await expect(form.locator('[name=github]')).toHaveValue('https://github.com/ana-dev');
+});
+
+test('the first eight show, the rest open on ask, and a box opens right under its own line', async ({ page }) => {
+  await room(page, { profile: { ...saved, socialLinks: ['https://twitch.tv/anadev'] } });
+  await page.goto(base + '/dashboard?tab=profile');
+  const socials = page.locator('#creator-profile-form [data-socials]'), lines = socials.locator('.social:visible');
+  // A linked one always shows, even from the second half.
+  await expect(socials.getByRole('button', { name: 'Twitch @anadev' })).toBeVisible();
+  await expect(lines).toHaveCount(9);
+  for (const name of ['X', 'YouTube']) {
+    if (name === 'X') { await page.route('**/api/creator-profile?action=connect', route => route.fulfill({ status: 503, json: { error: 'Off' } })); }
+    const line = socials.getByRole('button', { name, exact: false }).first();
+    await line.click();
+    const box = socials.getByLabel('Your ' + name);
+    await expect(box).toBeFocused();
+    expect(await box.evaluate((node, own) => node.closest('li')!.previousElementSibling!.contains(document.querySelector(`#creator-profile-form [data-social="${own}"]`)), name.toLowerCase())).toBe(true);
+    await page.keyboard.press('Escape');
+  }
+  await socials.getByRole('button', { name: 'Show all 16' }).click();
+  await expect(lines).toHaveCount(16);
+  await expect(socials.getByRole('button', { name: 'Medium' })).toContainText('Add');
+  await socials.getByRole('button', { name: 'Show fewer' }).click();
+  await expect(lines).toHaveCount(9);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
 test('Escape closes only the open tile, and its box is never part of the form', async ({ page }) => {

@@ -274,6 +274,7 @@ for(const width of [320,390,1280]) test(`profile tools fit and save skills and n
  };
  await add('Instagram','@ada');
  await add('YouTube','youtube.com/@ada');
+ await form.getByRole('button',{name:'Show all 16'}).click();
  await add('Product Hunt','https://producthunt.com/@ada?ref=me');
  await form.getByRole('button',{name:'Threads'}).click();
  await form.getByRole('button',{name:'Remove',exact:true}).click();

@@ -48,7 +48,7 @@ Bluesky knows us by the public file `public/oauth/bluesky.json`. Keep it at that
 
 ### Each needs an app and two keys
 
-`server/social-oauth.mjs` asks these networks itself. It reads the public name once and keeps no access afterwards. Register an app, give it the redirect address `https://digivated.com/connect`, put its two keys in Vercel (Production, marked Sensitive) and redeploy. The tile becomes one tap by itself.
+`server/social-oauth.mjs` asks these networks itself. It reads the public name once and keeps no access afterwards. Register an app, give it the redirect address `https://digivated.com/connect`, put its two keys in Vercel (Production, marked Sensitive) and redeploy. Its line then says Connect by itself.
 
 | Network | Where to register | Ask for | Keys in Vercel | Before everyone can use it |
 | --- | --- | --- | --- | --- |

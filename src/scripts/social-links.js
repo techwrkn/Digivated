@@ -1,7 +1,7 @@
 // "Your socials" on both profile forms (src/components/SocialLinks.astro).
 // Some open that network and come back linked, through /connect. The others take a name. The server says which are which.
 import { brandFor, brandSvg } from '../lib/social-brands.mjs';
-import { ONE_TAP, OWN_PAGE, SOCIALS, dropSocial, networkName, prefixOf, putSocial, readSocials, socialLink, socialName, tapHint } from '../lib/profile-networks.mjs';
+import { ONE_TAP, OWN_PAGE, SOCIALS, dropSocial, networkName, prefixOf, putSocial, readSocials, socialLink, socialName } from '../lib/profile-networks.mjs';
 import { humanError } from '../lib/human-error.mjs';
 import { accountConnection } from './account-session.js';
 import { api, el } from './v2-common.js';
@@ -20,6 +20,8 @@ export function socialLinks(form, { back = 'dashboard', live = () => false, onCh
   const root = form.querySelector('[data-socials]');
   const grid = root.querySelector('[data-socials-grid]');
   const status = root.querySelector('[data-socials-status]');
+  const more = root.querySelector('[data-socials-more]');
+  const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tiles = new Map([...grid.querySelectorAll('[data-social]')].map(tile => [tile.dataset.social, tile]));
   const f = form.elements;
   let links = [], connected = {}, oneTap = ONE_TAP, open = null, busy = false;
@@ -39,6 +41,7 @@ export function socialLinks(form, { back = 'dashboard', live = () => false, onCh
     tile.classList.toggle('is-linked', Boolean(href));
     tile.classList.toggle('is-proven', proven(network, href));
     tile.querySelector('.social-handle').textContent = href ? nameOf(network, href) : '';
+    tile.querySelector('.social-do').textContent = href ? 'Edit' : oneTap.includes(network) ? 'Connect' : 'Add';
   }
   function paint() {
     const { byNetwork, extra } = readSocials(fields());
@@ -47,11 +50,25 @@ export function socialLinks(form, { back = 'dashboard', live = () => false, onCh
     for (const href of extra) {
       const brand = brandFor(href);
       const mark = el('span', { class: 'social-d' });
-      mark.innerHTML = brand ? brandSvg(brand.id, 22) : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/></svg>';
+      mark.innerHTML = brand ? brandSvg(brand.id, 20) : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/></svg>';
       const tile = el('button', { type: 'button', class: 'social is-linked', 'data-brand': brand?.id || '', 'aria-expanded': 'false', onclick: () => toggle(tile, { href }) },
-        mark, el('span', { class: 'social-name' }, brand?.name || 'Link'), el('span', { class: 'social-handle' }, socialName(href)));
+        mark, el('span', { class: 'social-name' }, brand?.name || 'Link'), el('span', { class: 'social-handle' }, socialName(href)), el('span', { class: 'social-do' }, 'Edit'));
       grid.append(el('li', { 'data-extra': '' }, tile));
     }
+  }
+
+  /** The less used networks. One that is linked always shows. */
+  function showAll(on) {
+    if (grid.classList.contains('is-all') === on) return;
+    if (!on) close();
+    const from = grid.offsetHeight, hidden = [...grid.querySelectorAll('[data-more]')].filter(item => !item.offsetHeight);
+    grid.classList.toggle('is-all', on);
+    more.setAttribute('aria-expanded', String(on));
+    more.textContent = on ? 'Show fewer' : `Show all ${SOCIALS.length}`;
+    if (calm()) return;
+    const easing = 'cubic-bezier(.22,1,.36,1)';
+    grid.animate([{ height: from + 'px' }, { height: grid.offsetHeight + 'px' }], { duration: 380, easing });
+    if (on) hidden.forEach((item, at) => item.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 340, delay: 30 + at * 26, easing, fill: 'backwards' }));
   }
 
   /** The colour rises into the tile and the name turns over. Plays only for a link that was just made. */
@@ -73,20 +90,21 @@ export function socialLinks(form, { back = 'dashboard', live = () => false, onCh
     drawer.classList.remove('is-open');
     drawer.inert = true;
     const gone = () => drawer.remove();
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) gone();
+    if (calm()) gone();
     else { drawer.addEventListener('transitionend', gone, { once: true }); setTimeout(gone, 400); }
     if (focus) tile.focus();
   }
 
   function place(drawer, tile) {
-    const row = [...grid.children].filter(node => node !== drawer && !node.matches('.social-drawer') && node.offsetTop === tile.parentElement.offsetTop);
+    const row = [...grid.children].filter(node => node !== drawer && !node.matches('.social-drawer') && node.offsetHeight && node.offsetTop === tile.parentElement.offsetTop);
     row.at(-1).after(drawer);
-    drawer.style.setProperty('--at', tile.parentElement.offsetLeft + tile.offsetWidth / 2 + 'px');
+    drawer.style.setProperty('--at', tile.parentElement.offsetLeft + 38 + 'px');
   }
 
   function toggle(tile, { network = '', href = '', typing = false, note = '' } = {}) {
     const same = open?.tile === tile;
     close();
+    if (!tile.offsetHeight) showAll(true);
     if (same && !typing) return;
     const inner = el('div', { class: 'social-drawer-in' });
     const drawer = el('li', { class: 'social-drawer' }, el('div', {}, inner));
@@ -101,7 +119,7 @@ export function socialLinks(form, { back = 'dashboard', live = () => false, onCh
     void drawer.offsetWidth;
     drawer.classList.add('is-open');
     open.input?.focus({ preventScroll: true });
-    setTimeout(() => { if (open?.drawer === drawer) drawer.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, 260);
+    setTimeout(() => { if (open?.drawer === drawer) drawer.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); }, 260);
   }
 
   function showLink(inner, network, href, tile) {
@@ -171,6 +189,7 @@ export function socialLinks(form, { back = 'dashboard', live = () => false, onCh
     if (busy) return;
     const name = networkName(brandFor(href)?.id) || 'That link';
     close();
+    if (tile.closest('[data-more]')) showAll(true);
     (network ? tile : tiles.get(SOCIALS[0])).focus({ preventScroll: true });
     await change(dropSocial(fields(), href), { remove: href }, { saved: `${name} is off your profile.`, waiting: `${name} removed.` });
   }
@@ -182,6 +201,7 @@ export function socialLinks(form, { back = 'dashboard', live = () => false, onCh
     close();
     const tile = tiles.get(network), name = networkName(network);
     tile.classList.add('is-going');
+    tile.querySelector('.social-do').textContent = 'Opening';
     say(`Opening ${name}…`);
     try {
       const answer = await api('/api/creator-profile?action=connect', { auth: true, body: { network, back } });
@@ -197,7 +217,7 @@ export function socialLinks(form, { back = 'dashboard', live = () => false, onCh
       onLeave();
       location.assign(url);
       // Coming back with the browser's Back button finds the page as it was left.
-      addEventListener('pageshow', () => { tile.classList.remove('is-going'); busy = false; say(); }, { once: true });
+      addEventListener('pageshow', () => { tile.classList.remove('is-going'); busy = false; say(); paint(); }, { once: true });
       return;
     } catch {
       busy = false;
@@ -205,6 +225,7 @@ export function socialLinks(form, { back = 'dashboard', live = () => false, onCh
       toggle(tile, { network, href: readSocials(fields()).byNetwork[network], typing: true, note: `${name} can’t link by itself right now. Type your name and it’s done.` });
     }
     tile.classList.remove('is-going');
+    paint();
   }
 
   function linked(network, answer) {
@@ -224,6 +245,7 @@ export function socialLinks(form, { back = 'dashboard', live = () => false, onCh
     if (!href && oneTap.includes(network)) void connect(network);
     else toggle(tile, { network, href });
   });
+  more.addEventListener('click', () => showAll(!grid.classList.contains('is-all')));
   addEventListener('resize', () => { if (open) place(open.drawer, open.tile); });
 
   return {
@@ -235,7 +257,7 @@ export function socialLinks(form, { back = 'dashboard', live = () => false, onCh
     /** The saved profile, the links proven at a network, and the networks that link in one tap. Without a profile yet, those are filled in. */
     load(profile, proof, able) {
       if (proof) connected = proof;
-      if (Array.isArray(able)) { oneTap = able; root.querySelector('[data-socials-hint]').textContent = tapHint(able); }
+      if (Array.isArray(able)) oneTap = able;
       links = Array.isArray(profile?.socialLinks) ? [...profile.socialLinks] : [];
       if (!live()) for (const [network, item] of Object.entries(connected)) put(putSocial(fields(), network, item.url));
       close();
