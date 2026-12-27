@@ -101,6 +101,9 @@ export function renderLlmsTxt() {
     `Listing prompt for ChatGPT, Claude, Gemini or Perplexity: ${launchAssistantPrompt}`,
     `Badge prompt for Lovable, Bolt, Cursor, Codex or Claude Code: ${badgeAssistantPrompt}`,
     '',
+    '## Summarize with AI',
+    'Public pages include labelled ChatGPT, Claude, Perplexity and Gemini options. Prompts cite the canonical page, ask for current costs and limits, and separate facts from unknowns. Gemini copies the prompt because it does not read prompts from links.',
+    '',
     '## More detail',
     '',
     '- [Report a listing or score issue](https://digivated.com/ranking-integrity#report): include the product URL, time and board. Leave out passwords and payment details.',
@@ -125,7 +128,7 @@ export function renderLlmsFullTxt() {
     '## Contact',
     '',
     `- Email: ${contactEmail}`,
-    '- X: https://x.com/digivatedx',
+    '- X: https://x.com/techwrk',
     '- Listing corrections and score reports: https://digivated.com/ranking-integrity#report',
     '',
   ];

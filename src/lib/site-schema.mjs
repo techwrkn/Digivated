@@ -85,7 +85,7 @@ export function siteSchema({
     publisher: { '@type': 'Organization', '@id': ORG_ID },
     author: { '@type': 'Organization', '@id': ORG_ID },
     inLanguage: 'en',
-    ...(accessible ? { isAccessibleForFree: true } : {}),
+    ...(accessible ? { isAccessibleForFree: true, speakable: { '@type': 'SpeakableSpecification', cssSelector: ['.ai-summary-answer'] } } : {}),
     ...(path === '/' ? { primaryImageOfPage: brandImageObject } : {}),
     ...(crumbs.length > 1 ? { breadcrumb: { '@id': `${canonicalUrl}#breadcrumb` } } : {}),
     ...(faq.length ? { mainEntity: { '@id': faqId } } : {}),

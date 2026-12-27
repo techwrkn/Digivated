@@ -1,6 +1,6 @@
 ---
 import { footerSocial } from '../data/site-navigation.mjs';
-import { footerSections, summaryLinks } from '../data/footer.mjs';
+import { footerSections } from '../data/footer.mjs';
 import { brandSvg } from '../lib/social-brands.mjs';
 import { contactEmailHref } from '../lib/contact.mjs';
 import Logo from './Logo.astro';
@@ -22,16 +22,6 @@ const year = new Date().getUTCFullYear();
         </div>
         <p role="status" data-footer-digest-status></p>
       </form>
-      <nav class="footer-ai" aria-label="Summarize with AI">
-        <h2>Summarize with AI</h2>
-        <div>
-          {summaryLinks.map(({ name, icon, href }) => (
-            <a href={href} target="_blank" rel="noopener noreferrer" title={name} aria-label={`Summarize Digivated with ${name}`}>
-              <img src={`/ai/${icon}.svg`} width="22" height="22" loading="lazy" alt=""/>
-            </a>
-          ))}
-        </div>
-      </nav>
     </div>
     <nav class="wall-footer-links" aria-label="Footer">
       {footerSections.map(([title, links]) => (
