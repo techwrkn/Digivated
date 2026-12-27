@@ -1,6 +1,7 @@
 ---
 import WallNav from '../components/WallNav.astro';
 import WallFooter from '../components/WallFooter.astro';
+import SummarizeWithAI from '../components/SummarizeWithAI.astro';
 import '../styles/pages/wall.css';
 import CookieConsent from '../components/CookieConsent.astro';
 import { socialProfiles } from '../data/site-navigation.mjs';
@@ -26,7 +27,7 @@ const socialImageAlt = path === '/community' ? 'Digivated Community. Meet the pe
 const structuredData = siteSchema({
   path, title, description, canonicalUrl, pageType, breadcrumb, faq,
   showBreadcrumb: showBreadcrumb && path !== '/',
-  socialProfiles, accessible: !privatePage,
+  socialProfiles, accessible: !privatePage && !noindex,
 });
 structuredData['@graph'].push(...schema);
 // Design system: one stylesheet set for every page (light and dark).
@@ -42,9 +43,10 @@ import '../styles/ds/extras.css';
 <a class="wall-skip" href="#main">Skip to content</a>
 <WallNav section={path.startsWith('/threads') || path === '/community' ? 'community' : path.startsWith('/news') ? 'news' : path.startsWith('/tools') || path === '/tool-directory' || path.startsWith('/resources') ? 'tools' : ''}/>
 <main class="wall-main wall-community-main" id="main" tabindex="-1"><slot/></main>
+{!privatePage && !noindex && <SummarizeWithAI path={path} title={title} description={description} canonicalUrl={canonicalUrl}/>}
 <WallFooter/>
 {!privatePage && <CookieConsent/>}
-<script is:inline defer src="/analytics.js?v=9"></script>
+<script is:inline defer src="/analytics.js?v=10"></script>
 <script is:inline defer src="/site-activity.js"></script>
 <script is:inline defer src="/_vercel/insights/script.js"></script><script>
 import '../scripts/lattice-loader.js';

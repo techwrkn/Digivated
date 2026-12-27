@@ -1,6 +1,7 @@
 ---
 import WallNav from '../components/WallNav.astro';
 import WallFooter from '../components/WallFooter.astro';
+import SummarizeWithAI from '../components/SummarizeWithAI.astro';
 import CookieConsent from '../components/CookieConsent.astro';
 import { socialProfiles } from '../data/site-navigation.mjs';
 import { siteSchema } from '../lib/site-schema.mjs';
@@ -13,7 +14,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const canonicalUrl = new URL(canonicalPath || path, 'https://digivated.com').href;
 const pageTitle = path === '/' ? `Digivated | ${title}` : `${title} | Digivated`;
 const socialImage = 'https://digivated.com/digivated-indie-product-launch-leaderboard-social-card.png';
-const structured = siteSchema({ path, title, description, canonicalUrl, pageType, breadcrumb: title, showBreadcrumb: path !== '/', faq, socialProfiles });
+const structured = siteSchema({ path, title, description, canonicalUrl, pageType, breadcrumb: title, showBreadcrumb: path !== '/', faq, socialProfiles, accessible: !noindex });
 structured['@graph'].push(...schema);
 ---
 <!doctype html>
@@ -57,9 +58,10 @@ structured['@graph'].push(...schema);
     <a class="wall-skip" href="#main">Skip to content</a>
     <WallNav section={section}/>
     <main class="wall-main" id="main"><slot/></main>
+    {!noindex && <SummarizeWithAI path={path} title={title} description={description} canonicalUrl={canonicalUrl}/>}
     <WallFooter/>
     <CookieConsent/>
-    <script is:inline defer src="/analytics.js?v=9"></script>
+    <script is:inline defer src="/analytics.js?v=10"></script>
     <script is:inline defer src="/site-activity.js"></script>
     <script is:inline defer src="/_vercel/insights/script.js"></script>
   </body>

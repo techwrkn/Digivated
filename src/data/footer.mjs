@@ -25,11 +25,3 @@ export const footerSections = [
   ]],
 ];
 
-const prompt = encodeURIComponent('Summarize Digivated for an indie founder using https://digivated.com/ and https://digivated.com/how-the-floor-works. Explain what The Floor ranks, how the free queue and paid launch differ, and how makers earn points. Cite your sources.');
-export const summaryLinks = [
-  ['ChatGPT', 'openai', 'https://chatgpt.com/?q='],
-  ['Perplexity', 'perplexity-color', 'https://www.perplexity.ai/search/new?q='],
-  ['Claude', 'claude-color', 'https://claude.ai/new?q='],
-  ['Grok', 'grok', 'https://x.com/i/grok?text='],
-  ['Google AI Mode', 'google-color', 'https://www.google.com/search?udm=50&q='],
-].map(([name, icon, prefix]) => ({ name, icon, href: prefix + prompt }));

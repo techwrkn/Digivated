@@ -59,7 +59,7 @@
     'launch_submit', 'signup_complete', 'login_complete', 'checkout_started', 'purchase',
     'membership_checkout', 'membership_verified', 'news_category_select', 'news_story_open',
     'news_story_share', 'news_stock_select',
-    'creator_post_publish', 'creator_reply_publish', 'ai_referral',
+    'creator_post_publish', 'creator_reply_publish', 'ai_referral', 'ai_summary_click',
     'review_complete', 'project_feedback_complete', 'badge_verified', 'badge_code_copied',
     'referral_visitor', 'sponsor_click', 'queue_joined', 'launch_live', 'launch_live_seen',
     'boost_used', 'discovery_streak_complete']);
@@ -74,6 +74,8 @@
       parameters.media_type = details.media_type;
     if (['chatgpt', 'perplexity', 'claude', 'gemini', 'copilot', 'other_ai'].includes(details.ai_source))
       parameters.ai_source = details.ai_source;
+    if (['home','comparison','product','pricing','trust','guide','directory','page'].includes(details.page_type))
+      parameters.page_type = details.page_type;
     if (typeof details.symbol === 'string' && /^[A-Z][A-Z0-9.-]{0,9}$/.test(details.symbol)) parameters.symbol = details.symbol;
     if (['free_queue', 'instant_launch', 'extra_project', 'active'].includes(details.launch_type)) parameters.launch_type = details.launch_type;
     if (['card', 'focus', 'listing', 'directory', 'sponsor_slot', 'sponsor_cta', 'badge_picker', 'product_page'].includes(details.placement)) parameters.placement = details.placement;
@@ -111,6 +113,7 @@
   document.addEventListener('click', event => {
     const target = event.target instanceof Element ? event.target.closest('a,button') : null;
     if (!target) return;
+    if (target.matches('[data-ai-summary]')) window.digivatedTrack('ai_summary_click', { ai_source: target.dataset.aiService, page_type: target.dataset.aiPageType });
     if (target.matches('a.membership-checkout')) window.digivatedTrack('membership_checkout');
     if (target.matches('.wall-sponsor-slot')) window.digivatedTrack('sponsor_click', { placement: 'sponsor_slot' });
     if (target.matches('[data-sponsor]')) window.digivatedTrack('sponsor_click', { placement: 'sponsor_cta' });
