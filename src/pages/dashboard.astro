@@ -1,6 +1,7 @@
 ---
 import ProfileInterests from '../components/ProfileInterests.astro';
 import HandleFields from '../components/HandleFields.astro';
+import SocialLinks from '../components/SocialLinks.astro';
 import ProfileFill from '../components/ProfileFill.astro';
 import EditListing from '../components/EditListing.astro';
 import Platform from '../layouts/Platform.astro';
@@ -88,11 +89,12 @@ import '../styles/pages/desk.css';
               <label><span class="maker-field-label">Short bio <small data-count-for="bio">Up to 240 characters</small></span><textarea name="bio" maxlength="240" rows="3" placeholder="What do you build?"></textarea></label>
               <div class="maker-profile-row">
                 <label><span class="maker-field-label">Website</span><input name="website" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="https://your-site.com"/></label>
-                <label><span class="maker-field-label">Main social</span><input name="social" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="https://x.com/yourname"/></label>
+                <label><span class="maker-field-label">Contact email <small>Shown on your profile</small></span><input name="email" type="email" maxlength="120" autocomplete="email" placeholder="hello@yourproduct.com"/></label>
               </div>
             </section>
+            <section class="desk-part"><SocialLinks id="profile"/></section>
             <details class="maker-profile-more" data-profile-more>
-              <summary>More about you <small>Skills, what you’re open to, more links</small></summary>
+              <summary>More about you <small>Skills, what you’re open to, what you’re building</small></summary>
               <div class="maker-profile-group">
                 <div class="maker-profile-row">
                   <label>Location<input name="location" maxlength="60" placeholder="Indianapolis, US" autocomplete="address-level2"/></label>
@@ -100,11 +102,6 @@ import '../styles/pages/desk.css';
                 </div>
                 <label><span class="maker-field-label">Skills <small>Up to 8, separated by commas</small></span><input name="skills" maxlength="240" placeholder="Design, Astro, Supabase, Growth"/></label>
                 <fieldset class="maker-open-to"><legend>Open to</legend><ProfileInterests/></fieldset>
-                <div class="maker-profile-row">
-                  <label><span class="maker-field-label">GitHub</span><input name="github" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="https://github.com/yourname"/></label>
-                  <label><span class="maker-field-label">LinkedIn</span><input name="linkedin" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="https://linkedin.com/in/yourname"/></label>
-                </div>
-                <label><span class="maker-field-label">Contact email <small>Shown on your profile</small></span><input name="email" type="email" maxlength="120" autocomplete="email" placeholder="hello@yourproduct.com"/></label>
               </div>
             </details>
             <section class="desk-part maker-role-group" aria-labelledby="profile-role">
@@ -133,6 +130,7 @@ import '../styles/pages/desk.css';
             <p data-preview-bio></p>
             <span class="desk-card-place" data-preview-location></span>
             <div class="desk-card-skills" data-preview-chips></div>
+            <div class="desk-card-links" data-preview-links aria-hidden="true"></div>
           </div>
           <div class="profile-meter" data-profile-meter><span class="profile-meter-d" aria-hidden="true"></span><span><strong>Your profile is <b data-meter-value>0%</b> done</strong><button type="button" data-meter-next></button></span></div>
           <p class="fl-hint">This is what everyone sees. Your account email stays private.</p>

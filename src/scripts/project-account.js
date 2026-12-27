@@ -2,6 +2,8 @@ import {profileEditor} from './profile-editor.js';
 import { mountHandleFields } from './handle-fields.js';
 import { profileAssist } from './profile-assist.js';
 import { fitFile } from './fit-image.js';
+import { brandFor, brandSvg } from '../lib/social-brands.mjs';
+import { readSocials } from '../lib/profile-networks.mjs';
 import { humanError } from '../lib/human-error.mjs';
 import { celebrate } from './celebrate.js';
 import { accountSession } from './account-session.js';
@@ -351,20 +353,24 @@ if(state){
    const avatar=q('[data-preview-avatar]'),logo=logoPreview.querySelector('img');
    avatar.replaceChildren();if(logo){const image=document.createElement('img');image.src=logo.src;image.alt='';avatar.append(image);}else avatar.textContent=(f.name.value.trim()||'D').slice(0,1).toUpperCase();
    const chips=q('[data-preview-chips]');chips.replaceChildren(...skillList(f.skills.value).map(skill=>Object.assign(document.createElement('span'),{textContent:skill})));
+   const {byNetwork,extra}=readSocials({social:f.social.value,github:f.github.value,linkedin:f.linkedin.value,socialLinks:editor?.links()});
+   q('[data-preview-links]').innerHTML=[...new Set([...Object.keys(byNetwork),...extra.map(href=>brandFor(href)?.id)])].map(id=>brandSvg(id,17)).join('');
    const count=profileForm.querySelector('[data-count-for=bio]');if(count)count.textContent=`${f.bio.value.length}/240`;
    preview.hidden=false;
   }
   profileForm?.addEventListener('input',updatePreview);
-  const editor=profileForm && profileEditor(profileForm);
+  const editor=profileForm && profileEditor(profileForm,{back:'dashboard',live:()=>profileSaved,
+   onLeave:()=>assist.touch(),
+   onChange:({fields,saved})=>{if(saved&&savedProfile)Object.assign(savedProfile.profile,fields);if(saved)assist.touch();else assist.keep();assist.measure();updatePreview();}});
   const handleFields=profileForm&&mountHandleFields(profileForm.querySelector('[data-handle-fields]'));
   const assist=profileForm&&profileAssist(profileForm,{key:'digivated:profile-draft:'+session.user?.id,
    photo:{get:()=>newPhoto,has:()=>!!savedPhoto,set:src=>{newPhoto=src;setLogo(src||savedPhoto,profileForm.elements.name.value);}},
-   links:{get:()=>editor.links(),set:socialLinks=>editor.load({socialLinks})},
-   repaint:()=>{editor.load({socialLinks:editor.links()});if(handleFields?.input.value)void handleFields.check();openMore();updatePreview();}});
+   links:{get:()=>editor.links(),set:editor?.setLinks},
+   repaint:()=>{editor.repaint();if(handleFields?.input.value)void handleFields.check();openMore();updatePreview();}});
   // Anything already filled in is never hidden behind "More about you".
   const more=profileForm?.querySelector('[data-profile-more]');
-  const openMore=()=>{if(more&&(['location','building','skills','github','linkedin','email'].some(name=>profileForm.elements[name].value.trim())||editor.links().length))more.open=true;};
-  const showProfile=async({profile,id})=>{savedProfile={profile,id};savedPhoto='';profileSaved=!!profile?.name;profileForm.elements.name.value=profile?.name||'';profileForm.elements.bio.value=profile?.bio||'';profileForm.elements.website.value=profile?.website||'';profileForm.elements.social.value=profile?.social||'';if(handleFields){handleFields.input.value=profile?.handle||'';if(profile?.handle)void handleFields.check();}for(const field of ['headline','location','building','github','linkedin','email'])if(profileForm.elements[field])profileForm.elements[field].value=profile?.[field]||'';profileForm.elements.skills.value=Array.isArray(profile?.skills)?profile.skills.join(', '):'';for(const box of profileForm.querySelectorAll('input[name=openTo]'))box.checked=Array.isArray(profile?.openTo)&&profile.openTo.includes(box.value);editor.load(profile);openMore();updatePreview();profileLink.href=profile?.handle?'/@'+profile.handle:'/creator?id='+encodeURIComponent(id);profileLink.hidden=!profile?.name;if(profile?.hasLogo){try{const response=await fetch('/api/creator-profile?logo='+encodeURIComponent(id),{headers:profileHeaders,cache:'no-store',signal:AbortSignal.timeout(8000)});if(response.ok){savedPhoto=URL.createObjectURL(await response.blob());setLogo(savedPhoto,profile.name);return;}}catch{}}setLogo('',profile?.name);};
+  const openMore=()=>{if(more&&(['location','building','skills'].some(name=>profileForm.elements[name].value.trim())))more.open=true;};
+  const showProfile=async({profile,id,connected,oneTap})=>{savedProfile={profile,id};savedPhoto='';profileSaved=!!profile?.name;profileForm.elements.name.value=profile?.name||'';profileForm.elements.bio.value=profile?.bio||'';profileForm.elements.website.value=profile?.website||'';profileForm.elements.social.value=profile?.social||'';if(handleFields){handleFields.input.value=profile?.handle||'';if(profile?.handle)void handleFields.check();}for(const field of ['headline','location','building','github','linkedin','email'])if(profileForm.elements[field])profileForm.elements[field].value=profile?.[field]||'';profileForm.elements.skills.value=Array.isArray(profile?.skills)?profile.skills.join(', '):'';for(const box of profileForm.querySelectorAll('input[name=openTo]'))box.checked=Array.isArray(profile?.openTo)&&profile.openTo.includes(box.value);editor.load(profile,connected,oneTap);openMore();updatePreview();profileLink.href=profile?.handle?'/@'+profile.handle:'/creator?id='+encodeURIComponent(id);profileLink.hidden=!profile?.name;if(profile?.hasLogo){try{const response=await fetch('/api/creator-profile?logo='+encodeURIComponent(id),{headers:profileHeaders,cache:'no-store',signal:AbortSignal.timeout(8000)});if(response.ok){savedPhoto=URL.createObjectURL(await response.blob());setLogo(savedPhoto,profile.name);return;}}catch{}}setLogo('',profile?.name);};
   // Maker / Browser: chosen once after signup, switchable from the profile editor.
   const roleChoice=document.getElementById('dash-role-choice'),roleChoiceStatus=document.getElementById('dash-role-status'),roleStatus=document.getElementById('maker-role-status'),browserNote=document.getElementById('dash-browser-note');
   let currentRole=null;
@@ -405,6 +411,7 @@ if(state){
     profileStatus.textContent = '';
     profileForm.hidden = false;
     assist.ready(() => void showProfile(savedProfile).then(assist.measure));
+    editor.arrived();
    } catch {
     profileStatus.textContent = 'Your profile could not be loaded.';
     retryProfile.hidden = false;

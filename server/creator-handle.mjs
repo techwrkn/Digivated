@@ -1,5 +1,5 @@
 import { brandFor } from '../src/lib/social-brands.mjs';
-import { profileLink } from '../src/lib/profile-networks.mjs';
+import { MAX_LINKS, profileLink } from '../src/lib/profile-networks.mjs';
 
 const handleKey = handle => `digivated:creator:handle:${handle}`;
 
@@ -61,6 +61,6 @@ export function mergeSocials(before = {}, socials = {}) {
     }
   }
   links = [...new Set(links)].filter(href => href !== social);
-  if (links.length > 6) return { error: 'Add up to six extra social links.' };
+  if (links.length > MAX_LINKS) return { error: 'Your profile has too many links. Remove one first.' };
   return { social, github, socialLinks: links };
 }

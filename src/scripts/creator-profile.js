@@ -6,6 +6,7 @@ import {accountSession} from './account-session.js';
 import {paintMakerBadges} from './maker-badges-view.js';
 import {brandFor,brandSvg} from '../lib/social-brands.mjs';
 import {iconStrokes} from '../lib/card-icons.mjs';
+import {networkName,readSocials,socialName} from '../lib/profile-networks.mjs';
 import {wantsLine} from '../lib/reasons.mjs';
 import {channelsOf,reachOut} from './reach-out.js';
 import {ratingMarks,reviewItem} from './rating.js';
@@ -69,12 +70,20 @@ else (async()=>{
  const text=(id,value)=>{const node=document.getElementById(id);if(!node)return;const target=node.querySelector('span')||node;target.textContent=value||'';node.hidden=!value;};
  const showCard=(id,on)=>{const card=document.getElementById(id);if(card)card.hidden=!on;return on;};
  // Links read like a social profile: the site's own address, or the @handle for social accounts.
- const linkLabel=(field,href)=>{try{const url=new URL(href),host=url.hostname.replace(/^www\./,''),first=url.pathname.split('/').filter(Boolean)[0]||'';
-  if(field==='social'&&first&&/^(x|twitter|threads|instagram|tiktok)\.(com|net)$/.test(host))return '@'+first.replace(/^@/,'').slice(0,30);
-  if(field==='social'&&/^youtube\.com$/.test(host)&&first.startsWith('@'))return first.slice(0,30);
-  if(field==='social'&&brandFor(href))return brandFor(href).name;
+ const linkLabel=(field,href)=>{try{const url=new URL(href),host=url.hostname.replace(/^www\./,'');
+  if(field!=='website'&&brandFor(href))return socialName(href).slice(0,40);
   if(field==='website'||field==='social'){const path=url.pathname.replace(/\/+$/,'');return (host+(path.length>1&&path.length<24?path:'')).slice(0,40);}
- }catch{}return field==='github'?'GitHub':field==='linkedin'?'LinkedIn':'';};
+ }catch{}return '';};
+ // A tick beside a name means the network itself told us it is theirs. The rest are links they typed.
+ const markProven=(link,p,href)=>{
+  link.querySelector('.link-tick')?.remove();
+  const [id,item]=Object.entries(p.connected||{}).find(([,item])=>item.url===href)||[];
+  if(!id)return;
+  if(id==='discord')link.querySelector('[data-link-label]').textContent=item.name;
+  const tick=document.createElement('span');tick.className='link-tick';tick.title=`${p.name} linked this from their own ${networkName(id)} account`;
+  tick.innerHTML='<svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path class="tick-shape" d="M0 10a10 10 0 0 1 20 0v7q0 3-3 3H3q-3 0-3-3Z"/><path class="tick-mark" d="m5.6 10.8 3 3 5.8-6.4"/></svg>';
+  link.append(tick);link.setAttribute('aria-label',link.getAttribute('aria-label').replace(' (opens',', verified (opens'));
+ };
  const linkWords={website:'Website',social:'Social',github:'GitHub',linkedin:'LinkedIn',email:'Email'};
  // Everything the owner can change is painted here, so saving from Edit profile updates the page in place.
  const paintProfile=p=>{
@@ -97,19 +106,22 @@ else (async()=>{
    link.dataset.network=brand.id;
    link.hidden=false;
    link.href=href;
-   link.querySelector('[data-link-label]').textContent=brand.name;
+   link.querySelector('[data-link-label]').textContent=linkLabel('social',href);
    link.querySelector('[data-link-icon]').innerHTML=linkIconSvg('social',href);
    link.setAttribute('aria-label',brand.name+': '+linkLabel('social',href)+' (opens a new tab)');
+   markProven(link,p,href);
    source.parentElement.append(link);
   }
   for(const [field,value] of [['website',p.website],['social',p.social],['github',p.github],['linkedin',p.linkedin],['email',p.email]]){
    const href=field==='email'?(validEmail(value)?'mailto:'+String(value).trim():null):safeUrl(value),link=document.getElementById('creator-'+field);if(!link)continue;
    link.hidden=!href;const label=link.querySelector('[data-link-label]'),icon=link.querySelector('[data-link-icon]');
    if(href){link.href=href;const words=field==='email'?String(value).trim():linkLabel(field,href);if(label)label.textContent=words||linkWords[field];if(icon)icon.innerHTML=linkIconSvg(field,href);
-    const brand=field==='email'?null:brandFor(href);link.setAttribute('aria-label',field==='email'?`Email ${p.name}`:`${brand?brand.name:'Website'}: ${words||linkWords[field]} (opens a new tab)`);}
+    const brand=field==='email'?null:brandFor(href);link.setAttribute('aria-label',field==='email'?`Email ${p.name}`:`${brand?brand.name:'Website'}: ${words||linkWords[field]} (opens a new tab)`);markProven(link,p,href);}
    else{link.removeAttribute('href');link.removeAttribute('aria-label');if(label)label.textContent=linkWords[field];if(icon)icon.innerHTML='';}
   }
-  showCard('creator-links-card',!!source.parentElement.querySelector('a:not([hidden])'));
+  const {byNetwork,extra}=readSocials(p),bare=data.ownProfile&&!Object.keys(byNetwork).length&&!extra.length;
+  document.getElementById('creator-links-add').hidden=!bare;
+  showCard('creator-links-card',bare||!!source.parentElement.querySelector('a:not([hidden])'));
  };
  paintProfile(profile);
  const canonical=document.querySelector('link[rel="canonical"]');if(canonical)canonical.href=creatorProfilePath().replace(location.origin,'https://digivated.com');
@@ -153,18 +165,29 @@ else (async()=>{
   if(openButton&&dialog&&form){
    openButton.hidden=false;
    const fields=form.querySelector('[data-edit-fields]'),editStatus=form.querySelector('[data-edit-status]'),save=form.querySelector('[data-edit-save]'),photoInput=form.querySelector('[data-edit-photo]'),photo=form.querySelector('[data-edit-avatar]'),count=form.querySelector('[data-edit-count]');
-   const editor=profileEditor(form);
+   const editor=profileEditor(form,{back:'creator',live:()=>true,
+    onLeave:()=>assist.touch(),
+    onChange:({fields,connected:proven,saved:done})=>{
+     connected=proven;
+     if(!done)return;
+     // The link is already live: it is no longer an unsaved change, and the page behind shows it.
+     const before=JSON.parse(snapshot);
+     before[0]=fields.socialLinks;
+     for(const name of ['social','github','linkedin'])before[names.indexOf(name)+2]=fields[name];
+     snapshot=JSON.stringify(before);
+     Object.assign(saved,fields);Object.assign(profile,fields,{connected});paintProfile(profile);assist.touch();
+    }});
    const names=['name','headline','bio','location','website','social','email','building','skills','github','linkedin'];
-   let saved=null,newPhoto='',currentPhoto=profile.logoUrl||'',busy=false,snapshot='';
+   let saved=null,connected,oneTap,newPhoto='',currentPhoto=profile.logoUrl||'',busy=false,snapshot='';
    const values=()=>JSON.stringify([editor.links(),editor.pending(),...names.map(name=>form.elements[name].value),...[...form.querySelectorAll('input[name=openTo]')].map(box=>box.checked),newPhoto]);
    const paintPhoto=src=>{photo.replaceChildren();if(src){const image=document.createElement('img');image.src=src;image.alt='';photo.append(image);}else photo.textContent=(form.elements.name.value.trim()||profile.name||'D').slice(0,1).toUpperCase();};
-   const fill=p=>{setTimeout(()=>paintLinkIcons());for(const name of names)form.elements[name].value=name==='skills'?(Array.isArray(p.skills)?p.skills.join(', '):''):String(p[name]||'');for(const box of form.querySelectorAll('input[name=openTo]'))box.checked=Array.isArray(p.openTo)&&p.openTo.includes(box.value);count.textContent=`${form.elements.bio.value.length}/240`;editor.load(p);};
+   const fill=p=>{setTimeout(()=>paintLinkIcons());for(const name of names)form.elements[name].value=name==='skills'?(Array.isArray(p.skills)?p.skills.join(', '):''):String(p[name]||'');for(const box of form.querySelectorAll('input[name=openTo]'))box.checked=Array.isArray(p.openTo)&&p.openTo.includes(box.value);count.textContent=`${form.elements.bio.value.length}/240`;editor.load(p,connected,oneTap);};
    const say=message=>{editStatus.textContent=message||'';};
    const assist=profileAssist(form,{key:'digivated:profile-draft:'+id,
     photo:{get:()=>newPhoto,has:()=>!!currentPhoto,set:src=>{newPhoto=src;paintPhoto(src||currentPhoto);}},
-    links:{get:()=>editor.links(),set:socialLinks=>editor.load({socialLinks})},
-    repaint:()=>{editor.load({socialLinks:editor.links()});paintLinkIcons();count.textContent=`${form.elements.bio.value.length}/240`;}});
-   const show=()=>{newPhoto='';fill(saved);paintPhoto(currentPhoto);snapshot=values();fields.disabled=false;save.disabled=false;assist.ready(()=>fill(saved));};
+    links:{get:()=>editor.links(),set:editor.setLinks},
+    repaint:()=>{editor.repaint();paintLinkIcons();count.textContent=`${form.elements.bio.value.length}/240`;}});
+   const show=()=>{newPhoto='';fill(saved);paintPhoto(currentPhoto);snapshot=values();fields.disabled=false;save.disabled=false;assist.ready(()=>fill(saved));editor.arrived();};
    // Each link field shows the brand it points to as you type (X, Threads, GitHub…), or a globe / mail mark.
    const paintLinkIcons=()=>{for(const slot of form.querySelectorAll('[data-edit-link-icon]')){const name=slot.dataset.editLinkIcon,value=form.elements[name]?.value||'';slot.innerHTML=linkIconSvg(name,name==='email'?value:link(value),18);slot.classList.toggle('is-brand',!!(name!=='email'&&value&&brandFor(link(value))));}};
    for(const slot of form.querySelectorAll('[data-edit-link-icon]'))form.elements[slot.dataset.editLinkIcon]?.addEventListener('input',paintLinkIcons);
@@ -175,7 +198,7 @@ else (async()=>{
     try{
      const response=await fetch('/api/creator-profile',{headers,cache:'no-store',signal:AbortSignal.timeout(10000)}),reply=await response.json().catch(()=>({}));
      if(!response.ok)throw Error(reply.error||'Your profile could not be loaded.');
-     saved=reply.profile||{};say('');show();
+     saved=reply.profile||{};connected=reply.connected||{};oneTap=reply.oneTap;say('');show();
     }catch(error){say(humanError(error));}
    };
    const openEditor=()=>{
@@ -188,6 +211,7 @@ else (async()=>{
    const leave=()=>{if(busy)return false;if(saved){if(values()===snapshot)assist.saved();else assist.keep();}return true;};
    const closeEditor=()=>{if(!leave())return;dialog.close?.();if(dialog.hasAttribute('open')&&!dialog.close)dialog.removeAttribute('open');};
    openButton.onclick=openEditor;
+   document.getElementById('creator-links-add').onclick=()=>{openEditor();form.querySelector('[data-socials]').scrollIntoView({block:'center'});};
    form.querySelector('[data-edit-close]').onclick=closeEditor;
    dialog.addEventListener('cancel',event=>{if(!leave())event.preventDefault();});
    dialog.addEventListener('click',event=>{if(event.target===dialog)closeEditor();});

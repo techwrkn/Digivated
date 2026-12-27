@@ -1,0 +1,36 @@
+---
+// Where a network returns someone who is linking it to their profile (src/scripts/social-links.js).
+// It has its own bare page: no menu, analytics or sign-in code may see the address it is opened with.
+import Rocket from '../components/Rocket.astro';
+import { brandSvg, brands } from '../lib/social-brands.mjs';
+import { ONE_TAP, ONE_TAP_WITH_KEY } from '../lib/profile-networks.mjs';
+import '../styles/pages/connect.css';
+const networks = [...ONE_TAP, ...ONE_TAP_WITH_KEY];
+---
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8"/>
+    <script is:inline src="/connect-callback.js"></script>
+    <script is:inline src="/theme.js?v=1"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+    <title>Linking your account | Digivated</title>
+    <meta name="description" content="Adding your account to your Digivated profile."/>
+    <meta name="robots" content="noindex,nofollow"/>
+    <meta name="referrer" content="no-referrer"/>
+    <link rel="icon" href="/digivated-tab.svg?v=4" type="image/svg+xml" sizes="any"/>
+  </head>
+  <body class="wall-body connect-page">
+    <main class="connect" data-connect>
+      <div class="connect-pair" aria-hidden="true">
+        <span class="connect-d"><Rocket/></span>
+        <span class="connect-line"></span>
+        {networks.map(network => <span class="social" data-brand={network} data-mark={network} hidden><span class="social-d"><Fragment set:html={brandSvg(network, 30)}/></span></span>)}
+      </div>
+      <h1 data-connect-title data-names={JSON.stringify(Object.fromEntries(networks.map(network => [network, brands[network].name])))}>Linking your account</h1>
+      <p data-connect-note role="status">One moment.</p>
+      <noscript><p>Turn on JavaScript to link your account.</p></noscript>
+    </main>
+    <script>import '../scripts/connect.js';</script>
+  </body>
+</html>

@@ -1,0 +1,30 @@
+---
+// Your socials: one card, one line for each network. A tap links it (src/scripts/social-links.js).
+// The three hidden boxes are the profile's own link fields, so saving, drafts and Pilot read them as before.
+import { brands, brandSvg } from '../lib/social-brands.mjs';
+import { FIRST_SOCIALS, ONE_TAP, SOCIALS, addressOf } from '../lib/profile-networks.mjs';
+import '../styles/floor/socials.css';
+const { id, level = 'h3' } = Astro.props;
+const Heading = level;
+---
+<div class="socials" data-socials role="group" aria-labelledby={id + '-socials'}>
+  <div class="socials-head">
+    <Heading id={id + '-socials'}>Your socials</Heading>
+    <p class="socials-status" data-socials-status role="status"></p>
+    <p class="socials-hint">Connect opens the app and brings you back linked.</p>
+  </div>
+  <div class="socials-card">
+    <ul class="socials-grid" data-socials-grid>
+      {SOCIALS.map((network, at) => (
+        <li data-more={at >= FIRST_SOCIALS ? '' : undefined}><button type="button" class="social" data-social={network} data-brand={network} aria-expanded="false">
+          <span class="social-d"><Fragment set:html={brandSvg(network, 20)}/></span>
+          <svg class="social-tick" viewBox="0 0 20 20" aria-hidden="true"><path class="tick-shape" d="M0 10a10 10 0 0 1 20 0v7q0 3-3 3H3q-3 0-3-3Z"/><path class="tick-mark" d="m5.6 10.8 3 3 5.8-6.4"/></svg>
+          <span class="social-name">{brands[network].name}</span><span class="social-at" aria-hidden="true">{addressOf(network)}</span><span class="social-handle"></span>
+          <span class="social-do">{ONE_TAP.includes(network) ? 'Connect' : 'Add'}</span>
+        </button></li>
+      ))}
+    </ul>
+    <button type="button" class="socials-more" data-socials-more aria-expanded="false">Show all {SOCIALS.length}</button>
+  </div>
+  <input type="hidden" name="social"/><input type="hidden" name="github"/><input type="hidden" name="linkedin"/>
+</div>

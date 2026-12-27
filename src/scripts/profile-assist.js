@@ -31,7 +31,7 @@ export function profileAssist(form, { key, photo, links, repaint }) {
     ['Add a photo', () => photo.has() || photo.get(), () => form.querySelector('input[type=file]')],
     ['Choose your @handle', () => !f.handle || f.handle.value.trim(), () => f.handle],
     ['Write a short bio', () => f.bio.value.trim(), () => f.bio],
-    ['Add a link', () => ['website', 'social', 'github', 'linkedin'].some(name => f[name].value.trim()), () => f.website],
+    ['Add a link', () => links.get().length || ['website', 'social', 'github', 'linkedin'].some(name => f[name].value.trim()), () => f.website],
   ];
   function measure() {
     const missing = steps.filter(([, done]) => !done());
@@ -95,6 +95,8 @@ export function profileAssist(form, { key, photo, links, repaint }) {
       return Boolean(extra);
     },
     keep: () => draft.save(),
+    /** A link saved itself: a kept draft must not bring the old one back. */
+    touch() { draft.touch(); measure(); },
     /** Saved, or closed with nothing changed. */
     saved() { draft.clear(); say(''); measure(); },
   };
