@@ -92,8 +92,8 @@ export const faq = [
 export const launchSteps = [
   { id: 'account', title: 'Create a free account', body: 'Sign up with your email or an account you already have. Your email stays private.' },
   { id: 'submit', title: 'Submit your product', body: 'Add the name, website, a one-line tagline, a category and a logo file (PNG, JPG or WebP). The description is optional.' },
-  { id: 'plan', title: 'Choose free or Instant Launch', body: 'After three projects, each additional launch costs $5. For your first three, join the free queue, which releases up to ten launches a day, or pay $1 for Instant Launch: live now, 10 permanent points and a dofollow link.' },
-  { id: 'live', title: 'Go live on The Floor', body: 'Free launches go live in queue order just after midnight UTC and stay for 30 days. Instant Launch listings stay permanently.' },
+  { id: 'plan', title: 'Choose free or Instant Launch', body: 'After three projects, each additional launch costs $5. For your first three, join the free queue, which releases up to ten launches a day, one per maker per day, or pay $1 for Instant Launch: live now, 10 permanent points and a dofollow link.' },
+  { id: 'live', title: 'Go live on The Floor', body: 'Free launches go live in queue order just after midnight UTC, one per maker per day, and stay for 30 days. Instant Launch listings stay permanently.' },
   { id: 'climb', title: 'Climb', body: 'Share your referral link, review other products, add your badge and keep your Discovery Streak. Buy points at $0.10 each when you want to move faster.' },
 ];
 

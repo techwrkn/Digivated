@@ -7,7 +7,7 @@ const link = path => path === '/' ? `${ORIGIN}/` : `${ORIGIN}${path}`;
 
 const money = cents => `$${(cents / 100).toFixed(2).replace(/\.00$/, '')}`;
 const packs = WALL.packs.map(([cents, points]) => `${money(cents)} for ${points}`).join(', ');
-const pricing = `Up to three active or queued projects per maker can use the free queue. Each additional project costs $5 once with Instant Launch included. A free listing stays on The Floor for ${WALL.freeDays} days. Instant Launch is ${money(WALL.instantLaunchCents)}: it goes live today with ${WALL.instantPoints} permanent points, a dofollow link and no expiry. Extra points cost ${money(WALL.pointCents)} each. Wallet packs: ${packs} points. Always on Today is ${money(WALL.alwaysOnCents)} a month. Sponsor slots are ${money(WALL.sponsorCents)} a week, plus ${money(WALL.sponsorDofollowCents)} for a dofollow link. A streak freeze is ${money(WALL.freezeCents)}. Stripe handles checkout.`;
+const pricing = `Up to ten free launches go live each day in submission order, one per maker per day. Up to three active or queued projects per maker can use the free queue. Each additional project costs $5 once with Instant Launch included. A free listing stays on The Floor for ${WALL.freeDays} days. Instant Launch is ${money(WALL.instantLaunchCents)}: it goes live today with ${WALL.instantPoints} permanent points, a dofollow link and no expiry. Extra points cost ${money(WALL.pointCents)} each. Wallet packs: ${packs} points. Always on Today is ${money(WALL.alwaysOnCents)} a month. Sponsor slots are ${money(WALL.sponsorCents)} a week, plus ${money(WALL.sponsorDofollowCents)} for a dofollow link. A streak freeze is ${money(WALL.freezeCents)}. Stripe handles checkout.`;
 
 const pages = [
   ['/', 'The Floor', 'The indie leaderboard. Today LIVE ranks points gained today; All-time ranks total points. Ties go to the earlier listing. Sponsors are labeled and never change ranks.'],
@@ -71,7 +71,7 @@ export function renderLlmsTxt() {
   const lines = [
     '# Digivated',
     '',
-    '> Digivated is The Floor, an open leaderboard for indie products founded by Langston. Up to ten free listings launch daily in submission order, with no badge required. Upvotes and discovery streaks also earn points. Makers list a product free or go live today for $1, then climb with points bought at $0.10 each or earned free through verified reviews, referrals and badges. Each day’s leaderboard is frozen at midnight UTC in the Daily Archive.',
+    '> Digivated is The Floor, an open leaderboard for indie products founded by Langston. Up to ten free listings launch daily in submission order, one per maker per day, with no badge required. Upvotes and discovery streaks also earn points. Makers list a product free or go live today for $1, then climb with points bought at $0.10 each or earned free through verified reviews, referrals and badges. Each day’s leaderboard is frozen at midnight UTC in the Daily Archive.',
     '',
     'Digivated (https://digivated.com) publishes this site. Product pages are written by the makers who submit them. News items summarize and link to their original publishers. Digivated does not promise traffic, rankings or sales.',
     '',
