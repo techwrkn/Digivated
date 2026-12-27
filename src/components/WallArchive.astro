@@ -14,6 +14,11 @@ const { noindex = false } = Astro.props;
     <p class="race-note" data-archive-status role="status">Loading the archive…</p>
     <div data-archive-results></div>
     <p class="race-next"><b>Today is still open.</b> <a href="/">See who’s ahead right now</a> <a href="/how-the-floor-works">How does Digivated The Floor work?</a> <a href="/directory">Browse the directory</a> <a href="/how-to-launch">Launch your product</a> <a href="/product-hunt-alternatives">Compare launch sites</a></p>
+    <section class="wall-section" aria-labelledby="archive-how">
+      <h2 id="archive-how">How to read a finished day</h2>
+      <p>Each archive page is the final Today LIVE board for one UTC date, frozen at midnight. Products are ordered by the points they gained that day, and ties go to the earlier listing. Points can be earned through upvotes, referred visitors, verified reviews and discovery activity, held through an optional verified badge, or bought in the open.</p>
+      <p>An empty finished day means no product earned points on that date. The date is kept so the archive stays complete and nearby days can still be compared. Live products remain in the <a href="/directory">directory</a>, and the current board stays open on <a href="/">The Floor</a>.</p>
+    </section>
   </div>
   <script>import '../scripts/v2-archive.js';</script>
 </Wall>
