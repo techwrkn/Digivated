@@ -27,6 +27,18 @@ async function icons() {
   await save('apple-touch-icon.png', await png(full, 180));
   await save('digivated-daylight-mark.png', await png(tileSvg({ fill: .74 }), 96));
   await save('digivated-favicon.png', await png(small, 64));
+  // /favicon.ico is requested directly by browsers and search engines.
+  const icoPngs = [];
+  for (const size of [16, 32, 48]) icoPngs.push({ size, data: await png(small, size) });
+  const icoHeader = Buffer.alloc(6 + icoPngs.length * 16);
+  icoHeader.writeUInt16LE(1, 2); icoHeader.writeUInt16LE(icoPngs.length, 4);
+  let icoOffset = icoHeader.length;
+  icoPngs.forEach(({ size, data }, i) => {
+    const at = 6 + i * 16;
+    icoHeader[at] = size; icoHeader[at + 1] = size; icoHeader.writeUInt16LE(1, at + 4); icoHeader.writeUInt16LE(32, at + 6);
+    icoHeader.writeUInt32LE(data.length, at + 8); icoHeader.writeUInt32LE(icoOffset, at + 12); icoOffset += data.length;
+  });
+  await save('favicon.ico', Buffer.concat([icoHeader, ...icoPngs.map(({ data }) => data)]));
   // Older addresses that mail, feeds and other sites may still point at.
   await save('digivated-logo-transparent.png', await png(tile, 1024));
   await save('digivated-logo.png', await png(tile, 256));

@@ -11,6 +11,6 @@ const { title, titleId, sections = [], help = true, class: className = '' } = As
     <nav class="read-map" aria-label="On this page">{sections.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}</nav>
     <div class="read-text"><slot/></div>
   </div>
-  {help && <footer class="read-end"><h2>Still wondering about something?</h2><p>Write to <a href={contactEmailHref}>{contactEmail}</a>, message <a href="https://x.com/digivatedx">@digivatedx on X</a>, or <a href="/threads/new?forum=help">ask other makers</a>.</p></footer>}
+  {help && <footer class="read-end"><h2>Still wondering about something?</h2><p>Write to <a href={contactEmailHref}>{contactEmail}</a>, message <a href="https://x.com/techwrk">@techwrk on X</a>, or <a href="/threads/new?forum=help">ask other makers</a>.</p></footer>}
 </article>
 <script>import '../scripts/reading.js';</script>

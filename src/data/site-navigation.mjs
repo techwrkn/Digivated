@@ -41,11 +41,11 @@ export const footerGroups = [
 
 // Digivated's own accounts, shown as icon-only links in the footer (brand id, link, accessible name).
 export const footerSocial = [
-  ['x', 'https://x.com/digivatedx', 'Digivated on X'],
+  ['x', 'https://x.com/techwrk', 'Langston, Digivated founder, on X'],
   ['pinterest', 'https://www.pinterest.com/digivated/', 'Digivated on Pinterest'],
 ];
 
 export const socialProfiles = [
-  'https://x.com/digivatedx',
+  'https://x.com/techwrk',
   'https://www.pinterest.com/digivated/',
 ];
