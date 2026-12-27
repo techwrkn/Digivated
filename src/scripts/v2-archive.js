@@ -57,8 +57,11 @@ function showSnapshot({ snapshot_date: day, total_spent_cents: spent, total_clic
   status.replaceChildren(el('b', {}, say(day, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })), ' ',
     [lead > 0 && `${number(lead)} ${lead === 1 ? 'point' : 'points'} clear of ${second.name}.`, `${money(spent)} spent, ${number(clicks)} ${Number(clicks) === 1 ? 'visit' : 'visits'}.`].filter(Boolean).join(' '));
   const top = Math.max(1, ...rankings.map(item => Number(item.points) || 0));
-  results.replaceChildren(rankings.length ? el('ol', { class: 'race-lanes' }, rankings.map((item, index) => lane(item, index, top)))
-    : el('p', { class: 'wall-note' }, 'No products earned points on this date.'));
+  results.replaceChildren(...(rankings.length ? [el('ol', { class: 'race-lanes' }, rankings.map((item, index) => lane(item, index, top)))]
+    : [
+      el('p', { class: 'wall-note' }, `No products earned points on ${day} UTC, so this finished day has no ranked products to list. That is the complete frozen result for the date, not a missing page. Points on The Floor come from upvotes, referred visitors, verified reviews, discovery activity, an optional verified badge, or points bought in the open. A day with no point activity therefore closes with an empty board.`),
+      el('p', { class: 'wall-note' }, 'Use the ', el('a', { href: '/daily' }, 'Daily Archive'), ' to compare nearby finished days, browse the ', el('a', { href: '/directory' }, 'product directory'), ' for live listings, read ', el('a', { href: '/how-the-floor-works' }, 'how The Floor works'), ', or see ', el('a', { href: '/' }, 'today’s leaderboard'), ' while it is still open.'),
+    ]));
 }
 
 async function render() {

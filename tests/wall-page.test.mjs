@@ -120,7 +120,11 @@ test('category pages are real, thin ones noindex, unknown ones 404', async () =>
 test('empty daily boards are noindex and archive pages explain themselves', () => {
   const empty = renderArchivePage(archive, '2026-12-02', { rankings: [] });
   assert.match(empty, /noindex/);
-  assert.match(empty, /No products earned points/);
+  assert.match(empty, /No products earned points on 2026-12-02 UTC/);
+  assert.match(empty, /complete frozen result for the date, not a missing page/);
+  assert.match(empty, /href="\/directory"/);
+  const emptyLocs = buildSitemapEntries({ wallDays: [{ snapshot_date: '2026-12-02', rankings: [] }] }).map(e => e.loc);
+  assert.equal(emptyLocs.includes('https://digivated.com/daily/2026-12-02'), false);
   const html = renderArchivePage(archive, '2026-12-01', { rankings: [{ slug: 'fieldnotes', name: 'Fieldnotes', points: 12 }] });
   assert.match(html, /frozen Today LIVE ranking/);
   assert.match(html, /href="\/how-the-floor-works"/);
