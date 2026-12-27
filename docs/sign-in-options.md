@@ -38,7 +38,7 @@ The way back is always `https://digivated.com/connect`. That page takes what cam
 
 ### Through Supabase: X, GitHub and Discord
 
-These use the apps above. They need **Allow manual linking** switched on in Supabase, in Authentication → Sign In / Providers.
+These use the apps above. They need **Allow manual linking** switched on in Supabase, in Authentication → Sign In / Providers. They also need `https://digivated.com/connect?**` in Authentication → URL Configuration → Redirect URLs, or Supabase sends people to the site's front address instead.
 
 `server/creator-connect.mjs` reads the public name from the account's own Supabase identity, saves the link, then removes that identity unless it has the account's own verified email.
 
