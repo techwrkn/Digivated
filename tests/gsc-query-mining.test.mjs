@@ -43,7 +43,7 @@ test('directory pages distinguish launched products from tools makers use', () =
 
 test('homepage, about and alternatives state the brand and current launch rules clearly', () => {
   const home = page('index');
-  assert.match(home, /title="Startup launch leaderboard and product directory"/);
+  assert.match(home, /title="Launch Indie Apps and AI Tools Free or for \$1"/);
   assert.match(home, /Digivated is a startup launch leaderboard and product directory/);
   assert.match(home, /href="\/directory">AI startup and indie product directory<\/a>/);
   assert.match(home, /href="\/tool-directory">AI tools directory<\/a>/);

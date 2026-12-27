@@ -4,6 +4,7 @@ import WallFooter from '../components/WallFooter.astro';
 import CookieConsent from '../components/CookieConsent.astro';
 import { socialProfiles } from '../data/site-navigation.mjs';
 import { siteSchema } from '../lib/site-schema.mjs';
+import { SOCIAL_IMAGE, SOCIAL_IMAGE_ALT, pageTitle as formatPageTitle } from '../lib/page-title.mjs';
 import '../styles/pages/wall.css';
 const {
   title, description = 'The indie leaderboard. Launch free or for $1, rise at $0.10 a point, or earn points free.',
@@ -11,9 +12,9 @@ const {
 } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const canonicalUrl = new URL(canonicalPath || path, 'https://digivated.com').href;
-const pageTitle = path === '/' ? `Digivated | ${title}` : `${title} | Digivated`;
-const socialImage = 'https://digivated.com/digivated-indie-product-launch-leaderboard-social-card.png';
-const structured = siteSchema({ path, title, description, canonicalUrl, pageType, breadcrumb: title, showBreadcrumb: path !== '/', faq, socialProfiles, accessible: !noindex });
+const pageTitle = formatPageTitle(path, title);
+const socialImage = SOCIAL_IMAGE;
+const structured = siteSchema({ path, title: pageTitle, description, canonicalUrl, pageType, breadcrumb: title, showBreadcrumb: path !== '/', faq, socialProfiles, accessible: !noindex });
 structured['@graph'].push(...schema);
 ---
 <!doctype html>
@@ -24,6 +25,8 @@ structured['@graph'].push(...schema);
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
     <title>{pageTitle}</title>
     <meta name="description" content={description}/>
+    <meta name="application-name" content="Digivated"/>
+    <meta name="apple-mobile-web-app-title" content="Digivated"/>
     {noindex && <meta name="robots" content="noindex,follow"/>}
     <link rel="canonical" href={canonicalUrl}/>
     <meta name="theme-color" content="#eef0f4"/>
@@ -35,19 +38,21 @@ structured['@graph'].push(...schema);
     <link rel="alternate" type="application/rss+xml" title="Digivated News" href="https://digivated.com/news/feed.xml"/>
     <meta property="og:url" content={canonicalUrl}/>
     <meta property="og:site_name" content="Digivated"/>
+    <meta property="og:locale" content="en_US"/>
     <meta property="og:type" content="website"/>
-    <meta property="og:title" content={`${title} | Digivated`}/>
+    <meta property="og:title" content={pageTitle}/>
     <meta property="og:description" content={description}/>
     <meta property="og:image" content={socialImage}/>
     <meta property="og:image:width" content="1200"/>
     <meta property="og:image:height" content="630"/>
-    <meta property="og:image:alt" content="Digivated: Launch your product and climb The Floor. List free and earn points through reviews and referrals, or launch for $1 and start with 10 points."/>
+    <meta property="og:image:alt" content={SOCIAL_IMAGE_ALT}/>
     <meta name="twitter:card" content="summary_large_image"/>
     <meta name="twitter:site" content="@techwrk"/>
-    <meta name="twitter:title" content={`${title} | Digivated`}/>
+    <meta name="twitter:creator" content="@techwrk"/>
+    <meta name="twitter:title" content={pageTitle}/>
     <meta name="twitter:description" content={description}/>
     <meta name="twitter:image" content={socialImage}/>
-    <meta name="twitter:image:alt" content="Digivated: Launch your product and climb The Floor. List free and earn points through reviews and referrals, or launch for $1 and start with 10 points."/>
+    <meta name="twitter:image:alt" content={SOCIAL_IMAGE_ALT}/>
     <script type="application/ld+json" set:html={JSON.stringify(structured).replace(/</g, '\\u003c')}/>
     <link rel="preload" href="/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
     <script is:inline src="/page-loader.js?v=9"></script>
