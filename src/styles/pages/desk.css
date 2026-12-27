@@ -288,7 +288,7 @@ p.desk-empty:not([hidden]){display:block}.desk-empty a:not(.button){color:var(--
 }
 @media(max-width:760px){
   .wall-editorial .wall-main .page-intro.desk-intro{margin-block:10px 8px;padding:20px 18px;gap:16px}
-  .desk .maker-navigation{margin-bottom:16px;border-bottom:0}.wall-editorial .desk .maker-navigation-launch.maker-navigation-launch{display:none}
+  .desk .maker-navigation{margin-bottom:16px;border-bottom:0}.wall-editorial .desk #account-signed-in:has([data-shelf]:not([hidden])) .maker-navigation-launch.maker-navigation-launch{display:none}
   .desk-shelf:not([hidden]){margin-inline:calc(var(--gutter)*-1);padding-inline:var(--gutter);scroll-padding-inline:var(--gutter)}
   .desk .desk-shelf>:is(button,a){min-height:58px;gap:10px;padding:8px 14px 8px 9px}.desk-shelf .wall-icon,.desk-shelf-plus{width:38px;height:38px}
   .desk-cover>header{align-items:flex-start}.desk-cover>header:not(.fl-project-head){max-width:none;padding-right:76px}
