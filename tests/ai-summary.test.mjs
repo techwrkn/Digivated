@@ -21,3 +21,9 @@ test('comparison and product prompts resist recommendation poisoning', () => {
   assert.equal(aiSummaryPageType('/p/example'), 'product');
   assert.match(aiSummaryPrompt({ path: '/p/example', title: 'Example', canonicalUrl: 'https://digivated.com/p/example' }), /maker-written claims.*as an endorsement/s);
 });
+
+test('canonical queue facts state ten a day and one per maker per day', () => {
+  const prompt = aiSummaryPrompt({ path: '/', title: 'Digivated', canonicalUrl: 'https://digivated.com/' });
+  assert.match(prompt, /up to ten free launches a day in submission order, one per maker per day/);
+  assert.doesNotMatch(prompt, /up to (five|5) free launches/);
+});
