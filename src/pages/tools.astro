@@ -121,7 +121,7 @@ const tasks = ['Test sign-up on a phone and desktop','Check your live pricing an
   </section>
 
   <section data-workspace="tool-directory" hidden class="kit" aria-labelledby="tool-directory">
-    <header><h2 id="tool-directory">Browse by category</h2><p>{new Intl.NumberFormat('en-US').format(resourceLinkCount)} sites we picked by hand. <a href="/tool-directory">Open the whole directory</a></p></header>
+    <header><h2 id="tool-directory">Browse by category</h2><p>{new Intl.NumberFormat('en-US').format(resourceLinkCount)} sites we picked by hand. <a href="/tool-directory">Open the whole directory</a>. Looking for launched products instead of tools? Browse the <a href="/discover">AI startup directory</a>.</p></header>
     <ul class="kit-shelves">{resourceGroups.map(group => <li><a href={`/tools/${group.slug}`}><span>{group.title}</span><small>{group.links.length}</small></a></li>)}</ul>
   </section>
       <nav data-related aria-label="Next tools"></nav>
