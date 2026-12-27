@@ -744,9 +744,26 @@ async function refreshTotals(load) {
 
 /* ---------- Loading ---------- */
 
+// The board is paginated. Count only distinct public profiles we can see.
+function showMakers(items) {
+  const invite = get('[data-maker-invite]');
+  if (!invite) return;
+  const profiles = new Map();
+  for (const { maker } of items) {
+    if (maker?.handle && maker.url) profiles.set(maker.handle.toLowerCase(), maker);
+  }
+  const minimum = Math.floor(profiles.size / 10) * 10;
+  invite.hidden = minimum === 0;
+  if (!minimum) return;
+  invite.querySelector('strong').textContent = minimum + '+ makers';
+  const faces = [...profiles.values()].filter(maker => maker.logo_url).slice(0, 4);
+  invite.querySelector('.maker-faces').replaceChildren(...faces.map(maker => icon(maker.handle, maker.logo_url)));
+}
+
 async function loadLeaders() {
   const [all, today] = await Promise.all([api('/api/wall?mode=all'), api('/api/wall?mode=today').catch(() => ({ listings: [] }))]);
   leaders = all.listings;
+  showMakers(leaders);
   todayLeaders = today.listings;
   leadersFull = leaders.length >= 60;
   boardLive = true;

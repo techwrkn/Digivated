@@ -46,3 +46,12 @@ if (search) {
     ask.href = '/threads/new?forum=help&title=' + encodeURIComponent(search.value.trim());
   });
 }
+
+// Derive compact row labels from the published comparison headings.
+for (const table of document.querySelectorAll('.guide-table')) {
+  const headings = table.tHead?.rows[0]?.cells;
+  if (!headings) continue;
+  for (const row of table.tBodies[0].rows) {
+    for (const cell of row.cells) cell.dataset.column = headings[cell.cellIndex].textContent.trim();
+  }
+}

@@ -43,6 +43,12 @@ const ways = [
         <a class="floor-jump" href="#leaderboard"><DuoIcon name="trophy" size={17}/>The Floor<svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></a>
         <h1 id="wall-title" data-letters aria-label="Launch your product. Climb The Floor."><Letters text="Launch your product."/><Letters text="Climb The Floor." from={9}/></h1>
         <p>Launch your indie app or AI tool for free or $1. Earn leaderboard points from upvotes, referrals and verified reviews.</p>
+        <div class="maker-invite">
+          <a href="/community?view=makers" data-maker-invite hidden>
+            <span class="maker-faces" aria-hidden="true"></span>
+            <span>Join <strong></strong> on The Floor</span>
+          </a>
+        </div>
       </div>
 
       <form class="wall-tile wall-claim" id="claim" action="/submit" method="get" data-claim novalidate>

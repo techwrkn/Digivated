@@ -1,11 +1,12 @@
 ---
 // A page people read: a clear opening, a map of the page that follows along, and roomy text.
 // `sections` is a list of [id, label]; each id is a heading or block further down.
+import GuideMark from './GuideMark.astro';
 import { contactEmail, contactEmailHref } from '../lib/contact.mjs';
 const { title, titleId, sections = [], help = true, class: className = '' } = Astro.props;
 ---
 <article class:list={['read', className]} aria-labelledby={titleId}>
-  <header class="read-head"><h1 id={titleId}>{title}</h1><p><slot name="lede"/></p></header>
+  <header class="read-head guide-opening"><GuideMark/><h1 id={titleId}>{title}</h1><p><slot name="lede"/></p></header>
   <slot name="top"/>
   <div class="read-body">
     <nav class="read-map" aria-label="On this page">{sections.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}</nav>

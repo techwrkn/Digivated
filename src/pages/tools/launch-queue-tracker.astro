@@ -1,4 +1,5 @@
 ---
+import GuideMark from '../../components/GuideMark.astro';
 import Platform from '../../layouts/Platform.astro';
 import QueueQuote from '../../components/QueueQuote.astro';
 import { launchPlatforms } from '../../data/guide-pages.mjs';
@@ -12,8 +13,8 @@ const routes = [
 ---
 <Platform title="Free launch queue tracker for indie products" canonicalPath="/tools/launch-queue-tracker" description="Check whether a free Digivated launch fits your UTC deadline, compare the $1 option and explore five other ways to share an indie project.">
   <article class="planner">
-    <h1>Free launch queue tracker</h1>
-    <p>Pick a deadline to see if your project can go live on The Floor in time. We run Digivated. All dates use UTC.</p>
+    <header class="read-head guide-opening"><GuideMark/><h1>Free launch queue tracker</h1>
+    <p>Pick a deadline to see if your project can go live on The Floor in time. We run Digivated. All dates use UTC.</p></header>
     <QueueQuote/>
     <div class="fields">
       <label>Launch by<input type="date" id="by-date"/></label>
@@ -53,9 +54,9 @@ const routes = [
   update();
 </script>
 <style>
-.planner{max-width:800px;padding-block:var(--page-space)}
+.planner{max-width:880px;margin:auto;padding-bottom:var(--page-space)}
 h1,h2{letter-spacing:-.045em;line-height:1.08;margin:0}
-h1{font-size:var(--page-heading)}
+
 h2{margin-top:var(--page-space)}
 p{color:var(--wall-ink-2);line-height:1.65;margin:12px 0 20px}
 a{color:var(--wall-accent);font-weight:600;text-decoration:none}
@@ -64,5 +65,6 @@ label{display:grid;gap:8px;font-weight:600;font-size:14px;min-width:0}
 input,select{width:100%;box-sizing:border-box;min-width:0;min-height:46px;font:400 16px var(--wall-sans);background:var(--wall-soft);border:none;border-radius:var(--r-control);color:inherit;padding:10px}
 #decision,section{background:var(--wall-soft);border-radius:var(--r-card);padding:20px;margin-block:14px}
 #decision{background:var(--wall-tint);font-weight:550}
+section:not([hidden]){background:var(--wall-card);box-shadow:var(--surface-shadow)}
 section p{margin:6px 0 0}
 </style>

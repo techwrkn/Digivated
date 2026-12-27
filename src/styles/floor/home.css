@@ -281,3 +281,17 @@
   .wall-hero:has(.floor-intro) ~ .wall-column .wall-row { padding:18px 14px }
   .wall-board .wall-categories button { padding-inline:12px }
 }
+
+.maker-invite { display:grid; place-items:center; min-height:32px; margin:14px auto 0 }
+.maker-invite a:not([hidden]) { display:inline-flex; align-items:center; gap:11px; font-size:14px; color:var(--wall-muted); text-decoration:none; letter-spacing:-.015em }
+.maker-invite strong { color:var(--wall-ink); font-weight:660 }
+.maker-invite a:hover strong { color:var(--wall-accent) }
+.maker-faces { display:flex; isolation:isolate }
+.maker-faces:empty { display:none }
+.maker-faces .wall-icon { width:29px; height:29px; border-radius:50%; overflow:hidden; box-shadow:0 0 0 2px var(--wall-card); font-size:12px }
+.maker-faces .wall-icon+.wall-icon { margin-left:-8px }
+.maker-faces .wall-icon img { width:100%; height:100%; object-fit:cover; border-radius:50% }
+@media(prefers-reduced-motion:no-preference){
+  .maker-faces .wall-icon { transition:transform .25s var(--ease) }
+  .maker-invite a:hover .wall-icon:nth-child(odd) { transform:translateY(-3px) }
+}

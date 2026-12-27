@@ -1,0 +1,23 @@
+---
+const path = Astro.url.pathname;
+const label = path.includes('indie-launch-data') ? 'Launch data'
+  : path.includes('tracker') ? 'Launch planner'
+  : /digivated-vs-|alternatives|no-long-queue/.test(path) ? 'Platform comparison'
+  : /^\/(about|terms|privacy|faq|ranking-integrity|is-digivated-legit|sponsor-digivated)/.test(path) ? 'Digivated' : 'Launch guide';
+---
+<div class="guide-mark">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path opacity=".28" d="M3 4Q8 3 11 6v15Q8 18 3 19z"/>
+    <path d="M13 6q3-3 8-2v15q-5-1-8 2z"/>
+  </svg>{label}
+</div>
+<svg class="guide-wave" viewBox="0 0 400 220" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
+  {Array.from({length:15},(_,i)=><path d={`M0 ${210-i*5} C160 ${220-i*10} 210 ${-90+i*14} 420 ${35+i*10}`} stroke-dasharray="0.1 12" stroke-width={2+i*.18} />)}
+</svg>
+<style>
+.guide-mark{display:flex;align-items:center;gap:9px;color:var(--wall-accent);font-size:14px;font-weight:650;letter-spacing:-.015em;margin-bottom:18px}
+.guide-wave{position:absolute;pointer-events:none;right:0;top:0;width:40%;color:var(--wall-accent);opacity:.24;mask-image:linear-gradient(to left,black,transparent 90%);z-index:-1}
+@media(max-width:720px){.guide-wave{width:155px;top:-6px;opacity:.17}}
+@media(prefers-reduced-motion:no-preference){.guide-wave{animation:wave-in 1s var(--ease) backwards}}
+@keyframes wave-in{from{opacity:0;transform:translateX(12px)}}
+</style>
