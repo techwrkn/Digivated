@@ -29,6 +29,13 @@ async function room(page, { profile = null as any, connected = {} as any, answer
     if (request.method() === 'POST') {
       const body = request.postDataJSON();
       state.posts.push({ action, ...body });
+      if (action === 'connect' && body.network === 'bluesky') {
+        if (!body.returned) { state.returnTo = base + '/connect'; return route.fulfill({ json: { start: true, url: NETWORK } }); }
+        const url = 'https://bsky.app/profile/ana.bsky.social';
+        state.connected = { bluesky: { url, name: '@ana.bsky.social' } };
+        state.profile.socialLinks = [url];
+        return route.fulfill({ json: { profile: { social: '', github: '', linkedin: '', socialLinks: [url] }, connected: state.connected, name: '@ana.bsky.social' } });
+      }
       if (action === 'connect' && body.returned) {
         state.connected = { github: { url: 'https://github.com/ana-dev', name: '@ana-dev' } };
         if (state.profile) state.profile.github = 'https://github.com/ana-dev';
@@ -77,6 +84,20 @@ test('from your own page it returns to the open editor, and everyone sees the ti
   await dialog.getByRole('button', { name: 'Close' }).click();
   await expect(page.getByRole('link', { name: 'GitHub: @ana-dev, verified (opens a new tab)' })).toHaveAttribute('href', 'https://github.com/ana-dev');
   await expect(page.getByRole('button', { name: 'Link your socials' })).toBeHidden();
+});
+
+test('a network we ask ourselves hands its one-time code to the server and nowhere else', async ({ page }) => {
+  const state = await room(page, { profile: { ...saved }, answer: '?iss=https%3A%2F%2Fbsky.social&state=bluesky.dashboard.abc&code=one-time' });
+  await page.goto(base + '/dashboard?tab=profile');
+  const socials = page.locator('#creator-profile-form [data-socials]');
+  await expect(socials.getByText('X, GitHub, Discord and Bluesky link by themselves.')).toBeVisible();
+  await socials.getByRole('button', { name: 'Bluesky' }).click();
+  await expect(page.getByRole('heading', { name: 'Linked as @ana.bsky.social' })).toBeVisible();
+  expect(page.url()).toBe(base + '/connect');
+  await page.waitForURL('**/dashboard?tab=profile');
+  await expect(socials.getByRole('button', { name: 'Bluesky @ana.bsky.social' })).toHaveClass(/is-proven/);
+  expect(state.posts.at(-1)).toMatchObject({ action: 'connect', network: 'bluesky', returned: true, grant: 'one-time', state: 'bluesky.dashboard.abc', issuer: 'https://bsky.social' });
+  expect(await stillSignedIn(page, state)).toBe(true);
 });
 
 test('saying no at the network changes nothing and keeps you signed in', async ({ page }) => {

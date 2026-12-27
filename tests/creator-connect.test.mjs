@@ -70,7 +70,7 @@ test('older profiles keep second accounts and other sites, and any of them can b
 });
 
 test('the public link comes from what the network said, never from odd names', () => {
-  assert.deepEqual(ONE_TAP, ['x', 'github', 'discord']);
+  assert.deepEqual(ONE_TAP, ['x', 'github', 'discord', 'bluesky']);
   assert.deepEqual(linkFromIdentity('x', { identity_data: { preferred_username: 'ana_b' } }), { url: 'https://x.com/ana_b', name: '@ana_b' });
   assert.deepEqual(linkFromIdentity('discord', { identity_data: { provider_id: '123456789012345678', name: 'ana#0' } }), { url: 'https://discord.com/users/123456789012345678', name: 'ana' });
   for (const name of ['', '../admin', 'a b', 'x'.repeat(60)]) { assert.equal(linkFromIdentity('x', { identity_data: { user_name: name } }), null); assert.equal(linkFromIdentity('github', { identity_data: { user_name: name } }), null); }

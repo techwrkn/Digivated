@@ -32,12 +32,38 @@ New accounts continue to `/welcome`. If the provider gave a name, username or pi
 
 ## Linking socials to a profile
 
-"Your socials" on the dashboard and the edit window uses the same GitHub, X and Discord apps to put someone's account on their creator profile in one tap. It does not add a way to sign in.
+"Your socials" on the dashboard and the edit window puts someone's account on their creator profile in one tap. It never adds a way to sign in. A network that is not set up yet takes a typed name instead, so nothing breaks while one is missing.
 
-It needs **Allow manual linking** switched on in Supabase, in Authentication → Sign In / Providers. While it is off, those three tiles ask for a name instead, like the others.
+The way back is always `https://digivated.com/connect`. That page takes what came back out of the address before any other script runs.
 
-1. The tile opens the network, which returns to `/connect`.
-2. `/connect` takes what came back out of the address before any other script runs, and closes the extra session Supabase opens.
-3. `server/creator-connect.mjs` reads the public name from the account's own Supabase identity, saves the link, then removes that identity unless it has the account's own verified email.
+### Through Supabase: X, GitHub and Discord
 
-The networks this works for are `ONE_TAP` in `src/lib/profile-networks.mjs`. LinkedIn is not one of them because its sign-in does not share the profile address.
+These use the apps above. They need **Allow manual linking** switched on in Supabase, in Authentication → Sign In / Providers.
+
+`server/creator-connect.mjs` reads the public name from the account's own Supabase identity, saves the link, then removes that identity unless it has the account's own verified email.
+
+### Ready with no setup: Bluesky
+
+Bluesky knows us by the public file `public/oauth/bluesky.json`. Keep it at that address.
+
+### Each needs an app and two keys
+
+`server/social-oauth.mjs` asks these networks itself. It reads the public name once and keeps no access afterwards. Register an app, give it the redirect address `https://digivated.com/connect`, put its two keys in Vercel (Production, marked Sensitive) and redeploy. The tile becomes one tap by itself.
+
+| Network | Where to register | Ask for | Keys in Vercel | Before everyone can use it |
+| --- | --- | --- | --- | --- |
+| Twitch | dev.twitch.tv/console → Register Your Application. Category Website Integration, client type Confidential. The Twitch account needs two-factor sign-in | nothing extra | `SOCIAL_TWITCH_ID`, `SOCIAL_TWITCH_SECRET` | Nothing, works at once |
+| Dribbble | dribbble.com/account/applications/new | `public` | `SOCIAL_DRIBBBLE_ID`, `SOCIAL_DRIBBBLE_SECRET` | Nothing, works at once |
+| Product Hunt | producthunt.com/v2/oauth/applications | `public private` | `SOCIAL_PRODUCTHUNT_ID`, `SOCIAL_PRODUCTHUNT_SECRET` | Their rules forbid commercial use without a yes from hello@producthunt.com. Get it first |
+| YouTube | console.cloud.google.com, in a **new project**, not the one used for signing in. Turn on YouTube Data API v3 | `youtube.readonly` | `SOCIAL_YOUTUBE_ID`, `SOCIAL_YOUTUBE_SECRET` | Google's review of the app. Until then people see a warning and only 100 can ever use it, which is why it has its own project |
+| TikTok | developers.tiktok.com → Login Kit for Web | `user.info.basic`, `user.info.profile` | `SOCIAL_TIKTOK_ID` (client key), `SOCIAL_TIKTOK_SECRET` | TikTok's app review |
+| Threads | developers.facebook.com → use case Access the Threads API | `threads_basic` | `SOCIAL_THREADS_ID`, `SOCIAL_THREADS_SECRET` | Meta's app review |
+| Instagram | developers.facebook.com → Instagram API with Instagram Login | `instagram_business_basic` | `SOCIAL_INSTAGRAM_ID`, `SOCIAL_INSTAGRAM_SECRET` | Meta's app review. Works only for Creator and Business accounts, so weigh that before adding the keys |
+
+Add the keys of a network that needs a review only once it has passed, or most people will be turned away there.
+
+### Not possible (checked December 2026)
+
+- **LinkedIn** gives the profile address only to partners. Its free tier for this closed to new apps.
+- **Facebook** gives a link that opens only for the person's friends.
+- **Reddit**, **Medium** and **Behance** no longer take new apps.

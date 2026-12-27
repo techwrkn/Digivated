@@ -178,10 +178,10 @@ else (async()=>{
      Object.assign(saved,fields);Object.assign(profile,fields,{connected});paintProfile(profile);assist.touch();
     }});
    const names=['name','headline','bio','location','website','social','email','building','skills','github','linkedin'];
-   let saved=null,connected,newPhoto='',currentPhoto=profile.logoUrl||'',busy=false,snapshot='';
+   let saved=null,connected,oneTap,newPhoto='',currentPhoto=profile.logoUrl||'',busy=false,snapshot='';
    const values=()=>JSON.stringify([editor.links(),editor.pending(),...names.map(name=>form.elements[name].value),...[...form.querySelectorAll('input[name=openTo]')].map(box=>box.checked),newPhoto]);
    const paintPhoto=src=>{photo.replaceChildren();if(src){const image=document.createElement('img');image.src=src;image.alt='';photo.append(image);}else photo.textContent=(form.elements.name.value.trim()||profile.name||'D').slice(0,1).toUpperCase();};
-   const fill=p=>{setTimeout(()=>paintLinkIcons());for(const name of names)form.elements[name].value=name==='skills'?(Array.isArray(p.skills)?p.skills.join(', '):''):String(p[name]||'');for(const box of form.querySelectorAll('input[name=openTo]'))box.checked=Array.isArray(p.openTo)&&p.openTo.includes(box.value);count.textContent=`${form.elements.bio.value.length}/240`;editor.load(p,connected);};
+   const fill=p=>{setTimeout(()=>paintLinkIcons());for(const name of names)form.elements[name].value=name==='skills'?(Array.isArray(p.skills)?p.skills.join(', '):''):String(p[name]||'');for(const box of form.querySelectorAll('input[name=openTo]'))box.checked=Array.isArray(p.openTo)&&p.openTo.includes(box.value);count.textContent=`${form.elements.bio.value.length}/240`;editor.load(p,connected,oneTap);};
    const say=message=>{editStatus.textContent=message||'';};
    const assist=profileAssist(form,{key:'digivated:profile-draft:'+id,
     photo:{get:()=>newPhoto,has:()=>!!currentPhoto,set:src=>{newPhoto=src;paintPhoto(src||currentPhoto);}},
@@ -198,7 +198,7 @@ else (async()=>{
     try{
      const response=await fetch('/api/creator-profile',{headers,cache:'no-store',signal:AbortSignal.timeout(10000)}),reply=await response.json().catch(()=>({}));
      if(!response.ok)throw Error(reply.error||'Your profile could not be loaded.');
-     saved=reply.profile||{};connected=reply.connected||{};say('');show();
+     saved=reply.profile||{};connected=reply.connected||{};oneTap=reply.oneTap;say('');show();
     }catch(error){say(humanError(error));}
    };
    const openEditor=()=>{

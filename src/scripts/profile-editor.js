@@ -108,9 +108,9 @@ export function profileEditor(form,options){
     arrived:socials.arrived,
     /** After fields change from outside: Pilot's draft, or one kept in this browser. */
     repaint(){socials.paint();paintSkills();},
-    load(profile,connected){
+    load(profile,connected,oneTap){
       entry.value='';
-      socials.load(profile,connected);
+      socials.load(profile,connected,oneTap);
       paintSkills();
     }
   };

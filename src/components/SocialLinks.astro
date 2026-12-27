@@ -2,7 +2,7 @@
 // Your socials: one tile for each network, in the D's shape. A tap links it (src/scripts/social-links.js).
 // The three hidden boxes are the profile's own link fields, so saving, drafts and Pilot read them as before.
 import { brands, brandSvg } from '../lib/social-brands.mjs';
-import { SOCIALS } from '../lib/profile-networks.mjs';
+import { SOCIALS, tapHint } from '../lib/profile-networks.mjs';
 import '../styles/floor/socials.css';
 const { id, level = 'h3' } = Astro.props;
 const Heading = level;
@@ -11,7 +11,7 @@ const Heading = level;
   <div class="socials-head">
     <Heading id={id + '-socials'}>Your socials</Heading>
     <p class="socials-status" data-socials-status role="status"></p>
-    <p class="socials-hint">Tap one to add it. X, GitHub and Discord link by themselves.</p>
+    <p class="socials-hint" data-socials-hint>{tapHint()}</p>
   </div>
   <ul class="socials-grid" data-socials-grid>
     {SOCIALS.map(network => (

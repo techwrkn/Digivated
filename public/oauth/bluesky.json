@@ -1,0 +1,15 @@
+{
+  "client_id": "https://digivated.com/oauth/bluesky.json",
+  "client_name": "Digivated",
+  "client_uri": "https://digivated.com",
+  "logo_uri": "https://digivated.com/apple-touch-icon.png",
+  "tos_uri": "https://digivated.com/terms",
+  "policy_uri": "https://digivated.com/privacy",
+  "redirect_uris": ["https://digivated.com/connect"],
+  "application_type": "web",
+  "grant_types": ["authorization_code"],
+  "response_types": ["code"],
+  "scope": "atproto",
+  "token_endpoint_auth_method": "none",
+  "dpop_bound_access_tokens": true
+}

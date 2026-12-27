@@ -3,6 +3,7 @@ import { REASON_IDS } from '../src/lib/reasons.mjs';
 import { brandFor } from '../src/lib/social-brands.mjs';
 import { needsSetup } from '../src/lib/starter-profile.mjs';
 import {MAX_LINKS,profileLink} from '../src/lib/profile-networks.mjs';
+import {oneTapNow} from './social-oauth.mjs';
 import {connectSocial,readConnected,setSocial,shownConnected,withConnected} from './creator-connect.mjs';
 import {isPublicProfile} from './profile-visibility.mjs';
 import {loadCreatorSlugMap} from './slug-index.mjs';
@@ -273,7 +274,7 @@ export function makeCreatorProfileHandler(deps={}){
      const launched=(await makersOfLaunches(redis).catch(()=>[])).some(({maker})=>maker===account.id);
      if(launched){await redis(['SET',roleKey(account.id),'maker','NX']).catch(()=>null);chosenRole=await redis(['GET',roleKey(account.id)]).catch(()=>'maker')||'maker';}
     }
-    return send(200,{profile:raw?JSON.parse(raw):{name:'',bio:'',website:'',social:'',public:true},id:account.id,role:ROLES.includes(chosenRole)?chosenRole:null,connected:await readConnected(redis,account.id),followers:Number(await redis(['SCARD',`digivated:creator:followers:${account.id}`]))||0,following:Number(await redis(['SCARD',`digivated:creator:following:${account.id}`]))||0,followingIds:await redis(['SMEMBERS',`digivated:creator:following:${account.id}`])});
+    return send(200,{profile:raw?JSON.parse(raw):{name:'',bio:'',website:'',social:'',public:true},id:account.id,role:ROLES.includes(chosenRole)?chosenRole:null,connected:await readConnected(redis,account.id),oneTap:oneTapNow(env),followers:Number(await redis(['SCARD',`digivated:creator:followers:${account.id}`]))||0,following:Number(await redis(['SCARD',`digivated:creator:following:${account.id}`]))||0,followingIds:await redis(['SMEMBERS',`digivated:creator:following:${account.id}`])});
    }
    if(req.headers.origin!=='https://digivated.com'||req.headers['sec-fetch-site']==='cross-site'||!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return send(403,{error:'Open your account on Digivated.'});
    const body=typeof req.body==='string'?JSON.parse(req.body):req.body;

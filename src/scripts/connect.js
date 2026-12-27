@@ -7,7 +7,7 @@ const root = document.querySelector('[data-connect]');
 const title = root.querySelector('[data-connect-title]');
 const note = root.querySelector('[data-connect-note]');
 const names = JSON.parse(title.dataset.names);
-const { network = '', back = '', token = '', error = '', code = '', detail = '' } = window.digivatedConnect || {};
+const { network = '', back = '', grant = '', state = '', issuer = '', token = '', error = '', code = '', detail = '' } = window.digivatedConnect || {};
 const name = names[network];
 const wait = ms => new Promise(done => setTimeout(done, ms));
 
@@ -31,12 +31,12 @@ async function finish() {
     return;
   }
   if (error && code !== 'identity_already_exists') {
-    leave(/denied|cancel/i.test(error + detail) ? { message: `You came back before linking ${name}. Nothing changed.` } : { type: true, message: `${name} did not finish. Type your name instead.` }, id);
+    leave(/denied|declin|cancel/i.test(error + detail) ? { message: `You came back before linking ${name}. Nothing changed.` } : { type: true, message: `${name} did not finish. Type your name instead.` }, id);
     return;
   }
   const beat = wait(500);
   try {
-    const answer = await api('/api/creator-profile?action=connect', { auth: true, body: { network, returned: true } });
+    const answer = await api('/api/creator-profile?action=connect', { auth: true, body: { network, returned: true, ...(grant ? { grant, state, issuer } : {}) } });
     await beat;
     root.classList.add('is-linked');
     title.textContent = `Linked as ${answer.name}`;

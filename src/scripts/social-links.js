@@ -1,7 +1,7 @@
 // "Your socials" on both profile forms (src/components/SocialLinks.astro).
-// X, GitHub and Discord open that network and come back linked, through /connect. The others take a name.
+// Some open that network and come back linked, through /connect. The others take a name. The server says which are which.
 import { brandFor, brandSvg } from '../lib/social-brands.mjs';
-import { ONE_TAP, OWN_PAGE, SOCIALS, dropSocial, networkName, prefixOf, putSocial, readSocials, socialLink, socialName } from '../lib/profile-networks.mjs';
+import { ONE_TAP, OWN_PAGE, SOCIALS, dropSocial, networkName, prefixOf, putSocial, readSocials, socialLink, socialName, tapHint } from '../lib/profile-networks.mjs';
 import { humanError } from '../lib/human-error.mjs';
 import { accountConnection } from './account-session.js';
 import { api, el } from './v2-common.js';
@@ -22,7 +22,7 @@ export function socialLinks(form, { back = 'dashboard', live = () => false, onCh
   const status = root.querySelector('[data-socials-status]');
   const tiles = new Map([...grid.querySelectorAll('[data-social]')].map(tile => [tile.dataset.social, tile]));
   const f = form.elements;
-  let links = [], connected = {}, open = null, busy = false;
+  let links = [], connected = {}, oneTap = ONE_TAP, open = null, busy = false;
 
   const fields = () => ({ ...Object.fromEntries(FIELDS.map(name => [name, f[name].value.trim()])), socialLinks: links });
   const say = (text = '') => { status.textContent = text; };
@@ -110,7 +110,7 @@ export function socialLinks(form, { back = 'dashboard', live = () => false, onCh
       el('a', { class: 'social-address', href, target: '_blank', rel: 'noopener noreferrer' }, href.replace(/^https?:\/\/(?:www\.)?/, '').replace(/\/$/, '')),
       ...(proven(network, href) ? [el('p', {}, `Linked from your own ${networkName(network)} account.`)] : []),
       el('div', { class: 'social-actions' },
-        ONE_TAP.includes(network) && !proven(network, href) && text(`Link it from ${networkName(network)}`, () => connect(network)),
+        oneTap.includes(network) && !proven(network, href) && text(`Link it from ${networkName(network)}`, () => connect(network)),
         network && text('Change', () => toggle(tile, { network, href, typing: true })),
         text('Remove', () => remove(href, network, tile))));
   }
@@ -184,13 +184,18 @@ export function socialLinks(form, { back = 'dashboard', live = () => false, onCh
     tile.classList.add('is-going');
     say(`Opening ${name}…`);
     try {
-      const answer = await api('/api/creator-profile?action=connect', { auth: true, body: { network } });
+      const answer = await api('/api/creator-profile?action=connect', { auth: true, body: { network, back } });
       if (answer.connected) { linked(network, answer); return; }
-      const { client } = await accountConnection();
-      const { data, error } = await client.auth.linkIdentity({ provider: network, options: { redirectTo: `${location.origin}/connect?with=${network}&back=${back}`, skipBrowserRedirect: true } });
-      if (error || !data?.url) throw error || Error();
+      let { url } = answer;
+      if (!url) {
+        const { client } = await accountConnection();
+        const { data, error } = await client.auth.linkIdentity({ provider: network, options: { redirectTo: `${location.origin}/connect?with=${network}&back=${back}`, skipBrowserRedirect: true } });
+        if (error) throw error;
+        url = data?.url;
+      }
+      if (!/^https:\/\//.test(url || '')) throw Error();
       onLeave();
-      location.assign(data.url);
+      location.assign(url);
       // Coming back with the browser's Back button finds the page as it was left.
       addEventListener('pageshow', () => { tile.classList.remove('is-going'); busy = false; say(); }, { once: true });
       return;
@@ -216,7 +221,7 @@ export function socialLinks(form, { back = 'dashboard', live = () => false, onCh
   for (const [network, tile] of tiles) tile.addEventListener('click', () => {
     const href = readSocials(fields()).byNetwork[network];
     say();
-    if (!href && ONE_TAP.includes(network)) void connect(network);
+    if (!href && oneTap.includes(network)) void connect(network);
     else toggle(tile, { network, href });
   });
   addEventListener('resize', () => { if (open) place(open.drawer, open.tile); });
@@ -227,9 +232,10 @@ export function socialLinks(form, { back = 'dashboard', live = () => false, onCh
     commit: () => { if (!open?.input?.value.trim()) return true; const { network, input } = open; const href = socialLink(network, input.value); if (!href) { void add(); return false; } put(putSocial(fields(), network, href)); close(); paint(); return true; },
     setLinks(next) { links = Array.isArray(next) ? [...next] : []; paint(); },
     paint,
-    /** The saved profile, and the links proven at a network. Without a profile yet, those are filled in. */
-    load(profile, proof) {
+    /** The saved profile, the links proven at a network, and the networks that link in one tap. Without a profile yet, those are filled in. */
+    load(profile, proof, able) {
       if (proof) connected = proof;
+      if (Array.isArray(able)) { oneTap = able; root.querySelector('[data-socials-hint]').textContent = tapHint(able); }
       links = Array.isArray(profile?.socialLinks) ? [...profile.socialLinks] : [];
       if (!live()) for (const [network, item] of Object.entries(connected)) put(putSocial(fields(), network, item.url));
       close();

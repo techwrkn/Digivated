@@ -7,11 +7,13 @@ export const networks = {
   reddit:'reddit.com/user/', medium:'medium.com/@', twitch:'twitch.tv/', facebook:'facebook.com/'
 };
 
-/** Networks that link with one tap: the person signs in there and we read their public name.
- *  Each is a sign-in provider that is switched on in Supabase (docs/sign-in-options.md). */
-export const ONE_TAP = ['x', 'github', 'discord'];
+/** Networks that link with one tap: the person says yes there and we read their public name.
+ *  X, GitHub and Discord go through Supabase, Bluesky and those below through server/social-oauth.mjs. */
+export const ONE_TAP = ['x', 'github', 'discord', 'bluesky'];
+/** One tap too, each from the moment its app's keys are in Vercel (docs/sign-in-options.md). Until then they take a name. */
+export const ONE_TAP_WITH_KEY = ['instagram', 'youtube', 'tiktok', 'threads', 'producthunt', 'twitch', 'dribbble'];
 /** Every network on a profile, in the order the editor shows them. */
-export const SOCIALS = [...ONE_TAP, 'linkedin', 'instagram', 'youtube', 'tiktok', 'threads', 'bluesky', 'producthunt', 'facebook', 'reddit', 'twitch', 'dribbble', 'behance', 'medium'];
+export const SOCIALS = [...ONE_TAP, 'linkedin', 'instagram', 'youtube', 'tiktok', 'threads', 'producthunt', 'facebook', 'reddit', 'twitch', 'dribbble', 'behance', 'medium'];
 /** Links kept in `socialLinks`: everything except the fields of their own (social, github, linkedin). */
 export const MAX_LINKS = 13;
 /** Where someone finds their own page on a network that cannot tell us their name. */
@@ -121,3 +123,6 @@ export function dropSocial(profile, href) {
 }
 
 export const networkName = id => brands[id]?.name || '';
+
+/** The line above the tiles: which ones need no typing. */
+export const tapHint = (oneTap = ONE_TAP) => 'Tap one to add it. ' + (oneTap.length > 5 ? 'Most link by themselves.' : new Intl.ListFormat('en-GB').format(oneTap.map(networkName)) + ' link by themselves.');
