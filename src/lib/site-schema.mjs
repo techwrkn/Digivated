@@ -2,7 +2,7 @@ import { contactEmail } from './contact.mjs';
 export const SITE = 'https://digivated.com';
 const ORG_ID = `${SITE}/#organization`;
 const SITE_ID = `${SITE}/#website`;
-const brandImage = `${SITE}/digivated-logo-transparent.png`;
+const brandImage = `${SITE}/digivated-logo-blue.png`;
 
 export const sectionNames = {
   '/threads': 'Threads',
@@ -12,7 +12,7 @@ export const sectionNames = {
   '/products': 'Pro',
   '/launch': 'Submit launch',
   '/pricing': 'Pricing',
-  '/points': 'Feedback Points',
+  '/points': 'Points',
   '/dashboard': 'Dashboard',
   '/submit': 'Submit a product',
   '/daily': 'Daily Archive',
@@ -84,7 +84,7 @@ export function siteSchema({
     author: { '@type': 'Organization', '@id': ORG_ID },
     inLanguage: 'en',
     ...(accessible ? { isAccessibleForFree: true } : {}),
-    ...(path === '/' ? { primaryImageOfPage: { '@type': 'ImageObject', contentUrl: brandImage, width: 1254, height: 1254 } } : {}),
+    ...(path === '/' ? { primaryImageOfPage: { '@type': 'ImageObject', contentUrl: brandImage, width: 1024, height: 1024 } } : {}),
     ...(crumbs.length > 1 ? { breadcrumb: { '@id': `${canonicalUrl}#breadcrumb` } } : {}),
     ...(faq.length ? { mainEntity: { '@id': faqId } } : {}),
   };
@@ -93,13 +93,14 @@ export function siteSchema({
       '@type': 'Organization',
       '@id': ORG_ID,
       name: 'Digivated',
-      alternateName: ['Digivated.com', 'digivated'],
+      alternateName: ['Digivated.com', 'Digivated The Floor'],
       url: `${SITE}/`,
       logo: brandImage,
-      description: 'Digivated runs The Floor, an open leaderboard for indie products where every place is earned or paid for in the open at $0.10 a point.',
+      description: 'Digivated is an online indie product launch platform at digivated.com. It runs The Floor, an open leaderboard where makers list apps, AI tools and side projects free in a daily queue or go live today for $1, and every place is earned or paid for in the open at $0.10 a point.',
+      disambiguatingDescription: 'Digivated is the indie launch leaderboard at digivated.com. It is not Digivate, a London digital agency, and it is not a residential apartment complex. It has no public street address; it operates online.',
       email: contactEmail,
       founder: { '@type': 'Person', '@id': 'https://digivated.com/about#about-why', name: 'Langston McCovery', url: 'https://digivated.com/about#about-why' },
-      sameAs: [...socialProfiles, 'https://www.crunchbase.com/organization/digivated'],
+      sameAs: [...socialProfiles, 'https://www.crunchbase.com/organization/digivated', 'https://twelve.tools/digivated'],
       contactPoint: [{
         '@type': 'ContactPoint',
         contactType: 'customer support',
@@ -114,9 +115,26 @@ export function siteSchema({
       alternateName: 'Digivated.com',
       url: `${SITE}/`,
       description: 'The indie leaderboard: launch free or for $1, rise at $0.10 a point, or earn points free.',
+      disambiguatingDescription: 'The official website of Digivated, the indie product launch leaderboard. Not Digivate agency and not an apartment complex.',
       publisher: { '@type': 'Organization', '@id': ORG_ID },
       inLanguage: 'en',
     },
+    ...(path === '/' ? [{
+      '@type': 'SoftwareApplication',
+      '@id': `${SITE}/#app`,
+      name: 'Digivated',
+      alternateName: 'Digivated The Floor',
+      url: `${SITE}/`,
+      applicationCategory: 'WebApplication',
+      operatingSystem: 'Web',
+      description: 'Indie product launch platform and public points leaderboard. Free daily queue with no badge required, or Instant Launch live today for $1.',
+      disambiguatingDescription: 'Online launch leaderboard software at digivated.com, not Digivate agency and not an apartment complex.',
+      publisher: { '@id': ORG_ID },
+      offers: [
+        { '@type': 'Offer', name: 'Free daily queue', price: '0', priceCurrency: 'USD', url: `${SITE}/launch` },
+        { '@type': 'Offer', name: 'Instant Launch', price: '1', priceCurrency: 'USD', url: `${SITE}/launch` },
+      ],
+    }] : []),
     webpage,
   ];
   if (crumbs.length > 1) {
