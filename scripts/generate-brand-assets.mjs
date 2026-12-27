@@ -38,17 +38,17 @@ await sharp(mark(256)).jpeg({ quality: 92 }).toFile('dist/digivated-logo.jpg');
 await sharp(mark(1024)).jpeg({ quality: 92 }).toFile('dist/digivated-logo-site.jpg');
 await sharp(mark(512)).webp({ quality: 92 }).toFile('dist/digivated-logo.webp');
 
-const wordmark = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#ffffff"/><path fill="#1d9bf0" d="M120 315C190 255 250 240 300 245V385C250 390 190 375 120 315Z"/><text x="330" y="385" font-family="sans-serif" font-size="150" font-weight="800" letter-spacing="-6" fill="#0a0b0d">Digivated</text></svg>`);
+const wordmark = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#ffffff"/><path fill="#1d9bf0" d="M120 315C190 255 250 240 300 245V385C250 390 190 375 120 315Z"/><text x="330" y="385" font-family="sans-serif" font-size="150" font-weight="800" letter-spacing="-6" fill="#0a0b0d">Digivated | Launch Indie Apps</text></svg>`);
 await sharp(wordmark).png().toFile('dist/digivated-indie-product-launch-leaderboard-wordmark.png');
 const card = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
 <rect width="1200" height="630" fill="#ffffff"/>
-<text x="72" y="108" font-family="sans-serif" font-size="44" font-weight="700" fill="#0a0b0d">Digivated</text>
-<text x="72" y="252" font-family="sans-serif" font-size="76" font-weight="700" fill="#0a0b0d">Launch your</text>
-<text x="72" y="340" font-family="sans-serif" font-size="76" font-weight="700" fill="#0a0b0d">product.</text>
-<text x="72" y="428" font-family="sans-serif" font-size="76" font-weight="700" fill="#0a0b0d">Climb The Floor.</text>
+<text x="72" y="96" font-family="sans-serif" font-size="34" font-weight="700" fill="#0a0b0d">Digivated | Launch Indie Apps</text>
+<text x="72" y="252" font-family="sans-serif" font-size="68" font-weight="700" fill="#0a0b0d">and AI Tools</text>
+<text x="72" y="340" font-family="sans-serif" font-size="68" font-weight="700" fill="#0a0b0d">Free or for $1.</text>
+<text x="72" y="428" font-family="sans-serif" font-size="68" font-weight="700" fill="#0a0b0d">Climb The Floor.</text>
 <text x="72" y="518" font-family="sans-serif" font-size="32" fill="#464c56">Free daily queue, no badge required.</text>
-<text x="72" y="564" font-family="sans-serif" font-size="32" fill="#464c56">Or launch today for $1.</text>
-<g transform="translate(820 90) scale(3)"><path fill="#1d9bf0" d="M0 50C0 12 12 0 50 0S100 12 100 50 88 100 50 100 0 88 0 50Z"/><g transform="translate(26.663 10.6)scale(0.467)"><path fill="#ffffff" d="M0 50A50 50 0 0 1 100 50V92.8Q100 97.7 95 97.7H5Q0 97.7 0 92.8ZM50 29.7A16.7 16.7 0 1 0 50 63.1 16.7 16.7 0 1 0 50 29.7Z"/><path fill="#0a0b0d" d="M23.8 109.6H76.2C76.2 136.6 60.2 148.6 50 171.4 39.8 148.6 23.8 136.6 23.8 109.6Z"/></g></g>
+<text x="72" y="564" font-family="sans-serif" font-size="32" fill="#464c56">Instant Launch is live today with 10 points.</text>
+<g transform="translate(850 105) scale(2.7)"><path fill="#1d9bf0" d="M0 50C0 12 12 0 50 0S100 12 100 50 88 100 50 100 0 88 0 50Z"/><g transform="translate(26.663 10.6)scale(0.467)"><path fill="#ffffff" d="M0 50A50 50 0 0 1 100 50V92.8Q100 97.7 95 97.7H5Q0 97.7 0 92.8ZM50 29.7A16.7 16.7 0 1 0 50 63.1 16.7 16.7 0 1 0 50 29.7Z"/><path fill="#0a0b0d" d="M23.8 109.6H76.2C76.2 136.6 60.2 148.6 50 171.4 39.8 148.6 23.8 136.6 23.8 109.6Z"/></g></g>
 <rect y="616" width="1200" height="14" fill="#1d9bf0"/>
 </svg>`);
 for (const name of [

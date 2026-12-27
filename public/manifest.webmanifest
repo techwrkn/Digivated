@@ -1,7 +1,7 @@
 {
-  "name": "Digivated",
+  "name": "Digivated | Launch Indie Apps and AI Tools",
   "short_name": "Digivated",
-  "description": "The Floor, an open indie leaderboard. Launch free in the daily queue with no badge required, or go live today for $1.",
+  "description": "Launch indie apps and AI tools free in the daily queue, or go live today for $1 and climb The Floor leaderboard.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
