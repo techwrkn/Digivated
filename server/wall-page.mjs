@@ -135,7 +135,7 @@ export function renderArchivePage(html, date, snapshot) {
   });
   const answer = ranked.length
     ? `<p class="wall-note">On ${escapeHtml(date)} UTC, ${ranked.length} product${ranked.length === 1 ? '' : 's'} earned points on The Floor. The board below is the frozen Today LIVE ranking for that day, ordered by points gained that day. Ties went to the earlier listing. Read <a href="/how-the-floor-works">how The Floor works</a>, browse the <a href="/directory">product directory</a>, or see <a href="/daily">every archived day</a>.</p>`
-    : '<p class="wall-note">No products earned points on this date. See <a href="/daily">every archived day</a> or <a href="/">today’s leaderboard</a>.</p>';
+    : `<p class="wall-note">No products earned points on ${escapeHtml(date)} UTC, so this finished day has no ranked products to list. That is the complete frozen result for the date, not a missing page. Points on The Floor come from upvotes, referred visitors, verified reviews, discovery activity, an optional verified badge, or points bought in the open. A day with no point activity therefore closes with an empty board.</p><p class="wall-note">Use the <a href="/daily">Daily Archive</a> to compare nearby finished days, browse the <a href="/directory">product directory</a> for live listings, read <a href="/how-the-floor-works">how The Floor works</a>, or see <a href="/">today’s leaderboard</a> while it is still open.</p>`;
   const list = answer + (ranked.length
     ? `<ol class="race-lanes">${ranked.map((item, index) => `<li class="wall-archive-row"><span class="race-place">${index + 1}</span><a href="/p/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a><strong>${Number(item.points) || 0} pts</strong></li>`).join('')}</ol>`
     : '');
