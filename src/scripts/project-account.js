@@ -6,6 +6,7 @@ import { humanError } from '../lib/human-error.mjs';
 import { celebrate } from './celebrate.js';
 import { accountSession } from './account-session.js';
 import { showProjects } from './desk.js';
+import { cover } from './desk-flight.js';
 import { domain, icon } from './v2-common.js';
 import { projectStage, trackerElement, badgeSteps, nextStepCopy, badgeLater } from './launch-tracker.js';
 
@@ -73,7 +74,7 @@ if(state){
   const updateOverview = failed => {
    const items = [...projects.values()].map(item => {
     const { key } = projectStage(item);
-    return { ...item, live: key === 'live', waiting: ['scheduled', 'badge', 'review', 'payment'].includes(key) };
+    return { ...item, stage: key, live: key === 'live', waiting: ['scheduled', 'badge', 'review', 'payment'].includes(key) };
    });
    showProjects(items, session, failed === true);
   };
@@ -148,8 +149,7 @@ if(state){
    const titleWrap=document.createElement('div');titleWrap.append(title,meta);
    const remove=Object.assign(document.createElement('button'),{type:'button',className:'button desk-danger',textContent:'Delete'});remove.setAttribute('aria-label',`Delete ${item.name}`);
    remove.onclick=()=>openDeleteConfirm(item,card,remove);
-   head.append(icon(item.name,item.image),titleWrap,label);card.append(head);
-   if(stage.key!=='live')card.append(trackerElement(stage));
+   head.append(icon(item.name,item.image),titleWrap,label);card.append(cover(head,...(stage.key==='live'?[]:[trackerElement(stage)])));
    const message=nextStepCopy(stage,item);
    if(stage.key==='badge')card.append(badgeSteps(item,{onVerify:verifyBadge}));
    else if(message){const next=document.createElement('p');next.className='fl-next-copy'+(stage.key==='scheduled'?' account-launch':'');next.textContent=message;card.append(next);}
@@ -287,7 +287,7 @@ if(state){
    const card=document.getElementById('project-'+item.id),replacement=projectCard(updated);
    if(result.pageUrl)celebrate('Your project is live');
    const note=document.createElement('p');note.className='fl-status';note.dataset.tone='ok';note.setAttribute('role','status');note.textContent=result.pageUrl?'Badge verified. Your project is live!':item.launch.instant?'Badge verified. Publishing now.':'Badge verified. Your launch is scheduled.';
-   replacement.querySelector('header').after(note);
+   replacement.querySelector('.desk-cover').after(note);
    card.replaceWith(replacement);projects.set(updated.id,updated);updateOverview();note.focus?.();
    document.dispatchEvent(new CustomEvent('digivated:notifications-updated'));
   }

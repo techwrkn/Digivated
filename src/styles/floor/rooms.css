@@ -70,7 +70,6 @@
 
 /* Account pages */
 .wall-editorial .wall-main :is(.fl-card,.notifications-card){border-color:var(--wall-line);border-radius:var(--r-card);box-shadow:none}
-.wall-editorial #account-sign-in{border:0;border-radius:var(--r-tile);background:var(--wall-soft)}
 .wall-editorial .saved-workspace{grid-template-columns:228px minmax(0,1fr);gap:52px}
 .wall-editorial .saved-empty-panel:is(div):not([hidden]){justify-items:start;padding:8px 0 40px;border:0;background:none;text-align:left}.wall-editorial .saved-empty-panel h3:is(h3){font-size:24px;font-weight:700;letter-spacing:-.035em}.wall-editorial .saved-empty-panel p:is(p){font-size:16px}.wall-editorial .saved-empty-panel .actions{justify-content:start;gap:22px;margin-top:10px}
 .wall-editorial #new-collection{justify-content:start;justify-self:start}

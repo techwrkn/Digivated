@@ -422,8 +422,9 @@ test('a maker picks a badge for their own product and copies it', async ({ page,
     expect(await picker.locator(`[data-badge-stage=${style}] img`).evaluate((img: HTMLImageElement) => [img.complete, img.naturalHeight, img.clientHeight])).toEqual([true, height, height]);
   }
   await picker.getByRole('radio', { name: /Climb/ }).check();
-  await picker.getByLabel('My site is dark').check();
-  await picker.getByLabel('Keep it still').check();
+  await picker.getByRole('button', { name: 'Dark' }).click();
+  await picker.getByRole('button', { name: 'Still' }).click();
+  await expect(picker.getByRole('button', { name: 'Dark' })).toHaveAttribute('aria-pressed', 'true');
   await expect(code).toContainText('/badge/zipora.svg?style=climb-dark-still"');
   await expect(picker.locator('[data-badge-stage=climb] img')).not.toHaveAttribute('src', /keyframes/);
   await picker.getByRole('button', { name: 'Copy HTML' }).click();
@@ -431,7 +432,7 @@ test('a maker picks a badge for their own product and copies it', async ({ page,
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await code.textContent());
   await picker.getByRole('radio', { name: /Text/ }).check();
   await expect(code).toHaveText('<a href="https://digivated.com/p/zipora">Find us on Digivated</a>');
-  await expect(picker.getByLabel('My site is dark')).toBeDisabled();
+  await expect(picker.locator('.badge-looks')).toBeHidden();
   expect(await sideways(page)).toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
 });

@@ -1,0 +1,25 @@
+---
+// The dashboard's sky: the homepage's pixel sky with room for three rockets, each a D with a product in its window.
+// src/scripts/desk-flight.js fills the <template> copy. With `demo` it is the picture beside the sign-in words.
+import { FLAME, ROCKET } from '../lib/brand.mjs';
+import { mosaicBand } from '../lib/pixel-sky.mjs';
+const { demo = false } = Astro.props;
+const band = mosaicBand({ cols: 110, rows: 7, seed: 61, twinkle: .05 });
+const cloud = 'M0 29h10V19h14V9h12V1h22v8h10v10h18v7h10v9H0Z';
+const rockets = [['behind', '#13', 'The one behind', 'B', 22], ['me', '#12', 'Your product', 'Y', 62], ['ahead', '#11', 'The one ahead', 'A', 90]];
+---
+<div class="flight-sky" aria-hidden="true">
+  <svg class="flight-band" viewBox={`0 0 ${band.width} ${band.height}`} preserveAspectRatio="xMidYMin slice">
+    {band.rows.map(({ paths }) => paths.map(({ fill, d }) => <path fill={fill} d={d}/>))}
+    {band.twinkles.map(({ x, y, fill, delay }) => <rect class="flight-twinkle" x={x} y={y} width={band.size} height={band.size} fill={fill} style={`--wait:-${delay}ms`}/>)}
+  </svg>
+  {[1, 2, 3].map(n => (
+    <svg class={`flight-cloud is-${n}`} viewBox="0 0 96 42"><path class="cloud-under" transform="translate(0 5)" d={cloud}/><path class="cloud-top" d={cloud}/></svg>
+  ))}
+</div>
+{demo && rockets.map(([place, rank, name, letter, up]) => (
+  <div class={`flyer is-${place}`} style={`--up:${Number(up) / 100}`}>
+    <span class="flyer-ship"><svg viewBox="0 0 100 171.4" focusable="false"><path class="flyer-flame" d={FLAME}/><path class="flyer-hull" d={ROCKET}/></svg><span class="wall-icon">{letter}</span></span>
+    <span class="flyer-name"><b>{rank}</b><span>{name}</span></span>
+  </div>
+))}

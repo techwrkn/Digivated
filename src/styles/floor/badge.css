@@ -1,0 +1,33 @@
+/* Picking an embed badge: one card with the names on top, the badge in the middle and its code at the foot.
+   The dashboard uses all of it (badge-picker.js). /badges and the product page show every badge at once and
+   share the switches and the code line (FloorBadgePicker.astro). */
+.badge-pick-one{min-width:0}
+.badge-box{overflow:hidden;border-radius:var(--r-card);background:var(--wall-card);box-shadow:var(--surface-shadow)}
+.badge-box-tabs{display:flex;gap:26px;padding:0 20px;border-bottom:1px solid var(--wall-line)}
+:is(.wall-body,.wall-editorial) .badge-box-tabs button{height:50px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--wall-muted);font-size:15px;font-weight:600;cursor:pointer;transition:color .2s}
+:is(.wall-body,.wall-editorial) .badge-box-tabs button:is(:hover,[aria-checked=true]){color:var(--wall-ink)}
+
+/* The stage is the visitor's site, not ours, so its colors ignore the Digivated theme. */
+.badge-box-stage{position:relative;display:grid;place-items:center;height:172px;padding:0 16px 22px;--wall-flame:#2258dc;background:#f5f6f8;color:#0a0b0d;font-size:15px}
+.is-dark .badge-box-stage{--wall-flame:#98b7ff;background:#0a0b0d;color:#fff}
+.badge-box-stage img{display:block;max-width:100%;height:auto}
+
+/* Two words each: what the site looks like, and whether the badge moves. */
+.badge-looks{display:flex;justify-content:space-between;gap:12px}
+.badge-look{display:flex;gap:16px}
+.badge-box-stage .badge-looks{position:absolute;inset:auto 20px 6px}
+:is(.wall-body,.wall-editorial) .badge-look button{height:38px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:inherit;font-size:13.5px;font-weight:600;opacity:.62;cursor:pointer;transition:opacity .2s}
+:is(.wall-body,.wall-editorial) .badge-look button:is(:hover,[aria-pressed=true]){opacity:1}
+:is(.wall-body,.wall-editorial) .badge-look button[aria-pressed=true]{text-decoration:underline;text-decoration-color:var(--wall-flame);text-decoration-thickness:2px;text-underline-offset:6px}
+.badge-looks.is-off{visibility:hidden}
+
+/* One line of code that scrolls inside its own row, with the button beside it. */
+.badge-line{display:flex;align-items:center;gap:14px;padding:9px 9px 9px 20px;border-top:1px solid var(--wall-line)}
+:is(.wall-body,.wall-editorial) .badge-line pre{flex:1;min-width:0;margin:0;padding:10px 26px 10px 0;overflow-x:auto;border:0;border-radius:0;background:none;color:var(--wall-ink-2);font-family:var(--wall-mono);font-size:13px;line-height:1.5;white-space:pre;scrollbar-width:none;mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}
+.badge-line pre::-webkit-scrollbar{display:none}
+:is(.wall-body,.wall-editorial) .badge-line code{padding:0;border:0;background:none;color:inherit;font:inherit}
+.badge-line button{flex:none;min-width:104px}
+.badge-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;margin-top:14px}
+.badge-foot .fl-status{flex-basis:100%;margin:0}.badge-foot .fl-status:empty{display:none}
+@media(max-width:480px){.badge-box-tabs{gap:24px;padding:0 16px}.badge-box-stage{height:156px}.badge-box-stage .badge-looks{inset-inline:16px}.badge-line{padding-left:16px}}
+@media(prefers-reduced-motion:reduce){.badge-box *{transition:none!important}}

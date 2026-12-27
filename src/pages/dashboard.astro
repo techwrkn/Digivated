@@ -5,11 +5,15 @@ import ProfileFill from '../components/ProfileFill.astro';
 import EditListing from '../components/EditListing.astro';
 import Platform from '../layouts/Platform.astro';
 import MakerNavigation from '../components/MakerNavigation.astro';
+import FlightScene from '../components/FlightScene.astro';
 import Rocket from '../components/Rocket.astro';
 import '../styles/pages/desk.css';
 ---
 <Platform width="wide" title="Maker dashboard" description="Your Digivated dashboard: your listings on The Floor, your wallet, your profile and your settings.">
-  <header class="page-intro desk-intro"><h1 id="dash-title">Dashboard</h1><p class="lede" id="dash-lede">Your listings on The Floor, your wallet, your profile and your settings.</p></header>
+  <header class="page-intro desk-intro">
+    <div><h1 id="dash-title">Dashboard</h1><p class="lede" id="dash-lede">Your listings on The Floor, your wallet, your profile and your settings.</p></div>
+    <p class="desk-wallet" hidden><b data-wall-stat="wallet">0</b><span>points in your wallet</span><button class="wall-text-btn" type="button" data-wall-topup>Top up</button></p>
+  </header>
   <section class="desk" aria-label="Your account">
     <p id="account-state" class="fl-status" role="status" aria-live="polite">Checking your sign-in…</p>
     <form id="account-password-reset" class="desk-reset desk-fields" hidden>
@@ -22,11 +26,7 @@ import '../styles/pages/desk.css';
     </form>
     <div id="account-sign-in" class="desk-gate" hidden>
       <div class="desk-gate-copy"><h2>Everything you launch, in one place.</h2><p>See who is just ahead of you, what your points came from, and the next easy thing to do.</p><div class="fl-actions"><a class="button primary" href="/login">Log in or sign up</a><a class="button" href="/">See The Floor</a></div></div>
-      <ol class="climb desk-gate-climb" aria-hidden="true">
-        <li><b>#11</b><span>The one ahead</span><i style="--w:100%"></i></li>
-        <li class="is-me"><b>#12</b><span>Your product</span><i style="--w:88%"></i></li>
-        <li><b>#13</b><span>The one behind</span><i style="--w:71%"></i></li>
-      </ol>
+      <div class="desk-cover"><div class="flight" aria-hidden="true"><FlightScene demo/></div></div>
     </div>
     <div id="account-signed-in" hidden>
       <section class="desk-role" id="dash-role-choice" aria-labelledby="dash-role-choice-title" hidden>
@@ -40,20 +40,20 @@ import '../styles/pages/desk.css';
       <MakerNavigation/>
       <section id="account-panel-projects" role="tabpanel" aria-labelledby="account-tab-projects" class="desk-panel">
         <h2 id="account-submissions-title" class="wall-sr">Your products</h2>
-        <section id="dash-wall" aria-label="On The Floor" hidden>
-          <dl class="desk-figures">
-            <div><dt>points in your wallet</dt><dd data-wall-stat="wallet">0</dd><button class="wall-text-btn" type="button" data-wall-topup>Top up</button></div>
-            <div><dt>live</dt><dd data-wall-stat="live">0</dd></div>
-            <div><dt>waiting</dt><dd data-wall-stat="queued">0</dd></div>
-          </dl>
-          <ul class="desk-products" data-wall-listings></ul>
-          <p class="desk-empty" data-wall-empty hidden>Nothing on The Floor yet. <a href="/submit">Submit your product</a> to join the free queue, or launch instantly for $1.</p>
-        </section>
-        <section id="dash-directory" aria-label="Directory launches"><div id="account-submissions" class="desk-products" aria-live="polite"><p class="fl-status dash-loading">Loading your projects…</p></div></section>
-        <section class="desk-moves" id="dash-moves" aria-labelledby="dash-moves-title" hidden>
-          <header><h2 id="dash-moves-title">Good next moves</h2><button type="button" class="desk-ask" data-moves-ask><Rocket/><span>Plan with Pilot</span></button></header>
-          <ol data-moves></ol>
-        </section>
+        <div class="desk-shelf" data-shelf role="group" aria-label="Your products" hidden></div>
+        <div class="desk-grid">
+          <div class="desk-main">
+            <section id="dash-wall" aria-label="On The Floor" hidden>
+              <ul class="desk-products" data-wall-listings></ul>
+            </section>
+            <section id="dash-directory" aria-label="Directory launches"><div id="account-submissions" class="desk-products" aria-live="polite"><p class="fl-status dash-loading">Loading your projects…</p></div></section>
+          </div>
+          <aside class="desk-moves" id="dash-moves" aria-labelledby="dash-moves-title" hidden>
+            <h2 id="dash-moves-title">Good next moves</h2>
+            <ol data-moves></ol>
+            <button type="button" class="desk-ask" data-moves-ask><Rocket/><span>Plan with Pilot</span></button>
+          </aside>
+        </div>
         <footer class="desk-foot">
           <p id="account-plan-note" hidden><b data-plan-tag></b> <span data-plan-copy></span></p>
           <p id="dash-browser-note" hidden>You’re here to look around. Leave feedback to earn points, or <a href="/dashboard?tab=profile">switch to Maker</a> when you’re ready to launch.</p>
@@ -62,7 +62,7 @@ import '../styles/pages/desk.css';
       </section>
       <section id="account-panel-analytics" role="tabpanel" aria-labelledby="account-tab-analytics" class="desk-panel" hidden>
         <h2 class="wall-sr">How your products are doing</h2>
-        <div id="analytics-picker" class="wall-seg desk-picker" role="group" aria-label="Product" hidden></div>
+        <div id="analytics-picker" class="desk-shelf" role="group" aria-label="Product" hidden></div>
         <div id="analytics-result" aria-live="polite"><p class="fl-status dash-loading">Loading your numbers…</p></div>
       </section>
       <section id="account-panel-profile" role="tabpanel" aria-labelledby="account-tab-profile" class="desk-panel desk-profile" hidden>
@@ -125,6 +125,7 @@ import '../styles/pages/desk.css';
         </section>
         <aside class="desk-preview" aria-label="Profile preview" data-profile-preview hidden>
           <div class="desk-card">
+            <span class="desk-card-sky" aria-hidden="true"><FlightScene/></span>
             <span class="desk-card-photo" data-preview-avatar>D</span>
             <strong data-preview-name>Your name</strong>
             <span class="desk-card-role" data-preview-role hidden></span>
@@ -145,7 +146,7 @@ import '../styles/pages/desk.css';
         </section>
         <section aria-labelledby="account-notifications-title">
           <h3 id="account-notifications-title">Notifications</h3>
-          <div><p>Choose which alerts you get in the app and by email. Updates about your listings and payments always arrive.</p><a class="button" href="/notifications#notification-preferences">Manage notifications</a> <a class="button" href="/notifications#notification-activity">View recent activity</a></div>
+          <div><p>Choose which alerts you get in the app and by email. Updates about your listings and payments always arrive.</p><span class="desk-do"><a class="button" href="/notifications#notification-preferences">Manage notifications</a><a class="button" href="/notifications#notification-activity">View recent activity</a></span></div>
         </section>
         <section id="weekly-email" aria-labelledby="account-weekly-title" hidden>
           <h3 id="account-weekly-title">Weekly email</h3>
@@ -176,5 +177,6 @@ import '../styles/pages/desk.css';
     </div>
   </section>
   <EditListing/>
+  <template id="flight-scene"><FlightScene/></template>
   <script>import '../scripts/project-account.js';</script>
 </Platform>

@@ -67,24 +67,25 @@ for(const width of [390,1440])test(`free launch instructions, saved badge and ve
  await page.locator('#project-form button[type=submit]').click();
  await expect(page.locator('#submission-badge')).toBeVisible();
  const picker=page.locator('#submission-badge [data-badge-picker]');
- await expect(picker.locator('[data-badge-style]')).toHaveCount(3);
- await expect(picker.locator('[data-badge-style=eyes] .listed-preview img')).toBeVisible();
- await expect(picker.locator('[data-badge-style=text] code')).toContainText('data-digivated-project="badge-fixture"');
- await expect(picker.locator('[data-badge-style=text] code')).toHaveText(badge.replace('[ listed on Digivated ]','Find us on Digivated'));
+ await expect(picker.getByRole('radio')).toHaveText(['Eyes','Climb','Text']);
+ await expect(picker.locator('.badge-box-stage img')).toBeVisible();
+ await expect(picker.locator('code')).toContainText('data-digivated-project="badge-fixture"');
+ await picker.getByRole('radio',{name:'Text',exact:true}).click();
+ await expect(picker.locator('code')).toHaveText(badge.replace('[ listed on Digivated ]','Find us on Digivated'));
  await page.context().grantPermissions(['clipboard-read','clipboard-write']);
  await expect(picker.getByRole('radio',{name:/^(Honey|Mint|Iris|Plain|White|Black|Rank)$/})).toHaveCount(0);
  await picker.getByRole('radio',{name:'Climb',exact:true}).click();
- await picker.getByLabel('My site is dark').check();
- await expect(picker.locator('.listed-preview:visible img')).toBeVisible();
- await picker.locator('[data-copy-badge=climb]').click();
- await expect(picker.locator('[data-copy-badge=climb]')).toHaveText('Copied ✓');
+ await picker.getByRole('button',{name:'Dark',exact:true}).click();
+ await expect(picker.locator('.badge-box-stage img')).toBeVisible();
+ await picker.getByRole('button',{name:'Copy code'}).click();
+ await expect(picker.locator('[data-copy-badge]')).toHaveText('Copied');
  const html=await page.evaluate(()=>navigator.clipboard.readText());
  expect(html).toContain('data-digivated-project="badge-fixture"');
  expect(html).toContain('badge-fixture.svg?style=climb-dark');
  expect(html).toContain('<img');
  await picker.getByRole('radio',{name:'Climb',exact:true}).press('ArrowRight');
  await expect(picker.getByRole('radio',{name:'Text',exact:true})).toBeChecked();
- await expect(picker.getByLabel('My site is dark')).toBeDisabled();
+ await expect(picker.locator('.badge-looks')).toBeHidden();
  await expect(page.locator('#submission-badge-launch')).toContainText('November 23, 2026');
  await expect(page.locator('#submission-badge-launch')).toContainText('November 23, 2026 at 9:00 AM Eastern.');
  await expect(page.locator('#sub-step-details')).toBeHidden();
@@ -99,7 +100,7 @@ for(const width of [390,1440])test(`free launch instructions, saved badge and ve
  }
  await expect(page.locator('[data-submission-state]')).toHaveText('Action needed');
  await expect(page.locator('.account-launch')).toContainText('We check automatically every 5 minutes.');
- await expect(page.locator('.account-launch [data-badge-style]')).toHaveCount(3);
+ await expect(page.locator('.account-launch [data-badge-picker]').getByRole('radio')).toHaveCount(3);
  await page.locator('[data-verify-badge]').click();
  await expect(page.locator('[data-submission-state]')).toHaveText('Scheduled');
  await expect(page.locator('.account-launch')).toContainText('at 9:00 AM Eastern');
@@ -111,7 +112,8 @@ for(const width of [390,1440])test(`free launch instructions, saved badge and ve
  await later.locator('summary').click();
  await expect(later.locator('[data-copy-badge]:visible')).toHaveCount(1);
  await later.getByRole('radio',{name:'Text'}).click();
- await expect(later.locator('[data-copy-badge=text]')).toBeVisible();
+ await expect(later.locator('code')).toContainText('>Find us on Digivated</a>');
+ await expect(later.getByRole('button',{name:'Copy code'})).toBeVisible();
  const bounds=await page.locator('.account-launch').boundingBox();
  expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(width+1);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
@@ -327,16 +329,15 @@ test('narrow dashboard cards keep all badge actions inside the card', async ({pa
   await page.goto(base+'/dashboard#project-badge-fixture');
   const picker=page.locator('#project-badge-fixture [data-badge-picker]');
   await picker.getByRole('radio',{name:'Climb',exact:true}).click();
-  const card=picker.locator('[data-badge-style=climb]');
-  await expect(picker.locator('.listed-preview:visible')).toHaveCount(1);
-  await expect(card.locator('.listed-preview img')).toBeVisible();
-  await card.locator('summary').click();
+  const card=picker.locator('.badge-box');
+  await expect(card.locator('.badge-box-stage img')).toBeVisible();
   await expect(card.locator('code')).toBeVisible();
   expect(await card.evaluate(el => {
     const {left,right}=el.getBoundingClientRect();
     return [...el.querySelectorAll('button,pre')].every(n=>{
       const rect=n.getBoundingClientRect();
-      return rect.left>=left && rect.right<=right && n.scrollWidth<=n.clientWidth+1;
+      // The line of code scrolls inside its own row.
+      return rect.left>=left && rect.right<=right && (n.tagName==='PRE' || n.scrollWidth<=n.clientWidth+1);
     });
   })).toBe(true);
 });

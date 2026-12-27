@@ -134,23 +134,6 @@ a.dg-person:hover { text-decoration: underline; }
 .fl-status[data-tone="error"] { color: var(--bad); }
 .fl-status[data-tone="ok"], .fl-status[data-tone="success"] { color: var(--ok); }
 
-.fl-badges { display: grid; gap: 10px; }
-.fl-badge-chooser { display: flex; flex-wrap: wrap; gap: 6px; }
-.fl-badge-choice { height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--pill); background: var(--surface); color: var(--text); font-size: .78rem; font-weight: 550; }
-.fl-badge-choice:hover { border-color: var(--line-strong); color: var(--ink); }
-.fl-badge-choice[aria-checked="true"] { background: var(--btn); border-color: var(--btn); color: var(--btn-ink); }
-.fl-badge-card { border: 1px solid var(--line); border-radius: 13px; overflow: hidden; background: var(--surface); }
-/* The stage is the visitor's site, not ours, so its colors ignore the Digivated theme (as on /badges). */
-.fl-badge-stage { min-height: 124px; display: grid; place-items: center; padding: 14px; background: #f5f6f8; color: #0a0b0d; font-size: .9375rem; transition: background .2s, color .2s; }
-.is-dark > .fl-badge-card .fl-badge-stage { background: #0a0b0d; color: #fff; }
-.fl-badge-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); font-size: .8125rem; }
-.fl-badge-bar b, .fl-badge-bar strong { color: var(--ink); }
-.fl-badge-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-.fl-badge-copy.is-copied { background: var(--ok) !important; border-color: var(--ok) !important; color: #fff !important; }
-pre.fl-badge-code { margin: 0; padding: 10px 12px; border-top: 1px solid var(--line); background: var(--surface-2); white-space: pre-wrap; overflow-wrap: anywhere; font-size: .72rem; }
-.fl-badge-more > summary { padding: 9px 12px; border-top: 1px solid var(--line); color: var(--ink); font-size: .78rem; font-weight: 600; cursor: pointer; }
-.fl-badge-hint { margin: 0; color: var(--muted); font-size: .78rem; }
-.fl-badge-bar > div > span { margin-left: 4px; color: var(--muted); }
 .fl-badge-later { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; }
 .fl-badge-later > summary { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 11px 14px; color: var(--ink); font-size: .8438rem; font-weight: 600; cursor: pointer; }
 .fl-badge-later > summary small { color: var(--muted); font-size: .75rem; font-weight: 450; }
@@ -189,8 +172,3 @@ pre.fl-badge-code { margin: 0; padding: 10px 12px; border-top: 1px solid var(--l
 }
 }
 
-.listed-preview img { display: block; max-width: 100%; height: auto; }
-.fl-badge-looks { display: flex; flex-wrap: wrap; gap: 4px 26px; }
-.fl-badge-looks label { display: inline-flex; align-items: center; gap: 9px; min-height: 36px; margin: 0; font-size: .9375rem; font-weight: 500; color: var(--text); cursor: pointer; }
-.fl-badge-looks input { width: 17px; height: 17px; margin: 0; accent-color: var(--ink); }
-.fl-badge-looks.is-off { opacity: .5; }

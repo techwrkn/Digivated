@@ -1,10 +1,12 @@
-// The dashboard's Overview: every product once, who is just ahead of it, and the next easy thing to do.
-// Floor listings come from the account view; older directory launches (project-account.js) are folded
+// The dashboard's Overview: one product at a time, who is just ahead of it, and the next easy things to do.
+// The shelf at the top picks the product. Floor listings come from the account view; older directory launches (project-account.js) are folded
 // into the product they belong to, matched by website, so nothing is listed twice.
-import { accountData, api, BUCKETS, busy, buy, domain, el, icon, number, price } from './v2-common.js';
+import { accountData, api, busy, buy, domain, el, icon, number, price } from './v2-common.js';
+import { cover, flight, pad } from './desk-flight.js';
+import { glide } from './glide.js';
 import { openD } from './helper.js';
 import { editListing } from './listing-editor.js';
-import { renderAnalytics } from './desk-analytics.js';
+import { pickProduct, renderAnalytics } from './desk-analytics.js';
 import { roll } from './text-motion.js';
 
 const panel = document.getElementById('dash-wall');
@@ -16,30 +18,15 @@ const total = item => Number(item?.total_points) || 0;
 const count = (value, one, many = one + 's') => number(value) + ' ' + (Number(value) === 1 ? one : many);
 const day = value => new Date(value + 'T00:00:00Z').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' });
 const older = (a, b) => Date.parse(a.created_at) < Date.parse(b.created_at) || (Date.parse(a.created_at) === Date.parse(b.created_at) && a.id < b.id);
-const state = { account: null, board: [], projects: [], session: null, profile: null, failed: false };
+const shelf = document.querySelector('[data-shelf]');
+const state = { account: null, board: [], projects: [], session: null, profile: null, failed: false, picked: '' };
 
-/* ---------- The climb: the one ahead, you, the one behind ---------- */
-const fuel = item => BUCKETS.filter(([key]) => Number(item[key]) > 0)
-  .map(([key, , , tone]) => el('u', { style: `flex-grow:${Number(item[key])};--tone:var(--wall-${tone})` }));
-
-function climb(item) {
-  const at = state.board.findIndex(other => other.id === item.id);
-  const from = Math.max(0, Math.min(at - 1, state.board.length - 3));
-  const rungs = at < 0 ? [item] : state.board.slice(from, from + 3);
-  const peak = Math.max(1, ...rungs.map(total));
-  return el('ol', { class: 'climb', 'aria-label': 'Where ' + item.name + ' stands' }, rungs.map(rung => {
-    const mine = rung.id === item.id;
-    return el('li', { class: mine ? 'is-me' : '' },
-      el('b', {}, '#' + number(rung.rank)),
-      mine ? el('span', {}, rung.name) : el('a', { href: '/p/' + rung.slug }, rung.name),
-      el('i', { style: `--w:${Math.max(4, total(rung) / peak * 100).toFixed(1)}%`, 'aria-hidden': 'true' }, mine ? fuel(rung) : null),
-      el('em', {}, number(total(rung))));
-  }));
-}
+/* ---------- Passing the one ahead ---------- */
+const place = item => state.board.findIndex(other => other.id === item.id);
 
 /** What it takes to pass the product right above. Ties go to the older listing. */
 function ahead(item) {
-  const at = state.board.findIndex(other => other.id === item.id);
+  const at = place(item);
   if (at < 0) return null;
   const me = state.board[at], next = state.board[at - 1];
   if (!next) return { first: true, chaser: state.board[at + 1], lead: total(me) - total(state.board[at + 1]) };
@@ -60,8 +47,8 @@ function pass(item) {
   const idle = () => {
     const wants = Math.max(10, needed);
     const action = gap < 10 && wallet >= needed
-      ? el('button', { type: 'button', class: 'button', onclick: () => sure() }, 'Pass now for ' + count(needed, 'point'))
-      : wants <= 10000 ? el('button', { type: 'button', class: 'button', onclick: event => busy(event.currentTarget, note, () => buy('boost', { listing: item.id, points: wants })) }, `Add ${number(wants)} points for ${price(wants * 10)}`) : null;
+      ? el('button', { type: 'button', class: 'button primary', onclick: () => sure() }, 'Pass now for ' + count(needed, 'point'))
+      : wants <= 10000 ? el('button', { type: 'button', class: 'button primary', onclick: event => busy(event.currentTarget, note, () => buy('boost', { listing: item.id, points: wants })) }, `Add ${number(wants)} points for ${price(wants * 10)}`) : null;
     line.replaceChildren(el('p', {}, el('b', {}, count(needed, 'point')), ' to pass ', el('b', {}, next.name), '.'), ...(action ? [action] : []), note);
   };
   const sure = () => {
@@ -90,29 +77,86 @@ function copyLink(item) {
   return button;
 }
 
+const title = (item, words, link) => el('header', {}, el('h3', {}, link ? el('a', { href: link }, item.name) : item.name), el('p', {}, words));
+
+function standing(item) {
+  const at = place(item), up = state.board[at - 1], down = state.board[at + 1];
+  return flight(at < 0 ? item : { ...item, ...state.board[at], name: item.name, logo_url: item.logo_url }, at < 0 ? {} : { ahead: up, behind: down });
+}
+
+function waiting(item) {
+  if (!item.queue_release_date) return pad(item, { words: 'In the free queue. We’ll show the day as soon as it has one.' });
+  const days = Math.ceil((Date.parse(item.queue_release_date + 'T00:00:00Z') - Date.now()) / 86400000);
+  return pad(item, { big: days > 1 ? days + ' days' : days === 1 ? 'Tomorrow' : 'Today', words: `Goes live ${day(item.queue_release_date)}.` });
+}
+
 function product(item) {
   const live = item.status === 'active';
-  const facts = live ? [
-    count(item.today_points, 'point') + ' today', count(item.outbound_clicks, 'click') + ' to your site', count(item.upvotes, 'upvote'),
-  ] : [];
-  const node = el('li', { class: 'desk-product', 'data-host': domain(item.url), 'data-listing': item.id, 'data-slug': item.slug, 'data-rank': (live && item.rank) || '' },
-    el('header', {}, icon(item.name, item.logo_url),
-      el('div', {}, el('h3', {}, live ? el('a', { href: '/p/' + item.slug }, item.name) : item.name), el('p', {}, item.tagline || domain(item.url))),
-      live && item.rank ? el('strong', { class: 'desk-rank', 'aria-label': 'Rank ' + item.rank }, '#' + number(item.rank)) : el('strong', { class: 'desk-wait' }, live ? 'Live' : 'Waiting')),
-    live ? climb(item) : el('p', { class: 'desk-when' }, item.queue_release_date ? `Goes live ${day(item.queue_release_date)}.` : 'In the free queue. We’ll show the day as soon as it has one.'),
+  const fact = (value, label) => el('div', {}, el('dt', {}, label), el('dd', {}, number(value)));
+  return el('li', { class: 'desk-product', 'data-key': item.id, 'data-host': domain(item.url), 'data-listing': item.id, 'data-slug': item.slug, 'data-rank': (live && item.rank) || '' },
+    cover(title(item, item.tagline || domain(item.url), live && '/p/' + item.slug), live ? standing(item) : waiting(item)),
     live ? pass(item) : null,
-    facts.length ? el('p', { class: 'desk-facts' }, facts.map(words => el('span', {}, words))) : null,
+    live ? el('dl', { class: 'desk-facts' }, fact(item.today_points, 'points today'), fact(item.outbound_clicks, 'clicks to your site'), fact(item.upvotes, 'upvotes')) : null,
     el('div', { class: 'desk-actions' },
       el('button', { class: 'button', type: 'button', 'aria-label': 'Edit ' + item.name, onclick: () => editListing(item, refresh) }, item.description ? 'Edit' : 'Add a description'),
       el('a', { class: 'button', href: live ? '/p/' + item.slug : '/submit' }, live ? 'View page' : 'Manage'),
       live ? copyLink(item) : null),
-    el('details', { class: 'desk-more', hidden: true }, el('summary', {}, 'Directory page, badge and feedback'), el('div', {})));
-  return node;
+    el('details', { class: 'desk-more', hidden: true }, el('summary', {}, 'Badge and directory page'), el('div', {})));
 }
 
-const unpaid = item => el('li', { class: 'desk-product' },
-  el('header', {}, icon(item.name), el('div', {}, el('h3', {}, item.name), el('p', {}, 'Saved, not paid for yet.')), el('strong', { class: 'desk-wait' }, 'Saved')),
-  el('div', { class: 'desk-actions' }, el('a', { class: 'button', href: '/submit' }, 'Finish launching')));
+const unpaid = (item, index) => el('li', { class: 'desk-product', 'data-key': 'saved-' + index },
+  cover(title(item, 'Saved, not paid for yet.'), pad(item, { words: 'Ready when you are.' })),
+  el('div', { class: 'desk-actions' }, el('a', { class: 'button primary', href: '/submit' }, 'Finish launching')));
+
+const first = () => el('li', { class: 'desk-product', 'data-key': 'first' },
+  cover(title({ name: 'Your first launch' }, 'Nothing on The Floor yet.'), pad({ name: '+' }, { words: 'Join the free queue, or launch instantly for $1.' })),
+  el('div', { class: 'desk-actions' }, el('a', { class: 'button primary', href: '/submit' }, 'Submit your product')));
+
+/* ---------- The shelf: every product as a tile, one of them open ---------- */
+const cards = () => [...list.children, ...loose.querySelectorAll(':scope > article')];
+const keyOf = card => card.dataset.key || card.id;
+
+function tile(card) {
+  const key = keyOf(card), item = state.account?.listings.find(row => row.id === key) || state.projects.find(row => 'project-' + row.id === key);
+  const label = card.querySelector(':scope > .desk-cover [data-submission-state]');
+  const name = item?.name || card.querySelector('h3').textContent;
+  const live = item?.status === 'active';
+  const note = label ? label.textContent : !item ? 'Saved' : live ? (item.rank ? '#' + number(item.rank) : 'Live')
+    : item.queue_release_date ? new Date(item.queue_release_date + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : 'Waiting';
+  return el('button', { type: 'button', 'data-pick': key, 'aria-pressed': 'false', onclick: () => { state.picked = key; show(); } },
+    icon(name, item?.logo_url || item?.image), el('span', {}, el('b', {}, name), el('small', { 'data-tone': label?.dataset.tone }, note)));
+}
+
+function shelve() {
+  const all = cards();
+  shelf.replaceChildren(...all.map(tile), el('a', { href: '/submit' }, el('span', { class: 'desk-shelf-plus', 'aria-hidden': 'true' }), el('span', {}, el('b', {}, 'Add a product'))));
+  shelf.hidden = all.length < 2;
+  show();
+}
+
+function show() {
+  const all = cards();
+  // A project can be asked for by name (a link, or a pick) also after it moved under its listing.
+  const find = key => key && all.find(card => keyOf(card) === key || card.querySelector('#' + CSS.escape(key)));
+  const open = find(state.picked) || find(location.hash.startsWith('#project-') && location.hash.slice(1)) || all[0];
+  for (const card of all) card.hidden = card !== open;
+  for (const button of shelf.querySelectorAll('[data-pick]')) {
+    const on = Boolean(open) && button.dataset.pick === keyOf(open);
+    if (on && button.getAttribute('aria-pressed') !== 'true') button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    button.setAttribute('aria-pressed', String(on));
+  }
+  list.hidden = ![...list.children].some(card => !card.hidden);
+  directory.hidden = ![...loose.children].some(card => !card.hidden);
+  if (open?.dataset.listing) pickProduct(open.dataset.listing);
+}
+glide(shelf);
+// A notification can point at another project while this page is open.
+addEventListener('hashchange', () => {
+  if (!location.hash.startsWith('#project-')) return;
+  state.picked = location.hash.slice(1);
+  show();
+  document.getElementById(state.picked)?.scrollIntoView({ block: 'start' });
+});
 
 /* ---------- Directory launches move under the product they belong to ---------- */
 function fold() {
@@ -121,13 +165,18 @@ function fold() {
     const row = [...list.children].find(node => node.dataset.host === card.dataset.host);
     const drawer = row?.querySelector('.desk-more');
     if (!drawer) continue;
+    card.hidden = false;
     drawer.lastElementChild.append(card);
-    // An open badge box now belongs to this product, so it redraws with its rank.
-    card.querySelector('[data-badge-later][open]')?.dispatchEvent(new Event('toggle'));
+    // The badge comes first and needs no second click. It draws itself with this product's link and rank.
+    const badge = card.querySelector('[data-badge-later]');
+    if (badge) {
+      card.querySelector('.desk-actions').before(badge);
+      if (badge.open) badge.dispatchEvent(new Event('toggle'));
+      else badge.open = true;
+    }
     drawer.hidden = false;
     if (location.hash === '#' + card.id) drawer.open = true;
   }
-  directory.hidden = !loose.childElementCount;
 }
 const unfold = () => { for (const card of list.querySelectorAll('.desk-more article')) loose.append(card); };
 
@@ -138,14 +187,17 @@ function moves() {
   const mine = account.listings, live = mine.filter(item => item.status === 'active');
   const streak = account.streak || {}, seen = streak.visited_today_ids?.length || 0, todo = account.assigned?.length || 5;
   const rows = [];
-  const add = (title, hint, points, go) => rows.push(el('li', {},
+  const add = (title, hint, points, go, more) => rows.push(el('li', {},
     typeof go === 'string' ? el('a', { href: go }, title) : el('button', { type: 'button', onclick: go }, title),
-    el('span', {}, hint), points ? el('b', {}, points) : null));
+    el('span', {}, hint), points ? el('b', {}, points) : null, more));
+  const unbadged = projects.find(item => item.stage === 'badge');
+  if (unbadged) add(`Add the badge to ${domain(unbadged.url)}`, `${unbadged.name} launches once we find it.`, '', () => { state.picked = 'project-' + unbadged.id; show(); shelf.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
   if (!mine.length && !projects.length) add('Put your product on The Floor', 'Join the free queue, or go live now for $1.', '', '/submit');
   if (state.profile !== null && state.profile < 100) add('Finish your profile', state.profile ? `${state.profile}% done. People look before they reply.` : 'Paste a link and Pilot writes the first version.', '', () => document.getElementById('account-tab-profile').click());
   for (const item of mine.filter(row => !row.description || !row.logo_url).slice(0, 1)) add(`Fill in ${item.name}`, item.logo_url ? 'It has no description yet.' : 'It has no logo yet.', '', () => editListing(item, refresh));
   for (const item of live.filter(row => !Number(row.badge)).slice(0, 1)) add('Put the badge on your site', 'The biggest free lift there is. It counts while the badge stays up.', '+30', '/p/' + item.slug + '#badge');
-  if (live.length && seen < todo) add('Visit today’s five products', streak.current_day > 1 ? `Day ${streak.current_day} of 30. ${seen} of ${todo} visited today.` : 'A few minutes a day builds a 30-day bonus.', '', '/#streak-title');
+  if (live.length && seen < todo) add('Visit today’s five products', streak.current_day > 1 ? `Day ${streak.current_day} of 30. ${seen} of ${todo} visited today.` : 'A few minutes a day builds a 30-day bonus.', '', '/#streak-title',
+    el('i', { class: 'desk-five', 'aria-hidden': 'true' }, Array.from({ length: todo }, (_, index) => el('u', { class: index < seen ? 'is-done' : '' }))));
   if (live.length) add('Review another maker’s product', 'Honest feedback, up to five a day.', '+2', '/');
   document.querySelector('[data-moves]').replaceChildren(...rows.slice(0, 4));
   box.hidden = !rows.length;
@@ -170,18 +222,17 @@ function draw() {
   const { account } = state;
   if (account) {
     unfold();
-    const rows = account.listings, waiting = rows.filter(item => item.status !== 'active').length + state.projects.filter(item => item.waiting).length;
-    const hosts = new Set(rows.filter(item => item.status === 'active').map(item => domain(item.url)));
-    const live = rows.filter(item => item.status === 'active').length + state.projects.filter(item => item.live && !hosts.has(domain(item.url))).length;
-    for (const [name, value] of Object.entries({ wallet: account.wallet, live, queued: waiting })) {
-      const node = panel.querySelector(`[data-wall-stat="${name}"]`);
-      if (node.textContent !== number(value)) roll(node, number(value));
-    }
+    const rows = [...account.listings].sort((a, b) => (a.status === 'active' ? a.rank || 1e6 : 1e9) - (b.status === 'active' ? b.rank || 1e6 : 1e9));
+    const wallet = document.querySelector('[data-wall-stat="wallet"]');
+    wallet.closest('.desk-wallet').hidden = false;
+    if (wallet.textContent !== number(account.wallet)) roll(wallet, number(account.wallet));
     list.replaceChildren(...rows.map(product), ...(account.pendingProjects || []).map(unpaid));
-    panel.querySelector('[data-wall-empty]').hidden = rows.length + state.projects.length + (account.pendingProjects?.length || 0) > 0;
+    // Only once both lists are in, so nobody with a product sees an empty pad first.
+    if (!list.childElementCount && !state.projects.length && state.session && !state.failed) list.append(first());
     panel.hidden = false;
   }
   fold();
+  shelve();
   headline();
   moves();
   renderAnalytics({ listings: account?.listings || [], projects: state.projects, session: state.session, failed: state.failed });
@@ -204,5 +255,5 @@ export function showProjects(projects, session, failed = false) {
 }
 
 document.addEventListener('dg:account-ready', headline);
-panel.querySelector('[data-wall-topup]').addEventListener('click', () => document.getElementById('wall-wallet')?.showModal());
+document.querySelector('.desk-wallet [data-wall-topup]').addEventListener('click', () => document.getElementById('wall-wallet')?.showModal());
 void load();

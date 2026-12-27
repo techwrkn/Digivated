@@ -17,15 +17,14 @@ const { slug = 'your-product', rank = 5 } = Astro.props;
       </label>
     ))}
   </fieldset>
-  <div class="badge-tweaks" data-badge-tweaks hidden>
-    <label><input type="checkbox" data-badge-dark/> My site is dark</label>
-    <label><input type="checkbox" data-badge-still/> Keep it still</label>
+  <div class="badge-box">
+    <div class="badge-tweaks" data-badge-tweaks hidden></div>
+    <div class="badge-line">
+      <pre tabindex="0" aria-label="Badge HTML"><code data-badge-code>{floorBadgeSnippet(slug, { style: 'rank' })}</code></pre>
+      <button type="button" class="wall-btn wall-primary" data-copy-badge hidden>Copy HTML</button>
+    </div>
   </div>
-  <pre tabindex="0" aria-label="Badge HTML"><code data-badge-code>{floorBadgeSnippet(slug, { style: 'rank' })}</code></pre>
-  <div class="badge-copy" data-badge-copy-row hidden>
-    <button type="button" class="wall-btn wall-primary" data-copy-badge>Copy HTML</button>
-    <span role="status" data-badge-copied></span>
-  </div>
+  <p class="badge-copied" role="status" data-badge-copied></p>
 </div>
 <script>import '../scripts/floor-badge-picker.js';</script>
 <style>
@@ -38,7 +37,7 @@ const { slug = 'your-product', rank = 5 } = Astro.props;
   .badge-choice:has(input:focus-visible) { outline: 2px solid var(--wall-accent); outline-offset: 6px; border-radius: 4px; }
   .badge-choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
   /* The stage is the visitor's site, not ours, so its colors ignore the Digivated theme. */
-  .badge-stage { display: grid; place-items: center; height: 124px; padding: 0 12px; border-radius: var(--r-card); background: #f5f6f8; color: #0a0b0d; font-size: 15px; transition: background .2s, color .2s; }
+  .badge-stage { display: grid; place-items: center; height: 124px; padding: 0 12px; border-radius: var(--r-card); background: #f5f6f8; color: #0a0b0d; font-size: 15px; }
   .badge-pick.is-dark .badge-stage { background: #0a0b0d; color: #fff; }
   .badge-stage > * { transition: transform .4s var(--ease); }
   .badge-choice:hover .badge-stage > * { transform: translateY(-3px) scale(1.04); }
@@ -46,11 +45,9 @@ const { slug = 'your-product', rank = 5 } = Astro.props;
   .badge-name { display: block; padding: 12px 0 14px; font-size: 15px; line-height: 1.45; color: var(--wall-ink); }
   .badge-name b { display: block; font-size: 17px; font-weight: 650; letter-spacing: -.02em; }
   .badge-name small { font-size: 14.5px; color: var(--wall-muted); }
-  .badge-tweaks { display: flex; flex-wrap: wrap; gap: 4px 26px; margin: 22px 0 0; }
-  .badge-tweaks label { display: inline-flex; align-items: center; gap: 9px; min-height: 36px; margin: 0; font-size: 15px; font-weight: 500; color: var(--wall-ink-2); cursor: pointer; }
-  .badge-tweaks input { width: 17px; height: 17px; margin: 0; accent-color: var(--wall-ink); }
-  .badge-tweaks.is-off { opacity: .5; }
-  .badge-pick pre { margin: 14px 0 18px; padding: 2px 0 2px 20px; border: 0; border-left: 3px solid var(--wall-flame); border-radius: 0; background: none; color: var(--wall-ink-2); font-family: var(--wall-mono); font-size: 13.5px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .badge-copy { display: flex; align-items: center; gap: 18px; font-size: 14.5px; color: var(--wall-muted); }
-  @media (max-width: 480px) { fieldset { grid-template-columns: minmax(0, 1fr); } .badge-stage { height: 96px; } .badge-pick.is-dark .badge-stage { background: #0a0b0d; } }
+  .badge-box { margin-top: 26px; }
+  .badge-tweaks { padding: 5px 20px; color: var(--wall-ink); }
+  .badge-copied { margin: 10px 0 0; font-size: 14.5px; color: var(--wall-muted); }
+  .badge-copied:empty { display: none; }
+  @media (max-width: 480px) { fieldset { gap: 14px 12px; } .badge-stage { height: 104px; padding: 0 6px; } .badge-name { padding: 10px 0 8px; } .badge-name b { font-size: 16px; } .badge-name small { display: block; font-size: 13.5px; line-height: 1.4; } .badge-tweaks { padding-inline: 16px; } }
 </style>

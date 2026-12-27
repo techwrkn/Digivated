@@ -93,20 +93,15 @@ export function badgeSteps(item, { onVerify } = {}) {
     finally { verify.disabled = false; verify.textContent = 'Check my website'; }
   };
   const days = daysUntil(item.launch.scheduledAt);
-  const heading = el('div', { className: 'fl-next-head' }, el('span', { className: 'fl-next-icon' }), el('h4', { textContent: `Next: add your badge to ${site}` }));
-  heading.firstChild.innerHTML = cardIconMarkup('sparkle');
-  const guide = el('ol', { className: 'fl-next-steps' },
-    el('li', {}, el('b', { textContent: '1' }), el('span', {}, el('strong', { textContent: 'Copy the code' }), el('small', { textContent: 'Pick a style below.' }))),
-    el('li', {}, el('b', { textContent: '2' }), el('span', {}, el('strong', { textContent: 'Paste and publish' }), el('small', { textContent: `In the footer of ${site}.` }))),
-    el('li', {}, el('b', { textContent: '3' }), el('span', {}, el('strong', { textContent: 'Check your site' }), el('small', { textContent: 'Choose “Check my website”.' }))));
-  panel.append(
-    heading,
-    el('p', { className: 'fl-next-lede', textContent: item.awaitingBadgeRestore ? 'Your listing is paused. Publish your badge and check your site to restore it.' : 'Check now or leave it to us. We check automatically every 5 minutes.' }),
-    guide,
-    picker,
-    el('div', { className: 'fl-actions' }, verify),
-    status,
-    el('p', { className: 'fl-hint', textContent: item.awaitingBadgeRestore ? 'Your original listing, votes, and feedback are saved.' : item.launch.instant ? 'Your project goes live as soon as we verify your badge.' : days !== null && days > 0 ? `Add your badge before ${formatDate(item.launch.scheduledAt)}.` : 'We’ll publish as soon as we find your badge.' }),
+  const step = (number, title, hint, ...rest) => el('li', {}, el('b', { textContent: number }), el('div', {}, el('strong', { textContent: title }), hint ? el('small', { textContent: hint }) : null, ...rest));
+  panel.append(...[
+    el('h4', { textContent: `Next: add your badge to ${site}` }),
+    item.awaitingBadgeRestore ? el('p', { className: 'fl-next-lede', textContent: 'Your listing is paused. Publish your badge and check your site to restore it.' }) : null,
+    el('ol', { className: 'fl-next-steps' },
+      step('1', 'Copy the code', '', picker),
+      step('2', 'Paste and publish', `Put it in the footer of ${site}.`),
+      step('3', 'Check your site', 'Check now or leave it to us. We check automatically every 5 minutes.', el('div', { className: 'fl-actions' }, verify), status,
+        el('p', { className: 'fl-hint', textContent: item.awaitingBadgeRestore ? 'Your original listing, votes, and feedback are saved.' : item.launch.instant ? 'Your project goes live as soon as we verify your badge.' : days !== null && days > 0 ? `Add your badge before ${formatDate(item.launch.scheduledAt)}.` : 'We’ll publish as soon as we find your badge.' }))),
     el('details', { className: 'fl-help' }, el('summary', { textContent: 'Badge not found? Common fixes' }),
       el('ul', {},
         el('li', { textContent: `Add it to the exact page you submitted (${item.url}), not a different page or subdomain.` }),
@@ -115,7 +110,7 @@ export function badgeSteps(item, { onVerify } = {}) {
         el('li', { textContent: 'Using Cloudflare or bot protection? Allow the “Digivated project verifier” user agent so we can read your page.' }),
         el('li', { textContent: 'Built with React, Vite, Lovable or Bolt? Paste the badge into index.html, inside <body>. We can’t see links added by JavaScript.' }),
         el('li', { textContent: 'Still stuck? Use Report a bug or contact Digivated and include your project URL.' }))),
-  );
+  ].filter(Boolean));
   return panel;
 }
 
@@ -126,9 +121,8 @@ export function badgeLater(item, stage) {
   if (item.shared) return null; // badges are for makers, not for products someone shared
   const copy = stage.key === 'scheduled' && !item.launch?.planApprovedAt
     ? 'Keep your badge on your site.'
-    : stage.key === 'live' ? 'Your badge links to your listing. Change the style anytime.'
-    : 'Add a link to your listing.';
-  const body = el('div', { className: 'fl-badge-later-body' }, el('p', { className: 'fl-hint', textContent: copy }));
+    : '';
+  const body = el('div', { className: 'fl-badge-later-body' }, copy ? el('p', { className: 'fl-hint', textContent: copy }) : null);
   const details = el('details', { className: 'fl-badge-later' }, el('summary', {}, el('span', { textContent: 'Your badge' }), el('small', { textContent: 'Get the embed code' })), body);
   details.setAttribute('data-badge-later', item.id);
   details.addEventListener('toggle', () => {

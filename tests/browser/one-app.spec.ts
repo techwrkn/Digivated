@@ -83,16 +83,19 @@ for (const width of [390, 1280]) test(`the dashboard offers the same badges as t
   const code = await own.locator('code').textContent();
 
   await page.goto(base + '/dashboard');
-  await page.getByText('Directory page, badge and feedback').click();
+  await page.getByText('Badge and directory page').click();
   const later = page.locator('[data-badge-later]');
-  await later.locator('summary').first().click();
   await expect(later.getByRole('radio')).toHaveText(['Rank', 'Eyes', 'Climb', 'Text']);
-  expect(await later.locator('.fl-badge-stage img').evaluateAll(images => images.map(image => image.getAttribute('src')))).toEqual(art);
-  await expect(later.locator('[data-badge-style=rank] code')).toHaveText(code!);
-  await later.getByLabel('My site is dark').check();
-  await later.getByLabel('Keep it still').check();
-  await expect(later.locator('[data-badge-style=rank] code')).toContainText('fieldnotes.svg?style=rank-dark-still');
-  await expect(later.getByRole('link', { name: 'Verify it on your product page' })).toHaveAttribute('href', '/p/fieldnotes#badge');
+  await expect(later.locator('code')).toHaveText(code!);
+  for (const [index, name] of ['Rank', 'Eyes', 'Climb'].entries()) {
+    await later.getByRole('radio', { name }).click();
+    await expect(later.locator('.badge-box-stage img')).toHaveAttribute('src', art[index]!);
+  }
+  await later.getByRole('radio', { name: 'Rank' }).click();
+  await later.getByRole('button', { name: 'Dark' }).click();
+  await later.getByRole('button', { name: 'Still' }).click();
+  await expect(later.locator('code')).toContainText('fieldnotes.svg?style=rank-dark-still');
+  await expect(later.getByRole('link', { name: 'Verify it for 30 points' })).toHaveAttribute('href', '/p/fieldnotes#badge');
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 

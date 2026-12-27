@@ -1,7 +1,7 @@
 // The marker behind a chosen tab or filter slides to the next one instead of jumping.
 // Styled in src/styles/floor/motion.css. It only reads which option is on, so each switch keeps its own logic.
 const GROUPS = '.wall-seg,.wall-categories,.dg-forum-sort,.creator-tabs,.press-mode,.rl-sorts,.login-tabs,.creator-connections-tabs,.news-filters,.bench-filter,.ranking-period,.talk-topics,.notifications-filter';
-const ON = '[aria-pressed=true],[aria-selected=true],[aria-current=page],.active,label:has(input:checked)';
+const ON = '[aria-pressed=true],[aria-checked=true],[aria-selected=true],[aria-current=page],.active,label:has(input:checked)';
 
 function place(group) {
   const on = group.querySelector(ON);
@@ -19,11 +19,12 @@ function place(group) {
 export function glide(group) {
   const update = () => place(group);
   update();
-  new MutationObserver(update).observe(group, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-pressed', 'aria-selected', 'aria-current', 'class', 'hidden'] });
+  new MutationObserver(update).observe(group, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-pressed', 'aria-checked', 'aria-selected', 'aria-current', 'class', 'hidden'] });
   group.addEventListener('change', update);
   const size = new ResizeObserver(update);
   size.observe(group);
   for (const child of group.children) size.observe(child);
 }
 
-document.querySelectorAll(GROUPS).forEach(glide);
+// The launch tracker's words are also read on the server, where there is no page.
+if (typeof document !== 'undefined') document.querySelectorAll(GROUPS).forEach(glide);

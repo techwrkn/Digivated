@@ -1,4 +1,5 @@
 import { floorBadgePreview, floorBadgeSnippet } from '../../server/floor-badges.mjs';
+import { badgeLooks } from './badge-look.js';
 
 // Runs the picker in FloorBadgePicker.astro. Previews are the exact SVG a visitor's browser gets.
 const paint = new WeakMap();
@@ -8,13 +9,12 @@ function setup(root) {
   const code = find('[data-badge-code]');
   const tweaks = find('[data-badge-tweaks]');
   const copied = find('[data-badge-copied]');
-  const dark = find('[data-badge-dark]');
-  const still = find('[data-badge-still]');
+  const look = { dark: false, still: false };
   let timer;
+  const looks = badgeLooks(look, () => update());
 
   const update = () => {
     const style = find('input[name=floor-badge]:checked').value;
-    const look = { dark: dark.checked, still: still.checked };
     const rank = Number(root.dataset.rank) || null;
     root.classList.toggle('is-dark', look.dark);
     for (const stage of root.querySelectorAll('[data-badge-stage]')) {
@@ -23,8 +23,7 @@ function setup(root) {
       if (image && image.getAttribute('src') !== src) image.src = src;
     }
     // A text link takes the site's own color and never moves.
-    tweaks.classList.toggle('is-off', style === 'text');
-    dark.disabled = still.disabled = style === 'text';
+    looks.classList.toggle('is-off', style === 'text');
     code.textContent = floorBadgeSnippet(root.dataset.slug, { style, ...look });
     copied.textContent = '';
   };
@@ -43,8 +42,9 @@ function setup(root) {
     }
     timer = setTimeout(() => { copied.textContent = ''; }, 4000);
   });
+  tweaks.append(looks);
   tweaks.hidden = false;
-  find('[data-badge-copy-row]').hidden = false;
+  find('[data-copy-badge]').hidden = false;
   update();
 }
 
