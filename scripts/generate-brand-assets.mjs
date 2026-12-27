@@ -2,7 +2,7 @@
 // engines and social cards read, so the repo never ships a stale black icon.
 // Source of truth is the same path data as public/digivated-tab.svg.
 import sharp from 'sharp';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 
 const mark = (size) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 100 100"><rect width="100" height="100" fill="#ffffff"/><path fill="#1d9bf0" d="M0 50C0 12 12 0 50 0S100 12 100 50 88 100 50 100 0 88 0 50Z"/><g transform="translate(26.663 10.6)scale(0.467)"><path fill="#ffffff" d="M0 50A50 50 0 0 1 100 50V92.8Q100 97.7 95 97.7H5Q0 97.7 0 92.8ZM50 29.7A16.7 16.7 0 1 0 50 63.1 16.7 16.7 0 1 0 50 29.7Z"/><path fill="#0a0b0d" d="M23.8 109.6H76.2C76.2 136.6 60.2 148.6 50 171.4 39.8 148.6 23.8 136.6 23.8 109.6Z"/></g></svg>`);
 
@@ -59,4 +59,19 @@ for (const name of [
   'digivated-social-card-v4.png', 'digivated-social-card-v3.png',
   'digivated-social-card-v2.png', 'digivated-og-card.png',
 ]) await sharp(card).png().toFile(`dist/${name}`);
+
+// Browsers and search engines still request /favicon.ico directly, so ship a
+// real multi-size blue icon there instead of a 404.
+const icoPngs = [];
+for (const size of [16, 32, 48]) icoPngs.push({ size, data: await sharp(mark(size)).png().toBuffer() });
+const icoHeader = Buffer.alloc(6 + icoPngs.length * 16);
+icoHeader.writeUInt16LE(0, 0); icoHeader.writeUInt16LE(1, 2); icoHeader.writeUInt16LE(icoPngs.length, 4);
+let icoOffset = icoHeader.length;
+icoPngs.forEach(({ size, data }, i) => {
+  const at = 6 + i * 16;
+  icoHeader[at] = size; icoHeader[at + 1] = size; icoHeader.writeUInt16LE(1, at + 4); icoHeader.writeUInt16LE(32, at + 6);
+  icoHeader.writeUInt32LE(data.length, at + 8); icoHeader.writeUInt32LE(icoOffset, at + 12); icoOffset += data.length;
+});
+await writeFile('dist/favicon.ico', Buffer.concat([icoHeader, ...icoPngs.map(({ data }) => data)]));
+
 console.log('brand assets generated');
