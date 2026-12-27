@@ -215,7 +215,8 @@ function headline() {
   const best = state.account?.listings.filter(item => item.status === 'active' && item.rank).sort((a, b) => a.rank - b.rank)[0];
   const step = best && ahead(best);
   if (!best) return;
-  roll(lede, `${best.name} is #${number(best.rank)} on The Floor` + (step?.next ? `, ${count(step.needed, 'point')} from passing ${step.next.name}.` : '.'));
+  // A whole sentence wraps on phones, and roll() only suits short labels on one line.
+  lede.textContent = `${best.name} is #${number(best.rank)} on The Floor` + (step?.next ? `, ${count(step.needed, 'point')} from passing ${step.next.name}.` : '.');
 }
 
 function draw() {
