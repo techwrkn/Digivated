@@ -20,7 +20,7 @@ test('badge strip moves, pauses and exposes one set of links to the keyboard', a
     'https://fazier.com/launches/digivated',
     'https://turbo0.com/item/digivated',
     'https://www.showmysites.com/techwrk/digivated/',
-    'https://sumodir.com/',
+    'https://sumodir.com/item/digivated',
   ]);
   for (const rel of await track.locator('a').evaluateAll(links => links.map(link => (link as HTMLAnchorElement).rel))) {
     expect(rel).not.toMatch(/nofollow|sponsored|ugc/);
