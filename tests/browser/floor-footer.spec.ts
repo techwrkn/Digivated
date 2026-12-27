@@ -13,14 +13,16 @@ test('badge strip moves, pauses and exposes one set of links to the keyboard', a
   const strip = page.locator('.featured-on');
   const track = strip.locator('.wall-badges').first();
   await strip.scrollIntoViewIfNeeded();
-  await expect(strip.getByRole('link')).toHaveCount(6);
+  await expect(strip.getByRole('link')).toHaveCount(8);
   expect(await track.locator('a').evaluateAll(links => links.map(link => (link as HTMLAnchorElement).href))).toEqual([
     'https://launchnest.io/p/digivated',
     'https://twelve.tools/digivated',
     'https://fazier.com/launches/digivated',
+    'https://startupfa.me/s/digivated',
     'https://turbo0.com/item/digivated',
     'https://www.showmysites.com/techwrk/digivated/',
     'https://sumodir.com/item/digivated',
+    'https://peerpush.com/p/digivated',
   ]);
   for (const rel of await track.locator('a').evaluateAll(links => links.map(link => (link as HTMLAnchorElement).rel))) {
     expect(rel).not.toMatch(/nofollow|sponsored|ugc/);
