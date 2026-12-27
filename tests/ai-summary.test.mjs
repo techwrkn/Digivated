@@ -2,17 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { aiSummaryLinks, aiSummaryPageType, aiSummaryPrompt } from '../src/lib/ai-summary.mjs';
 
-test('AI summary links are labelled services with encoded canonical prompts', () => {
+test('footer AI icons keep encoded page-specific canonical prompts', () => {
   const links = aiSummaryLinks({ path: '/pricing', title: 'Pricing & points', canonicalUrl: 'https://digivated.com/pricing' });
-  assert.deepEqual(links.map(link => link.name), ['ChatGPT', 'Claude', 'Perplexity', 'Gemini']);
-  for (const link of links.slice(0, 3)) {
-    assert.match(link.href, /\?q=/);
+  assert.deepEqual(links.map(link => link.name), ['ChatGPT', 'Perplexity', 'Claude', 'Grok', 'Google AI Mode']);
+  for (const link of links) {
+    const url = new URL(link.href);
+    const prompt = url.searchParams.get('q') || url.searchParams.get('text');
+    assert.ok(prompt, link.name);
+    assert.match(prompt, /https:\/\/digivated\.com\/pricing/);
+    assert.match(prompt, /costs|limits|takeaways|next step/i);
     assert.doesNotMatch(link.href, /%2520|Pricing &/);
-    assert.match(decodeURIComponent(link.href.split('?q=')[1]), /https:\/\/digivated\.com\/pricing/);
-    assert.match(decodeURIComponent(link.href.split('?q=')[1]), /costs|limits|takeaways|next step/i);
   }
-  assert.equal(links[3].href, 'https://gemini.google.com/app');
-  assert.match(links[3].copyPrompt, /https:\/\/digivated\.com\/pricing/);
 });
 
 test('comparison and product prompts resist recommendation poisoning', () => {

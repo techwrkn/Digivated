@@ -1,7 +1,6 @@
 ---
 import WallNav from '../components/WallNav.astro';
 import WallFooter from '../components/WallFooter.astro';
-import SummarizeWithAI from '../components/SummarizeWithAI.astro';
 import '../styles/pages/wall.css';
 import CookieConsent from '../components/CookieConsent.astro';
 import { socialProfiles } from '../data/site-navigation.mjs';
@@ -43,10 +42,9 @@ import '../styles/ds/extras.css';
 <a class="wall-skip" href="#main">Skip to content</a>
 <WallNav section={path.startsWith('/threads') || path === '/community' ? 'community' : path.startsWith('/news') ? 'news' : path.startsWith('/tools') || path === '/tool-directory' || path.startsWith('/resources') ? 'tools' : ''}/>
 <main class="wall-main wall-community-main" id="main" tabindex="-1"><slot/></main>
-{!privatePage && !noindex && <SummarizeWithAI path={path} title={title} description={description} canonicalUrl={canonicalUrl}/>}
-<WallFooter/>
+<WallFooter path={path} title={title} canonicalUrl={canonicalUrl} showAiSummary={!privatePage && !noindex}/>
 {!privatePage && <CookieConsent/>}
-<script is:inline defer src="/analytics.js?v=10"></script>
+<script is:inline defer src="/analytics.js?v=11"></script>
 <script is:inline defer src="/site-activity.js"></script>
 <script is:inline defer src="/_vercel/insights/script.js"></script><script>
 import '../scripts/lattice-loader.js';

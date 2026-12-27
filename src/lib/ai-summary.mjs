@@ -32,12 +32,11 @@ export function aiSummaryLinks(input = {}) {
   const prompt = aiSummaryPrompt(input);
   const encoded = encodeURIComponent(prompt);
   return [
-    { id: 'chatgpt', name: 'ChatGPT', icon: 'openai', href: `https://chatgpt.com/?q=${encoded}`, note: 'Open with prompt' },
-    { id: 'claude', name: 'Claude', icon: 'claude-color', href: `https://claude.ai/new?q=${encoded}`, note: 'Open with prompt' },
-    { id: 'perplexity', name: 'Perplexity', icon: 'perplexity-color', href: `https://www.perplexity.ai/search/new?q=${encoded}`, note: 'Open with prompt' },
-    // Gemini does not read a prompt from its URL. Copy first, then open it,
-    // and label that honestly instead of shipping a broken prefill link.
-    { id: 'gemini', name: 'Gemini', icon: 'gemini', href: 'https://gemini.google.com/app', note: 'Copy prompt and open', copyPrompt: prompt },
+    { id: 'chatgpt', name: 'ChatGPT', icon: 'openai', href: `https://chatgpt.com/?q=${encoded}` },
+    { id: 'perplexity', name: 'Perplexity', icon: 'perplexity-color', href: `https://www.perplexity.ai/search/new?q=${encoded}` },
+    { id: 'claude', name: 'Claude', icon: 'claude-color', href: `https://claude.ai/new?q=${encoded}` },
+    { id: 'grok', name: 'Grok', icon: 'grok', href: `https://x.com/i/grok?text=${encoded}` },
+    { id: 'google_ai_mode', name: 'Google AI Mode', icon: 'google-color', href: `https://www.google.com/search?udm=50&aep=11&q=${encoded}` },
   ];
 }
 
@@ -52,7 +51,7 @@ export function aiSummaryShortAnswer({ path = '/', description = '' } = {}) {
     trust: 'Check the cited rules and pricing before relying on older third-party descriptions of Digivated.',
     guide: 'Start with the free route that fits your product, then use paid speed only when timing matters.',
     directory: 'Inclusion and rank show activity on The Floor, not a Digivated quality endorsement.',
-    page: 'The links below ask an AI service to cite this page and separate facts from unknowns.',
+    page: 'The footer AI links ask a service to cite this page and separate facts from unknowns.',
   };
   return `${lead} ${endings[type]}`;
 }

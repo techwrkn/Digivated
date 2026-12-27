@@ -72,7 +72,7 @@
     if (categories.has(details.news_category)) parameters.news_category = details.news_category;
     if (details.media_type === 'image' || details.media_type === 'video' || details.media_type === 'text')
       parameters.media_type = details.media_type;
-    if (['chatgpt', 'perplexity', 'claude', 'gemini', 'copilot', 'other_ai'].includes(details.ai_source))
+    if (['chatgpt', 'perplexity', 'claude', 'gemini', 'grok', 'google_ai_mode', 'copilot', 'other_ai'].includes(details.ai_source))
       parameters.ai_source = details.ai_source;
     if (['home','comparison','product','pricing','trust','guide','directory','page'].includes(details.page_type))
       parameters.page_type = details.page_type;
