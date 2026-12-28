@@ -3,7 +3,9 @@
 import { faq, launchSteps, productAnswers, WALL } from '../../src/data/public-answers.mjs';
 import { forumBySlug } from '../../src/data/forums.mjs';
 import { resourceGroups } from '../../src/data/link-resources.mjs';
+import { HANDLE_PATTERN } from '../../src/lib/creator-handle.mjs';
 import { newsStoryPath, validNewsId } from '../../src/lib/news-story.mjs';
+import { creatorPath } from '../../src/lib/public-slug.mjs';
 import { matchTools } from '../../src/lib/tool-match.mjs';
 import { clip, climb } from '../agent-tools.mjs';
 import { UNLISTED_FROM_PEOPLE } from '../creator-profile.mjs';
@@ -105,12 +107,17 @@ async function wholeList(db) {
   return found;
 }
 
+// The site's own index of maker pages. Each maker has one permanent address, which their @name and their id only forward to.
+const makerNames = ctx => remember(ctx, 'maker-names', 300, () => loadCreatorSlugMap(ctx.redis()));
+const makerPage = (names, maker, otherwise) => names?.map.has(maker.id) ? creatorPath(maker, names.map) : otherwise;
+
 /** Every live product in all-time order, with its points, its maker and its own website. */
 export const floor = ctx => remember(ctx, 'floor', 60, async () => {
   const db = ctx.db();
-  const [board, list] = await Promise.all([wholeBoard(db), wholeList(db)]);
+  const [board, list, names] = await Promise.all([wholeBoard(db), wholeList(db), makerNames(ctx).catch(() => null)]);
   const details = new Map(list.map(row => [row.id, row]));
   const makers = await profileMap(board.map(item => item.user_id), ctx.redis);
+  for (const [id, maker] of makers) maker.url = makerPage(names, { id, name: maker.name }, maker.url);
   return board.map(item => ({ ...item, ...details.get(item.id), maker: makers.get(item.user_id) || null }));
 });
 /** The same products by points gained since midnight UTC. Ties go to the one listed first, as on the board. */
@@ -294,6 +301,7 @@ export async function dailyResults(ctx, { date } = {}) {
 const parse = raw => { try { return JSON.parse(raw); } catch { return null; } };
 const readMany = async (redis, ids, key) => ids.length ? (await redis(['MGET', ...ids.map(key)])).map(parse) : [];
 
+const makerKey = maker => HANDLE_PATTERN.test(maker.handle || '') ? maker.handle : maker.id;
 const allThreads = ctx => remember(ctx, 'threads', 120, async () => {
   const redis = ctx.redis();
   const ids = await redis(['ZREVRANGE', 'digivated:threads:all', 0, 299]);
@@ -302,8 +310,12 @@ const allThreads = ctx => remember(ctx, 'threads', 120, async () => {
 const allMakers = ctx => remember(ctx, 'makers', 300, async () => {
   const redis = ctx.redis();
   const ids = (await redis(['ZREVRANGE', 'digivated:creator:public', 0, 499])).filter(id => !UNLISTED_FROM_PEOPLE.has(id));
-  const profiles = await readMany(redis, ids, id => 'digivated:creator:profile:' + id);
-  return profiles.flatMap((profile, index) => isPublicProfile(profile) ? [{ ...profile, id: ids[index] }] : []);
+  const [profiles, names] = await Promise.all([readMany(redis, ids, id => 'digivated:creator:profile:' + id), makerNames(ctx).catch(() => null)]);
+  return profiles.flatMap((profile, index) => {
+    if (!isPublicProfile(profile)) return [];
+    const maker = { ...profile, id: ids[index] };
+    return [{ ...maker, url: makerPage(names, maker, makerKey(maker) === maker.id ? '/creator?id=' + maker.id : '/@' + maker.handle) }];
+  });
 });
 const allNews = ctx => remember(ctx, 'news', 300, async () => {
   const redis = ctx.redis();
@@ -311,9 +323,6 @@ const allNews = ctx => remember(ctx, 'news', 300, async () => {
   const records = (await readMany(redis, ids, id => NEWS + 'public:' + id)).filter(Boolean);
   return assembleNews(records, { now: ctx.now(), limit: 300 }).items;
 });
-
-const makerPath = maker => /^[a-z0-9_]{3,20}$/.test(maker.handle || '') ? '/@' + maker.handle : '/creator?id=' + maker.id;
-const makerKey = maker => /^[a-z0-9_]{3,20}$/.test(maker.handle || '') ? maker.handle : maker.id;
 
 export const help = [
   ...faq.map(item => ({ id: item.id, title: item.question, text: item.answer, path: '/faq#' + item.id })),
@@ -348,7 +357,7 @@ const SOURCES = {
   async maker(ctx, judge) {
     return (await allMakers(ctx)).map(item => {
       const summary = line([item.headline, item.building && 'Building ' + item.building, item.bio].filter(Boolean).join('. '), 200);
-      return { id: 'maker:' + makerKey(item), title: line(item.name, 60), url: link(makerPath(item)), summary, score: judge({ title: `${item.name} ${item.handle || ''}`, line: summary, body: (item.skills || []).join(' ') }) * .9 };
+      return { id: 'maker:' + makerKey(item), title: line(item.name, 60), url: link(item.url), summary, score: judge({ title: `${item.name} ${item.handle || ''}`, line: summary, body: (item.skills || []).join(' ') }) * .9 };
     });
   },
   async thread(ctx, judge) {
@@ -429,17 +438,17 @@ export async function makerDetails(ctx, key) {
   const wanted = String(key || '').replace(/^@/, '').toLowerCase(), makers = await allMakers(ctx);
   let maker = makers.find(item => item.id === wanted || (item.handle && item.handle.toLowerCase() === wanted));
   // A profile page is at /creator/ and the person’s name, which the site’s own index turns back into the person.
-  if (!maker) { const id = idForSlug(await remember(ctx, 'maker-names', 300, () => loadCreatorSlugMap(ctx.redis())), wanted); maker = id && makers.find(item => item.id === id); }
+  if (!maker) { const id = idForSlug(await makerNames(ctx), wanted); maker = id && makers.find(item => item.id === id); }
   if (!maker) throw new ApiError(404, 'That maker does not have a public profile.', 'Look them up with search and the type maker.');
   const products = (await floor(ctx)).filter(item => item.user_id === maker.id);
   return {
     name: maker.name, handle: maker.handle || null, headline: maker.headline || '', bio: maker.bio || '', building: maker.building || '', skills: Array.isArray(maker.skills) ? maker.skills.slice(0, 8) : [],
-    website_url: maker.website || null, page_url: link(makerPath(maker)), products: products.map(productCard),
+    website_url: maker.website || null, page_url: link(maker.url), products: products.map(productCard),
   };
 }
 /** People with a public profile, the latest to join or change it first. */
 export async function listMakers(ctx, limit = 30) {
-  return (await allMakers(ctx)).slice(0, limit).map(maker => ({ name: line(maker.name, 60), about: line(maker.headline || (maker.building && 'Building ' + maker.building) || maker.bio, 160), page_url: link(makerPath(maker)) }));
+  return (await allMakers(ctx)).slice(0, limit).map(maker => ({ name: line(maker.name, 60), about: line(maker.headline || (maker.building && 'Building ' + maker.building) || maker.bio, 160), page_url: link(maker.url) }));
 }
 export async function newsDetails(ctx, id) {
   if (!validNewsId(id)) throw new ApiError(404, 'That story does not exist.');

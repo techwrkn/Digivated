@@ -1,8 +1,9 @@
-// Everything an AI app or a program can do on Digivated, in one list. The MCP server, the public API, its reference and
-// the browser tools are all made from it, so a tool is described once and behaves the same everywhere.
+// Everything an AI app or a program can do on Digivated, in one list. The MCP server, the public API and its reference are
+// all made from it, and the browser tools in public/webmcp.js call it, so a tool behaves the same everywhere.
 import { z } from 'zod';
 import { SCOPES } from '../../src/data/ai-apps.mjs';
 import { forums } from '../../src/data/forums.mjs';
+import { fieldWords } from '../../src/lib/field-words.mjs';
 import { NEWS_CATEGORIES } from '../../src/lib/news-story.mjs';
 import { CATEGORIES } from '../v2-store.mjs';
 import * as data from './data.mjs';
@@ -272,14 +273,22 @@ export const GROUPS = [
   { id: 'community', title: 'Community', about: 'Post as yourself and keep your profile current.', tools: ['start_thread', 'reply_to_thread', 'update_my_profile'] },
 ];
 
-const READABLE = { invalid_type: 'has the wrong kind of value', invalid_value: 'is not one of the choices', too_small: 'is too short or too small', too_big: 'is too long or too large' };
+const long = ({ origin }) => origin === 'string' || origin === 'array';
+const WRONG = {
+  invalid_type: () => 'has the wrong kind of value', invalid_value: () => 'is not one of the choices', invalid_format: () => 'is not written the right way',
+  too_small: issue => long(issue) ? issue.minimum === 1 ? 'is empty' : 'is too short' : 'is too small', too_big: issue => long(issue) ? 'is too long' : 'is too large',
+};
+/** Says what is wrong with a field and what belongs there. */
+function explain(tool, args, issue) {
+  const field = issue.path.join('.') || 'input', missing = issue.code === 'invalid_type' && issue.path.length && args?.[issue.path[0]] === undefined;
+  const wrong = missing ? 'is missing' : WRONG[issue.code]?.(issue) || 'is not valid', about = issue.path.length === 1 && z.toJSONSchema(tool.input, { io: 'input' }).properties?.[field];
+  const fits = issue.values ? 'Use one of: ' + issue.values.join(', ') + '.' : about ? [about.description?.replace(/\.?$/, '.'), fieldWords(about).replaceAll('`', '')].filter(Boolean).join(' ') : issue.message;
+  return new data.ApiError(400, `${field} ${wrong}.`, fits);
+}
 /** Checks what was sent, runs the tool, and returns exactly what it promises: nothing missing and nothing extra. */
 export async function runTool(ctx, tool, args) {
   const sent = tool.input.safeParse(args ?? {});
-  if (!sent.success) {
-    const [issue] = sent.error.issues, field = issue.path.join('.') || 'input', missing = issue.code === 'invalid_type' && issue.path.length && args?.[issue.path[0]] === undefined;
-    throw new data.ApiError(400, missing ? `${field} is missing.` : `${field} ${READABLE[issue.code] || 'is not valid'}.`, issue.values ? 'Use one of: ' + issue.values.join(', ') + '.' : issue.message);
-  }
+  if (!sent.success) throw explain(tool, args, sent.error.issues[0]);
   if (tool.scope && !ctx.user) throw new data.ApiError(401, 'Sign in to Digivated to use this.');
   if (tool.scope && !ctx.scopes.includes(tool.scope)) throw new data.ApiError(403, 'This app was not given permission for that.', `It needs “${SCOPES[tool.scope].label}”. The maker can allow it by connecting the app again.`, 'missing_permission');
   return tool.output.parse(await tool.run(ctx, sent.data));

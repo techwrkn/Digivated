@@ -14,6 +14,8 @@ export const aiHandlers = () => ({
   'ai-apps': later(async () => (await import('./oauth-http.mjs')).makeAiAppsHandler()),
   v1: later(async () => (await import('./rest.mjs')).makeRestHandler()),
   'ai-pages': later(async () => (await import('./pages.mjs')).makePagesHandler()),
+  ask: later(async () => (await import('./ask.mjs')).makeAskHandler()),
+  'schema-feed': later(async () => (await import('./feed.mjs')).makeFeedHandler()),
 });
 const PLACES = [
   // First, because /p/orbit.md also looks like a product called orbit.md.
@@ -22,6 +24,8 @@ const PLACES = [
   [/^\/oauth\/(?:authorize|token|register|revoke)\/?$/, 'oauth'],
   [/^\/\.well-known\/oauth-(?:authorization-server|protected-resource)(?:\/|$)/, 'oauth-discovery'],
   [/^\/api\/v1(?:\/|$)/, 'v1'],
+  [/^\/ask\/?$/, 'ask'],
+  [/^\/products\/feed\.jsonl$/, 'schema-feed'],
 ];
 export const aiPlace = path => PLACES.find(([place]) => place.test(path))?.[1];
 /** An agent that asked for Markdown gets a missing page in Markdown too. */

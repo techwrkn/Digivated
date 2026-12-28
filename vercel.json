@@ -481,6 +481,8 @@
     { "source": "/oauth/:step(authorize|token|register|revoke){/}?", "destination": "/api/oauth" },
     { "source": "/.well-known/:about(oauth-authorization-server|oauth-protected-resource)/:rest*", "destination": "/api/oauth-discovery" },
     { "source": "/api/v1/:path+", "destination": "/api/v1" },
+    { "source": "/ask{/}?", "destination": "/api/ask" },
+    { "source": "/products/feed.jsonl", "destination": "/api/schema-feed" },
     { "source": "/creators", "destination": "/api/retired-creator-page" },
     { "source": "/creators/", "destination": "/api/retired-creator-page" },
     { "source": "/inbox", "destination": "/api/retired-creator-page" },
