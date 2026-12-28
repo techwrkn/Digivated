@@ -201,6 +201,7 @@
 
 /* Open blocks: a heading, a hairline, no box */
 .wall-block{margin-block:44px 0;scroll-margin-top:24px}
+@media(max-width:1100px){.wall-block{scroll-margin-top:84px}} /* clear of the sticky header */
 .wall-block h2{margin:0;font-size:21px;letter-spacing:-.03em;line-height:1.25;font-weight:690}
 .wall-block>p{margin:8px 0 0;max-width:62ch;font-size:15px;line-height:1.55;color:var(--wall-muted)}
 .wall-block a:not(.wall-btn){color:var(--wall-accent);font-weight:600;text-decoration:none}

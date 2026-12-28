@@ -12,6 +12,7 @@ import { TECHWRK_DONE } from './auto-follow.mjs';
 import { commentKey, commentIndex } from './card-interactions.mjs';
 import { emailSubscriberId, stopWeeklyEmail } from './weekly-subscriptions.mjs';
 import { clearReminder } from './return-reminders.mjs';
+import { badgeRestKey, quietKey } from './launch-mail.mjs';
 
 const ACCOUNT_READ_BATCH = 20;
 
@@ -241,7 +242,7 @@ async function clearPersonalData(redis, account, secret) {
   await redis(['DEL', launchWatchingKey(id)]);
   // Notifications, alert settings, the weekly email and feedback points.
   await clearNotifications(redis, id);
-  await redis(['DEL', `digivated:notifications:preferences:${id}`, `digivated:weekly:request:${id}`, pointsTotalKey(id), pointsLedgerKey(id)]);
+  await redis(['DEL', quietKey(id), badgeRestKey(id), `digivated:notifications:preferences:${id}`, `digivated:weekly:request:${id}`, pointsTotalKey(id), pointsLedgerKey(id)]);
   await removeReputation(redis, id);
   await stopWeeklyEmail(redis,id,account.mailboxVerified===false?null:emailSubscriberId(account.email,secret));
   await clearReminder(redis, id);

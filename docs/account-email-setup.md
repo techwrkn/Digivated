@@ -4,8 +4,8 @@ All Digivated email is sent through **one Resend account** with `digivated.com` 
 
 | Sends | From | Key |
 | --- | --- | --- |
-| Launch, reply, follow, message, feedback and upvote alerts; project status and award emails | `Digivated <updates@digivated.com>` | Vercel `RESEND_API_KEY` + `ACCOUNT_EMAIL_FROM` |
-| Sign-up codes, badge reminders and the weekly digest | `Digivated <accounts@digivated.com>` | Vercel `SIGNUP_RESEND_API_KEY` + `SIGNUP_EMAIL_FROM` |
+| Launch, reply, follow, message, feedback and upvote alerts; project status and award emails; launch emails (live, badge, milestone, expiry) | `Digivated <updates@digivated.com>` | Vercel `RESEND_API_KEY` + `ACCOUNT_EMAIL_FROM` |
+| Sign-up codes, badge emails for older free bookings and the weekly digest | `Digivated <accounts@digivated.com>` | Vercel `SIGNUP_RESEND_API_KEY` + `SIGNUP_EMAIL_FROM` |
 | Supabase sign-in links, password resets and email changes | `Digivated <accounts@digivated.com>` | Supabase → Authentication → Emails → SMTP Settings (`smtp.resend.com`, port 465, user `resend`, password = its own key) |
 
 All Vercel variables are **production** only and stored as secrets. Redeploy after changing any of them. Keep Supabase email confirmations enabled; Supabase's built-in mail service is not a production sender.
@@ -26,6 +26,18 @@ If Resend rejects a send from the updates key or sender with 401 or 403, `sendEm
 The owner dashboard emails verified account holders when a project's status or private feedback changes. Messages link to the site; feedback text stays on the site. Saves still succeed if mail delivery fails, and the dashboard reports that the creator was not emailed. Only submissions tied to a verified account receive these alerts. Changes to a cover image, launch page or project copy alone do not send an email.
 
 Resend's free plan allows 100 emails a day and 3,000 a month across the whole account. Activity alerts are capped at 20 a day site-wide and 6 per member.
+
+## Launch emails
+
+`/api/cron/launch-mail` runs once a day at 14:00 UTC (`server/launch-mail.mjs`). It works through live listings in this order:
+
+| Email | When | Optional |
+| --- | --- | --- |
+| Free listing ending | A week before, then the day before its last day. Skipped for paid listings, older grandfathered listings and active Always on Today | No, it is a service update |
+| Good news | First time a listing reaches the top 10, 3 or 1 all-time, or passes a click or upvote milestone. Each milestone once | Yes |
+| Badge reminder | Live for 3 days without a verified badge, then one last time 10 days later. If the badge is already on the site, the email asks the maker to verify it instead | Yes |
+
+A maker gets at most one optional email every two days, one badge email a week (several products share it), and none on a day they get an expiry notice. At most 20 optional emails go out a day; the rest wait for the next run. Optional emails need `WEEKLY_EMAIL_POSTAL_ADDRESS`, carry a one-click unsubscribe, respect the suppression list, and stop when the maker turns off **Launch tips and milestones** in Notifications.
 
 
 ## Bounce and complaint webhook

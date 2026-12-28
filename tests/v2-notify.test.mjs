@@ -25,7 +25,7 @@ const env = { RESEND_API_KEY: 're_test', ACCOUNT_EMAIL_FROM: 'Digivated <hello@d
 test('every Wall event has a signed email and an in-app line that links inside the site', () => {
   const checkout = id => kind => ({ id, user_id: owner, kind, points: kind === 'wallet_topup' ? 55 : kind === 'boost' ? 25 : 10, amount_cents: 500, listing_id: listing.id });
   const cases = [
-    ['queued', { listing }], ['live', { listing: { ...listing, status: 'active' } }], ['expiring', { listing }],
+    ['queued', { listing }], ['live', { listing: { ...listing, status: 'active' } }], ['expiring', { listing }], ['expiring', { listing, last: true }],
     ...['instant_launch', 'boost', 'wallet_topup', 'always_on_today', 'sponsor_slot', 'streak_freeze']
       .map(kind => ['payment', { listing, checkout: checkout('9d2f7c1e-3b4a-4c5d-8e6f-7a8b9c0d1e2f')(kind) }]),
   ];
@@ -38,6 +38,10 @@ test('every Wall event has a signed email and an in-app line that links inside t
     } else assert.match(message.href, /^\/(p\/pocketlog|submit|dashboard)$/);
     assert.match(message.key, /^[a-z_]+:[0-9a-f-]{36}$/);
   }
+  // Two notices must not share a key, or the second would never go out.
+  assert.notEqual(WALL_MESSAGES.expiring({ listing }).key, WALL_MESSAGES.expiring({ listing, last: true }).key);
+  assert.match(WALL_MESSAGES.live({ listing }).list[0].label, /30 free points/);
+  assert.equal(WALL_MESSAGES.live({ listing: { ...listing, is_paid: true, badge_active: true } }).list.length, 0);
   assert.match(WALL_MESSAGES.queued({ listing }).verb, /queued for Saturday, December 19/);
   assert.match(WALL_MESSAGES.payment({ listing, checkout: checkout('9d2f7c1e-3b4a-4c5d-8e6f-7a8b9c0d1e2f')('wallet_topup') }).subject, /\$5\.00/);
   assert.equal(WALL_MESSAGES.payment({ listing, checkout: { kind: 'unknown' } }), null);

@@ -131,6 +131,17 @@ async function refreshStats() {
 window.addEventListener('focus', refreshStats);
 window.addEventListener('pageshow', event => { if (event.persisted) void refreshStats(); });
 
+// Badge emails link to #badge. The box only exists for the owner, so a maker who isn't
+// signed in is told how to reach it instead of landing on a plain page.
+let askedForBadge = false;
+function showBadgeFor() {
+  if (askedForBadge) return;
+  askedForBadge = true;
+  if (item.owned) requestAnimationFrame(() => get('#badge').scrollIntoView({ block: 'start' }));
+  else get('.wall-product-head').append(el('p', { class: 'wall-note', role: 'status' }, `Made ${item.name}? `,
+    el('a', { href: '/login?next=' + encodeURIComponent(`/p/${slug}#badge`) }, 'Sign in'), ' with the account that listed it to get your badge.'));
+}
+
 async function render() {
   try {
     const { product, reviews } = await api(path, { auth: true });
@@ -172,6 +183,7 @@ async function render() {
     if (item.owned) showBadgesFor(get('[data-floor-badges]'), item);
     badgeForm.elements.url.value = item.badge_url || item.url;
     get('[data-badge-message]').textContent = item.badge_active ? 'Verified. 30 points are active.' : 'Waiting for verification';
+    if (location.hash === '#badge') showBadgeFor();
     reviewForm.hidden = item.owned;
     showReviews(reviews);
   } catch (error) {
