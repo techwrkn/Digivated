@@ -137,6 +137,17 @@ export const handleWall = endpoint('GET POST', async (req, _res, url) => {
       return { id, rating, body, created_at, author: authors.get(id) || null, product: { slug: product.slug, name: product.name } };
     }) };
   }
+  if (type === 'votes') {
+    // For a list the server already drew: which of these the visitor upvoted, and which are theirs.
+    const ids = [...new Set((url.searchParams.get('ids') || '').split(','))].filter(id => UUID.test(id)).slice(0, 60);
+    const user = await account(req, true);
+    if (!user || !ids.length) return { upvoted: [], owned: [] };
+    const [voted, owned] = await Promise.all([
+      upvotedBy(db, user, ids),
+      rows(db.from('listings').select('id').eq('user_id', user.id).in('id', ids)),
+    ]);
+    return { upvoted: [...voted], owned: owned.map(item => item.id) };
+  }
   const user = await account(req, true);
   // Remember a signed-in maker's device so their own clicks on their product link earn nothing.
   const device = user ? visitorHash(req) : null;

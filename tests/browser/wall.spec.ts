@@ -530,6 +530,8 @@ test('desktop navigation uses direct keyboard links and gives way to the phone m
   await expect(nav.getByRole('link')).toHaveCount(8);
   await nav.getByRole('link', { name: 'The Floor' }).focus();
   await page.keyboard.press('Tab');
+  await expect(nav.getByRole('link', { name: 'Products' })).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(nav.getByRole('link', { name: 'Daily' })).toBeFocused();
   await nav.getByRole('link', { name: 'Site badges' }).press('Enter');
   await expect(nav.locator('[aria-current=page]')).toHaveText('Site badges');

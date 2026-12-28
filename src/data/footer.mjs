@@ -2,7 +2,7 @@
 /** @type {Array<[string, Array<[string, string]>]>} */
 export const footerSections = [
   ['Explore', [
-    ['The Floor', '/'], ['Product directory', '/directory'], ['Daily archive', '/daily'],
+    ['The Floor', '/'], ['All products', '/products'], ['Daily archive', '/daily'],
     ['Community', '/community'], ['Makers', '/community?view=makers'], ['News', '/news'],
     ['Launch data', '/indie-launch-data'], ['Before you pay', '/is-digivated-legit'],
   ]],

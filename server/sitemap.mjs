@@ -112,6 +112,8 @@ export function buildSitemapEntries({
   }
   // The Floor: each live product page and each frozen daily leaderboard.
   const categoryCounts = new Map();
+  const newest = wallListings.map(listing => sitemapLastmod(listing?.launched_at || listing?.created_at || '')).sort().at(-1);
+  if (newest) remember(pages, '/products', newest);
   for (const listing of wallListings) {
     if (!threadSlug.test(listing?.slug || '')) continue;
     remember(pages, `/p/${listing.slug}`, listing.launched_at || listing.created_at || '');

@@ -8,9 +8,8 @@ const brandImageObject = { '@type': 'ImageObject', contentUrl: brandImage, url: 
 export const sectionNames = {
   '/threads': 'Threads',
   '/threads/new': 'Start a thread',
-  '/discover': 'Directory',
   '/tools': 'Tools',
-  '/products': 'Pro',
+  '/products': 'Products',
   '/launch': 'Submit launch',
   '/pricing': 'Pricing',
   '/points': 'Points',
@@ -49,13 +48,13 @@ export const sectionNames = {
 export function breadcrumbItems(path, currentName, canonicalUrl) {
   const items = [{ name: 'Home', item: `${SITE}/` }];
   if (path === '/') return items;
-  if (path.startsWith('/projects/') || path === '/launch-template') items.push({ name: 'Projects', item: `${SITE}/discover` });
-  if (path.startsWith('/categories/') || path === '/category-template') items.push({ name: 'Categories', item: `${SITE}/categories` });
+  if (path.startsWith('/projects/') || path === '/launch-template') items.push({ name: 'Products', item: `${SITE}/products` });
+  if (path.startsWith('/categories/') || path === '/category-template') items.push({ name: 'Products', item: `${SITE}/products` });
   if (path.startsWith('/tools/') && path !== '/tools') items.push({ name: 'Tools', item: `${SITE}/tools` });
   if (path.startsWith('/resources/')) items.push({ name: 'Tools', item: `${SITE}/tools` });
   if (path.startsWith('/threads/') && path !== '/threads') items.push({ name: 'Community', item: `${SITE}/community` });
   if (path.startsWith('/daily/')) items.push({ name: 'Daily Archive', item: `${SITE}/daily` });
-  if (path.startsWith('/p/')) items.push({ name: 'The Floor', item: `${SITE}/` });
+  if (path.startsWith('/p/')) items.push({ name: 'Products', item: `${SITE}/products` });
   items.push({ name: currentName, item: canonicalUrl });
   return items;
 }

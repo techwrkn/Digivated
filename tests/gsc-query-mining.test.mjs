@@ -13,7 +13,7 @@ test('launch and submit metadata use current free and Instant Launch facts', () 
     assert.match(source, /Instant Launch for \$1 to go live today with 10 permanent points and a dofollow link/);
     assert.match(source, /href="\/how-the-floor-works"/);
     assert.match(source, /href="\/product-hunt-alternatives"/);
-    assert.match(source, /href="\/directory"/);
+    assert.match(source, /href="\/products"/);
     assert.match(source, /href="\/tool-directory"/);
   }
 
@@ -37,7 +37,7 @@ test('directory pages distinguish launched products from tools makers use', () =
   assert.match(tools, /title="AI tools directory for indie makers"/);
   assert.match(tools, /<PageHead title="AI tools directory">/);
   assert.match(tools, /separate from products launched on Digivated/);
-  assert.match(tools, /href="\/directory">AI startup and indie product directory<\/a>/);
+  assert.match(tools, /href="\/products">AI startup and indie product directory<\/a>/);
   assert.match(tools, /href="\/submit">Submit your product free or launch today<\/a>/);
 });
 
@@ -45,7 +45,7 @@ test('homepage, about and alternatives state the brand and current launch rules 
   const home = page('index');
   assert.match(home, /title="Launch Indie Apps and AI Tools Free or for \$1"/);
   assert.match(home, /Digivated is a startup launch leaderboard and product directory/);
-  assert.match(home, /href="\/directory">AI startup and indie product directory<\/a>/);
+  assert.match(home, /href="\/products">AI startup and indie product directory<\/a>/);
   assert.match(home, /href="\/tool-directory">AI tools directory<\/a>/);
 
   const about = page('about');
@@ -59,7 +59,7 @@ test('homepage, about and alternatives state the brand and current launch rules 
   assert.match(alternatives, /title="14 Product Hunt alternatives compared by cost and wait"/);
   assert.match(alternatives, /Up to three projects per maker can join the free daily queue/);
   assert.match(alternatives, /30 days listed and no badge required/);
-  assert.match(alternatives, /href="\/directory">AI startup and indie product directory<\/a>/);
+  assert.match(alternatives, /href="\/products">AI startup and indie product directory<\/a>/);
 });
 
 test('news stories expose a distinct updated date without changing the source facts', () => {

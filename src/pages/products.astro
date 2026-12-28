@@ -1,4 +1,24 @@
 ---
-import MembershipOffer from '../components/MembershipOffer.astro';
+import Wall from '../layouts/Wall.astro';
+import PageHead from '../components/PageHead.astro';
+import Answer from '../components/Answer.astro';
+import { productAnswers } from '../data/public-answers.mjs';
+// server/products-page.mjs fills the list in, here and on each /categories/ page.
+// The words below stand in only when the list can’t be read.
 ---
-<MembershipOffer/>
+<Wall title="Indie product directory: apps and AI tools" section="products" pageType="CollectionPage" faq={productAnswers}
+  description="Browse apps, AI tools and side projects by independent makers. Search, filter by category and sort by newest or most upvoted.">
+  <div class="products" data-products>
+    <PageHead title="All indie products"><span data-products-intro>Apps, AI tools and side projects by independent makers.</span></PageHead>
+    <div data-products-view><p class="product-none">The list didn’t load. <a href="">Try again</a>, or see <a href="/">today’s leaderboard</a>.</p></div>
+    <div class="products-foot" data-products-foot>
+      <section class="product-answers" data-products-answers aria-labelledby="product-answers">
+        <h2 id="product-answers">Good to know</h2>
+        {productAnswers.map((item, index) => <Answer question={item.question} id={item.id} open={index === 0}><p>{item.answer}</p></Answer>)}
+        <p class="product-next"><a class="wall-btn" href="/submit">Launch your product</a><a class="wall-btn" href="/how-to-launch">How launching works</a><a class="wall-btn" href="/tool-directory">Tools for makers</a></p>
+      </section>
+      <div data-products-elsewhere></div>
+    </div>
+  </div>
+  <script>import '../scripts/products.js';</script>
+</Wall>

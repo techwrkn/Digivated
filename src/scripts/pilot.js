@@ -373,7 +373,7 @@ function start() {
     const [headline, intro] = ({
       '/': ['What are we building?', 'Bring a product link, a rough idea or a question about The Floor.'],
       '/tools/launch-queue-tracker': ['When can you go live?', 'Check the next opening before choosing a launch date.'],
-      '/directory': ['What are you looking for?', 'Explore projects, meet makers or prepare your own launch.'],
+      '/products': ['What are you looking for?', 'Explore products, meet makers or prepare your own launch.'],
       '/community': ['Start a conversation', 'Find makers, ask for feedback or draft a post.'],
       '/dashboard': ['What’s next for your launch?', 'Check your traffic, sharpen your listing or plan the week.'],
       '/pricing': ['Find your launch plan', 'Compare the free queue with going live today.'],
@@ -385,7 +385,7 @@ function start() {
     find('intro').textContent = intro;
     const keys = profile ? ['profile', 'kit', 'site', 'people']
       : path === '/tools/launch-queue-tracker' ? ['queue', 'price', 'launch', 'kit']
-      : path === '/directory' ? ['people', 'tools', 'launch', 'kit']
+      : path === '/products' || path.startsWith('/categories/') ? ['people', 'tools', 'launch', 'kit']
       : path === '/badges' ? ['badge', 'clicks', 'price', 'site']
       : path === '/daily' ? ['archive', 'clicks', 'grow', 'queue']
       : path === '/submit' ? ['launch', 'kit', 'queue', 'site']

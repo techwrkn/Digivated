@@ -60,7 +60,7 @@ function showSnapshot({ snapshot_date: day, total_spent_cents: spent, total_clic
   results.replaceChildren(...(rankings.length ? [el('ol', { class: 'race-lanes' }, rankings.map((item, index) => lane(item, index, top)))]
     : [
       el('p', { class: 'wall-note' }, `No products earned points on ${day} UTC, so this finished day has no ranked products to list. That is the complete frozen result for the date, not a missing page. Points on The Floor come from upvotes, referred visitors, verified reviews, discovery activity, an optional verified badge, or points bought in the open. A day with no point activity therefore closes with an empty board.`),
-      el('p', { class: 'wall-note' }, 'Use the ', el('a', { href: '/daily' }, 'Daily Archive'), ' to compare nearby finished days, browse the ', el('a', { href: '/directory' }, 'product directory'), ' for live listings, read ', el('a', { href: '/how-the-floor-works' }, 'how The Floor works'), ', or see ', el('a', { href: '/' }, 'today’s leaderboard'), ' while it is still open.'),
+      el('p', { class: 'wall-note' }, 'Use the ', el('a', { href: '/daily' }, 'Daily Archive'), ' to compare nearby finished days, browse the ', el('a', { href: '/products' }, 'product directory'), ' for live listings, read ', el('a', { href: '/how-the-floor-works' }, 'how The Floor works'), ', or see ', el('a', { href: '/' }, 'today’s leaderboard'), ' while it is still open.'),
     ]));
 }
 
