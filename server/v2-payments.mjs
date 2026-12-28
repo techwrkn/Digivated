@@ -112,13 +112,16 @@ export function paymentConfig(env = process.env) {
 // Disputes and refunds carry no checkout metadata, so they are matched by payment intent.
 export const isDisputeEvent = event => ['charge.dispute.created', 'charge.dispute.closed', 'charge.refunded'].includes(event?.type);
 
+// Stripe API versions from 2025-03-31 keep an invoice's subscription details under parent.
+const invoiceCheckout = invoice => (invoice?.parent?.subscription_details || invoice?.subscription_details)?.metadata?.digivated_v2_checkout;
+
 export function isWallEvent(event) {
   const object = event?.data?.object;
   return UUID.test(object?.metadata?.digivated_v2_checkout || '') ||
-    UUID.test(object?.subscription_details?.metadata?.digivated_v2_checkout || '');
+    UUID.test(invoiceCheckout(object) || '');
 }
 
-async function stripe(config, path, { form, idempotency } = {}) {
+export async function stripe(config, path, { form, idempotency } = {}) {
   const response = await fetch(STRIPE_API + path, {
     method: form ? 'POST' : 'GET', body: form ? new URLSearchParams(form) : undefined,
     headers: {
@@ -212,7 +215,7 @@ async function rawBody(req) {
   return raw;
 }
 
-async function syncSubscription(db, config, event, provider, invoice = null) {
+export async function syncSubscription(db, config, event, provider, invoice = null) {
   if (!/^sub_[A-Za-z0-9]+$/.test(provider || '')) return null;
   const subscription = await stripe(config, '/subscriptions/' + provider);
   const checkout = subscription.metadata?.digivated_v2_checkout;
@@ -243,37 +246,40 @@ export const handlePayment = endpoint('POST', async req => {
 
 // Records a verified Stripe event against the Floor. Every write is keyed by a
 // unique source_ref in the database, so Stripe retries are harmless.
-export async function applyWallEvent(event, config = paymentConfig()) {
+export async function applyWallEvent(event, config = paymentConfig(), open = v2db) {
   if (event.livemode !== config.live) throw new V2Error(400, 'Wrong Stripe mode.');
   const object = event.data?.object;
   if (!object?.id) throw new V2Error(400, 'Invalid Stripe object.');
   if (event.type === 'charge.refunded') {
     // A full refund is final, so it is held like a lost dispute. A partial refund keeps the purchase.
     if (object.refunded === true && object.payment_intent) {
-      await action(v2db(), 'dispute', null, { intent: object.payment_intent, dispute: 'refund:' + object.id, outcome: 'lost' });
+      await action(open(), 'dispute', null, { intent: object.payment_intent, dispute: 'refund:' + object.id, outcome: 'lost' });
     }
   } else if (isDisputeEvent(event)) {
     if (!object.payment_intent) throw new V2Error(400, 'Missing disputed payment intent.');
     const outcome = event.type === 'charge.dispute.created' ? 'open' : object.status === 'won' ? 'won' : 'lost';
-    await action(v2db(), 'dispute', null, { intent: object.payment_intent, dispute: object.id, outcome });
+    await action(open(), 'dispute', null, { intent: object.payment_intent, dispute: object.id, outcome });
   } else if (event.type === 'checkout.session.completed' && object.mode === 'payment') {
     const checkout = object.metadata?.digivated_v2_checkout;
     if (UUID.test(checkout || '') && object.payment_status === 'paid' && object.currency === 'usd') {
-      const db = v2db();
+      const db = open();
       const result = await action(db, 'payment', null, { checkout, source: 'checkout:' + object.id, intent: object.payment_intent, amount: object.amount_total });
       // Only the first delivery of a payment is announced; Stripe retries come back as duplicates.
       if (result?.ok) await notifyPayment(db, checkout);
     }
   } else if (event.type === 'invoice.paid') {
-    const checkout = object.subscription_details?.metadata?.digivated_v2_checkout;
+    const checkout = invoiceCheckout(object);
     if (UUID.test(checkout || '')) {
-      const db = v2db();
-      const result = await syncSubscription(db, config, event, object.subscription, object);
+      const db = open();
+      // The event arrives in the endpoint's API version, which may leave out the payment intent and
+      // the subscription. Reading the invoice back returns the version this code is written for.
+      const invoice = await stripe(config, '/invoices/' + encodeURIComponent(object.id));
+      const result = await syncSubscription(db, config, event, invoice.subscription, invoice);
       if (result?.ok && object.billing_reason === 'subscription_create') await notifyPayment(db, checkout);
     }
   } else if (['customer.subscription.updated', 'customer.subscription.deleted'].includes(event.type)) {
     if (UUID.test(object.metadata?.digivated_v2_checkout || '')) {
-      await syncSubscription(v2db(), config, event, object.id);
+      await syncSubscription(open(), config, event, object.id);
     }
   }
   return { received: true };

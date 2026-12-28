@@ -12,6 +12,8 @@ import { ownerCarouselList, ownerCarouselPreview } from './owner-carousels.mjs';
 import { renderLaunch, launchPublic } from './launch-pages.mjs';
 import { createHmac } from 'node:crypto';
 import { redisClient } from './submissions.mjs';
+import { lastSync, runStripeSync } from './stripe-sync.mjs';
+import { paymentConfig } from './v2-payments.mjs';
 import { AdminError, adminConfig, verifyPassword, createSession, requireSession, jsonBody, cookie, tokenFrom, digest } from './admin-auth.mjs';
 import { archiveDuplicateProjects, badgeFilters, deleteStuckSubmissions, stuckSubmissions, isDigivatedPick, launchStages, listRecords, saveRecord, saveOwnerFollowUp, storageKey, validId } from './admin-store.mjs';
 import { legacyGuestCommentBatch, listPendingComments, moderateComment } from './card-interactions.mjs';
@@ -70,6 +72,10 @@ export function makeAdminHandler(deps = {}) {
         const change = { 'listing-change': changeListings, 'points-change': changePoints, 'wallet-change': changeWallet,
           'founder-change': changeFounder, 'review-change': changeReview, 'sponsor-change': changeSponsor };
         if (Object.hasOwn(change, body.action)) return send(200, await change[body.action](desk, body));
+        if (body.action === 'stripe-check') {
+          try { return send(200, await (deps.stripeSync || runStripeSync)(redis, { db: deps.wallDb, config: deps.stripeSync ? undefined : paymentConfig(env) })); }
+          catch { throw new AdminError(503, 'Stripe didn’t answer. The payments already recorded are safe. Try again in a minute.'); }
+        }
         if (body.action === 'note-save') return send(200, await saveNote(redis, body));
         if (body.action === 'desk-review') return send(200,await reviewListing(env,body,deps.wallDb));
         if (body.action === 'wall-queue-save') return send(200, await saveAdminQueuedListing({ env, db: deps.wallDb, body }));
@@ -155,7 +161,7 @@ export function makeAdminHandler(deps = {}) {
       const desk = { env, db: deps.wallDb, redis };
       if (action === 'desk') return send(200, await deskRoster(desk));
       if (action === 'people') return send(200, await deskPeople(desk));
-      if (action === 'pulse') return send(200, { ...await deskPulse(desk), ...await deskQueues(redis, env) });
+      if (action === 'pulse') return send(200, { ...await deskPulse(desk), ...await deskQueues(redis, env), stripe: await lastSync(redis) });
       if (action === 'log') return send(200, await deskLog(desk));
       if (action === 'note') return send(200, await readNote(redis));
       if (action === 'listing') return send(200, await listingRecord(desk, url.searchParams.get('id')));

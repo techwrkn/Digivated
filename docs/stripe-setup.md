@@ -30,7 +30,13 @@ What is stored in Redis: plan, opaque account ID, amount, status and the Stripe 
 Stripe Dashboard > Developers > Webhooks > Add endpoint:
 
 - URL: `https://digivated.com/api/stripe-webhook`
-- Events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded`, `charge.dispute.created`, `charge.dispute.closed`
+- Events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded`, `charge.dispute.created`, `charge.dispute.closed`, `invoice.paid`, `customer.subscription.updated`, `customer.subscription.deleted`
+
+The endpoint can use any Stripe API version: invoices are read back in the version the code expects.
+
+## Hourly check
+
+`/api/cron/sync-payments` (`server/stripe-sync.mjs`) reads Stripe's paid charges from the last 90 days at 25 minutes past every hour. It records any payment the webhook missed on the day it was paid, corrects an amount that differs, and holds full refunds. The Money screen at `/admin` shows the last result and can run the same check. The key needs read access to charges, invoices, subscriptions and checkout sessions.
 
 ## Go-live checklist
 

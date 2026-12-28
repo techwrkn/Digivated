@@ -122,6 +122,7 @@ kbd{font:500 13px/1 var(--wall-sans);color:var(--wall-faint)}
 .figure>span{font-size:14px;color:var(--wall-muted)}
 .figure>b{font-size:24px;font-weight:640;line-height:1.25;letter-spacing:-.02em}
 .figures.is-big{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:22px}.figures.is-big .figure>b{font-size:32px}
+.proof{margin:0 0 22px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:20px 24px}
 .tiles .figure{border-radius:12px}.tiles .figure:hover>span{color:var(--wall-ink)}
 .spark{width:100%;height:30px;margin-top:6px;overflow:visible}.spark polyline{fill:none;stroke:var(--wall-accent);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}.spark polygon{fill:var(--wall-accent);opacity:.09}

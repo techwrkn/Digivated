@@ -1,5 +1,5 @@
 // Money: what came in, what is still open, and the ten sponsor slots.
-import { act, api, ask, busy, data, date, day, daysUntil, el, empty, face, figure, head, icon, link, load, menu, moment, money, num, panel, plural, refill, say, waiting, watch, words } from '../core.js';
+import { act, ago, api, ask, busy, data, date, day, daysUntil, el, empty, face, figure, head, icon, link, load, menu, moment, money, num, panel, plural, refill, say, waiting, watch, words } from '../core.js';
 import { columns } from '../charts.js';
 import { openPerson } from '../person.js';
 import { openProduct } from '../product.js';
@@ -22,10 +22,18 @@ export async function placeSponsor(slot) {
   if (answer) await sponsor('place', { ...answer, slot: Number(answer.slot), weeks: Number(answer.weeks) }, `${answer.name} is in slot ${answer.slot}.`);
 }
 
+/** Whether these figures agree with Stripe, in one sentence. A check runs every hour. */
+export function checked({ at, stripe, recorded, missing, failed } = {}) {
+  if (!at) return failed ? 'Stripe couldn’t be checked yet.' : 'The first check with Stripe runs within the hour.';
+  if (missing) return `${plural(missing, 'payment')} worth ${money(stripe - recorded)} in Stripe couldn’t be recorded here.`;
+  const when = ago(at).replace(/^Just/, 'just');
+  return failed || Date.now() - Date.parse(at) > 3 * 3600e3 ? `Last matched Stripe ${when}. The checks since then didn’t finish.` : `Matches Stripe, checked ${when}.`;
+}
+
 export function open(root) {
-  const stage = el('div', { class: 'stage' }), top = el('div', { class: 'figures is-big' }), chart = el('div'), slots = el('div', { class: 'slots' }), list = el('div', { class: 'ledger' });
+  const stage = el('div', { class: 'stage' }), top = el('div', { class: 'figures is-big' }), proof = el('p', { class: 'acts quiet proof' }), chart = el('div'), slots = el('div', { class: 'slots' }), list = el('div', { class: 'ledger' });
   const tabs = words('Which payments', lists, view, value => { view = value; draw(); });
-  const parts = [top, panel(null, chart), panel('Sponsor slots', slots), el('section', { class: 'panel' }, tabs, list)];
+  const parts = [top, proof, panel(null, chart), panel('Sponsor slots', slots), el('section', { class: 'panel' }, tabs, list)];
   root.append(head('Money', 'What came in, what is still open, and who sponsors the board.', el('button', { type: 'button', class: 'loud', onclick: event => busy(event.currentTarget, () => data.pulse ? placeSponsor() : null) }, 'Place a sponsor'),
     link('Open Stripe', 'https://dashboard.stripe.com/payments')), stage);
 
@@ -57,6 +65,11 @@ export function open(root) {
     if (!stage.contains(top)) stage.replaceChildren(...parts);
     const { money: sums, days, sponsors, subscriptions, checkouts, payments, disputes } = data.pulse;
     refill(top, figure('This month', money(sums.month)), figure('All time', money(sums.total), plural(sums.count, 'payment')), figure('Sponsors', `${num(sponsors.filter(item => item.active).length)} of 10`), figure('Subscriptions', num(subscriptions.filter(item => ['active', 'trialing'].includes(item.status)).length)), sums.held > 0 && figure('Held for disputes', money(sums.held)));
+    refill(proof, el('span', { role: 'status' }, checked(data.pulse.stripe)), act('Check with Stripe', event => busy(event.currentTarget, async () => {
+      const result = await api('', { action: 'stripe-check' }, 60000);
+      await load('pulse');
+      say(result.missing ? 'Some payments couldn’t be matched.' : result.repaired ? 'Fixed. Your money matches Stripe again.' : 'Your money matches Stripe.', { bad: result.missing > 0 });
+    })));
     chart.replaceChildren(columns('Money in, last 30 days', days.map(item => ({ label: day(item.day), value: Number(item.cents), detail: money(item.cents) }))));
     refill(slots, Array.from({ length: 10 }, (_, index) => slot(index + 1)));
     tabs.redraw(lists.map(([value, label]) => [value, label, { paid: payments, open: checkouts, subs: subscriptions, disputes }[value].length]), view);

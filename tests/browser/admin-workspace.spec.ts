@@ -11,7 +11,7 @@ test.skip(!process.env.DIGIVATED_TEST_REDIS_PORT, 'Needs isolated local Redis.')
 test.describe.configure({ mode: 'default' });
 
 let db: Awaited<ReturnType<typeof ownerDatabase>>;
-const redis = testRedis(13);
+const redis = testRedis(12);
 test.beforeAll(async () => {
   test.setTimeout(90000);
   await redis(['FLUSHDB']);

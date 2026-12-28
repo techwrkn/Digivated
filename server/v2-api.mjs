@@ -3,13 +3,14 @@ import { importLegacy } from './v2-import.mjs';
 import { LISTING_BODY_LIMIT, logoImage, storeLogo } from './v2-logo.mjs';
 import { notifyReleased, notifyWallEvent } from './v2-notify.mjs';
 import { runLaunchMail } from './launch-mail.mjs';
+import { runStripeSync } from './stripe-sync.mjs';
 import { redisClient } from './submissions.mjs';
 import { isPublicProfile } from './profile-visibility.mjs';
 import { HANDLE_PATTERN } from '../src/lib/creator-handle.mjs';
 import { account, action, CATEGORIES, endpoint, inputBody, listingFields, rows, safeEqual, SLUG, urlField, UUID, V2Error, v2db, visitorHash } from './v2-store.mjs';
 
 const active = 'id,slug,name,tagline,description,url,category_slug,logo_url,created_at,launched_at,status,is_paid,is_dofollow,queue_release_date,total_points,today_points';
-const cronJobs = new Set(['daily-snapshot','daily-subs','release-queue','prune-expired','verify-badges','reap-free','launch-mail']);
+const cronJobs = new Set(['daily-snapshot','daily-subs','release-queue','prune-expired','verify-badges','reap-free','launch-mail','sync-payments']);
 const noStore = { accept: 'application/json' };
 const slugOk = slug => slug && slug.length <= 80 && SLUG.test(slug);
 const dateOk = date => /^\d{4}-\d{2}-\d{2}$/.test(date || '') && Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
@@ -322,6 +323,7 @@ export async function runCron(job) {
   if (!cronJobs.has(job)) throw new V2Error(404, 'Unknown job.');
   const db = v2db();
   if (job === 'launch-mail') return runLaunchMail(db);
+  if (job === 'sync-payments') return runStripeSync(redisClient(process.env), { db });
   if (job === 'release-queue') {
     const result = await action(db, job, null);
     return { ...result, notified: await notifyReleased(db) };
