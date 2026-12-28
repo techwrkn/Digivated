@@ -10,11 +10,11 @@ const HOUR = 'public, max-age=3600';
 export function makeDiscoveryHandler() {
   return (req, res) => {
     if (openToAll(req, res, 'GET')) return;
-    const path = new URL(req.url, SITE).pathname.replace(/\/$/, '');
+    const url = new URL(req.url, SITE), path = url.pathname.replace(/\/$/, '');
     if (!['GET', 'HEAD'].includes(req.method)) return send(req, res, 405, { error: 'method_not_allowed' }, { headers: { Allow: 'GET, HEAD, OPTIONS' } });
     if (/\/oauth-authorization-server(?:\/mcp|\/api\/v1)?$/.test(path)) return send(req, res, 200, serverMetadata, { cache: HOUR });
     const resource = /\/oauth-protected-resource(\/mcp|\/api\/v1)?$/.exec(path);
-    if (resource) return send(req, res, 200, resourceMetadata(resource[1] === '/api/v1' ? 'api' : 'mcp'), { cache: HOUR });
+    if (resource) return send(req, res, 200, resource[1] === '/api/v1' ? resourceMetadata('api') : resourceMetadata('mcp', url.searchParams.has('login')), { cache: HOUR });
     return send(req, res, 404, { error: 'not_found' });
   };
 }

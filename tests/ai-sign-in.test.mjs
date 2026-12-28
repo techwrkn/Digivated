@@ -64,6 +64,27 @@ test('apps can find out where to sign in', { skip: !live }, async t => {
   assert.equal((await json('/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'search', arguments: { query: 'orbit' } } })).status, 200);
 });
 
+test('the second address asks for the sign-in at once, and one sign-in works at both', { skip: !live }, async t => {
+  const { get, json, signIn, call } = await open(t), hello = { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'try', version: '1' } } };
+  assert.equal((await json('/mcp', hello)).status, 200, 'the first address lets anyone in');
+  for (const asked of [await json('/mcp?login', hello), await json('/mcp?login=', { jsonrpc: '2.0', id: 1, method: 'tools/list' }), await get('/mcp?login', { Accept: 'text/event-stream' })]) {
+    assert.equal(asked.status, 401);
+    assert.match(asked.headers.get('www-authenticate'), /resource_metadata="https:\/\/digivated\.com\/\.well-known\/oauth-protected-resource\/mcp\?login"/);
+  }
+  // The details name the address the app was given, which careful apps compare.
+  const found = await (await get('/.well-known/oauth-protected-resource/mcp?login')).json();
+  assert.deepEqual([found.resource, found.authorization_servers], ['https://digivated.com/mcp?login', ['https://digivated.com']]);
+  const { tokens } = await signIn({ more: { resource: found.resource } }), token = tokens.body.access_token;
+  assert.equal(tokens.status, 200);
+  assert.equal((await json('/mcp?login', hello, { Authorization: 'Bearer ' + token })).body.result.serverInfo.name, 'digivated');
+  assert.equal((await call(token)).status, 200);
+  // The refusals at each address say what to do in an app that shows no sign-in page.
+  assert.match((await call(null)).body.hint, /digivated\.com\/mcp\?login .*dashboard#ai-apps/);
+  const ended = await json('/mcp?login', hello, { Authorization: 'Bearer dga_' + '0'.repeat(18) + '_' + 'x'.repeat(43) });
+  assert.deepEqual([ended.status, /mcp\?login"/.test(ended.headers.get('www-authenticate')), /instead/.test(ended.body.hint)], [401, true, false]);
+  assert.equal((await get('/mcp?login', { Accept: 'text/html' })).headers.get('location'), '/developers/mcp');
+});
+
 test('ChatGPT is told to sign in inside the tool’s answer', { skip: !live }, async t => {
   const { call } = await open(t), answer = await call(null, 'whoami', { 'User-Agent': 'openai-mcp/1.0.0 (ChatGPT)' });
   assert.equal(answer.status, 200);

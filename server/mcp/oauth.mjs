@@ -8,6 +8,8 @@ import { readPublicJson } from '../project-site.mjs';
 import { ApiError, SITE } from './data.mjs';
 
 export const RESOURCES = { mcp: SITE + '/mcp', api: SITE + '/api/v1' };
+/** The same server at a second address, for apps that only ask for a sign-in while they connect. A token works at both. */
+export const LOGIN = RESOURCES.mcp + '?login';
 export const ALL_SCOPES = Object.keys(SCOPES);
 const HOUR = 3600, DAY = 24 * HOUR, KEEP = 90 * DAY, GRACE = 60_000;
 const prefix = 'digivated:ai:';
@@ -121,7 +123,7 @@ export async function clientFor(redis, id, read = readPublicJson) {
 
 const resourceFor = value => {
   if (!value) return RESOURCES.mcp;
-  const wanted = String(value).replace(/\/+$/, '');
+  const wanted = String(value).replace(/\/?\?login=?$/, '').replace(/\/+$/, '');
   return Object.values(RESOURCES).includes(wanted) ? wanted : null;
 };
 const once = (params, name) => { const all = params.getAll(name); if (all.length > 1) throw new SignInError('invalid_request', `Send ${name} once.`); return all[0] || ''; };
@@ -295,11 +297,11 @@ export const serverMetadata = {
   client_id_metadata_document_supported: true, authorization_response_iss_parameter_supported: true,
   service_documentation: SITE + '/developers', op_policy_uri: SITE + '/privacy', op_tos_uri: SITE + '/terms',
 };
-export const resourceMetadata = kind => ({
-  resource: RESOURCES[kind], resource_name: kind === 'api' ? 'Digivated API' : 'Digivated', authorization_servers: [SITE], scopes_supported: ALL_SCOPES, bearer_methods_supported: ['header'],
+export const resourceMetadata = (kind, login = false) => ({
+  resource: login ? LOGIN : RESOURCES[kind], resource_name: kind === 'api' ? 'Digivated API' : 'Digivated', authorization_servers: [SITE], scopes_supported: ALL_SCOPES, bearer_methods_supported: ['header'],
   resource_documentation: SITE + '/developers', resource_policy_uri: SITE + '/privacy', resource_tos_uri: SITE + '/terms',
 });
-export const metadataUrl = kind => SITE + '/.well-known/oauth-protected-resource' + new URL(RESOURCES[kind]).pathname;
+export const metadataUrl = (kind, login = false) => { const { pathname, search } = new URL(login ? LOGIN : RESOURCES[kind]); return SITE + '/.well-known/oauth-protected-resource' + pathname + search; };
 /** The header that starts a sign-in. Everything is asked for at once, so a maker says yes one time. */
-export const askToSignIn = (kind, { error = '', message = '', scopes = ALL_SCOPES } = {}) =>
-  `Bearer ${error ? `error="${error}", error_description="${message}", ` : ''}resource_metadata="${metadataUrl(kind)}", scope="${scopes.join(' ')}"`;
+export const askToSignIn = (kind, { error = '', message = '', scopes = ALL_SCOPES, login = false } = {}) =>
+  `Bearer ${error ? `error="${error}", error_description="${message}", ` : ''}resource_metadata="${metadataUrl(kind, login)}", scope="${scopes.join(' ')}"`;

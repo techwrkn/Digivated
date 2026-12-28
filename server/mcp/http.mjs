@@ -1,8 +1,9 @@
 // The address AI apps connect to: https://digivated.com/mcp. It answers the current protocol and the older one, keeps
-// nothing between requests, and asks for a sign-in only when a tool needs one. /mcp/docs serves the help on its own.
+// nothing between requests, and asks for a sign-in only when a tool needs one. /mcp?login asks for it straight away, for
+// apps that only look for a sign-in while they connect. /mcp/docs serves the help on its own.
 import { createMcpHandler, isLegacyRequest, WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/server';
 import { asApiError, makeContext, SITE } from './data.mjs';
-import { askToSignIn, checkToken, RESOURCES } from './oauth.mjs';
+import { askToSignIn, checkToken, LOGIN, RESOURCES } from './oauth.mjs';
 import { makeDocsServer, makeServer } from './server.mjs';
 import { toolByName } from './tools.mjs';
 import { bearer, bodyOf, caller, limiter, openToAll, send, showRoom } from './wire.mjs';
@@ -11,7 +12,7 @@ const GUIDE = SITE + '/developers/mcp';
 // Many people can share the address of one AI provider, so visitors without a sign-in get more room than one person needs.
 const visitors = limiter(600), makers = limiter(240);
 
-const NEEDED = 'Sign in to Digivated to use this tool';
+const NEEDED = 'Sign in to Digivated to use this tool', FIRST = { status: 401, error: 'invalid_token', message: 'Sign in to Digivated to connect' };
 /** What a call to a maker's tool is missing. The answer has to be a real 401 or 403, or apps never offer the sign-in. */
 export function missing(messages, signed) {
   const scopes = messages.flatMap(message => message?.method === 'tools/call' && toolByName.get(message.params?.name)?.scope || []);
@@ -20,9 +21,10 @@ export function missing(messages, signed) {
   const lacking = scopes.filter(scope => !signed.scopes.includes(scope));
   return lacking.length ? { status: 403, error: 'insufficient_scope', message: 'The maker has to allow this first', scopes: [...new Set(['account:read', ...signed.scopes, ...lacking])] } : null;
 }
-const refuse = (req, res, { status, error, message, scopes }) => send(req, res, status, { error, error_description: message }, {
-  headers: { 'WWW-Authenticate': askToSignIn('mcp', { error, message, ...(scopes ? { scopes } : {}) }) },
-});
+const KEY = `send a personal key from ${SITE}/dashboard#ai-apps as a Bearer token`;
+const refuse = (req, res, { status, error, message, scopes }, login) => send(req, res, status, {
+  error, error_description: message, ...(status === 401 ? { hint: login ? `Sign in when your app offers it, or ${KEY}.` : `If your app shows no sign-in page, connect it with ${LOGIN} instead, or ${KEY}.` } : {}),
+}, { headers: { 'WWW-Authenticate': askToSignIn('mcp', { error, message, login, ...(scopes ? { scopes } : {}) }) } });
 const rpcError = (req, res, status, code, message, id = null) => send(req, res, status, { jsonrpc: '2.0', id, error: { code, message } });
 
 function webRequest(req, body) {
@@ -50,10 +52,11 @@ async function answer(server, req, body, authInfo) {
 export function makeMcpHandler(deps = {}) {
   return async (req, res) => {
     if (openToAll(req, res, 'GET, POST, DELETE')) return;
-    const docs = /\/docs\/?$/.test(new URL(req.url, SITE).pathname);
+    const url = new URL(req.url, SITE), docs = /\/docs\/?$/.test(url.pathname), login = !docs && url.searchParams.has('login');
     if (req.method !== 'POST') {
       res.setHeader('Vary', 'Accept');
       if (['GET', 'HEAD'].includes(req.method) && /text\/html/i.test(req.headers.accept || '')) return send(req, res, 307, '', { headers: { Location: '/developers/mcp' } });
+      if (login && !req.headers.authorization) return refuse(req, res, FIRST, login);
       return send(req, res, 405, { error: 'method_not_allowed', message: 'This is Digivated’s MCP server. Add this address to an AI app, which will send POST requests to it.', guide: GUIDE }, { headers: { Allow: 'POST, OPTIONS' } });
     }
     const token = docs ? null : bearer(req), now = (deps.now || Date.now)();
@@ -61,18 +64,19 @@ export function makeMcpHandler(deps = {}) {
     if (token || (!docs && req.headers.authorization)) {
       try { signed = token && await checkToken(makeContext(deps).redis(), token, RESOURCES.mcp, { now, account: deps.account, env: deps.env }); }
       catch { return send(req, res, 503, { error: 'temporarily_unavailable', error_description: 'Digivated could not check the sign-in. Try again in a minute.' }, { headers: { 'Retry-After': '30' } }); }
-      if (!signed) return refuse(req, res, { status: 401, error: 'invalid_token', message: 'This sign-in has ended' });
+      if (!signed) return refuse(req, res, { status: 401, error: 'invalid_token', message: 'This sign-in has ended' }, login);
     }
     const room = signed ? makers(signed.user.id) : visitors(caller(req));
     showRoom(res, room);
     if (!room.ok) return rpcError(req, res, 429, -32029, `Too many requests. Try again in ${room.reset} seconds.`);
+    if (login && !signed) return refuse(req, res, FIRST, login);
     let body;
     try { body = await bodyOf(req); } catch (error) { return error.status === 413 ? rpcError(req, res, 413, -32600, error.message) : rpcError(req, res, 400, -32700, 'Parse error: the body is not valid JSON.'); }
     if (!body || typeof body !== 'object') return rpcError(req, res, 400, -32600, 'Send one JSON-RPC request.');
     const messages = Array.isArray(body) ? body : [body];
     // ChatGPT and Codex read the sign-in request from the tool's own answer, so theirs goes through to the tool.
     const lacks = docs || /^openai-mcp\//i.test(req.headers['user-agent'] || '') ? null : missing(messages, signed);
-    if (lacks) return refuse(req, res, lacks);
+    if (lacks) return refuse(req, res, lacks, login);
     try {
       const ctx = makeContext({ ...deps, user: signed?.user || null, scopes: signed?.scopes || [] });
       const authInfo = signed && { token, clientId: signed.client, scopes: signed.scopes, expiresAt: signed.expiresAt, resource: new URL(RESOURCES.mcp) };
