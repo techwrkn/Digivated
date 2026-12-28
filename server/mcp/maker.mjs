@@ -89,7 +89,7 @@ async function ownProduct(ctx, wanted, { live = false } = {}) {
   const names = own.map(item => `${item.name} (${item.slug})`).join(', ');
   if (!found) {
     if (!own.length) throw new ApiError(404, 'This account has no products yet.', 'launch_product adds the first one.');
-    throw new ApiError(404, text ? 'That is not one of this maker’s products.' : 'This maker has more than one product.', 'Say which one: ' + names + '.');
+    throw text ? new ApiError(404, 'That is not one of this maker’s products.', 'Say which one: ' + names + '.') : new ApiError(400, 'This maker has more than one product.', 'Say which one: ' + names + '.');
   }
   if (live && found.status !== 'active') throw new ApiError(409, `${found.name} is not live yet.${found.status === 'queued' ? ` It goes live on ${day(found.queue_release_date)}.` : ''}`, nextStep(found, ctx.now()));
   return found;

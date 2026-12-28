@@ -12,10 +12,12 @@ export const aiHandlers = () => ({
   oauth: later(async () => (await import('./oauth-http.mjs')).makeOauthHandler()),
   'oauth-discovery': later(async () => (await import('./oauth-http.mjs')).makeDiscoveryHandler()),
   'ai-apps': later(async () => (await import('./oauth-http.mjs')).makeAiAppsHandler()),
+  v1: later(async () => (await import('./rest.mjs')).makeRestHandler()),
 });
 const PLACES = [
   [/^\/mcp(?:\/docs)?\/?$/, 'mcp'],
   [/^\/oauth\/(?:authorize|token|register|revoke)\/?$/, 'oauth'],
   [/^\/\.well-known\/oauth-(?:authorization-server|protected-resource)(?:\/|$)/, 'oauth-discovery'],
+  [/^\/api\/v1(?:\/|$)/, 'v1'],
 ];
 export const aiPlace = path => PLACES.find(([place]) => place.test(path))?.[1];

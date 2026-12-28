@@ -128,6 +128,20 @@ export const productCard = item => ({
 const hostOf = value => {
   try { return new URL(/^https?:\/\//i.test(value) ? value : 'https://' + value).hostname.replace(/^www\./, '').toLowerCase(); } catch { return ''; }
 };
+/** How many letters are wrong, missing, extra or swapped between two short words. */
+function typos(a, b) {
+  if (a.length > 60 || Math.abs(a.length - b.length) > 15) return 99;
+  let before = [], last = Array.from({ length: b.length + 1 }, (_, at) => at);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      row[j] = Math.min(row[j - 1] + 1, last[j] + 1, last[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], before[j - 2] + 1);
+    }
+    [before, last] = [last, row];
+  }
+  return last[b.length];
+}
 /** Finds one product from whatever a person would say: its slug, its name, its Digivated page or its own website. */
 export async function findProduct(ctx, wanted) {
   const items = await floor(ctx), text = String(wanted || '').trim(), low = text.toLowerCase();
@@ -137,7 +151,8 @@ export async function findProduct(ctx, wanted) {
     || (host && host !== 'digivated.com' && items.find(item => hostOf(item.url) === host));
   if (found) return found;
   const judge = scorer(text);
-  const near = items.map(item => ({ item, score: judge({ title: item.name, line: item.tagline }) })).filter(row => row.score).sort((a, b) => b.score - a.score).slice(0, 3);
+  let near = items.map(item => ({ item, score: judge({ title: item.name, line: item.tagline }) })).filter(row => row.score).sort((a, b) => b.score - a.score).slice(0, 3);
+  if (!near.length) near = items.map(item => ({ item, far: Math.min(typos(low, item.name.toLowerCase()), typos(low, item.slug)) })).filter(row => row.far <= Math.max(1, Math.floor(low.length / 4))).sort((a, b) => a.far - b.far).slice(0, 3);
   throw new ApiError(404, `No live product matches “${line(text, 60)}”.`, near.length
     ? 'Closest live products: ' + near.map(({ item }) => `${item.name} (${item.slug})`).join(', ') + '.'
     : 'Look it up with search or list_products first. A product that is still in the launch queue is not public yet.');
