@@ -82,6 +82,8 @@ export function makeStripeWebhookHandler(deps = {}) {
       if (!verifyStripeSignature(body, req.headers['stripe-signature'], secret, deps.now)) return send(400, { error: 'Invalid signature.' });
       let event;
       try { event = JSON.parse(body); } catch { return send(400, { error: 'Invalid payload.' }); }
+      // IndiePvP sells through the same Stripe account and looks after its own payments.
+      if (event?.data?.object?.metadata?.site === 'indiepvp') return send(200, { received: true });
       const sharedDispute = isDisputeEvent(event) && (!env.DIGIVATED_V2_STRIPE_WEBHOOK_SECRET || env.DIGIVATED_V2_STRIPE_WEBHOOK_SECRET === secret);
       if (isWallEvent(event) || sharedDispute) {
         try {

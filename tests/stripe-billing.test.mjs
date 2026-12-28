@@ -295,6 +295,10 @@ test('Wall purchases share the existing Stripe webhook without touching plan sal
   assert.deepEqual(applied, [{ id: 'evt_wall', live: false }]);
   assert.equal((await invoke(handler, { headers: { 'stripe-signature': sign(wall, 'whsec_' + 'z'.repeat(32)) }, body: wall })).status, 400);
   assert.equal(applied.length, 1);
+  // A refund of an IndiePvP purchase arrives here too, and changes nothing.
+  const theirs = JSON.stringify({ id: 'evt_pvp', type: 'charge.refunded', livemode: false, data: { object: { id: 'ch_pvp', refunded: true, payment_intent: 'pi_pvp', metadata: { site: 'indiepvp' } } } });
+  assert.equal((await invoke(handler, { headers: { 'stripe-signature': sign(theirs) }, body: theirs })).status, 200);
+  assert.equal(applied.length, 1);
   // Plan sales can be switched off while Wall purchases keep flowing.
   const wallOnly = { STRIPE_SECRET_KEY: env.STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET: whsec };
   const quiet = makeStripeWebhookHandler({ env: wallOnly, redis, applyWallEvent });
