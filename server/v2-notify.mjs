@@ -10,12 +10,21 @@ const footer = [
   { label: 'Your dashboard', href: SITE + '/dashboard' },
   { label: 'Notification settings', href: SITE + '/notifications#notification-preferences' },
 ];
-const plural = (count, word) => `${(Number(count) || 0).toLocaleString('en-US')} ${word}${count === 1 ? '' : 's'}`;
+export const plural = (count, word) => `${(Number(count) || 0).toLocaleString('en-US')} ${word}${count === 1 ? '' : 's'}`;
 const day = date => new Date(String(date).slice(0, 10) + 'T00:00:00Z')
   .toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
 const page = listing => '/p/' + listing.slug;
 const instantTip = { label: 'Want it live sooner?', note: 'Instant Launch skips the queue for $1 and adds 10 permanent points and a dofollow link.' };
-const referralTip = 'Share your listing link. Each unique visitor it brings adds a point for 30 days.';
+export const referralTip = 'Share your listing link. Each unique visitor it brings adds a point for 30 days.';
+const badgeTip = { label: 'Pick up 30 free points', note: 'Put your badge on your site. It’s free, and your listing keeps the points for as long as the badge stays up.' };
+
+// How a listing is doing, for the emails that have something to show.
+export const scorePanel = score => !score || !(score.total_points > 0) ? null : { cells: [
+  { label: 'Place', value: '#' + Number(score.rank).toLocaleString('en-US') },
+  { label: 'Points', value: Number(score.total_points).toLocaleString('en-US') },
+  ...(score.upvotes > 0 ? [{ label: 'Upvotes', value: Number(score.upvotes).toLocaleString('en-US') }] : []),
+  ...(score.outbound_clicks > 0 ? [{ label: 'Clicks', value: Number(score.outbound_clicks).toLocaleString('en-US') }] : []),
+] };
 
 // Each builder returns the in-app line and the email for one event.
 export const WALL_MESSAGES = {
@@ -31,15 +40,17 @@ export const WALL_MESSAGES = {
     subject: `${listing.name} is live on The Floor`,
     title: `${listing.name} is live`,
     paragraphs: [`${listing.name} is now ranked on The Floor. Every point counts toward its place today and all-time.`],
-    list: listing.is_paid ? [] : [{ label: 'Free listing', note: 'Free listings stay up for 30 days. Instant Launch keeps yours permanently for $1.' }],
+    list: [...(listing.badge_active ? [] : [{ ...badgeTip, href: SITE + page(listing) + '#badge' }]),
+      ...(listing.is_paid ? [] : [{ label: 'Free listing', note: 'Free listings stay up for 30 days. Instant Launch keeps yours permanently for $1.' }])],
     cta: { label: 'Share your launch', href: SITE + page(listing) + '#share' }, after: [referralTip],
   }),
-  expiring: ({ listing }) => ({
-    key: 'expiring:' + listing.id, verb: 'leaves The Floor in 3 days', href: '/submit',
-    subject: `${listing.name} leaves The Floor in 3 days`,
-    title: 'Your free listing ends soon',
-    paragraphs: [`${listing.name} is a free listing, so it comes off The Floor on ${day(listing.free_expires_at)} (UTC).`, 'Instant Launch keeps it on The Floor permanently for $1, with 10 permanent points and a dofollow link.'],
-    cta: { label: 'Keep it for $1', href: SITE + '/submit' },
+  expiring: ({ listing, last = false, score }) => ({
+    key: `expiring_${last ? 'last' : 'week'}:${listing.id}`, verb: last ? 'has one day left on The Floor' : 'leaves The Floor in a week', href: '/submit',
+    subject: last ? `Tomorrow is ${listing.name}’s last day on The Floor` : `One week left for ${listing.name} on The Floor`,
+    title: last ? 'Tomorrow is your last day' : 'Your free listing ends in a week',
+    paragraphs: [`Free listings stay up for 30 days, so ${listing.name} comes off The Floor on ${day(listing.free_expires_at)} (UTC).${last ? ' This is the last reminder.' : ''}`,
+      `Want to keep it${score?.total_points > 0 ? ' and everything it has earned' : ''}? Instant Launch makes it permanent for $1, with 10 permanent points and a dofollow link.`],
+    panel: scorePanel(score), cta: { label: 'Keep it for $1', href: SITE + '/submit' },
   }),
   payment: ({ listing, checkout }) => {
     const name = listing?.name || 'Your listing';
@@ -64,7 +75,14 @@ export const WALL_MESSAGES = {
   },
 };
 
-async function ownerEmail(db, userId) {
+// Account mail settings first; the signup sender is the backup, as for account emails.
+export function accountMailer(env) {
+  const mailEnv = env.RESEND_API_KEY && env.ACCOUNT_EMAIL_FROM ? env
+    : { RESEND_API_KEY: env.SIGNUP_RESEND_API_KEY, ACCOUNT_EMAIL_FROM: env.SIGNUP_EMAIL_FROM };
+  return mailEnv.RESEND_API_KEY && mailEnv.ACCOUNT_EMAIL_FROM ? mailEnv : null;
+}
+
+export async function ownerEmail(db, userId) {
   const { data, error } = await db.auth.admin.getUserById(userId);
   return !error && data?.user?.email_confirmed_at ? data.user.email : null;
 }
@@ -86,14 +104,12 @@ export async function notifyWallEvent(db, event, context, deps = {}) {
   // idempotency key still stops a retry from sending twice.
   if (notified || redisDown) {
     try {
-      // Account mail settings first; the signup sender is the backup, as for account emails.
-      const mailEnv = env.RESEND_API_KEY && env.ACCOUNT_EMAIL_FROM ? env
-        : { RESEND_API_KEY: env.SIGNUP_RESEND_API_KEY, ACCOUNT_EMAIL_FROM: env.SIGNUP_EMAIL_FROM };
-      if (mailEnv.RESEND_API_KEY && mailEnv.ACCOUNT_EMAIL_FROM) {
+      const mailEnv = accountMailer(env);
+      if (mailEnv) {
         const to = await ownerEmail(db, userId);
         if (to) {
-          const { subject, key, title, paragraphs, list, cta, after } = message;
-          const { html, text } = renderEmail({ label: 'DIGIVATED / THE FLOOR', preheader: paragraphs[0], footer, title, paragraphs, list, cta, after, signature: event === 'payment' ? 'digivated' : true });
+          const { subject, key, title, paragraphs, panel, list, cta, after } = message;
+          const { html, text } = renderEmail({ label: 'DIGIVATED / THE FLOOR', preheader: paragraphs[0], footer, title, paragraphs, panel, list, cta, after, signature: event === 'payment' ? 'digivated' : true });
           emailed = await sendEmail(mailEnv, deps.fetcher || fetch, { to, subject, html, text, idempotencyKey: 'digivated-wall-' + key.replace(/:/g, '-'), flow: event === 'payment' ? 'receipt' : 'floor' });
         }
       }
@@ -102,7 +118,7 @@ export async function notifyWallEvent(db, event, context, deps = {}) {
   return { notified, emailed };
 }
 
-const LISTING = 'id,user_id,slug,name,is_paid,status,queue_release_date,free_expires_at';
+const LISTING = 'id,user_id,slug,name,is_paid,status,queue_release_date,free_expires_at,badge_active';
 
 // After a first payment (or a subscription's first invoice) is recorded.
 export async function notifyPayment(db, checkoutId, deps) {
@@ -127,20 +143,21 @@ export async function notifyReleased(db, deps, now = new Date()) {
   } catch (error) { console.warn('Wall release notice failed', error?.message); return 0; }
 }
 
-// Once a day: free listings that will be removed in about 3 days. Listings
-// kept by an active Always on Today subscription are not removed, so skip them.
-export async function notifyExpiring(db, deps, now = new Date()) {
+// Once a day: free listings a week from the end, then again the day before the last one.
+// Listings kept by an active Always on Today subscription are not removed, so skip them.
+// Returns the makers who were told, so nothing optional reaches them the same day.
+export async function notifyExpiring(db, deps, now = new Date(), scores = new Map()) {
   try {
-    const from = new Date(+now + 2 * 864e5).toISOString(), to = new Date(+now + 3 * 864e5).toISOString();
-    const { data } = await db.from('listings').select(LISTING).eq('status', 'active').eq('is_paid', false)
-      .is('legacy_ref', null).gte('free_expires_at', from).lt('free_expires_at', to).limit(50);
-    const ids = (data || []).map(listing => listing.id);
+    const between = async (from, to) => (await db.from('listings').select(LISTING).eq('status', 'active').eq('is_paid', false)
+      .is('legacy_ref', null).gte('free_expires_at', new Date(+now + from * 864e5).toISOString()).lt('free_expires_at', new Date(+now + to * 864e5).toISOString()).limit(50)).data || [];
+    const ending = [...(await between(1, 2)).map(listing => ({ listing, last: true })), ...(await between(6, 7)).map(listing => ({ listing }))];
+    const ids = ending.map(({ listing }) => listing.id);
     const { data: kept } = ids.length
       ? await db.from('daily_subscriptions').select('listing_id').in('listing_id', ids).in('status', ['active', 'trialing']).gt('current_period_end', now.toISOString())
       : { data: [] };
     const skip = new Set((kept || []).map(row => row.listing_id));
-    const expiring = (data || []).filter(listing => !skip.has(listing.id));
-    for (const listing of expiring) await notifyWallEvent(db, 'expiring', { listing }, deps);
-    return expiring.length;
-  } catch (error) { console.warn('Wall expiry notice failed', error?.message); return 0; }
+    const expiring = ending.filter(({ listing }) => !skip.has(listing.id));
+    for (const { listing, last } of expiring) await notifyWallEvent(db, 'expiring', { listing, last, score: scores.get(listing.id) }, deps);
+    return expiring.map(({ listing }) => listing.user_id);
+  } catch (error) { console.warn('Wall expiry notice failed', error?.message); return []; }
 }

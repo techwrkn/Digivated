@@ -31,8 +31,23 @@ export const resendTags = flow => flow ? [{ name: 'flow', value: String(flow).to
 const bar = `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 18px"><tr>${[[26, '#1d9bf0'], [15, '#e7701b'], [9, '#109a62']]
   .map(([width, color], index) => `<td width="${width}" height="4" bgcolor="${color}" style="width:${width}px;height:4px;border-radius:2px;font-size:0;line-height:4px">&nbsp;</td>${index < 2 ? '<td width="3" style="width:3px;font-size:0;line-height:4px">&nbsp;</td>' : ''}`).join('')}</tr></table>`;
 
+// A quiet card of figures: "Now" beside "With your badge", or a listing's results so far.
+const figure = ({ label, value, note, accent }, index, cells) => `<td width="${Math.floor(100 / cells.length)}%" valign="top" style="width:${Math.floor(100 / cells.length)}%;padding:14px ${cells.length > 2 ? 10 : 18}px 15px;${index ? `border-left:1px solid ${LINE};` : ''}overflow-wrap:anywhere">
+<p style="margin:0 0 4px;color:${MUTED};font:12px/1.4 ${SANS};white-space:nowrap">${escape(label)}</p>
+<p style="margin:0;color:${accent ? ACCENT : INK};font:700 ${cells.length > 2 ? 19 : 22}px/1.25 ${SANS};letter-spacing:-.3px;font-variant-numeric:tabular-nums">${escape(value)}</p>${note ? `
+<p style="margin:3px 0 0;color:${MUTED};font:13px/1.4 ${SANS};font-variant-numeric:tabular-nums">${escape(note)}</p>` : ''}
+</td>`;
+const PANEL = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 20px;border:1px solid ${LINE};border-radius:12px;background-color:${SOFT}">`;
+const renderPanel = ({ cells }) => `${PANEL}<tr>${cells.map(figure).join('')}</tr></table>`;
+// Several listings side by side: one row each, under the same column names.
+const compared = ({ value, note, accent }) => `<td valign="top" style="padding:12px 10px 13px 0;border-top:1px solid ${LINE};color:${accent ? ACCENT : INK};font:600 14px/1.4 ${SANS};font-variant-numeric:tabular-nums;white-space:nowrap">${escape(value)}<br><span style="color:${MUTED};font-weight:400;font-size:13px">${escape(note)}</span></td>`;
+const renderCompare = ({ columns, rows }) => `${PANEL}<tr><td style="padding:10px 0"></td>${columns.map(name => `<td style="padding:10px 10px 9px 0;color:${MUTED};font:12px/1.4 ${SANS}">${escape(name)}</td>`).join('')}</tr>
+${rows.map(row => `<tr><td width="42%" valign="top" style="width:42%;padding:12px 14px 13px 16px;border-top:1px solid ${LINE};color:${INK};font:600 14px/1.4 ${SANS};overflow-wrap:anywhere">${textLink({ href: row.href, label: row.title })}</td>${row.cells.map(compared).join('')}</tr>`).join('')}</table>`;
+const cellText = cell => `${cell.label}: ${cell.value}${cell.note ? `, ${cell.note}` : ''}`;
+const compareText = ({ rows }) => rows.map(row => [asTextLink({ label: row.title, href: row.href }), ...row.cells.map(cellText)].join('\n')).join('\n\n');
+
 function renderRowContent(item, index) {
-  const content = `${item.href ? `<a href="${escape(item.href)}" style="color:${INK};text-decoration:none">${escape(item.label)}</a>` : escape(item.label)}${item.note ? `<br><span style="font-weight:400;font-size:14px;color:${MUTED}">${escape(item.note)}</span>` : ''}`;
+  const content = `${item.href ? `<a href="${escape(item.href)}" style="color:${INK};text-decoration:none">${escape(item.label)}</a>` : escape(item.label)}${item.note ? `<br><span style="font-weight:400;font-size:14px;color:${MUTED}">${escape(item.note)}</span>` : ''}${item.picture ? `<img src="${escape(item.picture.src)}" width="${Number(item.picture.width)}" height="${Number(item.picture.height)}" alt="${escape(item.picture.alt)}" style="display:block;border:0;margin:12px 0 4px">` : ''}`;
   const row = (width, mark) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
 <td width="${width}" valign="top" style="width:${width}px;padding-top:2px">${mark}</td>
 <td valign="top" style="padding-left:14px;color:${INK};font:600 15px/1.5 ${SANS};overflow-wrap:anywhere">${content}</td>
@@ -53,7 +68,7 @@ ${list.map((item, index) => `<tr><td style="padding:14px 0;${index ? `border-top
 }
 
 export function renderEmail({
-  label = 'DIGIVATED', title, preheader = '', paragraphs = [], list = [], listTitle,
+  label = 'DIGIVATED', title, preheader = '', paragraphs = [], panel, compare, list = [], listTitle,
   links = [], code, cta, after = [], callout, footer = [], signature = true,
 }) {
   const signatureSites = signature === 'digivated' ? SIGNATURE.sites.filter(site => site.label === 'digivated.com') : SIGNATURE.sites;
@@ -81,7 +96,7 @@ export function renderEmail({
 ${bar}<h1 style="margin:0 0 14px;color:${INK};font:700 26px/1.2 ${SANS};letter-spacing:-.4px;overflow-wrap:anywhere">${escape(title)}</h1>
 ${paragraphs.map(paragraph).join('')}${codeCard}
 ${links.map(link => `<p style="margin:0 0 16px;font:600 14px/1.5 ${SANS}">${textLink(link)}</p>`).join('')}
-${renderRows(list, listTitle)}${button}${after.map(paragraph).join('')}${aside}
+${panel ? renderPanel(panel) : ''}${compare ? renderCompare(compare) : ''}${renderRows(list, listTitle)}${button}${after.map(paragraph).join('')}${aside}
 </td></tr>
 ${signature ? `<tr><td style="padding:8px 28px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="padding-top:18px;border-top:1px solid ${LINE}">${signatureHtmlFor(signatureSites)}</td></tr></table></td></tr>` : '<tr><td style="padding:0 0 18px"></td></tr>'}
 </table>
@@ -91,7 +106,7 @@ ${signature ? `<tr><td style="padding:8px 28px 24px"><table role="presentation" 
   const text = [
     category ? `Digivated / ${category}` : 'Digivated', title, ...paragraphs,
     ...(code ? [`Your Digivated verification code is ${code}.`] : []),
-    ...links.map(asTextLink), ...(list.length && listTitle ? [listTitle] : []),
+    ...links.map(asTextLink), ...(panel ? [panel.cells.map(cellText).join('\n')] : []), ...(compare ? [compareText(compare)] : []), ...(list.length && listTitle ? [listTitle] : []),
     ...list.map((item, index) => `${index + 1}. ${item.href ? asTextLink(item) : item.label}${item.note ? `\n  ${item.note}` : ''}`),
     ...(cta ? [asTextLink(cta)] : []), ...after,
     ...(callout ? [`${callout.title}\n${callout.body}`] : []),

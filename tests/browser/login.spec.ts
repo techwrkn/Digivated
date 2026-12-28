@@ -122,7 +122,7 @@ test('verified account keeps notifications, menu, welcome, and sign-out usable a
   await expect(page.locator('.wall-top [data-wallet]')).toBeVisible();
   await expect(page.locator('.wall-top .wall-menu-trigger')).toBeVisible();
 
-  let preferences = { enabled: true, emailEnabled: false, feedback: true, reply: true, upvote: true, launch: true, award: true, follow: true };
+  let preferences = { enabled: true, emailEnabled: false, feedback: true, reply: true, upvote: true, launch: true, award: true, follow: true, tips: true };
   let rejectSave = false;
   let unread = 1;
   await page.route('**/api/notifications?action=list', route => route.fulfill({ json: {
@@ -156,6 +156,9 @@ test('verified account keeps notifications, menu, welcome, and sign-out usable a
   await expect(notificationSettings.getByRole('status')).toHaveText('Please try again.');
   await expect(emailAlerts).toBeChecked();
   rejectSave = false;
+  const launchTips = notificationSettings.getByRole('checkbox', { name: 'Launch tips and milestones' });
+  await launchTips.uncheck();
+  await expect.poll(() => preferences.tips).toBe(false);
   const activityAlerts = notificationSettings.getByRole('switch', { name: 'Activity alerts' });
   await activityAlerts.click();
   await expect(notificationSettings.getByRole('status')).toHaveText('Preferences saved.');

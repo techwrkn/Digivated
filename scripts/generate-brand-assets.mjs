@@ -3,8 +3,13 @@
 // Source of truth is the same path data as public/digivated-tab.svg.
 import sharp from 'sharp';
 import { mkdir, writeFile } from 'node:fs/promises';
+import { renderFloorBadge } from '../server/floor-badges.mjs';
 
 const mark = (size) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 100 100"><rect width="100" height="100" fill="#ffffff"/><path fill="#1d9bf0" d="M0 50C0 12 12 0 50 0S100 12 100 50 88 100 50 100 0 88 0 50Z"/><g transform="translate(26.663 10.6)scale(0.467)"><path fill="#ffffff" d="M0 50A50 50 0 0 1 100 50V92.8Q100 97.7 95 97.7H5Q0 97.7 0 92.8ZM50 29.7A16.7 16.7 0 1 0 50 63.1 16.7 16.7 0 1 0 50 29.7Z"/><path fill="#0a0b0d" d="M23.8 109.6H76.2C76.2 136.6 60.2 148.6 50 171.4 39.8 148.6 23.8 136.6 23.8 109.6Z"/></g></svg>`);
+
+// Email apps don't draw SVG, so the badge shown in emails is a picture of the real one.
+await mkdir('dist/email', { recursive: true });
+await sharp(Buffer.from(renderFloorBadge({ style: 'eyes', still: true })), { density: 288 }).png().toFile('dist/email/badge.png');
 
 // Canonical descriptive names for search and AI answers, plus every legacy
 // logo filename regenerated blue in place so old hotlinks and Google Images

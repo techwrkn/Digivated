@@ -32,7 +32,7 @@ async function pruneExpired(redis, userId) {
 }
 
 // Activity alerts are on unless a member has saved a different choice.
-export const defaultNotificationPreferences = Object.freeze({ enabled: true, emailEnabled: false, reply: true, follow: true, message: true, feedback: true, upvote: true, launch: true, award: true });
+export const defaultNotificationPreferences = Object.freeze({ enabled: true, emailEnabled: false, reply: true, follow: true, message: true, feedback: true, upvote: true, launch: true, award: true, tips: true });
 
 export async function getNotificationPreferences(redis, userId) {
   if (!UUID.test(userId)) throw new Error('Invalid account');

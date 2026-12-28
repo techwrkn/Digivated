@@ -7,6 +7,7 @@ import { notificationPreferencesKey } from './notifications.mjs';
 import { DEFAULT_REPLY_TO, renderEmail, resendTags } from './email-layout.mjs';
 import { isEmailSuppressed } from './email-suppression.mjs';
 import { clearReminder, enableReminder, readReminder, remindersAvailable, unsubscribeReminder, validReminderUnsubscribe } from './return-reminders.mjs';
+import { unsubscribeLaunchMail, validLaunchMailUnsubscribe } from './launch-mail.mjs';
 import { rows, v2db, v2dbConfig } from './v2-store.mjs';
 import { projectDisplayLogo } from './project-display-logo.mjs';
 import { weeklyMembers as MEMBERS, weeklyPreference as preference, emailSubscriberId, isEmailSubscriber, weeklyOptOut, stopWeeklyEmail } from './weekly-subscriptions.mjs';
@@ -89,6 +90,14 @@ export function makeReturnEmailHandler(deps={}){return async(req,res)=>{
    return res.end(req.method === 'GET'
     ? page('Stop reminders?','You won’t get emails inviting you back to Digivated.','<form method="post"><button type="submit">Unsubscribe from reminders</button></form>')
     : page('You’re unsubscribed','You won’t get return reminders anymore.'));
+  }
+  if (action === 'launch-unsubscribe' && ['GET','POST'].includes(req.method)) {
+   if (!validLaunchMailUnsubscribe(url.searchParams, env.SUBMISSIONS_REDIS_REST_TOKEN)) return json(res,400,{error:'Invalid unsubscribe link.'});
+   if (req.method === 'POST') await unsubscribeLaunchMail(redis, url.searchParams.get('id'));
+   res.statusCode=200;res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Cache-Control','no-store');
+   return res.end(req.method === 'GET'
+    ? page('Stop launch tips?','You won’t get badge reminders or milestone emails. Updates about your own listings and payments still arrive.','<form method="post"><button type="submit">Unsubscribe from launch tips</button></form>')
+    : page('You’re unsubscribed','Badge reminders and milestone emails are off. You can turn them back on in your notification settings.'));
   }
   if (!mailer.apiKey || !mailer.from) return json(res,503,{error:'Email preferences are temporarily unavailable.'});
   if(req.method==='GET'&&action==='unsubscribe'){

@@ -437,6 +437,28 @@ test('a maker picks a badge for their own product and copies it', async ({ page,
   expect(errors).toEqual([]);
 });
 
+test('a badge email opens on the badge for its maker, and tells anyone else how to get there', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockWall(page);
+  let owned = true;
+  await page.route('**/api/wall?view=product*', route => route.fulfill({ json: { product: { ...listings[4], rank: 12, slug: 'zipora', owned, description: 'An indie tool', badge_active: false, badge_url: null, outbound_clicks: 0 }, reviews: [] } }));
+  await page.goto(base + '/wall-product?slug=zipora#badge');
+  const heading = page.getByRole('heading', { name: 'Your badge' });
+  await expect(heading).toBeInViewport();
+  // Clear of the sticky header, not under it.
+  await expect.poll(() => page.evaluate(() => {
+    const box = document.querySelector('#badge h2')!.getBoundingClientRect();
+    return Boolean(document.elementFromPoint(box.x + 5, box.y + box.height / 2)?.closest('#badge'));
+  })).toBe(true);
+  owned = false;
+  await page.reload();
+  await expect(page.getByRole('link', { name: 'Sign in', exact: true }).and(page.locator('.wall-note a'))).toHaveAttribute('href', '/login?next=%2Fp%2Fzipora%23badge');
+  await expect(heading).toBeHidden();
+  await page.goto(base + '/wall-product?slug=zipora');
+  await expect(page.locator('[data-product-heading]')).toContainText(String(listings[4].name));
+  await expect(page.getByText('with the account that listed it')).toHaveCount(0);
+});
+
 test('live totals stay aligned at phone and desktop widths with large counts and reduced motion', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
