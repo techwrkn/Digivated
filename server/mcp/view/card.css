@@ -19,21 +19,22 @@ p{text-wrap:pretty}
 .small{font-size:13px;line-height:1.45}
 header p{margin-top:3px}
 .list{display:grid;margin-top:12px}
-.row{display:grid;grid-template-columns:auto 44px minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:11px 8px;margin:0 -8px;border-radius:12px;color:inherit;text-decoration:none}
-.row+.row{box-shadow:0 -1px var(--line)}
+.row{position:relative;display:grid;grid-template-columns:auto 44px minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:11px 8px;margin:0 -8px;border-radius:12px;color:inherit;text-decoration:none}
+.row+.row::before{content:'';position:absolute;inset:0 8px auto;border-top:1px solid var(--line)}
 a.row:hover{background:var(--wash)}
-a.row:hover,a.row:hover+.row{box-shadow:none}
+a.row:hover::before,a.row:hover+.row::before{opacity:0}
 .row.plain{grid-template-columns:44px minmax(0,1fr) auto}
 .row.words{grid-template-columns:minmax(0,1fr) auto;align-items:start}
-.lead{min-width:22px;color:var(--soft);font-variant-numeric:tabular-nums;text-align:right}
+.lead{min-width:16px;color:var(--soft);font-variant-numeric:tabular-nums}
 .row strong{display:block;font-weight:600}
 .line{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lines{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .value{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
 .value span{display:block;font-weight:400}
 .logo{width:44px;height:44px;border-radius:12px;object-fit:cover;background:var(--wash);display:grid;place-items:center;font-weight:600;font-size:17px;color:var(--soft);overflow:hidden}
 .logo.big{width:56px;height:56px;border-radius:14px;font-size:21px}
 .top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
-.figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:14px 18px;margin-top:18px}
+.figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(66px,1fr));gap:14px 16px;margin-top:18px}
 .figures dt{color:var(--soft);font-size:13px}
 .figures dd{font-size:22px;font-weight:600;line-height:1.25;letter-spacing:-.015em}
 .figures dd small{display:block;font-size:13px;font-weight:400;letter-spacing:0;color:var(--soft);line-height:1.4;margin-top:2px}
@@ -73,5 +74,5 @@ blockquote{margin-top:10px;padding-left:14px;border-left:2px solid var(--line)}
 .wait i{display:block;height:14px;border-radius:7px;background:var(--wash);margin-top:12px;animation:wait 1.4s ease-in-out infinite alternate}
 .wait i:nth-child(1){width:44%;margin-top:4px}.wait i:nth-child(3){width:86%}.wait i:nth-child(4){width:68%}
 @keyframes wait{to{opacity:.45}}
-@media(max-width:380px){body{padding:14px}.go{width:100%}.row{gap:0 10px}}
+@media(max-width:380px){body{padding:14px}.go{width:100%}.row{gap:0 10px}.figures dd{font-size:20px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}

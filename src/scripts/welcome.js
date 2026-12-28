@@ -5,7 +5,7 @@ import { burst } from './burst.js';
 import { makerReady, makerStep } from './maker-step.js';
 
 const get = name => document.querySelector(`[${name}]`);
-const { path, submit, community } = returnPath(new URLSearchParams(location.search).get('next'));
+const { path, submit, community, connect } = returnPath(new URLSearchParams(location.search).get('next'));
 const next = path === '/welcome' ? '' : path;
 const access = get('data-welcome-access');
 const stage = get('data-welcome');
@@ -27,8 +27,8 @@ function finished(profile) {
   if (next && !next.startsWith('/dashboard')) {
     const go = get('data-done-next');
     go.href = next;
-    go.textContent = submit || next === '/launch' ? 'Continue to your launch' : 'Continue where you left off';
-    get('data-done-text').textContent = submit || next === '/launch' ? 'Your profile is live. Your launch is waiting where you left it.' : community ? 'Your profile is live. Now join the conversation.' : 'Your profile is live.';
+    go.textContent = submit || next === '/launch' ? 'Continue to your launch' : connect ? 'Finish connecting your AI app' : 'Continue where you left off';
+    get('data-done-text').textContent = submit || next === '/launch' ? 'Your profile is live. Your launch is waiting where you left it.' : community ? 'Your profile is live. Now join the conversation.' : connect ? 'Your profile is live. One click left to connect your AI app.' : 'Your profile is live.';
   }
   done.hidden = false;
   stage.classList.add('is-done');

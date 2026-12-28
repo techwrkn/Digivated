@@ -36,11 +36,11 @@ const visible = item => item.status !== 'paused' || (item.extra_project && !item
 const STATUS = { active: 'live', queued: 'in_queue', paused: 'waiting_for_payment' };
 
 function nextStep(item, now) {
-  if (item.status === 'paused') return 'It goes live once its $5 is paid. create_checkout prepares the link.';
-  if (item.status === 'queued') return `It goes live on ${day(item.queue_release_date)}. Instant Launch puts it live today for $1.`;
+  if (item.status === 'paused') return 'It goes live once its $5 is paid.';
+  if (item.status === 'queued') return 'Wait for its free place, or put it live today with Instant Launch for $1.';
   const left = item.free_expires_at && !item.is_paid ? Math.ceil((Date.parse(item.free_expires_at) - now) / 86400000) : null;
   if (left !== null && left <= 7) return `Its free listing ends on ${day(item.free_expires_at)}. Instant Launch keeps it up for $1 and adds 10 points.`;
-  if (!item.badge_active) return 'Add the Digivated badge to its website for 30 points. get_badge has the code.';
+  if (!item.badge_active) return 'Add the Digivated badge to its website for 30 points.';
   return 'Share its referral link. Each new visitor it brings adds a point for 30 days.';
 }
 
@@ -91,7 +91,7 @@ async function ownProduct(ctx, wanted, { live = false } = {}) {
     if (!own.length) throw new ApiError(404, 'This account has no products yet.', 'launch_product adds the first one.');
     throw new ApiError(404, text ? 'That is not one of this maker’s products.' : 'This maker has more than one product.', 'Say which one: ' + names + '.');
   }
-  if (live && found.status !== 'active') throw new ApiError(409, `${found.name} is not live yet.`, nextStep(found, ctx.now()));
+  if (live && found.status !== 'active') throw new ApiError(409, `${found.name} is not live yet.${found.status === 'queued' ? ` It goes live on ${day(found.queue_release_date)}.` : ''}`, nextStep(found, ctx.now()));
   return found;
 }
 const address = value => {
@@ -150,7 +150,11 @@ const websiteOf = value => urlField(/^https?:\/\//i.test(clean(value)) ? clean(v
 async function openSite(ctx, url) {
   const { readProjectSite } = await import('../project-site.mjs');
   try { return await (ctx.deps.readSite || readProjectSite)(url); }
-  catch (error) { throw new ApiError(422, 'That website could not be read. ' + (error.message || ''), 'Check the address, or write the listing from what the maker says.'); }
+  catch (error) {
+    // The reader's own sentences are written for people. A network error is not, so it gets one.
+    const why = !error.code ? error.message : error.code === 'ENOTFOUND' ? 'There is nothing at that address.' : 'It did not answer.';
+    throw new ApiError(422, 'That website could not be read. ' + why, 'Check the address, or write the listing from what the maker says.');
+  }
 }
 
 /** What a public page says about itself, ready to draft a listing from. */
@@ -237,7 +241,7 @@ export async function launchProduct(ctx, args) {
     return { status: 'waiting_for_payment', ...done, goes_live_on: saved.status === 'queued' ? day(saved.queue_release_date) : null, checkout: await checkout(ctx, { item: 'instant_launch' }, saved), next_step: 'Give the maker the payment link. It goes live as soon as Stripe confirms the payment.' + finish };
   } catch (error) {
     console.error('AI app launch saved without a payment link', error?.status || '');
-    return { status: 'waiting_for_payment', ...done, goes_live_on: saved.status === 'queued' ? day(saved.queue_release_date) : null, checkout: null, next_step: 'The listing is saved, but the payment page did not open. Ask for the link again with create_checkout.' };
+    return { status: 'waiting_for_payment', ...done, goes_live_on: saved.status === 'queued' ? day(saved.queue_release_date) : null, checkout: null, next_step: 'The listing is saved, but the payment page did not open. Ask for the payment link again.' };
   }
 }
 
@@ -265,7 +269,7 @@ export async function badgeCode(ctx, { product, style = 'rank', theme = 'light' 
   return {
     product: { slug: item.slug, name: item.name }, style, theme, html, jsx: html.replace(/(<img\b[^>]*?)>/, '$1 />').replace(/height="(\d+)"/, 'height={$1}'),
     image_url: style === 'text' ? null : floorBadgeUrl(item.slug, choice), link_url: floorListingUrl(item.slug), points: 30,
-    steps: ['Paste the code unchanged into a visible part of the product’s own website, such as the footer.', 'Keep it in the page’s original HTML, so it works without JavaScript, and publish.', 'Check it with verify_badge, or on the product’s Digivated page. The 30 points appear right away and stay while the badge does.'],
+    steps: ['Paste the code unchanged into a visible part of the product’s own website, such as the footer.', 'Keep it in the page’s original HTML, so it works without JavaScript, and publish.', 'Have it checked here or on the product’s Digivated page. The 30 points appear right away and stay while the badge does.'],
   };
 }
 export async function verifyBadge(ctx, { product, page_url: pageUrl }) {

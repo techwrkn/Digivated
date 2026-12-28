@@ -37,9 +37,14 @@
   }
   async function visit(url) {
     if (!/^https:\/\//.test(url || '')) return;
-    if (!can.openLinks) return void window.open(url, '_blank', 'noopener');
-    const answer = await ask('ui/open-link', { url }).catch(() => ({ isError: true }));
-    if (answer?.isError) note('The chat did not open this address. Copy it instead: ' + url, true);
+    if (can.openLinks) {
+      const answer = await ask('ui/open-link', { url }).catch(() => ({ isError: true }));
+      if (!answer?.isError) return;
+    } else {
+      const tab = window.open(url, '_blank');
+      if (tab) return void (tab.opener = null);
+    }
+    note('The chat did not open this address. Copy it instead: ' + url, true);
   }
 
   /* ---------- Small parts ---------- */
@@ -69,7 +74,7 @@
     return image;
   }
   const row = (item, { lead, value, unit, line = item.tagline }) => h('a', { class: 'row' + (lead === undefined ? ' plain' : ''), href: item.page_url, onclick: event => { event.preventDefault(); visit(item.page_url); } },
-    lead !== undefined && h('span', { class: 'lead' }, lead), logo(item), h('span', { class: 'who' }, h('strong', { class: 'line' }, item.name), h('span', { class: 'line soft small' }, line)),
+    lead !== undefined && h('span', { class: 'lead' }, lead), logo(item), h('span', { class: 'who' }, h('strong', { class: 'line' }, item.name), h('span', { class: 'lines soft small' }, line)),
     value !== undefined && h('span', { class: 'value' }, value, h('span', { class: 'soft small' }, unit)));
   const head = (title, line) => h('header', null, h('h1', null, title), line && h('p', { class: 'soft' }, line));
   const go = (label, url) => h('button', { class: 'go', type: 'button', onclick: () => visit(url) }, label);
@@ -106,7 +111,7 @@
       const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
       if (step) { event.preventDefault(); point(at < 0 ? days.length - 1 : at + step); } else if (event.key === 'Escape') leave();
     });
-    return [plot, h('table', { class: 'hidden' }, h('caption', null, 'Visits for each day'), h('tbody', null, days.map(day => h('tr', null, h('th', { scope: 'row' }, date(day.date)), h('td', null, number(day.visits))))))];
+    return [plot, h('div', { class: 'hidden' }, h('table', null, h('caption', null, 'Visits for each day'), h('tbody', null, days.map(day => h('tr', null, h('th', { scope: 'row' }, date(day.date)), h('td', null, number(day.visits)))))))];
   }
   const compared = (now, before, days) => now === before ? `The same as the ${days} days before` : `${number(Math.abs(now - before))} ${now > before ? 'more' : 'fewer'} than the ${days} days before`;
 
@@ -173,18 +178,24 @@
       ];
     },
     launch(data) {
-      const item = data.product, title = { preview: 'How it will look', in_queue: 'It’s in the queue', live: 'It’s live', waiting_for_payment: 'One step left' }[data.status];
+      const item = data.product, pay = data.checkout;
+      const [title, line] = {
+        preview: ['How it will look', 'Nothing is submitted yet.'],
+        in_queue: ['It’s in the queue', pay ? `Its free place is saved. Pay ${money(pay.price_usd)} to go live today instead.` : 'Its free place is saved.'],
+        live: ['It’s live', pay ? 'Instant Launch keeps it up for good and adds 10 points.' : 'People can find it and upvote it now.'],
+        waiting_for_payment: ['One step left', pay ? 'It goes live as soon as Stripe confirms the payment.' : data.next_step],
+      }[data.status];
       const submit = h('button', { class: 'go', type: 'button', onclick: async () => {
         submit.disabled = true;
         const answer = await ask('ui/message', { role: 'user', content: [{ type: 'text', text: `This looks right. Submit ${item.name} to Digivated.` }] }).catch(() => ({ isError: true }));
         if (answer?.isError) { submit.disabled = false; note('Say “submit it” in the chat to send it.', true); }
       } }, 'Submit it');
       return [
-        head(title, data.status === 'preview' ? 'Nothing is submitted yet.' : data.next_step),
+        head(title, line),
         h('div', { class: 'top', style: 'margin-top:16px' }, logo(item, true), h('div', null, h('strong', null, item.name), h('p', null, item.tagline))),
         item.description && h('p', { class: 'copy short' }, item.description),
-        facts([['Category', CATEGORY[item.category] || item.category], ['Website', (item.website_url || '').replace(/^https?:\/\//, '').replace(/\/$/, '')], ['Goes live', data.goes_live_on && date(data.goes_live_on) + ', just after midnight UTC'], ['Price', data.checkout && money(data.checkout.price_usd) + ' once']]),
-        data.checkout ? [actions(go(`Open payment page`, data.checkout.url)), h('p', { class: 'soft small', style: 'margin-top:10px' }, 'You pay on Stripe. Nothing is charged before that.')]
+        facts([['Category', CATEGORY[item.category] || item.category], ['Website', (item.website_url || '').replace(/^https?:\/\//, '').replace(/\/$/, '')], ['Goes live', data.goes_live_on && date(data.goes_live_on) + ', just after midnight UTC'], ['Price', pay && money(pay.price_usd) + ' once']]),
+        pay ? [actions(go('Open payment page', pay.url)), h('p', { class: 'soft small', style: 'margin-top:10px' }, 'You pay on Stripe. Nothing is charged before that.')]
           : data.status === 'preview' ? can.message ? actions(submit) : h('p', { class: 'soft', style: 'margin-top:14px' }, 'Say “submit it” in the chat when you’re happy with it.')
             : actions(quiet(data.status === 'live' ? 'See it on Digivated' : 'Open your dashboard', data.status === 'live' ? data.page_url : 'https://digivated.com/dashboard')),
       ];
@@ -210,7 +221,8 @@
   }
   function show(result) {
     const said = result.content?.find(part => part.type === 'text')?.text || '';
-    if (result.isError) return note(said || 'That did not work. Try again in a minute.');
+    // The rest of an error's text is advice for the assistant.
+    if (result.isError) return note(result._meta?.['digivated/error']?.message || said || 'That did not work. Try again in a minute.');
     let data = result.structuredContent;
     if (!data) { try { data = JSON.parse(said); } catch { return note(said); } }
     try { app.replaceChildren(...DRAW[view](data).flat(3).filter(Boolean)); } catch { note('This answer could not be drawn here. It is in the chat above.'); }

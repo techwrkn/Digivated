@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { testRedis } from './helpers/redis.mjs';
 import { deleteAccount, eraseMedia } from '../server/account-deletion.mjs';
 import { accountIndex, makeProjectAccountHandler } from '../server/project-account.mjs';
+import { checkToken, createKey, RESOURCES } from '../server/mcp/oauth.mjs';
 
 const live = !!process.env.DIGIVATED_TEST_REDIS_PORT;
 const secret = 'test-only';
@@ -105,9 +106,12 @@ test('deleting an account clears its data, removes launches and authored content
   await redis(['SET','digivated:notifications:item:legacy-index',JSON.stringify({id:'legacy-index',actorId:A,recipientId:A})]);
   await redis(['SET','digivated:notifications:item:unreadable','legacy']);
   await redis(['SADD','digivated:thread:voters:t-b',A,B]);
+  const [mineKey, otherKey] = [await createKey(redis, A, { name: 'My script' }), await createKey(redis, B, { name: 'Their script' })];
   const deleted = [];
   const result = await deleteAccount({ redis, account, secret, deleteUser: async id => { deleted.push(id); return {}; } });
   assert.deepEqual(result, { removedLaunches: 3, removedDiscussions: 2 });
+  assert.equal(await checkToken(redis, mineKey.key, RESOURCES.mcp), null, 'keys and connected AI apps stop working');
+  assert.equal((await checkToken(redis, otherKey.key, RESOURCES.mcp)).user.id, B, 'other people’s keys keep working');
   assert.deepEqual(deleted, [A], 'the sign-in is removed last, once');
 
   const read = async id => JSON.parse(await redis(['GET', `digivated:submission:${id}`]));

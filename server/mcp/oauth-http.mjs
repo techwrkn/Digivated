@@ -2,7 +2,7 @@
 import { SCOPES } from '../../src/data/ai-apps.mjs';
 import { account, endpoint, inputBody, V2Error } from '../v2-store.mjs';
 import { ApiError, asApiError, makeContext, SITE } from './data.mjs';
-import { ALL_SCOPES, answerAsk, connections, createKey, endConnection, exchange, readAsk, registerClient, resourceMetadata, RESOURCES, revokeGrant, serverMetadata, SignInError, startSignIn } from './oauth.mjs';
+import { ALL_SCOPES, answerAsk, connections, createKey, endConnection, exchange, placeOf, readAsk, registerClient, resourceMetadata, RESOURCES, revokeGrant, serverMetadata, SignInError, startSignIn } from './oauth.mjs';
 import { bodyOf, caller, limiter, openToAll, send, showRoom } from './wire.mjs';
 
 const HOUR = 'public, max-age=3600';
@@ -57,7 +57,7 @@ export function makeOauthHandler(deps = {}) {
   };
 }
 
-const shown = ids => ALL_SCOPES.filter(id => ids.includes(id)).map(id => ({ id, ...SCOPES[id], required: id === 'account:read' }));
+const shown = ids => ALL_SCOPES.filter(id => ids.includes(id)).map(id => ({ id, label: SCOPES[id].label, detail: SCOPES[id].detail, required: id === 'account:read' }));
 /** The maker's side, used by the approval page and the dashboard with the site's own sign-in. */
 export function makeAiAppsHandler(deps = {}) {
   const who = deps.signedIn || account;
@@ -69,8 +69,7 @@ export function makeAiAppsHandler(deps = {}) {
         if (!id) return { connections: await connections(redis, (await who(req)).id), scopes: shown(ALL_SCOPES) };
         const ask = await readAsk(redis, id);
         if (!ask) throw new V2Error(410, 'This request has expired. Start again from your AI app.');
-        const back = new URL(ask.redirect);
-        return { app: ask.client.name, host: ask.client.host, local: ask.client.local, returns_to: /^https?:$/.test(back.protocol) ? back.hostname : back.protocol.slice(0, -1), scopes: shown(ask.scopes), for: ask.resource === RESOURCES.api ? 'api' : 'mcp' };
+        return { app: ask.client.name, host: ask.client.host, local: ask.client.local, returns_to: placeOf(ask.redirect), scopes: shown(ask.scopes), for: ask.resource === RESOURCES.api ? 'api' : 'mcp' };
       }
       const body = await inputBody(req, 8000), user = await who(req);
       if (body.action === 'answer') return { redirect: await answerAsk(redis, String(body.request || ''), user.id, { allow: body.allow === true, scopes: Array.isArray(body.scopes) ? body.scopes : [] }) };

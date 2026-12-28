@@ -227,6 +227,8 @@ export async function eraseMedia(storage, id) {
 
 async function clearPersonalData(redis, account, secret) {
   const id = account.id;
+  // Connected AI apps and personal keys stop working first.
+  await (await import('./mcp/oauth.mjs')).removeConnections(redis, id);
   // Maker profile and photo.
   await redis(['DEL', `digivated:creator:profile:${id}`, `digivated:creator:logo:${id}`, `digivated:creator:role:${id}`, `digivated:creator:connected:${id}`]);
   await redis(['ZREM', 'digivated:creator:public', id]);

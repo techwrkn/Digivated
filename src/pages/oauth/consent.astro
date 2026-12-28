@@ -1,0 +1,42 @@
+---
+// Where an AI app sends someone to say yes (server/mcp/oauth.mjs). A bare page: no menu and no analytics see its address.
+import Rocket from '../../components/Rocket.astro';
+import { AI_MARKS, aiMark } from '../../lib/ai-marks.mjs';
+import '../../styles/pages/consent.css';
+---
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8"/>
+    <script is:inline src="/theme.js?v=1"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+    <title>Connect an AI app | Digivated</title>
+    <meta name="description" content="Choose what an AI app may do with your Digivated account."/>
+    <meta name="robots" content="noindex,nofollow"/>
+    <meta name="referrer" content="no-referrer"/>
+    <link rel="icon" href="/digivated-tab.svg?v=4" type="image/svg+xml" sizes="any"/>
+  </head>
+  <body class="wall-body consent-page">
+    <main class="consent is-waiting" data-consent aria-live="polite">
+      <div class="consent-pair" aria-hidden="true">
+        <span class="consent-d"><Rocket/></span>
+        <span class="consent-line"></span>
+        <span class="consent-app" data-consent-mark>{AI_MARKS.map(name => <span data-mark={name} hidden><Fragment set:html={aiMark(name, 38)}/></span>)}<b data-consent-letter hidden></b></span>
+      </div>
+      <h1 data-consent-title tabindex="-1">One moment</h1>
+      <p class="consent-lead" data-consent-lead>Checking who is asking.</p>
+      <form data-consent-form hidden>
+        <p class="consent-who">Signed in as <strong data-consent-account></strong> <button type="button" class="consent-link" data-consent-switch>Use another account</button></p>
+        <fieldset><legend>What it may do</legend><div data-consent-scopes></div></fieldset>
+        <p class="consent-local" data-consent-local hidden>This app runs on your computer. Only allow it if you just started connecting it yourself.</p>
+        <div class="consent-actions"><button type="submit" class="wall-btn wall-primary" data-consent-allow>Allow</button><button type="button" class="consent-link" data-consent-deny>Cancel</button></div>
+        <p class="consent-error" data-consent-error role="alert"></p>
+        <p class="consent-foot">It can never pay for anything, vote or see your email address. You can disconnect it any time in your dashboard’s settings.</p>
+      </form>
+      <div class="consent-actions" data-consent-after hidden><a class="wall-btn wall-primary" data-consent-back href="/">Go back to the app</a><a class="consent-link" href="/dashboard?tab=settings">Open your dashboard</a></div>
+      <div class="consent-actions" data-consent-help hidden><a class="wall-btn wall-primary" href="/developers/mcp">See how to connect</a><a class="consent-link" href="/">Open Digivated</a></div>
+      <noscript><p>Turn on JavaScript to connect an app.</p></noscript>
+    </main>
+    <script>import '../../scripts/ai-consent.js';</script>
+  </body>
+</html>

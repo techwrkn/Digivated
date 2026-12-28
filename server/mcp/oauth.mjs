@@ -56,6 +56,11 @@ export function safeRedirect(value) {
   if (url.protocol === 'http:') return LOOPBACK.has(url.hostname) ? url : null;
   return /^[a-z][a-z0-9+.-]{2,60}:$/.test(url.protocol) ? url : null;
 }
+/** The place an answer goes to, in words: a website, this computer, or the name of the app's own link. */
+export function placeOf(redirect) {
+  const url = new URL(redirect);
+  return url.protocol === 'https:' ? url.hostname : url.protocol === 'http:' ? 'localhost' : url.protocol.slice(0, -1);
+}
 /** Exact match, except that an app on this computer may pick any free port. */
 export function redirectMatches(registered, wanted) {
   const target = safeRedirect(wanted);
@@ -141,7 +146,7 @@ export async function startSignIn(redis, params, { read, now = Date.now() } = {}
     if (!resource) return back('invalid_target', `Use resource=${RESOURCES.mcp}.`);
     const asked = once(params, 'scope').split(/\s+/).filter(scope => Object.hasOwn(SCOPES, scope));
     const id = random(24), scopes = ALL_SCOPES.filter(scope => !asked.length || asked.includes(scope) || scope === 'account:read');
-    await redis(['SET', prefix + 'ask:' + id, JSON.stringify({ client: { id: client.id, name: client.name, host: client.host, local: client.redirects.every(value => value.startsWith('http:')) }, redirect, state, challenge, resource, scopes, at: now }), 'EX', 900]);
+    await redis(['SET', prefix + 'ask:' + id, JSON.stringify({ client: { id: client.id, name: client.name, host: client.host, local: client.redirects.every(value => value.startsWith('http:')) }, redirect, state, challenge, resource, scopes, at: now }), 'EX', HOUR]); // An hour, so there is time to make an account on the way.
     return { ask: id };
   } catch (error) {
     if (error instanceof SignInError) return back(error.error, error.message);
@@ -198,7 +203,7 @@ export async function exchange(redis, form, { now = Date.now(), account = accoun
     if (form.redirect_uri !== undefined && form.redirect_uri !== code.redirect) throw new SignInError('invalid_grant', 'redirect_uri does not match the sign-in.');
     if (typeof form.code_verifier !== 'string' || !/^[A-Za-z0-9._~-]{43,128}$/.test(form.code_verifier) || challengeOf(form.code_verifier) !== code.challenge) throw new SignInError('invalid_grant', 'code_verifier does not match the sign-in.');
     if (form.resource && resourceFor(form.resource) !== code.resource) throw new SignInError('invalid_target', 'resource does not match the sign-in.');
-    const grant = { id: randomBytes(9).toString('hex'), kind: 'app', user: code.user, client: code.client.id, name: code.client.name, host: code.client.host || new URL(code.redirect).hostname, resource: code.resource, scopes: code.scopes, at: now };
+    const grant = { id: randomBytes(9).toString('hex'), kind: 'app', user: code.user, client: code.client.id, name: code.client.name, host: code.client.host || placeOf(code.redirect), resource: code.resource, scopes: code.scopes, at: now };
     const tokens = await issue(redis, grant, now);
     await redis(['SET', prefix + 'spent:' + key, grant.id, 'EX', 600]);
     return tokens;
