@@ -229,3 +229,15 @@ The owner asked for a real list of every product at `/products`, liking how laun
 - **A card:** logo, name, one line, upvotes at the right with the arrow over the number, then category, date and "Visit site". The whole card opens the product's page. The fact beside the category is the one the list is ordered by.
 - **In search:** each page of the list has its own address, orders share one, and searches are kept out. The questions under the list are the ones in the structured data (`productAnswers`).
 - **Old addresses:** `/directory`, `/discover`, `/projects` and `/categories` forward here.
+
+### The owner's workspace — December 28, 2026
+
+The owner disliked the old dashboard and asked for one built from scratch: more control, close to an operating system, and very easy to use. This replaces every earlier note about `/admin`.
+
+- **One place, nine apps:** Home, Launches, People, Money, Talk, News, Numbers, Library and Settings share one page (`src/pages/admin.astro`), one style sheet (`src/styles/admin/os.css`) and the modules in `src/scripts/os/`. The public site loads none of it.
+- **The shape:** a dock of two-tone icons, a bar with search, and one white sheet. On a phone the dock becomes a bar at the bottom and a window becomes a full page with a way back.
+- **Things open in windows:** a product, an account, a story or an article. Windows keep their place, stack, and can be put away. Never send the owner to another page to change something they are looking at.
+- **One list of commands:** what can be done to a product is written once, in `listings.js`. Rows, menus, windows, the bar for several at once and the search box all read it. Add a control there, not in a view.
+- **Quiet until needed:** actions are underlined words, the one main action on a sheet is the solid blue button, tabs are words with the sliding blue line, and red is only for what takes something away. No dots between facts, no fully round buttons.
+- **Say what happened:** each change answers in one plain sentence with Undo where there is a way back. Anything that can't be undone asks first and says so.
+- **Charts:** one series each, in the accent colour, with a line above that reads any day in words and a table behind "See the numbers".

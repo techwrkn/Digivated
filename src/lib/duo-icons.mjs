@@ -23,6 +23,7 @@ const names = {
   launches: 'rocket-2',
   today: 'calendar-mark',
   history: 'clock-circle',
+  settings: 'settings',
 };
 
 export const duoIcons = Object.fromEntries(Object.entries(names).map(([name, icon]) =>

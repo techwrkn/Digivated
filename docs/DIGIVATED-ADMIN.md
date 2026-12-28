@@ -1,9 +1,30 @@
 # Owner dashboard
 
-Open `/admin` on the Digivated site. This is a private, single-owner dashboard for submissions, articles, and additional products. It does not create community accounts or reuse buyer licenses, payment cookies, or payment environment variables.
+Open `/admin` on the Digivated site, signed in to your own account, and enter the owner password. It is a private workspace for one owner. It does not create accounts or reuse buyer licenses, payment cookies, or payment environment variables.
 
-Use **The Wall** to monitor current Supabase listings and filter by live, queued, paused, or removed. The view shows paid and badge status, queue or launch dates, and current point totals without modifying them. **Overview** and **Legacy submissions** still use the original launch records; changes there do not edit Wall listings.
+## Finding your way
 
+Nine apps sit in the dock (on a phone: the bar at the bottom, with the rest under **More**). A small number beside an app is how many things are waiting there.
+
+| App | What you do there |
+| --- | --- |
+| Home | See what needs you today, the last week in four numbers, the next launches, and your own notes |
+| Launches | Every product: launch now, move to another day, pause, bring back, add 30 days, give a permanent launch, remove |
+| People | Every account: give points or take back your own gifts, make a founding maker, block or unblock sign-in |
+| Money | Payments, unfinished checkouts and the ten sponsor slots: place, edit, extend or take down |
+| Talk | Approve or hide comments, pin or hide threads, hide or show reviews |
+| News | Check sources now, pause the checks, correct a story, or take it down |
+| Numbers | The site's own records for 30 days, then visitors, sources, pages and campaigns from Google Analytics |
+| Library | Articles, shop products, and launches from before the board |
+| Settings | Theme, the app you start in, the change log, housekeeping and shortcuts |
+
+- **Search or do anything** (`⌘K` or `Ctrl K`) finds a product, a person or an app. It also takes orders: type `pause` or `move` and a product's name.
+- **Several at once:** tick products in Launches and use the bar that appears. Hold Shift to tick a run of them. Drag a queued product, or everything ticked, to another day.
+- **Windows:** a product or account opens in a window you can move, resize, put away in the dock or make full size. Several can be open together. You are asked before unsaved words are lost.
+- **Undo:** pausing, removing, moving and taking points off can be undone from the message that follows. Points are never deleted, only switched off, and can be put back from the product's **Points** tab.
+- **History:** each product and account keeps its own list of changes. **Settings, Change log** shows them all.
+
+The controls need the database functions in `supabase/migrations/*_owner_workspace.sql`. Without them the page says so and changes nothing.
 
 ## One-time setup
 
@@ -34,20 +55,19 @@ Use a separate database and credentials for preview. Set both origin variables t
 
 After setup, submit a real test project through `/submit-project`, sign into `/admin`, and check its arrival. Approve, inspect the public directory, then archive your test. No live Redis connection or admin credentials were provisioned as part of source implementation.
 
-## Review submissions
+## Launches from before the board
 
-1. Choose **Submissions**, then **Review project**.
-2. Inspect the submitted URL, image, email, private notes, and permission confirmation.
-3. Edit the public name, creator, description, category, and verified creator-profile URL if needed. Email and notes remain private.
-4. Choose **Approve & publish**, **Reject**, or **Archive**. Approval publishes immediately to Discover on the next page load. Archiving/rejection removes the project and its image from public API access immediately. Pending items never appear publicly.
-5. After approval, choose **Make Featured Build** to replace the current homepage feature. Only one project can have this status. The old feature remains approved.
-6. Check **Digivated Pick** and save to include an approved project in Picks.
+These live in **Library, Older launches**, with their private notes, badge state and follow-up note. Filter by state, by the ones you want to follow up, or by badge.
 
-Use search and status filters for the loaded records; **Load more** retrieves another 25 records. **Refresh** reloads the latest list. Edits include revision checks, so an old tab cannot silently overwrite newer changes. If a conflict occurs, close/reopen the item and reapply your changes. Save messages explicitly say whether the item is public. No export command or redeployment is needed for normal moderation.
+1. Open a launch and check its address, image and the maker's private notes. Notes and email are never public.
+2. Edit the public details if needed, then **Approve and show**, **Turn down** or **Archive**. Changes show on the next page load.
+3. **Feature it** replaces the current featured launch. The old one stays up.
+
+Edits carry a revision, so an old tab can't overwrite newer changes. If something changed elsewhere, close and reopen it.
 
 ## Write articles
 
-Choose **Articles → New article**. Set a unique lowercase URL slug, title, description, category, publication date, reading time, and article text. Optional cover images accept JPG/PNG/WebP up to 500 KB. Add related articles by their comma-separated slugs.
+Choose **Library, Articles, New article**. Set a unique lowercase URL slug, title, description, category, publication date, reading time, and article text. Optional cover images accept JPG/PNG/WebP up to 500 KB. Add related articles by their comma-separated slugs.
 
 Use blank lines for paragraphs and `## ` at the start of a block for section headings. This is a plain-text editor; arbitrary HTML and scripts are not rendered. Save as **draft** to keep it private. Choose **Publish** when ready. Set **archived** to remove it from public access. The slug remains fixed after the first save.
 
@@ -55,7 +75,7 @@ Published articles appear in Resources and the homepage's latest-resources secti
 
 ## Manage products
 
-Choose **Products → New product**. Enter its unique identifier, name, description, optional label/image, and full HTTPS/HTTP URL to its existing product page. Publish to add it to Products, or save a draft. Archive to remove the additional product from the public list.
+Choose **Library, Shop products, New product**. Enter its unique identifier, name, description, optional label/image, and full HTTPS/HTTP URL to its existing product page. Publish to add it to Products, or save a draft. Archive to remove the additional product from the public list.
 
 **The existing UI/UX Prompt Packet is locked.** It remains the static first product and uses its exact preserved product page and Gumroad destination. The API rejects edits using its reserved identifier and prevents additional entries from targeting its protected URLs. The dashboard never creates checkout sessions, sets prices, changes payment IDs, or modifies product/provider settings. Other products must already have their own working destination.
 
@@ -80,4 +100,4 @@ Choose **Products → New product**. Enter its unique identifier, name, descript
 - The existing moderation CLI now uses the same atomic publishing operation. Its `export` remains an optional snapshot tool, not a required publishing step.
 - Setup requires the new storage and admin variables. Local integration tests do not establish that production Upstash credentials or Vercel routing are configured correctly.
 
-For reproducible integration tests, start an isolated local Redis on a nonproduction port and set `DIGIVATED_TEST_REDIS_PORT`. Tests use only loopback connections and dedicated Redis databases 13 and 14, which they clear. `node --test tests/admin.test.mjs` exercises real Lua operations; `npx playwright test tests/browser/admin.spec.ts` tests the browser-to-handler-to-Redis lifecycle. The dedicated GitHub workflow provides its own disposable Redis service.
+For reproducible integration tests, start an isolated local Redis on a nonproduction port and set `DIGIVATED_TEST_REDIS_PORT`. Tests use only loopback connections and dedicated Redis databases 13 and 14, which they clear. `node --test tests/admin.test.mjs` exercises real Lua operations; `npx playwright test tests/browser/admin-workspace.spec.ts tests/browser/admin-wall.spec.ts` drives the page against the real handler, SQL and Redis. The dedicated GitHub workflow provides its own disposable Redis service.

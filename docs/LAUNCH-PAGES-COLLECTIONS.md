@@ -39,7 +39,7 @@ Use Node 24, `npm ci`, `ASTRO_TELEMETRY_DISABLED=1 npm run build`, `npm run chec
 Start a dedicated local Redis, bound to loopback, e.g. `docker run --rm -p 127.0.0.1:16379:6379 redis:7-alpine`. Tests use and clear databases 10–14 on this explicitly selected loopback fixture; never point them at real data.
 
 - `DIGIVATED_TEST_REDIS_PORT=16379 npm test`
-- `DIGIVATED_TEST_REDIS_PORT=16379 npx playwright test tests/browser/admin.spec.ts tests/browser/home-refresh.spec.ts tests/browser/launch-collections.spec.ts --workers=1`
+- `DIGIVATED_TEST_REDIS_PORT=16379 npx playwright test tests/browser/home-refresh.spec.ts tests/browser/launch-collections.spec.ts --workers=1`
 - For a system Chromium, additionally set `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium`.
 
 The Playwright configuration starts the local fixture harness on 4322 when Redis is configured. It uses actual HTTP handlers and Redis, dummy submissions, and a test-only owner password. The harness refuses to run on Vercel and is not imported by deployed functions. No fixture credentials or test records are enabled in the hosted application.

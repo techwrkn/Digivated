@@ -4,7 +4,8 @@ import { verifyContribution } from './reputation-verification.mjs';
 import { moderateThread, listThreadsForAdmin } from './threads.mjs';
 import {listNewsRecords,getNewsRecord,saveNewsRecord,newsStatus,setNewsPaused} from './news-store.mjs';
 import { v2db } from './v2-store.mjs';
-import { launchDesk, manageLaunch, adminWall, adminQueuedListing, saveAdminQueuedListing } from './admin-wall.mjs';
+import { adminWall, adminQueuedListing, reviewListing, saveAdminQueuedListing } from './admin-wall.mjs';
+import { changeFounder, changeListings, changePoints, changeReview, changeSponsor, changeWallet, deskLog, deskPeople, deskPulse, deskRoster, listingRecord, personRecord, readNote, saveNote } from './admin-desk.mjs';
 import {adminOverview} from './admin-overview.mjs';
 import {adminAnalytics, analyticsPeriods} from './admin-analytics.mjs';
 import { ownerCarouselList, ownerCarouselPreview } from './owner-carousels.mjs';
@@ -19,6 +20,16 @@ import { notifyProjectApproval } from './notifications.mjs';
 import { sendBadgeEmail, sendProjectUpdate } from './account-mail.mjs';
 import { checkPendingBadges, checkOwnerProjectBadge, remindOwnerProjectBadge, holdLegacyProjectForBadge, restoreLegacyBadgeHold } from './launch-queue.mjs';
 const LIMIT = `local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('EXPIRE',KEYS[1],900) end; return n`;
+// What is waiting in the older store. Either half can be missing without hiding the rest of the workspace.
+async function deskQueues(redis, env) {
+  const [comments, news] = await Promise.allSettled([listPendingComments(redis, 0), newsStatus(redis)]);
+  const waiting = comments.status === 'fulfilled' ? comments.value.items.filter(item => item.status === 'pending') : null;
+  return {
+    comments: waiting && waiting.slice(0, 5),
+    commentsWaiting: waiting && waiting.length,
+    news: news.status === 'fulfilled' ? { paused: Boolean(news.value.paused), enabled: env.NEWS_AUTO_PUBLISH_ENABLED === 'true', review: Number(await redis(['ZCARD', 'digivated:news:index:review']).catch(() => 0)) || 0 } : null,
+  };
+}
 export function makeAdminHandler(deps = {}) {
   return async (req, res) => {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -55,7 +66,12 @@ export function makeAdminHandler(deps = {}) {
         }
         const session = await requireSession(req, redis, cfg);
         if (req.headers['x-admin-csrf'] !== session.csrf) throw new AdminError(403, 'Refresh the dashboard before saving.');
-        if (['desk-change','desk-review'].includes(body.action)) return send(200,await manageLaunch(env,body));
+        const desk = { env, db: deps.wallDb, redis };
+        const change = { 'listing-change': changeListings, 'points-change': changePoints, 'wallet-change': changeWallet,
+          'founder-change': changeFounder, 'review-change': changeReview, 'sponsor-change': changeSponsor };
+        if (Object.hasOwn(change, body.action)) return send(200, await change[body.action](desk, body));
+        if (body.action === 'note-save') return send(200, await saveNote(redis, body));
+        if (body.action === 'desk-review') return send(200,await reviewListing(env,body,deps.wallDb));
         if (body.action === 'wall-queue-save') return send(200, await saveAdminQueuedListing({ env, db: deps.wallDb, body }));
         if(body.action==='news-save')return send(200,{ok:true,record:await saveNewsRecord(redis,body.record)});
         if(body.action==='news-pause')return send(200,await setNewsPaused(redis,body.paused));
@@ -136,7 +152,14 @@ export function makeAdminHandler(deps = {}) {
         }
         throw new AdminError(503,'Launch data too large.');
       }
-      if (action === 'desk') return send(200,await launchDesk(env));
+      const desk = { env, db: deps.wallDb, redis };
+      if (action === 'desk') return send(200, await deskRoster(desk));
+      if (action === 'people') return send(200, await deskPeople(desk));
+      if (action === 'pulse') return send(200, { ...await deskPulse(desk), ...await deskQueues(redis, env) });
+      if (action === 'log') return send(200, await deskLog(desk));
+      if (action === 'note') return send(200, await readNote(redis));
+      if (action === 'listing') return send(200, await listingRecord(desk, url.searchParams.get('id')));
+      if (action === 'person') return send(200, await personRecord(desk, url.searchParams.get('id')));
       if (action === 'wall-listings') return send(200, await adminWall({ env, params: url.searchParams, db: deps.wallDb }));
       if (action === 'overview') return send(200, await adminOverview(redis));
       if (action === 'analytics') {

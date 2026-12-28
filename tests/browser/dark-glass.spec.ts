@@ -33,18 +33,3 @@ test('toolkit builder keeps its working prompt and draft in the dark theme',asyn
   await page.reload();
   await expect(page.locator('[name="app"]')).toHaveValue('Orbit');
 });
-test('owner review editor remains usable with glass fields and actions',async({page})=>{
-  const record={id:'theme-fixture',name:'Orbit',creator:'Builder',status:'pending',category:'Apps',url:'https://example.invalid',description:'An independent project.',revision:1};
-  await page.route('**/api/admin**',r=>{
-    const action=new URL(r.request().url()).searchParams.get('action');
-    return r.fulfill({json:action==='list'?{items:[record],next:null}:action==='detail'?{record}:{csrf:'fixture'}});
-  });
-  await page.goto(base+'/admin');
-  await page.getByRole('button',{name:'Review & approve',exact:true}).click();
-  await expect(page.locator('#owner-editor')).toBeVisible();
-  await expect(page.locator('#edit-name')).toHaveValue('Orbit');
-  await expect(page.locator('.owner-review-summary')).not.toHaveCSS('background-color','rgb(250, 250, 249)');
-  await expect(page.getByRole('button',{name:'Approve & publish',exact:true})).toBeVisible();
-  await page.getByRole('button',{name:'Close',exact:true}).click();
-  await expect(page.locator('#owner-editor')).not.toBeVisible();
-});
