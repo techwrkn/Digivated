@@ -11,6 +11,11 @@ const template='<html><head><title>LAUNCH_TITLE</title><meta name="description" 
 const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aFJkAAAAASUVORK5CYII=';
 const record=id=>({id,name:'Same name',creator:'Creator',email:'SECRET_EMAIL_'+id,notes:'SECRET_NOTES',description:'An independent project to help creators build.',url:'https://example.com',category:'Apps',status:'pending',consent:true,date:new Date().toISOString(),image:png});
 const page={bio:'An approved bio.',alt:'Project dashboard',ctaLabel:'Try the app',ctaUrl:'https://example.com/app',consent:true,gallery:[{image:png,alt:'Settings screen'}]};
+test('a published project shares its own card, whatever version the template names', async () => {
+ const item={id:'project-one',slug:'same-name-project-one',name:'Same name',description:'A useful project.',creator:'Creator',category:'Apps',sponsored:false,bio:'',ctaLabel:'Visit project',ctaUrl:'https://example.com',socialUrl:'',image:'',gallery:[]};
+ const shared=template.replace('</head>','<meta property="og:image" content="https://digivated.com/share/launch.png?v=20261228"/></head>');
+ assert.match(await renderLaunch(item,{template:shared}),/og:image" content="https:\/\/digivated\.com\/projects\/same-name-project-one\?card=launch/);
+});
 test('published project pages lead to feedback and further discovery', async () => {
  const item={id:'project-one',slug:'same-name-project-one',name:'Same name',description:'A useful project.',creator:'Creator',category:'Apps',sponsored:false,bio:'',ctaLabel:'Visit project',ctaUrl:'https://example.com',socialUrl:'',image:'',gallery:[]};
  const html=await renderLaunch(item,{template});

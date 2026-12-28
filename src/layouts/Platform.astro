@@ -6,6 +6,7 @@ import CookieConsent from '../components/CookieConsent.astro';
 import { socialProfiles } from '../data/site-navigation.mjs';
 import { sectionNames, siteSchema } from '../lib/site-schema.mjs';
 import { HOME_TITLE_SUFFIX, SOCIAL_IMAGE, SOCIAL_IMAGE_ALT, pageTitle as formatPageTitle } from '../lib/page-title.mjs';
+import { BRAND_VERSION } from '../data/brand-assets.mjs';
 const { title = HOME_TITLE_SUFFIX, description = 'Launch indie apps, AI tools and side projects free in the daily queue, or go live today for $1 and climb The Floor leaderboard.', canonicalPath, noindex = false, showBreadcrumb = true, faq = [], schema = [], rail, width = 'content' } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 // Every page shares The Floor's header, footer and theme. Account pages get roomier spacing.
@@ -21,8 +22,8 @@ const socialTitle = pageTitle;
 // Every page except the homepage uses a light share card: its own for threads, projects, news and creators, otherwise the default (public/share/, built by scripts/build-brand.mjs).
 const shareCards: Record<string,string> = { '/community':'community', '/threads':'threads', '/threads/thread':'thread', '/projects':'projects', '/news':'news', '/news/story':'news', '/creator':'creator', '/launch-template':'launch' };
 const shareCard = path === '/' ? '' : (shareCards[path] || 'default');
-const usesBrandedSocialCard = path === '/' || path === '/launch';
-const socialImage = usesBrandedSocialCard ? SOCIAL_IMAGE : `https://digivated.com/share/${shareCard}.png?v=20261227`;
+const usesBrandedSocialCard = ['/', '/launch', '/brand'].includes(path);
+const socialImage = usesBrandedSocialCard ? SOCIAL_IMAGE : `https://digivated.com/share/${shareCard}.png?v=${BRAND_VERSION}`;
 const socialImageAlt = path === '/community' ? 'Digivated Community. Meet the people behind the products.' : SOCIAL_IMAGE_ALT;
 const structuredData = siteSchema({
   path, title: pageTitle, description, canonicalUrl, pageType, breadcrumb, faq,

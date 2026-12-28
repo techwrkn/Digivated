@@ -1,4 +1,5 @@
 import { contactEmail } from '../src/lib/contact.mjs';
+import { brandAssets } from '../src/data/brand-assets.mjs';
 import { WALL, badgeAssistantPrompt, faq, launchAssistantBadgeSteps, launchAssistantPrompt, launchAssistantSteps, launchSteps } from '../src/data/public-answers.mjs';
 import { llmsPagePaths } from '../src/data/public-pages.mjs';
 
@@ -51,7 +52,7 @@ const pages = [
   ['/faq', 'FAQ', 'Direct answers about free listings, points, pricing, the Daily Archive, badges and links to a product site.'],
   ['/invstr', 'For investors', 'A page that embeds the Invstr market dashboard.'],
   ['/privacy', 'Privacy', 'What Digivated collects, who handles it, and how to delete an account.'],
-  ['/brand', 'Digivated logo and brand assets', 'Official blue Digivated logo, wordmark and social card for the indie product launch leaderboard. The old black D mark is retired. Logo file: https://digivated.com/digivated-indie-product-launch-leaderboard-logo.png'],
+  ['/brand', 'Digivated logo and brand assets', `Official Digivated logo, wordmark and social card, brand colors, ready descriptions and how to use them. The old black D mark is retired. ${Object.values(brandAssets).map(({ name, files }) => `${name}: ${link(files[0][1])}`).join(' ')}`],
   ['/terms', 'Terms', 'Listing rules, payments, and the fact that makers run their own products.'],
 ];
 

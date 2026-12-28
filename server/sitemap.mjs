@@ -1,4 +1,5 @@
 import { indexablePublicPagePaths } from '../src/data/public-pages.mjs';
+import { brandAssets } from '../src/data/brand-assets.mjs';
 import { resourceGroups } from '../src/data/link-resources.mjs';
 import { isPublicProfile } from './profile-visibility.mjs';
 import { resourceArticlesVisible } from '../src/data/resource-publication.mjs';
@@ -139,14 +140,11 @@ export function buildSitemapEntries({
   return [...pages].map(([loc, lastmod]) => ({ loc, lastmod }));
 }
 
+const brandImage = ({ src, alt }) => [src, alt];
 const brandImages = {
-  '/': [['/digivated-indie-product-launch-leaderboard-logo.png', 'Digivated indie product launch leaderboard logo']],
-  '/about': [['/digivated-indie-product-launch-leaderboard-logo.png', 'Digivated indie product launch leaderboard logo']],
-  '/brand': [
-    ['/digivated-indie-product-launch-leaderboard-logo.png', 'Digivated indie product launch leaderboard logo'],
-    ['/digivated-indie-product-launch-leaderboard-wordmark.png', 'Digivated wordmark, indie product launch leaderboard'],
-    ['/digivated-indie-product-launch-leaderboard-social-card.png', 'Digivated social card. Launch your product and climb The Floor'],
-  ],
+  '/': [brandImage(brandAssets.logo)],
+  '/about': [brandImage(brandAssets.logo)],
+  '/brand': Object.values(brandAssets).map(brandImage),
 };
 
 export function renderSitemap(entries) {
