@@ -47,13 +47,14 @@ const seal = (secret, purpose, text) => createHmac('sha256', secret).update(purp
 /* ---------- Which app is asking ---------- */
 
 const LOOPBACK = new Set(['127.0.0.1', '[::1]', 'localhost']);
-const NEVER = new Set(['javascript:', 'data:', 'file:', 'blob:', 'about:', 'vbscript:', 'filesystem:', 'view-source:', 'mailto:', 'tel:']);
+// Links that run code, or open part of a browser or an operating system instead of an app.
+const NEVER = /^(?:javascript|vbscript|data|file|filesystem|blob|about|view-source|mailto|tel|sms|ftp|wss?|intent|shell|search|res|jar|chrome|edge|(?:ms-|search-ms|x-apple)[a-z0-9.+-]*):$/;
 /** Where a sign-in may return to: a secure address, this computer, or an app's own link. */
 export function safeRedirect(value) {
   if (typeof value !== 'string' || value.length > 1000) return null;
   let url;
   try { url = new URL(value); } catch { return null; }
-  if (url.hash || url.username || url.password || NEVER.has(url.protocol) || /[\s\\]/.test(value)) return null;
+  if (url.hash || url.username || url.password || NEVER.test(url.protocol) || /[\s\\]/.test(value)) return null;
   if (url.protocol === 'https:') return url;
   if (url.protocol === 'http:') return LOOPBACK.has(url.hostname) ? url : null;
   return /^[a-z][a-z0-9+.-]{2,60}:$/.test(url.protocol) ? url : null;
@@ -133,25 +134,28 @@ export function answer(redirect, values) {
   for (const [key, value] of Object.entries({ ...values, iss: SITE })) if (value) url.searchParams.set(key, value);
   return url.href;
 }
-/** Checks an app's request. A wrong app or return address is shown to the person and never sent anywhere. */
+/** Checks an app's request. What is wrong with it is shown to the person, in the words of src/scripts/ai-consent.js. */
 export async function startSignIn(redis, params, { read, now = Date.now() } = {}) {
   const client = await clientFor(redis, once(params, 'client_id'), read), redirect = once(params, 'redirect_uri');
   if (!client) throw new SignInError('invalid_client', 'This app is not known to Digivated. Remove it from your AI app, add it again and try once more.', 401);
   if (!redirectMatches(client.redirects, redirect)) throw new SignInError('invalid_request', 'This sign-in would return to an address the app did not register.');
-  const state = params.get('state') || '', back = (error, message) => ({ redirect: answer(redirect, { error, error_description: message, state }) });
+  // Anyone can register a website, so a mistake is only sent straight back to an app on this computer. Otherwise the person
+  // reads about it here, and no link on digivated.com can be used to send someone to another site.
+  const state = params.get('state') || '', local = safeRedirect(redirect).protocol === 'http:';
+  const back = (problem, error, message) => local ? { redirect: answer(redirect, { error, error_description: message, state }) } : { problem };
   try {
-    if (state.length > 2000) return back('invalid_request', 'The state is too long.');
-    if (once(params, 'response_type') !== 'code') return back('unsupported_response_type', 'Use response_type=code.');
+    if (state.length > 2000) return back('state', 'invalid_request', 'The state is too long.');
+    if (once(params, 'response_type') !== 'code') return back('type', 'unsupported_response_type', 'Use response_type=code.');
     const challenge = once(params, 'code_challenge');
-    if (once(params, 'code_challenge_method') !== 'S256' || !/^[A-Za-z0-9_-]{43}$/.test(challenge)) return back('invalid_request', 'PKCE with S256 is required.');
+    if (once(params, 'code_challenge_method') !== 'S256' || !/^[A-Za-z0-9_-]{43}$/.test(challenge)) return back('pkce', 'invalid_request', 'PKCE with S256 is required.');
     const resource = resourceFor(once(params, 'resource'));
-    if (!resource) return back('invalid_target', `Use resource=${RESOURCES.mcp}.`);
+    if (!resource) return back('resource', 'invalid_target', `Use resource=${RESOURCES.mcp}.`);
     const asked = once(params, 'scope').split(/\s+/).filter(scope => Object.hasOwn(SCOPES, scope));
     const id = random(24), scopes = ALL_SCOPES.filter(scope => !asked.length || asked.includes(scope) || scope === 'account:read');
     await redis(['SET', prefix + 'ask:' + id, JSON.stringify({ client: { id: client.id, name: client.name, host: client.host, local: client.redirects.every(value => value.startsWith('http:')) }, redirect, state, challenge, resource, scopes, at: now }), 'EX', HOUR]); // An hour, so there is time to make an account on the way.
     return { ask: id };
   } catch (error) {
-    if (error instanceof SignInError) return back(error.error, error.message);
+    if (error instanceof SignInError) return back('twice', error.error, error.message);
     throw error;
   }
 }

@@ -222,6 +222,7 @@ export async function launchProduct(ctx, args) {
   }
   const quote = instant ? null : await rows(db.rpc('digivated_v2_launch_quote', { maker: ctx.user.id }));
   if (args.preview) {
+    await allow(ctx, 'preview', 60, 'This account has previewed 60 launches today, which is the daily limit.');
     const { source } = await findLogo(ctx, website, args.logo_url);
     return {
       status: 'preview', product: { ...listingOf({ ...fields, category_slug: fields.category }), logo_url: source }, page_url: page(fields.slug), goes_live_on: quote ? day(quote.date) : null, checkout: null,

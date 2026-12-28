@@ -20,10 +20,16 @@ function stop(title, lead) {
   get('help').hidden = false;
   say(title, lead);
 }
+const broken = reason => ['The app’s request was not complete', `Nothing was shared. Update your AI app and connect again. If it keeps happening, its makers need to know this: ${reason}`];
 const PROBLEMS = {
   app: ['This app is not known here', 'Remove Digivated from your AI app, add it again and connect once more.'],
   address: ['This request does not match the app', 'It would send your answer somewhere the app did not register, so nothing was shared. Start again from your AI app.'],
   busy: ['That did not work just now', 'Nothing was shared. Wait a minute, then connect again from your AI app.'],
+  pkce: broken('Digivated needs PKCE with S256.'),
+  type: broken('Digivated needs response_type=code.'),
+  resource: broken('the resource it asked for is not Digivated.'),
+  state: broken('the state it sent is too long.'),
+  twice: broken('it sent the same field twice.'),
 };
 
 /** The logo is only used for a place that proves who is asking. Everything else gets its first letter. */
@@ -37,8 +43,8 @@ const permission = scope => el('label', { class: 'consent-scope' },
   el('span', {}, el('strong', {}, scope.label), el('small', {}, scope.detail)));
 
 async function start() {
-  const problem = PROBLEMS[params.get('problem')];
-  if (problem) return stop(...problem);
+  const problem = params.get('problem');
+  if (Object.hasOwn(PROBLEMS, problem)) return stop(...PROBLEMS[problem]);
   if (!/^[A-Za-z0-9_-]{20,60}$/.test(request)) return stop('Connect an AI app', 'Start from your AI app. It brings you here to say what it may do.');
   let ask, who;
   try { [ask, who] = await Promise.all([api('/api/ai-apps?request=' + encodeURIComponent(request)), accountSession()]); }

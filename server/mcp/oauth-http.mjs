@@ -31,7 +31,7 @@ export function makeOauthHandler(deps = {}) {
       if (!askers(caller(req)).ok) return show('problem=busy');
       try {
         const next = await startSignIn(redis(), url.searchParams, { read: deps.readClient, now: now() });
-        return next.redirect ? send(req, res, 303, '', { headers: { Location: next.redirect } }) : show('request=' + next.ask);
+        return next.redirect ? send(req, res, 303, '', { headers: { Location: next.redirect } }) : show(next.ask ? 'request=' + next.ask : 'problem=' + next.problem);
       } catch (error) {
         if (!(error instanceof SignInError)) { asApiError(error); return show('problem=busy'); }
         return show('problem=' + (error.status === 401 ? 'app' : 'address'));

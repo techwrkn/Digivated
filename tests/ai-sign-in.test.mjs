@@ -143,10 +143,14 @@ test('bad requests never send anyone anywhere they should not go', { skip: !live
   assert.equal(await place(client.slice(0, -2) + 'xx'), '/oauth/consent?problem=app');
   assert.equal(await place(client, { redirect_uri: 'https://evil.example/cb' }), '/oauth/consent?problem=address');
   assert.equal(await place(client, { redirect_uri: 'undefined' }), '/oauth/consent?problem=address');
-  for (const [more, error] of [[{ code_challenge_method: 'plain' }, 'invalid_request'], [{ code_challenge: 'undefined' }, 'invalid_request'], [{ response_type: 'token' }, 'unsupported_response_type'], [{ resource: 'https://elsewhere.example/mcp' }, 'invalid_target']]) {
+  // An app on this computer hears what was wrong. A website is never opened for someone who has not said anything yet.
+  const website = await register({ redirect_uris: ['https://app.example/cb'] }), there = { redirect_uri: 'https://app.example/cb' };
+  for (const [more, error, problem] of [[{ code_challenge_method: 'plain' }, 'invalid_request', 'pkce'], [{ code_challenge: 'undefined' }, 'invalid_request', 'pkce'], [{ response_type: 'token' }, 'unsupported_response_type', 'type'], [{ resource: 'https://elsewhere.example/mcp' }, 'invalid_target', 'resource'], [{ state: 's'.repeat(2001) }, 'invalid_request', 'state']]) {
     const back = new URL(await place(client, more));
-    assert.deepEqual([back.origin + back.pathname, back.searchParams.get('error'), back.searchParams.get('state'), back.searchParams.get('iss')], [BACK, error, 'st-1', 'https://digivated.com']);
+    assert.deepEqual([back.origin + back.pathname, back.searchParams.get('error'), back.searchParams.get('state'), back.searchParams.get('iss')], [BACK, error, more.state || 'st-1', 'https://digivated.com']);
+    assert.equal(await place(website, { ...there, ...more }), '/oauth/consent?problem=' + problem);
   }
+  assert.match(await place(website, there), /^\/oauth\/consent\?request=/);
   assert.match(await place(client, { redirect_uri: 'http://localhost:60000/callback' }), /^\/oauth\/consent\?request=/);
   assert.equal((await get('/api/ai-apps?request=' + 'x'.repeat(32))).status, 410);
 });
@@ -157,7 +161,7 @@ test('registering keeps nothing and refuses unsafe apps', { skip: !live }, async
   assert.equal(made.status, 201);
   assert.deepEqual([made.body.client_name, made.body.token_endpoint_auth_method, made.body.client_secret], ['My App', 'none', undefined]);
   assert.equal((await app.redis(['KEYS', '*'])).length, before + 1, 'only the signing secret was made');
-  for (const bad of [{ redirect_uris: ['http://example.com/cb'] }, { redirect_uris: ['javascript:alert(1)'] }, { redirect_uris: [] }, {}, { redirect_uris: Array(40).fill('https://app.example/cb') }]) assert.deepEqual([(await json('/oauth/register', bad)).status, (await json('/oauth/register', bad)).body.error], [400, 'invalid_redirect_uri']);
+  for (const bad of [{ redirect_uris: ['http://example.com/cb'] }, { redirect_uris: ['javascript:alert(1)'] }, { redirect_uris: ['ms-msdt:/id'] }, { redirect_uris: ['intent://scan/'] }, { redirect_uris: [] }, {}, { redirect_uris: Array(40).fill('https://app.example/cb') }]) assert.deepEqual([(await json('/oauth/register', bad)).status, (await json('/oauth/register', bad)).body.error], [400, 'invalid_redirect_uri']);
   assert.equal((await json('/oauth/register', '{broken')).status, 400);
 });
 
