@@ -6,7 +6,7 @@ import { loadProducts } from '../server/products-data.mjs';
 import { categoryDestination } from '../server/category-links.mjs';
 import { productAnswers } from '../src/data/public-answers.mjs';
 
-const template = '<!doctype html><html><head><title>x</title><meta name="description" content="x"><link rel="canonical" href="https://digivated.com/products"><script type="application/ld+json">{}</script></head><body><main><h1 id="top">All</h1><p><span data-products-intro>Words.</span></p><div data-products-view><p>The list didn’t load.</p></div><section class="product-answers" data-products-answers><h2>Good to know</h2></section><div data-products-elsewhere></div></main></body></html>';
+const template = '<!doctype html><html><head><title>x</title><meta name="description" content="x"><link rel="canonical" href="https://digivated.com/products"><script type="application/ld+json">{}</script></head><body><main><h1 id="top">All</h1><p><span data-products-intro>Words.</span></p><div data-products-view><p>The list didn’t load.</p></div><section class="product-answers" data-products-answers><h2>Good to know</h2></section><div data-products-facts></div><div data-products-elsewhere></div></main></body></html>';
 const now = Date.parse('2026-12-28T12:00:00Z');
 const product = (index, more = {}) => ({
   id: `00000000-0000-4000-8000-${String(index).padStart(12, '0')}`, slug: `tool-${index}`, name: `Tool ${index}`, tagline: 'Does a thing', url: `https://tool-${index}.example/`,
@@ -84,11 +84,31 @@ test('search engines get one address for each page of the list, not one for each
   assert.equal(canonical(renderProducts(template, { listings: many, query: ask('sort=name'), now })), 'https://digivated.com/products');
   const second = renderProducts(template, { listings: many, query: ask('page=2'), now });
   assert.equal(canonical(second), 'https://digivated.com/products?page=2');
-  assert.match(second, /<title>Indie product directory: apps and AI tools, page 2 \| Digivated<\/title>/);
-  assert.match(second, /href="\/products" rel="prev">Previous page/);
+  assert.match(second, /<title>Indie product and AI startup directory, page 2 \| Digivated<\/title>/);
+  assert.match(second, /Showing 25 to 30 of 30/);
+  assert.match(second, /<a href="\/products" aria-label="Page 1">1<\/a>/);
   assert.doesNotMatch(second, /noindex|Good to know|"FAQPage"/);
   assert.equal(slugs(second).length, 6);
   assert.equal(canonical(renderProducts(template, { listings: many, query: ask('q=tool&page=2'), now })), 'https://digivated.com/products');
+});
+
+test('every page of a long list is one link away from the first', () => {
+  const html = renderProducts(template, { listings: Array.from({ length: 120 }, (_, index) => product(index)), now });
+  for (const page of [2, 3, 4, 5]) assert.ok(html.includes(`href="/products?page=${page}" aria-label="Page ${page}"`), `page ${page}`);
+  assert.match(renderProducts(template, { listings: many, query: ask('q=tool&sort=name'), now }), /href="\/products\?q=tool&amp;sort=name&amp;page=2" aria-label="Page 2"/);
+  assert.doesNotMatch(renderProducts(template, { listings: many.slice(0, 5), now }), /aria-label="Page/);
+});
+
+test('each list sums itself up in facts that hold', () => {
+  const facts = html => /<section class="product-facts"[\s\S]*?<\/section>/.exec(html)?.[0] || '';
+  const plain = html => facts(html).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replace(/ ([,.)])/g, '$1').trim();
+  const listings = [product(0, { upvotes: 4 }), product(1, { upvotes: 4, category_slug: 'design' }), product(2, { total_points: 1500 })];
+  assert.equal(plain(renderProducts(template, { listings, now })), 'On Digivated right now As of December 28, 2026, 3 products by independent makers are live: 2 AI tools and 1 design product. The newest are Tool 0, Tool 1 and Tool 2. Tool 2 has the most points (1,500). Points come from upvotes, referral visits and reviews, or can be bought at $0.10 each. See how The Floor works.');
+  const design = renderProducts(template, { key: 'design', listings, now });
+  assert.match(plain(design), /^Design products on Digivated right now As of December 28, 2026, 1 design product by independent makers is live\. Points/);
+  assert.equal(facts(renderProducts(template, { listings, query: ask('q=tool'), now })), '', 'a search has no summary');
+  assert.equal(facts(renderProducts(template, { listings: many, query: ask('page=2'), now })), '');
+  assert.equal(facts(renderProducts(template, { listings: [], now })), '');
 });
 
 test('structured data names the shown products, the questions and the newest date', () => {

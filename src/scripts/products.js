@@ -1,6 +1,6 @@
 // The product list on /products and /categories/. The server draws every state of it, so searching,
 // sorting and filtering ask for the same address a link would and swap in the answer.
-import { accountData, api } from './v2-common.js';
+import { accountData, api, number } from './v2-common.js';
 import { upvoteButton } from './v2-upvote.js';
 
 const root = document.querySelector('[data-products]');
@@ -118,7 +118,11 @@ async function more(link, byKey) {
   // A launch since this page opened moves everything down one, so skip what is already here.
   const cards = [...next.querySelectorAll('.product-card')].filter(card => !shown.has(card.dataset.slug));
   find('.product-grid').append(...cards);
-  find('.product-more').replaceChildren(...[...find('.product-more', next).childNodes].filter(node => node.rel !== 'prev'));
+  const { first } = find('.product-more p').dataset;
+  find('.product-more').replaceChildren(...find('.product-more', next).childNodes);
+  const line = find('.product-more p'), { last, total } = line.dataset;
+  line.dataset.first = first;
+  line.textContent = `Showing ${first === '1' ? '' : number(first) + ' to '}${number(last)} of ${number(total)}`;
   if (byKey) find('h3 a', cards[0] || root)?.focus({ preventScroll: true });
   void wakeCards(cards);
 }
@@ -143,6 +147,11 @@ if (root && find('[data-product-results]')) {
       return;
     }
     if (link.matches('[data-more]')) { event.preventDefault(); void more(link, event.detail === 0); return; }
+    if (link.matches('.product-more ol a')) {
+      event.preventDefault();
+      void go(link.href).then(() => { find('.product-bar').scrollIntoView({ block: 'start' }); if (!event.detail) find('.product-card h3 a')?.focus({ preventScroll: true }); });
+      return;
+    }
     if (link.matches('[data-product-clear]')) { event.preventDefault(); find('#product-q').value = ''; find('#product-q').focus(); void go(link.href); return; }
     if (link.matches('.product-topics a')) { event.preventDefault(); void go(wanted(new URL(link.href).pathname)); }
   });

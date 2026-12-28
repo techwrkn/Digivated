@@ -14,7 +14,7 @@ import { SLUG } from './v2-store.mjs';
 
 const origin = 'https://digivated.com';
 export const PAGE_SIZE = 24;
-export const PRODUCTS_TITLE = 'Indie product directory: apps and AI tools';
+export const PRODUCTS_TITLE = 'Indie product and AI startup directory';
 const sorts = [['newest', 'Newest'], ['upvotes', 'Most upvoted'], ['points', 'Most points'], ['name', 'Name, A to Z']];
 const loadTemplate = () => readFile(new URL('./generated/products.html', import.meta.url), 'utf8');
 
@@ -98,16 +98,17 @@ function view(all, { key, q, sort, page }, shown, found, now) {
     ...Object.entries(floorCategories).filter(([name, { slug: one }]) => name === key || all.some(item => categoryKey(item.category_slug) === one))
       .map(([name, { slug: one, label }]) => word(`/categories/${name}`, label, inEach.get(one) || 0, name === key))].join('');
   const said = q ? `${many(total, 'result')} for “${escapeHtml(q)}”` : many(total, 'product');
-  const last = (page - 1) * PAGE_SIZE + shown.length;
+  const last = shown.length ? (page - 1) * PAGE_SIZE + shown.length : 0;
+  const first = shown.length ? last - shown.length + 1 : 0;
   const choices = [...(q ? [['match', 'Best match']] : []), ...sorts].map(([value, label]) => `<option value="${value}"${value === sort ? ' selected' : ''}>${label}</option>`).join('');
   const nothing = q
     ? `<h3>Nothing here matches “${escapeHtml(q)}”</h3><p>Try a shorter word${key && found.length ? `, or <a href="${escapeHtml(address('/products', { q }))}">search every category</a>` : ''}. You can also <a href="${path}">clear the search</a>.</p>`
     : page > 1 ? `<h3>That page is empty</h3><p><a href="${path}">Go back to the first page</a>.</p>`
       : '<h3>Nothing live here yet</h3><p>The first product could be yours. <a href="/submit">Submit a product</a>.</p>';
-  const more = [
-    page > 1 && shown.length ? `<a class="wall-btn" href="${escapeHtml(address(path, { q, sort, page: page - 1 }))}" rel="prev">Previous page</a>` : '',
-    page < pages && shown.length ? `<a class="wall-btn" href="${escapeHtml(address(path, { q, sort, page: page + 1 }))}" rel="next" data-more>Show more products</a>` : '',
-  ].join('');
+  const more = page < pages && shown.length ? `<a class="wall-btn" href="${escapeHtml(address(path, { q, sort, page: page + 1 }))}" rel="next" data-more>Show more products</a>` : '';
+  // Every page is one step away, for a visitor and for a crawler.
+  const numbers = pages > 1 && shown.length ? `<ol>${Array.from({ length: pages }, (_, index) => index + 1).map(number =>
+    `<li><a href="${escapeHtml(address(path, { q, sort, page: number }))}" aria-label="Page ${number}"${number === page ? ' aria-current="page"' : ''}>${number}</a></li>`).join('')}</ol>` : '';
   return `<form class="product-search" id="product-search" role="search" action="${path}" data-product-search>${glass}`
     + `<label class="sr-only" for="product-q">Search products</label><input type="search" id="product-q" name="q" value="${escapeHtml(q)}" placeholder="Search products" maxlength="80" autocomplete="off" enterkeyhint="search">`
     + `<a class="product-clear" href="${escapeHtml(address(path, { sort: sort === 'match' ? 'newest' : sort }))}" data-product-clear${q ? '' : ' hidden'}>Clear</a><button class="sr-only" type="submit">Search</button></form>`
@@ -115,7 +116,32 @@ function view(all, { key, q, sort, page }, shown, found, now) {
     + `<div class="product-bar"><p data-product-count role="status">${said}</p><label class="product-sort"><span>Sort by</span><select name="sort" form="product-search" data-product-sort>${choices}</select></label></div>`
     + `<section class="product-results" data-product-results aria-label="Products"><h2 class="sr-only">Products</h2>`
     + (shown.length ? `<ul class="product-grid">${shown.map((item, index) => card(item, index, sort, now)).join('')}</ul>` : `<div class="product-none">${nothing}</div>`)
-    + `<nav class="product-more" aria-label="More products"${more ? '' : ' hidden'}><p>Showing ${count(Math.max(0, last))} of ${count(total)}</p>${more}</nav></section>`;
+    + `<nav class="product-more" aria-label="More products"${numbers ? '' : ' hidden'}><p data-first="${first}" data-last="${last}" data-total="${total}">Showing ${page > 1 ? `${count(first)} to ` : ''}${count(last)} of ${count(total)}</p>${more}${numbers}</nav></section>`;
+}
+
+const longDate = value => new Date(value).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const listed = parts => parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`;
+
+/** The list in a few plain sentences, for someone deciding where to look and for anything that quotes the page. */
+function renderFacts(inside, category, now) {
+  if (!inside.length) return '';
+  const link = item => `<a href="/p/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a>`;
+  const noun = amount => category ? category.noun.replace(/s$/, amount === 1 ? '' : 's') : amount === 1 ? 'product' : 'products';
+  const groups = category ? [] : Object.values(floorCategories)
+    .map(({ slug, noun: name }) => [inside.filter(item => categoryKey(item.category_slug) === slug).length, name, slug])
+    .filter(([amount]) => amount).sort((a, b) => (a[2] === 'other') - (b[2] === 'other') || b[0] - a[0])
+    .map(([amount, name]) => `${count(amount)} ${escapeHtml(amount === 1 ? name.replace(/s$/, '') : name)}`);
+  // A lead is only worth naming when one product holds it alone.
+  const lead = (key, unit) => {
+    const [first, second] = [...inside].sort((a, b) => (b[key] || 0) - (a[key] || 0));
+    return inside.length > 1 && first[key] > (second[key] || 0) ? `${link(first)} has the most ${unit}s (${count(first[key])})` : '';
+  };
+  const leads = [lead('upvotes', 'upvote'), lead('total_points', 'point')].filter(Boolean);
+  const newest = order(inside, 'newest').slice(0, 3).map(link);
+  return `<section class="product-facts" aria-labelledby="right-now"><h2 id="right-now">${category ? `${escapeHtml(category.noun[0].toUpperCase() + category.noun.slice(1))} on Digivated right now` : 'On Digivated right now'}</h2>`
+    + `<p>As of ${longDate(now)}, ${count(inside.length)} ${escapeHtml(noun(inside.length))} by independent makers ${inside.length === 1 ? 'is' : 'are'} live${groups.length > 1 ? `: ${listed(groups)}` : ''}. `
+    + `${newest.length > 1 ? `The newest are ${listed(newest)}. ` : ''}${leads.length ? `${leads.join(', and ')}. ` : ''}`
+    + `Points come from upvotes, referral visits and reviews, or can be bought at $0.10 each. See <a href="/how-the-floor-works">how The Floor works</a>.</p></section>`;
 }
 
 // Everything else worth finding, folded away under the list. It uses the same checks and
@@ -187,6 +213,7 @@ export function renderProducts(html, { key = '', listings = [], query = productQ
   }).replace(/(<h1\b[^>]*>)[^<]*(<\/h1>)/, (_, open, close) => open + escapeHtml(heading) + close);
   body = fill(body, 'products-intro', live + (fresh ? ` ${count(fresh)} launched today.` : ''));
   body = fill(body, 'products-view', view(all, { key, q, sort, page }, shown, found, now));
+  body = fill(body, 'products-facts', !q && page === 1 ? renderFacts(inside, category, now) : '');
   body = fill(body, 'products-elsewhere', front ? elsewhere : '');
   return front ? body : withoutAnswers(body);
 }

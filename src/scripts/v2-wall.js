@@ -693,7 +693,7 @@ async function loadDirectory() {
 }
 
 function directoryRow(item) {
-  const href = webUrl(item.pageUrl) || '/projects';
+  const href = webUrl(item.pageUrl) || '/products';
   return el('li', { class: 'wall-row is-directory' },
     el('span', { class: 'wall-rank is-new' }, 'new'),
     icon(item.name, item.image),
@@ -714,14 +714,14 @@ async function fallback(load) {
   if (load !== generation) return;
   if (!directory.length) {
     setPulse('Totals are unavailable right now.');
-    status.replaceChildren(el('b', {}, 'Live scores are unavailable right now.'), ' Try again in a minute, or ', el('a', { href: '/projects' }, 'browse the project directory'), '.');
+    status.replaceChildren(el('b', {}, 'Live scores are unavailable right now.'), ' Try again in a minute, or ', el('a', { href: '/products' }, 'browse every product'), '.');
     return;
   }
   setPulse(directory.length + (directory.length >= 25 ? '+' : '') + ' products listed');
   status.replaceChildren(el('b', {}, 'Live scores are syncing.'), ' Here are the latest launches in the meantime.');
   const items = directory.slice(0, VISIBLE_PAGE_SIZE);
   list.replaceChildren(...items.map(directoryRow), slotInvite());
-  if (directory.length > VISIBLE_PAGE_SIZE) list.append(el('li', { class: 'wall-invite is-link' }, el('a', { href: '/projects' }, 'See all ' + number(directory.length) + (directory.length >= 25 ? '+' : '') + ' products', el('span', { 'aria-hidden': 'true' }, '→'))));
+  if (directory.length > VISIBLE_PAGE_SIZE) list.append(el('li', { class: 'wall-invite is-link' }, el('a', { href: '/products' }, 'See all ' + number(directory.length) + (directory.length >= 25 ? '+' : '') + ' products', el('span', { 'aria-hidden': 'true' }, '→'))));
 }
 
 function setPulse(listed) {

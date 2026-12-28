@@ -122,6 +122,12 @@ test('Show more adds the next products until all are shown', async ({ page }) =>
   await expect(more).toHaveCount(0);
   await expect(page).toHaveURL(base + '/products');
   expect(new Set(await names(page).allTextContents()).size).toBe(53);
+  await page.getByRole('link', { name: 'Page 2', exact: true }).click();
+  await expect(names(page)).toHaveCount(24);
+  await expect(names(page).first()).toHaveText('Fixture 24');
+  await expect(page).toHaveURL(base + '/products?page=2');
+  await expect(page.locator('.product-more p')).toHaveText('Showing 25 to 48 of 53');
+  await expect(page.locator('.product-bar')).toBeInViewport();
 });
 
 test('a visitor sees where each link goes, and a guest upvote asks them to sign in and come back', async ({ page }) => {
