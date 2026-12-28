@@ -393,6 +393,7 @@
     {"path": "/api/cron/verify-badges", "schedule": "0 3 * * *"},
     {"path": "/api/cron/reap-free", "schedule": "0 4 * * *"},
     {"path": "/api/cron/launch-mail", "schedule": "0 14 * * *"},
+    {"path": "/api/cron/sync-payments", "schedule": "25 * * * *"},
     {
       "path": "/api/return-reminders",
       "schedule": "0 17 * * *"

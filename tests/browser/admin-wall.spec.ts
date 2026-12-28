@@ -219,6 +219,16 @@ test('place a sponsor and end it early', async ({ page }) => {
   expect((await slot()).up).toBe(false);
 });
 
+test('see whether the money matches Stripe, and check again', async ({ page }) => {
+  const save = (value: object) => redis(['SET', 'digivated:admin:stripe', JSON.stringify(value)]);
+  await save({ at: new Date().toISOString(), stripe: 4100, recorded: 3600, missing: 1 });
+  await start(page, 'money');
+  await expect(page.locator('#sheet')).toContainText('1 payment worth $5 in Stripe couldn’t be recorded here.');
+  await page.getByRole('button', { name: 'Check with Stripe' }).click();
+  await expect(said(page)).toContainText('Your money matches Stripe.');
+  await expect(page.locator('#sheet')).toContainText('Matches Stripe, checked just now.');
+});
+
 test('read visitor numbers and build a tracked link', async ({ page }) => {
   await start(page, 'numbers');
   await expect(page.locator('#sheet')).toContainText('1,840');
