@@ -134,7 +134,8 @@ function renderCalculator() {
       el('b', { class: 'wall-c-free' }, 'Free'), ' queue for 3 projects. Then $5 each.');
   } else {
     roll(cta, 'Join free queue');
-    summary.textContent = '30 days on The Floor. Add our badge to your site for a dofollow link.';
+    summary.replaceChildren('30 days on The Floor.', el('span', { class: 'wall-claim-perk' },
+      el('a', { href: '/badges' }, 'Verify your badge'), ' for a free dofollow link.'));
     foot.textContent = 'If this date fills up, you’ll get the next open day.';
   }
   claim.classList.toggle('is-free', !instant());
