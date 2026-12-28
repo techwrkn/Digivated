@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 import { toolByName } from '../server/mcp/tools.mjs';
+import { agentCode } from '../src/data/agent-code.mjs';
 import { basics, errorCodes } from '../src/data/api-basics.mjs';
 import { connectApps, connectText, LOGIN_URL, mainAction, MCP_URL } from '../src/data/ai-connect.mjs';
 import answers from '../src/data/api-examples.json' with { type: 'json' };
@@ -10,6 +11,7 @@ import { aiMark } from '../src/lib/ai-marks.mjs';
 import { codeFor, LANGUAGES, tint } from '../src/lib/api-code.mjs';
 import { operationGroups } from '../src/lib/api-operations.mjs';
 import { inline } from '../src/lib/inline-markdown.mjs';
+import { aiApps } from './helpers/ai-apps.mjs';
 
 const operations = operationGroups().flatMap(group => group.operations);
 
@@ -69,4 +71,20 @@ test('every example is code that runs in its language', () => {
     assert.equal(/idempotency-key/i.test(code), item.method !== 'GET', `${item.name} in ${language}`);
   }
   assert.equal(tint('{ "name": "<b>" }'), '{ "name": <i>"&lt;b&gt;"</i> }');
+});
+
+test('the examples for agents are valid, and the one without a model really runs', { skip: !process.env.DIGIVATED_TEST_REDIS_PORT }, async t => {
+  for (const item of agentCode) {
+    const checked = spawnSync(process.execPath, ['--input-type=module', '--check'], { input: item.text });
+    assert.equal(checked.status, 0, item.name + ': ' + checked.stderr);
+    assert.ok(item.text.includes(`'${MCP_URL}'`), item.name);
+    assert.match(item.text, /\/\/ .*process\.env\.DIGIVATED_KEY/, item.name + ' does not show where a key goes');
+  }
+  const app = await aiApps({ redisDb: 8 });
+  t.after(() => app.close());
+  const said = [], load = name => import(name), Run = Object.getPrototypeOf(async () => {}).constructor;
+  const code = agentCode.find(item => item.id === 'mcp').text.replace(MCP_URL, app.url + '/mcp').replace(/^import (\{[^}]+\}) from ('[^']+');$/gm, 'const $1 = await load($2);');
+  await new Run('load', 'console', code)(load, { log: (...words) => said.push(...words) });
+  assert.equal(said[0], toolByName.size);
+  assert.equal(said[1].products[0].slug, 'tidepool');
 });

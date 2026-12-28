@@ -23,7 +23,7 @@ const share = node => {
 };
 
 const EXAMPLES = {
-  search: { query: 'indie startups', limit: 2 }, fetch: { id: 'product:indiepvp' }, list_products: { sort: 'newest', limit: 2 }, get_product: { product: 'indiepvp' }, get_leaderboard: { board: 'today', limit: 2 }, plan_climb: { product: 'indiepvp', target_rank: 1 },
+  search: { query: 'indie startups', limit: 2 }, fetch: { id: 'product:indiepvp' }, list_products: { sort: 'newest', limit: 2 }, get_product: { product: 'indiepvp' }, get_leaderboard: { board: 'today', limit: 3 }, plan_climb: { product: 'indiepvp', target_rank: 1 },
   list_threads: { forum: 'feedback', limit: 2 }, list_news: { limit: 2 }, get_badge: { product: 'indiepvp', style: 'rank' }, get_my_stats: { days: 7 }, list_my_notifications: { limit: 2 }, read_website: { url: 'https://example.com' },
   launch_product: { name: 'Example App', website: 'https://example.com', tagline: 'Plan your week in one minute', category: 'productivity', plan: 'free', preview: true }, update_product: { product: 'example-app', tagline: 'Plan your whole week in one minute' },
   verify_badge: { product: 'example-app' }, create_checkout: { item: 'boost', product: 'example-app', points: 20 }, update_my_profile: { headline: 'Building Example App' },

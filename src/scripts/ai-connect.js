@@ -1,7 +1,6 @@
 // The connect page: one shelf of apps, one card for the chosen one, and a few questions answered with the real cards.
 import './copy.js';
-import css from '../../server/mcp/view/card.css?raw';
-import { h, makeDrawings } from '../../server/mcp/view/draw.js';
+import { cardIn } from './ai-card.js';
 import { questions } from '../data/ai-questions.mjs';
 import { glide } from './glide.js';
 
@@ -48,12 +47,7 @@ for (const link of document.querySelectorAll('[data-opens]')) {
 
 const ask = document.querySelector('[data-ask]');
 const picks = ask.querySelector('[data-ask-list]'), said = ask.querySelector('[data-ask-said]'), box = ask.querySelector('[data-ask-card]'), about = ask.querySelector('[data-ask-about]');
-const sheet = new CSSStyleSheet();
-sheet.replaceSync(css);
-const room = box.attachShadow({ mode: 'open' });
-room.adoptedStyleSheets = [sheet];
-const drawings = makeDrawings({ visit: url => { location.href = url.replace(/^https:\/\/digivated\.com(?=\/)/, ''); } });
-const body = (...kids) => h('div', { class: 'body' }, kids);
+const card = cardIn(box);
 const answers = new Map();
 const answerTo = item => {
   if (item.example) return Promise.resolve(item.example());
@@ -66,18 +60,18 @@ async function reply(id) {
   said.textContent = item.ask;
   about.textContent = '';
   box.setAttribute('aria-busy', 'true');
-  const wait = setTimeout(() => room.replaceChildren(body(h('div', { class: 'wait' }, h('i'), h('i'), h('i'), h('i')))), 120);
+  const wait = setTimeout(card.wait, 120);
   const data = await answerTo(item).catch(() => null);
   clearTimeout(wait);
   if (mine !== turn) return;
   const before = box.offsetHeight;
   box.removeAttribute('aria-busy');
-  room.replaceChildren(body(data ? drawings[item.view](data) : h('p', { class: 'soft' }, 'This could not be loaded. Try again in a minute.')));
+  const drawn = data ? card.draw(item.view, data) : card.say('This could not be loaded. Try again in a minute.');
   about.textContent = !data ? '' : item.example ? 'An example. Yours shows your own product.' : 'Live from Digivated, right now.';
   if (still.matches) return;
   // The card grows or shrinks to its new answer, so the page below it slides instead of jumping.
   box.animate([{ height: before + 'px' }, { height: box.offsetHeight + 'px' }], { duration: 420, easing: EASE });
-  for (const [part, delay] of [[said, 0], [room.firstChild, 60]]) part.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay, easing: EASE, fill: 'backwards' });
+  for (const [part, delay] of [[said, 0], [drawn, 60]]) part.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay, easing: EASE, fill: 'backwards' });
 }
 glide(picks);
 picks.addEventListener('change', event => { if (event.target.name === 'question') void reply(event.target.value); });
