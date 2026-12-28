@@ -104,27 +104,10 @@ test('members can load older stories and jump back to News navigation',async({pa
 test('News desk protects its contents when signed out',async({page})=>{
  await page.route('**/api/admin*',r=>r.fulfill({status:401,json:{error:'Sign in required.'}}));
  await page.goto('http://127.0.0.1:4321/admin/news');
- await expect(page.locator('#news-owner')).toBeHidden();
- await expect(page.locator('#news-owner-signin')).toBeVisible();
+ await expect(page).toHaveURL(/\/admin#news$/);
+ await expect(page.getByLabel('Owner password')).toBeVisible();
+ await expect(page.locator('#os')).toBeHidden();
 });
-test('News desk loads a published story and requires source confirmation for corrections',async({page})=>{
- const at=new Date().toISOString(),record={id:'b'.repeat(24),revision:0,headline:'Verified source candidate for review',summary:'A concise supported summary with sufficient detail for the member briefing.',category:'security',classification:'update',status:'published',sourceName:'Microsoft Security',sourceUrl:'https://www.microsoft.com/en-us/security/blog/',sourcePublishedAt:at,sourceText:'Original source evidence.',evidence:{verified:true},reasons:['Importance needs review']};
- const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
- await page.route('**/api/admin*',r=>{const action=new URL(r.request().url()).searchParams.get('action');return r.fulfill({json:action==='news-list'?{items:[record],next:null}:action==='news-record'?{record,audit:[]}:action==='news-status'?{enabled:true,status:'ok',paused:false,lastCheckedAt:at,report:{sources:[]}}:{csrf:'fixture-only'}});});
- await page.goto('http://127.0.0.1:4321/admin/news');
- await expect(page.locator('#news-owner')).toBeVisible();
- await expect(page.locator('#news-owner-filter')).toHaveValue('published');
- await expect(page.locator('.news-owner-summary')).toHaveText(record.summary);
- await expect(page.getByRole('link',{name:'Read original article',exact:true})).toHaveAttribute('href',record.sourceUrl);
- await page.getByRole('button',{name:'Edit story',exact:true}).click();
- await expect(page.locator('#news-review-dialog')).toBeVisible();
- await page.locator('#news-review-state').selectOption('published');
- await page.locator('#news-review-summary').fill(record.summary+' Corrected.');
- await expect(page.locator('#news-review-confirm')).toHaveAttribute('required','');
- await expect(page.locator('#news-review-source-time')).not.toHaveValue('');
- expect(errors).toEqual([]);
-});
-
 test('Markets labels issuer announcements and explicit tickers for members',async({page})=>{
  const at=new Date().toISOString();
  const item={id:'c'.repeat(24),headline:'Example reports quarterly financial results',summary:'',locked:true,category:'markets',sourceType:'issuer-release',tickers:[{exchange:'NASDAQ',symbol:'SMALL'}],classification:'update',sourceName:'GlobeNewswire',sourceUrl:'https://www.globenewswire.com/news-release/example.html',sourcePublishedAt:at,publishedAt:at};

@@ -12,6 +12,8 @@ export const lineIcons = {
   wallet: '<path d="M20 9.5v10H6a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2"/><path d="M17 9.5v-5H6a2 2 0 0 0-2 2v1a2 2 0 0 0 2 2h14"/><path d="M16 14.5h.01"/>',
   tag: '<path d="M4 12.2V5a1 1 0 0 1 1-1h7.2a1 1 0 0 1 .7.3l7.3 7.3a1.5 1.5 0 0 1 0 2.1l-6.2 6.2a1.5 1.5 0 0 1-2.1 0L4.3 12.9a1 1 0 0 1-.3-.7Z"/><circle cx="8.5" cy="8.5" r="1.3"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M6 12h12"/>',
+  expand: '<path d="M14 5h5v5M10 19H5v-5"/><path d="m19 5-6 6M5 19l6-6"/>',
   'plus-circle': '<circle cx="12" cy="12" r="8.5"/><path d="M12 8.5v7M8.5 12h7"/>',
   folder: '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/>',
   bookmark: '<path d="M7 4.5h10a1 1 0 0 1 1 1V20l-6-4-6 4V5.5a1 1 0 0 1 1-1Z"/>',

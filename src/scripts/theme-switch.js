@@ -1,7 +1,7 @@
 // Theme switch: light, dark, or follow the device. Saved per browser.
 const root = document.documentElement;
 const media = matchMedia('(prefers-color-scheme: dark)');
-const read = () => { try { const v = localStorage.getItem('dg-theme'); return v === 'light' || v === 'dark' ? v : 'system'; } catch { return 'system'; } };
+export const read = () => { try { const v = localStorage.getItem('dg-theme'); return v === 'light' || v === 'dark' ? v : 'system'; } catch { return 'system'; } };
 function apply(pref) {
   const dark = pref === 'dark' || (pref === 'system' && media.matches);
   root.setAttribute('data-theme', dark ? 'dark' : 'light');
@@ -13,7 +13,7 @@ function apply(pref) {
   for (const toggle of document.querySelectorAll('[data-theme-toggle]')) { toggle.setAttribute('aria-label', label); toggle.title = label; }
   document.dispatchEvent(new CustomEvent('dg:theme', { detail: { pref, dark } }));
 }
-function choose(pref) {
+export function choose(pref) {
   try { pref === 'system' ? localStorage.removeItem('dg-theme') : localStorage.setItem('dg-theme', pref); } catch {}
   const swap = () => apply(pref);
   // Cross-fade where supported; instant otherwise.

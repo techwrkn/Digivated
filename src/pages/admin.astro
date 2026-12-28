@@ -1,106 +1,88 @@
 ---
-import '../styles/admin/launch.css';
-import '../styles/admin/studio.css';
-import Admin from '../layouts/Admin.astro';
-import UiIcon from '../components/UiIcon.astro';
+// The owner's workspace. Everything private is drawn by src/scripts/os after signing in;
+// this page holds only the lock screen, the dock and the empty places they fill.
+import '../styles/floor/tokens.css';
+import '../styles/floor/motion.css';
+import '../styles/floor/menus.css';
+import '../styles/admin/os.css';
+import Rocket from '../components/Rocket.astro';
+import { duoIcons } from '../lib/duo-icons.mjs';
+import { lineIcons } from '../lib/line-icons.mjs';
+import { APP_LIST } from '../scripts/os/apps.js';
+
+const solid = { home: 'dashboard', launches: 'launches', people: 'community', money: 'wallet', talk: 'threads', news: 'news', numbers: 'placement', library: 'directory', settings: 'settings', more: 'tools', calendar: 'calendar', rocket: 'launches', wallet: 'wallet', clock: 'history' };
+const fine = ['search', 'close', 'minus', 'expand', 'chevron-left', 'chevron-right', 'external', 'moon', 'sun', 'logout', 'pen', 'link', 'flag', 'comment'];
+const phone = ['home', 'launches', 'people', 'talk'];
+const Icon = 'svg';
 ---
-<Admin>
-<section id="owner-login" class="owner-login">
-  <img class="owner-login-mark" src="/digivated-daylight-mark.png" width="40" height="40" alt=""/>
-  <p class="eyebrow">Digivated owner</p>
-  <h1>Welcome back.</h1>
-  <p class="owner-login-copy">First <a href="/login?next=/admin">sign in with your owner account</a>. Then enter your separate dashboard password.</p>
-  <form id="owner-login-form"><label for="owner-password">Owner password</label><input id="owner-password" name="password" type="password" autocomplete="current-password" minlength="10" maxlength="200" required/><button class="button primary" type="submit" disabled>Sign in</button></form>
-  <p class="quiet">Only the verified owner can open this workspace.</p>
-  <noscript>Enable JavaScript to use the owner dashboard.</noscript>
-</section>
-<p id="owner-status" class="owner-status" role="status" aria-live="polite" tabindex="-1">Checking owner access…</p>
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8"/>
+    <script is:inline src="/theme.js?v=1"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"/>
+    <title>Owner dashboard | Digivated</title>
+    <meta name="robots" content="noindex, nofollow"/>
+    <meta name="referrer" content="no-referrer"/>
+    <meta name="theme-color" content="#eef0f4"/>
+    <link rel="icon" href="/favicon.ico?v=1" sizes="16x16 32x32 48x48"/>
+    <link rel="icon" href="/digivated-daylight-mark.png?v=4" type="image/png" sizes="96x96"/>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4"/>
+    <link rel="preload" href="/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
+  </head>
+  <body class="wall-body os-body">
+    <svg class="sprite" aria-hidden="true">
+      {Object.entries(solid).map(([name, icon]) => <symbol id={'i-' + name} viewBox="0 0 24 24" fill="currentColor" set:html={duoIcons[icon]}/>)}
+      {fine.map(name => <symbol id={'i-' + name} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" set:html={lineIcons[name]}/>)}
+      <symbol id="i-dots" viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/></symbol>
+    </svg>
 
-<section id="owner-dashboard" hidden>
+    <main class="lock" id="lock">
+      <p class="lock-clock"><span id="lock-date"></span><b id="lock-time"></b></p>
+      <form id="lock-form">
+        <Rocket flame/>
+        <h1>Your workspace</h1>
+        <label class="sr" for="lock-password">Owner password</label>
+        <span class="lock-field"><input id="lock-password" type="password" placeholder="Owner password" autocomplete="current-password" required minlength="10" maxlength="200"/><button type="submit" class="loud">Open</button></span>
+        <p id="lock-note" role="status"></p>
+        <p class="lock-help">Sign in to <a href="/login?next=/admin">your own account</a> first, then use the owner password.</p>
+      </form>
+    </main>
 
+    <div class="os" id="os" hidden>
+      <a class="skip" href="#sheet">Skip to content</a>
+      <nav class="dock" aria-label="Apps">
+        <a class="dock-mark" href="/" target="_blank" rel="noopener" aria-label="Open Digivated"><Rocket/></a>
+        {APP_LIST.map(([name, label]) => <button type="button" data-app={name} aria-label={label}><Icon class="icon" width="25" height="25" aria-hidden="true"><use href={'#i-' + name}></use></Icon><span>{label}</span><span class="count"></span></button>)}
+        <div class="tray" id="tray" aria-label="Windows put away"></div>
+      </nav>
+      <header class="bar">
+        <button type="button" class="bar-find" id="open-finder"><Icon class="icon" width="18" height="18" aria-hidden="true"><use href="#i-search"></use></Icon><span>Search or do anything</span><kbd>⌘K</kbd></button>
+        <p class="bar-next">Next launches in <b id="next"></b></p>
+        <button type="button" class="act" id="refresh">Refresh</button>
+        <a class="act" href="/" target="_blank" rel="noopener">View site</a>
+        <button type="button" class="plain bar-theme" data-theme-toggle aria-label="Switch theme"><Icon class="icon is-moon" width="20" height="20" aria-hidden="true"><use href="#i-moon"></use></Icon><Icon class="icon is-sun" width="20" height="20" aria-hidden="true"><use href="#i-sun"></use></Icon></button>
+      </header>
+      <main class="sheet" id="sheet" tabindex="-1"></main>
+      <nav class="phone-bar" aria-label="Main apps">
+        {phone.map(name => { const label = APP_LIST.find(([key]) => key === name)[1]; return <button type="button" data-app={name} aria-label={label}><Icon class="icon" width="24" height="24" aria-hidden="true"><use href={'#i-' + name}></use></Icon><span>{label}</span><span class="count"></span></button>; })}
+        <button type="button" id="more" aria-haspopup="dialog"><Icon class="icon" width="24" height="24" aria-hidden="true"><use href="#i-more"></use></Icon><span>More</span></button>
+      </nav>
+      <button type="button" class="phone-find" id="open-finder-phone" aria-label="Search or do anything"><Icon class="icon" width="22" height="22" aria-hidden="true"><use href="#i-search"></use></Icon></button>
+    </div>
+    <div class="windows" id="windows"></div>
 
-  <div class="owner-workspace-main">
-    <button id="flight-menu" aria-expanded="false" aria-controls="desk-sections">Workspace menu ＋</button>
-    <nav id="desk-sections" class="owner-tabs" aria-label="Dashboard sections">
-<div class="console-group"><h2>Workspace</h2>
-<button data-room="wall"><UiIcon name="layers" size={17}/>Launch desk</button>
-<button data-room="accounts"><UiIcon name="profile" size={17}/>Accounts</button>
-<a href="/admin/analytics"><UiIcon name="chart" size={17}/>Site performance</a></div>
-<div class="console-group"><h2>Publishing</h2>
-<a href="/admin/news"><UiIcon name="bell" size={17}/>News</a>
-<button data-room="threads"><UiIcon name="message" size={17}/>Threads</button>
-<button data-room="comments"><UiIcon name="comment" size={17}/>Comments</button></div>
-<div class="console-group"><button data-room="settings"><UiIcon name="sliders" size={17}/>Settings</button></div>
-</nav>
-    <section id="owner-wall" aria-labelledby="owner-wall-title">
-      <div class="sky">
-        <div><span class="micro">DIGIVATED &nbsp; / &nbsp; OPERATIONS</span><h1 id="owner-wall-title" tabindex="-1">Launch desk</h1>
-        <p id="flight-info">Reading the schedule…</p></div>
-        <svg viewBox="0 0 240 132" aria-hidden="true">
-         <g fill="none" stroke="#69baff"><path d="M0 133 Q155 123 192 0" stroke-dasharray="4 5"/><ellipse cx="150" cy="68" rx="91" ry="30" transform="rotate(-29 150 68)"/></g>
-         <g transform="translate(136 23) rotate(33 26 40)"><path fill="#101621" d="M0 54V26a26 26 0 0 1 52 0v28Z"/><circle cx="26" cy="25" r="10" fill="white"/><circle cx="29" cy="22" r="5" fill="#1c9bfe"/><path fill="#139afe" d="M11 60h30q-3 19-15 35Q14 79 11 60"/></g><circle cx="70" cy="85" r="5" fill="#159cff"/><path d="M90 21l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#158eff"/>
-        </svg>
-      </div>
-      <div id="flight-brief" hidden></div>
-      <div id="owner-wall-metrics" hidden>
-        <button data-wall-filter="queued">Queued <strong></strong></button>
-        <button data-wall-filter="active">Live <strong></strong></button>
-        <button data-wall-filter="paused">Paused <strong></strong></button>
-        <button data-wall-filter="deleted">Removed <strong></strong></button>
-        <button data-wall-filter="">All <strong></strong></button>
-      </div>
-      <div id="flight-days" aria-label="Launch dates in UTC"></div>
-      <form id="owner-wall-filters"><input type="search" id="owner-wall-search" placeholder="Find a maker, email, project or URL" aria-label="Search listings"/>
-      <button id="review-only" type="button" aria-pressed="false">Needs review</button><button type="button" id="owner-wall-clear">Reset</button><button type="submit">Refresh ↻</button></form>
-      <p id="owner-wall-status" role="status"></p><div id="owner-wall-list"></div>
-    </section>
-
-<section id="inbox" hidden>
-<header class="studio-head"><span class="micro" id="room-label"></span><h1 id="room-title"></h1><p id="room-note"></p></header>
-<div id="room-tabs"></div>
-<div class="room-bar"><input type="search" id="room-query" aria-label="Search records"/><button id="room-refresh">Refresh ↻</button></div>
-<p id="room-status" role="status"></p><div id="room-feed"></div>
-</section>
-<section id="preferences" hidden>
-<header class="studio-head"><span class="micro">WORKSPACE</span><h1>Settings</h1><p>Choose what opens first and manage automatic news checks.</p></header>
-<div class="setting"><label for="home-room">Open on sign-in</label><select id="home-room"><option value="wall">Launch desk</option><option value="accounts">Accounts</option><option value="threads">Threads</option><option value="comments">Comments</option></select></div>
-<div class="setting"><label for="window-days">Recent activity</label><select id="window-days"><option value="21">Last 21 days</option><option value="14">Last 14 days</option><option value="7">Last 7 days</option></select></div>
-<p id="pref-status" role="status">These preferences apply on this device.</p>
-<div class="setting"><div><strong>News automation</strong><p id="auto-state"></p></div><button id="auto-toggle" disabled>Checking…</button></div>
-<div class="setting"><strong>Sources and verification</strong><a href="/admin/news">Open News ↗</a></div>
-</section>
-  </div>
-</section>
-<dialog id="owner-queue-editor" class="flight-sheet" aria-labelledby="owner-queue-title">
-  <header class="flight-head">
-    <div><p class="micro">LISTING REVIEW</p><h2 id="owner-queue-title">Listing details</h2></div>
-    <button type="button" class="button small" id="owner-queue-close">Close</button>
-  </header>
-  <div class="flight-body">
-    <p id="owner-queue-status" class="owner-inline-status" role="status" aria-live="polite"></p>
-    <form id="owner-queue-form" hidden>
-      <div id="flight-maker"></div><dl class="flight-stats">
-        <div><dt>Launch date</dt><dd id="owner-queue-date"></dd></div>
-        <div><dt>Website</dt><dd id="owner-queue-url"></dd></div>
-      </dl>
-      <div id="flight-ai"></div>
-      <h3>Listing content</h3>
-      <label>Website URL<input type="url" required name="url" maxlength="1024"/></label>
-      <label>Logo URL<input type="url" name="logo_url" maxlength="1024"/></label>
-      <label>Product name<input name="name" required maxlength="70" /></label>
-      <label>Tagline<input name="tagline" required maxlength="130" /></label>
-      <label>Category<select name="category_slug">
-        <option value="ai">AI</option><option value="developer-tools">Developer tools</option>
-        <option value="productivity">Productivity</option><option value="design">Design</option>
-        <option value="marketing">Marketing</option><option value="business">Business</option><option value="other">Other</option>
-      </select></label>
-      <label>Description<textarea name="description" rows="5" maxlength="4000"></textarea></label>
-      <div class="flight-save">
-        <p>Changes affect the public listing.</p>
-        <button type="submit" class="button primary" disabled>Save changes</button>
-      </div>
-    </form>
-    <div id="flight-actions"></div>
-  </div>
-</dialog>
-<script>import '../scripts/admin.js';</script></Admin>
+    <dialog class="all-apps" id="all-apps" aria-label="All apps">
+      {APP_LIST.map(([name, label]) => <button type="button" data-app={name} aria-label={label}><Icon class="icon" width="30" height="30" aria-hidden="true"><use href={'#i-' + name}></use></Icon><span>{label}</span><span class="count"></span></button>)}
+    </dialog>
+    <dialog class="finder" id="finder" aria-label="Search or do anything">
+      <div class="finder-top"><Icon class="icon" width="22" height="22" aria-hidden="true"><use href="#i-search"></use></Icon>
+        <input id="finder-field" type="text" role="combobox" aria-expanded="true" aria-controls="finder-list" aria-autocomplete="list" aria-label="Search or do anything" placeholder="A product, a person, or “pause” and a name" autocomplete="off" spellcheck="false"/>
+        <form method="dialog"><button class="act">Close</button></form></div>
+      <div id="finder-list" role="listbox" aria-label="Results"></div>
+    </dialog>
+    <dialog class="ask" id="ask" aria-labelledby="ask-title"></dialog>
+    <div class="says" id="says" role="status" aria-live="polite"></div>
+    <script>import '../scripts/os/main.js';</script>
+  </body>
+</html>
