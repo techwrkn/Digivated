@@ -1,10 +1,12 @@
 ---
 import WallNav from '../components/WallNav.astro';
 import WallFooter from '../components/WallFooter.astro';
+import WallExtras from '../components/WallExtras.astro';
 import CookieConsent from '../components/CookieConsent.astro';
 import { socialProfiles } from '../data/site-navigation.mjs';
 import { siteSchema } from '../lib/site-schema.mjs';
 import { SOCIAL_IMAGE, SOCIAL_IMAGE_ALT, pageTitle as formatPageTitle } from '../lib/page-title.mjs';
+import { markdownPath } from '../lib/markdown-pages.mjs';
 import '../styles/pages/wall.css';
 const {
   title, description = 'The indie leaderboard. Launch free or for $1, rise at $0.10 a point, or earn points free.',
@@ -13,6 +15,8 @@ const {
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const canonicalUrl = new URL(canonicalPath || path, 'https://digivated.com').href;
 const pageTitle = formatPageTitle(path, title);
+// AI apps can read the page as Markdown.
+const markdown = markdownPath(path);
 const socialImage = SOCIAL_IMAGE;
 const structured = siteSchema({ path, title: pageTitle, description, canonicalUrl, pageType, breadcrumb: title, showBreadcrumb: path !== '/', faq, socialProfiles, accessible: !noindex });
 structured['@graph'].push(...schema);
@@ -29,6 +33,8 @@ structured['@graph'].push(...schema);
     <meta name="apple-mobile-web-app-title" content="Digivated"/>
     {noindex && <meta name="robots" content="noindex,follow"/>}
     <link rel="canonical" href={canonicalUrl}/>
+    {markdown && <link rel="alternate" type="text/markdown" href={`https://digivated.com${markdown}`}/>}
+    <link rel="ai-catalog" type="application/ai-catalog+json" href="https://digivated.com/.well-known/ai-catalog.json"/>
     <meta name="theme-color" content="#eef0f4"/>
     <link rel="icon" href="/favicon.ico?v=1" sizes="16x16 32x32 48x48"/>
     <link rel="icon" href="/digivated-daylight-mark.png?v=4" type="image/png" sizes="96x96"/>
@@ -63,9 +69,11 @@ structured['@graph'].push(...schema);
     <WallNav section={section}/>
     <main class="wall-main" id="main"><slot/></main>
     <WallFooter path={path} title={title} canonicalUrl={canonicalUrl} showAiSummary={!noindex}/>
+    <WallExtras section={section}/>
     <CookieConsent/>
     <script is:inline defer src="/analytics.js?v=11"></script>
     <script is:inline defer src="/site-activity.js"></script>
+    <script is:inline defer src="/webmcp.js?v=1"></script>
     <script is:inline defer src="/_vercel/insights/script.js"></script>
   </body>
 </html>

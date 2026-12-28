@@ -5,8 +5,7 @@ import { notifyReleased, notifyWallEvent } from './v2-notify.mjs';
 import { runLaunchMail } from './launch-mail.mjs';
 import { runStripeSync } from './stripe-sync.mjs';
 import { redisClient } from './submissions.mjs';
-import { isPublicProfile } from './profile-visibility.mjs';
-import { HANDLE_PATTERN } from '../src/lib/creator-handle.mjs';
+import { namedKey, profileMap, reviewAuthors } from './maker-cards.mjs';
 import { account, action, CATEGORIES, endpoint, inputBody, listingFields, rows, safeEqual, SLUG, urlField, UUID, V2Error, v2db, visitorHash } from './v2-store.mjs';
 
 const active = 'id,slug,name,tagline,description,url,category_slug,logo_url,created_at,launched_at,status,is_paid,is_dofollow,queue_release_date,total_points,today_points';
@@ -20,44 +19,6 @@ export const referralCounted = (before, after) => !before && Boolean(after);
 export const referralMarkerCookie = counted => counted
   ? 'digivated_referral_counted=1; Path=/; Max-Age=1800; SameSite=Lax; Secure'
   : null;
-
-async function profileMap(ids) {
-  const unique = [...new Set(ids)];
-  if (!unique.length) return new Map();
-  try {
-    const records = await redisClient()(['MGET', ...unique.map(id => 'digivated:creator:profile:' + id)]);
-    return new Map(records.flatMap((record, index) => {
-      try {
-        const profile = JSON.parse(record);
-        if (!isPublicProfile(profile)) return [];
-        const id = unique[index];
-        const claimed = typeof profile.handle === 'string' && HANDLE_PATTERN.test(profile.handle) ? profile.handle : '';
-        const handle = claimed || profile.slug || profile.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-        return [[id, {
-          handle: handle || 'maker-' + id.slice(0,8), name: profile.name, bio: profile.bio || '',
-          // A claimed handle opens digivated.com/@handle; older profiles open by id.
-          url: claimed ? '/@' + claimed : '/creator?id=' + id,
-          ...(profile.hasLogo ? { logo_url: '/api/creator-profile?logo=' + id } : {}),
-        }]];
-      } catch { return []; }
-    }));
-  } catch { return new Map(); }
-}
-
-// Reviews carry their author's name only when the author posted them under it. Older ones stay unnamed.
-const namedKey = (listing, author) => `digivated:review:named:${listing}:${author}`;
-async function reviewAuthors(reviews) {
-  if (!reviews.length) return new Map();
-  try {
-    const marks = await redisClient()(['MGET', ...reviews.map(review => namedKey(review.target_listing_id, review.reviewer_user_id))]);
-    const named = reviews.filter((_, index) => marks[index]);
-    const people = await profileMap(named.map(review => review.reviewer_user_id));
-    return new Map(named.flatMap(review => {
-      const author = people.get(review.reviewer_user_id);
-      return author ? [[review.id, { name: author.name, url: author.url, logo_url: author.logo_url || '' }]] : [];
-    }));
-  } catch { return new Map(); }
-}
 
 async function directory() {
   const response = await fetch('https://digivated.com/api/projects', { headers: noStore, signal: AbortSignal.timeout(5000), redirect: 'error' });
@@ -95,6 +56,25 @@ function validateReview(body) {
     throw new V2Error(400, 'Write 60–3,000 characters and choose a 1–5 star rating.');
   }
   return { body: text, rating: body.rating, visitor: null };
+}
+
+/** A maker's wallet, streak and products in every state they can act on. */
+export async function makerAccount(db, user) {
+  const [balance, listings, streak, pendingProjects] = await Promise.all([
+    rows(db.from('digivated_v2_users').select('wallet_points').eq('id', user.id).maybeSingle()),
+    rows(db.from('listings').select(active).eq('user_id', user.id).in('status', ['queued','active']).order('created_at').order('id')),
+    action(db, 'streak', user.id),
+    rows(db.from('listings').select('id,name,status').eq('user_id', user.id).eq('status','paused').eq('extra_project',true).eq('is_paid',false).order('created_at')),
+  ]);
+  const assigned = streak.assigned_ids?.length ? await rows(db.from('listings').select('id,slug,name,logo_url').in('id', streak.assigned_ids)) : [];
+  const scored = await Promise.all(listings.filter(item => item.status === 'active').map(async item => {
+    const [live] = await board(db, 'all', null, item.slug);
+    if (!live) return item;
+    const { today_points, total_points, rank, purchased, subscription, earned, badge, outbound_clicks, upvotes } = live;
+    return { ...item, today_points, total_points, rank, purchased, subscription, earned, badge, outbound_clicks, upvotes };
+  }));
+  const scores = new Map(scored.map(x => [x.id, x]));
+  return { pendingProjects, wallet: balance?.wallet_points || 0, listings: listings.map(x => scores.get(x.id) || x), streak, assigned };
 }
 
 export const handleWall = endpoint('GET POST', async (req, res, url) => {
@@ -162,21 +142,7 @@ export const handleWall = endpoint('GET POST', async (req, res, url) => {
   if (device) await db.rpc('digivated_v2_note_visitor', { actor: user.id, visitor: device }).then(() => {}, () => {});
   if (type === 'account') {
     if (!user) throw new V2Error(401, 'Sign in to see your wallet.');
-    const [balance, listings, streak, pendingProjects] = await Promise.all([
-      rows(db.from('digivated_v2_users').select('wallet_points').eq('id', user.id).maybeSingle()),
-      rows(db.from('listings').select(active).eq('user_id', user.id).in('status', ['queued','active']).order('created_at').order('id')),
-      action(db, 'streak', user.id),
-      rows(db.from('listings').select('id,name,status').eq('user_id', user.id).eq('status','paused').eq('extra_project',true).eq('is_paid',false).order('created_at')),
-    ]);
-    const assigned = streak.assigned_ids?.length ? await rows(db.from('listings').select('id,slug,name,logo_url').in('id', streak.assigned_ids)) : [];
-    const scored = await Promise.all(listings.filter(item => item.status === 'active').map(async item => {
-      const [live] = await board(db, 'all', null, item.slug);
-      if (!live) return item;
-      const { today_points, total_points, rank, purchased, subscription, earned, badge, outbound_clicks, upvotes } = live;
-      return { ...item, today_points, total_points, rank, purchased, subscription, earned, badge, outbound_clicks, upvotes };
-    }));
-    const scores = new Map(scored.map(x => [x.id, x]));
-    return { pendingProjects, wallet: balance?.wallet_points || 0, listings: listings.map(x => scores.get(x.id) || x), streak, assigned };
+    return makerAccount(db, user);
   }
   if (type === 'archive') {
     const date = url.searchParams.get('date');
@@ -249,12 +215,15 @@ export const handleListings = endpoint('POST', async req => {
   // Text first, so a bad field never leaves an orphaned upload behind.
   const fields = listingFields({ ...body, logo: undefined });
   const image = logoImage(body.logoImage);
-  const db = v2db();
-  const listing = await action(db, 'submit', user.id, { ...fields, logo: await storeLogo(db, image) });
-  if (listing.extra_project) return { listing };
-  await notifyWallEvent(db, listing.status === 'queued' ? 'queued' : 'live', { listing });
-  return { listing };
+  return { listing: await submitListing(v2db(), user, fields, image) };
 });
+
+/** Saves a checked listing. It joins the free queue, or waits for payment when the maker's included projects are used. */
+export async function submitListing(db, user, fields, image, { store = storeLogo, notify = notifyWallEvent } = {}) {
+  const listing = await action(db, 'submit', user.id, { ...fields, logo: await store(db, image) });
+  if (!listing.extra_project) await notify(db, listing.status === 'queued' ? 'queued' : 'live', { listing });
+  return listing;
+}
 
 export const handleSnipe = endpoint('POST', async req => {
   const user = await account(req);
@@ -280,17 +249,20 @@ export const handleReviews = endpoint('POST', async req => {
 
 export const handleBadge = endpoint('POST', async req => {
   const user = await account(req);
-  const body = await inputBody(req);
+  return claimBadge(v2db(), user, await inputBody(req));
+});
+
+/** Looks for the badge on the listing's own website and records what it found. */
+export async function claimBadge(db, user, body, check = checkBadge) {
   if (!UUID.test(body.listing || '')) throw new V2Error(400, 'Choose a listing.');
-  const db = v2db();
   const listing = await rows(db.from('listings').select('id,slug,url,status,legacy_ref').eq('id', body.listing).eq('user_id', user.id).maybeSingle());
   if (listing?.status !== 'active') throw new V2Error(404, 'Choose an active listing you own.');
   const url = urlField(body.url, { https: true });
   if (new URL(url).hostname.replace(/^www\./, '') !== new URL(listing.url).hostname.replace(/^www\./, '')) {
     throw new V2Error(400, 'Use a badge page on your listing’s website.');
   }
-  return action(db, 'badge', user.id, { listing: listing.id, url, found: await checkBadge(url, listing.slug, listing.legacy_ref, listing.url) });
-});
+  return action(db, 'badge', user.id, { listing: listing.id, url, found: await check(url, listing.slug, listing.legacy_ref, listing.url) });
+}
 
 export const handleReferral = endpoint('GET', async (req, res, url) => {
   const slug = url.pathname.split('/').filter(Boolean).at(-1);

@@ -40,10 +40,13 @@ export async function ownerDatabase() {
       update(value) { patch = value; return query; },
       insert(row) { added = row; return query; },
       eq(name, value) { values.push(value); where.push(`${name}=$${values.length}`); return query; },
-      in(name, list) { values.push(list); where.push(`${name}=ANY($${values.length})`); return query; },
+      neq(name, value) { values.push(value); where.push(`${name}<>$${values.length}`); return query; },
+      in(name, list) { where.push(list.length ? `${name} IN (${list.map(value => '$' + values.push(value))})` : 'false'); return query; },
       is(name) { where.push(`${name} IS NULL`); return query; },
+      gte(name, value) { values.push(value); where.push(`${name}>=$${values.length}`); return query; },
       order(name, { ascending = true } = {}) { tail = ` ORDER BY ${name} ${ascending ? 'ASC' : 'DESC'}`; return query; },
       limit(count) { tail += ` LIMIT ${count}`; return query; },
+      range(first, last) { tail += ` LIMIT ${last - first + 1} OFFSET ${first}`; return query; },
       maybeSingle() { single = true; return query; },
       then(done, failed) {
         return reply(async () => {

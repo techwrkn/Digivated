@@ -3,7 +3,7 @@ import Platform from '../layouts/Platform.astro';
 import Reading from '../components/Reading.astro';
 ---
 <Platform title="Privacy policy and your data" description="See what Digivated collects, who handles it, which alerts you control, and how to manage your data or delete your account at any time.">
-  <Reading title="Privacy & Data" titleId="privacy-title" sections={[['privacy-account', 'Accounts and launches'], ['privacy-alerts', 'Emails and alerts'], ['privacy-analytics', 'Analytics'], ['privacy-delete', 'Deleting your account']]}>
+  <Reading title="Privacy & Data" titleId="privacy-title" sections={[['privacy-account', 'Accounts and launches'], ['privacy-alerts', 'Emails and alerts'], ['privacy-analytics', 'Analytics'], ['privacy-ai', 'AI apps'], ['privacy-delete', 'Deleting your account']]}>
     <Fragment slot="lede">What we collect, why we use it, and what you can control.</Fragment>
       <section aria-labelledby="privacy-account">
         <h2 id="privacy-account">Accounts and launches</h2>
@@ -26,9 +26,15 @@ import Reading from '../components/Reading.astro';
         <p>Report a bug prepares an email with the page address, screen size, and browser. You choose whether to copy or send it. External sites have their own privacy practices.</p>
       </section>
 
+      <section aria-labelledby="privacy-ai">
+        <h2 id="privacy-ai">AI apps and the API</h2>
+        <p>When you connect an AI app, or make a personal key, it can see and do only what you allow on the sign-in page. That can include your public profile, your products and their numbers, your points and your notifications. It never gets your email address, your password or your payment details.</p>
+        <p>We keep the app’s name and web address, what you allowed, and when it was last used, so you can see it and disconnect it in your <a href="/dashboard#ai-apps">dashboard</a>. We keep no history of what an app asks. The company behind the app has its own privacy policy for what it does with the answers.</p>
+      </section>
+
       <section aria-labelledby="privacy-delete">
         <h2 id="privacy-delete">Deleting your account</h2>
-        <p>Delete your account in <a href="/dashboard?tab=settings">Dashboard settings</a>. This removes your sign-in, profile and photo, alerts and preferences, digest and Notify me signups, follows, and feedback points. It also unlinks Google and takes your launches off the site.</p>
+        <p>Delete your account in <a href="/dashboard?tab=settings">Dashboard settings</a>. This removes your sign-in, profile and photo, alerts and preferences, digest and Notify me signups, follows, and feedback points. It also disconnects your AI apps and keys, unlinks Google and takes your launches off the site.</p>
         <p>Your submissions, posts, comments, replies, threads, sent messages and uploaded media are removed. We keep required payment records. Account deletion is permanent.</p>
       </section>
   </Reading>

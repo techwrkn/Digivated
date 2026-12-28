@@ -7,7 +7,7 @@ if(form){
  const tabs=[$('login-tab-signin'),$('login-tab-signup')];
  const status=$('login-status'),submit=$('login-submit'),explanation=$('login-explanation'),password=form.elements.password,email=form.elements.email;
  const params=new URLSearchParams(location.search);
- const {path,submit:submitReturn,community:communityReturn}=returnPath(params.get('next'));
+ const {path,submit:submitReturn,community:communityReturn,connect:connectReturn}=returnPath(params.get('next'));
  const destination=path||'/dashboard';
  const returnTo=`${location.origin}/login${path?'?next='+encodeURIComponent(path):''}`;
  const TRIED='digivated:sign-in-tried',LAST='digivated:sign-in-last';
@@ -26,8 +26,8 @@ if(form){
   pending=null;code.value='';codeForm.hidden=true;form.hidden=false;explanation.hidden=false;
  };
  const copy={
-  signin:{title:'Welcome back',subtitle:submitReturn?'Sign in to submit your product to The Floor.':'Sign in to track your launches and read feedback.',explain:'Sign in with your email and password.',submit:'Sign in',switchText:'New to Digivated? ',switchAction:'Create an account'},
-  signup:{title:'Create your account',subtitle:submitReturn?'Create your account to submit your product to The Floor.':'Launch for free, upvote what you like and get feedback from other builders.',explain:'Create your account with an email and password.',submit:'Create account',switchText:'Already have an account? ',switchAction:'Sign in'}
+  signin:{title:'Welcome back',subtitle:submitReturn?'Sign in to submit your product to The Floor.':connectReturn?'Sign in to connect your AI app.':'Sign in to track your launches and read feedback.',explain:'Sign in with your email and password.',submit:'Sign in',switchText:'New to Digivated? ',switchAction:'Create an account'},
+  signup:{title:'Create your account',subtitle:submitReturn?'Create your account to submit your product to The Floor.':connectReturn?'Create your account to connect your AI app.':'Launch for free, upvote what you like and get feedback from other builders.',explain:'Create your account with an email and password.',submit:'Create account',switchText:'Already have an account? ',switchAction:'Sign in'}
  };
  // Someone who pasted their link on /launch before signing up sees their product named here.
  let launchHost='';

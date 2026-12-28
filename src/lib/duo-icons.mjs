@@ -30,7 +30,10 @@ const names = {
   clicked: 'cursor-click',
   expiring: 'fire',
   settings: 'settings',
+  connect: 'plug-circle',
+  code: 'code-square',
 };
 
+// Two decimals are a hundredth of a pixel at the sizes used here, and a quarter less to download on every page.
 export const duoIcons = Object.fromEntries(Object.entries(names).map(([name, icon]) =>
-  [name, icons.icons[icon + '-bold-duotone'].body]));
+  [name, icons.icons[icon + '-bold-duotone'].body.replace(/(\.\d\d)\d+/g, '$1')]));

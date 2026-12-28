@@ -1,6 +1,8 @@
 ---
 import { duoIcons } from '../lib/duo-icons.mjs';
 
-const { name, size = 18, class: className } = Astro.props;
+// `share` names this drawing, so `again` can show it a second time on the page without repeating its shapes.
+const { name, size = 18, class: className, share = false, again = false } = Astro.props;
+const shapes = again ? `<use href="#duo-${name}"/>` : share ? `<g id="duo-${name}">${duoIcons[name]}</g>` : duoIcons[name];
 ---
-<svg class:list={['duo', className]} width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false" set:html={duoIcons[name]}/>
+<svg class:list={['duo', className]} width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false" set:html={shapes}/>

@@ -1,0 +1,73 @@
+---
+import Platform from '../../layouts/Platform.astro';
+import Answer from '../../components/Answer.astro';
+import CodeBox from '../../components/CodeBox.astro';
+import PageHead from '../../components/PageHead.astro';
+import { agentCode } from '../../data/agent-code.mjs';
+import { agentFiles } from '../../data/agent-files.mjs';
+import { KEYS_URL } from '../../data/ai-connect.mjs';
+import { API_URL } from '../../data/api-basics.mjs';
+import { agentIntro, agentKey, homeIntro, homeQuestions as faq, terms, waysIn } from '../../data/developer-text.mjs';
+import { codeFor, LANGUAGES, tint } from '../../lib/api-code.mjs';
+import answers from '../../data/api-examples.json';
+import { requestFor } from '../../lib/api-operations.mjs';
+import { inline } from '../../lib/inline-markdown.mjs';
+import { TOOLS } from '../../../server/mcp/tools.mjs';
+import '../../styles/pages/developers.css';
+
+const first = { ...requestFor('get_leaderboard'), query: { limit: 3 } };
+const ways = waysIn(TOOLS.length);
+const schema = [{
+  '@type': 'WebAPI', '@id': 'https://digivated.com/developers#api', name: 'Digivated API', url: API_URL, documentation: 'https://digivated.com/developers/api', termsOfService: 'https://digivated.com/terms', provider: { '@id': 'https://digivated.com/#organization' },
+  description: 'A free web API and MCP server to read Digivated’s live leaderboard, search indie products and news, and manage a maker’s own launches.',
+}];
+---
+<Platform title="Digivated API and MCP server for developers" description="Build with Digivated: a free API and MCP server for the live indie leaderboard, products, news and launches. No key needed to read." faq={faq} schema={schema}>
+  <article class="dev-page dev-home">
+    <PageHead title="Digivated API">{homeIntro}<Fragment slot="actions"><a class="wall-btn wall-primary" href="/developers/api">API reference</a><a class="wall-btn" href="/developers/mcp">Connect your AI</a></Fragment></PageHead>
+
+    <div class="dev-first" data-first data-try>
+      <div class="dev-ask">
+        <div class="wall-seg" role="radiogroup" aria-label="Language" data-language hidden>
+          {Object.entries(LANGUAGES).map(([id, name], index) => <label><input type="radio" name="language" value={id} checked={index === 0}/><span>{name}</span></label>)}
+        </div>
+        <CodeBox bar title="Who is leading today?" text={codeFor('curl', first)} data-request={JSON.stringify(first)}><button slot="action" class="wall-btn" type="button" data-run hidden>Run it</button></CodeBox>
+        <figure class="dev-drawn" hidden><figcaption>The same answer, drawn</figcaption><div class="ask-card" data-drawn></div></figure>
+      </div>
+      <figure class="op-answer"><figcaption role="status">An example answer</figcaption><pre tabindex="0"><code set:html={tint(JSON.stringify(answers.get_leaderboard, null, 2))}/></pre></figure>
+    </div>
+
+    <section aria-labelledby="ways">
+      <h2 id="ways">Three ways in</h2>
+      <ul class="read-rows">{ways.map(([href, name, about]) => <li><a href={href}><b>{name}</b>{about}</a></li>)}</ul>
+    </section>
+
+    <section aria-labelledby="agents">
+      <h2 id="agents">In your own agent</h2>
+      <p>{agentIntro}</p>
+      <div class="agent-code">
+        <div class="wall-seg" role="radiogroup" aria-label="Library">{agentCode.map((item, index) => <label><input type="radio" name="library" value={item.id} checked={index === 0}/><span>{item.name}</span></label>)}</div>
+        {agentCode.map(item => <div data-library={item.id}><CodeBox bar title={item.title} text={item.text}/></div>)}
+      </div>
+      <p set:html={inline(agentKey)}/>
+      <div class="dev-do"><a class="wall-btn wall-primary" href={KEYS_URL.replace('https://digivated.com', '')}>Make a key</a><a class="wall-btn" href="/auth.md">Sign other makers in</a></div>
+    </section>
+
+    <section aria-labelledby="terms">
+      <h2 id="terms">Free, with clear limits</h2>
+      <dl class="control">{terms.map(([title, text]) => <div><dt>{title}</dt><dd>{text}</dd></div>)}</dl>
+    </section>
+
+    <section aria-labelledby="files">
+      <h2 id="files">Files for agents</h2>
+      <p>Point an agent at one of these and it can find its own way. Add <code>.md</code> to the address of most pages to read them as Markdown.</p>
+      <ul class="read-rows agent-files">{agentFiles.map(([href, about]) => <li><a href={href}><b>{href}</b>{about}</a></li>)}</ul>
+    </section>
+
+    <section aria-labelledby="questions">
+      <h2 id="questions">Questions</h2>
+      {faq.map((item, index) => <Answer question={item.question} id={item.id} open={index === 0}><p>{item.answer}</p></Answer>)}
+    </section>
+  </article>
+  <script>import '../../scripts/developer-home.js';</script>
+</Platform>

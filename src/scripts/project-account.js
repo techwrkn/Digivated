@@ -80,6 +80,9 @@ if(state){
    });
    showProjects(items, session, failed === true);
   };
+  // Connected AI apps load with the settings they are shown in.
+  const openSettings=event=>{if(event.detail!=='settings')return;document.removeEventListener('dg:account-tab',openSettings);void import('./ai-connections.js').then(module=>module.mountAiApps());};
+  document.addEventListener('dg:account-tab',openSettings);
   setupTabs();
   // Delete account: open, type DELETE, confirm. The server clears site data, then removes the sign-in.
   const deleteOpen=document.getElementById('account-delete-open'),deleteForm=document.getElementById('account-delete-form'),deleteInput=document.getElementById('account-delete-confirm'),deleteStatus=document.getElementById('account-delete-status');

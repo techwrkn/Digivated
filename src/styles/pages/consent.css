@@ -1,0 +1,45 @@
+/* The approval page for AI apps: the two marks, what is asked, one answer.
+   Stands alone on purpose, like connect.css: importing wall.css here would change the order styles load in on every page. */
+@import '../floor/tokens.css';
+.consent-page{display:grid;min-height:100dvh;margin:0;place-items:center;padding:32px 20px;background:var(--wall-canvas)}
+.consent-page *{box-sizing:border-box}.consent-page [hidden]{display:none!important}
+.consent{width:min(100%,500px);padding:40px 40px 34px;border-radius:var(--r-tile);background:var(--sky-wash);box-shadow:var(--surface-shadow)}
+.consent-pair{display:flex;align-items:center;gap:14px;margin-bottom:28px}
+.consent-d svg{display:block;width:60px;height:auto;color:var(--wall-ink)}.consent-d :is(.d-body,.d-pupil){fill:currentColor}.consent-d .d-pupil{transform:translateX(6px)}
+.consent-app{display:grid;place-items:center;width:62px;height:60px;border-radius:var(--r-card);background:var(--wall-card);box-shadow:var(--surface-shadow)}
+.consent-app svg{display:block}.consent-app b{font-size:26px;font-weight:680;letter-spacing:-.03em}
+.consent-line{position:relative;width:64px;height:4px;overflow:hidden;border-radius:2px;background:var(--wall-soft-2)}
+.consent-line::before{content:'';position:absolute;inset:0;border-radius:2px;background:var(--wall-accent);transform:translateX(-100%)}
+.is-waiting .consent-line::before{animation:consent-run 1.2s var(--ease) infinite}
+.is-joined .consent-line::before{animation:consent-join .5s var(--ease) forwards}
+@keyframes consent-run{to{transform:translateX(100%)}}
+@keyframes consent-join{to{transform:none}}
+.consent h1{margin:0;font-size:clamp(25px,5vw,30px);font-weight:720;line-height:1.15;letter-spacing:-.04em;text-wrap:balance;overflow-wrap:anywhere;outline:0}
+.consent p{margin:0;text-wrap:pretty;overflow-wrap:anywhere}
+.consent-lead{margin-top:10px!important;font-size:16px;line-height:1.5;color:var(--wall-muted)}
+.consent-who{margin-top:22px!important;padding-top:20px;border-top:1px solid var(--wall-line);font-size:15px;line-height:1.5;color:var(--wall-muted)}
+.consent-who strong{font-weight:640;color:var(--wall-ink)}.consent-who .consent-link{margin-left:8px}
+.consent fieldset{min-width:0;margin:22px 0 0;padding:0;border:0}
+.consent legend{padding:0;font-size:15px;font-weight:660;letter-spacing:-.015em}
+.consent-scope{display:grid;grid-template-columns:22px minmax(0,1fr);gap:0 14px;padding:14px 0;cursor:pointer}
+.consent-scope+.consent-scope{border-top:1px solid var(--wall-line)}
+.consent-scope:has(:disabled){cursor:default}
+.consent-scope input{appearance:none;width:22px;height:22px;margin:1px 0 0;border:1.5px solid var(--wall-faint);border-radius:7px;background:var(--wall-card);cursor:inherit;transition:background .15s,border-color .15s}
+.consent-scope input:checked{border-color:var(--wall-action);background:var(--wall-action) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4L18 8'/%3E%3C/svg%3E") center/17px no-repeat}
+.consent-scope input:disabled{border-color:transparent;background-color:var(--wall-faint)}
+.consent-scope strong{display:block;font-size:15.5px;font-weight:640;line-height:1.45;letter-spacing:-.015em}
+.consent-scope small{display:block;margin-top:2px;font-size:14px;line-height:1.5;color:var(--wall-muted)}
+.consent-local{margin-top:8px!important;padding:12px 16px;border-radius:var(--r-control);background:var(--wall-warn-tint);font-size:14.5px;line-height:1.5;color:var(--wall-warn)}
+.consent-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-top:26px}
+.consent .wall-primary{display:inline-grid;place-items:center;min-width:150px;min-height:48px;padding:0 26px;border:0;border-radius:var(--r-d);background:var(--action-fill);box-shadow:var(--action-shadow);color:#fff;font:620 16px/1.2 var(--wall-sans);letter-spacing:-.012em;text-decoration:none;cursor:pointer;transition:filter .2s,transform .25s var(--ease)}
+.consent .wall-primary:hover{filter:brightness(.96)}.consent .wall-primary:active{transform:scale(.985)}.consent button:disabled{opacity:.6;cursor:default}
+.consent-link{padding:6px 0;border:0;background:none;color:var(--wall-ink);font:550 15px/1.4 var(--wall-sans);text-decoration:underline;text-decoration-color:var(--wall-line-2);text-decoration-thickness:1.5px;text-underline-offset:4px;cursor:pointer}
+.consent-who .consent-link{padding:0;font-size:inherit;color:var(--wall-muted)}
+.consent-link:hover{color:var(--wall-ink);text-decoration-color:currentColor}
+.consent-error:not(:empty){margin-top:14px;font-size:15px;line-height:1.5;color:var(--wall-bad)}
+.consent-foot{margin-top:24px!important;font-size:14px;line-height:1.55;color:var(--wall-muted)}
+.consent-page :focus-visible:not(h1){outline:2px solid var(--wall-accent);outline-offset:3px}
+/* Nobody to connect to: the D stands alone. */
+.is-stopped :is(.consent-line,.consent-app:not(:has(>:not([hidden])))){display:none}
+@media(max-width:520px){.consent-page{padding:14px;place-items:start center}.consent{padding:28px 22px 26px}.consent-actions .wall-primary{width:100%}.consent-who .consent-link{display:block;margin:2px 0 0}}
+@media(prefers-reduced-motion:reduce){.consent-page *,.consent-page ::before{animation:none!important;transition:none!important}.is-joined .consent-line::before{transform:none}}

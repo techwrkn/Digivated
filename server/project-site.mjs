@@ -93,6 +93,24 @@ export async function readPublicImage(value,{resolve=lookup,transport=request,ma
  }
  throw Error('Too many redirects.');
 }
+/** Reads a small public JSON document, such as the one an AI app describes itself with. Redirects are refused. */
+export async function readPublicJson(value,{resolve=lookup,transport=request,maxBytes=64*1024}={}){
+ const url=new URL(value);
+ if(url.protocol!=='https:'||url.username||url.password||url.port&&url.port!=='443'||isIP(url.hostname))throw Error('That address is not allowed.');
+ let dnsTimer;let addresses;try{addresses=await Promise.race([resolve(url.hostname,{family:4,all:true}),new Promise((_,reject)=>{dnsTimer=setTimeout(()=>reject(Error('The lookup timed out.')),3000);})]);}finally{clearTimeout(dnsTimer);}
+ if(!addresses.length||addresses.some(x=>!publicIPv4(x.address)))throw Error('That host is not allowed.');
+ const text=await new Promise((resolve,reject)=>{
+  const req=transport(url,{headers:{Accept:'application/json','User-Agent':'Digivated sign-in for AI apps'},lookup:(_host,options,cb)=>options?.all?cb(null,[{address:addresses[0].address,family:4}]):cb(null,addresses[0].address,4)},res=>{
+   if(res.statusCode!==200||!/^application\/(?:[\w.-]+\+)?json\b/i.test(res.headers['content-type']||'')){res.resume();reject(Error('That address did not return JSON.'));return;}
+   let size=0;const chunks=[];
+   res.on('data',chunk=>{size+=chunk.length;if(size>maxBytes){req.destroy(Error('The document is too large.'));return;}chunks.push(chunk);});
+   res.on('end',()=>resolve(Buffer.concat(chunks).toString('utf8')));res.on('error',reject);
+  });
+  const timer=setTimeout(()=>req.destroy(Error('The document took too long.')),5000);
+  req.on('close',()=>clearTimeout(timer));req.on('error',reject);req.end();
+ });
+ return JSON.parse(text);
+}
 // Builders often rewrite links slightly (http, www, a trailing slash, tracking
 // parameters) or drop custom attributes, so match the listing link itself.
 function projectRef(href){

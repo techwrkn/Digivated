@@ -43,6 +43,10 @@ export const sectionNames = {
   '/privacy': 'Privacy & Data',
   '/terms': 'Terms of Use',
   '/brand': 'Logo and brand',
+  '/contact': 'Contact',
+  '/developers': 'Developers',
+  '/developers/mcp': 'Connect your AI',
+  '/developers/api': 'API reference',
 };
 
 export function breadcrumbItems(path, currentName, canonicalUrl) {
@@ -55,6 +59,7 @@ export function breadcrumbItems(path, currentName, canonicalUrl) {
   if (path.startsWith('/threads/') && path !== '/threads') items.push({ name: 'Community', item: `${SITE}/community` });
   if (path.startsWith('/daily/')) items.push({ name: 'Daily Archive', item: `${SITE}/daily` });
   if (path.startsWith('/p/')) items.push({ name: 'Products', item: `${SITE}/products` });
+  if (path.startsWith('/developers/')) items.push({ name: 'Developers', item: `${SITE}/developers` });
   items.push({ name: currentName, item: canonicalUrl });
   return items;
 }
@@ -86,7 +91,7 @@ export function siteSchema({
     inLanguage: 'en',
     ...(accessible ? { isAccessibleForFree: true, speakable: { '@type': 'SpeakableSpecification', cssSelector: ['main h1'] } } : {}),
     ...(path === '/' || path === '/brand' ? { primaryImageOfPage: brandImageObject } : {}),
-    ...(path === '/brand' || path === '/about' ? { about: { '@id': ORG_ID } } : {}),
+    ...(['/brand', '/about', '/contact'].includes(path) ? { about: { '@id': ORG_ID } } : {}),
     ...(crumbs.length > 1 ? { breadcrumb: { '@id': `${canonicalUrl}#breadcrumb` } } : {}),
     ...(faq.length ? { mainEntity: { '@id': faqId } } : {}),
   };
@@ -108,7 +113,7 @@ export function siteSchema({
         '@type': 'ContactPoint',
         contactType: 'customer support',
         email: contactEmail,
-        url: `${SITE}/about#about-contact`,
+        url: `${SITE}/contact`,
       }],
     },
     {

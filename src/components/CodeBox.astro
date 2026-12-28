@@ -1,0 +1,11 @@
+---
+// Something to copy: an address, a command or a few lines, shown whole, with one quiet word that copies it.
+// With `bar` the words sit above the code, so long code keeps its full width. Pages that use it load src/scripts/copy.js.
+import { tint } from '../lib/api-code.mjs';
+const { text, title, copy = 'Copy', bar = false, class: className, ...rest } = Astro.props;
+---
+<figure class:list={['code-box', bar && 'has-bar', className]} {...rest}>
+  {title && !bar && <figcaption>{title}</figcaption>}
+  {bar && <figcaption><span>{title}</span><slot name="action"/><button class="wall-btn" type="button" data-copy aria-label={title ? `${copy}: ${title}` : copy}>{copy}</button></figcaption>}
+  <div><pre tabindex="0"><code set:html={tint(text)}/></pre>{copy && !bar && <button class="wall-btn" type="button" data-copy aria-label={title ? `${copy}: ${title}` : copy}>{copy}</button>}</div>
+</figure>

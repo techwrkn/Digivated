@@ -1,5 +1,6 @@
 import { isPublicProfile } from './profile-visibility.mjs';
 import { clipPhrase, creatorPath } from '../src/lib/public-slug.mjs';
+import { setAddress } from './page-head.mjs';
 import { idForSlug, loadCreatorSlugMap } from './slug-index.mjs';
 import { readFile } from 'node:fs/promises';
 import { redisClient } from './submissions.mjs';
@@ -33,8 +34,7 @@ export function renderCreatorPage(template, { id, profile, path = '', status = 2
   const fallback = listed.length ? `${name} launched ${listed.slice(0, 3).map(item => item.name).join(', ')} on Digivated.` : 'Building and sharing on Digivated.';
   const bio = available ? String(profile.bio || fallback) : '';
   const description = available ? creatorDescription(name, bio) : 'Explore the builders on Digivated.';
-  let html = template.replace(/<title>[^<]*<\/title>/, () => `<title>${escape(title)}</title>`)
-    .replace(/<link\b[^>]*rel="canonical"[^>]*>/, () => `<link rel="canonical" href="${escape(canonical)}">`)
+  let html = setAddress(template, canonical, Boolean(available)).replace(/<title>[^<]*<\/title>/, () => `<title>${escape(title)}</title>`)
     .replace(/<meta\b[^>]*(?:name|property)="(description|og:description|twitter:description|og:title|twitter:title|og:url)"[^>]*>/g,
       (tag, key) => `<meta ${key.startsWith('og:') ? 'property' : 'name'}="${key}" content="${escape(key === 'og:url' ? canonical : key.endsWith('title') ? title : description)}">`)
     .replace(/<h1 id="creator-title">[^<]*<\/h1>/, () => `<h1 id="creator-title">${escape(name)}</h1>`)

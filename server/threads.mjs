@@ -143,6 +143,45 @@ export async function listThreadsForAdmin(redis, offset = 0) {
   return { items: raws.map(parse).filter(Boolean).map(t => ({ id: t.id, slug: t.slug, forum: t.forum, title: t.title, body: excerpt(t.body), authorName: t.authorName, createdAt: t.createdAt, status: t.status, pinned: Boolean(t.pinned) })), next: ids.length === 50 ? offset + 50 : null };
 }
 
+/** Starts a thread for a signed-in member. A news story keeps one thread, so asking again returns that one. */
+export async function createThread(redis, account, body, now = Date.now()) {
+  const forum = forumBySlug[body.forum] ? body.forum : null;
+  const title = clean(body.title).replace(/\s+/g, ' ');
+  const text = clean(body.body);
+  if (!forum) throw new DiscussionError(400, 'Choose a forum.');
+  if (title.length < THREAD_TITLE_MIN || title.length > THREAD_TITLE_MAX) throw new DiscussionError(400, `Write a title between ${THREAD_TITLE_MIN} and ${THREAD_TITLE_MAX} characters.`);
+  // One line is enough for a post. Details are optional, but a few stray letters are not details.
+  if ((text && text.length < 10) || text.length > THREAD_BODY_MAX) throw new DiscussionError(400, `Write between 10 and ${THREAD_BODY_MAX} characters.`);
+  const kind = body.kind === 'ask' || body.kind === 'show' ? body.kind : '';
+  if (body.kind && !kind) throw new DiscussionError(400, 'Choose a post type.');
+  const newsId = typeof body.newsId === 'string' && body.newsId ? body.newsId : '';
+  if (newsId && !await publishedNews(redis, newsId)) throw new DiscussionError(400, 'That story is not available.');
+  const forStory = async () => {
+    const id = await redis(['GET', newsThreadKey(newsId)]);
+    return id ? parse(await redis(['GET', threadKey(id)])) : null;
+  };
+  const already = async thread => { const [item] = await enrich(redis, [thread], account.id); return { status: 200, thread: item, existing: true }; };
+  if (newsId) {
+    const existing = await forStory();
+    if (existing?.status === 'published' && existing.newsId === newsId) return already(existing);
+  }
+  const identity = await ensureIdentity(redis, account, body.displayName);
+  const id = randomUUID();
+  const thread = { id, slug: threadSlug(title, id), forum, title, body: text, authorId: account.id, authorName: identity.name, authorAvatar: identity.avatar, authorProfileUrl: identity.profileUrl, createdAt: new Date(now).toISOString(), status: 'published', pinned: false, ...(kind ? { kind } : {}), ...(newsId ? { newsId } : {}) };
+  const saved = await redis(['EVAL', CREATE, 5, `digivated:threads:limit:${account.id}`, threadKey(id), slugKey(thread.slug), ALL, forumIndex(forum), JSON.stringify(thread), now, id, DAILY_THREADS]);
+  if (saved === 0) throw new DiscussionError(429, 'You can start up to 5 threads a day. Please come back tomorrow.');
+  if (saved !== 1) throw new DiscussionError(409, 'Please try again.');
+  await redis(['ZADD', 'digivated:threads:log', now, id]);
+  if (newsId && await redis(['SET', newsThreadKey(newsId), id, 'NX']) !== 'OK') {
+    await moderateThread(redis, id, { status: 'removed' });
+    const winner = await forStory();
+    if (winner?.status === 'published') return already(winner);
+    throw new DiscussionError(409, 'Please try again.');
+  }
+  await notePost(redis, account.id, now).catch(() => {});
+  return { status: 201, thread: card(thread, 0, 0, false, account.id) };
+}
+
 export function makeThreadsHandler(deps = {}) {
   return async (req, res) => {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -200,47 +239,8 @@ export function makeThreadsHandler(deps = {}) {
 
       if (body.action === 'create') {
         if (body.company) return send(400, { error: 'Check the form and try again.' });
-        const forum = forumBySlug[body.forum] ? body.forum : null;
-        const title = clean(body.title).replace(/\s+/g, ' ');
-        const text = clean(body.body);
-        if (!forum) return send(400, { error: 'Choose a forum.' });
-        if (title.length < THREAD_TITLE_MIN || title.length > THREAD_TITLE_MAX) return send(400, { error: `Write a title between ${THREAD_TITLE_MIN} and ${THREAD_TITLE_MAX} characters.` });
-        // One line is enough for a post. Details are optional, but a few stray letters are not details.
-        if ((text && text.length < 10) || text.length > THREAD_BODY_MAX) return send(400, { error: `Write between 10 and ${THREAD_BODY_MAX} characters.` });
-        const kind = body.kind === 'ask' || body.kind === 'show' ? body.kind : '';
-        if (body.kind && !kind) return send(400, { error: 'Choose a post type.' });
-        const newsId = typeof body.newsId === 'string' && body.newsId ? body.newsId : '';
-        if (newsId && !await publishedNews(redis, newsId)) return send(400, { error: 'That story is not available.' });
-        if (newsId) {
-          const existingId = await redis(['GET', newsThreadKey(newsId)]);
-          const existing = existingId ? parse(await redis(['GET', threadKey(existingId)])) : null;
-          if (existing?.status === 'published' && existing.newsId === newsId) {
-            const [item] = await enrich(redis, [existing], account.id);
-            return send(200, { thread: item, existing: true });
-          }
-        }
-        const identity = await ensureIdentity(redis, account, body.displayName);
-        const id = randomUUID();
-        const thread = { id, slug: threadSlug(title, id), forum, title, body: text, authorId: account.id, authorName: identity.name, authorAvatar: identity.avatar, authorProfileUrl: identity.profileUrl, createdAt: new Date(now).toISOString(), status: 'published', pinned: false, ...(kind ? { kind } : {}), ...(newsId ? { newsId } : {}) };
-        const saved = await redis(['EVAL', CREATE, 5, `digivated:threads:limit:${account.id}`, threadKey(id), slugKey(thread.slug), ALL, forumIndex(forum), JSON.stringify(thread), now, id, DAILY_THREADS]);
-        if (saved === 0) { res.setHeader('Retry-After', '86400'); return send(429, { error: 'You can start up to 5 threads a day. Please come back tomorrow.' }); }
-        if (saved !== 1) return send(409, { error: 'Please try again.' });
-        await redis(['ZADD', 'digivated:threads:log', now, id]);
-        if (newsId) {
-          const claimed = await redis(['SET', newsThreadKey(newsId), id, 'NX']);
-          if (claimed !== 'OK') {
-            await moderateThread(redis, id, { status: 'removed' });
-            const winnerId = await redis(['GET', newsThreadKey(newsId)]);
-            const winner = winnerId ? parse(await redis(['GET', threadKey(winnerId)])) : null;
-            if (winner?.status === 'published') {
-              const [item] = await enrich(redis, [winner], account.id);
-              return send(200, { thread: item, existing: true });
-            }
-            return send(409, { error: 'Please try again.' });
-          }
-        }
-        await notePost(redis, account.id, now).catch(() => {});
-        return send(201, { thread: card(thread, 0, 0, false, account.id) });
+        const { status, ...made } = await createThread(redis, account, body, now);
+        return send(status, made);
       }
 
       const id = body.id;
@@ -279,7 +279,10 @@ export function makeThreadsHandler(deps = {}) {
       }
       return send(400, { error: 'Unknown action.' });
     } catch (error) {
-      if (error instanceof DiscussionError) return send(error.status, { error: error.message, ...error.extra });
+      if (error instanceof DiscussionError) {
+        if (error.status === 429) res.setHeader('Retry-After', '86400');
+        return send(error.status, { error: error.message, ...error.extra });
+      }
       return send(503, { error: 'Threads are temporarily unavailable. Please try again later.' });
     }
   };

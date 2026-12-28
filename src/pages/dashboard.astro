@@ -8,6 +8,7 @@ import Platform from '../layouts/Platform.astro';
 import MakerNavigation from '../components/MakerNavigation.astro';
 import FlightScene from '../components/FlightScene.astro';
 import Rocket from '../components/Rocket.astro';
+import { SCOPES } from '../data/ai-apps.mjs';
 import '../styles/pages/desk.css';
 ---
 <Platform width="wide" title="Maker dashboard" description="Your Digivated dashboard: your listings on The Floor, your wallet, your profile and your settings.">
@@ -153,6 +154,22 @@ import '../styles/pages/desk.css';
         <section id="return-reminder" aria-labelledby="return-reminder-title" hidden>
           <h3 id="return-reminder-title">Return reminder</h3>
           <div><p>Your reminder is scheduled after 14 days away from Digivated.</p><button class="button" id="return-reminder-toggle" type="button">Turn off reminder</button><p id="return-reminder-status" class="fl-status" role="status" aria-live="polite"></p></div>
+        </section>
+        <section id="ai-apps" aria-labelledby="account-ai-title">
+          <h3 id="account-ai-title">AI apps</h3>
+          <div>
+            <p>Connect Claude, ChatGPT, Cursor and other apps to check your products, launch a new one or plan your next place on The Floor.</p>
+            <span class="desk-do"><a class="button" href="/developers/mcp">Connect an app</a><button class="button" type="button" data-ai-key>Make a key</button></span>
+            <ul class="desk-apps" data-ai-list hidden></ul>
+            <form class="desk-fields desk-key" data-ai-key-form hidden>
+              <p>For your own scripts and for apps that can’t open a sign-in page. A key always sees your products and results.</p>
+              <label>What is it for?<input name="name" autocomplete="off" minlength="2" maxlength="60" placeholder="My launch script" required/></label>
+              <fieldset><legend>It may also</legend>{Object.entries(SCOPES).filter(([id]) => id !== 'account:read').map(([id, scope]) => <label class="desk-check"><input type="checkbox" name="scope" value={id}/><span>{scope.label}</span></label>)}</fieldset>
+              <div class="fl-actions"><button class="button primary" type="submit">Make the key</button><button class="button" type="button" data-ai-key-cancel>Cancel</button></div>
+            </form>
+            <div class="desk-key" data-ai-made hidden><p><strong>Copy it now.</strong> This is the only time you can see it. Anyone who has it can use it, so keep it private.</p><span class="desk-key-row"><input readonly aria-label="Your new key"/><button class="button" type="button">Copy key</button></span></div>
+            <p class="fl-status" data-ai-status role="status" aria-live="polite"></p>
+          </div>
         </section>
         <section aria-labelledby="account-password-title">
           <h3 id="account-password-title">Password</h3>

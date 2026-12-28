@@ -1,0 +1,98 @@
+---
+import Platform from '../../layouts/Platform.astro';
+import Answer from '../../components/Answer.astro';
+import CodeBox from '../../components/CodeBox.astro';
+import PageHead from '../../components/PageHead.astro';
+import { connectApps, mainAction, MCP_URL } from '../../data/ai-connect.mjs';
+import { questions } from '../../data/ai-questions.mjs';
+import { connectIntro, connectQuestions as faq, control } from '../../data/developer-text.mjs';
+import { aiMark } from '../../lib/ai-marks.mjs';
+import { inline } from '../../lib/inline-markdown.mjs';
+import { GROUPS, toolByName } from '../../../server/mcp/tools.mjs';
+import '../../styles/pages/developers.css';
+
+const apps = connectApps.map(app => {
+  const main = mainAction(app), lines = app.code?.[0].main ? app.code[0].text : '';
+  return { ...app, main, shows: app.command || lines || app.address, byHand: (app.code || []).filter(item => !item.main), link: main.href && !/^https:/.test(main.href) };
+});
+const schema = [{
+  '@type': 'WebAPI', '@id': 'https://digivated.com/developers/mcp#server', name: 'Digivated MCP server',
+  description: 'Lets AI apps search Digivated, read the live leaderboard and, with a sign-in, launch and manage a maker’s own products.',
+  url: MCP_URL, documentation: 'https://digivated.com/developers/mcp', termsOfService: 'https://digivated.com/terms', provider: { '@id': 'https://digivated.com/#organization' },
+}];
+---
+<Platform title="Digivated MCP server: connect Claude, ChatGPT and Cursor" description="Connect Digivated to Claude, ChatGPT, Cursor, VS Code and other AI apps. One free MCP server, one-click setup and no key to copy." faq={faq} schema={schema}>
+  <article class="dev-page connect-ai">
+    <PageHead title="Connect Digivated to your AI">{connectIntro}</PageHead>
+
+    <div class="app-setup">
+      <div class="app-pick">
+        <p id="app-pick">Choose your app</p>
+        <div class="app-shelf" role="radiogroup" aria-labelledby="app-pick" data-app-shelf>
+          {apps.map((app, index) => (
+            <label><input type="radio" name="app" value={app.id} checked={index === 0}/><span set:html={aiMark(app.mark, 28)}/>{app.name}</label>
+          ))}
+        </div>
+      </div>
+      <div class="app-cards">
+        {apps.map((app, index) => (
+          <section class="app-card" id={app.id} data-app-card hidden={index > 0} aria-labelledby={`${app.id}-name`}>
+            <header><span class="app-mark" set:html={aiMark(app.mark, 34, '-card')}/><div><h2 id={`${app.id}-name`}>{app.name}</h2><p>{app.where}</p></div></header>
+            <CodeBox text={app.shows} copy={app.main.href && !app.main.copy ? 'Copy' : ''}/>
+            {app.main.href
+              ? <a class="wall-btn wall-primary" href={app.main.href} target={app.link ? undefined : '_blank'} rel="noopener" data-copy={app.main.copy || undefined} data-opens={app.link ? app.name : undefined}>{app.main.label}</a>
+              : <button class="wall-btn wall-primary" type="button" data-copy={app.main.copy}>{app.main.label}</button>}
+            <p class="app-status" role="status" data-app-status></p>
+            <ol>{app.steps.map(step => <li><p set:html={inline(step)}/></li>)}</ol>
+            {app.byHand.length > 0 && <details><summary>{app.more || 'Add it by hand'}</summary>{app.byHand.map(item => <CodeBox text={item.text} title={item.title}/>)}</details>}
+            {app.note && <p class="app-note" set:html={inline(app.note)}/>}
+          </section>
+        ))}
+      </div>
+    </div>
+    <noscript><style>{`.app-pick,.ask-chat{display:none!important}.app-card[hidden]{display:block!important}.app-card+.app-card{margin-top:24px}`}</style></noscript>
+
+    <section class="ask" data-ask aria-labelledby="ask-title">
+      <h2 id="ask-title">Then just ask</h2>
+      <p>Pick a question to see the answer your app shows. Any question of your own works too.</p>
+      <div class="ask-room">
+        <div class="ask-list" role="radiogroup" aria-label="Example questions" data-ask-list>
+          {questions.map((item, index) => <label><input type="radio" name="question" value={item.id} checked={index === 0}/>{item.ask}</label>)}
+        </div>
+        <div class="ask-chat">
+          <p class="ask-said" data-ask-said>{questions[0].ask}</p>
+          <div class="ask-card" data-ask-card aria-live="polite"></div>
+          <p class="ask-about" data-ask-about></p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="tools-title">
+      <h2 id="tools-title">What it can do</h2>
+      <p>Your app picks the right tool by itself. The first two groups work without an account.</p>
+      <dl class="tool-groups">
+        {GROUPS.map(group => (
+          <div><dt>{group.title}</dt><dd><p>{group.about}</p><ul>{group.tools.map(name => <li><a href={`/developers/api#${name}`}>{toolByName.get(name).title}</a></li>)}</ul></dd></div>
+        ))}
+      </dl>
+    </section>
+
+    <section aria-labelledby="control-title">
+      <h2 id="control-title">You stay in control</h2>
+      <dl class="control">{control.map(([title, text]) => <div><dt>{title}</dt><dd>{text}</dd></div>)}</dl>
+    </section>
+
+    <section id="questions" aria-labelledby="questions-title">
+      <h2 id="questions-title">Questions</h2>
+      {faq.map((item, index) => <Answer question={item.question} id={item.id} open={index === 0}><p>{item.answer}</p></Answer>)}
+    </section>
+
+    <section class="dev-next" aria-labelledby="next-title">
+      <h2 id="next-title">Building something?</h2>
+      <p>The same server works from your own code, and everything it can do is also a plain web API.</p>
+      <div><a class="wall-btn wall-primary" href="/developers">Build with Digivated</a><a class="wall-btn" href="/developers/api">API reference</a></div>
+    </section>
+  </article>
+  <script>import '../../scripts/ai-connect.js';</script>
+  <script>import '../../scripts/reading.js';</script>
+</Platform>

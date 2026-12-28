@@ -1,6 +1,8 @@
 // Answers used by the FAQ page, its FAQPage schema, the launch guide and llms-full.txt.
 // Keep each answer as plain text so the visible sentence and the schema stay the same.
 // The Floor's rules are the source of truth in AGENTS.md.
+import { contactEmail } from '../lib/contact.mjs';
+
 export const WALL = Object.freeze({
   pointCents: 10, instantLaunchCents: 100, instantPoints: 10, freeDays: 30,
   packs: [[200, 20], [500, 55], [1000, 120]], alwaysOnCents: 300, sponsorCents: 300, sponsorDofollowCents: 200, freezeCents: 50,
@@ -65,7 +67,17 @@ export const faq = [
   {
     id: 'ai-assisted-launch',
     question: 'Can ChatGPT, Claude, Gemini, or another AI help me launch on Digivated?',
-    answer: 'Yes. An assistant can draft your name, tagline and description from your public website. You sign in, review the listing and submit or pay yourself.',
+    answer: 'Yes. An assistant can draft your name, tagline and description from your public website. You sign in, review the listing and submit or pay yourself. If you connect Digivated to your AI app, it can also send the listing once you say yes.',
+  },
+  {
+    id: 'connect-ai',
+    question: 'Can I use Digivated inside ChatGPT, Claude or Cursor?',
+    answer: 'Yes. Digivated has a free MCP server that works in ChatGPT, Claude, Cursor, VS Code and other AI apps. Ask who is leading, find a product, prepare a launch or see how yours is doing. Looking things up needs no account. Paying and upvoting always stay with you.',
+  },
+  {
+    id: 'api',
+    question: 'Does Digivated have an API?',
+    answer: 'Yes, and it is free. The Digivated API answers in JSON with the live leaderboard, products, makers, threads, news and daily results, and reading needs no key. With a personal key your own code can also launch and edit your products and read their numbers.',
   },
   {
     id: 'pilot',
@@ -81,6 +93,36 @@ export const faq = [
     id: 'feedback',
     question: 'Where can I get feedback on my app?',
     answer: 'Verified reviews on your product page come from people who visited it, and Threads is the place to ask a focused question. Try asking what felt confusing on a first visit.',
+  },
+  {
+    id: 'how-long',
+    question: 'How long does my listing stay on The Floor?',
+    answer: 'A free listing stays up for 30 days after it goes live. Instant Launch has no end date. If your free listing is still live, you can add Instant Launch for $1 to keep it up.',
+  },
+  {
+    id: 'refunds',
+    question: 'Can I get a refund or stop a subscription?',
+    answer: 'Purchases are final except where a refund is required by law, and the terms shown at checkout apply. Always on Today and sponsor slots renew until you ask us to stop them. For either, email us the name of your listing and the date and amount of the payment.',
+  },
+  {
+    id: 'edit-listing',
+    question: 'Can I edit my listing after I submit it?',
+    answer: 'Yes. Sign in and choose Edit next to the product in your dashboard, or Edit listing on its page. You can change the tagline, description, category and logo, before and after it goes live. If the name or website has to change, email us.',
+  },
+  {
+    id: 'sign-in',
+    question: 'How do I sign in to Digivated?',
+    answer: 'Use your email and password, ask for a sign-in link by email, or continue with Google or another account shown on the sign-in page. If you forgot your password, choose Forgot password there. A Digivated account is free.',
+  },
+  {
+    id: 'delete-account',
+    question: 'How do I delete my account?',
+    answer: 'Open the settings in your dashboard and choose Delete my account. This removes your sign-in, profile, posts, comments, alerts and follows, takes your launches off the site and disconnects your AI apps. Payment records stay, as tax law requires. It can’t be undone.',
+  },
+  {
+    id: 'contact',
+    question: 'How do I contact Digivated?',
+    answer: `Email ${contactEmail} or message @techwrk on X. Say which page you’re asking about, what you expected and what happened instead. Never send a password, a sign-in code or card details.`,
   },
   {
     id: 'indie-platform',

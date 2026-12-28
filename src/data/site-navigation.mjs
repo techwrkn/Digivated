@@ -36,7 +36,7 @@ export function isNavigationCurrent(path, href) {
 export const footerGroups = [
   { title: 'Explore', links: [['/daily', 'Daily Archive'], ['/community', 'Community'], ['/pricing', 'Pricing']] },
   { title: 'Makers', links: [['/submit', 'Submit a product'], ['/how-to-launch', 'How to launch'], ['/badges', 'Embed badges'], ['/dashboard?tab=settings', 'Email settings']] },
-  { title: 'Company', links: [['/about', 'About'], ['/faq', 'FAQ'], ['/about#about-contact', 'Contact'], ['/about#editorial-policy', 'Editorial policy'], ['/privacy', 'Privacy'], ['/terms', 'Terms']] },
+  { title: 'Company', links: [['/about', 'About'], ['/faq', 'FAQ'], ['/contact', 'Contact'], ['/about#editorial-policy', 'Editorial policy'], ['/privacy', 'Privacy'], ['/terms', 'Terms']] },
 ];
 
 // Digivated's own accounts, shown as icon-only links in the footer (brand id, link, accessible name).

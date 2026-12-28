@@ -269,6 +269,17 @@ p.desk-empty:not([hidden]){display:block}.desk-empty a:not(.button){color:var(--
 .desk-do{display:grid;justify-items:end}
 .desk-settings p{max-width:62ch;font-size:15.5px;line-height:1.55;color:var(--wall-muted);text-wrap:pretty}.desk-settings p strong{font-weight:640;color:var(--wall-ink);overflow-wrap:anywhere}
 .desk-settings p a{color:var(--wall-accent)}.desk-settings .fl-status:empty{display:none}
+/* AI apps: each connection on its own line, with the one thing you can do to it. */
+.desk-settings .desk-apps:not([hidden]){grid-column:1/-1;display:grid;margin:14px 0 0;padding:0;list-style:none}
+.desk-apps li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:0 16px;padding:14px 0;border-top:1px solid var(--wall-hair)}
+.desk-apps li:last-child{padding-bottom:0}
+.desk-app-mark{display:grid;place-items:center;width:44px;height:44px;border-radius:var(--r-control);background:var(--wall-card);box-shadow:var(--surface-shadow);font-size:18px;font-weight:680;color:var(--wall-ink)}.desk-app-mark svg{display:block}
+.desk-apps strong{display:block;font-size:16px;font-weight:640;letter-spacing:-.018em;color:var(--wall-ink);overflow-wrap:anywhere}
+.desk-apps small{display:block;font-size:14px;line-height:1.5;color:var(--wall-muted);text-wrap:pretty}
+.desk-settings .desk-key:not([hidden]){grid-column:1/-1;display:grid;gap:16px;margin-top:18px;padding-top:20px;border-top:1px solid var(--wall-hair)}.desk-key>*{max-width:560px}.desk-key label input:not([type=checkbox]){max-width:420px}
+.desk-key fieldset{display:grid;gap:10px;margin:0;padding:0;border:0}.desk-key legend{margin-bottom:10px;padding:0;font-size:14px;font-weight:600}
+.desk .desk-key .desk-check{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:450;cursor:pointer}.desk-check input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--wall-action)}
+.desk-key-row{display:flex;align-items:center;gap:18px}.desk-key-row input{flex:1;min-width:0;font-family:var(--wall-mono);font-size:14px}
 
 /* Before signing in, and the one question after */
 .wall-editorial .desk .desk-gate:not([hidden]){display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:stretch;margin-top:var(--panel-gap);padding:0;overflow:hidden;border:0;border-radius:var(--r-tile);background:var(--wall-card);box-shadow:var(--surface-shadow)}
@@ -305,6 +316,7 @@ p.desk-empty:not([hidden]){display:block}.desk-empty a:not(.button){color:var(--
   .desk .maker-profile-more>summary{flex-wrap:wrap;position:relative;padding-right:24px!important}.desk .maker-profile-more>summary small{flex-basis:100%}
   .desk-settings>section:not([hidden]){grid-template-columns:minmax(0,1fr);padding:20px 0}
   .desk-settings>section>div>:is(.button,.desk-do){grid-area:auto;justify-self:start;margin-top:4px}.desk-do{display:flex;flex-wrap:wrap;gap:0 24px}
+  .desk-apps li{grid-template-columns:44px minmax(0,1fr)}.desk-apps li .button{grid-column:2;justify-self:start;margin-top:4px}
   .wall-editorial .desk .desk-gate:not([hidden]),.desk-role-options{grid-template-columns:minmax(0,1fr)}
   .desk-gate .desk-cover{grid-row:1}.desk-gate .flight{min-height:0;height:250px}
   .wall-editorial .desk .fl-step::before{top:4px;bottom:-12px;left:0;right:auto;width:4px;height:auto;border-radius:1px}.wall-editorial .desk .fl-step:last-child::before{bottom:0}

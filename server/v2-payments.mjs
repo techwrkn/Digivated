@@ -142,17 +142,22 @@ export const handleCheckout = endpoint('POST', async req => {
   const config = paymentConfig();
   const user = await account(req);
   const offer = checkoutOffer(body);
-  const db = v2db();
   if (offer.mode === 'instant_launch' && body.extraProject === true) offer.amount = 500;
+  const { url } = await openCheckout({ config, db: v2db(), user, offer, origin: requestOrigin(req), visitor: visitorHash(req) });
+  return { url };
+});
+
+/** Opens a Stripe payment page for an offer. Nothing is charged until the maker pays on it. */
+export async function openCheckout({ config, db, user, offer, origin, visitor = null, request = stripe }) {
   // The database checks ownership, status and the exact price under its submission lock.
-  const checkout = await action(db, 'checkout', user.id, { ...offer, visitor: visitorHash(req) });
+  const checkout = await action(db, 'checkout', user.id, { ...offer, visitor });
   const additional = offer.mode === 'instant_launch' && checkout.amount_cents === 500;
-  const url = requestOrigin(req);
   const interval = recurring.get(offer.mode);
   const successPath = offer.mode === 'instant_launch' ? '/submit' : '/';
+  const name = additional ? 'Digivated extra project · Instant Launch' : offers[offer.mode];
   // Preserve the return URL across retries even when the user opens the
   // branch alias and its immutable deployment URL in different tabs.
-  const session = await stripe(config, '/checkout/sessions', {
+  const session = await request(config, '/checkout/sessions', {
     idempotency: 'digivated-v2:' + checkout.id,
     form: {
       mode: interval ? 'subscription' : 'payment',
@@ -162,22 +167,22 @@ export const handleCheckout = endpoint('POST', async req => {
       'line_items[0][quantity]': '1',
       'line_items[0][price_data][currency]': 'usd',
       'line_items[0][price_data][unit_amount]': String(checkout.amount_cents),
-      'line_items[0][price_data][product_data][name]': additional ? 'Digivated extra project · Instant Launch' : offers[offer.mode],
+      'line_items[0][price_data][product_data][name]': name,
       'metadata[digivated_v2_checkout]': checkout.id,
       ...(interval ? {
         'line_items[0][price_data][recurring][interval]': interval,
         'subscription_data[metadata][digivated_v2_checkout]': checkout.id,
       } : {}),
       expires_at: String(Math.floor(Date.parse(checkout.expires_at) / 1000)),
-      success_url: url + successPath + '?payment=success&session_id={CHECKOUT_SESSION_ID}' + (offer.mode === 'instant_launch' ? '&launchId=' + offer.listing : ''),
-      cancel_url: url + successPath + '?payment=canceled',
+      success_url: origin + successPath + '?payment=success&session_id={CHECKOUT_SESSION_ID}' + (offer.mode === 'instant_launch' ? '&launchId=' + offer.listing : ''),
+      cancel_url: origin + successPath + '?payment=canceled',
     },
   });
   if (session.status !== 'open' || new URL(session.url || 'https://invalid.example').origin !== 'https://checkout.stripe.com') {
     throw new V2Error(409, 'This checkout has already finished. Refresh before trying again.');
   }
-  return { url: session.url };
-});
+  return { url: session.url, cents: checkout.amount_cents, interval: interval || null, expiresAt: checkout.expires_at };
+}
 
 // Authenticated verification for the GA purchase event on the success
 // return. The browser supplies only the Stripe session id; Stripe and the

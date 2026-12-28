@@ -152,6 +152,59 @@
         { "key": "Content-Type", "value": "application/xml; charset=utf-8" },
         { "key": "Cache-Control", "value": "public, max-age=300" }
       ]
+    },
+    {
+      "source": "/",
+      "headers": [
+        { "key": "Vary", "value": "Accept" },
+        { "key": "Link", "value": "</index.md>; rel=\"alternate\"; type=\"text/markdown\", </llms.txt>; rel=\"describedby\"; type=\"text/plain\", </sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\", </openapi.json>; rel=\"service-desc\"; type=\"application/json\", </developers>; rel=\"service-doc\"; type=\"text/html\", </.well-known/api-catalog>; rel=\"api-catalog\"; type=\"application/linkset+json\", </.well-known/ai-catalog.json>; rel=\"ai-catalog\"; type=\"application/ai-catalog+json\"" }
+      ]
+    },
+    {
+      "source": "/:path(.+)\\.md",
+      "headers": [
+        { "key": "Content-Type", "value": "text/markdown; charset=utf-8" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    },
+    { "source": "/(.*llms(?:-full)?\\.txt|schemamap\\.xml)", "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }] },
+    { "source": "/index.md", "headers": [{ "key": "Link", "value": "<https://digivated.com/>; rel=\"canonical\"" }] },
+    { "source": "/:path((?!index\\.md$|auth\\.md$|\\.well-known/).+)\\.md", "headers": [{ "key": "Link", "value": "<https://digivated.com/:path>; rel=\"canonical\"" }] },
+    {
+      "source": "/:path(server-card|mcp/server-card|mcp/docs/server-card)",
+      "headers": [
+        { "key": "Content-Type", "value": "application/mcp-server-card+json" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Access-Control-Allow-Methods", "value": "GET" },
+        { "key": "Access-Control-Allow-Headers", "value": "Content-Type, If-None-Match" },
+        { "key": "Access-Control-Expose-Headers", "value": "ETag" },
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    },
+    {
+      "source": "/.well-known/:path(ai-catalog\\.json|ard\\.json)",
+      "headers": [
+        { "key": "Content-Type", "value": "application/ai-catalog+json" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    },
+    {
+      "source": "/.well-known/api-catalog",
+      "headers": [
+        { "key": "Content-Type", "value": "application/linkset+json; profile=\"https://www.rfc-editor.org/info/rfc9727\"" },
+        { "key": "Link", "value": "<https://digivated.com/.well-known/api-catalog>; rel=\"api-catalog\"" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    },
+    {
+      "source": "/:path(openapi\\.json|\\.well-known/mcp/server-card\\.json|\\.well-known/agent-skills/index\\.json)",
+      "headers": [
+        { "key": "Content-Type", "value": "application/json; charset=utf-8" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
     }
   ],
   "redirects": [
@@ -383,7 +436,13 @@
     { "source": "/tools/data-spreadsheets-bi", "destination": "/tools/data", "permanent": true },
     { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "indie-productivity-business" }], "destination": "/tools/indie-tools", "permanent": true },
     { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "indie-tools" }], "destination": "/tools/indie-tools", "permanent": true },
-    { "source": "/tools/indie-productivity-business", "destination": "/tools/indie-tools", "permanent": true }
+    { "source": "/tools/indie-productivity-business", "destination": "/tools/indie-tools", "permanent": true },
+    { "source": "/", "has": [{ "type": "header", "key": "accept", "value": ".*text/markdown.*" }], "destination": "/index.md", "permanent": false },
+    { "source": "/:path(products|submit|daily|news|tools|tool-directory|resources/guides|community|invstr|pricing|how-to-launch|badges|about|faq|product-hunt-alternatives|where-to-launch-an-indie-product|digivated-vs-product-hunt|how-to-get-first-users|how-to-launch-an-ai-tool|how-the-floor-works|launch-platforms-no-long-queue|indie-launch-data|is-digivated-legit|where-to-launch-a-saas|where-to-launch-a-side-project|get-feedback-before-product-hunt|ranking-integrity|sponsor-digivated|launch-readiness-checklist|digivated-vs-uneed|digivated-vs-fazier|digivated-vs-peerlist|privacy|terms|brand|developers|developers/mcp|developers/api|contact|p/[a-z0-9-]{1,80}|categories/[a-z0-9-]{1,80}|threads/(?!new$|thread$)[a-z0-9][a-z0-9-]{0,99}|creator/[a-z0-9-]{1,80}|@[A-Za-z0-9_-]{1,40}|news/[a-z0-9-]{0,101}[a-f0-9]{24}|daily/\\d{4}-\\d{2}-\\d{2}|tools/[a-z-]+){/}?", "has": [{ "type": "header", "key": "accept", "value": ".*text/markdown.*" }], "destination": "/:path.md", "permanent": false },
+    { "source": "/", "has": [{ "type": "header", "key": "user-agent", "value": ".*(?:ChatGPT-User|Claude-User|Perplexity-User).*" }], "missing": [{ "type": "header", "key": "accept", "value": ".*text/html.*" }], "destination": "/index.md", "permanent": false },
+    { "source": "/:path(products|submit|daily|news|tools|tool-directory|resources/guides|community|invstr|pricing|how-to-launch|badges|about|faq|product-hunt-alternatives|where-to-launch-an-indie-product|digivated-vs-product-hunt|how-to-get-first-users|how-to-launch-an-ai-tool|how-the-floor-works|launch-platforms-no-long-queue|indie-launch-data|is-digivated-legit|where-to-launch-a-saas|where-to-launch-a-side-project|get-feedback-before-product-hunt|ranking-integrity|sponsor-digivated|launch-readiness-checklist|digivated-vs-uneed|digivated-vs-fazier|digivated-vs-peerlist|privacy|terms|brand|developers|developers/mcp|developers/api|contact|p/[a-z0-9-]{1,80}|categories/[a-z0-9-]{1,80}|threads/(?!new$|thread$)[a-z0-9][a-z0-9-]{0,99}|creator/[a-z0-9-]{1,80}|@[A-Za-z0-9_-]{1,40}|news/[a-z0-9-]{0,101}[a-f0-9]{24}|daily/\\d{4}-\\d{2}-\\d{2}|tools/[a-z-]+){/}?", "has": [{ "type": "header", "key": "user-agent", "value": ".*(?:ChatGPT-User|Claude-User|Perplexity-User).*" }], "missing": [{ "type": "header", "key": "accept", "value": ".*text/html.*" }], "destination": "/:path.md", "permanent": false },
+    { "source": "/index.md", "has": [{ "type": "header", "key": "sec-fetch-site", "value": "cross-site" }, { "type": "header", "key": "sec-fetch-mode", "value": "navigate" }], "destination": "/", "permanent": false },
+    { "source": "/:path((?!index\\.md$|auth\\.md$|\\.well-known/).+)\\.md", "has": [{ "type": "header", "key": "sec-fetch-site", "value": "cross-site" }, { "type": "header", "key": "sec-fetch-mode", "value": "navigate" }], "destination": "/:path", "permanent": false }
   ],
   "crons": [
     {"path": "/api/cron/daily-snapshot", "schedule": "0 0 * * *"},
@@ -416,6 +475,15 @@
     }
   ],
   "rewrites": [
+    { "source": "/(.+)\\.md", "destination": "/api/ai-pages" },
+    { "source": "/(products|news)/llms.txt", "destination": "/api/ai-pages" },
+    { "source": "/mcp{/}?", "destination": "/api/mcp" },
+    { "source": "/mcp/docs{/}?", "destination": "/api/mcp" },
+    { "source": "/oauth/(authorize|token|register|revoke){/}?", "destination": "/api/oauth" },
+    { "source": "/.well-known/(oauth-authorization-server|oauth-protected-resource)(/.*)?", "destination": "/api/oauth-discovery" },
+    { "source": "/api/v1/(.+)", "destination": "/api/v1" },
+    { "source": "/ask{/}?", "destination": "/api/ask" },
+    { "source": "/products/feed.jsonl", "destination": "/api/schema-feed" },
     { "source": "/creators", "destination": "/api/retired-creator-page" },
     { "source": "/creators/", "destination": "/api/retired-creator-page" },
     { "source": "/inbox", "destination": "/api/retired-creator-page" },
@@ -448,6 +516,7 @@
     {
       "source": "/projects/:slug",
       "destination": "/api/project-page?slug=:slug"
-    }
+    },
+    { "source": "/((?!api/).*)", "has": [{ "type": "header", "key": "accept", "value": ".*text/markdown.*" }], "destination": "/api/ai-pages" }
   ]
 }

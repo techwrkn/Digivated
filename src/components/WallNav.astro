@@ -1,9 +1,7 @@
 ---
 import DuoIcon from './DuoIcon.astro';
-import LiveDock from './LiveDock.astro';
 import Cta from './Cta.astro';
 import PilotCard from './PilotCard.astro';
-import Pilot from './Pilot.astro';
 import Logo from './Logo.astro';
 
 const { section = '' } = Astro.props;
@@ -20,7 +18,7 @@ const groups = [
     links[0], links[1], links[2], links[3], links[4],
   ] },
   { label: 'For makers', items: [
-    links[5], ['badges', '/badges', 'Site badges', 'rating'], ['pricing', '/pricing', 'Pricing', 'wallet'],
+    links[5], ['badges', '/badges', 'Site badges', 'rating'], ['pricing', '/pricing', 'Pricing', 'wallet'], ['ai', '/developers/mcp', 'Connect your AI', 'connect'],
   ] },
 ];
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
@@ -35,7 +33,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
           <span aria-hidden="true">{label}</span>
           {items.map(([key, href, text, glyph]) => (
             <a href={href} aria-current={(section ? section === key : path === href) ? 'page' : undefined}>
-              <DuoIcon name={glyph} size={20}/>{text}
+              <DuoIcon name={glyph} size={20} share/>{text}
             </a>
           ))}
         </div>
@@ -52,11 +50,11 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
         <span class="wall-bell-count" data-wall-bell-count hidden></span>
       </a>
       <button class="wall-wallet" type="button" data-wallet aria-haspopup="dialog">
-        <DuoIcon name="wallet"/>
+        <DuoIcon name="wallet" again/>
         <span data-wallet-label>Wallet</span>
       </button>
       <a class="wall-signin" href="/login" data-wall-signin>
-        <DuoIcon name="login" class="wall-if-out"/><DuoIcon name="dashboard" class="wall-if-in"/>
+        <DuoIcon name="login" class="wall-if-out" share/><DuoIcon name="dashboard" class="wall-if-in" share/>
         <span>Sign in</span>
       </a>
       <button class="wall-menu-trigger" type="button" popovertarget="wall-mobile-menu" aria-label="Open navigation">
@@ -64,26 +62,15 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
       </button>
     </div>
     <nav class="wall-mobile-menu" id="wall-mobile-menu" popover aria-label="Mobile navigation">
-      {links.map(([key, href, label, icon]) => <a href={href} aria-current={section === key ? 'page' : undefined}><DuoIcon name={icon}/>{label}</a>)}
-      <a href="/pricing" aria-current={section === 'pricing' ? 'page' : undefined}><DuoIcon name="wallet"/>Pricing</a>
+      {links.map(([key, href, label, icon]) => <a href={href} aria-current={section === key ? 'page' : undefined}><DuoIcon name={icon} again/>{label}</a>)}
+      <a href="/pricing" aria-current={section === 'pricing' ? 'page' : undefined}><DuoIcon name="wallet" again/>Pricing</a>
+      <a href="/developers/mcp" aria-current={path === '/developers/mcp' ? 'page' : undefined}><DuoIcon name="connect" again/>Connect your AI</a>
       <PilotCard/>
       <div class="wall-mobile-account">
-        <a href="/login" data-wall-signin><DuoIcon name="login" class="wall-if-out"/><DuoIcon name="dashboard" class="wall-if-in"/><span>Sign in</span></a>
+        <a href="/login" data-wall-signin><DuoIcon name="login" class="wall-if-out" again/><DuoIcon name="dashboard" class="wall-if-in" again/><span>Sign in</span></a>
         <Cta launch href="/#claim">Take a spot</Cta>
       </div>
     </nav>
   </div>
 </header>
-<LiveDock side={['wall', 'products', 'archive'].includes(section)}/>
-<dialog class="wall-dialog" id="wall-wallet" aria-labelledby="wall-wallet-title">
-  <div class="wall-dialog-head"><h2 id="wall-wallet-title">Prepaid wallet</h2><form method="dialog"><button class="wall-close" aria-label="Close wallet">×</button></form></div>
-  <p data-wallet-balance>Top up once, then overtake with one click. Snipes start at 1 point ($0.10).</p>
-  <div class="wall-packs">
-    <button class="wall-pack" type="button" data-pack="200"><b>20 pts</b><span>$2</span></button>
-    <button class="wall-pack is-best" type="button" data-pack="500"><em>+10%</em><b>55 pts</b><span>$5</span></button>
-    <button class="wall-pack" type="button" data-pack="1000"><em>+20%</em><b>120 pts</b><span>$10</span></button>
-  </div>
-  <p class="wall-note" data-wallet-message role="status"></p>
-</dialog>
-<Pilot/>
 <script>import '../scripts/v2-common.js'; import '../scripts/theme-switch.js'; import '../scripts/d-eyes.js'; import '../scripts/glide.js'; import '../scripts/pick.js';</script>

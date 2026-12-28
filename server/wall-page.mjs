@@ -8,6 +8,7 @@ import { creatorPath } from '../src/lib/public-slug.mjs';
 import { loadCreatorSlugMap } from './slug-index.mjs';
 import { redisClient } from './submissions.mjs';
 import { setHead, trimText } from './page-head.mjs';
+import { productNode } from './product-schema.mjs';
 import { categoryKey, categoryLabels, floorCategoryPath } from './floor-categories.mjs';
 import { makeProductsHandler, renderCategoryPage } from './products-page.mjs';
 
@@ -47,23 +48,8 @@ export function renderProductPage(html, product, related = {}) {
   const title = trimText(!tagline || tagline.toLowerCase().startsWith(name.toLowerCase()) ? tagline || name : `${name}: ${tagline}`, 58);
   const tag = tagline.replace(/[.!?…]+$/, '');
   const description = trimText(!body ? tagline : body.toLowerCase().startsWith(tag.toLowerCase()) ? body : `${tag}. ${body}`, 160);
-  const logo = product.logo_url ? new URL(product.logo_url, origin).href : '';
   const schema = siteSchema({ path: `/p/${product.slug}`, title, description, canonicalUrl: canonical, breadcrumb: product.name, showBreadcrumb: true, socialProfiles });
-  schema['@graph'].push({
-    '@type': 'SoftwareApplication',
-    '@id': `${canonical}#product`,
-    name: product.name,
-    description: trimText(product.description || product.tagline, 500),
-    url: product.url,
-    ...(category !== 'other' ? { applicationCategory: categoryLabels[category] } : {}),
-    ...(related.makerProfile?.path && related.makerProfile.name ? {
-      creator: { name: related.makerProfile.name, url: origin + related.makerProfile.path },
-    } : {}),
-    ...(logo ? { image: logo } : {}),
-    ...(product.launched_at ? { datePublished: product.launched_at } : {}),
-    ...(product.rating_count > 0 ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: Number(product.rating_avg), ratingCount: product.rating_count, bestRating: 5, worstRating: 1 } } : {}),
-    mainEntityOfPage: { '@id': `${canonical}#webpage` },
-  });
+  schema['@graph'].push(productNode(product, related.makerProfile && { name: related.makerProfile.name, url: related.makerProfile.path }));
   const page = schema['@graph'].find(node => node['@type'] === 'WebPage');
   page.mainEntity = { '@id': canonical + '#product' };
   page.about = { '@id': origin + floorCategoryPath(category) + '#webpage' };

@@ -5,7 +5,7 @@ const label = path.startsWith('/brand') ? 'Brand assets'
   : path.includes('indie-launch-data') ? 'Launch data'
   : path.includes('tracker') ? 'Launch planner'
   : /digivated-vs-|alternatives|no-long-queue/.test(path) ? 'Platform comparison'
-  : /^\/(about|terms|privacy|faq|ranking-integrity|is-digivated-legit|sponsor-digivated)/.test(path) ? 'Digivated' : 'Launch guide';
+  : /^\/(about|contact|terms|privacy|faq|ranking-integrity|is-digivated-legit|sponsor-digivated)/.test(path) ? 'Digivated' : 'Launch guide';
 ---
 <div class="guide-mark">
   <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

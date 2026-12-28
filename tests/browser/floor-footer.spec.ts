@@ -54,8 +54,8 @@ test('narrow footer respects reduced motion and only links AI tools to public in
     expect(href).not.toContain('private-test');
   }
   await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
-  await expect(footer.getByRole('link', { name: 'Support' })).toBeInViewport();
-  await footer.getByRole('link', { name: 'Support' }).click({ trial: true });
+  await expect(footer.getByRole('link', { name: 'Contact' })).toBeInViewport();
+  await footer.getByRole('link', { name: 'Contact' }).click({ trial: true });
   expect(await footer.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
 });
 
