@@ -8,7 +8,7 @@ const link = path => path === '/' ? `${ORIGIN}/` : `${ORIGIN}${path}`;
 
 const money = cents => `$${(cents / 100).toFixed(2).replace(/\.00$/, '')}`;
 const packs = WALL.packs.map(([cents, points]) => `${money(cents)} for ${points}`).join(', ');
-const pricing = `Up to ten free launches go live each day in submission order, one per maker per day. Up to three active or queued projects per maker can use the free queue. Each additional project costs $5 once with Instant Launch included. A free listing stays on The Floor for ${WALL.freeDays} days. Instant Launch is ${money(WALL.instantLaunchCents)}: it goes live today with ${WALL.instantPoints} permanent points, a dofollow link and no expiry. Extra points cost ${money(WALL.pointCents)} each. Wallet packs: ${packs} points. Always on Today is ${money(WALL.alwaysOnCents)} a month. Sponsor slots are ${money(WALL.sponsorCents)} a week, plus ${money(WALL.sponsorDofollowCents)} for a dofollow link. A streak freeze is ${money(WALL.freezeCents)}. Stripe handles checkout.`;
+const pricing = `Up to ten free launches go live each day in submission order, one per maker per day. Up to three active or queued projects per maker can use the free queue. Each additional project costs $5 once with Instant Launch included. A free listing stays on The Floor for ${WALL.freeDays} days, and gets a dofollow link and 30 points while its site badge is verified. Instant Launch is ${money(WALL.instantLaunchCents)}: it goes live today with ${WALL.instantPoints} permanent points, a dofollow link and no expiry. Extra points cost ${money(WALL.pointCents)} each. Wallet packs: ${packs} points. Always on Today is ${money(WALL.alwaysOnCents)} a month. Sponsor slots are ${money(WALL.sponsorCents)} a week, plus ${money(WALL.sponsorDofollowCents)} for a dofollow link. A streak freeze is ${money(WALL.freezeCents)}. Stripe handles checkout.`;
 
 const pages = [
   ['/', 'The Floor', 'The indie leaderboard. Today LIVE ranks points gained today; All-time ranks total points. Ties go to the earlier listing. Sponsors are labeled and never change ranks.'],
@@ -17,7 +17,7 @@ const pages = [
   ['/daily', 'Daily Archive', 'Each day’s Today LIVE leaderboard, frozen at midnight UTC. Each date has its own page at /daily/YYYY-MM-DD.'],
   ['/how-to-launch', 'How to launch', 'The steps to create an account, submit a product, choose free or Instant Launch, and move up The Floor.'],
   ['/pricing', 'Pricing', pricing],
-  ['/badges', 'Embed badge', 'A badge with a product’s live rank on The Floor, one without it, or a plain text link. A verified badge earns 30 points while it stays live; older Digivated badges still count.'],
+  ['/badges', 'Embed badge', 'A badge with a product’s live rank on The Floor, one without it, or a plain text link. A verified badge earns 30 points and a dofollow link while it stays live; older Digivated badges still count.'],
   ['/community', 'Community', 'Posts, questions and new launches from makers. Search uses /community?q=.'],
   ['/community?view=makers', 'Makers', 'Find and follow makers by name, what they build or what they are looking for.'],
   ['/tools', 'Tools', 'Free launch tools include a website audit, a ranking calculator, a tagline editor and a launch checklist, plus a categorized resource directory.'],
@@ -78,7 +78,7 @@ export function renderLlmsTxt() {
     '',
     `Pricing: ${pricing}`,
     '',
-    'Product pages: every live product has a page at https://digivated.com/p/<slug> with its description, score breakdown and verified reviews. Paid listings link to the maker’s site with a dofollow link; free listings use a tracked nofollow link.',
+    'Product pages: every live product has a page at https://digivated.com/p/<slug> with its description, score breakdown and verified reviews. Paid listings and listings with a verified site badge link to the maker’s site with a dofollow link; other free listings use a tracked nofollow link.',
     '',
     '## Main pages',
     '',

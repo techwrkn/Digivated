@@ -98,7 +98,7 @@ function badgeMail(stage, items) {
   const figures = badgeFigures(items);
   const cta = several ? { label: 'Open your dashboard', href: SITE + '/dashboard' } : { label: 'Get your badge', href: page(item) + '#badge' };
   const list = badgeSteps(several ? null : item);
-  const why = `The points arrive right away, count toward ${several ? 'each listing’s' : 'your'} place today and all-time, and stay for as long as the badge does. Visitors who click it land on your listing, where they can upvote it and leave a review.`;
+  const why = `Your listing’s link to your site also becomes dofollow. The points arrive right away, count toward ${several ? 'each listing’s' : 'your'} place today and all-time, and both stay for as long as the badge does. Visitors who click it land on your listing, where they can upvote it and leave a review.`;
   if (stage === 'found') return {
     subject: several ? 'We found your badges. Verify them for 30 points each' : `We found ${short(item.name)}’s badge. Verify it for 30 points`,
     title: several ? 'Your badges are up' : 'Your badge is up',

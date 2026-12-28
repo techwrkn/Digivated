@@ -16,7 +16,7 @@ const day = date => new Date(String(date).slice(0, 10) + 'T00:00:00Z')
 const page = listing => '/p/' + listing.slug;
 const instantTip = { label: 'Want it live sooner?', note: 'Instant Launch skips the queue for $1 and adds 10 permanent points and a dofollow link.' };
 export const referralTip = 'Share your listing link. Each unique visitor it brings adds a point for 30 days.';
-const badgeTip = { label: 'Pick up 30 free points', note: 'Put your badge on your site. It’s free, and your listing keeps the points for as long as the badge stays up.' };
+const badgeTip = { label: 'Pick up 30 free points', note: 'Put your badge on your site. It’s free, and your listing keeps the points and a dofollow link for as long as the badge stays up.' };
 
 // How a listing is doing, for the emails that have something to show.
 export const scorePanel = score => !score || !(score.total_points > 0) ? null : { cells: [

@@ -13,7 +13,7 @@
   - Unique referred visitor: `+1 pt` (expires in 30d).
   - Referred buyer conversion: `+5 pts` (expires in 180d).
   - Verified feedback review on another product: `+2 pts` (max 5 reviews / 10 pts per day; expires in 30d).
-  - Verified HTML site badge: `+30 pts` (conditional; revoked after 7 consecutive daily check failures).
+  - Verified HTML site badge: `+30 pts` and a `dofollow` link (conditional; both revoked after 7 consecutive daily check failures).
   - 30-Day Discovery Streak: Visit 5 assigned products/day (`+1 pt` per optional rating); Day 30 applies banked bonus (expires in 30d). 7-day Streak Freeze = `$0.50`.
 - **Tie-Breaker:** Oldest `listings.created_at ASC` wins ties.
 

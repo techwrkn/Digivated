@@ -309,7 +309,7 @@ async function guided(ctx, turns, interrupted) {
         else if (goal.already_there) plan.push(`${live.name} is already at or above #${target}.`);
         else plan.push(`${live.name} is ${live.rank ? '#' + live.rank : 'live'} with ${count(live.points_all_time, 'point')}. It needs ${count(goal.points_needed, 'more point')} to take #${target} from ${goal.now_held_by}.`);
         const steps = [];
-        if (!live.points_by_source.badge) steps.push('Put the Digivated badge on your site and verify it. That is 30 points while it stays up, and it is free.');
+        if (!live.points_by_source.badge) steps.push('Put the Digivated badge on your site and verify it. That is 30 points and a dofollow link while it stays up, and it is free.');
         steps.push('Share your referral link where your users already are. Each new visitor is a point for 30 days.');
         steps.push('Review five products you have really tried. Each verified review is 2 points, up to 10 a day.');
         if (!live.description) steps.push(`Give ${live.name} a description. It has none, so visitors have little to go on.`);

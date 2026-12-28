@@ -4,9 +4,9 @@ import FloorBadgePicker from '../components/FloorBadgePicker.astro';
 import Answer from '../components/Answer.astro';
 import PageHead from '../components/PageHead.astro';
 ---
-<Platform title="Embed badge: +30 points on The Floor" description="Add a Digivated badge to your site, with your live rank or without it, and your listing on The Floor gets 30 bonus points. One line of HTML.">
+<Platform title="Embed badge: +30 points and a dofollow link" description="Add a Digivated badge to your site and your listing on The Floor gets 30 bonus points and a dofollow link, free. One line of HTML.">
   <article class="badge-page">
-    <PageHead title="Embed badge">Add a badge to your site. Your listing gets <strong>+30 points</strong> on The Floor, once, for as long as it stays up.</PageHead>
+    <PageHead title="Embed badge">Add a badge to your site. Your listing gets <strong>+30 points</strong> on The Floor and a <strong>dofollow link</strong>, for as long as it stays up.</PageHead>
     <section aria-labelledby="badge-code-title">
       <h2 id="badge-code-title">Pick a badge</h2>
       <FloorBadgePicker/>
@@ -14,7 +14,7 @@ import PageHead from '../components/PageHead.astro';
       <ol class="flight">
         <li><h3>Copy your own code</h3><p>Open your product page on The Floor (<code>/p/your-product</code>) while signed in. The badge box there has your exact code and shows your real rank.</p></li>
         <li><h3>Paste it</h3><p>Paste it into your site’s HTML. The footer works well. Keep it in the page’s HTML, not added later by JavaScript.</p></li>
-        <li><h3>Verify</h3><p>Publish, then choose <strong>Verify</strong> in the badge box. The 30 points appear right away.</p></li>
+        <li><h3>Verify</h3><p>Publish, then choose <strong>Verify</strong> in the badge box. The 30 points and dofollow link start right away.</p></li>
       </ol>
       <div class="badge-links">
         <a class="wall-btn wall-primary" href="/dashboard">Open your dashboard</a>
@@ -29,13 +29,13 @@ import PageHead from '../components/PageHead.astro';
       <p>Yes. Rank and Climb read your spot on The Floor and usually catch up within a few minutes. If you don’t have a rank yet, the badge shows without a number.</p>
     </Answer>
     <Answer question="How is it checked?">
-      <p>We read the page you verified once a day. If the link goes missing for a week, the 30 bonus points come off. Put it back and verify again to get them back.</p>
+      <p>We read the page you verified once a day. If the link goes missing for a week, the 30 bonus points come off and a free listing’s link goes back to nofollow. Put it back and verify again to get both back.</p>
     </Answer>
     <Answer question="Badge not found?">
       <p>Open the page you entered and check its page source for the link. If your site builds pages with JavaScript, include the link in the server-rendered HTML. Publish and verify again.</p>
     </Answer>
     <Answer question="The badge image doesn’t show up?">
-      <p>Some site builders block images from other sites. Pick Text instead. It’s a plain link and earns the same 30 points. Still choosing a board for a small build? Compare <a href="/where-to-launch-a-side-project">free places to share a side project</a>.</p>
+      <p>Some site builders block images from other sites. Pick Text instead. It’s a plain link and earns the same 30 points and dofollow link. Still choosing a board for a small build? Compare <a href="/where-to-launch-a-side-project">free places to share a side project</a>.</p>
     </Answer>
     </section>
   </article>
