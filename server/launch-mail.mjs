@@ -7,6 +7,7 @@
 // in Notification settings, turns them off.
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { deliverEmail, renderEmail } from './email-layout.mjs';
+import { optionalEmailsPaused, pauseNearFreePlanLimit } from './email-allowance.mjs';
 import { isEmailSuppressed } from './email-suppression.mjs';
 import { getNotificationPreferences, notifyWall, saveNotificationPreferences } from './notifications.mjs';
 import { redisClient } from './submissions.mjs';
@@ -18,14 +19,6 @@ const SITE = 'https://digivated.com';
 const DAY = 864e5;
 const BADGE_POINTS = 30;
 export const LAUNCH_MAIL = Object.freeze({ firstBadgeAfter: 3, lastBadgeAfter: 10, perDay: 10, noticesPerRun: 4, perEmail: 5 });
-// Resend's free plan stops at 100 emails a day and 3,000 a month, sign-in codes included.
-// Optional emails step aside well before that, so there is always room for the ones people wait for.
-const FREE_PLAN = { day: 60, month: 2500 };
-function nearFreePlanLimit(response) {
-  const used = name => Number(response?.headers?.get?.(name)) || 0;
-  const day = used('x-resend-daily-quota'); // Only sent on the free plan.
-  return day >= FREE_PLAN.day || (day > 0 && used('x-resend-monthly-quota') >= FREE_PLAN.month);
-}
 
 const SENT = 'digivated:launch-mail:sent'; // Hash: listing id → what its maker has already been told.
 export const quietKey = id => `digivated:launch-mail:quiet:${id}`;
@@ -255,10 +248,9 @@ async function mailMaker({ redis, db, env, fetcher, board, sent, now, findBadge,
 export async function runLaunchMail(db, deps = {}) {
   const env = deps.env || process.env, now = deps.now || Date.now(), today = new Date(now).toISOString().slice(0, 10);
   const redis = deps.redis || redisClient(env);
-  let nearLimit = false;
   const fetcher = async (...request) => {
     const response = await (deps.fetcher || fetch)(...request);
-    nearLimit ||= nearFreePlanLimit(response);
+    await pauseNearFreePlanLimit(redis, response, now);
     return response;
   };
   // Expiry notices matter most, so they go out even when the board can't be read.
@@ -271,9 +263,7 @@ export async function runLaunchMail(db, deps = {}) {
   const mailer = accountMailer(env);
   if (!mailer || !env.WEEKLY_EMAIL_POSTAL_ADDRESS || !env.SUBMISSIONS_REDIS_REST_TOKEN) return { ...result, reason: 'not configured' };
   const dayKey = `digivated:launch-mail:day:${today}`;
-  const enough = () => redis(['SET', dayKey, String(LAUNCH_MAIL.perDay), 'EX', 2 * 86400]);
-  if (nearLimit) await enough();
-  if (Number(await redis(['GET', dayKey])) >= LAUNCH_MAIL.perDay) return { ...result, reason: 'enough for today' };
+  if (await optionalEmailsPaused(redis, now) || Number(await redis(['GET', dayKey])) >= LAUNCH_MAIL.perDay) return { ...result, reason: 'enough for today' };
 
   const live = (await rows(db.from('listings')
     .select('id,user_id,slug,name,url,legacy_ref,is_paid,launched_at,free_expires_at,badge_url,badge_active')
@@ -294,6 +284,5 @@ export async function runLaunchMail(db, deps = {}) {
     // One email per run. A maker whose lookup broke doesn't hold up the next one, unless it keeps happening.
     if (outcome === 'error' ? result.error >= 3 : !['nothing', 'off', 'resting', 'unreachable'].includes(outcome)) break;
   }
-  if (nearLimit) await enough();
   return result;
 }

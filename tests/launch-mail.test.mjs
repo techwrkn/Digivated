@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { badgeDue, goodNews, launchMail, launchMailUnsubscribeUrl, placeWithBadge, runLaunchMail, validLaunchMailUnsubscribe } from '../server/launch-mail.mjs';
+import { pauseNearFreePlanLimit } from '../server/email-allowance.mjs';
 import { notificationPreferencesKey } from '../server/notifications.mjs';
 import { suppressionKey } from '../server/email-suppression.mjs';
 import { makeReturnEmailHandler } from '../server/return-emails.mjs';
@@ -192,6 +193,13 @@ test('near the free plan’s limits optional emails stop for the day, and expiry
     assert.equal(w.mail.length, expected, `${day} today, ${month} this month`);
     assert.match(w.mail[0].subject, /One week left for Product 9/);
   }
+});
+
+test('when the weekly email has used up the day, optional launch emails wait for the next one', async () => {
+  const w = world([listing(1, 1)]);
+  await pauseNearFreePlanLimit(w.redis, { headers: new Headers({ 'x-resend-daily-quota': '60' }) }, now);
+  assert.deepEqual(await w.run(), { expiring: 0, reason: 'enough for today' });
+  assert.equal((await w.run(now + DAY)).first, 1);
 });
 
 test('expiry notices are spread over the day too, the most urgent first, and none is missed or repeated', async () => {

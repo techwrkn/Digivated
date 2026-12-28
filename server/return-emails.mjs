@@ -5,6 +5,7 @@ import { verifiedAccount } from './project-account.mjs';
 import { redisClient } from './submissions.mjs';
 import { notificationPreferencesKey } from './notifications.mjs';
 import { DEFAULT_REPLY_TO, renderEmail, resendTags } from './email-layout.mjs';
+import { optionalEmailsPaused, pauseNearFreePlanLimit } from './email-allowance.mjs';
 import { isEmailSuppressed } from './email-suppression.mjs';
 import { clearReminder, enableReminder, readReminder, remindersAvailable, unsubscribeReminder, validReminderUnsubscribe } from './return-reminders.mjs';
 import { unsubscribeLaunchMail, validLaunchMailUnsubscribe } from './launch-mail.mjs';
@@ -286,11 +287,13 @@ export function makeWeeklyDigestHandler(deps={}){return async(req,res)=>{
   // The first Monday follows the last Sunday send by one day. Use the
   // previous issue's actual cutoff so the two issues cannot share launches.
   const since = +issue === FIRST_MONDAY_DIGEST ? LAST_SUNDAY_DIGEST : +issue - week;
-  const issueDate = issue.toISOString().slice(0, 10);
+  const issueDate = issue.toISOString().slice(0, 10), tuesday = Date.parse(issueDate) + 86400000;
   const finish = (status, summary) => {
    logger.info('weekly-digest result', { issue: issueDate, ...summary });
    return json(res, status, summary);
   };
+  // Monday's issue goes out up to 10 an hour. Whoever is left when the day's emails run low gets it on the next days.
+  if (await optionalEmailsPaused(redis, now)) return finish(200, { sent: 0, reason: 'enough for today' });
   const projects = await weeklyProjects(redis, since, issue, deps.floorDb, env);
   const announcementWeek = issueDate === announcementIssue;
   if (!projects.length && !announcementWeek) return finish(200, { sent: 0, reason: 'no new projects' });
@@ -305,12 +308,15 @@ export function makeWeeklyDigestHandler(deps={}){return async(req,res)=>{
   }
   if (!members.length) return finish(200, { sent: 0, reason: 'no eligible subscribers' });
   const accounts = (deps.adminClient || admin(env)).auth.admin;
-  let sent = 0, failed = 0, skipped = 0;
+  let sent = 0, failed = 0, skipped = 0, enough = false;
   for (const {id, announce} of members) {
+   if (enough) break;
    try {
     const stored = await redis(['GET',preference(id)]);
     if (!stored) { await redis(['ZREM', MEMBERS, id]); skipped++; continue; }
-    const email = normalizeEmail(JSON.parse(stored).email);
+    const { email: address, consentedAt } = JSON.parse(stored), email = normalizeEmail(address);
+    // The later days only finish Monday's list. Someone who joined after it starts with the next issue.
+    if (now >= tuesday && Date.parse(consentedAt) >= tuesday) { await redis(['ZADD',MEMBERS,'XX',now,id]); skipped++; continue; }
     if (!email) { await stopWeeklyEmail(redis,id); skipped++; continue; }
     const emailId = emailSubscriberId(email,env.SUBMISSIONS_REDIS_REST_TOKEN);
     if (await redis(['GET',weeklyOptOut(emailId)]) || await isEmailSuppressed(redis,email,env.SUBMISSIONS_REDIS_REST_TOKEN)) {
@@ -341,6 +347,7 @@ export function makeWeeklyDigestHandler(deps={}){return async(req,res)=>{
      }),
      signal: AbortSignal.timeout(8000), redirect: 'error'
     });
+    enough = await pauseNearFreePlanLimit(redis, response, now);
     if (!response.ok) { logger.warn('weekly-digest provider rejected send', { status: response.status }); failed++; continue; }
     await redis(['SET',delivery,'1','EX',14*86400]);
     await redis(['ZADD',MEMBERS,'XX',now,id]);

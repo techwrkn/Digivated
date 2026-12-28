@@ -400,7 +400,7 @@
     },
     {
       "path": "/api/weekly-digest",
-      "schedule": "0 15-23 * * 1"
+      "schedule": "0 15-23 * * 1-5"
     },
     {
       "path": "/api/news-ingest",
