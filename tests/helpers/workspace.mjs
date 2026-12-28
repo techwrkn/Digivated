@@ -39,6 +39,7 @@ export async function ownerDatabase() {
       update(value) { patch = value; return query; },
       insert(row) { added = row; return query; },
       eq(name, value) { values.push(value); where.push(`${name}=$${values.length}`); return query; },
+      in(name, list) { values.push(list); where.push(`${name}=ANY($${values.length})`); return query; },
       is(name) { where.push(`${name} IS NULL`); return query; },
       order(name, { ascending = true } = {}) { tail = ` ORDER BY ${name} ${ascending ? 'ASC' : 'DESC'}`; return query; },
       limit(count) { tail += ` LIMIT ${count}`; return query; },
@@ -163,7 +164,8 @@ export async function serveWorkspace(page, { redis, client, sql, base, env: extr
     await sql('UPDATE auth.users SET banned_until=$2 WHERE id=$1', [id, ban_duration === 'none' ? null : '2099-01-01T00:00:00Z']);
     return user(id);
   } } } };
-  const handler = makeAdminHandler({ env, redis, wallDb: client, accountClient, fetcher: async () => ({ ok: true, json: async () => OWNER }), notifyProjectUpdate: async () => 'skipped' });
+  const handler = makeAdminHandler({ env, redis, wallDb: client, accountClient, fetcher: async () => ({ ok: true, json: async () => OWNER }), notifyProjectUpdate: async () => 'skipped',
+    stripeSync: async store => { const result = { at: new Date().toISOString(), stripe: 3600, recorded: 3600, count: 4, repaired: 0, missing: 0 }; await store(['SET', 'digivated:admin:stripe', JSON.stringify(result)]); return result; } });
   await page.addInitScript(({ owner, token }) => localStorage.setItem('sb-fixture-auth-token', JSON.stringify({ user: owner, access_token: token, refresh_token: 'fixture', expires_at: Math.floor(Date.now() / 1000) + 3600 })), { owner: OWNER, token: TOKEN });
   await page.route('**/api/**', async route => {
     const request = route.request(), url = new URL(request.url());
