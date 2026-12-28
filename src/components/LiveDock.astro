@@ -1,0 +1,45 @@
+---
+import DuoIcon from './DuoIcon.astro';
+
+// What is happening on The Floor, one tap away. On a phone it is the bar at the bottom of every page;
+// on a computer (side) it stands in the empty margin beside the ranking.
+// The lists are read by src/scripts/live-dock.js. Styled in src/styles/floor/live.css.
+const { side = false } = Astro.props;
+const views = [
+  ['activity', 'Latest activity', 'activity'],
+  ['today', 'Today’s ranking', 'ranking'],
+  ['fresh', 'New today', 'fresh'],
+  ['upvoted', 'Most upvoted', 'upvoted'],
+  ['clicked', 'Most clicks sent', 'clicked'],
+  ['expiring', 'Points expiring soon', 'expiring'],
+];
+---
+<div class:list={['live-dock', { 'has-side': side }]} data-live-dock data-nosnippet>
+  <section class="live-panel" id="live-panel" aria-labelledby="live-title" data-live-panel inert>
+    <header>
+      <span class="live-glyph" data-live-glyph aria-hidden="true"></span>
+      <h2 id="live-title" data-live-title>Latest activity</h2>
+      <button class="wall-close" type="button" aria-label="Close" data-live-close>×</button>
+      <p data-live-say></p>
+    </header>
+    <div class="live-body" data-live-body aria-live="polite"></div>
+    <dl class="live-totals" data-live-totals hidden>
+      <div data-live-here hidden><dt>here now</dt><dd data-site-online></dd></div>
+      <div><dt>products</dt><dd data-live-total="products"></dd></div>
+      <div><dt>clicks sent</dt><dd data-live-total="clicks"></dd></div>
+    </dl>
+  </section>
+  <div class="live-tray">
+    <div class="live-keys" role="group" aria-label="Live from The Floor" data-live-keys>
+      {views.map(([view, label, icon]) => (
+        <button class="live-key" type="button" data-live={view} aria-expanded="false" aria-controls="live-panel" aria-label={label}>
+          <DuoIcon name={icon} size={24}/>
+          {view === 'activity' && <i class="live-now" data-live-now hidden></i>}
+          <span class="live-name" aria-hidden="true">{label}</span>
+        </button>
+      ))}
+    </div>
+    <a class="live-launch" href="/submit" aria-label="Launch a product"><span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span></a>
+  </div>
+</div>
+<script>import '../scripts/live-dock.js';</script>

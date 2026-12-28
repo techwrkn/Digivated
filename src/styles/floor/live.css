@@ -1,0 +1,105 @@
+/* The live dock (src/components/LiveDock.astro, src/scripts/live-dock.js).
+   Six lists from The Floor. One raised tile glides to the chosen icon, and the list opens beside it.
+   --at is the chosen icon, counted from 0. Each icon keeps the color its points have on the board. */
+.live-dock{--at:0;--tone:var(--wall-accent);--face:var(--wall-card);--rim:var(--wall-line);--press:var(--wall-soft);position:fixed;z-index:29;inset:auto 10px calc(10px + env(safe-area-inset-bottom));max-width:440px;margin-inline:auto;color:var(--wall-ink);font-family:var(--wall-sans)}
+[data-theme=dark] .live-dock{--face:var(--wall-soft);--rim:var(--wall-line-2);--press:var(--wall-soft-2)} /* one shade above the cards behind it */
+.live-dock.is-open{z-index:301} /* over the cookie notice while a list is open */
+.live-dock :is(h2,p,dl,dd,ol){margin:0;padding:0}
+[data-live=activity],[data-view=activity]{--tone:var(--wall-accent)}
+[data-live=today],[data-view=today]{--tone:var(--wall-ok)}
+[data-live=fresh],[data-view=fresh]{--tone:var(--wall-bonus)}
+[data-live=upvoted],[data-view=upvoted]{--tone:var(--wall-daily)}
+[data-live=clicked],[data-view=clicked]{--tone:var(--wall-ink)}
+[data-live=expiring],[data-view=expiring]{--tone:var(--wall-earned-text)}
+
+/* The tray */
+.live-tray{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 6px;border-radius:20px;background:var(--face);box-shadow:0 0 0 1px var(--rim),0 1px 2px #0a0b0d0d,0 14px 34px -14px #0a0b0d40}
+.live-keys{position:relative;flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));touch-action:none;-webkit-user-select:none;user-select:none}
+.live-key{position:relative;z-index:1;display:grid;place-items:center;min-width:0;height:48px;padding:0;border:0;border-radius:14px;background:none;color:var(--tone);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.live-key>.duo{transition:transform .42s cubic-bezier(.3,1.45,.5,1)}
+.live-key[aria-expanded=true]>.duo{transform:translateY(-9px) scale(1.3)}
+/* Neighbors swell a little, as if the tile lifted them too. */
+.live-key[aria-expanded=true]+.live-key>.duo,.live-key:has(+[aria-expanded=true])>.duo{transform:translateY(-2px) scale(1.1)}
+.live-key[aria-expanded=false]:active>.duo{transform:scale(.88)}
+.live-now{position:absolute;top:10px;left:calc(50% + 8px);width:7px;height:7px;border-radius:50%;background:#16a35f;box-shadow:0 0 0 2px var(--face)}
+.live-now::after{content:'';position:absolute;inset:-3px;border-radius:50%;background:#16a35f;opacity:.25;animation:wall-ping 2.4s ease-out infinite}
+.live-name{display:none}
+
+/* The raised tile */
+.live-keys::before{content:'';position:absolute;left:calc((100%/6 - 52px)/2);top:-2px;width:52px;height:52px;border-radius:17px;background:var(--face);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--tone) 34%,var(--wall-line)),0 10px 22px -10px color-mix(in srgb,var(--tone) 55%,transparent);opacity:0;transform:translate(calc(var(--at)*var(--step,0px)),6px) scale(.6);transition:transform .42s cubic-bezier(.3,1.3,.5,1),opacity .18s,box-shadow .3s}
+.is-open .live-keys::before{opacity:1;transform:translate(calc(var(--at)*var(--step,0px)),-9px)}
+.live-launch{flex:none;color:var(--wall-on-action);text-decoration:none;-webkit-tap-highlight-color:transparent}
+.live-launch span{display:grid;place-items:center;width:46px;height:42px;border-radius:5px 21px 21px 5px;background:var(--action-fill);box-shadow:var(--action-shadow);transition:transform .2s var(--ease)}
+.live-launch:active span{transform:scale(.93)}
+
+/* The list */
+.live-panel{position:absolute;inset:auto 0 calc(100% + 16px);display:flex;flex-direction:column;box-sizing:border-box;max-height:calc(100dvh - 58px - 96px - 24px - env(safe-area-inset-bottom));overflow:hidden;border-radius:20px;background:var(--face);box-shadow:0 0 0 1px var(--rim),0 2px 4px #0a0b0d08,0 28px 60px -22px #0a0b0d4d;transform-origin:calc((var(--at) + .5)*(100% - 60px)/6) calc(100% + 30px);visibility:hidden;opacity:0;transform:translateY(8px) scale(.95);transition:opacity .16s,transform .24s var(--ease),visibility 0s .24s}
+.is-open .live-panel{visibility:visible;opacity:1;transform:none;transition:opacity .16s,transform .38s var(--ease),visibility 0s}
+.live-panel header{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 10px;padding:15px 18px 12px}
+.live-glyph{display:grid;color:var(--tone);transition:color .3s}
+.live-panel h2{font-size:16px;font-weight:660;line-height:1.3;letter-spacing:-.02em;white-space:nowrap}
+.live-panel header p{grid-column:2/-1;color:var(--wall-muted);font-size:12.5px;line-height:1.4}
+.live-panel header .wall-close{margin:-6px -8px -6px 0}
+.live-body{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:0 8px 8px}
+.live-rows{list-style:none}
+.live-rows a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:11px;min-height:42px;padding:0 10px;border-radius:12px;color:var(--wall-ink);font-size:14px;font-weight:540;letter-spacing:-.01em;text-decoration:none;transition:background .15s}
+.live-rows.is-ranked a{grid-template-columns:14px auto minmax(0,1fr) auto}
+.live-rows a:active{background:var(--press)}
+.live-rows .wall-icon{width:28px;height:28px;border-radius:9px;font-size:12px}
+.live-rank{color:var(--wall-faint);font-size:12.5px;font-weight:500;font-variant-numeric:tabular-nums}
+.live-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.live-worth{display:flex;align-items:baseline;gap:5px;color:var(--wall-muted);font-size:12.5px;font-weight:450;letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.live-worth b{color:var(--tone);font-size:14px;font-weight:660}
+.live-worth time{min-width:30px;margin-left:5px;text-align:right}
+.live-none{padding:14px 10px 18px!important;color:var(--wall-muted);font-size:14px;line-height:1.5}
+.live-none button{padding:0;border:0;background:none;color:var(--wall-ink);font:inherit;font-weight:560;text-decoration:underline;text-decoration-color:var(--wall-line-2);text-underline-offset:4px;cursor:pointer}
+.live-wait i{display:block;height:28px;margin:7px 10px;border-radius:9px;background:var(--press)}
+.live-totals{flex:none;display:flex;justify-content:space-between;gap:12px;padding:11px 18px 13px!important;border-top:1px solid color-mix(in srgb,var(--rim) 60%,transparent)}
+.live-totals div{display:flex;flex-direction:row-reverse;align-items:baseline;gap:5px}
+.live-totals dt{color:var(--wall-muted);font-size:12px}
+.live-totals dd{font-size:13px;font-weight:640;font-variant-numeric:tabular-nums}
+.live-totals [data-live-here] dd{color:var(--wall-ok)}
+
+@media(hover:hover){
+  .live-rows a:hover{background:var(--press)}
+  .live-launch:hover span{transform:translateX(1px)}
+  .live-key[aria-expanded=false]:hover>.duo{transform:scale(1.24)}
+  .live-key[aria-expanded=false]:hover+.live-key[aria-expanded=false]>.duo,.live-key[aria-expanded=false]:has(+:hover)>.duo{transform:scale(1.09)}
+}
+@media(max-width:360px){
+  .live-tray{gap:4px;padding-inline:4px 6px}
+  .live-key>.duo{width:22px;height:22px}
+  .live-launch span{width:42px}
+}
+
+/* A computer has a menu at the side already, so the dock stands in the right margin of The Floor. */
+@media(min-width:1101px){
+  .live-dock{display:none}
+  .live-dock.has-side{display:block;inset:50% 5px auto auto;max-width:none;transform:translateY(-50%)}
+  .live-launch{display:none}
+  .live-tray{padding:5px 3px;border-radius:18px}
+  .live-keys{grid-template-columns:40px;grid-auto-rows:44px}
+  .live-key{height:44px}
+  .live-key>.duo{width:21px;height:21px}
+  .live-key[aria-expanded=true]>.duo{transform:translateX(-7px) scale(1.3)}
+  .live-key[aria-expanded=true]+.live-key>.duo,.live-key:has(+[aria-expanded=true])>.duo{transform:translateX(-2px) scale(1.1)}
+  .live-now{top:9px;left:calc(50% + 6px)}
+  .live-keys::before{left:-3px;top:-1px;width:46px;height:46px;border-radius:15px;transform:translate(5px,calc(var(--at)*44px)) scale(.6)}
+  .is-open .live-keys::before{transform:translate(-7px,calc(var(--at)*44px))}
+  .live-panel{inset:50% calc(100% + 18px) auto auto;width:348px;max-height:calc(100dvh - 48px);transform-origin:calc(100% + 30px) calc((var(--at) + .5)*100%/6);transform:translate(8px,-50%) scale(.95)}
+  .is-open .live-panel{transform:translateY(-50%)}
+  /* The name of an icon, while it is pointed at */
+  .live-name{position:absolute;right:calc(100% + 12px);top:50%;display:block;padding:6px 10px;border-radius:9px;background:var(--wall-ink);color:var(--wall-on-ink);font:560 12.5px/1.3 var(--wall-sans);white-space:nowrap;pointer-events:none;opacity:0;transform:translate(5px,-50%);transition:opacity .12s,transform .2s var(--ease)}
+  .live-dock:not(.is-open) .live-key:is(:hover,:focus-visible) .live-name{opacity:1;transform:translateY(-50%)}
+}
+
+@media(prefers-reduced-motion:no-preference){
+  .live-rows>li{animation:live-row .34s var(--ease) calc(var(--n)*26ms) backwards}
+  @keyframes live-row{from{opacity:0;transform:translateY(7px)}}
+  .live-wait i{animation:live-wait 1.3s ease-in-out calc(var(--n)*90ms) infinite}
+  @keyframes live-wait{50%{opacity:.5}}
+}
+@media(prefers-reduced-motion:reduce){
+  .live-dock,.live-dock *,.live-dock .live-keys::before,.live-dock .live-now::after{animation:none!important;transition:none!important}
+}
+@media print{.live-dock{display:none}}

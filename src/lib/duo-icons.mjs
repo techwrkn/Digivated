@@ -23,6 +23,12 @@ const names = {
   launches: 'rocket-2',
   today: 'calendar-mark',
   history: 'clock-circle',
+  activity: 'bolt',
+  ranking: 'ranking',
+  fresh: 'stars',
+  upvoted: 'round-arrow-up',
+  clicked: 'cursor-click',
+  expiring: 'fire',
   settings: 'settings',
 };
 

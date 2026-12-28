@@ -241,3 +241,13 @@ The owner disliked the old dashboard and asked for one built from scratch: more 
 - **Quiet until needed:** actions are underlined words, the one main action on a sheet is the solid blue button, tabs are words with the sliding blue line, and red is only for what takes something away. No dots between facts, no fully round buttons.
 - **Say what happened:** each change answers in one plain sentence with Undo where there is a way back. Anything that can't be undone asks first and says so.
 - **Charts:** one series each, in the accent colour, with a line above that reads any day in words and a table behind "See the numbers".
+
+### The live dock — December 28, 2026
+
+The owner liked the live dock on outclimbed.com and asked for one here in place of the phone's bottom bar. The pages that bar linked to are all in the menu.
+
+- **Six lists, one answer:** latest activity, today's ranking, new today, most upvoted, most clicks sent and points expiring soon. `digivated_v2_live()` reads them with the same rules as the board, and `/api/wall?view=live` is shared by every visitor for a minute. `src/components/LiveDock.astro` draws it, `src/scripts/live-dock.js` runs it, `src/styles/floor/live.css` styles it.
+- **One tile moves:** a raised square tile glides to the chosen icon and the list opens beside it. Neighbors swell a little. A finger can slide along the icons. Nothing moves under reduced motion.
+- **Color means the same thing:** each icon and its numbers wear the color those points have on the board.
+- **On a phone** it is on every page, with the launch button at its end. **On a computer** it stands in the right margin of The Floor, Products and Daily, where it covers nothing.
+- **Only real numbers:** the green light shows when a point landed in the last hour. An empty list says why. "Brought the most people" is left out because here it counts the same clicks.

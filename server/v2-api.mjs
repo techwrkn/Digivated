@@ -96,7 +96,7 @@ function validateReview(body) {
   return { body: text, rating: body.rating, visitor: null };
 }
 
-export const handleWall = endpoint('GET POST', async (req, _res, url) => {
+export const handleWall = endpoint('GET POST', async (req, res, url) => {
   const type = url.searchParams.get('view');
   if (req.method === 'POST') {
     if (type === 'upvote') {
@@ -120,6 +120,12 @@ export const handleWall = endpoint('GET POST', async (req, _res, url) => {
     return rows(db.rpc('digivated_v2_launch_quote', user ? { maker: user.id } : {}));
   }
   if (type === 'stats') return { stats: await rows(db.rpc('digivated_v2_floor_stats')) };
+  if (type === 'live') {
+    // Public numbers, the same for everyone: every visitor's dock shares one answer a minute.
+    const live = await rows(db.rpc('digivated_v2_live'));
+    res.setHeader('Cache-Control', 'public, max-age=15, s-maxage=60, stale-while-revalidate=300');
+    return live;
+  }
   if (type === 'maker') {
     const maker = url.searchParams.get('id') || '';
     if (!UUID.test(maker)) throw new V2Error(400, 'Choose a maker.');

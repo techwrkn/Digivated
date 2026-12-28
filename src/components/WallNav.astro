@@ -1,5 +1,6 @@
 ---
 import DuoIcon from './DuoIcon.astro';
+import LiveDock from './LiveDock.astro';
 import Cta from './Cta.astro';
 import PilotCard from './PilotCard.astro';
 import Pilot from './Pilot.astro';
@@ -23,7 +24,6 @@ const groups = [
   ] },
 ];
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const dock = key => links.find(link => link[0] === key);
 ---
 <header class="wall-top" data-wall-header>
   <div class="wall-head">
@@ -74,11 +74,7 @@ const dock = key => links.find(link => link[0] === key);
     </nav>
   </div>
 </header>
-<nav class="wall-dock" aria-label="Quick navigation">
-  {['wall', 'community'].map(dock).map(([key, href, label, icon]) => <a href={href} aria-current={section === key ? 'page' : undefined}><DuoIcon name={icon} size={22}/>{label.replace('The ', '')}</a>)}
-  <a class="wall-dock-go" href="/submit" aria-label="Launch a product"><span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span></a>
-  {['news', 'tools'].map(dock).map(([key, href, label, icon]) => <a href={href} aria-current={section === key ? 'page' : undefined}><DuoIcon name={icon} size={22}/>{label}</a>)}
-</nav>
+<LiveDock side={['wall', 'products', 'archive'].includes(section)}/>
 <dialog class="wall-dialog" id="wall-wallet" aria-labelledby="wall-wallet-title">
   <div class="wall-dialog-head"><h2 id="wall-wallet-title">Prepaid wallet</h2><form method="dialog"><button class="wall-close" aria-label="Close wallet">×</button></form></div>
   <p data-wallet-balance>Top up once, then overtake with one click. Snipes start at 1 point ($0.10).</p>
