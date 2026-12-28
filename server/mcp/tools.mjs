@@ -18,7 +18,7 @@ const words = (max, about) => z.string().trim().min(1).max(max).describe(about);
 const upTo = (max, fallback) => z.number().int().min(1).max(max).default(fallback).describe('How many to return');
 const cursor = z.string().max(40).optional().describe('next_cursor from the last answer, to get the next page');
 const nextCursor = maybe.describe('Send it as cursor for the next page. Null on the last page');
-const category = z.enum(CATEGORIES).describe('One of Digivated’s categories');
+const category = z.enum(CATEGORIES).describe('Product category');
 const product = words(300, 'Slug, name, Digivated page or website of a live product');
 const mine = z.string().trim().max(300).optional().describe('Which of the maker’s own products, by slug, name or website. Not needed when there is one');
 
@@ -111,7 +111,7 @@ export const TOOLS = [
   {
     name: 'get_daily_results', title: 'See a past day’s results', hints: LOOK, rest: ['GET', '/daily-results'],
     description: 'The final standings of a finished day, and which other days are saved. Leave date out for the latest finished day.',
-    input: { date: z.string().max(10).optional().describe('YYYY-MM-DD, in UTC') },
+    input: { date: z.string().max(10).meta({ format: 'date' }).optional().describe('A finished day as YYYY-MM-DD, in UTC') },
     output: { date: text, page_url: text, other_dates: z.array(text), products: z.array(z.object({ position: whole, slug: text, name: text, tagline: text, page_url: text, points: z.number(), clicks: whole })) },
     run: data.dailyResults,
   },

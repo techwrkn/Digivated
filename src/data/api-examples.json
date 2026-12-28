@@ -1,0 +1,592 @@
+{
+ "search": {
+  "results": [
+   {
+    "id": "product:indiepvp",
+    "type": "product",
+    "title": "IndiePvP",
+    "url": "https://digivated.com/p/indiepvp",
+    "summary": "Try two indie products and vote for the one you would use"
+   },
+   {
+    "id": "help:free-place",
+    "type": "help",
+    "title": "Where can I launch a startup, side project, or AI tool for free?",
+    "url": "https://digivated.com/faq#free-place",
+    "summary": "You can submit up to three active or queued projects per maker for free on Digivated. Up to ten free launches go live each day in submission order, one per maker per day. Each stays on The Floor for…"
+   }
+  ]
+ },
+ "fetch": {
+  "id": "product:indiepvp",
+  "title": "IndiePvP",
+  "text": "# IndiePvP\n\nTry two indie products and vote for the one you would use\n\nRank 2 on Digivated with 23 points, 23 points today and 0 upvotes.\n\nWebsite: https://indiepvp.com/\nDigivated page: https://digivated.com/p/indiepvp\nCategory: other\nMaker: Sam Okafor, https://digivated.com/@samok\nLaunched: 2026-12-19\n\n## About\n\nA launch and discovery platform for indie startups. Two products meet head to head, and the votes shape…",
+  "url": "https://digivated.com/p/indiepvp",
+  "metadata": {
+   "website": "https://indiepvp.com/",
+   "category": "other",
+   "rank": "2",
+   "points": "23"
+  }
+ },
+ "list_products": {
+  "products": [
+   {
+    "slug": "example-app",
+    "name": "Example App",
+    "tagline": "Plan your week in one minute",
+    "category": "productivity",
+    "page_url": "https://digivated.com/p/example-app",
+    "website_url": "https://example.com",
+    "visit_url": "https://digivated.com/api/ref/example-app",
+    "logo_url": "https://example.com/logo.png",
+    "rank": 4,
+    "points": 0,
+    "points_today": 0,
+    "upvotes": 0,
+    "rating": null,
+    "maker": {
+     "name": "Ada Moreno",
+     "page_url": "https://digivated.com/@ada"
+    },
+    "launched_at": "2026-12-24T18:52:17.681Z"
+   },
+   {
+    "slug": "indiepvp",
+    "name": "IndiePvP",
+    "tagline": "Try two indie products and vote for the one you would use",
+    "category": "other",
+    "page_url": "https://digivated.com/p/indiepvp",
+    "website_url": "https://indiepvp.com/",
+    "visit_url": "https://digivated.com/api/ref/indiepvp",
+    "logo_url": "https://example.com/logo.png",
+    "rank": 2,
+    "points": 23,
+    "points_today": 23,
+    "upvotes": 0,
+    "rating": null,
+    "maker": {
+     "name": "Sam Okafor",
+     "page_url": "https://digivated.com/@samok"
+    },
+    "launched_at": "2026-12-19T18:52:17.677Z"
+   }
+  ],
+  "total": 4,
+  "next_cursor": "ZnJvbToy"
+ },
+ "get_product": {
+  "slug": "indiepvp",
+  "name": "IndiePvP",
+  "tagline": "Try two indie products and vote for the one you would use",
+  "category": "other",
+  "page_url": "https://digivated.com/p/indiepvp",
+  "website_url": "https://indiepvp.com/",
+  "visit_url": "https://digivated.com/api/ref/indiepvp",
+  "logo_url": "https://example.com/logo.png",
+  "rank": 2,
+  "points": 23,
+  "points_today": 23,
+  "upvotes": 0,
+  "rating": null,
+  "maker": {
+   "name": "Sam Okafor",
+   "page_url": "https://digivated.com/@samok"
+  },
+  "launched_at": "2026-12-19T18:52:17.677Z",
+  "description": "A launch and discovery platform for indie startups. Two products meet head to head, and the votes shape a shared leaderboard.",
+  "points_by_source": {
+   "launch_and_bought": 20,
+   "daily_plan": 0,
+   "badge": 0,
+   "earned": 0,
+   "running_out_within_7_days": 0
+  },
+  "clicks_to_website": 0,
+  "dofollow_link": false,
+  "founding_maker": false,
+  "reviews": [
+   {
+    "rating": 5,
+    "text": "I moved our whole team over in an afternoon. The week view is the first one I have liked.",
+    "author": null,
+    "date": "2026-12-28"
+   }
+  ]
+ },
+ "get_leaderboard": {
+  "board": "today",
+  "category": null,
+  "products": [
+   {
+    "position": 1,
+    "slug": "tidepool",
+    "name": "Tidepool",
+    "tagline": "Analytics you can read in a minute",
+    "category": "productivity",
+    "page_url": "https://digivated.com/p/tidepool",
+    "website_url": "https://example.com",
+    "visit_url": "https://digivated.com/api/ref/tidepool",
+    "logo_url": "https://example.com/logo.png",
+    "rank": 1,
+    "points": 58,
+    "points_today": 58,
+    "upvotes": 0,
+    "rating": null,
+    "maker": {
+     "name": "Sam Okafor",
+     "page_url": "https://digivated.com/@samok"
+    },
+    "launched_at": "2026-12-16T18:52:17.686Z"
+   },
+   {
+    "position": 2,
+    "slug": "indiepvp",
+    "name": "IndiePvP",
+    "tagline": "Try two indie products and vote for the one you would use",
+    "category": "other",
+    "page_url": "https://digivated.com/p/indiepvp",
+    "website_url": "https://indiepvp.com/",
+    "visit_url": "https://digivated.com/api/ref/indiepvp",
+    "logo_url": "https://example.com/logo.png",
+    "rank": 2,
+    "points": 23,
+    "points_today": 23,
+    "upvotes": 0,
+    "rating": null,
+    "maker": {
+     "name": "Sam Okafor",
+     "page_url": "https://digivated.com/@samok"
+    },
+    "launched_at": "2026-12-19T18:52:17.677Z"
+   }
+  ],
+  "total": 3,
+  "next_cursor": "ZnJvbToy",
+  "resets_at": "2026-12-29T00:00:00.000Z"
+ },
+ "plan_climb": {
+  "product": {
+   "slug": "indiepvp",
+   "name": "IndiePvP",
+   "tagline": "Try two indie products and vote for the one you would use",
+   "category": "other",
+   "page_url": "https://digivated.com/p/indiepvp",
+   "website_url": "https://indiepvp.com/",
+   "visit_url": "https://digivated.com/api/ref/indiepvp",
+   "logo_url": "https://example.com/logo.png",
+   "rank": 2,
+   "points": 23,
+   "points_today": 23,
+   "upvotes": 0,
+   "rating": null,
+   "maker": {
+    "name": "Sam Okafor",
+    "page_url": "https://digivated.com/@samok"
+   },
+   "launched_at": "2026-12-19T18:52:17.677Z"
+  },
+  "target_rank": 1,
+  "already_there": false,
+  "points_needed": 36,
+  "held_by": {
+   "name": "Tidepool",
+   "slug": "tidepool",
+   "page_url": "https://digivated.com/p/tidepool",
+   "points": 58
+  },
+  "cost_usd": 3.6,
+  "ways": [
+   {
+    "way": "Digivated badge on the product’s own site",
+    "points": 30,
+    "cost_usd": 0,
+    "note": "Counts for as long as the badge stays up."
+   },
+   {
+    "way": "Upvotes from signed-in visitors",
+    "points": 1,
+    "cost_usd": 0,
+    "note": "One point each. 36 would close the gap."
+   }
+  ],
+  "note": "This is where the board stands now. Other products can move at any time, and points do not promise traffic or sales."
+ },
+ "get_launch_options": {
+  "free": {
+   "price_usd": 0,
+   "next_open_date": "2026-12-29",
+   "places_that_day": 10,
+   "places_left": 8,
+   "stays_live_days": 30,
+   "note": "Goes live just after midnight UTC, one launch per maker per day. Each maker can have up to three active or queued projects."
+  },
+  "instant": {
+   "price_usd": 1,
+   "price_usd_after_three_projects": 5,
+   "points_included": 10,
+   "expected_rank_now": 3,
+   "dofollow_link": true,
+   "note": "Goes live as soon as Stripe confirms the payment and stays live."
+  },
+  "what_you_need": {
+   "name": "Up to 70 characters",
+   "website": "A public https address",
+   "tagline": "One line, up to 130 characters",
+   "category": "One of the seven product categories",
+   "logo": "PNG, JPG or WebP, square looks best",
+   "description": "Optional, up to 4,000 characters"
+  },
+  "submit_url": "https://digivated.com/submit",
+  "pricing_url": "https://digivated.com/pricing"
+ },
+ "get_live_activity": {
+  "products_live": 4,
+  "clicks_sent_to_makers": 0,
+  "launched_today": 0,
+  "latest_points": [
+   {
+    "slug": "fernwood",
+    "name": "Fernwood",
+    "page_url": "https://digivated.com/p/fernwood",
+    "logo_url": "https://example.com/logo.png",
+    "points": 3,
+    "from": "visitors",
+    "at": "2026-12-28T18:52:17.738Z"
+   },
+   {
+    "slug": "indiepvp",
+    "name": "IndiePvP",
+    "page_url": "https://digivated.com/p/indiepvp",
+    "logo_url": "https://example.com/logo.png",
+    "points": 3,
+    "from": "visitors",
+    "at": "2026-12-28T18:52:17.737Z"
+   }
+  ],
+  "climbing_today": [
+   {
+    "slug": "tidepool",
+    "name": "Tidepool",
+    "page_url": "https://digivated.com/p/tidepool",
+    "logo_url": "https://example.com/logo.png",
+    "points": 58
+   },
+   {
+    "slug": "indiepvp",
+    "name": "IndiePvP",
+    "page_url": "https://digivated.com/p/indiepvp",
+    "logo_url": "https://example.com/logo.png",
+    "points": 23
+   }
+  ],
+  "just_launched": [
+   {
+    "slug": "example-app",
+    "name": "Example App",
+    "page_url": "https://digivated.com/p/example-app",
+    "logo_url": "https://example.com/logo.png",
+    "at": "2026-12-24T18:52:17.681Z"
+   },
+   {
+    "slug": "indiepvp",
+    "name": "IndiePvP",
+    "page_url": "https://digivated.com/p/indiepvp",
+    "logo_url": "https://example.com/logo.png",
+    "at": "2026-12-19T18:52:17.677Z"
+   }
+  ],
+  "most_upvoted": [],
+  "most_visited_last_30_days": [
+   {
+    "slug": "indiepvp",
+    "name": "IndiePvP",
+    "page_url": "https://digivated.com/p/indiepvp",
+    "logo_url": "https://example.com/logo.png",
+    "clicks": 208
+   },
+   {
+    "slug": "example-app",
+    "name": "Example App",
+    "page_url": "https://digivated.com/p/example-app",
+    "logo_url": "https://example.com/logo.png",
+    "clicks": 172
+   }
+  ],
+  "points_running_out": []
+ },
+ "get_daily_results": {
+  "date": "2026-12-27",
+  "page_url": "https://digivated.com/daily",
+  "other_dates": [
+   "2026-12-26"
+  ],
+  "products": [
+   {
+    "position": 1,
+    "slug": "tidepool",
+    "name": "Tidepool",
+    "tagline": "",
+    "page_url": "https://digivated.com/p/tidepool",
+    "points": 12,
+    "clicks": 9
+   },
+   {
+    "position": 2,
+    "slug": "indiepvp",
+    "name": "IndiePvP",
+    "tagline": "",
+    "page_url": "https://digivated.com/p/indiepvp",
+    "points": 7,
+    "clicks": 4
+   }
+  ]
+ },
+ "list_threads": {
+  "threads": [
+   {
+    "slug": "what-should-i-fix-first-on-my-landing-page-74025b67",
+    "title": "What should I fix first on my landing page?",
+    "excerpt": "I launched yesterday and most visitors leave after a few seconds.",
+    "forum": "feedback",
+    "author": "Ada Moreno",
+    "page_url": "https://digivated.com/threads/what-should-i-fix-first-on-my-landing-page-74025b67",
+    "upvotes": 0,
+    "replies": 0,
+    "created_at": "2026-12-28T18:52:17.839Z"
+   }
+  ],
+  "total": 1,
+  "next_cursor": null
+ },
+ "list_news": {
+  "stories": [
+   {
+    "id": "news:aaaaaaaaaaaaaaaaaaaaaaaa",
+    "headline": "Harbor Cloud lowers its database prices",
+    "summary": "Harbor Cloud lowers its database prices. The change applies to every plan from today, according to the company.",
+    "category": "indie-building",
+    "source": "Harbor Cloud",
+    "source_url": "https://example.com/news",
+    "published_at": "2026-12-28T16:52:17.795Z",
+    "page_url": "https://digivated.com/news/harbor-cloud-lowers-its-database-prices-aaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  ],
+  "total": 1,
+  "next_cursor": null
+ },
+ "get_badge": {
+  "product": {
+   "slug": "indiepvp",
+   "name": "IndiePvP"
+  },
+  "style": "rank",
+  "theme": "light",
+  "html": "<a href=\"https://digivated.com/p/indiepvp\"><img src=\"https://digivated.com/badge/indiepvp.svg?style=rank\" alt=\"Find us on Digivated\" height=\"30\"></a>",
+  "jsx": "<a href=\"https://digivated.com/p/indiepvp\"><img src=\"https://digivated.com/badge/indiepvp.svg?style=rank\" alt=\"Find us on Digivated\" height={30} /></a>",
+  "image_url": "https://digivated.com/badge/indiepvp.svg?style=rank",
+  "link_url": "https://digivated.com/p/indiepvp",
+  "points": 30,
+  "steps": [
+   "Paste the code unchanged into a visible part of the product’s own website, such as the footer.",
+   "Keep it in the page’s original HTML, so it works without JavaScript, and publish."
+  ]
+ },
+ "whoami": {
+  "id": "prf_iWxtQx5-Pqf7ldmSNC-rLzUFm2V",
+  "name": "Ada Moreno",
+  "nickname": "@ada"
+ },
+ "get_my_account": {
+  "name": "Ada Moreno",
+  "handle": "ada",
+  "profile_url": "https://digivated.com/@ada",
+  "profile_complete": false,
+  "headline": "",
+  "bio": "Ada builds small tools.",
+  "wallet_points": 0,
+  "founding_maker": false,
+  "live_products": 1,
+  "queued_products": 0,
+  "free_places_left": 2,
+  "discovery_streak": {
+   "day": 1,
+   "of": 30,
+   "done_today": false,
+   "points_saved": 0
+  },
+  "unread_notifications": 1,
+  "dashboard_url": "https://digivated.com/dashboard"
+ },
+ "list_my_products": {
+  "products": [
+   {
+    "slug": "example-app",
+    "name": "Example App",
+    "tagline": "Plan your week in one minute",
+    "description": "Example App turns a list of tasks into a week you can finish.",
+    "category": "productivity",
+    "status": "live",
+    "website_url": "https://example.com",
+    "page_url": "https://digivated.com/p/example-app",
+    "logo_url": "https://example.com/logo.png",
+    "rank": 4,
+    "points": 0,
+    "points_today": 0,
+    "upvotes": 0,
+    "clicks_to_website": 0,
+    "goes_live_on": null,
+    "free_listing_ends_on": "2027-01-23",
+    "badge_verified": false,
+    "dofollow_link": false,
+    "referral_url": "https://digivated.com/api/ref/example-app",
+    "next_step": "Add the Digivated badge to its website for 30 points."
+   }
+  ]
+ },
+ "get_my_stats": {
+  "product": {
+   "slug": "example-app",
+   "name": "Example App",
+   "page_url": "https://digivated.com/p/example-app"
+  },
+  "from": "2026-12-22",
+  "to": "2026-12-28",
+  "visits": {
+   "total": 53,
+   "previous_total": 58,
+   "by_day": [
+    {
+     "date": "2026-12-22",
+     "visits": 10
+    },
+    {
+     "date": "2026-12-23",
+     "visits": 3
+    }
+   ]
+  },
+  "points": {
+   "gained": 0,
+   "previous_gained": 0,
+   "by_source": []
+  },
+  "now": {
+   "rank": 4,
+   "points": 0,
+   "points_today": 0,
+   "upvotes": 0
+  },
+  "note": "Visits are clicks from Digivated to the product’s website. They are counted from the day each product launched."
+ },
+ "list_my_notifications": {
+  "unread": 1,
+  "notifications": [
+   {
+    "title": "Someone replied to your post",
+    "text": "Sam Okafor replied to What did you ship this week?: Congratulations on the launch.",
+    "type": "reply",
+    "url": "https://digivated.com/threads/what-did-you-ship-this-week",
+    "at": "2026-12-28T18:52:17.817Z",
+    "unread": true
+   }
+  ]
+ },
+ "read_website": {
+  "url": "https://example.com/",
+  "name": "Example App: plan your week in one minute",
+  "title": "Example App: plan your week in one minute",
+  "description": "A calm planner for small teams.",
+  "headings": [
+   "H1 Plan your week in one minute"
+  ],
+  "text": "Example App: plan your week in one minute Plan your week in one minute Example App turns a list of tasks into a week you can finish.",
+  "logo_candidates": [
+   "https://example.com/touch.png",
+   "https://example.com/apple-touch-icon.png"
+  ],
+  "links": []
+ },
+ "launch_product": {
+  "status": "preview",
+  "product": {
+   "slug": "example-app",
+   "name": "Example App",
+   "tagline": "Plan your week in one minute",
+   "description": "",
+   "category": "productivity",
+   "website_url": "https://example.com/",
+   "logo_url": "https://example.com/touch.png"
+  },
+  "page_url": "https://digivated.com/p/example-app",
+  "goes_live_on": "2026-12-29",
+  "checkout": null,
+  "next_step": "Nothing was submitted. If the maker agrees, call again without preview. It would go live on 2026-12-29."
+ },
+ "update_product": {
+  "product": {
+   "slug": "example-app",
+   "name": "Example App",
+   "tagline": "Plan your whole week in one minute",
+   "description": "Example App turns a list of tasks into a week you can finish.",
+   "category": "productivity",
+   "website_url": "https://example.com",
+   "logo_url": "https://example.com/logo.png"
+  },
+  "page_url": "https://digivated.com/p/example-app",
+  "changed": [
+   "tagline"
+  ]
+ },
+ "verify_badge": {
+  "product": {
+   "slug": "example-app",
+   "name": "Example App"
+  },
+  "found": true,
+  "page_checked": "https://example.com",
+  "points_added": 30,
+  "next_step": "Keep the badge up. Digivated checks it every day, and the points stay while it does."
+ },
+ "create_checkout": {
+  "item": "boost",
+  "product": {
+   "slug": "example-app",
+   "name": "Example App"
+  },
+  "price_usd": 2,
+  "billing": "once",
+  "points": 20,
+  "you_get": "Permanent points for the product, added as soon as the payment is confirmed.",
+  "url": "https://checkout.stripe.com/c/pay/cs_live_example",
+  "expires_at": "2026-12-28T19:27:18.001Z"
+ },
+ "update_my_profile": {
+  "name": "Ada Moreno",
+  "handle": "ada",
+  "headline": "Building Example App",
+  "bio": "Ada builds small tools.",
+  "building": "",
+  "location": "",
+  "skills": [],
+  "website_url": "https://example.com/",
+  "social_url": null,
+  "github_url": null,
+  "linkedin_url": null,
+  "profile_url": "https://digivated.com/@ada"
+ },
+ "start_thread": {
+  "id": "thread:what-should-i-fix-first-on-my-landing-page-74025b67",
+  "title": "What should I fix first on my landing page?",
+  "forum": "feedback",
+  "author": "Ada Moreno",
+  "page_url": "https://digivated.com/threads/what-should-i-fix-first-on-my-landing-page-74025b67"
+ },
+ "reply_to_thread": {
+  "id": "7ddbe687-1dfa-442c-9ba6-6bc18790129a",
+  "thread": "What did you ship this week?",
+  "author": "Ada Moreno",
+  "text": "I shipped dark mode.",
+  "page_url": "https://digivated.com/threads/what-did-you-ship-this-week#comment-7ddbe687-1dfa-442c-9ba6-6bc18790129a"
+ }
+}

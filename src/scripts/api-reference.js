@@ -1,0 +1,43 @@
+// The API reference: one choice of language for every example, and public requests that run right on the page.
+import './copy.js';
+import './glide.js';
+import './reading.js';
+import { codeFor, LANGUAGES, tint } from '../lib/api-code.mjs';
+
+const KEPT = 'digivated:code-language';
+const switcher = document.querySelector('[data-language]');
+const requests = [...document.querySelectorAll('[data-request]')].map(box => ({ code: box.querySelector('code'), request: JSON.parse(box.dataset.request) }));
+
+function show(language) { for (const { code, request } of requests) code.innerHTML = tint(codeFor(language, request)); }
+if (switcher) {
+  switcher.hidden = false;
+  let kept = '';
+  try { kept = localStorage.getItem(KEPT); } catch {}
+  if (kept !== 'curl' && Object.hasOwn(LANGUAGES, kept || '')) { switcher.querySelector(`[value="${kept}"]`).checked = true; show(kept); }
+  switcher.addEventListener('change', event => {
+    show(event.target.value);
+    try { localStorage.setItem(KEPT, event.target.value); } catch {}
+  });
+}
+
+for (const button of document.querySelectorAll('[data-run]')) {
+  const place = button.closest('[data-try]'), { path, query } = JSON.parse(place.querySelector('[data-request]').dataset.request), answer = place.querySelector('.op-answer');
+  button.hidden = false;
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    button.textContent = 'Running';
+    const started = performance.now();
+    let note, text;
+    try {
+      const response = await fetch('/api/v1' + path + (query && Object.keys(query).length ? '?' + new URLSearchParams(query) : ''));
+      text = JSON.stringify(await response.json(), null, 2);
+      note = `Live answer, ${response.status} in ${Math.round(performance.now() - started)} ms`;
+    } catch { note = 'No answer. Check your connection and run it again.'; }
+    button.disabled = false;
+    button.textContent = 'Run it again';
+    answer.querySelector('summary').textContent = note;
+    if (text) answer.querySelector('code').innerHTML = tint(text);
+    answer.hidden = false;
+    answer.open = Boolean(text);
+  });
+}

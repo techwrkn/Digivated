@@ -2,13 +2,11 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { ApiError, asApiError, makeContext, SITE } from './data.mjs';
+import { API_VERSION, LIMITS } from './limits.mjs';
 import { askToSignIn, checkToken, RESOURCES } from './oauth.mjs';
 import { runTool, TOOLS } from './tools.mjs';
 import { bearer, bodyOf, caller, limiter, openToAll, send, showRoom } from './wire.mjs';
 
-export const API_VERSION = '1.0.0';
-/** Requests a minute, and how long a finished answer is kept for the same Idempotency-Key. */
-export const LIMITS = { visitor: 120, maker: 240, idempotencyHours: 24 };
 const BASE = '/api/v1', DOCS = SITE + '/developers/api';
 const visitors = limiter(LIMITS.visitor), makers = limiter(LIMITS.maker);
 // Public answers are shared for a few seconds, so a busy script does not make the site slower for everyone.

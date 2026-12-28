@@ -1,0 +1,72 @@
+---
+import Platform from '../../layouts/Platform.astro';
+import CodeBox from '../../components/CodeBox.astro';
+import PageHead from '../../components/PageHead.astro';
+import { API_URL, basics } from '../../data/api-basics.mjs';
+import { codeFor, LANGUAGES, tint } from '../../lib/api-code.mjs';
+import { operationGroups, requestFor } from '../../lib/api-operations.mjs';
+import { inline } from '../../lib/inline-markdown.mjs';
+import '../../styles/pages/developers.css';
+
+const groups = operationGroups(), first = { ...requestFor('get_leaderboard'), query: { limit: 3 } };
+const count = groups.reduce((all, group) => all + group.operations.length, 0);
+const schema = [{
+  '@type': 'WebAPI', '@id': 'https://digivated.com/developers/api#api', name: 'Digivated API', url: API_URL, documentation: 'https://digivated.com/developers/api', termsOfService: 'https://digivated.com/terms', provider: { '@id': 'https://digivated.com/#organization' },
+  description: 'A free web API to read Digivated’s live leaderboard, search indie products and news, and manage a maker’s own launches.',
+  endpointDescription: 'https://digivated.com/openapi.json', endpointURL: API_URL,
+}];
+---
+<Platform title="Digivated API reference: every address, field and answer" description="The free Digivated API: read the live leaderboard, search indie products, threads and news, and launch or edit your own products. No key needed to read." schema={schema}>
+  <article class="read dev-page api-ref">
+    <PageHead title="Digivated API reference">{count} addresses to read the leaderboard, search products and news, and manage your own launches. It is free, and reading what is public needs no key.</PageHead>
+    <div class="read-body">
+      <nav class="read-map api-map" aria-label="On this page">
+        <div class="api-language" data-language hidden>
+          <p id="language">Examples in</p>
+          <div class="wall-seg" role="radiogroup" aria-labelledby="language">
+            {Object.entries(LANGUAGES).map(([id, name], index) => <label><input type="radio" name="language" value={id} checked={index === 0}/><span>{name}</span></label>)}
+          </div>
+        </div>
+        <div><a href="#start">Start here</a><div>{basics.map(part => <a href={'#' + part.id}>{part.title}</a>)}</div></div>
+        {groups.map(group => <div><a href={'#' + group.id}>{group.title}</a><div>{group.operations.map(item => <a href={'#' + item.name}>{item.title}</a>)}</div></div>)}
+      </nav>
+      <div class="read-text">
+        <section aria-labelledby="start">
+          <h2 id="start">Start here</h2>
+          <p>Every address begins with <code>{API_URL}</code>. You send and get JSON, and times are in UTC. This asks who is leading today:</p>
+          <div data-try>
+            <CodeBox bar title="Your first request" text={codeFor('curl', first)} data-request={JSON.stringify(first)}><button slot="action" class="wall-btn" type="button" data-run hidden>Run it</button></CodeBox>
+            <details class="op-answer" hidden><summary>Answer</summary><pre tabindex="0"><code></code></pre></details>
+          </div>
+          <p>The whole API is also described in <a href="/openapi.json">one OpenAPI file</a> for your tools. If you are building with an AI app or agent, <a href="/developers/mcp">connect the MCP server</a> instead: it can do the same things.</p>
+          {basics.map(part => (
+            <section id={part.id} class="op" aria-labelledby={`${part.id}-title`}>
+              <h3 id={`${part.id}-title`}><a href={'#' + part.id}>{part.title}</a></h3>
+              {part.text.map(text => <p set:html={inline(text)}/>)}
+              {part.code && <CodeBox bar title={part.code.title} text={part.code.text}/>}
+              {part.table && <div class="guide-table-wrap"><table class="guide-table"><thead><tr>{part.table.head.map(cell => <th scope="col">{cell}</th>)}</tr></thead><tbody>{part.table.rows.map(row => <tr>{row.map((cell, index) => index ? <td set:html={inline(cell)}/> : <th scope="row" set:html={inline(cell)}/>)}</tr>)}</tbody></table></div>}
+            </section>
+          ))}
+        </section>
+        {groups.map(group => (
+          <section aria-labelledby={group.id}>
+            <h2 id={group.id}>{group.title}</h2>
+            <p>{group.about}</p>
+            {group.operations.map(item => (
+              <section id={item.name} class="op" aria-labelledby={`${item.name}-title`} data-try>
+                <h3 id={`${item.name}-title`}><a href={'#' + item.name}>{item.title}</a></h3>
+                <p class="op-path"><b>{item.method}</b> {item.path}</p>
+                <p>{item.about}</p>
+                <p class="op-access">{item.scope ? <>Needs <a href="#sign-in"><code>{item.scope}</code></a>.</> : 'No key needed.'} In MCP this is the <code>{item.name}</code> tool.</p>
+                {item.fields.length > 0 && <dl class="op-fields">{item.fields.map(field => <div><dt><code>{field.name}</code>{field.needed && <span>Required</span>}</dt><dd><p set:html={inline(field.about.replace(/([^.?!])$/, '$1.'))}/>{field.kind && <p set:html={inline(field.kind)}/>}</dd></div>)}</dl>}
+                <CodeBox bar title="Example" text={codeFor('curl', item.request)} data-request={JSON.stringify(item.request)}>{!item.scope && <button slot="action" class="wall-btn" type="button" data-run hidden>Run it</button>}</CodeBox>
+                <details class="op-answer"><summary>Example answer</summary><pre tabindex="0"><code set:html={tint(JSON.stringify(item.answer, null, 2))}/></pre></details>
+              </section>
+            ))}
+          </section>
+        ))}
+      </div>
+    </div>
+  </article>
+  <script>import '../../scripts/api-reference.js';</script>
+</Platform>

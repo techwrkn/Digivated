@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import sharp from 'sharp';
+import { API_VERSION, LIMITS } from '../server/mcp/limits.mjs';
 import { createKey } from '../server/mcp/oauth.mjs';
 import { exampleFor, openapi } from '../server/mcp/openapi.mjs';
-import { API_VERSION, LIMITS, makeRestHandler } from '../server/mcp/rest.mjs';
+import { makeRestHandler } from '../server/mcp/rest.mjs';
 import { GROUPS, TOOLS } from '../server/mcp/tools.mjs';
 import { aiApps, maker } from './helpers/ai-apps.mjs';
 

@@ -1,8 +1,10 @@
 // The description of the public API that programs read, made from the tool list. Published as /openapi.json.
 import { z } from 'zod';
 import { SCOPES } from '../../src/data/ai-apps.mjs';
+import { KEYS_URL } from '../../src/data/ai-connect.mjs';
+import { errorCodes } from '../../src/data/api-basics.mjs';
 import { SITE } from './data.mjs';
-import { API_VERSION, LIMITS } from './rest.mjs';
+import { API_VERSION, LIMITS } from './limits.mjs';
 import { GROUPS, SHAPES, toolByName } from './tools.mjs';
 
 const DOCS = SITE + '/developers/api';
@@ -21,8 +23,8 @@ const share = node => {
 };
 
 const EXAMPLES = {
-  search: { query: 'ai video editor' }, fetch: { id: 'product:indiepvp' }, list_products: { category: 'ai', sort: 'newest' }, get_product: { product: 'indiepvp' }, get_leaderboard: { board: 'today' }, plan_climb: { product: 'indiepvp', target_rank: 3 },
-  list_threads: { forum: 'feedback' }, list_news: { category: 'indie-building' }, get_badge: { product: 'indiepvp', style: 'rank' }, get_my_stats: { days: 28 }, read_website: { url: 'https://example.com' },
+  search: { query: 'indie startups', limit: 2 }, fetch: { id: 'product:indiepvp' }, list_products: { sort: 'newest', limit: 2 }, get_product: { product: 'indiepvp' }, get_leaderboard: { board: 'today', limit: 2 }, plan_climb: { product: 'indiepvp', target_rank: 1 },
+  list_threads: { forum: 'feedback', limit: 2 }, list_news: { limit: 2 }, get_badge: { product: 'indiepvp', style: 'rank' }, get_my_stats: { days: 7 }, list_my_notifications: { limit: 2 }, read_website: { url: 'https://example.com' },
   launch_product: { name: 'Example App', website: 'https://example.com', tagline: 'Plan your week in one minute', category: 'productivity', plan: 'free', preview: true }, update_product: { product: 'example-app', tagline: 'Plan your whole week in one minute' },
   verify_badge: { product: 'example-app' }, create_checkout: { item: 'boost', product: 'example-app', points: 20 }, update_my_profile: { headline: 'Building Example App' },
   start_thread: { forum: 'feedback', title: 'What should I fix first on my landing page?', body: 'I launched yesterday and most visitors leave after a few seconds.' }, reply_to_thread: { thread: 'what-did-you-ship-this-week', text: 'I shipped dark mode.' },
@@ -39,7 +41,7 @@ function operation(tool, group) {
   const [method, path] = tool.rest, reading = method === 'GET', input = plain(z.toJSONSchema(tool.input, { io: 'input' })), inPath = [...path.matchAll(/\{(\w+)\}/g)].map(found => found[1]);
   const fields = Object.entries(input.properties || {}), sample = EXAMPLES[tool.name] || {}, schema = share(answerOf(tool.output));
   const parameters = [
-    ...inPath.map(name => ({ name, in: 'path', required: true, description: input.properties[name].description, schema: { type: 'string' }, example: sample[name] })),
+    ...inPath.map(name => ({ name, in: 'path', required: true, description: input.properties[name].description.replace(/\. Not needed .*$/, ''), schema: { type: 'string' }, example: sample[name] })),
     ...(reading ? fields.filter(([name]) => !inPath.includes(name)).map(([name, { description, ...rest }]) => ({ name, in: 'query', required: Boolean(input.required?.includes(name)), description, schema: rest, ...(sample[name] !== undefined ? { example: sample[name] } : {}) })) : [ref('parameters', 'IdempotencyKey')]),
   ];
   const good = (description, extra = {}) => ({ description, headers: { ...room, ...extra }, content: { 'application/json': { schema } } });
@@ -77,7 +79,7 @@ export function openapi() {
       title: 'Digivated API', version: API_VERSION, summary: 'Read The Floor, search indie products and news, and manage your own launches.',
       description: `Digivated is a live leaderboard for indie products. This API reads everything public without a key. With a personal key or an OAuth sign-in it also manages your own products, profile and posts.
 
-**Keys.** Make a personal key at ${SITE}/dashboard?tab=settings and send it as \`Authorization: Bearer dgk_…\`. It is free.
+**Keys.** Make a personal key at ${KEYS_URL} and send it as \`Authorization: Bearer dgk_…\`. It is free.
 
 **Permissions.** ${Object.entries(SCOPES).map(([id, scope]) => `\`${id}\` lets an app ${scope.can.replace('them', 'your products')}`).join(', ')}.
 
@@ -119,7 +121,7 @@ export function openapi() {
         BadRequest: problem('Something in the request is missing or not valid.', 'invalid_request', 'sort is not one of the choices.', 'Use one of: points, today, upvotes, newest, name.'),
         SignInRequired: problem('Send a personal key or an OAuth token.', 'sign_in_required', 'Sign in to Digivated to use this.', 'Connect with a personal key or sign in with OAuth.', { 'WWW-Authenticate': ref('headers', 'WWW-Authenticate') }),
         MissingPermission: problem('The key or app was not given this permission.', 'missing_permission', 'This key or app was not given permission for that.', 'Connect with a personal key or sign in with OAuth.', { 'WWW-Authenticate': ref('headers', 'WWW-Authenticate') }),
-        NotFound: problem('There is nothing with that name or address.', 'not_found', 'There is no live product called “orbti”.', 'Search for it first.'),
+        NotFound: problem('There is nothing with that name or address.', 'not_found', 'No live product matches “indipvp”.', 'Closest live products: IndiePvP (indiepvp).'),
         Conflict: problem('It clashes with what is already there, or the first request with this Idempotency-Key is still running.', 'conflict', 'This website is already on Digivated.', 'Look at your own products.'),
         KeyReused: problem('This Idempotency-Key was used for a different request.', 'idempotency_key_reused', 'This Idempotency-Key was already used for a different request.', 'Use a new key for each new request.'),
         TooManyRequests: problem('Slow down for a moment.', 'rate_limited', 'Too many requests.', 'Try again in 41 seconds.', { 'Retry-After': ref('headers', 'Retry-After'), ...room }),
@@ -129,7 +131,7 @@ export function openapi() {
         Error: {
           type: 'object', description: 'What went wrong and what to try next.', required: ['error'],
           properties: { error: { type: 'object', required: ['code', 'message', 'documentation_url'], properties: {
-            code: { type: 'string', description: 'Stays the same, so a program can act on it.', enum: ['invalid_request', 'unknown_field', 'sign_in_required', 'missing_permission', 'not_allowed', 'not_found', 'method_not_allowed', 'conflict', 'in_progress', 'expired', 'too_large', 'unsupported_format', 'idempotency_key_reused', 'rate_limited', 'temporarily_unavailable'] },
+            code: { type: 'string', description: 'Stays the same, so a program can act on it.', enum: errorCodes.map(([, code]) => code) },
             message: { type: 'string', description: 'What went wrong, for a person.' }, hint: { type: 'string', description: 'The next thing to try.' }, documentation_url: { type: 'string', format: 'uri' },
           } } },
         },
