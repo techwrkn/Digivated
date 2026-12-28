@@ -67,6 +67,10 @@
 }
 .floor-intro .wall-claim-top { gap: 10px 14px }
 .floor-intro .wall-claim-hint { font-size: 13px; text-align: center; text-wrap: balance; line-height: 1.5 }
+.wall-claim-perk { display: block }
+@media(min-width:601px) { .floor-intro .wall-claim-hint:has(.wall-claim-perk) { text-align: left } }
+.wall-claim-perk a { color: var(--wall-accent); font-weight: 600; text-decoration: none }
+.wall-claim-perk a:hover { text-decoration: underline; text-underline-offset: 3px }
 @container(max-width:690px) {
   .floor-intro .wall-stage-say { padding-top: 51px }
   .floor-jump { margin-bottom: 29px }

@@ -258,7 +258,8 @@ test('the claim box presents free and paid equally, with Free in green', async (
   expect(await green('[data-claim-foot] .wall-c-free')).toBe('rgb(32, 132, 115)');
   await page.locator('.wall-launch-modes input[value=free]').check({ force: true });
   await expect(foot).toContainText('you’ll get the next open day');
-  await expect(page.locator('[data-launch-summary]')).toContainText('Add our badge to your site for a dofollow link');
+  await expect(page.locator('[data-launch-summary]')).toContainText('Verify your badge for a free dofollow link.');
+  await expect(page.locator('[data-launch-summary] a')).toHaveAttribute('href', '/badges');
 });
 
 test('each card says where its points come from, and an upvote moves its earned figure', async ({ page }) => {
