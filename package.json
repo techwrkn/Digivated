@@ -39,7 +39,7 @@
     "@modelcontextprotocol/client": "^2.6.0",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/vite": "4.3.5",
-    "checkly": "^9.5.0",
+    "checkly": "^10.15.1",
     "eslint": "9.39.1",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3"
