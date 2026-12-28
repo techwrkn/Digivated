@@ -143,7 +143,8 @@ export async function notifyReleased(db, deps, now = new Date()) {
   } catch (error) { console.warn('Wall release notice failed', error?.message); return 0; }
 }
 
-// Once a day: free listings a week from the end, then again the day before the last one.
+// Free listings a week from the end, then again the day before the last one. Each notice goes out
+// once; with a limit, a run sends that many and the next run of the day picks up the rest.
 // Listings kept by an active Always on Today subscription are not removed, so skip them.
 // Returns the makers who were told, so nothing optional reaches them the same day.
 export async function notifyExpiring(db, deps, now = new Date(), scores = new Map()) {
@@ -157,7 +158,12 @@ export async function notifyExpiring(db, deps, now = new Date(), scores = new Ma
       : { data: [] };
     const skip = new Set((kept || []).map(row => row.listing_id));
     const expiring = ending.filter(({ listing }) => !skip.has(listing.id));
-    for (const { listing, last } of expiring) await notifyWallEvent(db, 'expiring', { listing, last, score: scores.get(listing.id) }, deps);
+    let left = deps.limit ?? Infinity;
+    for (const { listing, last } of expiring) {
+      if (left <= 0) break;
+      const { notified, emailed } = await notifyWallEvent(db, 'expiring', { listing, last, score: scores.get(listing.id) }, deps);
+      if (notified || emailed) left--;
+    }
     return expiring.map(({ listing }) => listing.user_id);
   } catch (error) { console.warn('Wall expiry notice failed', error?.message); return []; }
 }

@@ -256,14 +256,19 @@ export async function checkPendingBadges(redis,{now=Date.now(),readSite=readProj
    // One finish note per project. The day-after and last-call notes wait until
    // the next day, so an early run does not send two emails the same morning.
    const finishKey=`digivated:badge-mail:${record.id}:finish`;
+   // An address the provider refuses is left alone until its project is edited.
+   const refused=`refused:${current.revision||0}`;
+   const rest=()=>redis(['SET',finishKey,refused,'EX',90*86400]);
    // A short lease permits retry after a worker crash. Resend also deduplicates
    // by project and stage if it accepted a request before the worker timed out.
    if(await redis(['SET',finishKey,String(now),'NX','EX',240])==='OK'){
     try {
-     if(await mail(current,'finish')==='sent'){
+     const sent=await mail(current,'finish');
+     if(sent==='sent'){
       await redis(['SET',finishKey,String(now),'EX',90*86400]);
       result.reminded++;
-     } else {
+     } else if(sent==='refused')await rest();
+     else {
       result.errors++;
       await redis(['DEL',finishKey]);
      }
@@ -273,7 +278,9 @@ export async function checkPendingBadges(redis,{now=Date.now(),readSite=readProj
     }
     return;
    }
-   const finishAt=Number(await redis(['GET',finishKey]));
+   const finished=await redis(['GET',finishKey]);
+   if(String(finished).startsWith('refused:')){if(finished!==refused)await redis(['DEL',finishKey]);return;}
+   const finishAt=Number(finished);
    if(finishAt>1e11&&now-finishAt<20*60*60*1000)return;
    const stage=reminderStage(record,now);
    if(!stage)return;
@@ -283,7 +290,7 @@ export async function checkPendingBadges(redis,{now=Date.now(),readSite=readProj
    if(stage==='nudge'&&await redis(['EXISTS',`digivated:badge-mail:${record.id}:last-call`])===1)return;
    const sent=await mail(record,stage);
    if(sent==='sent'){result.reminded++;if(stage==='last-call')await redis(['SET',`digivated:badge-mail:${record.id}:nudge`,'1','EX',90*86400]);}
-   else await redis(['DEL',key]);
+   else{await redis(['DEL',key]);if(sent==='refused')await rest();}
   }catch{result.errors++;}
  };
  for(let i=0;i<queue.length&&Date.now()-started<budgetMs;i+=8)await Promise.all(queue.slice(i,i+8).map(one));

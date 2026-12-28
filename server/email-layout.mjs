@@ -128,15 +128,27 @@ const postEmail = (key, from, fetcher, { to, subject, html, text, idempotencyKey
 // sender. Other failures may already have been accepted or will fail again.
 const retryable = status => [401, 403].includes(status);
 
-export async function sendEmail(env, fetcher, message) {
+// The provider will never accept this address, so asking again cannot help.
+async function addressRefused(response) {
+  if (response.status !== 422) return false;
+  try {
+    const { name, message } = await response.json();
+    return name === 'validation_error' && /\bto\b[`'"]? field/i.test(message);
+  } catch { return false; }
+}
+
+/** 'sent', 'failed' (worth another try later) or 'refused' (this address can never work). */
+export async function deliverEmail(env, fetcher, message) {
   const response = await postEmail(env.RESEND_API_KEY, env.ACCOUNT_EMAIL_FROM, fetcher, message);
-  if (response.ok) return true;
+  if (response.ok) return 'sent';
   const fallback = env.SIGNUP_RESEND_API_KEY && env.SIGNUP_EMAIL_FROM && env.SIGNUP_RESEND_API_KEY !== env.RESEND_API_KEY;
   if (!fallback || !retryable(response.status)) {
     console.warn('Email provider rejected send', { status: response.status ?? null });
-    return false;
+    return await addressRefused(response) ? 'refused' : 'failed';
   }
   const retry = await postEmail(env.SIGNUP_RESEND_API_KEY, env.SIGNUP_EMAIL_FROM, fetcher, message);
   console.warn('Email provider rejected send', { status: response.status ?? null, fallback: retry.ok ? 'sent' : (retry.status ?? null) });
-  return retry.ok;
+  return retry.ok ? 'sent' : 'failed';
 }
+
+export const sendEmail = async (env, fetcher, message) => await deliverEmail(env, fetcher, message) === 'sent';

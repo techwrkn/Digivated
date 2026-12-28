@@ -9,6 +9,7 @@ import { makeReturnEmailHandler } from '../server/return-emails.mjs';
 const DAY = 864e5, now = Date.parse('2027-01-10T14:00:00Z');
 const uuid = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const ago = days => new Date(now - days * DAY).toISOString();
+const HOUR = 36e5;
 const env = { RESEND_API_KEY: 're_test', ACCOUNT_EMAIL_FROM: 'Digivated <updates@digivated.com>', SUBMISSIONS_REDIS_REST_TOKEN: 'secret', WEEKLY_EMAIL_POSTAL_ADDRESS: '1 Example Street' };
 
 const listing = (n, user, fields = {}) => ({ id: uuid(n), user_id: uuid(user), slug: `product-${n}`, name: `Product ${n}`, url: `https://product${n}.example`, status: 'active',
@@ -50,7 +51,7 @@ function fakeDb(listings, points = {}, confirmed = true) {
 
 function world(listings, { points, confirmed, found = () => false, answer = () => ({ ok: true, status: 200 }) } = {}) {
   const mail = [], state = fakeRedis(), checked = [];
-  const run = (at = now, extra = {}) => runLaunchMail(fakeDb(listings, points, confirmed), { env, now: at, gap: 0, redis: state.redis,
+  const run = (at = now, extra = {}) => runLaunchMail(fakeDb(listings, points, confirmed), { env, now: at, redis: state.redis,
     findBadge: async (url, slug) => { checked.push(slug); return found(slug); },
     fetcher: async (url, init) => { const result = answer(mail.length); if (result.ok) mail.push({ ...JSON.parse(init.body), key: init.headers['Idempotency-Key'] }); return result; }, ...extra });
   // Keys with a lifetime lapse between runs.
@@ -62,7 +63,7 @@ test('a live product without its badge gets one honest reminder, then one last o
   const w = world([listing(1, 1), listing(2, 2, { badge_active: true, created_at: ago(9) })], { points: { [uuid(1)]: { total_points: 4 }, [uuid(2)]: { total_points: 9 } } });
   // Both are in the top 10 of a tiny board, so mark that as already told.
   for (const n of [1, 2]) w.hash.set(uuid(n), JSON.stringify({ rank: 1 }));
-  assert.deepEqual(await w.run(), { expiring: 0, first: 1, nothing: 1 });
+  assert.deepEqual(await w.run(), { expiring: 0, first: 1 });
   const [first] = w.mail;
   assert.deepEqual(first.to, [`${uuid(1)}@maker.example`]);
   assert.equal(first.subject, '30 free points for Product 1');
@@ -106,7 +107,7 @@ test('good news is sent once per milestone and comes before a badge reminder', a
   const points = { [uuid(1)]: { total_points: 12, upvotes: 6, outbound_clicks: 27 }, ...Object.fromEntries(others.slice(0, 5).map(row => [row.id, { total_points: 50 }])) };
   const w = world([listing(1, 1), ...others], { points });
   w.store.set(notificationPreferencesKey(uuid(50)), JSON.stringify({ enabled: true, tips: false }));
-  assert.deepEqual(await w.run(), { expiring: 0, good: 1, off: 1 });
+  assert.deepEqual(await w.run(), { expiring: 0, good: 1 });
   assert.equal(w.mail[0].subject, 'Product 1 is in the top 10 on The Floor');
   assert.match(w.mail[0].text, /now #6 all-time out of 13 products/);
   assert.match(w.mail[0].text, /Place: #6\nPoints: 12\nUpvotes: 6\nClicks: 27/);
@@ -153,19 +154,55 @@ test('a refused send is forgotten and tried again, an uncertain one is not', asy
   w.hash.set(uuid(1), JSON.stringify({ rank: 1 }));
   assert.equal((await w.run()).failed, 1);
   refuse = false;
+  assert.equal((await w.run(now + HOUR)).resting, 1, 'not again the same day');
+  w.rest();
   assert.equal((await w.run(now + DAY)).first, 1);
   const lost = world([listing(1, 1)], { answer: () => { throw new Error('timeout'); } });
-  assert.equal((await lost.run()).failed, 1);
-  assert.equal((await lost.run(now + DAY)).failed, undefined);
+  assert.equal((await lost.run()).error, 1);
+  assert.deepEqual(await lost.run(now + DAY), { expiring: 0, nothing: 1 });
 });
 
-test('no more than twenty optional emails go out in a day', async () => {
-  const w = world(Array.from({ length: 30 }, (_, i) => listing(i + 1, i + 1)));
-  await w.run();
-  assert.equal(w.mail.length, 20);
-  for (const key of w.store.keys()) if (key.includes('launch-mail:day:')) w.store.delete(key);
-  await w.run(now + DAY);
-  assert.equal(new Set(w.mail.flatMap(message => message.to)).size, 30, 'the rest get theirs the next day');
+test('an address that can never work is tried once and does not hold up anyone else', async () => {
+  const answers = [{ ok: false, status: 422, json: async () => ({ name: 'validation_error', message: 'Invalid `to` field.' }) }];
+  const w = world([listing(1, 1), listing(2, 2)], { answer: () => answers.shift() || { ok: true, status: 200 } });
+  for (const n of [1, 2]) w.hash.set(uuid(n), JSON.stringify({ rank: 1 }));
+  assert.equal((await w.run()).refused, 1);
+  assert.equal((await w.run(now + HOUR)).first, 1);
+  assert.deepEqual(w.mail[0].to, [`${uuid(2)}@maker.example`]);
+  w.rest();
+  assert.equal((await w.run(now + DAY)).refused, undefined);
+});
+
+test('optional emails leave one an hour, ten a day at most, and everyone gets a turn before anyone gets a second', async () => {
+  const w = world(Array.from({ length: 24 }, (_, i) => listing(i + 1, i + 1)));
+  const day = async start => { for (let hour = 0; hour < 12; hour++) { const before = w.mail.length; await w.run(start + hour * 0.8 * HOUR); assert.ok(w.mail.length <= before + 1); } };
+  await day(now);
+  assert.equal(w.mail.length, 10);
+  assert.deepEqual(await w.run(now + 9.9 * HOUR), { expiring: 0, reason: 'enough for today' });
+  for (const days of [1, 2]) { w.rest(); await day(now + days * DAY); }
+  assert.equal(new Set(w.mail.slice(0, 24).flatMap(message => message.to)).size, 24);
+});
+
+test('near the free plan’s limits optional emails stop for the day, and expiry notices do not', async () => {
+  const used = (day, month) => ({ ok: true, status: 200, headers: new Headers({ ...(day ? { 'x-resend-daily-quota': String(day) } : {}), 'x-resend-monthly-quota': String(month) }) });
+  const ending = listing(9, 9, { launched_at: ago(24), free_expires_at: new Date(now + 6.4 * DAY).toISOString() });
+  for (const [day, month, expected] of [[59, 400, 3], [60, 400, 1], [12, 2500, 1], [0, 9000, 3]]) {
+    const w = world([listing(1, 1), listing(2, 2), ending], { answer: () => used(day, month) });
+    await w.run(); await w.run(now + HOUR);
+    assert.equal(w.mail.length, expected, `${day} today, ${month} this month`);
+    assert.match(w.mail[0].subject, /One week left for Product 9/);
+  }
+});
+
+test('expiry notices are spread over the day too, the most urgent first, and none is missed or repeated', async () => {
+  const ends = (n, days) => listing(n, n, { launched_at: ago(24), free_expires_at: new Date(now + days * DAY).toISOString() });
+  const w = world([...[1, 2, 3, 4, 5].map(n => ends(n, 6.05)), ...[6, 7, 8, 9, 10].map(n => ends(n, 1.05))]);
+  const counts = [];
+  for (let hour = 0; hour < 10; hour++) { await w.run(now + hour * HOUR); counts.push(w.mail.length); }
+  assert.deepEqual(counts.slice(0, 4), [4, 8, 10, 10]);
+  assert.equal(counts.at(-1), 10, 'and those makers get nothing optional that day');
+  assert.ok(w.mail.slice(0, 5).every(message => /last day/.test(message.subject)));
+  assert.equal(new Set(w.mail.map(message => message.subject)).size, 10);
 });
 
 test('without a postal address only the expiry notices go out, a week before and the day before', async () => {
@@ -209,11 +246,11 @@ test('unsubscribing needs the signed link, asks first, and can be undone in sett
   assert.equal((await call('POST', path.replace(id, uuid(2)))).statusCode, 400);
 });
 
-test('names are escaped, long ones are shortened in subjects, and the job runs daily after the site wakes up', async () => {
+test('names are escaped, long ones are shortened in subjects, and the job runs hourly through the day', async () => {
   const long = { ...listing(1, 1), name: '<b>Countdown</b>: a live clock to the new year, everywhere', score: { total_points: 1, rank: 3 }, withBadge: 1 };
   const message = launchMail('first', { items: [long], unsubscribe: 'https://digivated.com/x', address: 'Here' });
   assert.ok(message.subject.length <= 61, message.subject);
   assert.doesNotMatch(message.html, /<b>Countdown/);
   const config = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
-  assert.equal(config.crons.find(item => item.path === '/api/cron/launch-mail').schedule, '0 14 * * *');
+  assert.equal(config.crons.find(item => item.path === '/api/cron/launch-mail').schedule, '40 14-23 * * *');
 });

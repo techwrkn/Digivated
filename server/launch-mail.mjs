@@ -1,4 +1,4 @@
-// The optional half of the launch flow, once a day for listings that are already live:
+// The optional half of the launch flow, spread over the day for listings that are already live:
 // good news when a listing is doing well, and a reminder when its free badge is missing.
 // (Queued, live, payment and expiry notices are service updates in v2-notify.mjs.)
 //
@@ -6,7 +6,7 @@
 // mentioned twice at most, and each milestone once. One click in the email, or the switch
 // in Notification settings, turns them off.
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { renderEmail, sendEmail } from './email-layout.mjs';
+import { deliverEmail, renderEmail } from './email-layout.mjs';
 import { isEmailSuppressed } from './email-suppression.mjs';
 import { getNotificationPreferences, notifyWall, saveNotificationPreferences } from './notifications.mjs';
 import { redisClient } from './submissions.mjs';
@@ -17,7 +17,15 @@ import { rows } from './v2-store.mjs';
 const SITE = 'https://digivated.com';
 const DAY = 864e5;
 const BADGE_POINTS = 30;
-export const LAUNCH_MAIL = Object.freeze({ firstBadgeAfter: 3, lastBadgeAfter: 10, perDay: 20, perEmail: 5 });
+export const LAUNCH_MAIL = Object.freeze({ firstBadgeAfter: 3, lastBadgeAfter: 10, perDay: 10, noticesPerRun: 4, perEmail: 5 });
+// Resend's free plan stops at 100 emails a day and 3,000 a month, sign-in codes included.
+// Optional emails step aside well before that, so there is always room for the ones people wait for.
+const FREE_PLAN = { day: 60, month: 2500 };
+function nearFreePlanLimit(response) {
+  const used = name => Number(response?.headers?.get?.(name)) || 0;
+  const day = used('x-resend-daily-quota'); // Only sent on the free plan.
+  return day >= FREE_PLAN.day || (day > 0 && used('x-resend-monthly-quota') >= FREE_PLAN.month);
+}
 
 const SENT = 'digivated:launch-mail:sent'; // Hash: listing id → what its maker has already been told.
 export const quietKey = id => `digivated:launch-mail:quiet:${id}`;
@@ -172,7 +180,7 @@ export async function unsubscribeLaunchMail(redis, id) {
   if (current.tips) await saveNotificationPreferences(redis, id, { ...current, tips: false });
 }
 
-/* ---------- The daily run ---------- */
+/* ---------- The run ---------- */
 
 async function wholeBoard(db) {
   const board = [];
@@ -191,7 +199,7 @@ async function alreadySent(redis, listings) {
 }
 
 // A lookup or a claim that fails must never send: the maker is simply picked up by the next run.
-async function mailMaker({ redis, db, env, fetcher, board, sent, now, findBadge, mailer, pace }, userId, listings) {
+async function mailMaker({ redis, db, env, fetcher, board, sent, now, findBadge, mailer, dayKey }, userId, listings) {
   const secret = env.SUBMISSIONS_REDIS_REST_TOKEN;
   const best = listings.map(item => ({ item, news: goodNews(item.score, sent.get(item.id)) })).filter(entry => entry.news)
     .sort((a, b) => a.item.score.rank - b.item.score.rank)[0];
@@ -208,7 +216,6 @@ async function mailMaker({ redis, db, env, fetcher, board, sent, now, findBadge,
     if (found.some(Boolean)) due = { stage: 'found', items: due.items.filter((_, index) => found[index]) };
   }
   if (await redis(['SET', quietKey(userId), '1', 'NX', 'EX', 2 * 86400 - 3600]) !== 'OK') return 'resting';
-  const dayKey = `digivated:launch-mail:day:${new Date(now).toISOString().slice(0, 10)}`;
   const today = Number(await redis(['INCR', dayKey]));
   if (today === 1) await redis(['EXPIRE', dayKey, 2 * 86400]);
   if (today > LAUNCH_MAIL.perDay) { await redis(['DEL', quietKey(userId)]); return 'limited'; }
@@ -216,10 +223,10 @@ async function mailMaker({ redis, db, env, fetcher, board, sent, now, findBadge,
   const kind = best ? 'good' : due.stage, items = best ? [best.item] : due.items;
   const after = item => {
     const before = sent.get(item.id);
-    if (!best) return { ...before, badge: (before.badge || 0) + 1, badgeAt: now };
+    if (!best) return { ...before, badge: (before.badge || 0) + 1, badgeAt: now, at: now };
     const { rank, clicks, upvotes } = reached(item.score);
     // The best place ever told, so slipping and climbing back is not news twice.
-    return { ...before, rank: rank && before.rank ? Math.min(rank, before.rank) : rank || before.rank || 0, clicks: Math.max(clicks, before.clicks || 0), upvotes: Math.max(upvotes, before.upvotes || 0) };
+    return { ...before, at: now, rank: rank && before.rank ? Math.min(rank, before.rank) : rank || before.rank || 0, clicks: Math.max(clicks, before.clicks || 0), upvotes: Math.max(upvotes, before.upvotes || 0) };
   };
   // Written before sending, so a timeout can never turn into the same email twice.
   await redis(['HSET', SENT, ...items.flatMap(item => [item.id, JSON.stringify(after(item))])]);
@@ -228,12 +235,13 @@ async function mailMaker({ redis, db, env, fetcher, board, sent, now, findBadge,
     items: items.map(item => ({ ...item, withBadge: item.score && placeWithBadge(board, item.score) })),
     news: best?.news, total: board.length, unsubscribe: launchMailUnsubscribeUrl(userId, secret), address: env.WEEKLY_EMAIL_POSTAL_ADDRESS,
   });
-  await pace();
-  const accepted = await sendEmail(mailer, fetcher, { ...message, to, idempotencyKey: `digivated-launch-${kind}-${items[0].id}-${new Date(now).toISOString().slice(0, 10)}`, flow: kind === 'good' ? 'milestone' : 'badge-reminder' });
-  if (!accepted) {
-    // The provider said no, so nothing went out. Forget this attempt and try again tomorrow.
+  const outcome = await deliverEmail(mailer, fetcher, { ...message, to, idempotencyKey: `digivated-launch-${kind}-${items[0].id}-${new Date(now).toISOString().slice(0, 10)}`, flow: kind === 'good' ? 'milestone' : 'badge-reminder' });
+  if (outcome === 'refused') return 'refused'; // This address can never work, so what was written above stands.
+  if (outcome !== 'sent') {
+    // The provider said no, so nothing went out. Forget this attempt and try again tomorrow, after everyone else's turn.
     await redis(['HSET', SENT, ...items.flatMap(item => [item.id, JSON.stringify(sent.get(item.id))])]);
-    await redis(['DEL', quietKey(userId), ...(due ? [badgeRestKey(userId)] : [])]);
+    await redis(['SET', quietKey(userId), '1', 'EX', 20 * 3600]);
+    if (due) await redis(['DEL', badgeRestKey(userId)]);
     return 'failed';
   }
   for (const item of items) {
@@ -243,18 +251,29 @@ async function mailMaker({ redis, db, env, fetcher, board, sent, now, findBadge,
   return kind;
 }
 
-/** Once a day: expiry notices first, then at most one optional note per maker. */
+/** Once an hour through the day: a few expiry notices first, then at most one optional email. */
 export async function runLaunchMail(db, deps = {}) {
-  const env = deps.env || process.env, now = deps.now || Date.now(), fetcher = deps.fetcher || fetch;
+  const env = deps.env || process.env, now = deps.now || Date.now(), today = new Date(now).toISOString().slice(0, 10);
   const redis = deps.redis || redisClient(env);
+  let nearLimit = false;
+  const fetcher = async (...request) => {
+    const response = await (deps.fetcher || fetch)(...request);
+    nearLimit ||= nearFreePlanLimit(response);
+    return response;
+  };
   // Expiry notices matter most, so they go out even when the board can't be read.
+  // Every run of a day looks at the same window, so a notice is never missed or repeated.
   const board = await wholeBoard(db).catch(error => { console.warn('Launch mail board failed', { error: error?.message }); return null; });
   const scores = new Map((board || []).map(row => [row.id, row]));
-  const told = await notifyExpiring(db, { env, redis, fetcher }, new Date(now), scores);
+  const told = await notifyExpiring(db, { env, redis, fetcher, limit: LAUNCH_MAIL.noticesPerRun }, new Date(today + 'T14:00:00Z'), scores);
   const result = { expiring: told.length };
   if (!board) return { ...result, reason: 'board unavailable' };
   const mailer = accountMailer(env);
   if (!mailer || !env.WEEKLY_EMAIL_POSTAL_ADDRESS || !env.SUBMISSIONS_REDIS_REST_TOKEN) return { ...result, reason: 'not configured' };
+  const dayKey = `digivated:launch-mail:day:${today}`;
+  const enough = () => redis(['SET', dayKey, String(LAUNCH_MAIL.perDay), 'EX', 2 * 86400]);
+  if (nearLimit) await enough();
+  if (Number(await redis(['GET', dayKey])) >= LAUNCH_MAIL.perDay) return { ...result, reason: 'enough for today' };
 
   const live = (await rows(db.from('listings')
     .select('id,user_id,slug,name,url,legacy_ref,is_paid,launched_at,free_expires_at,badge_url,badge_active')
@@ -262,21 +281,19 @@ export async function runLaunchMail(db, deps = {}) {
   const sent = await alreadySent(redis, live);
   const makers = new Map();
   for (const item of live) if (item.user_id && !told.includes(item.user_id)) makers.set(item.user_id, [...(makers.get(item.user_id) || []), item]);
+  // Makers we have never written to come first, then whoever has waited longest, so everyone gets a turn.
+  const last = ([, items]) => Math.max(...items.map(item => { const before = sent.get(item.id); return before.at || (Object.keys(before).length ? 1 : 0); }));
+  const queue = [...makers].sort((a, b) => last(a) - last(b));
 
-  // Makers are checked side by side, but emails leave one at a time, within Resend's rate limit.
-  let turn = Promise.resolve();
-  const pace = () => { const mine = turn; turn = mine.then(() => new Promise(done => setTimeout(done, deps.gap ?? 600))); return mine; };
-  const context = { redis, db, env, fetcher, board, sent, now, mailer, pace, findBadge: deps.findBadge || checkBadge };
-  const queue = [...makers], started = Date.now();
-  let stop = false;
-  const work = async () => {
-    for (let next = queue.shift(); next && !stop; next = queue.shift()) {
-      if (Date.now() - started > 80_000) break;
-      const outcome = await mailMaker(context, ...next).catch(error => { console.warn('Launch mail failed', { error: error?.message }); return 'failed'; });
-      result[outcome] = (result[outcome] || 0) + 1;
-      if (outcome === 'limited' || result.failed >= 3) stop = true;
-    }
-  };
-  await Promise.all([work(), work(), work(), work()]);
+  const context = { redis, db, env, fetcher, board, sent, now, mailer, dayKey, findBadge: deps.findBadge || checkBadge };
+  const started = Date.now();
+  for (const maker of queue) {
+    if (Date.now() - started > 80_000) break;
+    const outcome = await mailMaker(context, ...maker).catch(error => { console.warn('Launch mail failed', { error: error?.message }); return 'error'; });
+    result[outcome] = (result[outcome] || 0) + 1;
+    // One email per run. A maker whose lookup broke doesn't hold up the next one, unless it keeps happening.
+    if (outcome === 'error' ? result.error >= 3 : !['nothing', 'off', 'resting', 'unreachable'].includes(outcome)) break;
+  }
+  if (nearLimit) await enough();
   return result;
 }

@@ -3,7 +3,7 @@ import { freeLaunchTime } from '../src/lib/launch-calendar.mjs';
 // live from the weekly queue or Instant Publishing) and weekly podium places.
 // Private review feedback is never put in an email; it stays behind sign-in.
 import { createClient } from '@supabase/supabase-js';
-import { renderEmail, sendEmail } from './email-layout.mjs';
+import { renderEmail, deliverEmail, sendEmail } from './email-layout.mjs';
 
 const ACCOUNT = 'https://digivated.com/dashboard';
 const footer = [{ label: 'Your projects', href: ACCOUNT }, { label: 'Notification settings', href: 'https://digivated.com/notifications#notification-preferences' }];
@@ -200,6 +200,6 @@ export async function sendBadgeEmail(record, stage, env = process.env, fetcher =
     const owner = await confirmedOwner(record, message.to, env, accountClient);
     if (owner === null) return 'unavailable';
     if (!owner) return 'failed';
-    return await sendEmail(mailEnv, fetcher, message) ? 'sent' : 'failed';
+    return await deliverEmail(mailEnv, fetcher, message);
   } catch { return 'failed'; }
 }

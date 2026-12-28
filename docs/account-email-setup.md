@@ -29,7 +29,7 @@ Resend's free plan allows 100 emails a day and 3,000 a month across the whole ac
 
 ## Launch emails
 
-`/api/cron/launch-mail` runs once a day at 14:00 UTC (`server/launch-mail.mjs`). It works through live listings in this order:
+`/api/cron/launch-mail` runs every hour from 14:40 to 23:40 UTC (`server/launch-mail.mjs`), so emails trickle out instead of leaving together. Each run sends up to four expiry notices, then at most one optional email. It works through live listings in this order:
 
 | Email | When | Optional |
 | --- | --- | --- |
@@ -37,7 +37,9 @@ Resend's free plan allows 100 emails a day and 3,000 a month across the whole ac
 | Good news | First time a listing reaches the top 10, 3 or 1 all-time, or passes a click or upvote milestone. Each milestone once | Yes |
 | Badge reminder | Live for 3 days without a verified badge, then one last time 10 days later. If the badge is already on the site, the email asks the maker to verify it instead | Yes |
 
-A maker gets at most one optional email every two days, one badge email a week (several products share it), and none on a day they get an expiry notice. At most 20 optional emails go out a day; the rest wait for the next run. Optional emails need `WEEKLY_EMAIL_POSTAL_ADDRESS`, carry a one-click unsubscribe, respect the suppression list, and stop when the maker turns off **Launch tips and milestones** in Notifications.
+A maker gets at most one optional email every two days, one badge email a week (several products share it), and none on a day they get an expiry notice. At most 10 optional emails go out a day; the rest wait for the next day. Makers who have never had one come first, then whoever has waited longest. An address Resend can never accept is not tried again.
+
+Optional emails also watch the free plan. When Resend reports 60 emails used that day, or 2,500 that month, they stop until the next day, which keeps the rest for sign-in codes, launch notices and receipts. A paid plan does not send the daily figure, so this pause switches itself off. Optional emails need `WEEKLY_EMAIL_POSTAL_ADDRESS`, carry a one-click unsubscribe, respect the suppression list, and stop when the maker turns off **Launch tips and milestones** in Notifications.
 
 
 ## Bounce and complaint webhook

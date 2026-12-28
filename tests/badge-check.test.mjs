@@ -96,6 +96,25 @@ test('reminders go out once per stage, and a failed send is retried next run', a
   assert.equal(reminderStage(base('d', { launch: { kind: 'free', scheduledAt: new Date(now - DAY).toISOString() } }), now), null);
 });
 
+test('an address the provider refuses is tried once, then again only after the project is edited', async () => {
+  const record = base('refused', { launch: { kind: 'free', scheduledAt: '2026-11-30T14:00:00.000Z' } });
+  const { redis, store } = fakeRedis([record]);
+  const mails = [];
+  let answer = 'refused';
+  const run = at => checkPendingBadges(redis, { now: at, readSite: async () => ({ html: '' }), mail: async (r, stage) => { mails.push(stage); return answer; } });
+  assert.deepEqual([(await run(now)).errors, mails], [0, ['finish']]);
+  // Five minutes, a day and the last call later: still one try.
+  for (const later of [5 * 60_000, DAY, 10 * DAY]) assert.equal((await run(now + later)).errors, 0);
+  assert.deepEqual(mails, ['finish']);
+
+  // The maker fixes the address, which saves a new revision.
+  store.set('digivated:submission:refused', JSON.stringify({ ...record, email: 'maker@refused.example', revision: 1 }));
+  answer = 'sent';
+  await run(now + 10 * DAY);
+  assert.equal((await run(now + 10 * DAY + 5 * 60_000)).reminded, 1);
+  assert.deepEqual(mails, ['finish', 'finish']);
+});
+
 test('an unreachable site is not verified and does not stop the run', async () => {
   const { redis } = fakeRedis([base('down'), base('ok')]);
   const result = await checkPendingBadges(redis, { now, readSite: async url => { if (url.includes('down')) throw Error('timeout'); return { html: badgeSnippet('ok') }; }, mail: async () => 'sent' });

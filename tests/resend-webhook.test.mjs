@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { makeResendWebhookHandler } from '../server/resend-webhook.mjs';
-import { sendEmail } from '../server/email-layout.mjs';
+import { deliverEmail, sendEmail } from '../server/email-layout.mjs';
 
 const secret = 'whsec_' + Buffer.from('test-signing-key').toString('base64');
 const env = { RESEND_WEBHOOK_SECRET: secret, SUBMISSIONS_REDIS_REST_TOKEN: 'redis-secret' };
@@ -84,4 +84,15 @@ test('fallback retry is auth only and keeps idempotency, reply to and tags', asy
     return { ok: false, status: 422 };
   }, message), false);
   assert.equal(calls.length, 1);
+});
+
+test('only an address the provider can never accept counts as refused', async () => {
+  const env = { RESEND_API_KEY: 'key', ACCOUNT_EMAIL_FROM: 'Digivated <accounts@digivated.com>' };
+  const message = { to: 'maker@example.com', subject: 'Hi', html: '<p>Hi</p>', text: 'Hi' };
+  const answer = (status, body) => deliverEmail(env, async () => new Response(JSON.stringify(body), { status }), message);
+  assert.equal(await answer(200, { id: '1' }), 'sent');
+  assert.equal(await answer(422, { name: 'validation_error', message: 'Invalid `to` field. Please use our testing email address instead of domains like `example.com`.' }), 'refused');
+  assert.equal(await answer(422, { name: 'validation_error', message: 'Invalid `from` field.' }), 'failed');
+  assert.equal(await answer(429, { name: 'rate_limit_exceeded', message: 'Too many requests' }), 'failed');
+  assert.equal(await answer(500, {}), 'failed');
 });
