@@ -14,7 +14,7 @@ const migrations = [
   '20261218030044_digivated_v2_disputes', '20261219032519_digivated_v2_floor_stats', '20261219035535_digivated_v2_lifetime_points', '20261219153200_digivated_v2_five_free_launches',
   '20261219212820_digivated_v2_sponsor_click', '20261219222207_digivated_v2_earliest_free_slot', '20261220230122_digivated_v2_legacy_taglines', '20261222192154_digivated_v2_upvote_bucket',
   '20261222192219_digivated_v2_upvotes', '20261225093033_three_included_projects', '20261225093842_private_owner_launch_desk', '20261225150836_digivated_v2_owner_confirms', '20261226223500_record_queue_entry',
-  '20261227193411_ten_free_launches', '20261227195333_one_free_launch_per_maker_per_day', '20261228022301_owner_workspace', '20261228024000_digivated_v2_live',
+  '20261227193411_ten_free_launches', '20261227195333_one_free_launch_per_maker_per_day', '20261228022301_owner_workspace', '20261228030651_digivated_v2_live',
 ];
 
 /** PGlite behind the parts of supabase-js the owner's server code uses. */
