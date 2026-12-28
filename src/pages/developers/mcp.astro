@@ -82,7 +82,7 @@ const schema = [{
       <dl class="control">{control.map(([title, text]) => <div><dt>{title}</dt><dd>{text}</dd></div>)}</dl>
     </section>
 
-    <section aria-labelledby="questions-title">
+    <section id="questions" aria-labelledby="questions-title">
       <h2 id="questions-title">Questions</h2>
       {faq.map((item, index) => <Answer question={item.question} id={item.id} open={index === 0}><p>{item.answer}</p></Answer>)}
     </section>

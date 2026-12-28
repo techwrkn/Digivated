@@ -2,7 +2,8 @@
 // the MCP server uses. No AI writes these answers: they are the help pages and what makers published.
 import { MCP_URL } from '../../src/data/ai-connect.mjs';
 import { productNode } from '../product-schema.mjs';
-import { asApiError, floor, help, link, makeContext, searchAll, SITE } from './data.mjs';
+import { asApiError, floor, link, makeContext, searchAll, SITE } from './data.mjs';
+import { help } from './help.mjs';
 import { sentence } from './text.mjs';
 import { bodyOf, caller, limiter, openToAll, send, showRoom } from './wire.mjs';
 

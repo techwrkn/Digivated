@@ -5,9 +5,10 @@ import { memorySkillFiles, SkillCatalog } from '@modelcontextprotocol/server/ext
 import { z } from 'zod';
 import { skills } from '../../src/data/agent-skills.mjs';
 import { guideText, pricingText } from '../../src/data/ai-guide.mjs';
-import { asApiError, floor, help, helpDetails, leaderboard, link, productDetails, SITE, threadDetails } from './data.mjs';
+import { asApiError, floor, helpDetails, leaderboard, link, productDetails, SITE, threadDetails } from './data.mjs';
 import { askToSignIn } from './oauth.mjs';
 import { findDocs, readDoc } from './docs.mjs';
+import { help, mainTopics } from './help.mjs';
 import { boardText, helpText, productText, threadText } from './text.mjs';
 import { runTool, TOOLS } from './tools.mjs';
 import { VIEW_CSP, VIEW_TYPE, viewAddress, views } from './views.mjs';
@@ -77,7 +78,7 @@ export async function makeServer(ctx) {
   }), { title: 'A product', description: 'One live product with its description and reviews.' }, async ({ slug }) => productText(await productDetails(ctx, String(slug))));
   read('thread', new ResourceTemplate('digivated://thread/{slug}', { list: undefined }), { title: 'A thread', description: 'One community thread with its replies.' }, async ({ slug }) => threadText(await threadDetails(ctx, String(slug))));
   read('help', new ResourceTemplate('digivated://help/{topic}', {
-    list: async () => ({ resources: help.map(item => ({ uri: 'digivated://help/' + item.id, name: item.id, title: item.title, mimeType: 'text/markdown' })) }),
+    list: async () => ({ resources: mainTopics.map(item => ({ uri: 'digivated://help/' + item.id, name: item.id, title: item.title, mimeType: 'text/markdown' })) }),
     complete: { topic: value => help.map(item => item.id).filter(id => id.startsWith(value)) },
   }), { title: 'A help answer', description: 'One answer from Digivated’s own help.' }, async ({ topic }) => helpText(helpDetails(String(topic))));
 

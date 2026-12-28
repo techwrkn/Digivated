@@ -2,7 +2,7 @@
 import { faq, launchSteps, WALL } from './public-answers.mjs';
 
 const usd = cents => '$' + (cents % 100 ? (cents / 100).toFixed(2) : cents / 100);
-const said = id => faq.find(item => item.id === id).answer;
+const entry = id => faq.find(item => item.id === id), said = id => entry(id).answer, asked = id => entry(id).question;
 
 export const guideText = () => `# How Digivated works
 
@@ -24,7 +24,7 @@ ${said('earn-points').replace(/^Yes\. /, '')}
 
 ${said('badge')}
 
-## Links
+## ${asked('backlink')}
 
 ${said('backlink')}
 

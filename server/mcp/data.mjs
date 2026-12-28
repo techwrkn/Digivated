@@ -1,6 +1,6 @@
 // What AI apps and the public API can read about Digivated. All of it is already public on the site.
 // Answers are shared for a short while, so one busy agent never turns into a busy database.
-import { faq, launchSteps, productAnswers, WALL } from '../../src/data/public-answers.mjs';
+import { WALL } from '../../src/data/public-answers.mjs';
 import { forumBySlug } from '../../src/data/forums.mjs';
 import { resourceGroups } from '../../src/data/link-resources.mjs';
 import { HANDLE_PATTERN } from '../../src/lib/creator-handle.mjs';
@@ -18,6 +18,7 @@ import { idForSlug, loadCreatorSlugMap } from '../slug-index.mjs';
 import { redisClient } from '../submissions.mjs';
 import { listThreads } from '../threads.mjs';
 import { rows, SLUG, v2db, V2Error } from '../v2-store.mjs';
+import { findHelp, help } from './help.mjs';
 
 export const SITE = 'https://digivated.com';
 export const link = path => /^https?:\/\//.test(path || '') ? path : SITE + (path || '');
@@ -297,7 +298,7 @@ export async function dailyResults(ctx, { date } = {}) {
   };
 }
 
-/* ---------- Community, news, tools and help ---------- */
+/* ---------- Community, news and tools ---------- */
 
 const parse = raw => { try { return JSON.parse(raw); } catch { return null; } };
 const readMany = async (redis, ids, key) => ids.length ? (await redis(['MGET', ...ids.map(key)])).map(parse) : [];
@@ -325,15 +326,9 @@ const allNews = ctx => remember(ctx, 'news', 300, async () => {
   return assembleNews(records, { now: ctx.now(), limit: 300 }).items;
 });
 
-export const help = [
-  ...faq.map(item => ({ id: item.id, title: item.question, text: item.answer, path: '/faq#' + item.id })),
-  { id: 'launch-steps', title: 'How to launch on Digivated, step by step', path: '/how-to-launch', text: launchSteps.map((step, index) => `${index + 1}. ${step.title}: ${step.body}`).join('\n') },
-  ...productAnswers.map(item => ({ id: 'products-' + item.id, title: item.question, text: item.answer, path: '/products' })),
-];
-
 const SKIP = new Set(['the', 'and', 'for', 'with', 'from', 'that', 'this', 'what', 'which', 'where', 'who', 'how', 'does', 'can', 'are', 'you', 'your', 'about', 'any', 'some', 'find', 'show', 'get', 'digivated', 'of', 'to', 'in', 'on', 'is', 'it', 'an', 'or', 'do', 'me', 'my', 'by', 'at', 'much', 'many', 'best', 'good', 'like', 'want', 'need']);
 /** Scores a title, a line and a longer text against what someone typed. Whole titles win, then titles, then the rest. */
-export function scorer(query) {
+function scorer(query) {
   const whole = String(query || '').trim().toLowerCase();
   const terms = [...new Set(whole.normalize('NFKD').match(/[\p{L}\p{N}]{2,}/gu) || [])];
   const useful = terms.filter(word => !SKIP.has(word)).slice(0, 8);
@@ -367,8 +362,11 @@ const SOURCES = {
   async news(ctx, judge) {
     return (await allNews(ctx)).map(item => ({ id: 'news:' + item.id, title: item.headline, url: link(newsStoryPath(item)), summary: line(item.summary, 200), score: judge({ title: item.headline, line: item.summary, body: item.sourceName }) * .8 }));
   },
-  async help(ctx, judge) {
-    return help.map(item => ({ id: 'help:' + item.id, title: item.title, url: link(item.path), summary: line(item.text, 200), score: judge({ title: item.title, line: item.text }) }));
+  async help(ctx, judge, query, alone) {
+    // Next to products and people, only an answer that covers most of the question belongs.
+    return findHelp(query).filter(({ fit }) => alone || fit >= .5).map(({ item, score }) => ({
+      id: 'help:' + item.id, title: item.title, url: link(item.path), summary: line(item.text, 200), score: score * (alone ? 1 : .85),
+    }));
   },
   async tool(ctx, judge, query, alone) {
     const about = item => ({ id: 'tool:' + item.id, title: item.name, url: item.href, summary: `${item.category}, from Digivated’s list of useful tools` });

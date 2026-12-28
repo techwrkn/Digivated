@@ -167,6 +167,7 @@
         { "key": "Access-Control-Allow-Origin", "value": "*" }
       ]
     },
+    { "source": "/(.*llms(?:-full)?\\.txt|schemamap\\.xml)", "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }] },
     { "source": "/index.md", "headers": [{ "key": "Link", "value": "<https://digivated.com/>; rel=\"canonical\"" }] },
     { "source": "/:path((?!index\\.md$|auth\\.md$|\\.well-known/).+)\\.md", "headers": [{ "key": "Link", "value": "<https://digivated.com/:path>; rel=\"canonical\"" }] },
     {
@@ -474,13 +475,13 @@
     }
   ],
   "rewrites": [
-    { "source": "/:path(.+)\\.md", "destination": "/api/ai-pages" },
-    { "source": "/:section(products|news)/llms.txt", "destination": "/api/ai-pages" },
+    { "source": "/(.+)\\.md", "destination": "/api/ai-pages" },
+    { "source": "/(products|news)/llms.txt", "destination": "/api/ai-pages" },
     { "source": "/mcp{/}?", "destination": "/api/mcp" },
     { "source": "/mcp/docs{/}?", "destination": "/api/mcp" },
-    { "source": "/oauth/:step(authorize|token|register|revoke){/}?", "destination": "/api/oauth" },
-    { "source": "/.well-known/:about(oauth-authorization-server|oauth-protected-resource)/:rest*", "destination": "/api/oauth-discovery" },
-    { "source": "/api/v1/:path+", "destination": "/api/v1" },
+    { "source": "/oauth/(authorize|token|register|revoke){/}?", "destination": "/api/oauth" },
+    { "source": "/.well-known/(oauth-authorization-server|oauth-protected-resource)(/.*)?", "destination": "/api/oauth-discovery" },
+    { "source": "/api/v1/(.+)", "destination": "/api/v1" },
     { "source": "/ask{/}?", "destination": "/api/ask" },
     { "source": "/products/feed.jsonl", "destination": "/api/schema-feed" },
     { "source": "/creators", "destination": "/api/retired-creator-page" },
@@ -516,6 +517,6 @@
       "source": "/projects/:slug",
       "destination": "/api/project-page?slug=:slug"
     },
-    { "source": "/:path((?!api/).*)", "has": [{ "type": "header", "key": "accept", "value": ".*text/markdown.*" }], "destination": "/api/ai-pages" }
+    { "source": "/((?!api/).*)", "has": [{ "type": "header", "key": "accept", "value": ".*text/markdown.*" }], "destination": "/api/ai-pages" }
   ]
 }
