@@ -12,7 +12,8 @@ export const VIEW_CSP = { connectDomains: [], resourceDomains: ['https://cglkjcl
 
 let parts;
 const page = (name, title) => {
-  parts ??= { css: file('card.css'), js: file('card.js') };
+  // draw.js and card.js are ordinary modules, so the site can draw the same cards. Here they become one script.
+  parts ??= { css: file('card.css'), js: [file('draw.js'), file('card.js')].join('\n').replace(/^import .*\n/gm, '').replace(/^export /gm, '') };
   return `<!doctype html>
 <html lang="en" data-view="${name}">
 <head>
@@ -23,7 +24,8 @@ const page = (name, title) => {
 </head>
 <body>
 <main id="app" aria-live="polite"><div class="wait" role="status" aria-label="Loading"><i></i><i></i><i></i><i></i></div></main>
-<script>${parts.js}</script>
+<script>(() => {
+${parts.js}})();</script>
 </body>
 </html>
 `;

@@ -1,5 +1,6 @@
-/* The cards Digivated shows inside a chat. They take the chat's own type and text colors when it shares them. */
-:root{
+/* The cards Digivated shows inside a chat. They take the chat's own type and text colors when it shares them.
+   The connect page draws the same cards in a box of its own, which is what :host is for. */
+:root,:host{
   --ink:var(--color-text-primary,#131928);--soft:var(--color-text-secondary,#5b6472);--line:var(--color-border-secondary,#e3e7ee);--wash:var(--color-background-secondary,#f5f6f9);
   --blue:#2258dc;--on-blue:#fff;--blue-soft:#d3e0fb;
   color-scheme:light;
@@ -11,7 +12,7 @@
 }
 *{box-sizing:border-box;margin:0}
 html,body{background:transparent}
-body{color:var(--ink);font:400 14px/1.5 var(--font-sans,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif);-webkit-font-smoothing:antialiased;padding:18px;overflow-wrap:anywhere}
+body,.body{color:var(--ink);font:400 14px/1.5 var(--font-sans,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif);-webkit-font-smoothing:antialiased;padding:18px;overflow-wrap:anywhere}
 h1{font-size:17px;font-weight:600;line-height:1.3;letter-spacing:-.01em;text-wrap:balance}
 h2{font-size:14px;font-weight:600;line-height:1.4;margin-top:22px}
 p{text-wrap:pretty}
