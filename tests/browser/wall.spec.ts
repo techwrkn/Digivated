@@ -455,7 +455,7 @@ test('a badge email opens on the badge for its maker, and tells anyone else how 
   await expect(page.getByRole('link', { name: 'Sign in', exact: true }).and(page.locator('.wall-note a'))).toHaveAttribute('href', '/login?next=%2Fp%2Fzipora%23badge');
   await expect(heading).toBeHidden();
   await page.goto(base + '/wall-product?slug=zipora');
-  await expect(page.locator('[data-product-heading]')).toContainText(listings[4].name);
+  await expect(page.locator('[data-product-heading]')).toContainText(String(listings[4].name));
   await expect(page.getByText('with the account that listed it')).toHaveCount(0);
 });
 
