@@ -1,7 +1,9 @@
+import { BRAND_VERSION, brandAssets } from '../data/brand-assets.mjs';
+
 export const HOME_TITLE = 'Digivated | Launch Indie Apps and AI Tools Free or for $1';
 export const HOME_TITLE_SUFFIX = 'Launch Indie Apps and AI Tools Free or for $1';
-export const SOCIAL_IMAGE = 'https://digivated.com/digivated-indie-product-launch-leaderboard-social-card.png?v=20261227';
-export const SOCIAL_IMAGE_ALT = 'Digivated | Launch your product and climb The Floor. List free and earn points through reviews and referrals, or launch for $1 and start with 10 points.';
+export const SOCIAL_IMAGE = `https://digivated.com${brandAssets.card.src}?v=${BRAND_VERSION}`;
+export const SOCIAL_IMAGE_ALT = brandAssets.card.alt;
 
 export function pageTitle(path, title) {
   const clean = String(title || HOME_TITLE_SUFFIX)

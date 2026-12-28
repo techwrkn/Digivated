@@ -143,15 +143,46 @@
 }
 
 /* Assets, data downloads and launch preparation */
-.brand-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px}
-.brand-gallery figure{display:flex;flex-direction:column;min-width:0;margin:0;padding:12px;border-radius:22px;box-shadow:var(--surface-shadow);background:var(--wall-card)}
-.brand-gallery figure:last-child{grid-column:1/-1}
-.brand-gallery img{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:contain;background:white;border-radius:14px}
-.brand-gallery figure:first-child img{box-sizing:border-box;padding:8%}
-.brand-gallery figcaption{display:flex;flex-direction:column;align-items:start;flex:1;gap:14px;padding:16px 6px 6px;color:var(--wall-ink-2);font-size:15px;line-height:1.5}
-.read .read-text a[download]{display:inline-flex;align-items:center;gap:8px;margin-top:auto;padding:11px 15px;border-radius:16px;background:var(--wall-tint);color:var(--wall-strong);font-size:14px;font-weight:610;text-decoration:none;line-height:1.45}
-.read-text a[download]::before{content:'↓';font-size:18px;line-height:1}
-.read .read-text a[download]:hover{background:var(--wall-accent);color:var(--wall-on-accent)}
+/* A file to keep is a quiet action: ink words and a fine line, like every other one. */
+.read .read-text a[download]{color:var(--wall-ink);font-weight:620;text-decoration:underline 1.5px var(--wall-line-2);text-underline-offset:.42em;transition:color .2s,text-underline-offset .2s var(--ease)}
+.read .read-text a[download]:hover{text-decoration-color:var(--wall-accent);text-underline-offset:.28em}
+
+/* Brand page: the wordmark across, the logo and the white wordmark side by side, then the card. */
+.brand-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.brand-gallery figure{display:flex;flex-direction:column;min-width:0;margin:0;border-radius:var(--r-card);overflow:hidden;background:var(--wall-card);box-shadow:var(--surface-shadow);scroll-margin-top:24px}
+.brand-gallery :is(.brand-wordmark,.brand-card){grid-column:1/-1}
+.brand-gallery img{display:block;width:100%;height:auto;object-fit:cover;background:#fff}
+.brand-wordmark img{aspect-ratio:1200/430}.brand-white img{aspect-ratio:4/3;object-fit:contain;background:#0a0b0d}
+.brand-logo img{box-sizing:border-box;aspect-ratio:4/3;padding:13%;object-fit:contain}
+.brand-gallery figcaption{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;flex:1;gap:12px 28px;padding:17px 20px 19px;border-top:1px solid var(--wall-hair);color:var(--wall-muted);font-size:15px;line-height:1.45}
+.brand-gallery strong{display:block;color:var(--wall-ink);font-size:16px;font-weight:660;letter-spacing:-.02em}
+.brand-files{display:flex;flex-wrap:wrap;gap:4px 22px}.read .read-text .brand-files a{padding:5px 0;font-size:14.5px;letter-spacing:-.01em}
+
+/* Each color is worn by a rocket. Point at one and it lifts off. */
+.read-text .brand-colors:is(ul){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 18px;margin:26px 0 0;padding:0;list-style:none}
+.read-text .brand-colors:is(ul)>li{max-width:none;padding:0;border:0;font-size:15px;line-height:1.45}.read-text .brand-colors:is(ul)>li::before{display:none}
+.brand-colors button{display:grid;gap:4px;width:100%;padding:0 0 10px;border:0;background:none;color:var(--wall-muted);font:inherit;text-align:left;cursor:pointer}
+.brand-colors svg{display:block;width:72px;height:auto;margin-bottom:-40px;overflow:visible}
+.brand-ship{stroke:var(--wall-line-2);stroke-width:1.5}.brand-colors :is(svg path){transition:transform .5s var(--ease),opacity .3s}
+.brand-flame{fill:var(--brand-flame);opacity:0;transform-origin:50px 109.6px;transform:translateY(-14px) scaleY(.2)}
+.brand-colors span{position:relative}.brand-colors :is(strong,code){display:block}.brand-colors strong{color:var(--wall-ink);font-weight:660;letter-spacing:-.02em}
+.read .brand-colors code{padding:0;border:0;background:none;color:var(--wall-ink-2);font:inherit;font-variant-numeric:tabular-nums}
+.brand-colors button:is(:hover,:focus-visible) .brand-ship{transform:translateY(-30px)}
+.brand-colors button:is(:hover,:focus-visible) .brand-flame{opacity:1;transform:translateY(-30px)}
+.brand-colors button:active .brand-ship{transform:translateY(-22px)}
+
+.brand-words{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:18px;margin:22px 0 30px}
+.brand-words>div{display:flex;flex-direction:column;align-items:start;padding:20px 22px 14px;border-radius:var(--r-card);background:var(--wall-card);box-shadow:var(--surface-shadow)}
+.brand-words h3:is(h3){margin:0 0 8px;font-size:14px;font-weight:560;letter-spacing:-.01em;color:var(--wall-muted)}
+.brand-words p:is(p){flex:1;margin:0 0 10px;font-size:16.5px;line-height:1.55;color:var(--wall-ink)}
+.brand-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px;margin:0}
+.brand-facts dt{color:var(--wall-muted);font-size:14.5px}.brand-facts dd{margin:3px 0 0;font-size:16.5px;font-weight:580;letter-spacing:-.018em;color:var(--wall-ink);overflow-wrap:anywhere}
+.brand-facts a{color:var(--wall-accent);text-decoration:none}.brand-facts a:hover{text-decoration:underline;text-underline-offset:.28em}
+@media(max-width:620px){
+  .brand-gallery,.brand-words,.brand-facts{grid-template-columns:minmax(0,1fr)}.brand-gallery figure{grid-column:1}
+  .brand-wordmark img{aspect-ratio:1200/560}.brand-gallery :is(.brand-logo,.brand-white) img{aspect-ratio:1200/630}.brand-logo img{padding:6%}
+  .read-text .brand-colors:is(ul){grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px}
+}
 .ready-progress:not([hidden]){display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;background:var(--wall-tint);padding:12px 20px 20px;border-radius:18px;color:var(--wall-strong);font-weight:630;font-variant-numeric:tabular-nums}
 .ready-progress button{padding:10px 0 10px 12px;border:0;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer}
 .ready-progress button:disabled{opacity:.55;cursor:default}

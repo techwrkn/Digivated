@@ -262,7 +262,7 @@ export async function renderLaunch(item, { draft = false, origin = 'https://digi
   };
   const shareArt = draft ? '' : canonical + '?card=launch&v=4';
   if (shareArt) shell = shell
-    .replace(/(<meta\b[^>]*(?:property|name)="(?:og:image|twitter:image)"[^>]*content=")https:\/\/digivated\.com\/share\/launch\.png(")/g, (_, start, end) => `${start}${e(shareArt)}${end}`);
+    .replace(/(<meta\b[^>]*(?:property|name)="(?:og:image|twitter:image)"[^>]*content=")https:\/\/digivated\.com\/share\/launch\.png(?:\?v=\d+)?(")/g, (_, start, end) => `${start}${e(shareArt)}${end}`);
   const hasOgUrl = /<meta\b[^>]*property="og:url"/.test(shell);
   return shell.replace(/LAUNCH_TITLE|LAUNCH_DESCRIPTION|https:\/\/digivated(?:\.vercel\.app|\.com)\/(launch-template|digivated-tech-markets-banner\.png)(?:\/)?/g,(match, asset)=>substitutions[asset || match])
     .replace('</head>',()=>`${schema}${hasOgUrl?'':`<meta property="og:url" content="${e(canonical)}">`}${draft?'<meta name="robots" content="noindex,nofollow">':''}</head>`)

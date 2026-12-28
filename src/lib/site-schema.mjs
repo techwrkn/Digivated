@@ -1,9 +1,9 @@
+import { brandImageSchema } from '../data/brand-assets.mjs';
 import { contactEmail } from './contact.mjs';
 export const SITE = 'https://digivated.com';
 const ORG_ID = `${SITE}/#organization`;
 const SITE_ID = `${SITE}/#website`;
-const brandImage = `${SITE}/digivated-indie-product-launch-leaderboard-logo.png`;
-const brandImageObject = { '@type': 'ImageObject', contentUrl: brandImage, url: brandImage, width: 1024, height: 1024, name: 'Digivated indie product launch leaderboard logo', caption: 'Digivated logo, the indie product launch leaderboard at digivated.com' };
+const brandImageObject = brandImageSchema('logo');
 
 export const sectionNames = {
   '/threads': 'Threads',
@@ -85,7 +85,8 @@ export function siteSchema({
     author: { '@type': 'Organization', '@id': ORG_ID },
     inLanguage: 'en',
     ...(accessible ? { isAccessibleForFree: true, speakable: { '@type': 'SpeakableSpecification', cssSelector: ['main h1'] } } : {}),
-    ...(path === '/' ? { primaryImageOfPage: brandImageObject } : {}),
+    ...(path === '/' || path === '/brand' ? { primaryImageOfPage: brandImageObject } : {}),
+    ...(path === '/brand' || path === '/about' ? { about: { '@id': ORG_ID } } : {}),
     ...(crumbs.length > 1 ? { breadcrumb: { '@id': `${canonicalUrl}#breadcrumb` } } : {}),
     ...(faq.length ? { mainEntity: { '@id': faqId } } : {}),
   };

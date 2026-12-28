@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 test('build ships a real multi-size favicon.ico, not a 404', async () => {
-  // dist/favicon.ico is generated from the blue mark on every build, and both
-  // layouts link it, so direct /favicon.ico requests stop 404ing.
-  const generate = await readFile(new URL('../scripts/generate-brand-assets.mjs', import.meta.url), 'utf8');
-  assert.ok(generate.includes("writeFile('dist/favicon.ico'"));
-  assert.ok(generate.includes('[16, 32, 48]'));
+  // scripts/build-brand.mjs saves it from the blue mark, and both layouts link it,
+  // so direct /favicon.ico requests never 404.
+  const icon = await readFile(new URL('../public/favicon.ico', import.meta.url));
+  assert.equal(icon.readUInt16LE(2), 1);
+  const sizes = Array.from({ length: icon.readUInt16LE(4) }, (_, index) => icon[6 + index * 16]);
+  assert.deepEqual(sizes, [16, 32, 48]);
   for (const layout of ['src/layouts/Platform.astro', 'src/layouts/Wall.astro']) {
     const text = await readFile(new URL(`../${layout}`, import.meta.url), 'utf8');
     assert.ok(text.includes('href="/favicon.ico?v=1"'), layout);

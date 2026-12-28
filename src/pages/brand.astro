@@ -1,35 +1,76 @@
 ---
 import Platform from '../layouts/Platform.astro';
 import Reading from '../components/Reading.astro';
+import Answer from '../components/Answer.astro';
+import { BRAND_VERSION, brandAssets, brandColors, brandFaq, brandImageSchema, brandWords } from '../data/brand-assets.mjs';
+import { ROCKET, flame } from '../lib/brand.mjs';
+import { contactEmail, contactEmailHref } from '../lib/contact.mjs';
+const shown = Object.entries(brandAssets);
+const fresh = (src: string) => `${src}?v=${BRAND_VERSION}`;
+const [same, ...questions] = brandFaq;
 ---
-<Platform title="Digivated logo and brand assets" description="Official Digivated logo, wordmark and social card for the indie product launch leaderboard. Use these blue assets for press, directories and comparisons.">
-  <Reading title="Digivated logo and brand" titleId="brand-title" help={false} sections={[['brand-logo', 'Logo'], ['brand-name', 'Name'], ['brand-use', 'Use']]}>
-    <Fragment slot="lede">Digivated is the indie product launch leaderboard at digivated.com. These are the current official logo files for press, directories, comparisons and partner pages. The old black D mark is retired.</Fragment>
+<Platform title="Digivated logo and brand assets" description="Download the official Digivated logo, wordmark and social card in SVG and PNG, with brand colors and a ready description of the launch leaderboard." faq={brandFaq} schema={shown.map(([key]) => brandImageSchema(key))}>
+  <Reading title="Digivated logo and brand" titleId="brand-title" class="is-brand" help={false} sections={[['brand-logo', 'Logo files'], ['brand-colors', 'Colors'], ['brand-name', 'Name'], ['brand-use', 'Use'], ['brand-questions', 'Questions']]}>
+    <Fragment slot="lede">Digivated is the indie product launch leaderboard at digivated.com. These are the official logo files for press, directories, comparisons and partner pages.</Fragment>
     <section aria-labelledby="brand-logo">
-      <h2 id="brand-logo">Digivated logo</h2>
+      <h2 id="brand-logo">Digivated logo files</h2>
       <div class="brand-gallery">
-      <figure>
-        <img src="/digivated-indie-product-launch-leaderboard-logo.png" width="512" height="512" alt="Digivated indie product launch leaderboard logo" title="Digivated indie product launch leaderboard logo" loading="eager" decoding="async"/>
-        <figcaption>Digivated indie product launch leaderboard logo. <a href="/digivated-indie-product-launch-leaderboard-logo.png" download>Download PNG</a></figcaption>
-      </figure>
-      <figure>
-        <img src="/digivated-indie-product-launch-leaderboard-wordmark.png" width="1200" height="630" alt="Digivated wordmark, indie product launch leaderboard" title="Digivated wordmark" loading="lazy" decoding="async"/>
-        <figcaption>Digivated wordmark. <a href="/digivated-indie-product-launch-leaderboard-wordmark.png" download>Download PNG</a></figcaption>
-      </figure>
-      <figure>
-        <img src="/digivated-indie-product-launch-leaderboard-social-card.png?v=20261227" width="1200" height="630" alt="Digivated | Launch Indie Apps and AI Tools Free or for $1" title="Digivated social card" loading="lazy" decoding="async"/>
-        <figcaption>Digivated social card. <a href="/digivated-indie-product-launch-leaderboard-social-card.png?v=20261227" download>Download PNG</a></figcaption>
-      </figure>
+        {shown.map(([key, asset]) => <figure id={key} class={`brand-${key}`}>
+          <img src={fresh(asset.src)} width={asset.width} height={asset.height} alt={asset.alt} loading={key === 'card' ? 'lazy' : 'eager'} decoding="async"/>
+          <figcaption>
+            <span><strong>{asset.name}</strong>{asset.use}</span>
+            <span class="brand-files">{asset.files.map(([label, file]) => <a href={fresh(file)} download={file.slice(1)} aria-label={`Download ${asset.name}, ${label}`}>{label}</a>)}</span>
+          </figcaption>
+        </figure>)}
       </div>
+    </section>
+    <section aria-labelledby="brand-colors">
+      <h2 id="brand-colors">Digivated colors</h2>
+      <p>Choose a color to copy its hex code. The typeface is <a href="https://vercel.com/font">Geist</a>.</p>
+      <ul class="brand-colors">
+        {brandColors.map(([name, hex, where]) => <li>
+          <button type="button" data-copy={hex} aria-label={`Copy ${name}, ${hex}`}>
+            <svg viewBox="-3 -3 106 180" aria-hidden="true"><path class="brand-flame" d={flame(40)}/><path class="brand-ship" fill={hex} d={ROCKET}/></svg>
+            <span><strong>{name}</strong><code data-copy-label>{hex.toUpperCase()}</code>{where}</span>
+          </button>
+        </li>)}
+      </ul>
     </section>
     <section aria-labelledby="brand-name">
       <h2 id="brand-name">Name and description</h2>
-      <p><strong>Digivated</strong> is an indie product launch platform where makers list apps, AI tools and side projects free in a daily queue or go live today for $1, then climb The Floor, a public points leaderboard. Tagline: Launch your product. Climb The Floor.</p>
-      <p>Digivated is not Digivate, a London digital agency, and it is not a residential apartment complex. It operates online at digivated.com with no public street address.</p>
+      <p>Write it <strong>Digivated</strong>, with one capital. The leaderboard is <a href="/">The Floor</a>. These descriptions are ready to paste.</p>
+      <div class="brand-words">
+        {([['One line', brandWords.line], ['One paragraph', brandWords.paragraph]] as const).map(([label, words]) => <div>
+          <h3>{label}</h3><p>{words}</p>
+          <button type="button" class="wall-btn" data-copy={words}><span data-copy-label>Copy</span><span class="sr-only"> {label.toLowerCase()}</span></button>
+        </div>)}
+      </div>
+      <dl class="brand-facts">
+        <div><dt>Tagline</dt><dd>Launch your product. Climb The Floor.</dd></div>
+        <div><dt>Category</dt><dd>Indie product launch leaderboard</dd></div>
+        <div><dt>Website</dt><dd><a href="/">digivated.com</a></dd></div>
+        <div><dt>Press</dt><dd><a href={`${contactEmailHref}?subject=${encodeURIComponent('Press question about Digivated')}`}>{contactEmail}</a></dd></div>
+      </dl>
     </section>
     <section aria-labelledby="brand-use">
       <h2 id="brand-use">Using the logo</h2>
-      <p>Use the blue icon on white or light backgrounds and keep clear space around it. Do not recolor, stretch or place the retired black mark. Link the logo to <a href="/">digivated.com</a> and name it Digivated, the indie product launch leaderboard. The makers behind the mark are listed in the <a href="/products">directory of launched indie products</a>.</p>
+      <ul>
+        <li>Link the logo to <a href="/">digivated.com</a> and name it Digivated, the indie product launch leaderboard.</li>
+        <li>Leave clear space around it, at least half the height of the D.</li>
+        <li>Use the black wordmark on light backgrounds and the white one on dark.</li>
+        <li>Keep its shape and colors. Please don’t stretch, recolor or redraw it.</li>
+        <li>Replace the old black D mark. It is retired.</li>
+      </ul>
+      <p>Writing about the products? They are all in the <a href="/products">directory of launched indie products</a>, and the numbers are on <a href="/about">About Digivated</a>.</p>
+    </section>
+    <section aria-labelledby="brand-questions">
+      <h2 id="brand-questions">Questions about the brand</h2>
+      <Answer id={same.id} question={same.question} open><p>{same.answer}</p></Answer>
+      {questions.map(item => <Answer id={item.id} question={item.question}>
+        <p>{item.answer}</p>
+        {item.id === 'site-badge' && <p><a href="/badges">Choose your site badge</a></p>}
+      </Answer>)}
     </section>
   </Reading>
 </Platform>
+<script>import '../scripts/brand.js';</script>
