@@ -35,7 +35,7 @@ Browse every product: https://digivated.com/products
 
 /** Every price in one table. The numbers are the ones checkout uses. */
 export const PRICES = [
-  { name: 'Free launch', usd: 0, per: '', get: `A place in the daily queue, live for ${WALL.freeDays} days. Up to three active or queued projects per maker.` },
+  { name: 'Free launch', usd: 0, per: '', get: `A place in the daily queue, live for ${WALL.freeDays} days. Up to three active or queued projects per maker. A verified site badge adds 30 points and a dofollow link.` },
   { name: 'Instant Launch', usd: WALL.instantLaunchCents / 100, per: 'once', get: `Live as soon as the payment is confirmed, ${WALL.instantPoints} permanent points, a dofollow link and no end date.` },
   { name: 'Additional project', usd: 5, per: 'once', get: 'Each project after the first three, with Instant Launch included.' },
   { name: 'Points for a product', usd: WALL.pointCents / 100, per: 'each', get: 'Permanent points, from 10 at a time.' },

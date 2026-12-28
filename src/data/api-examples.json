@@ -49,7 +49,7 @@
      "name": "Ada Moreno",
      "page_url": "https://digivated.com/creator/ada-moreno"
     },
-    "launched_at": "2026-12-24T22:28:37.497Z"
+    "launched_at": "2026-12-24T22:45:01.574Z"
    },
    {
     "slug": "indiepvp",
@@ -69,7 +69,7 @@
      "name": "Sam Okafor",
      "page_url": "https://digivated.com/creator/sam-okafor"
     },
-    "launched_at": "2026-12-19T22:28:37.493Z"
+    "launched_at": "2026-12-19T22:45:01.569Z"
    }
   ],
   "total": 4,
@@ -93,7 +93,7 @@
    "name": "Sam Okafor",
    "page_url": "https://digivated.com/creator/sam-okafor"
   },
-  "launched_at": "2026-12-19T22:28:37.493Z",
+  "launched_at": "2026-12-19T22:45:01.569Z",
   "description": "A launch and discovery platform for indie startups. Two products meet head to head, and the votes shape a shared leaderboard.",
   "points_by_source": {
    "launch_and_bought": 20,
@@ -137,7 +137,7 @@
      "name": "Sam Okafor",
      "page_url": "https://digivated.com/creator/sam-okafor"
     },
-    "launched_at": "2026-12-16T22:28:37.501Z"
+    "launched_at": "2026-12-16T22:45:01.578Z"
    },
    {
     "position": 2,
@@ -158,7 +158,7 @@
      "name": "Sam Okafor",
      "page_url": "https://digivated.com/creator/sam-okafor"
     },
-    "launched_at": "2026-12-19T22:28:37.493Z"
+    "launched_at": "2026-12-19T22:45:01.569Z"
    }
   ],
   "total": 3,
@@ -184,7 +184,7 @@
     "name": "Sam Okafor",
     "page_url": "https://digivated.com/creator/sam-okafor"
    },
-   "launched_at": "2026-12-19T22:28:37.493Z"
+   "launched_at": "2026-12-19T22:45:01.569Z"
   },
   "target_rank": 1,
   "already_there": false,
@@ -201,7 +201,7 @@
     "way": "Digivated badge on the product’s own site",
     "points": 30,
     "cost_usd": 0,
-    "note": "Counts for as long as the badge stays up."
+    "note": "Counts for as long as the badge stays up, and gives the listing a dofollow link too."
    },
    {
     "way": "Upvotes from signed-in visitors",
@@ -219,7 +219,8 @@
    "places_that_day": 10,
    "places_left": 8,
    "stays_live_days": 30,
-   "note": "Goes live just after midnight UTC, one launch per maker per day. Each maker can have up to three active or queued projects."
+   "dofollow_link": false,
+   "note": "Goes live just after midnight UTC, one launch per maker per day. Each maker can have up to three active or queued projects. A verified site badge adds 30 points and a dofollow link for free."
   },
   "instant": {
    "price_usd": 1,
@@ -252,7 +253,7 @@
     "logo_url": "https://example.com/logo.png",
     "points": 3,
     "from": "visitors",
-    "at": "2026-12-28T22:28:37.545Z"
+    "at": "2026-12-28T22:45:01.643Z"
    },
    {
     "slug": "tidepool",
@@ -261,7 +262,7 @@
     "logo_url": "https://example.com/logo.png",
     "points": 3,
     "from": "visitors",
-    "at": "2026-12-28T22:28:37.544Z"
+    "at": "2026-12-28T22:45:01.641Z"
    }
   ],
   "climbing_today": [
@@ -286,14 +287,14 @@
     "name": "Example App",
     "page_url": "https://digivated.com/p/example-app",
     "logo_url": "https://example.com/logo.png",
-    "at": "2026-12-24T22:28:37.497Z"
+    "at": "2026-12-24T22:45:01.574Z"
    },
    {
     "slug": "indiepvp",
     "name": "IndiePvP",
     "page_url": "https://digivated.com/p/indiepvp",
     "logo_url": "https://example.com/logo.png",
-    "at": "2026-12-19T22:28:37.493Z"
+    "at": "2026-12-19T22:45:01.569Z"
    }
   ],
   "most_upvoted": [],
@@ -345,15 +346,15 @@
  "list_threads": {
   "threads": [
    {
-    "slug": "what-should-i-fix-first-on-my-landing-page-b43b5564",
+    "slug": "what-should-i-fix-first-on-my-landing-page-b69fddf3",
     "title": "What should I fix first on my landing page?",
     "excerpt": "I launched yesterday and most visitors leave after a few seconds.",
     "forum": "feedback",
     "author": "Ada Moreno",
-    "page_url": "https://digivated.com/threads/what-should-i-fix-first-on-my-landing-page-b43b5564",
+    "page_url": "https://digivated.com/threads/what-should-i-fix-first-on-my-landing-page-b69fddf3",
     "upvotes": 0,
     "replies": 0,
-    "created_at": "2026-12-28T22:28:37.642Z"
+    "created_at": "2026-12-28T22:45:01.776Z"
    }
   ],
   "total": 1,
@@ -368,7 +369,7 @@
     "category": "indie-building",
     "source": "Harbor Cloud",
     "source_url": "https://example.com/news",
-    "published_at": "2026-12-28T20:28:37.597Z",
+    "published_at": "2026-12-28T20:45:01.715Z",
     "page_url": "https://digivated.com/news/harbor-cloud-lowers-its-database-prices-aaaaaaaaaaaaaaaaaaaaaaaa"
    }
   ],
@@ -393,7 +394,7 @@
   ]
  },
  "whoami": {
-  "id": "prf_Tfhhurli6zi9Qte2yPaHRVN2pNO",
+  "id": "prf_lrRXGIKCNh-am1Is8qflcfpjWOT",
   "name": "Ada Moreno",
   "nickname": "@ada"
  },
@@ -440,7 +441,7 @@
     "badge_verified": false,
     "dofollow_link": false,
     "referral_url": "https://digivated.com/api/ref/example-app",
-    "next_step": "Add the Digivated badge to its website for 30 points."
+    "next_step": "Add the Digivated badge to its website for 30 points and a dofollow link."
    }
   ]
  },
@@ -487,7 +488,7 @@
     "text": "Sam Okafor replied to What did you ship this week?: Congratulations on the launch.",
     "type": "reply",
     "url": "https://digivated.com/threads/what-did-you-ship-this-week",
-    "at": "2026-12-28T22:28:37.618Z",
+    "at": "2026-12-28T22:45:01.744Z",
     "unread": true
    }
   ]
@@ -546,7 +547,7 @@
   "found": true,
   "page_checked": "https://example.com",
   "points_added": 30,
-  "next_step": "Keep the badge up. Digivated checks it every day, and the points stay while it does."
+  "next_step": "Keep the badge up. Digivated checks it every day, and the points and the dofollow link stay while it does."
  },
  "create_checkout": {
   "item": "boost",
@@ -559,7 +560,7 @@
   "points": 20,
   "you_get": "Permanent points for the product, added as soon as the payment is confirmed.",
   "url": "https://checkout.stripe.com/c/pay/cs_live_example",
-  "expires_at": "2026-12-28T23:03:37.803Z"
+  "expires_at": "2026-12-28T23:20:01.957Z"
  },
  "update_my_profile": {
   "name": "Ada Moreno",
@@ -576,17 +577,17 @@
   "profile_url": "https://digivated.com/@ada"
  },
  "start_thread": {
-  "id": "thread:what-should-i-fix-first-on-my-landing-page-b43b5564",
+  "id": "thread:what-should-i-fix-first-on-my-landing-page-b69fddf3",
   "title": "What should I fix first on my landing page?",
   "forum": "feedback",
   "author": "Ada Moreno",
-  "page_url": "https://digivated.com/threads/what-should-i-fix-first-on-my-landing-page-b43b5564"
+  "page_url": "https://digivated.com/threads/what-should-i-fix-first-on-my-landing-page-b69fddf3"
  },
  "reply_to_thread": {
-  "id": "82f1ca95-9cb3-4b3b-a32e-fd82add23fa1",
+  "id": "bc246fdd-5cd7-4439-b078-aac6c745bd48",
   "thread": "What did you ship this week?",
   "author": "Ada Moreno",
   "text": "I shipped dark mode.",
-  "page_url": "https://digivated.com/threads/what-did-you-ship-this-week#comment-82f1ca95-9cb3-4b3b-a32e-fd82add23fa1"
+  "page_url": "https://digivated.com/threads/what-did-you-ship-this-week#comment-bc246fdd-5cd7-4439-b078-aac6c745bd48"
  }
 }

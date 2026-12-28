@@ -92,7 +92,7 @@ export const TOOLS = [
     description: 'The next open free launch date, places left, what Instant Launch costs and gives, and what a listing needs. Use it before launch_product or when someone asks about launching or pricing.',
     input: {},
     output: {
-      free: z.object({ price_usd: z.number(), next_open_date: maybe, places_that_day: whole, places_left: whole, stays_live_days: whole, note: text }),
+      free: z.object({ price_usd: z.number(), next_open_date: maybe, places_that_day: whole, places_left: whole, stays_live_days: whole, dofollow_link: flag, note: text }),
       instant: z.object({ price_usd: z.number(), price_usd_after_three_projects: z.number(), points_included: whole, expected_rank_now: whole.nullable(), dofollow_link: flag, note: text }),
       what_you_need: z.object({ name: text, website: text, tagline: text, category: text, logo: text, description: text }), submit_url: text, pricing_url: text,
     },
@@ -132,7 +132,7 @@ export const TOOLS = [
   },
   {
     name: 'get_badge', title: 'Get the badge code', hints: LOOK, rest: ['GET', '/products/{product}/badge'],
-    description: 'Ready-to-paste HTML and JSX for a live product’s Digivated badge, worth 30 points while it stays on the product’s own website. Use it when adding the badge to a site’s code, then check it with verify_badge.',
+    description: 'Ready-to-paste HTML and JSX for a live product’s Digivated badge, worth 30 points and a dofollow link while it stays on the product’s own website. Use it when adding the badge to a site’s code, then check it with verify_badge.',
     input: { product, style: z.enum(maker.BADGE_STYLES).default('rank').describe('rank and climb show the live rank, eyes shows no number, text is a plain link'), theme: z.enum(['light', 'dark']).default('light').describe('The background it sits on') },
     output: { product: named, style: text, theme: text, html: text, jsx: text, image_url: maybe, link_url: text, points: whole, steps: z.array(text) },
     run: maker.badgeCode,
@@ -215,7 +215,7 @@ export const TOOLS = [
   },
   {
     name: 'verify_badge', title: 'Check my badge', hints: PUBLISH, scope: 'products:write', rest: ['POST', '/me/products/{product}/badge'], ownPath: true,
-    description: 'Look for the Digivated badge on the product’s own website and add its 30 points when it is there. Publish the site first.',
+    description: 'Look for the Digivated badge on the product’s own website. When it is there, the product gets 30 points and a dofollow link. Publish the site first.',
     input: { product: mine, page_url: z.string().trim().max(500).optional().describe('The page with the badge. Leave out to check the product’s main address') },
     output: { product: named, found: flag, page_checked: text, points_added: whole, next_step: text },
     run: maker.verifyBadge,

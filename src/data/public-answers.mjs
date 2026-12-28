@@ -25,7 +25,7 @@ export const faq = [
   {
     id: 'price',
     question: 'How much does it cost to launch on Digivated?',
-    answer: 'Up to three active or queued projects per maker can launch free. Every additional project costs $5 once with Instant Launch included. For the first three, Instant Launch costs $1 and it skips the queue and adds 10 permanent points, a dofollow link and no 30-day expiry. Extra points cost $0.10 each, from $1 for 10. Wallet packs are $2 for 20 points, $5 for 55 and $10 for 120. Always on Today is $3 a month and sponsor slots are $3 a week, plus $2 for a dofollow link. Stripe handles checkout.',
+    answer: 'Up to three active or queued projects per maker can launch free, and a verified site badge gives a free listing a dofollow link. Every additional project costs $5 once with Instant Launch included. For the first three, Instant Launch costs $1 and it skips the queue and adds 10 permanent points, a dofollow link and no 30-day expiry. Extra points cost $0.10 each, from $1 for 10. Wallet packs are $2 for 20 points, $5 for 55 and $10 for 120. Always on Today is $3 a month and sponsor slots are $3 a week, plus $2 for a dofollow link. Stripe handles checkout.',
   },
   {
     id: 'earn-points',
@@ -50,12 +50,12 @@ export const faq = [
   {
     id: 'backlink',
     question: 'Do I get a dofollow backlink from Digivated?',
-    answer: 'Instant Launch, Always on Today and founding makers get a direct dofollow link. Free listings link through Digivated’s referral redirect, which still counts referral points. Digivated can’t guarantee traffic, search rankings or sales.',
+    answer: 'Yes, free, if you add the Digivated badge to your site and verify it. Your listing keeps a direct dofollow link for as long as the badge stays up. Instant Launch, Always on Today and founding makers get a direct dofollow link without a badge. Other free listings link through Digivated’s referral redirect, which still counts referral points. Digivated can’t guarantee traffic, search rankings or sales.',
   },
   {
     id: 'badge',
     question: 'How does the Digivated badge work?',
-    answer: 'Once your listing is live, copy the HTML badge from your product page and place it on your own site. Verify the page and your listing gets 30 points. Digivated checks it daily and removes the points after 7 failed checks in a row.',
+    answer: 'Once your listing is live, copy the HTML badge from your product page and place it on your own site. Verify the page and your listing gets 30 points and a dofollow link. Digivated checks it daily and removes both after 7 failed checks in a row.',
   },
   {
     id: 'share-product',

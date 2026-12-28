@@ -40,7 +40,7 @@ function nextStep(item, now) {
   if (item.status === 'queued') return 'Wait for its free place, or put it live today with Instant Launch for $1.';
   const left = item.free_expires_at && !item.is_paid ? Math.ceil((Date.parse(item.free_expires_at) - now) / 86400000) : null;
   if (left !== null && left <= 7) return `Its free listing ends on ${day(item.free_expires_at)}. Instant Launch keeps it up for $1 and adds 10 points.`;
-  if (!item.badge_active) return 'Add the Digivated badge to its website for 30 points.';
+  if (!item.badge_active) return `Add the Digivated badge to its website for 30 points${item.is_dofollow ? '' : ' and a dofollow link'}.`;
   return 'Share its referral link. Each new visitor it brings adds a point for 30 days.';
 }
 
@@ -269,7 +269,7 @@ export async function badgeCode(ctx, { product, style = 'rank', theme = 'light' 
   return {
     product: { slug: item.slug, name: item.name }, style, theme, html, jsx: html.replace(/(<img\b[^>]*?)>/, '$1 />').replace(/height="(\d+)"/, 'height={$1}'),
     image_url: style === 'text' ? null : floorBadgeUrl(item.slug, choice), link_url: floorListingUrl(item.slug), points: 30,
-    steps: ['Paste the code unchanged into a visible part of the product’s own website, such as the footer.', 'Keep it in the page’s original HTML, so it works without JavaScript, and publish.', 'Have it checked here or on the product’s Digivated page. The 30 points appear right away and stay while the badge does.'],
+    steps: ['Paste the code unchanged into a visible part of the product’s own website, such as the footer.', 'Keep it in the page’s original HTML, so it works without JavaScript, and publish.', 'Have it checked here or on the product’s Digivated page. The 30 points and a dofollow link start right away and stay while the badge does.'],
   };
 }
 export async function verifyBadge(ctx, { product, page_url: pageUrl }) {
@@ -280,7 +280,7 @@ export async function verifyBadge(ctx, { product, page_url: pageUrl }) {
   if (found) forget(ctx);
   return {
     product: { slug: item.slug, name: item.name }, found: Boolean(found), page_checked: url, points_added: found && !item.badge_active ? 30 : 0,
-    next_step: found ? 'Keep the badge up. Digivated checks it every day, and the points stay while it does.' : `No link to ${floorListingUrl(item.slug)} was found in that page’s HTML. Make sure the change is published and the badge is in the original HTML, not added by JavaScript.`,
+    next_step: found ? 'Keep the badge up. Digivated checks it every day, and the points and the dofollow link stay while it does.' : `No link to ${floorListingUrl(item.slug)} was found in that page’s HTML. Make sure the change is published and the badge is in the original HTML, not added by JavaScript.`,
   };
 }
 

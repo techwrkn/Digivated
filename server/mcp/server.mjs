@@ -94,7 +94,7 @@ export async function makeServer(ctx) {
     ({ product, target_rank: rank }) => `Make a plan to get ${product || 'my product'} to rank ${rank || '1'} on Digivated. Check where it stands and what the rank takes now. Start with the free ways that fit it best, then say what buying the rest would cost. Give me three things to do today.`);
   ask('weekly-review', 'Review my week', 'How your products did this week, and what to do next.', { product: productField('Leave out to review all of yours') },
     ({ product }) => `Review how ${product || 'my products'} did on Digivated over the last 7 days. Compare visits and points with the week before, say what caused the difference if the numbers show it, check my notifications, and suggest the two most useful next steps.`);
-  ask('install-my-badge', 'Add my badge', 'Put the Digivated badge on your site for 30 points.', { product: productField('Product name or slug') },
+  ask('install-my-badge', 'Add my badge', 'Put the Digivated badge on your site for 30 points and a dofollow link.', { product: productField('Product name or slug') },
     ({ product }) => `Add the Digivated badge for ${product || 'my product'} to my website’s footer. Get the code, match my site’s light or dark background, keep the code unchanged and in the original HTML, and show me the change. After I publish, check the badge.`);
   ask('find-a-product', 'Find an indie product', 'Recommendations from the live leaderboard.', { need: z.string().max(300).describe('What you need it for') },
     ({ need }) => `Find indie products on Digivated for this: ${need}. Compare the best two or three, say who each one suits, mention reviews if there are any, and link to them.`);

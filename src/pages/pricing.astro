@@ -11,7 +11,7 @@ const schema = [{
   '@type': 'OfferCatalog', '@id': 'https://digivated.com/pricing#offers', name: 'The Floor pricing',
   itemListElement: [
     offer('Extra project with instant launch', 500, 'One payment per additional project after three.'),
-    offer('Free listing', 0, `Joins the daily launch queue and stays on The Floor for ${WALL.freeDays} days.`),
+    offer('Free listing', 0, `Joins the daily launch queue and stays on The Floor for ${WALL.freeDays} days. A verified site badge adds a dofollow link.`),
     offer('Instant Launch', WALL.instantLaunchCents, `Goes live today with ${WALL.instantPoints} permanent points, a dofollow link and no expiry.`),
     ...WALL.packs.map(([cents, points]) => offer(`${points} point wallet pack`, cents, `${points} points to spend on any listing.`)),
     offer('Always on Today', WALL.alwaysOnCents, 'Keeps a listing on the Today LIVE board. Billed monthly.'),
@@ -30,7 +30,8 @@ const schema = [{
       <ul>
         <li>Up to ten free launches per UTC day, in submission order, one per maker per day</li>
         <li>Live for {WALL.freeDays} days once it launches</li>
-        <li>No badge required. <a href="/tools/launch-queue-tracker">Check the next free date</a></li>
+        <li>Dofollow link when you <a href="/badges">add our badge to your site</a></li>
+        <li>No badge required to launch. <a href="/tools/launch-queue-tracker">Check the next free date</a></li>
       </ul>
       <a class="wall-btn" href="/submit">List free</a>
     </section>

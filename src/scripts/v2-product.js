@@ -182,7 +182,7 @@ async function render() {
     get('[data-badge-section]').hidden = !item.owned;
     if (item.owned) showBadgesFor(get('[data-floor-badges]'), item);
     badgeForm.elements.url.value = item.badge_url || item.url;
-    get('[data-badge-message]').textContent = item.badge_active ? 'Verified. 30 points are active.' : 'Waiting for verification';
+    get('[data-badge-message]').textContent = item.badge_active ? 'Verified. Your 30 points and dofollow link are active.' : 'Waiting for verification';
     if (location.hash === '#badge') showBadgeFor();
     reviewForm.hidden = item.owned;
     showReviews(reviews);

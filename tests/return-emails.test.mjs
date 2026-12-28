@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { makeReturnEmailHandler, makeWeeklyDigestHandler } from '../server/return-emails.mjs';
 
 const id='a5b2b29e-1aa2-4000-8000-63cfcc6be725',email='owner@example.com';
@@ -244,4 +245,32 @@ test('suppressed addresses do not receive footer confirmations', async () => {
  assert.equal(r.body.pending,true);
  assert.equal(f.sent.length,0);
  assert.equal(f.members.size,0);
+});
+
+test('the weekly email leaves room for sign-in codes and finishes its list on the next days', async () => {
+ const f=fixture(), sender=f.deps.fetcher;
+ f.entries.set('digivated:submission:recent',JSON.stringify({status:'approved',name:'Weekly tool',publishedAt:'2027-01-04T14:00:00Z'}));
+ const join=(name,consentedAt)=>{f.entries.set(`digivated:weekly:preference:${name}`,JSON.stringify({email:`${name}@example.com`,consentedAt}));f.members.set(name,0);};
+ for (let n=0;n<14;n++) join(`member-${n}`,'2026-12-20T10:00:00Z');
+ let used=54;
+ const run=at=>f.invoke(makeWeeklyDigestHandler({...f.deps,now:()=>Date.parse(at),fetcher:async(...request)=>{
+  await sender(...request);used++;
+  return {ok:true,status:200,headers:new Headers({'x-resend-daily-quota':String(used),'x-resend-monthly-quota':'400'})};
+ }}),'GET','/api/weekly-digest',undefined,{authorization:`Bearer ${env.CRON_SECRET}`});
+ assert.deepEqual((await run('2027-01-04T15:00:30Z')).body,{sent:6,failed:0,skipped:0});
+ assert.deepEqual((await run('2027-01-04T16:00:30Z')).body,{sent:0,reason:'enough for today'});
+ // Tuesday: the rest get Monday's issue. Someone who joined that morning waits for the next one.
+ join('member-new','2027-01-05T09:00:00Z');
+ used=20;
+ assert.deepEqual((await run('2027-01-05T15:00:30Z')).body,{sent:8,failed:0,skipped:1});
+ assert.equal((await run('2027-01-05T16:00:30Z')).body.sent,0);
+ assert.equal(f.sent.length,14);
+ assert.equal(new Set(f.sent.flatMap(email=>email.to)).size,14,'everyone gets it once');
+ f.entries.set('digivated:submission:next',JSON.stringify({status:'approved',name:'Next tool',publishedAt:'2027-01-11T14:00:00Z'}));
+ used=5;
+ await run('2027-01-11T15:00:30Z');await run('2027-01-11T16:00:30Z');
+ assert.equal(f.sent.length,29);
+ assert.ok(f.sent.slice(14).some(email=>email.to[0]==='member-new@example.com'));
+ const config=JSON.parse(await readFile(new URL('../vercel.json',import.meta.url),'utf8'));
+ assert.equal(config.crons.find(item=>item.path==='/api/weekly-digest').schedule,'0 15-23 * * 1-5');
 });

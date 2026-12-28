@@ -185,3 +185,25 @@ test('notes are shared between devices and never overwrite a newer copy', async 
   assert.ok(await saveNote(box, { text: 'Next', at: first.at }));
   await assert.rejects(saveNote(box, { text: 'x'.repeat(NOTE_LIMIT + 1), at: first.at }), /8,000/);
 });
+
+test('a verified badge makes a free listing dofollow, and losing it takes the link back unless it is paid', async () => {
+  const follows = async id => (await listing(id)).is_dofollow;
+  const { id } = await submit(4, 'Badgeworthy');
+  await sql("UPDATE listings SET status='active', launched_at=now(), queue_release_date=NULL WHERE id=$1", [id]);
+  assert.equal(await follows(id), false);
+  const badge = on => sql('UPDATE listings SET badge_active=$2 WHERE id=$1', [id, on]);
+  await badge(true);
+  assert.equal(await follows(id), true);
+  // Paid links being recalculated must not undo it.
+  await sql('UPDATE listings SET is_dofollow = is_paid WHERE id=$1', [id]);
+  assert.equal(await follows(id), true);
+  await badge(false);
+  assert.equal(await follows(id), false);
+  await badge(true);
+  await change('gift', id);
+  await badge(false);
+  assert.equal(await follows(id), true, 'a paid listing keeps its link without the badge');
+  await badge(true);
+  await change('ungift', id);
+  assert.equal(await follows(id), true, 'and a badge keeps it without the payment');
+});

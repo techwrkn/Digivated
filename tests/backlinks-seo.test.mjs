@@ -106,8 +106,8 @@ test('the FAQ, its schema source and the AI site guide agree on which listings g
   const answer = faq.find(item => item.id === 'backlink');
   assert.match(answer.question, /dofollow backlink/);
   assert.match(answer.answer, /Instant Launch.*direct dofollow link/);
-  assert.match(answer.answer, /Free listings link through Digivated’s referral redirect/);
+  assert.match(answer.answer, /Other free listings link through Digivated’s referral redirect/);
   assert.match(answer.answer, /can’t guarantee traffic/);
-  assert.match(renderLlmsTxt(), /Paid listings link to the maker’s site with a dofollow link; free listings use a tracked nofollow link/);
+  assert.match(renderLlmsTxt(), /Paid listings and listings with a verified site badge link to the maker’s site with a dofollow link; other free listings use a tracked nofollow link/);
   assert.match(readFileSync(new URL('../src/pages/pricing.astro', import.meta.url), 'utf8'), /Dofollow link to your site/);
 });

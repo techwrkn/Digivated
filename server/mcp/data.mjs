@@ -229,7 +229,7 @@ export async function planClimb(ctx, { product, target_rank: wanted = 1 }) {
     if (needed > 10) ways.push({ way: 'Buy points after launching', points: Math.max(10, needed - 10), cost_usd: plan.extra_points_to_buy / 10, note: 'Each point costs $0.10. The smallest purchase is 10 points.' });
     ways.push({ way: 'Free launch', points: 0, cost_usd: 0, note: 'Joins the free queue and earns its points after it goes live.' });
   } else if (!there) {
-    if (!Number(me.badge)) ways.push({ way: 'Digivated badge on the product’s own site', points: 30, cost_usd: 0, note: 'Counts for as long as the badge stays up.' });
+    if (!Number(me.badge)) ways.push({ way: 'Digivated badge on the product’s own site', points: 30, cost_usd: 0, note: 'Counts for as long as the badge stays up, and gives the listing a dofollow link too.' });
     ways.push({ way: 'Upvotes from signed-in visitors', points: 1, cost_usd: 0, note: `One point each. ${needed} would close the gap.` });
     ways.push({ way: 'New visitors from the product’s referral link', points: 1, cost_usd: 0, note: 'One point each for 30 days, up to 100 a day.' });
     ways.push({ way: 'Verified reviews of other products', points: 2, cost_usd: 0, note: 'Two points each for 30 days, up to 5 reviews a day.' });
@@ -249,7 +249,8 @@ export async function launchOptions(ctx) {
   return {
     free: {
       price_usd: 0, next_open_date: day(quote.date) || null, places_that_day: capacity, places_left: Math.max(0, capacity - booked), stays_live_days: WALL.freeDays,
-      note: 'Goes live just after midnight UTC, one launch per maker per day. Each maker can have up to three active or queued projects.',
+      dofollow_link: false,
+      note: 'Goes live just after midnight UTC, one launch per maker per day. Each maker can have up to three active or queued projects. A verified site badge adds 30 points and a dofollow link for free.',
     },
     instant: {
       price_usd: WALL.instantLaunchCents / 100, price_usd_after_three_projects: 5, points_included: WALL.instantPoints, expected_rank_now: Number(quote.instantRank) || null, dofollow_link: true,
