@@ -21,5 +21,5 @@ test('long headlines keep the page title short enough for search results', () =>
 
 test('category descriptions keep AI in capitals', () => {
   const html = renderCategoryPage(template, 'ai-tools', [{ slug: 'riff', name: 'Riff' }]);
-  assert.match(html, /Browse 1 AI tools on Digivated/);
+  assert.match(html, /Browse 1 AI tool by independent makers on Digivated/);
 });

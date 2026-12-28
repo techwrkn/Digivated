@@ -219,3 +219,13 @@ The owner asked for a consistent finish with the crispness of launchnest.io. The
 - **Board rows:** rank and category are plain words. The bought, earned and bonus figures wear the colour of their part of the bar, so they need no dots.
 - **Gradients:** one sky, defined once in `tokens.css`. `--sky` for covers, `--sky-wash` for a card that deserves a little light (page openings, the picked price, the side panels), `--sky-night` under white text, `--action-fill` for the main button. The light always falls from the top or the top right, and fades out before it meets text. Do not write a new decorative gradient in a component.
 - **Embed badges:** one set (Rank, Eyes, Climb, Text), drawn by `server/floor-badges.mjs` and offered on `/badges`, the product page and the dashboard. The older image badges keep rendering for sites that already have them, but are never offered. The picker (`src/styles/floor/badge.css`) is one card: names on top, the badge, Light or Dark and Moving or Still as words, then one line of code with its copy button.
+
+### Products — December 28, 2026
+
+The owner asked for a real list of every product at `/products`, liking how launchnest.io lays theirs out, in place of the plain directory page.
+
+- **One list, one drawing:** `server/products-page.mjs` draws `/products` and every `/categories/` page on one template (`src/pages/products.astro`). A category is the same list with one word chosen. Search, order and page live in the address, so each view can be linked, shared and read without scripts.
+- **The browser only swaps:** `src/scripts/products.js` asks for the same address a link would and swaps in the answer. It never builds a card of its own. Styles are in `products.css`.
+- **A card:** logo, name, one line, upvotes at the right with the arrow over the number, then category, date and "Visit site". The whole card opens the product's page. The fact beside the category is the one the list is ordered by.
+- **In search:** each page of the list has its own address, orders share one, and searches are kept out. The questions under the list are the ones in the structured data (`productAnswers`).
+- **Old addresses:** `/directory`, `/discover`, `/projects` and `/categories` forward here.

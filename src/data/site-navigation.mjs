@@ -29,7 +29,7 @@ export function isNavigationCurrent(path, href) {
   return !href.includes('?') && (
     path === href || (href === '/community' && path.startsWith('/threads')) || (href !== '/' && path.startsWith(href + '/')) ||
     (href === '/tools' && (path.startsWith('/tools/') || path.startsWith('/resources/'))) ||
-    (href === '/pricing' && ['/membership', '/products', '/promote', '/founding-members', '/checkout/success', '/checkout/canceled'].includes(path))
+    (href === '/pricing' && ['/membership', '/promote', '/founding-members', '/checkout/success', '/checkout/canceled'].includes(path))
   );
 }
 // Footer shortcuts (kept short: the sidebar already lists every section).

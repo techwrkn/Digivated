@@ -163,11 +163,14 @@
     { "source": "/launch", "missing": [{ "type": "query", "key": "resume" }], "destination": "/submit", "permanent": false },
     { "source": "/feedback-points", "destination": "/pricing", "permanent": true },
     { "source": "/points", "destination": "/pricing", "permanent": true },
-    { "source": "/discover", "destination": "/directory", "permanent": true },
-    { "source": "/projects", "destination": "/directory", "permanent": true },
-    { "source": "/projects/", "destination": "/directory", "permanent": true },
-    { "source": "/categories", "destination": "/directory", "permanent": true },
-    { "source": "/categories/", "destination": "/directory", "permanent": true },
+    { "source": "/products/", "destination": "/products", "permanent": true },
+    { "source": "/directory", "destination": "/products", "permanent": true },
+    { "source": "/directory/", "destination": "/products", "permanent": true },
+    { "source": "/discover", "destination": "/products", "permanent": true },
+    { "source": "/projects", "destination": "/products", "permanent": true },
+    { "source": "/projects/", "destination": "/products", "permanent": true },
+    { "source": "/categories", "destination": "/products", "permanent": true },
+    { "source": "/categories/", "destination": "/products", "permanent": true },
     { "source": "/email-preferences", "destination": "/emails", "permanent": true },
     { "source": "/shop", "destination": "/pricing", "permanent": true },
     { "source": "/:retiredGuide(ui-ux-prompt-packet|packet-example|start|library|fixes|builder|workflows|checklists|learn|toolkit)", "destination": "/tools", "permanent": true },
@@ -184,11 +187,6 @@
     {
       "source": "/ai-tools",
       "destination": "/tools",
-      "permanent": true
-    },
-    {
-      "source": "/products",
-      "destination": "/pricing",
       "permanent": true
     },
     {
@@ -431,7 +429,7 @@
     { "source": "/categories/:slug", "destination": "/api/wall-page?category=:slug" },
     { "source": "/projects", "destination": "/api/project-index" },
     { "source": "/projects/", "destination": "/api/project-index" },
-    { "source": "/directory", "destination": "/api/sitemap?part=directory" },
+    { "source": "/products", "destination": "/api/products-page" },
     { "source": "/sitemap.xml", "destination": "/api/sitemap?part=index" },
     { "source": "/sitemap-core.xml", "destination": "/api/sitemap?part=core" },
     { "source": "/sitemap-news.xml", "destination": "/api/sitemap?part=news" },

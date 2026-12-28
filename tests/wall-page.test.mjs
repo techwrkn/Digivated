@@ -100,7 +100,7 @@ test('a live product page links similar and maker products server side', () => {
 });
 
 test('category pages are real, thin ones noindex, unknown ones 404', async () => {
-  const dirTemplate = '<!doctype html><html><head><title>Directory | Digivated</title><meta name="description" content="x"><link rel="canonical" href="https://digivated.com/directory"><script type="application/ld+json">{}</script></head><body><h1>Product and maker directory</h1><div id="directory-entries"></div></body></html>';
+  const dirTemplate = '<!doctype html><html><head><title>Directory | Digivated</title><meta name="description" content="x"><link rel="canonical" href="https://digivated.com/products"><script type="application/ld+json">{}</script></head><body><h1>All indie products</h1><div data-products-view></div></body></html>';
   const items = Array.from({ length: 6 }, (_, i) => ({ slug: 'tool-' + i, name: 'Tool ' + i, tagline: 'Does a thing' }));
   const html = renderCategoryPage(dirTemplate, 'ai-tools', items);
   assert.match(html, /<title>AI tools launched by indie makers \| Digivated<\/title>/);
@@ -122,7 +122,7 @@ test('empty daily boards are noindex and archive pages explain themselves', () =
   assert.match(empty, /noindex/);
   assert.match(empty, /No products earned points on December 2, 2026 UTC/);
   assert.match(empty, /complete frozen result for the date, not a missing page/);
-  assert.match(empty, /href="\/directory"/);
+  assert.match(empty, /href="\/products"/);
   const emptyLocs = buildSitemapEntries({ wallDays: [{ snapshot_date: '2026-12-02', rankings: [] }] }).map(e => e.loc);
   assert.equal(emptyLocs.includes('https://digivated.com/daily/2026-12-02'), false);
   const html = renderArchivePage(archive, '2026-12-01', { rankings: [{ slug: 'fieldnotes', name: 'Fieldnotes', points: 12 }] });

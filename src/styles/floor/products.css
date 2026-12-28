@@ -1,0 +1,105 @@
+/* Products: one list, searched, sorted and filtered in place. Categories are the same list with a word chosen.
+   The server draws it (server/products-page.mjs) and src/scripts/products.js keeps it moving. */
+.products .wall-page-title{padding-bottom:26px}
+
+/* Search */
+.product-search{position:relative;display:flex;align-items:center;gap:12px;height:54px;padding:0 18px;border-radius:var(--r-control);background:var(--wall-soft);color:var(--wall-muted);transition:background .2s,box-shadow .2s}
+.product-search:hover{background:var(--wall-soft-2)}
+.product-search:focus-within{background:var(--wall-card);color:var(--wall-accent);box-shadow:0 0 0 1px var(--wall-focus-line),var(--wall-ring)}
+.product-search svg{flex:none}
+.product-search input:is(#product-q){flex:1;min-width:0;width:auto;height:100%;min-height:0;margin:0;padding:0;border:0;outline:0;border-radius:0;background:none;box-shadow:none;color:var(--wall-ink);font-size:17px;letter-spacing:-.012em}
+.product-search input::placeholder{color:var(--wall-muted);opacity:1}
+.product-search input::-webkit-search-cancel-button{appearance:none}
+.product-clear{flex:none;padding:10px 0 10px 8px;color:var(--wall-ink);font-size:14.5px;font-weight:620;text-decoration:underline 1.5px var(--wall-line-2);text-underline-offset:.42em}
+.product-clear:hover{text-decoration-color:var(--wall-flame)}
+.product-clear[hidden]{display:none}
+
+/* Categories are words, with the one sliding blue line */
+.product-topics{gap:0 26px;margin-top:14px;box-shadow:inset 0 -1px var(--wall-line);overscroll-behavior-x:contain}
+.product-topics a{flex:none;display:inline-flex;align-items:center;gap:6px;height:48px;color:var(--wall-muted);font-size:14.5px;font-weight:560;letter-spacing:-.01em;text-decoration:none;white-space:nowrap;transition:color .2s}
+.product-topics small{color:var(--wall-faint);font-size:12.5px;font-weight:500;font-variant-numeric:tabular-nums}
+.product-topics a:is(:hover,[aria-current]){color:var(--wall-ink)}
+.product-topics a:focus-visible{outline:2px solid var(--wall-accent);outline-offset:-4px;border-radius:6px}
+
+/* How many, and in what order */
+.product-bar{scroll-margin-top:84px;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px}
+.product-bar p{min-width:0;margin:0;color:var(--wall-muted);font-size:14.5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.product-sort{flex:none;position:relative;display:flex;align-items:center;gap:8px;color:var(--wall-muted);font-size:14.5px}
+.product-sort::after{content:'';position:absolute;right:3px;top:50%;width:6px;height:6px;margin-top:-5px;border:solid var(--wall-faint);border-width:0 1.6px 1.6px 0;transform:rotate(45deg);pointer-events:none}
+.product-sort select:is(select){appearance:none;field-sizing:content;width:auto;height:44px;min-height:0;margin:0;padding:0 20px 0 0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--wall-ink);font:inherit;font-weight:620;cursor:pointer}
+.product-sort select:is(:hover,:focus-visible){color:var(--wall-accent)}
+.product-sort select:focus-visible{outline:2px solid var(--wall-accent);outline-offset:-6px}
+
+/* Cards */
+.product-results{transition:opacity .2s}
+.product-results[aria-busy=true]{opacity:.45}
+.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:16px;margin:0;padding:0;list-style:none}
+.product-card{position:relative;display:grid;grid-template-columns:56px minmax(0,1fr) auto;grid-template-rows:1fr auto;gap:18px 16px;align-items:start;min-width:0;padding:20px 20px 14px;border-radius:var(--r-card);background:var(--wall-card);box-shadow:var(--surface-shadow);transition:box-shadow .25s}
+.product-card:is(:hover,:focus-within){box-shadow:var(--surface-hover)}
+.product-card:has(.wall-up-note:not(:empty)){z-index:4}
+.product-card .wall-icon{width:56px;height:56px;font-size:20px}
+.product-words{min-width:0;padding-top:1px}
+.product-card h3{display:flex;align-items:center;gap:6px;margin:0;font-size:17px;font-weight:660;line-height:1.3;letter-spacing:-.022em}
+.product-card h3 a{min-width:0;overflow:hidden;color:var(--wall-ink);text-decoration:none;text-overflow:ellipsis;white-space:nowrap}
+.product-card h3 a::after{content:'';position:absolute;inset:0;border-radius:var(--r-card)}
+.product-card h3 a:focus-visible{outline:0}.product-card h3 a:focus-visible::after{outline:2px solid var(--wall-accent);outline-offset:-2px}
+.product-card .wall-verified{flex:none}
+.product-card .wall-tagline{margin-top:3px;font-size:14.5px;overflow-wrap:anywhere}
+.product-foot{grid-column:1/-1;display:flex;align-items:center;gap:0 14px;min-width:0;margin:0;padding-top:4px;border-top:1px solid var(--wall-hair);color:var(--wall-muted);font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.product-foot a{position:relative;z-index:1;display:inline-flex;align-items:center;gap:5px;height:40px;color:var(--wall-ink-2);font-weight:560;text-decoration:none;transition:color .2s}
+.product-foot a:hover{color:var(--wall-accent)}
+.product-foot .product-visit{margin-left:auto;color:var(--wall-ink);font-weight:620}
+.product-visit svg{transition:transform .3s var(--ease)}
+@media(hover:hover){.product-visit:hover svg{transform:translate(2px,-2px)}}
+
+/* The upvote stands beside the name, arrow over number */
+.product-vote{position:relative;z-index:1;display:inline-flex}
+.product-vote .wall-up{flex-direction:column;justify-content:center;gap:1px;width:50px;height:56px;border-radius:var(--r-control);background:var(--wall-soft);text-decoration:none}
+.product-vote .wall-up::before{inset:-4px}
+.product-vote .wall-up-count span{text-align:center}
+.product-vote .wall-up[aria-pressed=true]{background:var(--wall-tint);color:var(--wall-accent)}
+.product-vote .wall-up[aria-pressed=true] .wall-up-count{color:inherit}
+@media(hover:hover){.product-vote .wall-up:not(.is-own):hover{background:var(--wall-tint);color:var(--wall-accent)}}
+
+/* More, and nothing */
+.product-more{display:grid;justify-items:center;gap:4px;margin-top:28px}.product-more[hidden]{display:none}
+.product-more p{margin:0;color:var(--wall-muted);font-size:14px;font-variant-numeric:tabular-nums}
+.product-more .wall-btn{height:44px;font-size:15.5px}
+.product-more ol{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px;margin:2px 0 0;padding:0;list-style:none}
+.product-more ol a{display:grid;place-items:center;min-width:40px;height:40px;color:var(--wall-muted);font-size:14.5px;font-weight:560;font-variant-numeric:tabular-nums;text-decoration:none;transition:color .2s}
+.product-more ol a:hover{color:var(--wall-ink)}
+.product-more ol [aria-current]{color:var(--wall-ink);font-weight:660;box-shadow:inset 0 -2px var(--wall-accent)}
+.product-none{margin:0;padding:40px 0;border-top:0;color:var(--wall-muted);font-size:16px;line-height:1.55}
+.product-none h3{margin:0;color:var(--wall-ink);font-size:22px;font-weight:680;letter-spacing:-.03em;overflow-wrap:anywhere}.product-none p{margin:6px 0 0}
+.product-none a{color:var(--wall-accent);font-weight:600;text-decoration:none}.product-none a:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* Under the list */
+.products-foot h2{margin:0 0 10px;font-size:clamp(24px,2.7vw,30px);font-weight:700;line-height:1.14;letter-spacing:-.042em}
+:is(.product-facts,.product-answers,.product-elsewhere){margin-top:64px}
+.product-facts p{max-width:70ch;margin:0;color:var(--wall-ink-2);font-size:16.5px;line-height:1.65;font-variant-numeric:tabular-nums}
+.product-facts a{color:var(--wall-ink);font-weight:inherit;text-decoration:underline 1.5px var(--wall-line-2);text-underline-offset:.3em;transition:text-decoration-color .2s}.product-facts a:hover{text-decoration-color:currentColor}
+.products-foot h2+.answer{border-top:0}
+.product-next{display:flex;flex-wrap:wrap;gap:4px 28px;margin:12px 0 0}
+.product-elsewhere ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:0 28px;margin:0;padding:0;list-style:none}
+.product-elsewhere li{min-width:0}
+.product-elsewhere li a{display:block;padding:9px 0;color:var(--wall-ink-2);font-size:15px;line-height:1.4;text-decoration:none;overflow-wrap:anywhere}
+.product-elsewhere li a:hover{color:var(--wall-accent)}
+
+@media(max-width:760px){
+  .products .wall-page-title{padding-bottom:18px}
+  .product-topics{gap:0 22px;margin-inline:calc(var(--gutter)*-1);padding-inline:var(--gutter)}
+  .product-bar{min-height:54px}
+  .product-grid{gap:12px}
+  /* The tagline takes the whole width here, so it can finish its sentence. */
+  .product-card{grid-template-columns:48px minmax(0,1fr) auto;grid-template-rows:auto 1fr auto;gap:12px 14px;padding:16px 16px 8px}
+  .product-card .wall-icon{width:48px;height:48px}
+  .product-words{display:contents}.product-card h3{align-self:center}
+  .product-card .wall-tagline{grid-area:2/1/auto/-1;margin:0}
+  .product-vote .wall-up{width:48px;height:48px}
+  :is(.product-facts,.product-answers,.product-elsewhere){margin-top:52px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .product-card{animation:wall-settle .45s var(--ease) backwards}
+  .product-card:nth-child(24n+2){animation-delay:30ms}.product-card:nth-child(24n+3){animation-delay:60ms}.product-card:nth-child(24n+4){animation-delay:90ms}.product-card:nth-child(24n+5){animation-delay:120ms}.product-card:nth-child(24n+6){animation-delay:150ms}
+}
+@media(prefers-reduced-motion:reduce){:is(.products,.products :is(*,::before,::after)){animation:none!important;transition:none!important}}

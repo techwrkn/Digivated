@@ -72,7 +72,7 @@ export function upvoteButton(item, { onChange } = {}) {
       onChange?.(result);
     } catch (error) {
       set(...before);
-      if (error.status === 401) say(el('a', { href: '/login?next=/' }, 'Sign in'), ' to upvote');
+      if (error.status === 401) say(el('a', { href: '/login?next=' + location.pathname }, 'Sign in'), ' to upvote');
       else say(error.message);
     } finally { saving = false; }
   });

@@ -8,7 +8,7 @@ export function aiSummaryPageType(path = '/') {
   if (['/pricing', '/points', '/sponsor-digivated', '/membership'].includes(path)) return 'pricing';
   if (['/faq', '/is-digivated-legit', '/ranking-integrity', '/about', '/brand'].includes(path)) return 'trust';
   if (/^\/(how-|where-|get-feedback|launch-readiness|indie-launch-data)/.test(path)) return 'guide';
-  if (/^\/(directory|discover|categories|daily|community|news|tools|tool-directory|resources)/.test(path)) return 'directory';
+  if (/^\/(products|directory|discover|categories|daily|community|news|tools|tool-directory|resources)/.test(path)) return 'directory';
   return 'page';
 }
 

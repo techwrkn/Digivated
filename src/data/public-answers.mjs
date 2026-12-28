@@ -75,7 +75,7 @@ export const faq = [
   {
     id: 'directory',
     question: 'Where can I discover new indie apps and AI tools?',
-    answer: 'Browse the Digivated product directory by category, including AI, developer tools, design and productivity. The Floor shows today’s rankings and all-time standings. The Daily Archive shows how each day ended at midnight UTC.',
+    answer: 'Digivated’s Products page lists every live product. Search it, sort by newest or most upvoted, or pick a category such as AI tools, developer tools, design or productivity. The Floor shows today’s rankings and all-time standings. The Daily Archive shows how each day ended at midnight UTC.',
   },
   {
     id: 'feedback',
@@ -86,6 +86,35 @@ export const faq = [
     id: 'indie-platform',
     question: 'Is Digivated an indie maker launch platform or a Product Hunt alternative?',
     answer: 'Yes. Digivated is an independent launch board for indie makers, with a transparent points leaderboard instead of hidden voting.',
+  },
+];
+
+// Shown under the list on /products and in its FAQPage schema.
+export const productAnswers = [
+  {
+    id: 'whats-listed',
+    question: 'What will I find in the Digivated product directory?',
+    answer: 'Every product that is live on Digivated right now: AI tools, developer tools, apps and side projects submitted by independent makers. Each one has its own page with a description, its points, its upvotes and any verified reviews.',
+  },
+  {
+    id: 'new-products',
+    question: 'How often are new indie products added?',
+    answer: 'Up to ten free launches go live each day, just after midnight UTC. Instant Launch products appear as soon as payment is confirmed. The list opens with the newest first.',
+  },
+  {
+    id: 'find-a-product',
+    question: 'How do I find the right app or AI tool?',
+    answer: 'Search by name or by what it does, or choose a category: AI tools, developer tools, productivity, design, marketing, business or other products. You can sort any list by newest, most upvoted, most points or name.',
+  },
+  {
+    id: 'upvotes-and-points',
+    question: 'What is the difference between upvotes and points?',
+    answer: 'An upvote comes from a signed-in visitor and adds 1 point for as long as it stays. Points also come from referral visits, reviewing other products and a verified site badge, or can be bought at $0.10 each. Points decide the rank on The Floor.',
+  },
+  {
+    id: 'add-a-product',
+    question: 'How do I add my own product?',
+    answer: 'Create a free account, then submit a name, website, one-line tagline, category and logo. Up to three projects per maker can join the free daily queue, or Instant Launch puts one live today for $1.',
   },
 ];
 

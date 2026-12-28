@@ -1,4 +1,3 @@
-import { categoryAliases as aliases } from './category-links.mjs';
 import { readFile } from 'node:fs/promises';
 import { escapeHtml } from '../src/lib/news-story.mjs';
 import { siteSchema } from '../src/lib/site-schema.mjs';
@@ -8,21 +7,18 @@ import { isPublicProfile } from './profile-visibility.mjs';
 import { creatorPath } from '../src/lib/public-slug.mjs';
 import { loadCreatorSlugMap } from './slug-index.mjs';
 import { redisClient } from './submissions.mjs';
+import { setHead, trimText } from './page-head.mjs';
+import { categoryKey, categoryLabels, floorCategoryPath } from './floor-categories.mjs';
+import { makeProductsHandler, renderCategoryPage } from './products-page.mjs';
+
+export { renderCategoryPage, trimText };
 
 const origin = 'https://digivated.com';
 // Literal paths so Vercel's file tracing bundles both templates with the function.
 const loaders = {
   product: () => readFile(new URL('./generated/wall-product.html', import.meta.url), 'utf8'),
   archive: () => readFile(new URL('./generated/wall-archive.html', import.meta.url), 'utf8'),
-  category: () => readFile(new URL('./generated/directory.html', import.meta.url), 'utf8'),
 };
-
-export function trimText(value, limit = 160) {
-  const text = String(value ?? '').replace(/\s+/g, ' ').trim();
-  if (text.length <= limit) return text;
-  const cut = text.slice(0, limit - 1);
-  return (cut.slice(0, cut.lastIndexOf(' ')) || cut).replace(/[\s,.;:–—-]+$/, '') + '…';
-}
 
 const validDate = date => /^\d{4}-\d{2}-\d{2}$/.test(date || '') && Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
 const validSlug = slug => typeof slug === 'string' && slug.length <= 80 && SLUG.test(slug);
@@ -37,40 +33,13 @@ export function wallTarget(pathname) {
   return null;
 }
 
-// The pages are static templates the browser fills in. Filling the head and the
-// first screen here gives search engines, AI crawlers and link previews the real page.
-function setHead(html, { title, description, canonical, schema, indexable }) {
-  html = html.replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(title)}</title>`)
-    .replace(/<link\b[^>]*rel="canonical"[^>]*>/, () => `<link rel="canonical" href="${escapeHtml(canonical)}">`)
-    .replace(/<meta\b[^>]*(?:name|property)="(description|og:description|twitter:description|og:title|twitter:title|og:url)"[^>]*>/g,
-      (tag, key) => `<meta ${key.startsWith('og:') ? 'property' : 'name'}="${key}" content="${escapeHtml(key === 'og:url' ? canonical : key.endsWith('title') ? title : description)}">`)
-    .replace(/<meta\b[^>]*name="robots"[^>]*>/g, '');
-  if (schema) html = html.replace(/(<script type="application\/ld\+json">)[\s\S]*?(<\/script>)/, (_, start, end) => start + JSON.stringify(schema).replace(/</g, '\\u003c') + end);
-  if (!indexable) html = html.replace('</head>', '<meta name="robots" content="noindex,follow"></head>');
-  return html;
-}
-
-const categoryLabels = { ai: 'AI tools', 'developer-tools': 'Developer tools', productivity: 'Productivity', design: 'Design', marketing: 'Marketing', business: 'Business', other: 'Other products' };
-export const floorCategories = {
-  'ai-tools': { slug: 'ai', label: 'AI tools' },
-  'developer-tools': { slug: 'developer-tools', label: 'Developer tools' },
-  productivity: { slug: 'productivity', label: 'Productivity' },
-  design: { slug: 'design', label: 'Design' },
-  marketing: { slug: 'marketing', label: 'Marketing' },
-  business: { slug: 'business', label: 'Business' },
-  'other-products': { slug: 'other', label: 'Other products' },
-};
-export const floorCategoryPath = slug => {
-  const found = Object.entries(floorCategories).find(([, value]) => value.slug === slug);
-  return found ? `/categories/${found[0]}` : '/categories/other-products';
-};
 const productLink = item => item && validSlug(item.slug) && item.name ? `<a href="/p/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a>` : '';
 
 export function renderProductPage(html, product, related = {}) {
   if (!product) return setHead(html, { title: 'Product not found | Digivated', description: 'This product is not on The Floor.', canonical: `${origin}/`, indexable: false })
     .replace(/(<p\b[^>]*data-product-status[^>]*>)[^<]*(<\/p>)/, (_, open, close) => `${open}This product isn’t on The Floor. <a href="/">Browse The Floor →</a>${close}`);
   const canonical = `${origin}/p/${product.slug}`;
-  const category = Object.hasOwn(categoryLabels, product.category_slug) ? product.category_slug : 'other';
+  const category = categoryKey(product.category_slug);
   const name = String(product.name || '').trim();
   const tagline = String(product.tagline || '').trim();
   const body = String(product.description || '').trim();
@@ -140,8 +109,8 @@ export function renderArchivePage(html, date, snapshot) {
     itemListElement: ranked.slice(0, 50).map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: item.name, url: `${origin}/p/${item.slug}` })),
   });
   const answer = ranked.length
-    ? `<p class="wall-note">On ${said} UTC, ${ranked.length} product${ranked.length === 1 ? '' : 's'} earned points on The Floor. The board below is the frozen Today LIVE ranking for that day, ordered by points gained that day. Ties went to the earlier listing. Read <a href="/how-the-floor-works">how The Floor works</a>, browse the <a href="/directory">product directory</a>, or see <a href="/daily">every archived day</a>.</p>`
-    : `<p class="wall-note">No products earned points on ${said} UTC, so this finished day has no ranked products to list. That is the complete frozen result for the date, not a missing page. Points on The Floor come from upvotes, referred visitors, verified reviews, discovery activity, an optional verified badge, or points bought in the open. A day with no point activity therefore closes with an empty board.</p><p class="wall-note">Use the <a href="/daily">Daily Archive</a> to compare nearby finished days, browse the <a href="/directory">product directory</a> for live listings, read <a href="/how-the-floor-works">how The Floor works</a>, or see <a href="/">today’s leaderboard</a> while it is still open.</p>`;
+    ? `<p class="wall-note">On ${said} UTC, ${ranked.length} product${ranked.length === 1 ? '' : 's'} earned points on The Floor. The board below is the frozen Today LIVE ranking for that day, ordered by points gained that day. Ties went to the earlier listing. Read <a href="/how-the-floor-works">how The Floor works</a>, browse the <a href="/products">product directory</a>, or see <a href="/daily">every archived day</a>.</p>`
+    : `<p class="wall-note">No products earned points on ${said} UTC, so this finished day has no ranked products to list. That is the complete frozen result for the date, not a missing page. Points on The Floor come from upvotes, referred visitors, verified reviews, discovery activity, an optional verified badge, or points bought in the open. A day with no point activity therefore closes with an empty board.</p><p class="wall-note">Use the <a href="/daily">Daily Archive</a> to compare nearby finished days, browse the <a href="/products">product directory</a> for live listings, read <a href="/how-the-floor-works">how The Floor works</a>, or see <a href="/">today’s leaderboard</a> while it is still open.</p>`;
   const list = answer + (ranked.length
     ? `<ol class="race-lanes">${ranked.map((item, index) => `<li class="wall-archive-row"><span class="race-place">${index + 1}</span><a href="/p/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a><strong>${Number(item.points) || 0} ${Number(item.points) === 1 ? 'pt' : 'pts'}</strong></li>`).join('')}</ol>`
     : '');
@@ -151,38 +120,8 @@ export function renderArchivePage(html, date, snapshot) {
     .replace(/(<div\b[^>]*data-archive-results[^>]*>)(<\/div>)/, (_, open, close) => open + list + close);
 }
 
-export function renderCategoryPage(html, key, listings = []) {
-  const category = floorCategories[key];
-  if (!category) return null;
-  const canonical = `${origin}/categories/${key}`;
-  const items = listings.filter(item => item && validSlug(item.slug) && item.name);
-  const title = `${category.label} launched by indie makers`;
-  const description = trimText(items.length
-    ? `Browse ${items.length} ${categoryWords(category.label)} on Digivated, ranked by points on The Floor. ${items.slice(0, 3).map(item => item.name).join(', ')} are listed now.`
-    : `No ${categoryWords(category.label)} are live on Digivated yet. Browse the full product directory.`, 160);
-  const schema = siteSchema({ path: `/categories/${key}`, title, description, canonicalUrl: canonical, pageType: 'CollectionPage', breadcrumb: category.label, showBreadcrumb: true, socialProfiles });
-  if (items.length) schema['@graph'].push({
-    '@type': 'ItemList', '@id': `${canonical}#list`, name: title, numberOfItems: items.length,
-    itemListElement: items.map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: item.name, url: `${origin}/p/${item.slug}` })),
-  });
-  if (items.length) {
-    schema['@graph'].find(node => node['@type'] === 'CollectionPage').mainEntity = { '@id': canonical + '#list' };
-  }
-  const rows = items.map(item => `<li><a href="/p/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a>${Number.isSafeInteger(item.total_points) ? ` <small>${item.total_points} pts</small>` : ''}${item.tagline ? `<small>${escapeHtml(item.tagline)}</small>` : ''}</li>`).join('');
-  const others = Object.entries(floorCategories).filter(([other]) => other !== key)
-    .map(([other, value]) => `<a href="/categories/${other}">${escapeHtml(value.label)}</a>`).join(' ');
-  const body = `<section id="${escapeHtml(category.slug)}"><h2>${escapeHtml(category.label)} on The Floor</h2>`
-    + `<p>${items.length} active product${items.length === 1 ? '' : 's'} in this category, ordered by total points. Points are earned through upvotes, referrals and verified reviews, or bought at $0.10 each. Read <a href="/how-the-floor-works">how The Floor works</a> or <a href="/submit">launch your product</a>.</p>`
-    + (rows ? `<ul>${rows}</ul>` : '<p>Nothing live here yet.</p>')
-    + `<p>Other categories ${others}</p></section>`;
-  // Thin categories stay readable and linked, but out of the index until
-  // they hold enough real listings to answer a search on their own.
-  return setHead(html, { title: `${title} | Digivated`, description, canonical, schema, indexable: items.length >= 5 })
-    .replace(/(<h1\b[^>]*>)[^<]*(<\/h1>)/, (_, open, close) => open + escapeHtml(title) + close)
-    .replace('<div id="directory-entries"></div>', () => `<div id="directory-entries">${body}</div>`);
-}
-
 export function makeWallPageHandler(deps = {}) {
+  const products = makeProductsHandler({ ...deps, template: deps.template?.category });
   return async (req, res) => {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -190,7 +129,9 @@ export function makeWallPageHandler(deps = {}) {
     const url = new URL(req.url, origin);
     const fromQuery = url.searchParams.get('slug') ? { kind: 'product', key: url.searchParams.get('slug') } : url.searchParams.get('date') ? { kind: 'archive', key: url.searchParams.get('date') } : url.searchParams.get('category') ? { kind: 'category', key: url.searchParams.get('category') } : null;
     const target = wallTarget(url.pathname) || fromQuery;
-    const kind = target?.kind === 'archive' ? 'archive' : target?.kind === 'category' ? 'category' : 'product';
+    // A category is the product list with one filter on, so the list draws it.
+    if (target?.kind === 'category') return products(req, res);
+    const kind = target?.kind === 'archive' ? 'archive' : 'product';
     const html = deps.template?.[kind] ?? await loaders[kind]();
     const env = deps.env || process.env;
     // Without the database (local previews) the browser loads everything itself.
@@ -198,23 +139,7 @@ export function makeWallPageHandler(deps = {}) {
     let body, status = 200;
     try {
       const db = deps.db || v2db(env);
-      if (kind === 'category') {
-        if (Object.hasOwn(aliases, target?.key)) {
-          res.statusCode = 301;
-          res.setHeader('Location', `/categories/${aliases[target.key]}`);
-          res.setHeader('Cache-Control', 'public, max-age=3600');
-          return res.end(req.method === 'HEAD' ? '' : '');
-        }
-        const category = Object.hasOwn(floorCategories, target?.key) ? floorCategories[target.key] : null;
-        if (!category) {
-          status = 404;
-          body = setHead(html, { title: 'Category not found | Digivated', description: 'This category is not on The Floor.', canonical: `${origin}/directory`, indexable: false })
-            .replace('<div id="directory-entries"></div>', '<div id="directory-entries"><section><h2>Category not found</h2><p><a href="/directory">Browse the directory</a></p></section></div>');
-        } else {
-          const listings = await rows(db.from('listings').select('slug,name,tagline,category_slug,total_points').eq('status', 'active').eq('category_slug', category.slug).order('total_points', { ascending: false }).order('launched_at', { ascending: true }).limit(200));
-          body = renderCategoryPage(html, target.key, listings || []);
-        }
-      } else if (kind === 'archive') {
+      if (kind === 'archive') {
         const snapshot = validDate(target?.key) ? await rows(db.from('daily_snapshots').select('snapshot_date,rankings').eq('snapshot_date', target.key).maybeSingle()) : null;
         if (!snapshot) status = 404;
         body = renderArchivePage(html, validDate(target?.key) ? target.key : 'unknown', snapshot);

@@ -2,6 +2,7 @@
 import { icons } from '@iconify-json/solar';
 
 const names = {
+  products: 'box-minimalistic',
   directory: 'library',
   placement: 'chart-2',
   trophy: 'cup-star',

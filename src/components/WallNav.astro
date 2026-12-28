@@ -8,6 +8,7 @@ import Logo from './Logo.astro';
 const { section = '' } = Astro.props;
 const links = [
   ['wall', '/', 'The Floor', 'trophy'],
+  ['products', '/products', 'Products', 'products'],
   ['archive', '/daily', 'Daily', 'calendar'],
   ['community', '/community', 'Community', 'community'],
   ['news', '/news', 'News', 'news'],
@@ -15,10 +16,10 @@ const links = [
 ];
 const groups = [
   { label: 'Explore', items: [
-    links[0], links[1], ['directory', '/directory', 'Directory', 'directory'], links[2], links[3],
+    links[0], links[1], links[2], links[3], links[4],
   ] },
   { label: 'For makers', items: [
-    links[4], ['badges', '/badges', 'Site badges', 'rating'], ['pricing', '/pricing', 'Pricing', 'wallet'],
+    links[5], ['badges', '/badges', 'Site badges', 'rating'], ['pricing', '/pricing', 'Pricing', 'wallet'],
   ] },
 ];
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
