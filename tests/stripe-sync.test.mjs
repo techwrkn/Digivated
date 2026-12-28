@@ -111,6 +111,14 @@ test('a payment that cannot be recorded is reported, and a failed check keeps th
   assert.deepEqual([last.failed, last.recorded], [true, 300]);
 });
 
+test('sales another site makes through the same Stripe account are left alone', async () => {
+  stripe.charges.push(charge('ours', 300, 3), charge('theirs', 500, 3, { metadata: { site: 'indiepvp', purchase: 'x' } }));
+  const result = await sync();
+  assert.deepEqual([result.stripe, result.recorded, result.count, result.missing], [300, 300, 1, 0]);
+  assert.equal((await money()).total, 300);
+  assert.equal(isWallEvent({ type: 'checkout.session.completed', data: { object: { metadata: { site: 'indiepvp', purchase: 'x' } } } }), false);
+});
+
 test('the check runs every hour', async () => {
   const { crons } = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url)));
   assert.equal(crons.find(item => item.path === '/api/cron/sync-payments').schedule, '25 * * * *');

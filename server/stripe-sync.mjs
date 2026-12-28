@@ -9,11 +9,14 @@ const GRACE = 10 * 60e3; // A payment this new still belongs to its webhook.
 const table = db => db.from('digivated_v2_payments');
 const FIELDS = 'source_ref,checkout_id,intent,amount_cents,held';
 
+// IndiePvP takes payments through the same Stripe account and marks each one as its own.
+const elsewhere = charge => charge.metadata?.site === 'indiepvp';
+
 async function paidCharges(config, now) {
   const found = [], since = Math.floor(now / 1000) - DAYS * 86400;
   for (let page = 0, after = ''; page < 100; page++) {
     const { data, has_more: more } = await stripe(config, `/charges?limit=100&created[gte]=${since}&expand[]=data.invoice${after && '&starting_after=' + after}`);
-    found.push(...data.filter(charge => charge.paid && charge.status === 'succeeded' && charge.amount_captured > 0));
+    found.push(...data.filter(charge => charge.paid && charge.status === 'succeeded' && charge.amount_captured > 0 && !elsewhere(charge)));
     if (!more) return found;
     after = data.at(-1).id;
   }
