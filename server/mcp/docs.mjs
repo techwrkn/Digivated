@@ -1,21 +1,26 @@
 // The documentation AI apps can search and read: how Digivated works, what it costs, and how to connect and build.
 import { guideText, pricingText } from '../../src/data/ai-guide.mjs';
+import { connectApps } from '../../src/data/ai-connect.mjs';
+import { basics } from '../../src/data/api-basics.mjs';
 import { ApiError, help, link, scorer } from './data.mjs';
+import { appGuide, authGuide, homeGuide, partGuide, toolGuide, toolItems } from './guides.mjs';
 import { helpText } from './text.mjs';
-import { TOOLS } from './tools.mjs';
 
-const about = tool => `# ${tool.name}\n\n${tool.description}\n\n${tool.scope ? `Needs a sign-in with ${tool.scope}.` : 'Works without a sign-in.'} In the API it is ${tool.rest[0]} /api/v1${tool.rest[1]}.\n`;
 let made;
 export const docs = () => made ??= [
   { id: 'guide', title: 'How Digivated works', path: '/how-to-launch', summary: 'Launching, ranking, points, the badge and links in one page.', text: guideText },
   { id: 'pricing', title: 'Digivated pricing', path: '/pricing', summary: 'What is free and what each paid option costs.', text: pricingText },
+  { id: 'developers', title: 'Digivated API and MCP server', path: '/developers', summary: 'Where to start with your own code or agent, with examples for OpenAI, Claude and the AI SDK.', text: homeGuide },
+  { id: 'auth', title: 'Signing in to Digivated', path: '/auth.md', summary: 'OAuth for apps and agents: discover, register, ask the maker, exchange the code, refresh and revoke.', text: authGuide },
+  ...connectApps.map(app => ({ id: 'connect-' + app.id, title: `Connect Digivated to ${app.id === 'other' ? 'any other app' : app.name}`, path: '/developers/mcp#' + app.id, summary: `How to add Digivated’s MCP server to ${app.id === 'other' ? 'an app that is not listed, with or without a key' : app.name}. Where it works: ${app.where}.`, text: () => appGuide(app) })),
+  ...basics.map(part => ({ id: 'api-' + part.id, title: `Digivated API: ${part.title}`, path: '/developers/api#' + part.id, summary: part.text[0].replace(/[`*]/g, ''), text: () => partGuide(part) + '\n' })),
   ...help.map(item => ({ id: item.id, title: item.title, path: item.path, summary: item.text, text: () => helpText({ ...item, page_url: link(item.path) }) })),
-  ...TOOLS.map(tool => ({ id: tool.name, title: tool.name, path: '/developers/api#' + tool.name, summary: tool.description, text: () => about(tool) })),
+  ...toolItems().map(item => ({ id: item.name, title: item.name, path: '/developers/api#' + item.name, summary: item.about, text: () => toolGuide(item) + '\n' })),
 ];
 
 export function findDocs({ query, limit = 8 }) {
   const judge = scorer(query);
-  const found = docs().map(item => ({ item, score: judge({ title: item.title.replaceAll('_', ' '), line: item.summary, body: item.summary === item.text ? '' : item.text() }) })).filter(row => row.score).sort((a, b) => b.score - a.score);
+  const found = docs().map(item => ({ item, score: judge({ title: item.title.replaceAll('_', ' '), line: item.summary, body: item.text() }) })).filter(row => row.score).sort((a, b) => b.score - a.score);
   return { results: found.slice(0, limit).map(({ item }) => ({ id: item.id, title: item.title, url: link(item.path), summary: item.summary.length > 200 ? item.summary.slice(0, 199).trimEnd() + '…' : item.summary })) };
 }
 export function readDoc(id) {

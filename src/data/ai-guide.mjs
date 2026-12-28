@@ -18,7 +18,7 @@ ${said('how-ranked')}
 
 ## Earning points without paying
 
-${said('earn-points')}
+${said('earn-points').replace(/^Yes\. /, '')}
 
 ## The badge
 

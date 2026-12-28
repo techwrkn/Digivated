@@ -13,11 +13,16 @@ export const aiHandlers = () => ({
   'oauth-discovery': later(async () => (await import('./oauth-http.mjs')).makeDiscoveryHandler()),
   'ai-apps': later(async () => (await import('./oauth-http.mjs')).makeAiAppsHandler()),
   v1: later(async () => (await import('./rest.mjs')).makeRestHandler()),
+  'ai-pages': later(async () => (await import('./pages.mjs')).makePagesHandler()),
 });
 const PLACES = [
+  // First, because /p/orbit.md also looks like a product called orbit.md.
+  [/^\/(?!api\/).*\.md$|^\/(?:products|news)\/llms\.txt$/, 'ai-pages'],
   [/^\/mcp(?:\/docs)?\/?$/, 'mcp'],
   [/^\/oauth\/(?:authorize|token|register|revoke)\/?$/, 'oauth'],
   [/^\/\.well-known\/oauth-(?:authorization-server|protected-resource)(?:\/|$)/, 'oauth-discovery'],
   [/^\/api\/v1(?:\/|$)/, 'v1'],
 ];
 export const aiPlace = path => PLACES.find(([place]) => place.test(path))?.[1];
+/** An agent that asked for Markdown gets a missing page in Markdown too. */
+export const lostPlace = req => /\btext\/markdown\b/i.test(req.headers?.accept || '') ? 'ai-pages' : undefined;

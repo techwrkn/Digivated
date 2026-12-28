@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { redisClient } from './submissions.mjs';
 import { loadNewsStory } from './news-handler.mjs';
+import { setAddress } from './page-head.mjs';
 import { NEWS_CATEGORIES, escapeHtml, newsArticleMarkup, newsIdFromPath, newsMissingMarkup, newsStoryPath, safeSourceUrl, validNewsId } from '../src/lib/news-story.mjs';
 import { newsIsIndexable, truncateOnWord } from '../src/lib/news-editorial.mjs';
 
@@ -23,8 +24,7 @@ export function renderNewsStoryPage(template, { id = '', story = null, related =
     : 'Source-linked news on AI and technology, markets, and security.';
   const datePublished = available ? isoDate(story.sourcePublishedAt || story.publishedAt) : '';
   const dateModified = available ? isoDate(story.correctedAt || story.updatedAt || story.publishedAt) : '';
-  let html = template.replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(title)}</title>`)
-    .replace(/<link\b[^>]*rel="canonical"[^>]*>/, () => `<link rel="canonical" href="${escapeHtml(canonical)}">`)
+  let html = setAddress(template, canonical, Boolean(available)).replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(title)}</title>`)
     .replace(/<meta\b[^>]*(?:name|property)="(description|og:description|twitter:description|og:title|twitter:title|og:url|og:type)"[^>]*>/g,
       (tag, key) => `<meta ${key.startsWith('og:') ? 'property' : 'name'}="${key}" content="${escapeHtml(key === 'og:type' ? (available ? 'article' : 'website') : key === 'og:url' ? canonical : key.endsWith('title') ? title : description)}">`);
   html = html.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/, (match, start, json, end) => {

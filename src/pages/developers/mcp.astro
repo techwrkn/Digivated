@@ -3,8 +3,9 @@ import Platform from '../../layouts/Platform.astro';
 import Answer from '../../components/Answer.astro';
 import CodeBox from '../../components/CodeBox.astro';
 import PageHead from '../../components/PageHead.astro';
-import { connectApps, mainAction, LOGIN_URL, MCP_URL } from '../../data/ai-connect.mjs';
+import { connectApps, mainAction, MCP_URL } from '../../data/ai-connect.mjs';
 import { questions } from '../../data/ai-questions.mjs';
+import { connectIntro, connectQuestions as faq, control } from '../../data/developer-text.mjs';
 import { aiMark } from '../../lib/ai-marks.mjs';
 import { inline } from '../../lib/inline-markdown.mjs';
 import { GROUPS, toolByName } from '../../../server/mcp/tools.mjs';
@@ -14,21 +15,6 @@ const apps = connectApps.map(app => {
   const main = mainAction(app), lines = app.code?.[0].main ? app.code[0].text : '';
   return { ...app, main, shows: app.command || lines || app.address, byHand: (app.code || []).filter(item => !item.main), link: main.href && !/^https:/.test(main.href) };
 });
-const faq = [
-  { id: 'free', question: 'Is it free?', answer: 'Yes. Digivated’s MCP server and API are free to use. You only pay for the things you would pay for on the site, such as Instant Launch.' },
-  { id: 'account', question: 'Do I need an account?', answer: 'Not to look things up. Anyone can ask about the leaderboard, products, makers, threads and news. You sign in to launch, edit your products, post or see your own numbers. Some apps ask for the sign-in while they connect, because that is the only moment they offer it.' },
-  { id: 'what-is-mcp', question: 'What is MCP?', answer: 'MCP, the Model Context Protocol, is the standard way for AI apps to use other services. Digivated runs its own MCP server, so there is nothing to install or host.' },
-  { id: 'sees', question: 'What can the app see?', answer: 'Everything that is public on Digivated and, once you sign in, your own products, points, visits and notifications. It never gets your email address, your password or your payment details.' },
-  { id: 'asks-first', question: 'Will it post or launch without asking me?', answer: 'Digivated tells the app to show you a draft and wait for your yes, and most apps also ask before they use a tool that changes something. When you connect, you can leave launching and posting switched off.' },
-  { id: 'no-sign-in', question: 'It connected, but I can’t sign in. What now?', answer: `Remove Digivated from the app and add it again with ${LOGIN_URL}. That address asks for the sign-in straight away. If your app has no sign-in at all, make a personal key in your dashboard and send it as a Bearer token.` },
-  { id: 'disconnect', question: 'How do I disconnect an app?', answer: 'Open your dashboard and choose Disconnect next to the app. It loses access to your account at once.' },
-];
-const control = [
-  ['It never pays', 'A launch or a points purchase gives you a payment link. Nothing is charged until you open it and pay.'],
-  ['It never votes', 'Upvotes and reviews come from people on Digivated. No app can add one for you.'],
-  ['You choose what it can do', 'When you connect, you see what the app asks for and switch off what you don’t want.'],
-  ['You can stop it any time', 'Disconnect an app in your dashboard and it loses access at once.'],
-];
 const schema = [{
   '@type': 'WebAPI', '@id': 'https://digivated.com/developers/mcp#server', name: 'Digivated MCP server',
   description: 'Lets AI apps search Digivated, read the live leaderboard and, with a sign-in, launch and manage a maker’s own products.',
@@ -37,7 +23,7 @@ const schema = [{
 ---
 <Platform title="Digivated MCP server: connect Claude, ChatGPT and Cursor" description="Connect Digivated to Claude, ChatGPT, Cursor, VS Code and other AI apps. One free MCP server, one-click setup and no key to copy." faq={faq} schema={schema}>
   <article class="dev-page connect-ai">
-    <PageHead title="Connect Digivated to your AI">Ask about the leaderboard, launch from a chat and see how your products are doing, in the AI app you already use. It’s free.</PageHead>
+    <PageHead title="Connect Digivated to your AI">{connectIntro}</PageHead>
 
     <div class="app-setup">
       <div class="app-pick">

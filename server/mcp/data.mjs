@@ -12,6 +12,7 @@ import { profileMap, reviewAuthors } from '../maker-cards.mjs';
 import { assembleNews, loadNewsStory } from '../news-handler.mjs';
 import { NEWS } from '../news-store.mjs';
 import { isPublicProfile } from '../profile-visibility.mjs';
+import { idForSlug, loadCreatorSlugMap } from '../slug-index.mjs';
 import { redisClient } from '../submissions.mjs';
 import { listThreads } from '../threads.mjs';
 import { rows, SLUG, v2db, V2Error } from '../v2-store.mjs';
@@ -425,14 +426,20 @@ export async function threadDetails(ctx, slug) {
   });
 }
 export async function makerDetails(ctx, key) {
-  const wanted = String(key || '').replace(/^@/, '').toLowerCase();
-  const maker = (await allMakers(ctx)).find(item => item.id === wanted || String(item.handle || '').toLowerCase() === wanted);
+  const wanted = String(key || '').replace(/^@/, '').toLowerCase(), makers = await allMakers(ctx);
+  let maker = makers.find(item => item.id === wanted || (item.handle && item.handle.toLowerCase() === wanted));
+  // A profile page is at /creator/ and the person’s name, which the site’s own index turns back into the person.
+  if (!maker) { const id = idForSlug(await remember(ctx, 'maker-names', 300, () => loadCreatorSlugMap(ctx.redis())), wanted); maker = id && makers.find(item => item.id === id); }
   if (!maker) throw new ApiError(404, 'That maker does not have a public profile.', 'Look them up with search and the type maker.');
   const products = (await floor(ctx)).filter(item => item.user_id === maker.id);
   return {
     name: maker.name, handle: maker.handle || null, headline: maker.headline || '', bio: maker.bio || '', building: maker.building || '', skills: Array.isArray(maker.skills) ? maker.skills.slice(0, 8) : [],
     website_url: maker.website || null, page_url: link(makerPath(maker)), products: products.map(productCard),
   };
+}
+/** People with a public profile, the latest to join or change it first. */
+export async function listMakers(ctx, limit = 30) {
+  return (await allMakers(ctx)).slice(0, limit).map(maker => ({ name: line(maker.name, 60), about: line(maker.headline || (maker.building && 'Building ' + maker.building) || maker.bio, 160), page_url: link(makerPath(maker)) }));
 }
 export async function newsDetails(ctx, id) {
   if (!validNewsId(id)) throw new ApiError(404, 'That story does not exist.');

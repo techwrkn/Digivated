@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { redisClient } from './submissions.mjs';
 import { threadKey } from './discussions.mjs';
+import { setAddress } from './page-head.mjs';
 import { forums } from '../src/data/forums.mjs';
 
 const origin = 'https://digivated.com';
@@ -18,8 +19,7 @@ export function renderThreadPage(template, { slug, thread, status = 200 }) {
   const description = available
     ? String(thread.body || '').replace(/\s+/g, ' ').trim().slice(0, 160) || `A discussion in ${forumName(thread.forum)} on Digivated Threads.`
     : 'A discussion on Digivated Threads.';
-  let html = template.replace(/<title>[^<]*<\/title>/, () => `<title>${escape(title)}</title>`)
-    .replace(/<link\b[^>]*rel="canonical"[^>]*>/, () => `<link rel="canonical" href="${escape(canonical)}">`)
+  let html = setAddress(template, canonical, Boolean(available)).replace(/<title>[^<]*<\/title>/, () => `<title>${escape(title)}</title>`)
     .replace(/<meta\b[^>]*(?:name|property)="(description|og:description|twitter:description|og:title|twitter:title|og:url)"[^>]*>/g,
       (tag, key) => `<meta ${key.startsWith('og:') ? 'property' : 'name'}="${key}" content="${escape(key === 'og:url' ? canonical : key.endsWith('title') ? title : description)}">`);
   html = html.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/, (match, start, json, end) => {

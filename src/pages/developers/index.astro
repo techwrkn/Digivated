@@ -7,32 +7,16 @@ import { agentCode } from '../../data/agent-code.mjs';
 import { agentFiles } from '../../data/agent-files.mjs';
 import { KEYS_URL } from '../../data/ai-connect.mjs';
 import { API_URL } from '../../data/api-basics.mjs';
+import { agentIntro, agentKey, homeIntro, homeQuestions as faq, terms, waysIn } from '../../data/developer-text.mjs';
 import { codeFor, LANGUAGES, tint } from '../../lib/api-code.mjs';
 import answers from '../../data/api-examples.json';
 import { requestFor } from '../../lib/api-operations.mjs';
-import { LIMITS } from '../../../server/mcp/limits.mjs';
+import { inline } from '../../lib/inline-markdown.mjs';
 import { TOOLS } from '../../../server/mcp/tools.mjs';
 import '../../styles/pages/developers.css';
 
 const first = { ...requestFor('get_leaderboard'), query: { limit: 3 } };
-const ways = [
-  ['/developers/mcp', 'MCP server', `For AI apps and agents. One address, ${TOOLS.length} tools and a sign-in that is already built.`],
-  ['/developers/api', 'Web API', 'For your own code. Plain JSON over HTTPS, with an example for every address.'],
-  ['/openapi.json', 'OpenAPI file', 'For your tools. Import it into Postman, or let it write a client in your language.'],
-];
-const terms = [
-  ['It’s free', 'The API and the MCP server cost nothing. You only pay for what you would pay for on the site, such as Instant Launch.'],
-  ['Room to work', `${LIMITS.visitor} requests a minute without a key and ${LIMITS.maker} with one. Every answer says how many are left.`],
-  ['No request can charge you', 'A launch or a points purchase gives you a payment link. Nothing is paid until a person opens it.'],
-  ['Safe to try', 'A launch can be sent as a preview. It checks the whole listing without submitting anything.'],
-];
-const faq = [
-  { id: 'what-can-i-build', question: 'What can I build with it?', answer: 'A bot that posts today’s leaders, a widget with your live rank, a script that launches your next product, or an agent that watches your results and tells you what to do next.' },
-  { id: 'need-a-key', question: 'Do I need a key?', answer: 'Not to read what is public: products, the leaderboard, threads, news and daily results. You need a key or a sign-in to launch, edit your products, post, or read your own numbers.' },
-  { id: 'mcp-or-api', question: 'Should I use MCP or the API?', answer: 'Use MCP when an AI model decides what to do. Use the API when your own code does. Both do the same things with the same limits.' },
-  { id: 'other-makers', question: 'Can my app act for other makers?', answer: 'Yes. Send them through Digivated’s sign-in, which is OAuth 2.1 with PKCE. Your app can register itself, and each maker chooses what it may do.' },
-  { id: 'show-the-data', question: 'Can I show Digivated’s data on my site?', answer: 'Yes. Link each product to its Digivated page, and keep an answer for a minute instead of asking again on every visit.' },
-];
+const ways = waysIn(TOOLS.length);
 const schema = [{
   '@type': 'WebAPI', '@id': 'https://digivated.com/developers#api', name: 'Digivated API', url: API_URL, documentation: 'https://digivated.com/developers/api', termsOfService: 'https://digivated.com/terms', provider: { '@id': 'https://digivated.com/#organization' },
   description: 'A free web API and MCP server to read Digivated’s live leaderboard, search indie products and news, and manage a maker’s own launches.',
@@ -40,7 +24,7 @@ const schema = [{
 ---
 <Platform title="Digivated API and MCP server for developers" description="Build with Digivated: a free API and MCP server for the live indie leaderboard, products, news and launches. No key needed to read." faq={faq} schema={schema}>
   <article class="dev-page dev-home">
-    <PageHead title="Digivated API">Read the live leaderboard, search indie products and news, and launch from your own code or AI agent. It’s free, and reading needs no key.<Fragment slot="actions"><a class="wall-btn wall-primary" href="/developers/api">API reference</a><a class="wall-btn" href="/developers/mcp">Connect your AI</a></Fragment></PageHead>
+    <PageHead title="Digivated API">{homeIntro}<Fragment slot="actions"><a class="wall-btn wall-primary" href="/developers/api">API reference</a><a class="wall-btn" href="/developers/mcp">Connect your AI</a></Fragment></PageHead>
 
     <div class="dev-first" data-first data-try>
       <div class="dev-ask">
@@ -60,12 +44,12 @@ const schema = [{
 
     <section aria-labelledby="agents">
       <h2 id="agents">In your own agent</h2>
-      <p>Give your agent Digivated’s tools with a few lines. It works like this with any model.</p>
+      <p>{agentIntro}</p>
       <div class="agent-code">
         <div class="wall-seg" role="radiogroup" aria-label="Library">{agentCode.map((item, index) => <label><input type="radio" name="library" value={item.id} checked={index === 0}/><span>{item.name}</span></label>)}</div>
         {agentCode.map(item => <div data-library={item.id}><CodeBox bar title={item.title} text={item.text}/></div>)}
       </div>
-      <p>Everything public works as it is. To act for your own account, make a free key and add the commented line. The key goes in your environment as <code>DIGIVATED_KEY</code>, not in your code.</p>
+      <p set:html={inline(agentKey)}/>
       <div class="dev-do"><a class="wall-btn wall-primary" href={KEYS_URL.replace('https://digivated.com', '')}>Make a key</a><a class="wall-btn" href="/auth.md">Sign other makers in</a></div>
     </section>
 

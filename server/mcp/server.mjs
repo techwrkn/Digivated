@@ -14,6 +14,9 @@ import { VIEW_CSP, VIEW_TYPE, viewAddress, views } from './views.mjs';
 
 const ICONS = [{ src: link('/digivated-icon-512.png'), mimeType: 'image/png', sizes: ['512x512'] }, { src: link('/favicon.svg'), mimeType: 'image/svg+xml', sizes: ['any'] }];
 export const SERVER = { name: 'digivated', title: 'Digivated', version: '1.0.0', description: 'Discover, launch and grow indie products on Digivated’s live leaderboard.', websiteUrl: SITE, icons: ICONS };
+export const DOCS_SERVER = { ...SERVER, name: 'digivated-docs', title: 'Digivated Docs', description: 'Search and read Digivated’s help, pricing, MCP and API documentation.', websiteUrl: SITE + '/developers' };
+/** Every version of the protocol both servers answer, newest first. */
+export const PROTOCOLS = ['2026-07-28', '2025-11-25', '2025-06-18', '2025-03-26'];
 
 const INSTRUCTIONS = `Digivated is a launch platform for indie products with a live leaderboard called The Floor. Products rank by points: one point costs $0.10 to buy, and points are also earned for free from upvotes, visitors, reviews and a badge.
 
@@ -101,7 +104,7 @@ export async function makeServer(ctx) {
 const LOOK = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 /** The help on its own, for apps that should look things up and never act. It has no sign-in and no maker’s tools. */
 export function makeDocsServer() {
-  const server = new McpServer({ ...SERVER, name: 'digivated-docs', title: 'Digivated Docs', description: 'Search and read Digivated’s help, pricing, MCP and API documentation.' }, {
+  const server = new McpServer(DOCS_SERVER, {
     instructions: 'The public documentation of Digivated, a launch platform and live leaderboard for indie products. Find a page with search_docs, then read it with read_doc. To search products or act for a maker, connect https://digivated.com/mcp instead.',
     capabilities: STILL, cacheHints: { 'tools/list': FRESH, 'server/discover': FRESH },
   });
