@@ -1,6 +1,7 @@
 ---
 import WallNav from '../components/WallNav.astro';
 import WallFooter from '../components/WallFooter.astro';
+import WallExtras from '../components/WallExtras.astro';
 import '../styles/pages/wall.css';
 import CookieConsent from '../components/CookieConsent.astro';
 import { socialProfiles } from '../data/site-navigation.mjs';
@@ -15,7 +16,7 @@ const accountShell = ['/dashboard', '/notifications', '/emails', '/login', '/sav
 const wideShell = width === 'wide' || path === '/discover' || path === '/categories' || path.startsWith('/categories/') || path === '/projects' || path === '/community' || path.startsWith('/community/') || path === '/category-template';
 const breadcrumb = sectionNames[path] || title;
 const canonicalUrl = new URL(canonicalPath || path, 'https://digivated.com').href;
-const pageType = ['/categories','/discover','/news','/tools','/threads','/community'].includes(path) || path.startsWith('/categories/') || path.startsWith('/tools/') || path === '/category-template' ? 'CollectionPage' : path === '/about' ? 'AboutPage' : 'WebPage';
+const pageType = ['/categories','/discover','/news','/tools','/threads','/community'].includes(path) || path.startsWith('/categories/') || path.startsWith('/tools/') || path === '/category-template' ? 'CollectionPage' : path === '/about' ? 'AboutPage' : path === '/contact' ? 'ContactPage' : 'WebPage';
 const privatePage = ['/dashboard','/notifications','/login','/saved','/emails'].includes(path);
 // AI apps can read the page as Markdown.
 const markdown = !privatePage && markdownPath(path);
@@ -48,6 +49,7 @@ import '../styles/ds/extras.css';
 <WallNav section={path.startsWith('/threads') || path === '/community' ? 'community' : path.startsWith('/news') ? 'news' : path.startsWith('/tools') || path === '/tool-directory' || path.startsWith('/resources') ? 'tools' : ''}/>
 <main class="wall-main wall-community-main" id="main" tabindex="-1"><slot/></main>
 <WallFooter path={path} title={title} canonicalUrl={canonicalUrl} showAiSummary={!privatePage && !noindex}/>
+<WallExtras/>
 {!privatePage && <CookieConsent/>}
 <script is:inline defer src="/analytics.js?v=11"></script>
 <script is:inline defer src="/site-activity.js"></script>

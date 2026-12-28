@@ -1,9 +1,11 @@
 # Public pages are open to search engines and AI answer engines.
 # Copilot and Bing use Bingbot. Gemini and Google use Googlebot. Google-Extended covers Gemini apps that honor it.
-# Account, admin, checkout, and API routes stay disallowed.
+# Account, admin and checkout pages and the site’s own internal addresses stay disallowed. The public API at /api/v1 is open.
+# AI apps can also connect at https://digivated.com/mcp. How: https://digivated.com/developers/mcp
 
 User-agent: *
 Allow: /
+Allow: /api/v1/
 Disallow: /admin
 Disallow: /api/
 Disallow: /dashboard
@@ -25,6 +27,7 @@ Disallow: /rankings
 
 User-agent: GPTBot
 Allow: /
+Allow: /api/v1/
 Disallow: /admin
 Disallow: /api/
 Disallow: /dashboard
@@ -46,6 +49,7 @@ Disallow: /rankings
 
 User-agent: OAI-SearchBot
 Allow: /
+Allow: /api/v1/
 Disallow: /admin
 Disallow: /api/
 Disallow: /dashboard
@@ -67,6 +71,7 @@ Disallow: /rankings
 
 User-agent: ChatGPT-User
 Allow: /
+Allow: /api/v1/
 Disallow: /admin
 Disallow: /api/
 Disallow: /dashboard
@@ -88,6 +93,7 @@ Disallow: /rankings
 
 User-agent: ClaudeBot
 Allow: /
+Allow: /api/v1/
 Disallow: /admin
 Disallow: /api/
 Disallow: /dashboard
@@ -109,6 +115,7 @@ Disallow: /rankings
 
 User-agent: Claude-User
 Allow: /
+Allow: /api/v1/
 Disallow: /admin
 Disallow: /api/
 Disallow: /dashboard
@@ -130,6 +137,7 @@ Disallow: /rankings
 
 User-agent: Claude-SearchBot
 Allow: /
+Allow: /api/v1/
 Disallow: /admin
 Disallow: /api/
 Disallow: /dashboard
@@ -151,6 +159,7 @@ Disallow: /rankings
 
 User-agent: PerplexityBot
 Allow: /
+Allow: /api/v1/
 Disallow: /admin
 Disallow: /api/
 Disallow: /dashboard
@@ -172,6 +181,7 @@ Disallow: /rankings
 
 User-agent: Perplexity-User
 Allow: /
+Allow: /api/v1/
 Disallow: /admin
 Disallow: /api/
 Disallow: /dashboard
@@ -193,6 +203,7 @@ Disallow: /rankings
 
 User-agent: Google-Extended
 Allow: /
+Allow: /api/v1/
 Disallow: /admin
 Disallow: /api/
 Disallow: /dashboard
@@ -214,6 +225,7 @@ Disallow: /rankings
 
 User-agent: Googlebot
 Allow: /
+Allow: /api/v1/
 Disallow: /admin
 Disallow: /api/
 Disallow: /dashboard
@@ -235,6 +247,7 @@ Disallow: /rankings
 
 User-agent: Bingbot
 Allow: /
+Allow: /api/v1/
 Disallow: /admin
 Disallow: /api/
 Disallow: /dashboard
@@ -256,6 +269,7 @@ Disallow: /rankings
 
 User-agent: Applebot
 Allow: /
+Allow: /api/v1/
 Disallow: /admin
 Disallow: /api/
 Disallow: /dashboard
@@ -277,6 +291,7 @@ Disallow: /rankings
 
 User-agent: Applebot-Extended
 Allow: /
+Allow: /api/v1/
 Disallow: /admin
 Disallow: /api/
 Disallow: /dashboard
@@ -297,3 +312,6 @@ Disallow: /carousels
 Disallow: /rankings
 
 Sitemap: https://digivated.com/sitemap.xml
+# Structured data feeds, and everything an agent can connect to.
+Schemamap: https://digivated.com/schemamap.xml
+Agentmap: https://digivated.com/.well-known/ai-catalog.json

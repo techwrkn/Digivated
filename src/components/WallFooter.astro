@@ -2,7 +2,6 @@
 import { footerSocial } from '../data/site-navigation.mjs';
 import { footerSections } from '../data/footer.mjs';
 import { brandSvg } from '../lib/social-brands.mjs';
-import { contactEmailHref } from '../lib/contact.mjs';
 import Logo from './Logo.astro';
 import { aiSummaryLinks, aiSummaryPageType } from '../lib/ai-summary.mjs';
 import FeaturedOn from './FeaturedOn.astro';
@@ -64,8 +63,8 @@ const year = new Date().getUTCFullYear();
     </div>
     <nav class="footer-info" aria-label="About Digivated">
       <a href="/about">About</a><a href="/brand">Brand</a><a href="/faq">FAQ</a><a href="/ranking-integrity">Ranking rules</a>
-      <a href="/privacy">Privacy</a><a href="/terms">Terms</a>
-      <a href="/privacy#privacy-analytics" data-cookie-settings>Cookie settings</a><a href={contactEmailHref}>Support</a>
+      <a href="/developers">Developers</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a>
+      <a href="/privacy#privacy-analytics" data-cookie-settings>Cookie settings</a><a href="/contact">Contact</a>
     </nav>
     <nav class="wall-socials" aria-label="Digivated on social media">
       {footerSocial.map(([brand, href, label]) => (

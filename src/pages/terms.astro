@@ -5,7 +5,7 @@ import { WALL } from '../data/public-answers.mjs';
 import { PLANS } from '../lib/plans.mjs';
 ---
 <Platform title="Terms of use and listing rules" description="The rules for listing a product on Digivated: what you can submit, how listings and payments work, and what each maker stays responsible for.">
-  <Reading title="Terms of Use" titleId="terms-title" sections={[['terms-listings', 'Sharing your work'], ['terms-plans', 'Plans and payments'], ['terms-projects', 'Independent projects']]}>
+  <Reading title="Terms of Use" titleId="terms-title" sections={[['terms-listings', 'Sharing your work'], ['terms-plans', 'Plans and payments'], ['terms-api', 'AI apps and the API'], ['terms-projects', 'Independent projects']]}>
     <Fragment slot="lede">What to expect when you share a project or use Digivated.</Fragment>
       <section aria-labelledby="terms-listings">
         <h2 id="terms-listings">Sharing your work</h2>
@@ -18,6 +18,12 @@ import { PLANS } from '../lib/plans.mjs';
         <p>Each additional project costs $5 once with Instant Launch included. Always on Today renews monthly. Sponsor slots renew weekly. Current prices appear on the <a href="/pricing">pricing page</a>.</p>
         <details data-nosnippet><summary>Retired plans for existing customers</summary><p>Starter cost ${PLANS.starter.priceUSD} USD once and Pro cost ${PLANS.member.priceUSD} USD once. Existing purchases are covered by the terms shown at checkout.</p></details>
         <p>Purchases are final except where a refund is required by law. Stripe handles checkout and receipts. The terms shown at checkout apply. A bank dispute suspends the benefits of the disputed purchase. Those benefits are restored if Digivated wins the dispute. Paid plans cover publishing features. Traffic, engagement, and sales vary by project.</p>
+      </section>
+
+      <section aria-labelledby="terms-api">
+        <h2 id="terms-api">AI apps and the API</h2>
+        <p>The <a href="/developers">API and MCP server</a> are free to use within their published limits. If you show Digivated’s data somewhere else, link each product to its Digivated page. You’re responsible for what an app or a key does with your account, and the listing rules apply to everything it submits or posts.</p>
+        <p>Don’t use them to send spam, fake activity or get around a limit. We may block an app or a key that does.</p>
       </section>
 
       <section aria-labelledby="terms-projects">

@@ -5,9 +5,10 @@ import Answer from '../components/Answer.astro';
 import UiIcon from '../components/UiIcon.astro';
 import { faq } from '../data/public-answers.mjs';
 const plan: [string, string, string[]][] = [
-  ['start', 'Getting listed', ['what-is', 'share-product', 'free-place', 'when', 'pilot', 'ai-assisted-launch']],
+  ['start', 'Getting listed', ['what-is', 'share-product', 'free-place', 'when', 'pilot']],
   ['points', 'Points and places', ['how-ranked', 'earn-points', 'clicks-and-points', 'snipe', 'badge']],
   ['money', 'Price and links', ['price', 'backlink']],
+  ['ai', 'AI apps and the API', ['connect-ai', 'ai-assisted-launch', 'api']],
 ];
 const placed = new Set(plan.flatMap(([, , ids]) => ids));
 // A new question that nobody has sorted yet still shows up here.
@@ -34,6 +35,8 @@ const byId = new Map(faq.map(item => [item.id, item]));
         {item.id === 'directory' && <p><a href="/products">Browse products and makers</a></p>}
         {item.id === 'price' && <p><a href="/pricing#offers">Compare launch options</a></p>}
         {item.id === 'ai-assisted-launch' && <p><a href="/how-to-launch#ai-assisted-launch">Use the AI-assisted launch guide</a></p>}
+        {item.id === 'connect-ai' && <p><a href="/developers/mcp">Connect your AI app</a></p>}
+        {item.id === 'api' && <p><a href="/developers">Start with the Digivated API</a></p>}
       </Answer>; })}
     </section>)}
     <p class="read-none" data-answer-none hidden>Nothing here covers that yet. <a href="/threads/new?forum=help" data-answer-ask>Ask it in Threads</a> and someone who has done it can answer.</p>

@@ -23,10 +23,24 @@ function waves(rand, count = 4) {
 
 const square = (x, y, size) => `M${x} ${y}h${size}v${size}h-${size}Z`;
 
+// The same tiles as strokes through their middles. Drawn with a line as wide as a tile, it is the same picture in a third of the text.
+function strokes(tiles, size) {
+  let line = '', run = 0, end = null;
+  for (const { x, y } of [...tiles].sort((a, b) => a.y - b.y || a.x - b.x)) {
+    if (end?.y === y && end.x === x) run += size;
+    else {
+      line += (run ? 'h' + run : '') + (end?.y === y ? `m${x - end.x} 0` : `M${x} ${y + size / 2}`);
+      run = size;
+    }
+    end = { x: x + size, y };
+  }
+  return line + (run ? 'h' + run : '');
+}
+
 function mergeByFill(tiles, size) {
   const byFill = new Map();
-  for (const t of tiles) byFill.set(t.fill, (byFill.get(t.fill) || '') + square(t.x, t.y, size));
-  return [...byFill].map(([fill, d]) => ({ fill, d }));
+  for (const t of tiles) byFill.set(t.fill, [...(byFill.get(t.fill) || []), t]);
+  return [...byFill].map(([fill, some]) => ({ fill, d: some.map(t => square(t.x, t.y, size)).join(''), line: strokes(some, size) }));
 }
 
 /**
@@ -79,7 +93,7 @@ export function cloudFloor({ cols = 144, rows = 5, step = 10, size = 8, seed = 4
       tiles.push({ x: c * step, y: r * step, fill: SKY.cloud[shade] });
     }
   }
-  return { paths: mergeByFill(tiles, size), width: cols * step - (step - size), height: rows * step - (step - size) };
+  return { paths: mergeByFill(tiles, size), width: cols * step - (step - size), height: rows * step - (step - size), size };
 }
 
 /**
@@ -139,12 +153,11 @@ export function pixelRocket() {
   }
   set(c - 1, wy - 1, '#ffffff');
   const pixels = [...px.values()];
-  const inks = [...pixels.reduce((m, p) => m.set(p.fill, (m.get(p.fill) || '') + `M${p.x} ${p.y}h1v1h-1Z`), new Map())].map(([fill, d]) => ({ fill, d }));
+  const inks = mergeByFill(pixels, 1);
   const flame = (rows) => rows.flatMap(([y, from, to, fill]) => Array.from({ length: to - from + 1 }, (_, i) => ({ x: c + from + i, y, fill })));
-  const toPaths = list => [...list.reduce((m, p) => m.set(p.fill, (m.get(p.fill) || '') + `M${p.x} ${p.y}h1v1h-1Z`), new Map())].map(([fill, d]) => ({ fill, d }));
   const flames = {
-    long: toPaths(flame([[26, -2, 2, '#ffb15e'], [27, -2, 2, '#ffd27e'], [27, -1, 1, '#fff2c2'], [28, -1, 1, '#ffb15e'], [28, 0, 0, '#fff2c2'], [29, -1, 1, '#ff9550'], [30, 0, 0, '#ff8a48'], [31, 0, 0, '#ffb15e']])),
-    short: toPaths(flame([[26, -2, 2, '#ffd27e'], [26, -1, 1, '#fff2c2'], [27, -1, 1, '#ffb15e'], [28, 0, 0, '#ff9550']])),
+    long: mergeByFill(flame([[26, -2, 2, '#ffb15e'], [27, -2, 2, '#ffd27e'], [27, -1, 1, '#fff2c2'], [28, -1, 1, '#ffb15e'], [28, 0, 0, '#fff2c2'], [29, -1, 1, '#ff9550'], [30, 0, 0, '#ff8a48'], [31, 0, 0, '#ffb15e']]), 1),
+    short: mergeByFill(flame([[26, -2, 2, '#ffd27e'], [26, -1, 1, '#fff2c2'], [27, -1, 1, '#ffb15e'], [28, 0, 0, '#ff9550']]), 1),
   };
   return { width: W, height: 26, inks, flames };
 }

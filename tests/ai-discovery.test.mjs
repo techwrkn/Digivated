@@ -6,7 +6,7 @@ import { badgeAssistantPrompt, faq, launchAssistantBadgeSteps, launchAssistantPr
 import { indexablePublicPagePaths, publicPagePaths } from '../src/data/public-pages.mjs';
 import { siteSchema } from '../src/lib/site-schema.mjs';
 import { renderLlmsTxt, renderLlmsFullTxt } from '../server/llms-txt.mjs';
-import { crawlerAgents, renderRobotsTxt, robotDisallows } from '../server/robots-txt.mjs';
+import { crawlerAgents, renderRobotsTxt, robotAllows, robotDisallows } from '../server/robots-txt.mjs';
 import { indexNowPayload, pingIndexNow } from '../scripts/indexnow.mjs';
 import { launchSchemaGraph } from '../server/launch-schema.mjs';
 
@@ -17,6 +17,8 @@ test('robots.txt allows AI crawlers and blocks private routes', () => {
   assert.equal(text, renderRobotsTxt());
   for (const agent of crawlerAgents) assert.match(text, new RegExp(`User-agent: ${agent.replace(/[.*]/g, '\\$&')}\\nAllow: /`));
   for (const path of robotDisallows) assert.ok(text.includes(`Disallow: ${path}`));
+  assert.deepEqual(robotAllows, ['/', '/api/v1/']);
+  assert.match(text, /Schemamap: https:\/\/digivated\.com\/schemamap\.xml\nAgentmap: https:\/\/digivated\.com\/\.well-known\/ai-catalog\.json/);
   assert.match(text, /Sitemap: https:\/\/digivated\.com\/sitemap\.xml/);
   assert.equal(text.includes('Disallow: /\n'), false);
   assert.equal(text.includes('/discover'), false);
@@ -39,7 +41,7 @@ test('llms files state live plan prices and public pages only', () => {
   assert.equal(full.includes(launchSteps[0].body), true);
   for (const text of [brief, full, ...faq.map(item => item.question + item.answer), ...launchSteps.map(step => step.body)]) {
     assert.equal(text.includes(emDash), false);
-    assert.equal(/\/admin|\/api\/|\/dashboard/.test(text), false);
+    assert.equal(/\/admin|\/api\/(?!v1\b)|\/dashboard/.test(text), false);
   }
 });
 
@@ -135,7 +137,7 @@ test('IndexNow payload uses the public key and only public URLs', () => {
   assert.equal(payload.host, 'digivated.com');
   assert.ok(payload.urlList.includes('https://digivated.com/faq'));
   assert.ok(payload.urlList.includes('https://digivated.com/how-to-launch'));
-  assert.equal(payload.urlList.some(url => /\/(?:admin|api|dashboard|login)/.test(url)), false);
+  assert.equal(payload.urlList.some(url => /digivated\.com\/(?:admin|api|dashboard|login)/.test(url)), false);
   assert.equal(payload.urlList.includes('https://digivated.com/invstr'), false);
   assert.equal(payload.urlList.includes('https://digivated.com/resources/guides'), false);
   assert.ok(payload.urlList.some(url => url.startsWith('https://digivated.com/tools/')));
@@ -153,7 +155,7 @@ test('IndexNow rejects private, query and duplicate paths and surfaces failures'
 
 test('homepage FAQ schema text and ids match the visible answers', () => {
   const home = readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
-  assert.match(home, /\['what-is', 'free-place', 'how-ranked', 'price'\]\.map/);
+  assert.match(home, /\['what-is', 'free-place', 'how-ranked', 'price', 'connect-ai'\]\.map/);
   assert.match(home, /<h2 id="what-is">What is Digivated\?<\/h2>/);
   assert.match(home, /<p>\{homeFaq\[0\]\.answer\}<\/p>/);
   assert.match(home, /<Answer id=\{item\.id\}/);

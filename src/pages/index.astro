@@ -12,7 +12,7 @@ import Letters from '../components/Letters.astro';
 import Cta from '../components/Cta.astro';
 import Answer from '../components/Answer.astro';
 import { faq } from '../data/public-answers.mjs';
-const homeFaq = ['what-is', 'free-place', 'how-ranked', 'price'].map(id => faq.find(item => item.id === id));
+const homeFaq = ['what-is', 'free-place', 'how-ranked', 'price', 'connect-ai'].map(id => faq.find(item => item.id === id));
 
 const filters = [
   ['', 'All'], ['ai', 'AI'], ['developer-tools', 'Developer'],
@@ -157,7 +157,7 @@ const ways = [
     <div>
       <p>{homeFaq[0].answer}</p>
       {homeFaq.slice(1).map(item => <Answer id={item.id} question={item.question}><p>{item.answer}</p></Answer>)}
-      <p class="wall-note">Browse the <a href="/products">AI startup and indie product directory</a> or the <a href="/tool-directory">AI tools directory</a>. Compare <a href="/product-hunt-alternatives">Product Hunt alternatives</a>, read <a href="/where-to-launch-an-indie-product">where to launch an indie product</a>, see <a href="/how-the-floor-works">how The Floor works</a>, <a href="/launch-platforms-no-long-queue">launch platforms with no long free queue</a>, <a href="/indie-launch-data">indie launch data</a>, or <a href="/how-to-launch">how to launch</a>.</p>
+      <p class="wall-note">Browse the <a href="/products">AI startup and indie product directory</a> or the <a href="/tool-directory">AI tools directory</a>. Compare <a href="/product-hunt-alternatives">Product Hunt alternatives</a>, read <a href="/where-to-launch-an-indie-product">where to launch an indie product</a>, see <a href="/how-the-floor-works">how The Floor works</a>, <a href="/launch-platforms-no-long-queue">launch platforms with no long free queue</a>, <a href="/indie-launch-data">indie launch data</a>, or <a href="/how-to-launch">how to launch</a>. Building something of your own? Use the free <a href="/developers">Digivated API</a> or <a href="/developers/mcp">MCP server</a>.</p>
     </div>
   </section>
 

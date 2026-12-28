@@ -65,7 +65,17 @@ export const faq = [
   {
     id: 'ai-assisted-launch',
     question: 'Can ChatGPT, Claude, Gemini, or another AI help me launch on Digivated?',
-    answer: 'Yes. An assistant can draft your name, tagline and description from your public website. You sign in, review the listing and submit or pay yourself.',
+    answer: 'Yes. An assistant can draft your name, tagline and description from your public website. You sign in, review the listing and submit or pay yourself. If you connect Digivated to your AI app, it can also send the listing once you say yes.',
+  },
+  {
+    id: 'connect-ai',
+    question: 'Can I use Digivated inside ChatGPT, Claude or Cursor?',
+    answer: 'Yes. Digivated has a free MCP server that works in ChatGPT, Claude, Cursor, VS Code and other AI apps. Ask who is leading, find a product, prepare a launch or see how yours is doing. Looking things up needs no account. Paying and upvoting always stay with you.',
+  },
+  {
+    id: 'api',
+    question: 'Does Digivated have an API?',
+    answer: 'Yes, and it is free. The Digivated API answers in JSON with the live leaderboard, products, makers, threads, news and daily results, and reading needs no key. With a personal key your own code can also launch and edit your products and read their numbers.',
   },
   {
     id: 'pilot',

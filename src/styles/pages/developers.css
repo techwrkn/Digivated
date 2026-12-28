@@ -1,4 +1,6 @@
 /* Connecting AI apps (/developers/mcp), the developer home and the API reference. */
+/* The site sets its small labels in the text face. Code needs even columns, so these pages bring the fixed-width one back. */
+.dev-page{--wall-mono:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace}
 .dev-page h2:is(h2){margin:0;font-size:clamp(24px,2.7vw,30px);font-weight:700;line-height:1.14;letter-spacing:-.042em;text-wrap:balance}
 .dev-page>section{margin-top:clamp(56px,7vw,84px);scroll-margin-top:24px}
 .dev-page>section>p{max-width:60ch;margin:10px 0 0;font-size:16.5px;line-height:1.55;color:var(--wall-muted);text-wrap:pretty}
@@ -110,7 +112,7 @@
 .op .code-box{margin-top:18px}.op .guide-table-wrap{margin-top:18px}.op .guide-table td{font-size:15px}
 .api-ref .read-text .op-answer>summary{margin:14px 0 0;font-size:14.5px;font-weight:600;letter-spacing:-.012em;list-style:none;text-decoration:underline 1.5px var(--wall-line-2);text-underline-offset:.42em}
 .api-ref .op-answer>summary::-webkit-details-marker{display:none}.op-answer>summary:hover{text-decoration-color:var(--wall-accent)}
-.wall-editorial .op-answer pre{max-height:440px;margin:12px 0 0;padding:14px 16px;overflow:auto;border:0;border-radius:var(--r-control);background:var(--wall-soft);color:var(--wall-ink-2);font-family:var(--wall-mono);font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-width:thin}
+.wall-editorial .op-answer pre{max-height:440px;margin:12px 0 0;padding:14px 16px;overflow:auto;border:0;border-radius:var(--r-control);background:var(--wall-soft);color:var(--wall-ink-2);font-family:var(--wall-mono);font-size:13px;line-height:1.6;white-space:pre;scrollbar-width:thin}
 .wall-editorial .op-answer code{padding:0;border:0;background:none;color:inherit;font:inherit}
 
 /* The developer home: a request and its answer side by side, then the ways in */
@@ -127,7 +129,7 @@
 .dev-page>section>p code{padding:0;border:0;background:none;font-family:var(--wall-mono);font-size:.9em;color:var(--wall-ink)}
 .agent-code{margin-top:22px}.dev-page .agent-code label{margin:0}.agent-code [data-library]{display:none;margin-top:6px}
 .agent-code:has([value=openai]:checked) [data-library=openai],.agent-code:has([value=claude]:checked) [data-library=claude],.agent-code:has([value=ai-sdk]:checked) [data-library=ai-sdk],.agent-code:has([value=mcp]:checked) [data-library=mcp]{display:block}
-.agent-files li a:is(a){grid-template-columns:300px minmax(0,1fr)}.agent-files b{font-family:var(--wall-mono);font-size:15px;font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere}
+.agent-files li a:is(a){grid-template-columns:320px minmax(0,1fr)}.agent-files b{font-family:var(--wall-mono);font-size:14px;font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere}
 
 @media(max-width:1080px){
   .app-setup{grid-template-columns:minmax(0,1fr)}

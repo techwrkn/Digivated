@@ -38,17 +38,24 @@ export const robotDisallows = [
   '/rankings',
 ];
 
+// The public API is the one part of /api/ that is there to be read by programs. The longer rule wins.
+export const robotAllows = ['/', '/api/v1/'];
+
 export function renderRobotsTxt() {
-  const rules = ['Allow: /', ...robotDisallows.map(path => `Disallow: ${path}`)].join('\n');
+  const rules = [...robotAllows.map(path => `Allow: ${path}`), ...robotDisallows.map(path => `Disallow: ${path}`)].join('\n');
   const groups = crawlerAgents.map(agent => `User-agent: ${agent}\n${rules}`).join('\n\n');
   return [
     '# Public pages are open to search engines and AI answer engines.',
     '# Copilot and Bing use Bingbot. Gemini and Google use Googlebot. Google-Extended covers Gemini apps that honor it.',
-    '# Account, admin, checkout, and API routes stay disallowed.',
+    '# Account, admin and checkout pages and the site’s own internal addresses stay disallowed. The public API at /api/v1 is open.',
+    '# AI apps can also connect at https://digivated.com/mcp. How: https://digivated.com/developers/mcp',
     '',
     groups,
     '',
     'Sitemap: https://digivated.com/sitemap.xml',
+    '# Structured data feeds, and everything an agent can connect to.',
+    'Schemamap: https://digivated.com/schemamap.xml',
+    'Agentmap: https://digivated.com/.well-known/ai-catalog.json',
     '',
   ].join('\n');
 }

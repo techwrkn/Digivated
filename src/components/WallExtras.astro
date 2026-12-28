@@ -1,0 +1,19 @@
+---
+// What opens over a page: the live dock, the wallet and Pilot. They come after the page in the source,
+// so its own heading is the first one that search engines, AI apps and screen readers meet.
+import LiveDock from './LiveDock.astro';
+import Pilot from './Pilot.astro';
+const { section = '' } = Astro.props;
+---
+<LiveDock side={['wall', 'products', 'archive'].includes(section)}/>
+<dialog class="wall-dialog" id="wall-wallet" aria-labelledby="wall-wallet-title">
+  <div class="wall-dialog-head"><h2 id="wall-wallet-title">Prepaid wallet</h2><form method="dialog"><button class="wall-close" aria-label="Close wallet">×</button></form></div>
+  <p data-wallet-balance>Top up once, then overtake with one click. Snipes start at 1 point ($0.10).</p>
+  <div class="wall-packs">
+    <button class="wall-pack" type="button" data-pack="200"><b>20 pts</b><span>$2</span></button>
+    <button class="wall-pack is-best" type="button" data-pack="500"><em>+10%</em><b>55 pts</b><span>$5</span></button>
+    <button class="wall-pack" type="button" data-pack="1000"><em>+20%</em><b>120 pts</b><span>$10</span></button>
+  </div>
+  <p class="wall-note" data-wallet-message role="status"></p>
+</dialog>
+<Pilot/>

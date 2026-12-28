@@ -1,0 +1,39 @@
+---
+import Platform from '../layouts/Platform.astro';
+import Reading from '../components/Reading.astro';
+import { contactEmail, contactEmailHref } from '../lib/contact.mjs';
+const about = (subject: string) => `${contactEmailHref}?subject=${encodeURIComponent(subject)}`;
+const topics = [
+  ['Help with my Digivated account', 'Your account', 'Signing in, your profile or your settings.'],
+  ['Help with my launch', 'Your launch', 'Your listing, its launch date, its points or its badge.'],
+  ['Question about a payment', 'A payment', 'Instant Launch, points, Always on Today or a sponsor slot.'],
+  ['Digivated listing report', 'A report', 'A listing, a review or a score that looks wrong.'],
+  ['Question about the Digivated API', 'API and MCP', 'Building with Digivated, or connecting it to an AI app.'],
+  ['Working with Digivated', 'Partners', 'Running something together, press or sponsorship.'],
+  ['My data on Digivated', 'Your data', 'What Digivated keeps about you, or having it removed.'],
+];
+---
+<Platform title="Contact Digivated for help, reports or partnerships" description="Email Digivated about your account, a launch, a payment, a listing, the API or working together, and see what to include so your question is easy to answer.">
+  <Reading title="Contact Digivated" titleId="contact-title" help={false} sections={[['contact-topics', 'Write to us'], ['contact-include', 'What to include'], ['contact-now', 'Quick answers'], ['contact-who', 'Who you’re writing to']]}>
+    <Fragment slot="lede">One inbox for everything: <a href={contactEmailHref}>{contactEmail}</a>. You can also message <a href="https://x.com/techwrk">@techwrk on X</a>.</Fragment>
+    <section aria-labelledby="contact-topics">
+      <h2 id="contact-topics">What is it about?</h2>
+      <p>Pick one and your email opens with the subject filled in.</p>
+      <ul class="read-rows">{topics.map(([subject, name, what]) => <li><a href={about(subject)}><b>{name}</b><span>{what}</span></a></li>)}</ul>
+    </section>
+    <section aria-labelledby="contact-include">
+      <h2 id="contact-include">What to include</h2>
+      <p>Send the address of the page you’re asking about, what you expected and what happened instead. A screenshot helps.</p>
+      <p>For a score, say which leaderboard you were looking at and when. For a payment, add its date and amount. Leave out passwords, sign-in codes and card details.</p>
+    </section>
+    <section aria-labelledby="contact-now">
+      <h2 id="contact-now">Quick answers</h2>
+      <p>The <a href="/faq">FAQ</a> covers points, prices, badges and launch dates. If a score surprises you, read <a href="/faq#clicks-and-points">why clicks and points differ</a> and <a href="/ranking-integrity#report">how to check a score</a>.</p>
+      <p>You can change your listing and your account in your <a href="/dashboard">dashboard</a>, choose your emails in <a href="/notifications">notifications</a>, and <a href="/privacy#privacy-delete">delete your account</a> yourself. For AI apps, see <a href="/developers/mcp#questions">help with connecting</a>. For anything about building or launching, <a href="/threads/new?forum=help">ask other makers</a>.</p>
+    </section>
+    <section aria-labelledby="contact-who">
+      <h2 id="contact-who">Who you’re writing to</h2>
+      <p>Digivated is run independently by its founder, Langston McCovery. It’s an online platform with no office to visit. Read more <a href="/about">about Digivated</a>, its <a href="/terms">terms</a> and how it handles <a href="/privacy">your data</a>.</p>
+    </section>
+  </Reading>
+</Platform>

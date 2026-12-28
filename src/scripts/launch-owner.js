@@ -237,7 +237,7 @@ function openEditor({ token, id, item, description, trigger }) {
 
   const locked = make('p', { className: 'calm-locked' });
   locked.innerHTML = svg('lock', 14);
-  locked.append(make('span', { textContent: 'Name and website link are locked after review. ' }), make('a', { href: '/about#about-contact', textContent: 'Ask us to change them' }), '.');
+  locked.append(make('span', { textContent: 'Name and website link are locked after review. ' }), make('a', { href: '/contact', textContent: 'Ask us to change them' }), '.');
 
   body.append(logoSection, taglineField, categoryField, pricingField, socialField, shotsField, locked);
 
