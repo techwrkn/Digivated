@@ -1,5 +1,3 @@
-BEGIN;
-
 -- The owner's workspace at /admin. Everything here is called by the server with the service role,
 -- after the owner's session and CSRF checks. Nothing is reachable from a browser key.
 
@@ -401,4 +399,3 @@ BEGIN
     EXECUTE 'GRANT EXECUTE ON FUNCTION public.' || f || ' TO service_role';
   END LOOP;
 END $$;
-COMMIT;
