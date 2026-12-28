@@ -195,6 +195,23 @@ test('an older app gets the same tools through the older protocol', { skip: !liv
   await no('get_product', { product: 'nothing at all' }, /No live product/);
 });
 
+test('an app that asks to listen for changes gets an empty yes at once', { skip: !live }, async t => {
+  const { app } = await open(t), version = '2026-07-28', field = name => 'io.modelcontextprotocol/' + name;
+  for (const path of ['/mcp', '/mcp/docs']) {
+    const answer = await fetch(app.url + path, {
+      method: 'POST', signal: AbortSignal.timeout(5000), headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', 'mcp-protocol-version': version, 'mcp-method': 'subscriptions/listen' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 7, method: 'subscriptions/listen', params: { notifications: { toolsListChanged: true, resourceSubscriptions: ['digivated://pricing'] }, _meta: { [field('protocolVersion')]: version, [field('clientCapabilities')]: {} } } }),
+    });
+    assert.equal(answer.status, 200);
+    assert.match(answer.headers.get('content-type'), /^text\/event-stream/);
+    const [ack, end, ...more] = (await answer.text()).split('\n\n').filter(Boolean).map(frame => JSON.parse(/^data: (.+)$/m.exec(frame)[1]));
+    assert.equal(ack.method, 'notifications/subscriptions/acknowledged');
+    assert.deepEqual(ack.params.notifications, {});
+    assert.equal(ack.params._meta[field('subscriptionId')], 7);
+    assert.deepEqual([end.id, end.result.resultType, more.length], [7, 'complete', 0]);
+  }
+});
+
 test('resources, prompts and the cards can all be read', { skip: !live }, async t => {
   const { connect } = await open(t), { client } = await connect(null);
   const { resources } = await client.listResources();

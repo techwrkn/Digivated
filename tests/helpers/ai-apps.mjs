@@ -36,6 +36,8 @@ export async function aiApps({ redisDb = 9, deps = {}, handlers = {} } = {}) {
   for (const [path, make] of Object.entries(handlers)) routes.push([new RegExp(path), make(all)]);
   const server = createServer((req, res) => {
     const found = routes.find(([path]) => path.test(new URL(req.url, SITE).pathname));
+    // Vercel does the same, because the code lives in api/[route].js.
+    req.url += (req.url.includes('?') ? '&' : '?') + 'route=ai';
     if (found) return found[1](req, res);
     res.statusCode = 404; res.end('{}');
   });

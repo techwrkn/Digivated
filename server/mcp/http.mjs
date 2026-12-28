@@ -6,7 +6,7 @@ import { asApiError, makeContext, SITE } from './data.mjs';
 import { askToSignIn, checkToken, LOGIN, RESOURCES } from './oauth.mjs';
 import { makeDocsServer, makeServer } from './server.mjs';
 import { toolByName } from './tools.mjs';
-import { bearer, bodyOf, caller, limiter, openToAll, send, showRoom } from './wire.mjs';
+import { addressOf, bearer, bodyOf, caller, limiter, openToAll, send, showRoom } from './wire.mjs';
 
 const GUIDE = SITE + '/developers/mcp';
 // Many people can share the address of one AI provider, so visitors without a sign-in get more room than one person needs.
@@ -34,7 +34,7 @@ function webRequest(req, body) {
   headers.set('accept', 'application/json, text/event-stream');
   headers.set('content-type', 'application/json');
   headers.delete('content-length');
-  return new Request(new URL(req.url, SITE), { method: 'POST', headers, body: JSON.stringify(body) });
+  return new Request(addressOf(req), { method: 'POST', headers, body: JSON.stringify(body) });
 }
 async function answer(server, req, body, authInfo) {
   const request = webRequest(req, body), options = { parsedBody: body, ...(authInfo ? { authInfo } : {}) };
@@ -46,13 +46,14 @@ async function answer(server, req, body, authInfo) {
     await made.connect(transport);
     try { return await transport.handleRequest(request, options); } finally { await made.close(); }
   }
-  return createMcpHandler(server, { maxSubscriptions: 0, onerror }).fetch(request, options);
+  // The server announces no changes, so an app that asks to listen gets an empty yes and a clean end, and nothing stays open.
+  return createMcpHandler(server, { onerror }).fetch(request, options);
 }
 
 export function makeMcpHandler(deps = {}) {
   return async (req, res) => {
     if (openToAll(req, res, 'GET, POST, DELETE')) return;
-    const url = new URL(req.url, SITE), docs = /\/docs\/?$/.test(url.pathname), login = !docs && url.searchParams.has('login');
+    const url = addressOf(req), docs = /\/docs\/?$/.test(url.pathname), login = !docs && url.searchParams.has('login');
     if (req.method !== 'POST') {
       res.setHeader('Vary', 'Accept');
       if (['GET', 'HEAD'].includes(req.method) && /text\/html/i.test(req.headers.accept || '')) return send(req, res, 307, '', { headers: { Location: '/developers/mcp' } });

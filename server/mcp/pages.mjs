@@ -7,9 +7,9 @@ import { faq } from '../../src/data/public-answers.mjs';
 import { livePage, MARKDOWN_NOTE, markdownPath, pageOfMarkdown } from '../../src/lib/markdown-pages.mjs';
 import { NEWS_CATEGORIES } from '../../src/lib/news-story.mjs';
 import { categoryKey, floorCategories } from '../floor-categories.mjs';
-import { ApiError, asApiError, browseNews, browseThreads, dailyResults, floor, leaderboard, link, listMakers, makeContext, makerDetails, newsDetails, productDetails, SITE, threadDetails } from './data.mjs';
+import { ApiError, asApiError, browseNews, browseThreads, dailyResults, floor, leaderboard, link, listMakers, makeContext, makerDetails, newsDetails, productDetails, threadDetails } from './data.mjs';
 import { boards, count, linked, lines, makerText, newsText, productText, sentence, threadText } from './text.mjs';
-import { caller, limiter, openToAll, send, showRoom } from './wire.mjs';
+import { addressOf, caller, limiter, openToAll, send, showRoom } from './wire.mjs';
 
 const SHARED = 'public, max-age=0, s-maxage=60, stale-while-revalidate=300';
 // More than anyone needs in one read. The rest is one API call away.
@@ -113,7 +113,7 @@ const readers = limiter(120);
 export function makePagesHandler(deps = {}) {
   return async (req, res) => {
     if (openToAll(req, res, 'GET, HEAD')) return;
-    const path = new URL(req.url, SITE).pathname.replace(/(.)\/$/, '$1');
+    const path = addressOf(req).pathname.replace(/(.)\/$/, '$1');
     // The same address can hold a page for people, so a shared copy of this answer must not reach them.
     if (!/\.(?:md|txt)$/.test(path)) res.setHeader('Vary', 'Accept');
     const answer = (status, text, cache = 'no-store') => send(req, res, status, text, { type: `text/${path.endsWith('.txt') ? 'plain' : 'markdown'}; charset=utf-8`, cache });

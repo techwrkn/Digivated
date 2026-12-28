@@ -5,7 +5,7 @@ import { productNode } from '../product-schema.mjs';
 import { asApiError, floor, link, makeContext, searchAll, SITE } from './data.mjs';
 import { help } from './help.mjs';
 import { sentence } from './text.mjs';
-import { bodyOf, caller, limiter, openToAll, send, showRoom } from './wire.mjs';
+import { addressOf, bodyOf, caller, limiter, openToAll, send, showRoom } from './wire.mjs';
 
 export const ASK_VERSION = '0.55';
 const SHARED = 'public, max-age=0, s-maxage=20, stale-while-revalidate=60';
@@ -29,7 +29,7 @@ async function read(req) {
     try { body = await bodyOf(req, 50_000); } catch (error) { throw wrong(error.message); }
     if (!body || typeof body !== 'object' || Array.isArray(body)) throw wrong('Send one JSON object.');
   } else {
-    const has = new URL(req.url, SITE).searchParams, first = (...names) => names.map(name => has.get(name)).find(Boolean);
+    const has = addressOf(req).searchParams, first = (...names) => names.map(name => has.get(name)).find(Boolean);
     body = {
       query: { text: first('query', 'q', 'text'), site: first('site'), itemType: first('itemType', 'item_type') }, context: { prev: has.getAll('prev') },
       prefer: { streaming: flag(has.get('streaming')), response_format: first('response_format'), mode: first('mode', 'generate_mode') },

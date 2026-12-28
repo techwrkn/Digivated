@@ -1,5 +1,5 @@
 // Plain HTTP for the addresses AI apps and programs use: reading a request, answering it, and keeping room for everyone.
-import { ApiError } from './data.mjs';
+import { ApiError, SITE } from './data.mjs';
 
 // No cookies are read on these addresses, so any website may call them from a browser.
 const ALLOW = 'Authorization, Content-Type, Accept, Idempotency-Key, Last-Event-ID, MCP-Protocol-Version, Mcp-Session-Id, Mcp-Method, Mcp-Name';
@@ -24,6 +24,13 @@ export function send(req, res, status, value, { type = 'application/json; charse
   res.setHeader('Cache-Control', cache);
   for (const [name, set] of Object.entries(headers)) res.setHeader(name, set);
   res.end(req.method === 'HEAD' ? '' : typeof value === 'string' ? value : JSON.stringify(value));
+}
+
+/** The address someone asked for. All of this runs in api/[route].js, and Vercel adds a field called route to every address such a file answers. */
+export function addressOf(req) {
+  const url = new URL(req.url, SITE);
+  url.searchParams.delete('route');
+  return url;
 }
 
 /** The body as a value: JSON, or the fields of a form. Vercel may have read it already. */

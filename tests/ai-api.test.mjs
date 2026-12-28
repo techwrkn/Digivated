@@ -53,6 +53,7 @@ test('the public API answers without a key, in plain JSON', { skip: !live }, asy
   assert.match(list.headers.get('ratelimit'), /^"default";r=\d+;t=\d+$/);
   // The next page is one step away, as a value and as a link.
   const next = /<https:\/\/digivated\.com\/api\/v1(\/products\?[^>]+)>; rel="next"/.exec(list.headers.get('link'))[1], more = await ask('GET', next);
+  assert.doesNotMatch(next, /route=/);
   assert.ok(!more.body.products.some(item => ['tidepool', 'orbit'].includes(item.slug)));
   assert.equal(more.body.next_cursor, null);
   assert.equal(more.headers.get('link'), null);

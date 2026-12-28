@@ -5,7 +5,7 @@ import { ApiError, asApiError, makeContext, SITE } from './data.mjs';
 import { API_VERSION, LIMITS } from './limits.mjs';
 import { askToSignIn, checkToken, RESOURCES } from './oauth.mjs';
 import { runTool, TOOLS } from './tools.mjs';
-import { bearer, bodyOf, caller, limiter, openToAll, send, showRoom } from './wire.mjs';
+import { addressOf, bearer, bodyOf, caller, limiter, openToAll, send, showRoom } from './wire.mjs';
 
 const BASE = '/api/v1', DOCS = SITE + '/developers/api';
 const visitors = limiter(LIMITS.visitor), makers = limiter(LIMITS.maker);
@@ -62,7 +62,7 @@ async function once(redis, user, key, print, run) {
 
 export function makeRestHandler(deps = {}) {
   return async (req, res) => {
-    const url = new URL(req.url, SITE), path = url.pathname.replace(/\/$/, '').slice(BASE.length), method = req.method === 'HEAD' ? 'GET' : req.method;
+    const url = addressOf(req), path = url.pathname.replace(/\/$/, '').slice(BASE.length), method = req.method === 'HEAD' ? 'GET' : req.method;
     const here = routes.map(route => ({ route, found: route.test.exec(path) })).filter(row => row.found), match = here.find(row => row.route.method === method);
     const methods = path ? here.map(row => row.route.method) : ['GET'];
     if (openToAll(req, res, (methods.length ? methods : ['GET']).join(', '))) return;

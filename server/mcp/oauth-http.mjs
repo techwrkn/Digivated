@@ -1,16 +1,16 @@
 // The web addresses of the sign-in for AI apps, and what the maker's own pages use to say yes, make a key or disconnect.
 import { SCOPES } from '../../src/data/ai-apps.mjs';
 import { account, endpoint, inputBody, V2Error } from '../v2-store.mjs';
-import { ApiError, asApiError, makeContext, SITE } from './data.mjs';
+import { ApiError, asApiError, makeContext } from './data.mjs';
 import { ALL_SCOPES, answerAsk, connections, createKey, endConnection, exchange, placeOf, readAsk, registerClient, resourceMetadata, RESOURCES, revokeGrant, serverMetadata, SignInError, startSignIn } from './oauth.mjs';
-import { bodyOf, caller, limiter, openToAll, send, showRoom } from './wire.mjs';
+import { addressOf, bodyOf, caller, limiter, openToAll, send, showRoom } from './wire.mjs';
 
 const HOUR = 'public, max-age=3600';
 /** What an app reads first: where to sign in and what it may ask for. */
 export function makeDiscoveryHandler() {
   return (req, res) => {
     if (openToAll(req, res, 'GET')) return;
-    const url = new URL(req.url, SITE), path = url.pathname.replace(/\/$/, '');
+    const url = addressOf(req), path = url.pathname.replace(/\/$/, '');
     if (!['GET', 'HEAD'].includes(req.method)) return send(req, res, 405, { error: 'method_not_allowed' }, { headers: { Allow: 'GET, HEAD, OPTIONS' } });
     if (/\/oauth-authorization-server(?:\/mcp|\/api\/v1)?$/.test(path)) return send(req, res, 200, serverMetadata, { cache: HOUR });
     const resource = /\/oauth-protected-resource(\/mcp|\/api\/v1)?$/.exec(path);
@@ -23,7 +23,7 @@ const askers = limiter(60), tokens = limiter(600);
 export function makeOauthHandler(deps = {}) {
   const redis = () => makeContext(deps).redis(), now = () => (deps.now || Date.now)();
   return async (req, res) => {
-    const url = new URL(req.url, SITE), step = url.pathname.replace(/\/$/, '').split('/').pop();
+    const url = addressOf(req), step = url.pathname.replace(/\/$/, '').split('/').pop();
     if (step === 'authorize') {
       res.setHeader('Referrer-Policy', 'no-referrer');
       const show = query => send(req, res, 303, '', { headers: { Location: '/oauth/consent?' + query } });
