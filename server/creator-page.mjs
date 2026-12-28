@@ -15,8 +15,9 @@ const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&':'&amp;', '
 function creatorDescription(name, bio) {
   const text = clipPhrase(bio, 150) || `${name} builds and shares projects on Digivated.`;
   const ending = /[.!?]$/.test(text) ? text : `${text}.`;
-  const more = ` See ${name}'s projects and posts on Digivated.`;
-  return ending.length < 110 && ending.length + more.length <= 160 ? ending + more : ending;
+  const more = [` See ${name}'s products, links and posts, and leave feedback for the maker on Digivated.`, ` See ${name}'s products, links and posts, and leave feedback.`, ` See ${name}'s projects and posts.`]
+    .find(line => ending.length + line.length <= 160);
+  return ending.length < 110 && more ? ending + more : ending;
 }
 
 // Render the existing built page so CSS, script hooks, and interactions stay identical.

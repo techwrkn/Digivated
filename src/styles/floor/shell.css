@@ -150,7 +150,8 @@ html:not([data-theme=dark]) :is(.wall-body,.wall-editorial) {
   .wall-top { background: var(--wall-canvas) }
   .wall-main-nav { display: grid; gap: 22px; margin-bottom: 20px }
   .menu-group { display: grid; gap: 3px }
-  .menu-group > span { padding: 0 12px 5px; font-size: 12px; font-weight: 550; color: var(--wall-muted) }
+  /* A set line height, so the rail sits in the same place whichever layout the page uses. */
+  .menu-group > span { padding: 0 12px 5px; font-size: 12px; line-height: 16px; font-weight: 550; color: var(--wall-muted) }
   .menu-group a { height: 42px; color: var(--wall-ink-2); border-radius: var(--r-control); padding-inline: 14px; font-weight: 540 }
   .menu-group a .duo { color: var(--wall-muted) }
   .menu-group a:is(:hover,:focus-visible,[aria-current]) .duo { color: var(--wall-accent) }

@@ -15,7 +15,9 @@ const isoDate = value => {
 export function renderNewsStoryPage(template, { id = '', story = null, related = [], status = 200 }) {
   const available = status === 200 && story;
   const canonical = available ? `${origin}${newsStoryPath(story)}` : `${origin}/news/${id}`;
-  const title = available ? `${story.headline} | Digivated News` : 'News | Digivated';
+  // Search results cut titles near 70 characters, so a long headline keeps the room for itself.
+  const branded = available ? `${story.headline} | Digivated News` : 'News | Digivated';
+  const title = branded.length <= 70 ? branded : truncateOnWord(story.headline, 70);
   const description = available
     ? (truncateOnWord(story.summary, 160) || `${NEWS_CATEGORIES[story.category] || 'News'} from ${story.sourceName || 'the source'}, on Digivated News.`)
     : 'Source-linked news on AI and technology, markets, and security.';

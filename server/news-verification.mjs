@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import {NEWS_SOURCES,canonicalNewsUrl,plainText} from './news-sources.mjs';
-import {isCorporateFluff,isSmallIssuerWire} from '../src/lib/news-editorial.mjs';
+import {SECURITY_FIX,isCorporateFluff,isSmallIssuerWire} from '../src/lib/news-editorial.mjs';
 export const POLICY_VERSION='news-verified-updates-v7';
 export const BREAKING_MAX_AGE=6*3600000;
 export const NEWS_MAX_AGE=7*24*3600000;
@@ -46,7 +46,7 @@ function usefulUpdate(candidate){
   if(change&&useful&&!/\b(?:how to|tutorial|case study|webinar|summit|conference|customer story)\b/i.test(h))return {importance:63,reason:'verified_builder_product_update',breaking:false,category:'indie-building'};
   return null;
  }
- if(/\b(?:vulnerabilit(?:y|ies)|CVE-\d{4}|security flaw|security bug|security patch|security update|data breach|ransomware|cyberattack)\b/i.test(h)&&/\b(?:fix(?:es|ed)?|patch(?:es|ed)?|warns?|confirms?|discloses?|releases?|affect(?:s|ed)?|expos(?:es|ed)|breach)\b/i.test(h))return {importance:73,reason:'verified_security_update',breaking:false,category:'security'};
+ if(/\b(?:vulnerabilit(?:y|ies)|CVE-\d{4}|security flaw|security bug|security patch|security update|data breach|ransomware|cyberattack)\b/i.test(h)&&/\b(?:fix(?:es|ed)?|patch(?:es|ed)?|warns?|confirms?|discloses?|releases?|affect(?:s|ed)?|expos(?:es|ed)|breach)\b/i.test(h))return {importance:73,reason:SECURITY_FIX.test(h)?'verified_security_update':'reported_security_incident',breaking:false,category:'security'};
  if(/\b(?:how to|tips|protect|prevent|secure|avoid|defend)\b/i.test(h)&&/\b(?:phishing|ransomware|passwords?|passkeys|authentication|malware|security|cyber|scams?|accounts?)\b/i.test(text)){
   if(/disable.{0,30}(?:security|antivirus|defender)|turn off.{0,30}(?:security|antivirus)/i.test(text))return null;
   return {importance:55,reason:'source_checked_security_guidance',breaking:false,category:'security'};

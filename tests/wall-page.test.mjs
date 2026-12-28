@@ -67,7 +67,7 @@ test('a daily snapshot lists its ranked products as HTML and an ItemList', () =>
   assert.doesNotMatch(html, /Bad Slug/);
   assert.match(html, /<link rel="canonical" href="https:\/\/digivated\.com\/daily\/2026-12-01">/);
   assert.match(html, /"@type":"ItemList"/);
-  assert.match(html, /<h1>2026-12-01<span>/);
+  assert.match(html, /<h1>December 1, 2026<span>/);
 });
 
 test('the router serves wall pages from their public paths', async () => {
@@ -120,7 +120,7 @@ test('category pages are real, thin ones noindex, unknown ones 404', async () =>
 test('empty daily boards are noindex and archive pages explain themselves', () => {
   const empty = renderArchivePage(archive, '2026-12-02', { rankings: [] });
   assert.match(empty, /noindex/);
-  assert.match(empty, /No products earned points on 2026-12-02 UTC/);
+  assert.match(empty, /No products earned points on December 2, 2026 UTC/);
   assert.match(empty, /complete frozen result for the date, not a missing page/);
   assert.match(empty, /href="\/directory"/);
   const emptyLocs = buildSitemapEntries({ wallDays: [{ snapshot_date: '2026-12-02', rankings: [] }] }).map(e => e.loc);

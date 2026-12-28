@@ -86,9 +86,11 @@ else (async()=>{
  };
  const linkWords={website:'Website',social:'Social',github:'GitHub',linkedin:'LinkedIn',email:'Email'};
  // Everything the owner can change is painted here, so saving from Edit profile updates the page in place.
+ let painted=false;const same=(a,b)=>!!a&&!!b&&a.trim().replace(/\.$/,'').toLowerCase()===b.trim().replace(/\.$/,'').toLowerCase();
  const paintProfile=p=>{
-  document.title=p.name+' | Digivated';const summary=(p.bio||`Projects and posts by ${p.name} on Digivated.`).replace(/\s+/g,' ').slice(0,180);for(const selector of ['meta[name="description"]','meta[property="og:description"]','meta[name="twitter:description"]']){const node=document.querySelector(selector);if(node)node.setAttribute('content',summary);}for(const selector of ['meta[property="og:title"]','meta[name="twitter:title"]']){const node=document.querySelector(selector);if(node)node.setAttribute('content',p.name+' | Digivated');}
-  document.getElementById('creator-title').textContent=p.name;const avatar=document.getElementById('creator-avatar');avatar.textContent=p.name.slice(0,1).toUpperCase();if(p.logoUrl){const image=document.createElement('img');image.src=p.logoUrl;image.alt='';showAvatar(avatar,image);}document.getElementById('creator-bio').textContent=p.bio||'Building and sharing on Digivated.';
+  // The server already wrote this maker's title and description. Only an edit replaces them.
+  if(painted||!document.title.startsWith(p.name+':')){document.title=p.name+' | Digivated';const summary=(p.bio||`Projects and posts by ${p.name} on Digivated.`).replace(/\s+/g,' ').slice(0,180);for(const selector of ['meta[name="description"]','meta[property="og:description"]','meta[name="twitter:description"]']){const node=document.querySelector(selector);if(node)node.setAttribute('content',summary);}for(const selector of ['meta[property="og:title"]','meta[name="twitter:title"]']){const node=document.querySelector(selector);if(node)node.setAttribute('content',p.name+' | Digivated');}}
+  document.getElementById('creator-title').textContent=p.name;const avatar=document.getElementById('creator-avatar');avatar.textContent=p.name.slice(0,1).toUpperCase();if(p.logoUrl){const image=document.createElement('img');image.src=p.logoUrl;image.alt='';showAvatar(avatar,image);}const bio=document.getElementById('creator-bio');if(p.bio||painted||!bio.textContent)bio.textContent=p.bio||'Building and sharing on Digivated.';bio.hidden=same(p.bio,p.headline);painted=true;
   text('creator-handle',p.handle?'@'+p.handle:'');
   text('creator-headline',p.headline);
   text('creator-location',p.location);

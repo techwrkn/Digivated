@@ -2,7 +2,7 @@ import {NEWS,CATEGORIES,newsStatus} from './news-store.mjs';
 import {redisClient} from './submissions.mjs';
 import {safeSourceUrl,validNewsId} from '../src/lib/news-story.mjs';
 import {stocksInTheNews,storyMentions,validStockSymbol} from '../src/lib/news-companies.mjs';
-import {clusterNewsItems,diversifyBySource,extendedNewsText,headlineLocked,nextNewsCheck,pickFeatured,presentHeadline,presentSummary,suppressFromFeed} from '../src/lib/news-editorial.mjs';
+import {shownWhy,clusterNewsItems,diversifyBySource,extendedNewsText,headlineLocked,nextNewsCheck,pickFeatured,presentHeadline,presentSummary,suppressFromFeed} from '../src/lib/news-editorial.mjs';
 const parse=value=>{try{return value?JSON.parse(value):null;}catch{return null;}};
 // One published story plus a few others to read next (same topic first).
 export async function loadNewsStory(redis,id,now=Date.now()){
@@ -23,7 +23,7 @@ export async function loadNewsStory(redis,id,now=Date.now()){
 export function publicNewsItem(record,now=Date.now()){
  const locked=headlineLocked(record);
  const also=(Array.isArray(record.alsoCoveredBy)?record.alsoCoveredBy:[]).flatMap(item=>{const sourceUrl=safeSourceUrl(item?.sourceUrl);return sourceUrl&&sourceUrl!==record.sourceUrl?[{sourceName:String(item.sourceName||'').slice(0,80),sourceUrl,...(validNewsId(item.id)?{id:item.id}:{})}]:[];}).slice(0,4);
- return {id:record.id,sourceType:record.sourceType||'reporting',tickers:Array.isArray(record.tickers)?record.tickers:[],headline:locked?record.headline:presentHeadline(record),summary:locked?record.summary:presentSummary(record),category:record.category,classification:record.classification==='breaking'&&now-Date.parse(record.sourcePublishedAt)<=6*3600000?'breaking':'update',sourceName:record.sourceName,sourceUrl:record.sourceUrl,sourcePublishedAt:record.sourcePublishedAt,publishedAt:record.publishedAt,verifiedAt:record.verifiedAt,summaryMethod:record.summaryMethod,...(record.ownerEdited===true?{ownerEdited:true}:{}),correctedAt:record.updatedAt!==record.publishedAt?record.updatedAt:null,...(!locked&&record.whyItMatters?{whyItMatters:record.whyItMatters}:{}),...(also.length?{alsoCoveredBy:also}:{})};
+ return {id:record.id,sourceType:record.sourceType||'reporting',tickers:Array.isArray(record.tickers)?record.tickers:[],headline:locked?record.headline:presentHeadline(record),summary:locked?record.summary:presentSummary(record),category:record.category,classification:record.classification==='breaking'&&now-Date.parse(record.sourcePublishedAt)<=6*3600000?'breaking':'update',sourceName:record.sourceName,sourceUrl:record.sourceUrl,sourcePublishedAt:record.sourcePublishedAt,publishedAt:record.publishedAt,verifiedAt:record.verifiedAt,summaryMethod:record.summaryMethod,...(record.ownerEdited===true?{ownerEdited:true}:{}),correctedAt:record.updatedAt!==record.publishedAt?record.updatedAt:null,...(!locked&&shownWhy(record)?{whyItMatters:shownWhy(record)}:{}),...(also.length?{alsoCoveredBy:also}:{})};
 }
 function withoutRank(item){if(!item)return null;const {importance,...rest}=item;return rest;}
 export function assembleNews(records,{now=Date.now(),category='all',q='',stock='',cursor=0,limit=20}={}){

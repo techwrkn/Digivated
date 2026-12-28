@@ -54,7 +54,7 @@ test('the current brand mark loads on public pages',async({page})=>{
   const size = await logo.boundingBox();
   expect(size!.width / size!.height).toBeGreaterThan(4) // the wordmark is wide, never squashed;
   await expect(logo.locator(':scope > path').first()).toHaveAttribute('fill','currentColor');
-  await expect(page.locator('link[rel="icon"][type="image/png"]')).toHaveAttribute('href','/digivated-daylight-mark.png?v=3');
-  await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute('href','/digivated-tab.svg?v=3');
+  await expect(page.locator('link[rel="icon"][type="image/png"][sizes="96x96"]')).toHaveAttribute('href',/^\/digivated-daylight-mark\.png\?v=\d+$/);
+  await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute('href',/^\/digivated-tab\.svg\?v=\d+$/);
  }
 });

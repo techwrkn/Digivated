@@ -139,10 +139,11 @@ for (const width of [390, 1280]) test(`makers are never blank rows, and can be f
   await expect(cards.first()).not.toContainText('Maker of Third');
   await expect(cards.first().getByRole('link').first()).toHaveAttribute('href', '/creator/rajkumar');
   await expect(cards.nth(2)).toContainText('by handlemaker');
-  await page.getByLabel('I want to').selectOption('collaborators');
+  await page.locator('[data-hub-filter]').click();
+  await page.locator('#hub-options').getByRole('button', { name: 'Build with someone' }).click();
   await expect(cards).toHaveCount(1);
   await expect(page).toHaveURL(/for=collaborators/);
-  await page.getByLabel('I want to').selectOption('all');
+  await page.getByRole('button', { name: /^Clear filter/ }).click();
   await page.getByRole('searchbox', { name: 'Search Community' }).fill('quiet');
   await expect(cards).toHaveCount(1);
   await expect(cards.first()).toContainText('quietone');

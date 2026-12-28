@@ -6,7 +6,7 @@ import test from 'node:test';
 // underlinked guides. Each source page carries at most one new body link and
 // anchors stay varied and natural. Keep this matrix when editing these pages.
 const matrix = {
-  '/discover': ['tools', 'community/index', 'directory', 'brand'],
+  '/directory': ['tools', 'community/index', 'creator', 'brand'],
   '/where-to-launch-a-saas': ['how-to-get-first-users', 'launch-readiness-checklist', 'faq', 'indie-launch-data'],
   '/where-to-launch-a-side-project': ['get-feedback-before-product-hunt', 'how-to-launch', 'about', 'badges'],
   '/how-to-launch-an-ai-tool': ['tool-directory', 'where-to-launch-an-indie-product', 'pricing', 'submit'],

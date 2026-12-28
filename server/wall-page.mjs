@@ -105,10 +105,10 @@ export function renderProductPage(html, product, related = {}) {
   const maker = (related.maker || []).map(productLink).filter(Boolean);
   const day = String(product.launched_at || '').slice(0, 10);
   const lines = [
-    similar.length ? `<p>More ${escapeHtml(categoryLabels[category].toLowerCase())} ${similar.join(' ')}</p>` : '',
+    similar.length ? `<p>More ${escapeHtml(categoryWords(categoryLabels[category]))} ${similar.join(' ')}</p>` : '',
     related.makerProfile?.path && related.makerProfile?.name ? `<p>Made by <a href="${escapeHtml(related.makerProfile.path)}">${escapeHtml(related.makerProfile.name)}</a></p>` : '',
     maker.length ? `<p>More from this maker ${maker.join(' ')}</p>` : '',
-    `<p>Browse <a href="${floorCategoryPath(category)}">${escapeHtml(categoryLabels[category])}</a>${validDate(day) && related.archiveDate === day ? ` or see <a href="/daily/${day}">the board on ${day}</a>` : ' or explore the <a href="/daily">Daily Archive</a>'}</p>`,
+    `<p>Browse <a href="${floorCategoryPath(category)}">${escapeHtml(categoryLabels[category])}</a>${validDate(day) && related.archiveDate === day ? ` or see <a href="/daily/${day}">the board on ${longDate(day)}</a>` : ' or explore the <a href="/daily">Daily Archive</a>'}</p>`,
   ].filter(Boolean).join('');
   const links = `<h2>More on The Floor</h2>${lines}`;
   html = html.replace(/<nav\b[^>]*data-internal-links[^>]*><\/nav>/, () => `<nav class="internal-links" data-internal-links aria-label="More on The Floor">${links}</nav>`);
@@ -118,30 +118,36 @@ export function renderProductPage(html, product, related = {}) {
     .replace(/(<p\b[^>]*data-description[^>]*>)(<\/p>)/, (_, open, close) => open + escapeHtml(product.description || '') + close);
 }
 
+/** 2026-12-26 as people write it. */
+const longDate = date => new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+/** A category inside a sentence: "AI tools" keeps its capitals. */
+const categoryWords = label => label.toLowerCase().replace(/^ai\b/, 'AI');
+
 export function renderArchivePage(html, date, snapshot) {
   const canonical = `${origin}/daily/${date}`;
   if (!snapshot) return setHead(html, { title: `No snapshot for ${date} | Digivated`, description: 'Daily Today LIVE leaderboards from The Floor.', canonical, indexable: false })
     .replace(/(<p\b[^>]*data-archive-status[^>]*>)[^<]*(<\/p>)/, (_, open, close) => `${open}No snapshot was recorded for ${escapeHtml(date)}.${close}`);
   const ranked = Array.isArray(snapshot.rankings) ? snapshot.rankings.filter(item => item && validSlug(item.slug)) : [];
   const top = ranked.slice(0, 3).map((item, index) => `#${index + 1} ${item.name}`).join(', ');
-  const title = `Top indie products on ${date}`;
+  const said = longDate(date);
+  const title = `Top indie products on ${said}`;
   const description = trimText(ranked.length
-    ? `The Floor’s Today LIVE leaderboard for ${date} UTC, frozen at midnight: ${top}.`
-    : `The Floor’s Today LIVE leaderboard for ${date} UTC. No products earned points that day.`, 160);
-  const schema = siteSchema({ path: `/daily/${date}`, title, description, canonicalUrl: canonical, pageType: 'CollectionPage', breadcrumb: date, showBreadcrumb: true, socialProfiles });
+    ? `The Floor’s Today LIVE leaderboard for ${said} UTC, frozen at midnight: ${top}.`
+    : `The Floor’s Today LIVE leaderboard for ${said} UTC. No products earned points that day.`, 160);
+  const schema = siteSchema({ path: `/daily/${date}`, title, description, canonicalUrl: canonical, pageType: 'CollectionPage', breadcrumb: said, showBreadcrumb: true, socialProfiles });
   if (ranked.length) schema['@graph'].push({
     '@type': 'ItemList', '@id': `${canonical}#list`, name: title, numberOfItems: ranked.length,
     itemListElement: ranked.slice(0, 50).map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: item.name, url: `${origin}/p/${item.slug}` })),
   });
   const answer = ranked.length
-    ? `<p class="wall-note">On ${escapeHtml(date)} UTC, ${ranked.length} product${ranked.length === 1 ? '' : 's'} earned points on The Floor. The board below is the frozen Today LIVE ranking for that day, ordered by points gained that day. Ties went to the earlier listing. Read <a href="/how-the-floor-works">how The Floor works</a>, browse the <a href="/directory">product directory</a>, or see <a href="/daily">every archived day</a>.</p>`
-    : `<p class="wall-note">No products earned points on ${escapeHtml(date)} UTC, so this finished day has no ranked products to list. That is the complete frozen result for the date, not a missing page. Points on The Floor come from upvotes, referred visitors, verified reviews, discovery activity, an optional verified badge, or points bought in the open. A day with no point activity therefore closes with an empty board.</p><p class="wall-note">Use the <a href="/daily">Daily Archive</a> to compare nearby finished days, browse the <a href="/directory">product directory</a> for live listings, read <a href="/how-the-floor-works">how The Floor works</a>, or see <a href="/">today’s leaderboard</a> while it is still open.</p>`;
+    ? `<p class="wall-note">On ${said} UTC, ${ranked.length} product${ranked.length === 1 ? '' : 's'} earned points on The Floor. The board below is the frozen Today LIVE ranking for that day, ordered by points gained that day. Ties went to the earlier listing. Read <a href="/how-the-floor-works">how The Floor works</a>, browse the <a href="/directory">product directory</a>, or see <a href="/daily">every archived day</a>.</p>`
+    : `<p class="wall-note">No products earned points on ${said} UTC, so this finished day has no ranked products to list. That is the complete frozen result for the date, not a missing page. Points on The Floor come from upvotes, referred visitors, verified reviews, discovery activity, an optional verified badge, or points bought in the open. A day with no point activity therefore closes with an empty board.</p><p class="wall-note">Use the <a href="/daily">Daily Archive</a> to compare nearby finished days, browse the <a href="/directory">product directory</a> for live listings, read <a href="/how-the-floor-works">how The Floor works</a>, or see <a href="/">today’s leaderboard</a> while it is still open.</p>`;
   const list = answer + (ranked.length
-    ? `<ol class="race-lanes">${ranked.map((item, index) => `<li class="wall-archive-row"><span class="race-place">${index + 1}</span><a href="/p/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a><strong>${Number(item.points) || 0} pts</strong></li>`).join('')}</ol>`
+    ? `<ol class="race-lanes">${ranked.map((item, index) => `<li class="wall-archive-row"><span class="race-place">${index + 1}</span><a href="/p/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a><strong>${Number(item.points) || 0} ${Number(item.points) === 1 ? 'pt' : 'pts'}</strong></li>`).join('')}</ol>`
     : '');
   return setHead(html, { title: `${title} | Digivated`, description, canonical, schema, indexable: ranked.length > 0 })
-    .replace(/(<h1\b[^>]*>)Daily Archive(?=<)/, (_, open) => open + escapeHtml(date))
-    .replace(/(<p\b[^>]*data-archive-status[^>]*>)[^<]*(<\/p>)/, (_, open, close) => `${open}${ranked.length ? `${ranked.length} product${ranked.length === 1 ? '' : 's'} earned points on ${escapeHtml(date)}.` : `No products earned points on ${escapeHtml(date)}.`}${close}`)
+    .replace(/(<h1\b[^>]*>)Daily Archive(?=<)/, (_, open) => open + said)
+    .replace(/(<p\b[^>]*data-archive-status[^>]*>)[^<]*(<\/p>)/, (_, open, close) => `${open}${ranked.length ? `${ranked.length} product${ranked.length === 1 ? '' : 's'} earned points on ${said}.` : `No products earned points on ${said}.`}${close}`)
     .replace(/(<div\b[^>]*data-archive-results[^>]*>)(<\/div>)/, (_, open, close) => open + list + close);
 }
 
@@ -152,8 +158,8 @@ export function renderCategoryPage(html, key, listings = []) {
   const items = listings.filter(item => item && validSlug(item.slug) && item.name);
   const title = `${category.label} launched by indie makers`;
   const description = trimText(items.length
-    ? `Browse ${items.length} ${category.label.toLowerCase()} on Digivated, ranked by points on The Floor. ${items.slice(0, 3).map(item => item.name).join(', ')} are listed now.`
-    : `No ${category.label.toLowerCase()} are live on Digivated yet. Browse the full product directory.`, 160);
+    ? `Browse ${items.length} ${categoryWords(category.label)} on Digivated, ranked by points on The Floor. ${items.slice(0, 3).map(item => item.name).join(', ')} are listed now.`
+    : `No ${categoryWords(category.label)} are live on Digivated yet. Browse the full product directory.`, 160);
   const schema = siteSchema({ path: `/categories/${key}`, title, description, canonicalUrl: canonical, pageType: 'CollectionPage', breadcrumb: category.label, showBreadcrumb: true, socialProfiles });
   if (items.length) schema['@graph'].push({
     '@type': 'ItemList', '@id': `${canonical}#list`, name: title, numberOfItems: items.length,

@@ -37,6 +37,15 @@ export function headlineLocked(record) {
   return record?.ownerEdited === true || record?.summaryMethod === 'owner-edited' || record?.summaryMethod === 'editorial-summary';
 }
 
+// Only a headline about a fix may be explained as one. A breach or a warning is not a fix.
+export const SECURITY_FIX = /\b(?:fix(?:es|ed)?|patch(?:es|ed)?|security (?:patch|update))\b/i;
+
+/** The stored line, minus "a fix is out" on older stories saved before breaches were told apart from fixes. */
+export function shownWhy(record) {
+  if (record?.whyItMatters === WHY.verified_security_update && !SECURITY_FIX.test(record.headline || '')) return '';
+  return record?.whyItMatters || '';
+}
+
 // Hook for a future summarizer. Today only a specific verified reason earns a line.
 export function whyItMattersLine(reason) {
   return WHY[reason] || '';
