@@ -7,3 +7,10 @@ Displayed in Digivated's interface colors.
 AI service icons from LobeHub Icons 1.107.0, MIT
 https://github.com/lobehub/lobe-icons
 See /ai/LICENSE.txt
+
+Icons of other AI apps from Simple Icons 16.42.0, CC0 1.0
+https://github.com/simple-icons/simple-icons
+
+VS Code icon from Microsoft Codicons, Creative Commons Attribution 4.0
+https://github.com/microsoft/vscode-codicons
+https://creativecommons.org/licenses/by/4.0/

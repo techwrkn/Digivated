@@ -30,6 +30,8 @@ const names = {
   clicked: 'cursor-click',
   expiring: 'fire',
   settings: 'settings',
+  connect: 'plug-circle',
+  code: 'code-square',
 };
 
 export const duoIcons = Object.fromEntries(Object.entries(names).map(([name, icon]) =>
