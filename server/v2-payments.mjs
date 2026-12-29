@@ -11,7 +11,8 @@ const offers = {
   sponsor_slot: 'Sponsor Slot',
   streak_freeze: '7-day Discovery Streak Freeze',
 };
-const recurring = new Map([['always_on_today', 'month'], ['sponsor_slot', 'week']]);
+/** What renews, and how often. */
+export const recurring = new Map([['always_on_today', 'month'], ['sponsor_slot', 'week']]);
 
 // Fixed GA item identity per offer. The extra-project instant launch is its
 // own item so $5 sales stay distinct from the $1 launch in GA reports.

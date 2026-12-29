@@ -20,7 +20,7 @@
  "fetch": {
   "id": "product:indiepvp",
   "title": "IndiePvP",
-  "text": "# IndiePvP\n\nTry two indie products and vote for the one you would use\n\nRank 2 on Digivated with 23 points, 23 points today and 0 upvotes.\n\n- Website: https://indiepvp.com/\n- Digivated page: https://digivated.com/p/indiepvp\n- Category: Other products\n- Maker: [Sam Okafor](https://digivated.com/creator/sam-okafor)\n- Launched: 2026-12-19\n\n## About\n\nA launch and discovery platform for indie startups. Two products meet h…",
+  "text": "# IndiePvP\n\nTry two indie products and vote for the one you would use\n\nRank 2 on Digivated with 23 points, 23 points today and 0 upvotes.\n\n- Website: https://indiepvp.com/\n- Digivated page: https://digivated.com/p/indiepvp\n- Category: Other products\n- Maker: [Sam Okafor](https://digivated.com/creator/sam-okafor)\n- Launched: 2026-12-20\n\n## About\n\nA launch and discovery platform for indie startups. Two products meet h…",
   "url": "https://digivated.com/p/indiepvp",
   "metadata": {
    "website": "https://indiepvp.com/",
@@ -32,13 +32,13 @@
  "list_products": {
   "products": [
    {
-    "slug": "example-app",
-    "name": "Example App",
-    "tagline": "Plan your week in one minute",
+    "slug": "paperlane",
+    "name": "Paperlane",
+    "tagline": "Turn receipts into tidy books",
     "category": "productivity",
-    "page_url": "https://digivated.com/p/example-app",
+    "page_url": "https://digivated.com/p/paperlane",
     "website_url": "https://example.com",
-    "visit_url": "https://digivated.com/api/ref/example-app",
+    "visit_url": "https://digivated.com/api/ref/paperlane",
     "logo_url": "https://example.com/logo.png",
     "rank": 4,
     "points": 0,
@@ -49,7 +49,7 @@
      "name": "Ada Moreno",
      "page_url": "https://digivated.com/creator/ada-moreno"
     },
-    "launched_at": "2026-12-24T22:57:04.848Z"
+    "launched_at": "2026-12-25T03:35:16.232Z"
    },
    {
     "slug": "indiepvp",
@@ -69,7 +69,7 @@
      "name": "Sam Okafor",
      "page_url": "https://digivated.com/creator/sam-okafor"
     },
-    "launched_at": "2026-12-19T22:57:04.842Z"
+    "launched_at": "2026-12-20T03:35:16.227Z"
    }
   ],
   "total": 4,
@@ -93,7 +93,7 @@
    "name": "Sam Okafor",
    "page_url": "https://digivated.com/creator/sam-okafor"
   },
-  "launched_at": "2026-12-19T22:57:04.842Z",
+  "launched_at": "2026-12-20T03:35:16.227Z",
   "description": "A launch and discovery platform for indie startups. Two products meet head to head, and the votes shape a shared leaderboard.",
   "points_by_source": {
    "launch_and_bought": 20,
@@ -110,7 +110,7 @@
     "rating": 5,
     "text": "I moved our whole team over in an afternoon. The week view is the first one I have liked.",
     "author": null,
-    "date": "2026-12-28"
+    "date": "2026-12-29"
    }
   ]
  },
@@ -137,7 +137,7 @@
      "name": "Sam Okafor",
      "page_url": "https://digivated.com/creator/sam-okafor"
     },
-    "launched_at": "2026-12-16T22:57:04.854Z"
+    "launched_at": "2026-12-17T03:35:16.236Z"
    },
    {
     "position": 2,
@@ -158,12 +158,12 @@
      "name": "Sam Okafor",
      "page_url": "https://digivated.com/creator/sam-okafor"
     },
-    "launched_at": "2026-12-19T22:57:04.842Z"
+    "launched_at": "2026-12-20T03:35:16.227Z"
    }
   ],
   "total": 3,
   "next_cursor": null,
-  "resets_at": "2026-12-29T00:00:00.000Z"
+  "resets_at": "2026-12-30T00:00:00.000Z"
  },
  "plan_climb": {
   "product": {
@@ -184,7 +184,7 @@
     "name": "Sam Okafor",
     "page_url": "https://digivated.com/creator/sam-okafor"
    },
-   "launched_at": "2026-12-19T22:57:04.842Z"
+   "launched_at": "2026-12-20T03:35:16.227Z"
   },
   "target_rank": 1,
   "already_there": false,
@@ -215,7 +215,7 @@
  "get_launch_options": {
   "free": {
    "price_usd": 0,
-   "next_open_date": "2026-12-29",
+   "next_open_date": "2026-12-30",
    "places_that_day": 10,
    "places_left": 8,
    "stays_live_days": 30,
@@ -253,7 +253,7 @@
     "logo_url": "https://example.com/logo.png",
     "points": 3,
     "from": "visitors",
-    "at": "2026-12-28T22:57:04.916Z"
+    "at": "2026-12-29T03:35:16.284Z"
    },
    {
     "slug": "tidepool",
@@ -262,7 +262,7 @@
     "logo_url": "https://example.com/logo.png",
     "points": 3,
     "from": "visitors",
-    "at": "2026-12-28T22:57:04.914Z"
+    "at": "2026-12-29T03:35:16.283Z"
    }
   ],
   "climbing_today": [
@@ -283,18 +283,18 @@
   ],
   "just_launched": [
    {
-    "slug": "example-app",
-    "name": "Example App",
-    "page_url": "https://digivated.com/p/example-app",
+    "slug": "paperlane",
+    "name": "Paperlane",
+    "page_url": "https://digivated.com/p/paperlane",
     "logo_url": "https://example.com/logo.png",
-    "at": "2026-12-24T22:57:04.848Z"
+    "at": "2026-12-25T03:35:16.232Z"
    },
    {
     "slug": "indiepvp",
     "name": "IndiePvP",
     "page_url": "https://digivated.com/p/indiepvp",
     "logo_url": "https://example.com/logo.png",
-    "at": "2026-12-19T22:57:04.842Z"
+    "at": "2026-12-20T03:35:16.227Z"
    }
   ],
   "most_upvoted": [],
@@ -307,9 +307,9 @@
     "clicks": 208
    },
    {
-    "slug": "example-app",
-    "name": "Example App",
-    "page_url": "https://digivated.com/p/example-app",
+    "slug": "paperlane",
+    "name": "Paperlane",
+    "page_url": "https://digivated.com/p/paperlane",
     "logo_url": "https://example.com/logo.png",
     "clicks": 172
    }
@@ -317,11 +317,12 @@
   "points_running_out": []
  },
  "get_daily_results": {
-  "date": "2026-12-27",
-  "page_url": "https://digivated.com/daily",
+  "date": "2026-12-28",
+  "page_url": "https://digivated.com/daily/2026-12-28",
   "other_dates": [
-   "2026-12-26"
+   "2026-12-27"
   ],
+  "total": 2,
   "products": [
    {
     "position": 1,
@@ -346,15 +347,15 @@
  "list_threads": {
   "threads": [
    {
-    "slug": "what-should-i-fix-first-on-my-landing-page-2daf0dbf",
+    "slug": "what-should-i-fix-first-on-my-landing-page-bd7ecaa5",
     "title": "What should I fix first on my landing page?",
     "excerpt": "I launched yesterday and most visitors leave after a few seconds.",
     "forum": "feedback",
     "author": "Ada Moreno",
-    "page_url": "https://digivated.com/threads/what-should-i-fix-first-on-my-landing-page-2daf0dbf",
+    "page_url": "https://digivated.com/threads/what-should-i-fix-first-on-my-landing-page-bd7ecaa5",
     "upvotes": 0,
     "replies": 0,
-    "created_at": "2026-12-28T22:57:05.040Z"
+    "created_at": "2026-12-29T03:35:16.363Z"
    }
   ],
   "total": 1,
@@ -369,7 +370,7 @@
     "category": "indie-building",
     "source": "Harbor Cloud",
     "source_url": "https://example.com/news",
-    "published_at": "2026-12-28T20:57:04.991Z",
+    "published_at": "2026-12-29T01:35:16.340Z",
     "page_url": "https://digivated.com/news/harbor-cloud-lowers-its-database-prices-aaaaaaaaaaaaaaaaaaaaaaaa"
    }
   ],
@@ -394,29 +395,29 @@
   ]
  },
  "whoami": {
-  "id": "prf_XkL8cM_UiU9UMbaIUPteKq5Od7n",
+  "id": "prf_test",
   "name": "Ada Moreno",
-  "nickname": "@ada"
+  "nickname": "@example"
  },
  "get_my_account": {
   "name": "Ada Moreno",
-  "handle": "ada",
-  "profile_url": "https://digivated.com/@ada",
-  "profile_complete": false,
-  "headline": "",
+  "handle": "example",
+  "profile_url": "https://digivated.com/@example",
+  "profile_complete": true,
+  "headline": "Making small tools",
   "bio": "Ada builds small tools.",
-  "wallet_points": 0,
+  "wallet_points": 20,
   "founding_maker": false,
   "live_products": 1,
   "queued_products": 0,
   "free_places_left": 2,
   "discovery_streak": {
-   "day": 1,
+   "day": 4,
    "of": 30,
    "done_today": false,
-   "points_saved": 0
+   "points_saved": 3
   },
-  "unread_notifications": 1,
+  "unread_notifications": 2,
   "dashboard_url": "https://digivated.com/dashboard"
  },
  "list_my_products": {
@@ -431,13 +432,13 @@
     "website_url": "https://example.com",
     "page_url": "https://digivated.com/p/example-app",
     "logo_url": "https://example.com/logo.png",
-    "rank": 4,
-    "points": 0,
-    "points_today": 0,
-    "upvotes": 0,
-    "clicks_to_website": 0,
+    "rank": 12,
+    "points": 34,
+    "points_today": 6,
+    "upvotes": 14,
+    "clicks_to_website": 118,
     "goes_live_on": null,
-    "free_listing_ends_on": "2027-01-23",
+    "free_listing_ends_on": "2027-01-19",
     "badge_verified": false,
     "dofollow_link": false,
     "referral_url": "https://digivated.com/api/ref/example-app",
@@ -451,78 +452,100 @@
    "name": "Example App",
    "page_url": "https://digivated.com/p/example-app"
   },
-  "from": "2026-12-22",
-  "to": "2026-12-28",
+  "from": "2026-12-23",
+  "to": "2026-12-29",
   "visits": {
-   "total": 53,
-   "previous_total": 58,
+   "total": 51,
+   "previous_total": 67,
    "by_day": [
     {
-     "date": "2026-12-22",
-     "visits": 10
+     "date": "2026-12-23",
+     "visits": 9
     },
     {
-     "date": "2026-12-23",
-     "visits": 3
+     "date": "2026-12-24",
+     "visits": 7
     }
    ]
   },
   "points": {
-   "gained": 0,
-   "previous_gained": 0,
-   "by_source": []
+   "gained": 17,
+   "previous_gained": 17,
+   "by_source": [
+    {
+     "source": "visitors",
+     "points": 6
+    },
+    {
+     "source": "reviews written",
+     "points": 6
+    }
+   ]
   },
   "now": {
-   "rank": 4,
-   "points": 0,
-   "points_today": 0,
-   "upvotes": 0
+   "rank": 12,
+   "points": 34,
+   "points_today": 6,
+   "upvotes": 14
   },
   "note": "Visits are clicks from Digivated to the product’s website. They are counted from the day each product launched."
  },
  "list_my_notifications": {
-  "unread": 1,
+  "unread": 2,
   "notifications": [
    {
     "title": "Someone replied to your post",
-    "text": "Sam Okafor replied to What did you ship this week?: Congratulations on the launch.",
+    "text": "Sam Okafor replied to your thread What did you ship this week?: Congratulations on the launch.",
     "type": "reply",
     "url": "https://digivated.com/threads/what-did-you-ship-this-week",
-    "at": "2026-12-28T22:57:05.015Z",
+    "at": "2026-12-29T01:35:16.501Z",
+    "unread": true
+   },
+   {
+    "title": "You received new upvotes",
+    "text": "2 upvotes today on your project Example App",
+    "type": "upvote",
+    "url": "https://digivated.com/p/example-app",
+    "at": "2026-12-28T22:35:16.501Z",
     "unread": true
    }
   ]
  },
  "read_website": {
-  "url": "https://example.com/",
-  "name": "Example App: plan your week in one minute",
-  "title": "Example App: plan your week in one minute",
-  "description": "A calm planner for small teams.",
+  "url": "https://example.org/",
+  "name": "My Next App",
+  "title": "My Next App: find any note in two words",
+  "description": "A calm notebook for busy people.",
   "headings": [
-   "H1 Plan your week in one minute"
+   "H1 Find any note in two words",
+   "H2 How it works"
   ],
-  "text": "Example App: plan your week in one minute Plan your week in one minute Example App turns a list of tasks into a week you can finish.",
+  "text": "My Next App: find any note in two words. Write things down as they come. When you need one again, two words are enough to find it.",
   "logo_candidates": [
-   "https://example.com/touch.png",
-   "https://example.com/apple-touch-icon.png"
+   "https://example.org/logo.png"
   ],
-  "links": []
+  "links": [
+   {
+    "title": "Pricing",
+    "url": "https://example.org/pricing"
+   }
+  ]
  },
  "launch_product": {
   "status": "preview",
   "product": {
-   "slug": "example-app",
-   "name": "Example App",
-   "tagline": "Plan your week in one minute",
+   "slug": "my-next-app",
+   "name": "My Next App",
+   "tagline": "Find any note in two words",
    "description": "",
    "category": "productivity",
-   "website_url": "https://example.com/",
-   "logo_url": "https://example.com/touch.png"
+   "website_url": "https://example.org/",
+   "logo_url": "https://example.org/logo.png"
   },
-  "page_url": "https://digivated.com/p/example-app",
-  "goes_live_on": "2026-12-29",
+  "page_url": "https://digivated.com/p/my-next-app",
+  "goes_live_on": "2026-12-30",
   "checkout": null,
-  "next_step": "Nothing was submitted. If the maker agrees, call again without preview. It would go live on 2026-12-29."
+  "next_step": "Nothing was submitted. If the maker agrees, call again without preview. It would go live on 2026-12-30."
  },
  "update_product": {
   "product": {
@@ -559,35 +582,38 @@
   "billing": "once",
   "points": 20,
   "you_get": "Permanent points for the product, added as soon as the payment is confirmed.",
-  "url": "https://checkout.stripe.com/c/pay/cs_live_example",
-  "expires_at": "2026-12-28T23:32:05.235Z"
+  "url": "https://digivated.com/developers/api#sandbox",
+  "expires_at": "2026-12-29T04:10:16.519Z"
  },
  "update_my_profile": {
   "name": "Ada Moreno",
-  "handle": "ada",
+  "handle": "example",
   "headline": "Building Example App",
   "bio": "Ada builds small tools.",
-  "building": "",
-  "location": "",
-  "skills": [],
+  "building": "Example App",
+  "location": "Lisbon",
+  "skills": [
+   "Design",
+   "TypeScript"
+  ],
   "website_url": "https://example.com/",
   "social_url": null,
   "github_url": null,
   "linkedin_url": null,
-  "profile_url": "https://digivated.com/@ada"
+  "profile_url": "https://digivated.com/@example"
  },
  "start_thread": {
-  "id": "thread:what-should-i-fix-first-on-my-landing-page-2daf0dbf",
+  "id": "thread:what-should-i-fix-first-on-my-landing-page-9f65e4b1",
   "title": "What should I fix first on my landing page?",
   "forum": "feedback",
   "author": "Ada Moreno",
-  "page_url": "https://digivated.com/threads/what-should-i-fix-first-on-my-landing-page-2daf0dbf"
+  "page_url": "https://digivated.com/threads/what-should-i-fix-first-on-my-landing-page-9f65e4b1"
  },
  "reply_to_thread": {
-  "id": "539d9115-ed3e-4c25-8fbb-d71b7f04a38c",
-  "thread": "What did you ship this week?",
+  "id": "3fe0f46e-c71a-4d2e-a7a4-e8e64aec39eb",
+  "thread": "What did you ship this week",
   "author": "Ada Moreno",
   "text": "I shipped dark mode.",
-  "page_url": "https://digivated.com/threads/what-did-you-ship-this-week#comment-539d9115-ed3e-4c25-8fbb-d71b7f04a38c"
+  "page_url": "https://digivated.com/threads/what-did-you-ship-this-week#comment-3fe0f46e-c71a-4d2e-a7a4-e8e64aec39eb"
  }
 }

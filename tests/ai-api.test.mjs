@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import sharp from 'sharp';
-import { API_VERSION, LIMITS } from '../server/mcp/limits.mjs';
-import { createKey } from '../server/mcp/oauth.mjs';
+import { makeContext } from '../server/mcp/data.mjs';
+import { API_VERSION, LIMITS, TEST_KEY } from '../server/mcp/limits.mjs';
+import { ALL_SCOPES, createKey } from '../server/mcp/oauth.mjs';
 import { exampleFor, openapi } from '../server/mcp/openapi.mjs';
 import { makeRestHandler } from '../server/mcp/rest.mjs';
-import { GROUPS, TOOLS } from '../server/mcp/tools.mjs';
+import { sandbox } from '../server/mcp/sandbox.mjs';
+import { GROUPS, runTool, toolByName, TOOLS } from '../server/mcp/tools.mjs';
+import { requestFor } from '../src/lib/api-operations.mjs';
 import { aiApps, maker } from './helpers/ai-apps.mjs';
 
 const live = !!process.env.DIGIVATED_TEST_REDIS_PORT;
@@ -142,6 +145,85 @@ test('launching through the API: look first, launch once, and never charge', { s
   assert.match(paid.body.url, /^https:\/\/checkout\.stripe\.com\//);
   assert.equal(asked.filter(call => call.path === '/checkout/sessions').length, 1);
   assert.ok(asked.every(call => /^\/checkout\/sessions/.test(call.path)), 'only a payment link is made');
+});
+
+/** Test mode straight from the code, where anything it should not touch says so. */
+function pretend() {
+  const never = what => new Proxy(() => {}, { get: () => { throw new Error('Test mode used ' + what); }, apply: () => { throw new Error('Test mode used ' + what); } });
+  const ctx = makeContext({ user: { id: 'test', test: true }, scopes: ALL_SCOPES, db: never('the database'), redis: never('Redis'), account: never('an account'), readSite: never('a website'), stripe: never('Stripe'), env: {} });
+  return (name, args = exampleFor(name)) => runTool(ctx, toolByName.get(name), args);
+}
+
+test('in test mode every tool that needs a sign-in answers, and touches nothing', async t => {
+  t.mock.method(globalThis, 'fetch', () => { throw new Error('Test mode used the network'); });
+  const run = pretend(), scoped = TOOLS.filter(tool => tool.scope).map(tool => tool.name);
+  assert.deepEqual(Object.keys(sandbox).sort(), scoped.toSorted());
+  for (const name of scoped) assert.doesNotMatch(JSON.stringify(await run(name)), /undefined|NaN|stripe\.com/, name);
+  // The made-up numbers agree with each other wherever they are shown.
+  const [mine] = (await run('list_my_products')).products, all = await run('get_my_stats', { days: 28 }), week = await run('get_my_stats', { days: 7 });
+  assert.deepEqual([all.visits.total, all.points.gained, all.now.rank], [mine.clicks_to_website, mine.points, mine.rank]);
+  assert.equal(all.points.by_source.find(item => item.source === 'upvotes').points, mine.upvotes);
+  assert.equal(week.visits.by_day.length, 7);
+  assert.equal(all.visits.total, all.visits.by_day.reduce((sum, day) => sum + day.visits, 0));
+  assert.equal(week.points.gained + week.points.previous_gained, all.points.gained);
+  assert.equal((await run('get_my_account')).unread_notifications, (await run('list_my_notifications', { unread_only: true })).notifications.length);
+});
+
+test('test mode has the checks and errors of the real thing', async () => {
+  const run = pretend(), app = { name: 'My Next App', website: 'https://example.org', tagline: 'Find any note in two words', category: 'productivity' };
+  const no = (name, args, status, words) => assert.rejects(run(name, args), error => { assert.equal(error.status, status, error.message); assert.match(`${error.message} ${error.hint}`, words); return true; }, name);
+  await no('launch_product', { ...app, website: 'https://example.com' }, 409, /already live/);
+  await no('launch_product', { ...app, website: 'https://nothing.invalid' }, 422, /could not be read/);
+  await no('launch_product', { ...app, website: 'http://example.org' }, 400, /HTTPS/);
+  await no('launch_product', { ...app, logo_url: 'a picture' }, 422, /logo/);
+  await no('launch_product', { ...app, tagline: undefined }, 400, /tagline is missing/);
+  await no('read_website', { url: 'nothing.invalid' }, 422, /could not be read/);
+  await no('update_product', { product: 'orbit', tagline: 'Mine now' }, 404, /not one of this maker’s products.*example-app/);
+  await no('update_product', { product: 'example-app' }, 400, /Say what to change/);
+  await no('create_checkout', { item: 'boost' }, 400, /how many points/);
+  await no('update_my_profile', {}, 400, /Say what to change/);
+  await no('start_thread', { forum: 'feedback', title: 'Is this clear?', body: 'Short' }, 400, /between 10 and 4000/);
+  await no('reply_to_thread', { thread: 'Not a thread!', text: 'Hello there' }, 404, /does not exist/);
+  // What a program sends comes back, so it can follow a whole launch.
+  const queued = await run('launch_product', app), paid = await run('launch_product', { ...app, plan: 'instant' });
+  assert.deepEqual([queued.status, queued.product.slug, queued.checkout], ['in_queue', 'my-next-app', null]);
+  assert.ok(queued.goes_live_on > new Date().toISOString().slice(0, 10));
+  assert.deepEqual([paid.status, paid.checkout.price_usd, paid.checkout.url], ['waiting_for_payment', 1, 'https://digivated.com/developers/api#sandbox']);
+  assert.deepEqual((await run('update_product', { tagline: 'A new line' })).product.tagline, 'A new line');
+  assert.deepEqual([(await run('verify_badge')).points_added, (await run('verify_badge', { page_url: 'https://example.com/no-badge' })).found], [30, false]);
+  assert.equal((await run('update_my_profile', { bio: 'New words' })).bio, 'New words');
+  assert.equal((await run('start_thread')).title, exampleFor('start_thread').title);
+});
+
+test('the test key works for everyone over the API, says so, and saves nothing', { skip: !live }, async t => {
+  const { app, asked, ask, keyFor } = await open(t), key = TEST_KEY;
+  t.after(() => { delete process.env.VERCEL; });
+  const state = async () => ({ listings: await app.sql('SELECT * FROM listings ORDER BY id'), threads: await app.redis(['ZRANGE', 'digivated:threads:all', 0, -1]), kept: (await app.redis(['KEYS', '*'])).sort() }), before = await state();
+  for (const tool of TOOLS.filter(row => row.scope)) {
+    const { method, path, query, body } = requestFor(tool.name), answer = await ask(method, path + (query ? '?' + new URLSearchParams(query) : ''), { key, body });
+    assert.ok(answer.status >= 200 && answer.status < 300, tool.name + JSON.stringify(answer.body));
+    assert.equal(answer.headers.get('test-mode'), 'true', tool.name);
+    assert.equal(answer.headers.get('cache-control'), 'no-store');
+  }
+  assert.deepEqual(await state(), before);
+  assert.deepEqual(asked, []);
+  const refused = await ask('PATCH', '/me/products/orbit', { key, body: { tagline: 'Mine now' } });
+  wrong(refused, 404, 'not_found', /example-app/);
+  assert.equal(refused.headers.get('test-mode'), 'true');
+  // What is public stays real, and it is not marked.
+  const board = await ask('GET', '/leaderboard?board=all_time', { key });
+  assert.equal(board.body.products[0].slug, 'tidepool');
+  assert.equal(board.headers.get('test-mode'), null);
+  assert.equal((await ask('GET', '/me/products', { key: await keyFor(1) })).headers.get('test-mode'), null);
+  wrong(await ask('GET', '/me/products', { key: TEST_KEY + '2' }), 401, 'sign_in_required', /does not work/);
+  // Everyone shares the key, so its room and its retries belong to each caller.
+  process.env.VERCEL = '1';
+  const send = (from, tagline) => ask('PATCH', '/me/products/example-app', { key, body: { tagline }, headers: { 'Idempotency-Key': 'same', 'x-real-ip': from } });
+  const [first, again, other] = [await send('192.0.2.1', 'One line'), await send('192.0.2.1', 'One line'), await send('192.0.2.2', 'Another line')];
+  assert.equal(first.status, 200);
+  assert.equal(again.headers.get('idempotency-replayed'), 'true');
+  assert.deepEqual([other.body.product.tagline, other.headers.get('idempotency-replayed')], ['Another line', null]);
+  assert.match(first.headers.get('ratelimit-policy'), new RegExp(`;q=${LIMITS.visitor};`));
 });
 
 test('the description of the API covers every tool and can be followed by a program', () => {

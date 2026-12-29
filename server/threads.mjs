@@ -143,8 +143,8 @@ export async function listThreadsForAdmin(redis, offset = 0) {
   return { items: raws.map(parse).filter(Boolean).map(t => ({ id: t.id, slug: t.slug, forum: t.forum, title: t.title, body: excerpt(t.body), authorName: t.authorName, createdAt: t.createdAt, status: t.status, pinned: Boolean(t.pinned) })), next: ids.length === 50 ? offset + 50 : null };
 }
 
-/** Starts a thread for a signed-in member. A news story keeps one thread, so asking again returns that one. */
-export async function createThread(redis, account, body, now = Date.now()) {
+/** The forum, title and text of a new thread, tidied and checked. */
+export function threadWords(body) {
   const forum = forumBySlug[body.forum] ? body.forum : null;
   const title = clean(body.title).replace(/\s+/g, ' ');
   const text = clean(body.body);
@@ -152,6 +152,12 @@ export async function createThread(redis, account, body, now = Date.now()) {
   if (title.length < THREAD_TITLE_MIN || title.length > THREAD_TITLE_MAX) throw new DiscussionError(400, `Write a title between ${THREAD_TITLE_MIN} and ${THREAD_TITLE_MAX} characters.`);
   // One line is enough for a post. Details are optional, but a few stray letters are not details.
   if ((text && text.length < 10) || text.length > THREAD_BODY_MAX) throw new DiscussionError(400, `Write between 10 and ${THREAD_BODY_MAX} characters.`);
+  return { forum, title, text };
+}
+
+/** Starts a thread for a signed-in member. A news story keeps one thread, so asking again returns that one. */
+export async function createThread(redis, account, body, now = Date.now()) {
+  const { forum, title, text } = threadWords(body);
   const kind = body.kind === 'ask' || body.kind === 'show' ? body.kind : '';
   if (body.kind && !kind) throw new DiscussionError(400, 'Choose a post type.');
   const newsId = typeof body.newsId === 'string' && body.newsId ? body.newsId : '';

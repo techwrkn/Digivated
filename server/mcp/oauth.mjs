@@ -6,6 +6,7 @@ import { SCOPES } from '../../src/data/ai-apps.mjs';
 import { memberConfig } from '../member-community.mjs';
 import { readPublicJson } from '../project-site.mjs';
 import { ApiError, SITE } from './data.mjs';
+import { TEST_KEY } from './limits.mjs';
 
 export const RESOURCES = { mcp: SITE + '/mcp', api: SITE + '/api/v1' };
 /** The same server at a second address, for apps that only ask for a sign-in while they connect. A token works at both. */
@@ -236,6 +237,8 @@ export async function endConnection(redis, token) {
 
 /** Who a token speaks for, or null when it does not work here. A failed lookup throws, so nobody is signed out by an outage. */
 export async function checkToken(redis, token, resource, { now = Date.now(), account = accountById, env = process.env } = {}) {
+  const hourAhead = Math.floor((now + HOUR * 1000) / 1000);
+  if (token === TEST_KEY) return { user: { id: 'test', test: true }, scopes: ALL_SCOPES, client: 'test', name: 'Test key', grant: 'test', expiresAt: hourAhead };
   const found = TOKEN.exec(token || '');
   if (!found || !['a', 'k'].includes(found[1])) return null;
   const [row, grant] = (await redis(['MGET', tokenKey(token), grantKey(found[2])])).map(parse);
@@ -246,7 +249,7 @@ export async function checkToken(redis, token, resource, { now = Date.now(), acc
     try { await account(grant.user, env); } catch (error) { if (error?.status !== 401) throw error; await revokeGrant(redis, grant.id); return null; }
     await redis(['SET', grantKey(grant.id), JSON.stringify({ ...grant, used: now }), 'XX']);
   }
-  return { user: { id: grant.user }, scopes: grant.scopes, client: grant.client || 'key', name: grant.name, grant: grant.id, expiresAt: Math.floor((row.e || now + HOUR * 1000) / 1000) };
+  return { user: { id: grant.user }, scopes: grant.scopes, client: grant.client || 'key', name: grant.name, grant: grant.id, expiresAt: row.e ? Math.floor(row.e / 1000) : hourAhead };
 }
 
 /* ---------- What the maker sees and controls ---------- */

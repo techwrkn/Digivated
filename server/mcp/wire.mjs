@@ -3,7 +3,7 @@ import { ApiError, SITE } from './data.mjs';
 
 // No cookies are read on these addresses, so any website may call them from a browser.
 const ALLOW = 'Authorization, Content-Type, Accept, Idempotency-Key, Last-Event-ID, MCP-Protocol-Version, Mcp-Session-Id, Mcp-Method, Mcp-Name';
-const EXPOSE = 'WWW-Authenticate, Retry-After, RateLimit, RateLimit-Policy, RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset, Idempotency-Replayed, Deprecation, Mcp-Session-Id';
+const EXPOSE = 'WWW-Authenticate, Retry-After, RateLimit, RateLimit-Policy, RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset, Idempotency-Replayed, Test-Mode, Deprecation, Mcp-Session-Id';
 export function openToAll(req, res, methods) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Expose-Headers', EXPOSE);

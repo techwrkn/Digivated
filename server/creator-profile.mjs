@@ -113,16 +113,22 @@ async function makersOfLaunches(redis){
  const [records,links,guests]=await Promise.all([redis(['MGET',...ids.map(item=>`digivated:submission:${item}`)]),redis(['MGET',...ids.map(item=>`digivated:submission:maker:${item}`)]).catch(()=>[]),redis(['MGET',...ids.map(item=>`digivated:submission:guest-maker:${item}`)]).catch(()=>[])]);
  return ids.flatMap((item,index)=>{try{const record=JSON.parse(records[index]);if(!record)return[];const maker=record.accountId||(UUID.test(String(links?.[index]||''))?links[index]:'')||(UUID.test(String(guests?.[index]||''))?guests[index]:'');return maker?[{record,maker}]:[];}catch{return[];}});
 }
-/** Changes only the given details of a saved profile, for AI apps. The photo, handle and visibility stay as they are. */
-export async function editProfile(redis,id,changes){
- const previous=await redis(['GET',key(id)]);let before=null;try{before=previous?JSON.parse(previous):null;}catch{}
- if(!before?.name)return {status:409,error:'This account has no profile yet.'};
+/** A saved profile with some details changed, or what is wrong with them. */
+export function changedProfile(before,changes){
  const body={...before,...changes},text=field=>String(body[field]||'').trim();
  const name=text('name'),bio=text('bio'),website=text('website'),social=text('social');
  if(name.length<2||name.length>60||bio.length>240||website.length>300||website&&!safeUrl(website)||social.length>300||social&&!safeUrl(social))return {status:400,error:'Check the name (2 to 60 characters), bio (up to 240) and links.'};
  const extra=profileExtras(body);if(extra.error)return {status:400,error:extra.error};
  if(!Object.hasOwn(before,'socialLinks'))delete extra.fields.socialLinks;
  const profile={...before,name,bio,website:website?safeUrl(website):'',social:social?safeUrl(social):'',...extra.fields,updatedAt:new Date().toISOString()};
+ return {profile};
+}
+/** Changes only the given details of a saved profile, for AI apps. The photo, handle and visibility stay as they are. */
+export async function editProfile(redis,id,changes){
+ const previous=await redis(['GET',key(id)]);let before=null;try{before=previous?JSON.parse(previous):null;}catch{}
+ if(!before?.name)return {status:409,error:'This account has no profile yet.'};
+ const next=changedProfile(before,changes);if(next.error)return next;
+ const {profile}=next;
  // Never overwrite a profile saved somewhere else in the meantime.
  const saved=await redis(['EVAL',`if (redis.call('GET',KEYS[1]) or '')~=ARGV[1] then return 0 end
 redis.call('SET',KEYS[1],ARGV[2]);return 1`,1,key(id),previous,JSON.stringify(profile)]);

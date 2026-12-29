@@ -1,10 +1,11 @@
 // What a signed-in maker can do through an AI app. Every action runs the site's own code, with its rules and limits,
 // and nothing here can spend money or points: paying always happens on a page the maker opens.
+// Whatever needs no database is a function of its own, because the test mode in sandbox.mjs uses the same checks and words.
 import { createHash } from 'node:crypto';
 import { forumBySlug } from '../../src/data/forums.mjs';
 import { FLOOR_BADGES, floorBadgeSnippet, floorBadgeUrl, floorListingUrl } from '../floor-badges.mjs';
 import { CATEGORIES, listingFields, rows, urlField } from '../v2-store.mjs';
-import { ApiError, day, findProduct, floor, link, SITE } from './data.mjs';
+import { ApiError, day, findProduct, floor, link, logoOf, SITE } from './data.mjs';
 
 const usd = cents => cents / 100;
 const parse = raw => { try { return JSON.parse(raw); } catch { return null; } };
@@ -44,22 +45,22 @@ function nextStep(item, now) {
   return 'Share its referral link. Each new visitor it brings adds a point for 30 days.';
 }
 
+/** A product as its maker sees it. The score is its row on the board. */
+export function ownCard(item, score, now) {
+  const live = item.status === 'active';
+  return {
+    slug: item.slug, name: item.name, tagline: item.tagline, description: clean(item.description), category: item.category_slug || 'other', status: STATUS[item.status],
+    website_url: item.url || null, page_url: link('/p/' + item.slug), logo_url: logoOf(item),
+    rank: live ? Number(score?.rank) || null : null, points: Number((score || item).total_points) || 0, points_today: Number((score || item).today_points) || 0,
+    upvotes: Number(score?.upvotes) || 0, clicks_to_website: Number((score || item).outbound_clicks) || 0,
+    goes_live_on: item.status === 'queued' ? day(item.queue_release_date) : null, free_listing_ends_on: live && !item.is_paid && item.free_expires_at ? day(item.free_expires_at) : null,
+    badge_verified: Boolean(item.badge_active), dofollow_link: Boolean(item.is_dofollow), referral_url: live ? link('/api/ref/' + item.slug) : null, next_step: nextStep(item, now),
+  };
+}
 export async function myProducts(ctx) {
   const [own, board] = await Promise.all([ownRows(ctx), floor(ctx)]);
   const scores = new Map(board.map(item => [item.id, item]));
-  return {
-    products: own.filter(visible).map(item => {
-      const live = item.status === 'active', score = scores.get(item.id);
-      return {
-        slug: item.slug, name: item.name, tagline: item.tagline, description: clean(item.description), category: item.category_slug || 'other', status: STATUS[item.status],
-        website_url: item.url || null, page_url: link('/p/' + item.slug), logo_url: item.logo_url || null,
-        rank: live ? Number(score?.rank) || null : null, points: Number((score || item).total_points) || 0, points_today: Number((score || item).today_points) || 0,
-        upvotes: Number(score?.upvotes) || 0, clicks_to_website: Number((score || item).outbound_clicks) || 0,
-        goes_live_on: item.status === 'queued' ? day(item.queue_release_date) : null, free_listing_ends_on: live && !item.is_paid && item.free_expires_at ? day(item.free_expires_at) : null,
-        badge_verified: Boolean(item.badge_active), dofollow_link: Boolean(item.is_dofollow), referral_url: live ? link('/api/ref/' + item.slug) : null, next_step: nextStep(item, ctx.now()),
-      };
-    }),
-  };
+  return { products: own.filter(visible).map(item => ownCard(item, scores.get(item.id), ctx.now())) };
 }
 
 export async function myAccount(ctx) {
@@ -82,8 +83,8 @@ export async function myAccount(ctx) {
 }
 
 /** One of the maker's own products, from its slug, name or address. With a single product, no name is needed. */
-async function ownProduct(ctx, wanted, { live = false } = {}) {
-  const own = (await ownRows(ctx)).filter(visible), text = clean(wanted).toLowerCase();
+export function pickOwn(own, wanted, { live = false, now } = {}) {
+  const text = clean(wanted).toLowerCase();
   const slug = /\/p\/([a-z0-9-]{1,80})/.exec(text)?.[1] || text;
   const found = text ? own.find(item => item.slug === slug) || own.find(item => item.name.toLowerCase() === text) || own.find(item => sameAddress(item.url, text)) : own.length === 1 ? own[0] : null;
   const names = own.map(item => `${item.name} (${item.slug})`).join(', ');
@@ -91,22 +92,23 @@ async function ownProduct(ctx, wanted, { live = false } = {}) {
     if (!own.length) throw new ApiError(404, 'This account has no products yet.', 'launch_product adds the first one.');
     throw text ? new ApiError(404, 'That is not one of this maker’s products.', 'Say which one: ' + names + '.') : new ApiError(400, 'This maker has more than one product.', 'Say which one: ' + names + '.');
   }
-  if (live && found.status !== 'active') throw new ApiError(409, `${found.name} is not live yet.${found.status === 'queued' ? ` It goes live on ${day(found.queue_release_date)}.` : ''}`, nextStep(found, ctx.now()));
+  if (live && found.status !== 'active') throw new ApiError(409, `${found.name} is not live yet.${found.status === 'queued' ? ` It goes live on ${day(found.queue_release_date)}.` : ''}`, nextStep(found, now));
   return found;
 }
+const ownProduct = async (ctx, wanted, { live = false } = {}) => pickOwn((await ownRows(ctx)).filter(visible), wanted, { live, now: ctx.now() });
 const address = value => {
   try { const url = new URL(/^https?:\/\//i.test(value) ? value : 'https://' + value); return url.hostname.replace(/^www\./, '').toLowerCase() + url.pathname.replace(/\/+$/, ''); } catch { return ''; }
 };
-const sameAddress = (a, b) => Boolean(address(a)) && address(a) === address(b);
+export const sameAddress = (a, b) => Boolean(address(a)) && address(a) === address(b);
 
 const SOURCES = {
   base: 'launch', bought: 'bought', wallet_spend: 'wallet', daily_sub: 'daily plan', referral_visit: 'visitors', referral_buyer: 'buyers sent', feedback: 'reviews written',
   badge_bonus: 'badge', streak_bonus: 'discovery streak', upvote: 'upvotes',
 };
+/** The day so many days before this one, in UTC. */
+export const dayBefore = (now, back) => new Date((Math.floor(now / 86400000) - back) * 86400000).toISOString().slice(0, 10);
 export async function myStats(ctx, { product, days = 28 }) {
-  const item = await ownProduct(ctx, product, { live: true }), db = ctx.db();
-  const today = Math.floor(ctx.now() / 86400000), date = back => new Date((today - back) * 86400000).toISOString().slice(0, 10);
-  const start = date(days - 1), before = date(days * 2 - 1);
+  const item = await ownProduct(ctx, product, { live: true }), db = ctx.db(), before = dayBefore(ctx.now(), days * 2 - 1);
   const [clicks, ledger, board] = await Promise.all([
     rows(db.from('digivated_v2_daily_clicks').select('click_date,clicks').eq('listing_id', item.id).gte('click_date', before).order('click_date').limit(400)),
     (async () => {
@@ -119,16 +121,20 @@ export async function myStats(ctx, { product, days = 28 }) {
       return found;
     })(), floor(ctx),
   ]);
+  return statsOf(item, board.find(row => row.id === item.id) || item, { clicks, ledger, days, now: ctx.now() });
+}
+/** Two periods side by side, from the clicks of each day and every point the product got. */
+export function statsOf(item, score, { clicks, ledger, days, now }) {
+  const date = back => dayBefore(now, back), start = date(days - 1), before = date(days * 2 - 1);
   const byDay = new Map(clicks.map(row => [day(row.click_date), Number(row.clicks) || 0]));
   const sum = (from, to) => { let total = 0; for (let back = from; back <= to; back++) total += byDay.get(date(back)) || 0; return total; };
-  const recent = ledger.filter(row => day(row.created_at) >= start), count = list => list.reduce((total, row) => total + Number(row.points), 0);
+  const counted = ledger.filter(row => day(row.created_at) >= before), recent = counted.filter(row => day(row.created_at) >= start), count = list => list.reduce((total, row) => total + Number(row.points), 0);
   const sources = new Map();
   for (const row of recent) sources.set(row.bucket, (sources.get(row.bucket) || 0) + Number(row.points));
-  const score = board.find(row => row.id === item.id) || item;
   return {
     product: { slug: item.slug, name: item.name, page_url: link('/p/' + item.slug) }, from: start, to: date(0),
     visits: { total: sum(0, days - 1), previous_total: sum(days, days * 2 - 1), by_day: Array.from({ length: days }, (_, index) => ({ date: date(days - 1 - index), visits: byDay.get(date(days - 1 - index)) || 0 })) },
-    points: { gained: count(recent), previous_gained: count(ledger) - count(recent), by_source: [...sources].filter(([, points]) => points).sort((a, b) => b[1] - a[1]).map(([bucket, points]) => ({ source: SOURCES[bucket] || bucket, points })) },
+    points: { gained: count(recent), previous_gained: count(counted) - count(recent), by_source: [...sources].filter(([, points]) => points).sort((a, b) => b[1] - a[1]).map(([bucket, points]) => ({ source: SOURCES[bucket] || bucket, points })) },
     now: { rank: Number(score.rank) || null, points: Number(score.total_points) || 0, points_today: Number(score.today_points) || 0, upvotes: Number(score.upvotes) || 0 },
     note: 'Visits are clicks from Digivated to the product’s website. They are counted from the day each product launched.',
   };
@@ -146,15 +152,13 @@ export async function myNotifications(ctx, { unread_only: unreadOnly = false, li
 
 /* ---------- Launching and editing ---------- */
 
-const websiteOf = value => urlField(/^https?:\/\//i.test(clean(value)) ? clean(value) : 'https://' + clean(value), { https: true });
+export const websiteOf = value => urlField(/^https?:\/\//i.test(clean(value)) ? clean(value) : 'https://' + clean(value), { https: true });
+export const unreadable = why => new ApiError(422, 'That website could not be read. ' + why, 'Check the address, or write the listing from what the maker says.');
 async function openSite(ctx, url) {
   const { readProjectSite } = await import('../project-site.mjs');
   try { return await (ctx.deps.readSite || readProjectSite)(url); }
-  catch (error) {
-    // The reader's own sentences are written for people. A network error is not, so it gets one.
-    const why = !error.code ? error.message : error.code === 'ENOTFOUND' ? 'There is nothing at that address.' : 'It did not answer.';
-    throw new ApiError(422, 'That website could not be read. ' + why, 'Check the address, or write the listing from what the maker says.');
-  }
+  // The reader's own sentences are written for people. A network error is not, so it gets one.
+  catch (error) { throw unreadable(!error.code ? error.message : error.code === 'ENOTFOUND' ? 'There is nothing at that address.' : 'It did not answer.'); }
 }
 
 /** What a public page says about itself, ready to draft a listing from. */
@@ -179,10 +183,10 @@ async function logoFrom(ctx, url) {
   if (png.length <= LOGO_BYTES) return { bytes: png, type: 'image/png', ext: 'png' };
   return { bytes: await drawing.webp({ quality: 86 }).toBuffer(), type: 'image/webp', ext: 'webp' };
 }
+export const badLogo = () => new ApiError(422, 'That logo could not be used.', 'Send a public https address of a PNG, JPG, WebP or SVG under 3 MB.');
 async function findLogo(ctx, website, given) {
   if (given) {
-    try { return { image: await logoFrom(ctx, urlField(given, { https: true })), source: given }; }
-    catch { throw new ApiError(422, 'That logo could not be used.', 'Send a public https address of a PNG, JPG, WebP or SVG under 3 MB.'); }
+    try { return { image: await logoFrom(ctx, urlField(given, { https: true })), source: given }; } catch { throw badLogo(); }
   }
   const { siteExtras } = await import('../project-site.mjs');
   const { html, url } = await openSite(ctx, website);
@@ -193,25 +197,34 @@ async function findLogo(ctx, website, given) {
 }
 
 const forget = ctx => { for (const key of ['floor', 'quote', 'live']) ctx.kept.delete(key); };
-const listingOf = item => ({
-  slug: item.slug, name: item.name, tagline: item.tagline, description: clean(item.description), category: item.category_slug || item.category || 'other', website_url: item.url, logo_url: item.logo_url || null,
+export const listingOf = item => ({
+  slug: item.slug, name: item.name, tagline: item.tagline, description: clean(item.description), category: item.category_slug || item.category || 'other', website_url: item.url, logo_url: logoOf(item),
 });
 
+const page = slug => link('/p/' + slug);
+/** The listing a launch asks for, and the maker's product that already has that name or website. */
+export function launchFields(args, own) {
+  const website = websiteOf(args.website), fields = listingFields({ name: args.name, tagline: args.tagline, description: args.description, category: args.category, url: website });
+  return { website, fields, known: own.filter(visible).find(item => sameAddress(item.url, website) || item.name.toLowerCase() === fields.name.toLowerCase()) };
+}
+export const alreadyLive = item => new ApiError(409, `${item.name} is already live at ${page(item.slug)}.`, item.is_paid ? 'update_product changes its tagline, description, category or logo.' : 'update_product changes its details. The instant plan keeps it up after its 30 free days.');
+/** What the maker should hear next, in the same words after every launch. */
+export const NEXT = {
+  preview: ({ date, price }) => 'Nothing was submitted. If the maker agrees, call again without preview' + (date ? `. It would go live on ${date}.` : ` to get the $${price} payment link.`),
+  queued: date => `It goes live on ${date}, just after midnight UTC.`,
+  pay: 'Give the maker the payment link. It goes live as soon as Stripe confirms the payment.',
+  stay: 'It is live already. Paying the link keeps it up for good and adds 10 points.',
+  saved: price => `This listing is already saved. Call again without preview to get its $${price} payment link.`,
+};
 export async function launchProduct(ctx, args) {
-  const db = ctx.db(), website = websiteOf(args.website), instant = args.plan === 'instant';
-  const fields = listingFields({ name: args.name, tagline: args.tagline, description: args.description, category: args.category, url: website });
-  const own = await ownRows(ctx), known = own.filter(visible).find(item => sameAddress(item.url, website) || item.name.toLowerCase() === fields.name.toLowerCase());
-  const page = slug => link('/p/' + slug);
+  const db = ctx.db(), instant = args.plan === 'instant', own = await ownRows(ctx), { website, fields, known } = launchFields(args, own);
   if (known) {
     // Asking twice never lists a product twice. It returns the listing, or the payment link that is still missing.
-    if (known.status === 'active' && (known.is_paid || !instant)) throw new ApiError(409, `${known.name} is already live at ${page(known.slug)}.`, known.is_paid ? 'update_product changes its tagline, description, category or logo.' : 'update_product changes its details. The instant plan keeps it up after its 30 free days.');
+    if (known.status === 'active' && (known.is_paid || !instant)) throw alreadyLive(known);
     if (known.status === 'queued' && !instant) return { status: 'in_queue', product: listingOf(known), page_url: page(known.slug), goes_live_on: day(known.queue_release_date), checkout: null, next_step: `It is already in the queue and goes live on ${day(known.queue_release_date)}. Nothing was submitted again.` };
     const waiting = { product: listingOf(known), page_url: page(known.slug), goes_live_on: known.status === 'queued' ? day(known.queue_release_date) : null };
-    if (args.preview) return { status: 'preview', ...waiting, checkout: null, next_step: `This listing is already saved. Call again without preview to get its $${known.extra_project ? 5 : 1} payment link.` };
-    return {
-      status: STATUS[known.status], ...waiting, checkout: await checkout(ctx, { item: 'instant_launch' }, known),
-      next_step: known.status === 'active' ? 'It is live already. Paying the link keeps it up for good and adds 10 points.' : 'Give the maker the payment link. It goes live as soon as Stripe confirms the payment.',
-    };
+    if (args.preview) return { status: 'preview', ...waiting, checkout: null, next_step: NEXT.saved(known.extra_project ? 5 : 1) };
+    return { status: STATUS[known.status], ...waiting, checkout: await checkout(ctx, { item: 'instant_launch' }, known), next_step: known.status === 'active' ? NEXT.stay : NEXT.pay };
   }
   const extra = own.filter(item => item.status !== 'paused').length >= 3;
   if (extra && !instant) throw new ApiError(409, 'This maker already has three active or queued projects, which is what the free plan includes.', 'Each additional project costs $5 once with Instant Launch included. Ask the maker, then use the instant plan.');
@@ -226,7 +239,7 @@ export async function launchProduct(ctx, args) {
     const { source } = await findLogo(ctx, website, args.logo_url);
     return {
       status: 'preview', product: { ...listingOf({ ...fields, category_slug: fields.category }), logo_url: source }, page_url: page(fields.slug), goes_live_on: quote ? day(quote.date) : null, checkout: null,
-      next_step: instant ? `Nothing was submitted. If the maker agrees, call again without preview to get the $${extra ? 5 : 1} payment link.` : `Nothing was submitted. If the maker agrees, call again without preview. It would go live on ${day(quote.date)}.`,
+      next_step: NEXT.preview(instant ? { price: extra ? 5 : 1 } : { date: day(quote.date) }),
     };
   }
   await allow(ctx, 'launch', 10, 'This account has submitted ten products through AI apps today, which is the daily limit.');
@@ -237,17 +250,24 @@ export async function launchProduct(ctx, args) {
   const done = { product: listingOf(saved), page_url: page(saved.slug) }, profile = await readProfile(ctx).catch(() => ({}));
   const finish = profile.name && profile.hasLogo ? '' : ` Finish the maker’s profile too, so people see who made it: ${link('/welcome')}.`;
   if (saved.status === 'active') return { status: 'live', ...done, goes_live_on: null, checkout: null, next_step: 'It is live now.' + finish };
-  if (!instant && saved.status === 'queued') return { status: 'in_queue', ...done, goes_live_on: day(saved.queue_release_date), checkout: null, next_step: `It goes live on ${day(saved.queue_release_date)}, just after midnight UTC.` + finish };
+  if (!instant && saved.status === 'queued') return { status: 'in_queue', ...done, goes_live_on: day(saved.queue_release_date), checkout: null, next_step: NEXT.queued(day(saved.queue_release_date)) + finish };
   try {
-    return { status: 'waiting_for_payment', ...done, goes_live_on: saved.status === 'queued' ? day(saved.queue_release_date) : null, checkout: await checkout(ctx, { item: 'instant_launch' }, saved), next_step: 'Give the maker the payment link. It goes live as soon as Stripe confirms the payment.' + finish };
+    return { status: 'waiting_for_payment', ...done, goes_live_on: saved.status === 'queued' ? day(saved.queue_release_date) : null, checkout: await checkout(ctx, { item: 'instant_launch' }, saved), next_step: NEXT.pay + finish };
   } catch (error) {
     console.error('AI app launch saved without a payment link', error?.status || '');
     return { status: 'waiting_for_payment', ...done, goes_live_on: saved.status === 'queued' ? day(saved.queue_release_date) : null, checkout: null, next_step: 'The listing is saved, but the payment page did not open. Ask for the payment link again.' };
   }
 }
 
+/** The names of what was sent. An edit without any change is a mistake worth saying. */
+export function changedIn(changes, hint = '') {
+  const names = Object.keys(changes).filter(name => changes[name] !== undefined);
+  if (!names.length) throw new ApiError(400, 'Say what to change.', hint);
+  return names;
+}
+export const EDIT_HINT = 'Send at least one of tagline, description, category or logo_url.';
 export async function updateProduct(ctx, { product, tagline, description, category, logo_url: logo }) {
-  if ([tagline, description, category, logo].every(value => value === undefined)) throw new ApiError(400, 'Say what to change.', 'Send at least one of tagline, description, category or logo_url.');
+  const changed = changedIn({ tagline, description, category, logo }, EDIT_HINT);
   const item = await ownProduct(ctx, product);
   if (item.status === 'paused') throw new ApiError(409, `${item.name} is waiting for its payment.`, nextStep(item, ctx.now()));
   await allow(ctx, 'edit', 60, 'This account has made 60 edits through AI apps today, which is the daily limit.');
@@ -258,7 +278,7 @@ export async function updateProduct(ctx, { product, tagline, description, catego
     edit: item.id, tagline: tagline ?? item.tagline, description: description ?? item.description ?? '', category: category ?? item.category_slug, logoImage,
   }, ctx.deps.launch?.store);
   forget(ctx);
-  return { product: listingOf(listing), page_url: link('/p/' + listing.slug), changed: Object.entries({ tagline, description, category, logo }).filter(([, value]) => value !== undefined).map(([name]) => name) };
+  return { product: listingOf(listing), page_url: page(listing.slug), changed };
 }
 
 /* ---------- The badge ---------- */
@@ -279,11 +299,12 @@ export async function verifyBadge(ctx, { product, page_url: pageUrl }) {
   const { claimBadge } = await import('../v2-api.mjs');
   const { found } = await claimBadge(ctx.db(), ctx.user, { listing: item.id, url }, ctx.deps.checkBadge);
   if (found) forget(ctx);
-  return {
-    product: { slug: item.slug, name: item.name }, found: Boolean(found), page_checked: url, points_added: found && !item.badge_active ? 30 : 0,
-    next_step: found ? 'Keep the badge up. Digivated checks it every day, and the points and the dofollow link stay while it does.' : `No link to ${floorListingUrl(item.slug)} was found in that page’s HTML. Make sure the change is published and the badge is in the original HTML, not added by JavaScript.`,
-  };
+  return badgeAnswer(item, url, found);
 }
+export const badgeAnswer = (item, url, found) => ({
+  product: { slug: item.slug, name: item.name }, found: Boolean(found), page_checked: url, points_added: found && !item.badge_active ? 30 : 0,
+  next_step: found ? 'Keep the badge up. Digivated checks it every day, and the points and the dofollow link stay while it does.' : `No link to ${floorListingUrl(item.slug)} was found in that page’s HTML. Make sure the change is published and the badge is in the original HTML, not added by JavaScript.`,
+});
 
 /* ---------- Paying ---------- */
 
@@ -297,24 +318,27 @@ const GETS = {
   streak_freeze: 'Keeps the Discovery Streak safe for 7 missed days.',
 };
 /** The same request always gives the same id, so a retry finds the payment page that is already open. */
-const uuidFrom = text => createHash('sha256').update(text).digest('hex').replace(/^(.{8})(.{4}).(.{3}).(.{3})(.{12}).*$/, '$1-$2-4$3-8$4-$5');
+export const uuidFrom = text => createHash('sha256').update(text).digest('hex').replace(/^(.{8})(.{4}).(.{3}).(.{3})(.{12}).*$/, '$1-$2-4$3-8$4-$5');
 
 async function checkout(ctx, { item: kind, points, pack_usd: pack, dofollow = false }, product = null) {
   const [{ checkoutOffer, openCheckout, paymentConfig }, user] = await Promise.all([import('../v2-payments.mjs'), ctx.me()]);
   const once = ctx.requestKey ? uuidFrom(`${user.id}:${ctx.requestKey}`) : crypto.randomUUID();
   const offer = checkoutOffer({ kind, listing: product?.id, requestId: once, points, amount: pack === undefined ? undefined : pack * 100, dofollow });
   if (kind === 'instant_launch' && product.extra_project) offer.amount = 500;
-  const session = await openCheckout({ config: ctx.deps.payments || paymentConfig(ctx.env), db: ctx.db(), user, offer, origin: SITE, request: ctx.deps.stripe });
-  return {
-    item: kind, product: product ? { slug: product.slug, name: product.name } : null, price_usd: usd(session.cents), billing: EVERY[session.interval] || 'once',
-    ...(offer.points ? { points: offer.points } : {}), you_get: GETS[kind], url: session.url, expires_at: new Date(session.expiresAt).toISOString(),
-  };
+  return checkoutAnswer(offer, product, await openCheckout({ config: ctx.deps.payments || paymentConfig(ctx.env), db: ctx.db(), user, offer, origin: SITE, request: ctx.deps.stripe }));
+}
+export const checkoutAnswer = (offer, product, { cents, interval, url, expiresAt }) => ({
+  item: offer.mode, product: product ? { slug: product.slug, name: product.name } : null, price_usd: usd(cents), billing: EVERY[interval] || 'once',
+  ...(offer.points ? { points: offer.points } : {}), you_get: GETS[offer.mode], url, expires_at: new Date(expiresAt).toISOString(),
+});
+/** Whether the item is for one product, once everything it needs was sent. */
+export function forProduct({ item, points, pack_usd: pack }) {
+  if (item === 'boost' && points === undefined) throw new ApiError(400, 'Say how many points.', 'Send points between 10 and 10,000. Each costs $0.10.');
+  if (item === 'wallet_topup' && pack === undefined) throw new ApiError(400, 'Choose a wallet pack.', 'Send pack_usd as 2 for 20 points, 5 for 55 points or 10 for 120 points.');
+  return !['wallet_topup', 'streak_freeze'].includes(item);
 }
 export async function createCheckout(ctx, args) {
-  const needs = !['wallet_topup', 'streak_freeze'].includes(args.item);
-  if (args.item === 'boost' && args.points === undefined) throw new ApiError(400, 'Say how many points.', 'Send points between 10 and 10,000. Each costs $0.10.');
-  if (args.item === 'wallet_topup' && args.pack_usd === undefined) throw new ApiError(400, 'Choose a wallet pack.', 'Send pack_usd as 2 for 20 points, 5 for 55 points or 10 for 120 points.');
-  const product = needs ? await ownProduct(ctx, args.product, { live: args.item !== 'instant_launch' }) : null;
+  const product = forProduct(args) ? await ownProduct(ctx, args.product, { live: args.item !== 'instant_launch' }) : null;
   if (args.item === 'instant_launch' && product.is_paid) throw new ApiError(409, `${product.name} already has Instant Launch.`);
   await allow(ctx, 'checkout', 40, 'This account has opened 40 payment links through AI apps today, which is the daily limit.');
   return checkout(ctx, args, product);
@@ -322,18 +346,20 @@ export async function createCheckout(ctx, args) {
 
 /* ---------- The community ---------- */
 
-export async function updateProfile(ctx, changes) {
-  if (!Object.values(changes).some(value => value !== undefined)) throw new ApiError(400, 'Say what to change.');
+const PROFILE_NAMES = { website_url: 'website', social_url: 'social', github_url: 'github', linkedin_url: 'linkedin' };
+/** The changes someone sent, under the names a saved profile has. */
+export const profileChanges = changes => Object.fromEntries(changedIn(changes).map(name => [PROFILE_NAMES[name] || name, changes[name]]));
+export const profileAnswer = (profile, id) => ({
+  name: profile.name, handle: profile.handle || null, headline: profile.headline || '', bio: profile.bio || '', location: profile.location || '', building: profile.building || '', skills: profile.skills || [],
+  website_url: profile.website || null, social_url: profile.social || null, github_url: profile.github || null, linkedin_url: profile.linkedin || null, profile_url: profile.handle ? link('/@' + profile.handle) : link('/creator?id=' + id),
+});
+export async function updateProfile(ctx, given) {
+  const changes = profileChanges(given);
   await allow(ctx, 'profile', 30, 'This profile has been changed 30 times through AI apps today, which is the daily limit.');
   const { editProfile } = await import('../creator-profile.mjs');
-  const names = { website_url: 'website', social_url: 'social', github_url: 'github', linkedin_url: 'linkedin' };
-  const done = await editProfile(ctx.redis(), ctx.user.id, Object.fromEntries(Object.entries(changes).filter(([, value]) => value !== undefined).map(([key, value]) => [names[key] || key, value])));
+  const done = await editProfile(ctx.redis(), ctx.user.id, changes);
   if (done.error) throw new ApiError(done.status, done.error, done.status === 409 ? `The maker creates it at ${link('/welcome')}.` : '');
-  const { profile } = done;
-  return {
-    name: profile.name, handle: profile.handle || null, headline: profile.headline || '', bio: profile.bio || '', location: profile.location || '', building: profile.building || '', skills: profile.skills || [],
-    website_url: profile.website || null, social_url: profile.social || null, github_url: profile.github || null, linkedin_url: profile.linkedin || null, profile_url: profile.handle ? link('/@' + profile.handle) : link('/creator?id=' + ctx.user.id),
-  };
+  return profileAnswer(done.profile, ctx.user.id);
 }
 
 export async function startThread(ctx, { forum, title, body = '' }) {
@@ -341,20 +367,28 @@ export async function startThread(ctx, { forum, title, body = '' }) {
   const { createThread } = await import('../threads.mjs');
   const { thread } = await createThread(ctx.redis(), await ctx.me(), { forum, title, body }, ctx.now());
   ctx.kept.delete('threads');
-  return { id: 'thread:' + thread.slug, title: thread.title, forum: thread.forum, author: thread.author.name, page_url: link('/threads/' + thread.slug) };
+  return threadAnswer(thread, thread.author.name);
+}
+export const threadAnswer = (thread, author) => ({ id: 'thread:' + thread.slug, title: thread.title, forum: thread.forum, author, page_url: link('/threads/' + thread.slug) });
+export const replyAnswer = (entry, slug, title) => ({ id: entry.id, thread: title, author: entry.name, text: entry.body, page_url: `${link('/threads/' + slug)}#comment-${entry.id}` });
+export const noThread = () => new ApiError(404, 'That thread does not exist or was removed.', 'Find it with list_threads or search.');
+/** The slug in whatever names a thread: its address, its id or the slug itself. */
+export function threadIn(value) {
+  const slug = /\/threads\/([a-z0-9-]{1,100})/.exec(value)?.[1] || clean(value).replace(/^thread:/, '');
+  if (!/^[a-z0-9-]{1,100}$/.test(slug)) throw noThread();
+  return slug;
 }
 
 export async function replyToThread(ctx, { thread, text, reply_to: parentId }) {
-  const slug = /\/threads\/([a-z0-9-]{1,100})/.exec(thread)?.[1] || clean(thread).replace(/^thread:/, '');
-  const redis = ctx.redis(), id = /^[a-z0-9-]{1,100}$/.test(slug) ? await redis(['GET', 'digivated:thread:slug:' + slug]) : null;
+  const slug = threadIn(thread), redis = ctx.redis(), id = await redis(['GET', 'digivated:thread:slug:' + slug]);
   const { ensureIdentity, postComment, resolveSubject } = await import('../discussions.mjs');
   const subject = id ? await resolveSubject(redis, 'thread', id) : null;
-  if (!subject) throw new ApiError(404, 'That thread does not exist or was removed.', 'Find it with list_threads or search.');
+  if (!subject) throw noThread();
   const account = await ctx.me();
   await allow(ctx, 'reply', 40, 'This account has posted 40 replies through AI apps today, which is the daily limit.');
   const entry = await postComment(redis, { subject, account, identity: await ensureIdentity(redis, account), body: text, parentId, now: ctx.now() });
   ctx.kept.delete('thread:' + slug);
-  return { id: entry.id, thread: subject.title, author: entry.name, text: entry.body, page_url: `${link('/threads/' + slug)}#comment-${entry.id}` };
+  return replyAnswer(entry, slug, subject.title);
 }
 
 export { CATEGORIES };

@@ -9,6 +9,8 @@ const inShell = value => `'${value.replaceAll("'", "'\\''")}'`;
 const indent = (text, by) => text.replaceAll('\n', '\n' + ' '.repeat(by));
 /** JSON is nearly Python: only the words for yes, no and nothing differ. */
 const python = value => JSON.stringify(value, null, 4).replace(/^(\s*(?:"[^"]*": )?)(true|false|null)(?=,?$)/gm, (_, before, word) => before + { true: 'True', false: 'False', null: 'None' }[word]).replace(/([^,{[\n])\n(\s*[}\]])/g, '$1,\n$2');
+/** A key that is written out, such as the test key, or the one kept in the environment. */
+const written = key => typeof key === 'string' ? key : '';
 const inOneLine = value => '{' + Object.entries(value).map(([name, item]) => `"${name}": ${{ true: 'True', false: 'False' }[item] || JSON.stringify(item)}`).join(', ') + '}';
 /** JavaScript people write: no quotes around names, single quotes around text, a comma after the last line. */
 const script = value => lines(value).replace(/^(\s*)"(\w+)":/gm, '$1$2:').replace(/"((?:[^"\\]|\\.)*)"/g, (_, text) => `'${text.replaceAll('\\"', '"').replaceAll("'", "\\'")}'`).replace(/([^,{[\n])\n(\s*[}\]])/g, '$1,\n$2');
@@ -16,14 +18,14 @@ const script = value => lines(value).replace(/^(\s*)"(\w+)":/gm, '$1$2:').replac
 const write = {
   curl({ method, body, key, ...request }) {
     const parts = [
-      ...(method === 'GET' ? [] : ['-X ' + method]), ...(key ? ['-H "Authorization: Bearer $DIGIVATED_KEY"'] : []),
+      ...(method === 'GET' ? [] : ['-X ' + method]), ...(key ? [`-H "Authorization: Bearer ${written(key) || '$DIGIVATED_KEY'}"`] : []),
       ...(method === 'GET' ? [] : ['-H "Idempotency-Key: $(uuidgen)"', '-H "Content-Type: application/json"', '-d ' + inShell(lines(body || {}))]),
     ];
     return [`curl "${requestUrl(request)}"`, ...parts].join(' \\\n  ');
   },
   js({ method, body, key, ...request }) {
     const headers = [
-      ...(key ? ['Authorization: `Bearer ${process.env.DIGIVATED_KEY}`,'] : []),
+      ...(key ? [written(key) ? `Authorization: 'Bearer ${key}',` : 'Authorization: `Bearer ${process.env.DIGIVATED_KEY}`,'] : []),
       ...(method === 'GET' ? [] : ["'Content-Type': 'application/json',", "'Idempotency-Key': crypto.randomUUID(),"]),
     ];
     const options = [
@@ -34,13 +36,13 @@ const write = {
   },
   python({ method, path, query, body, key }) {
     const headers = [
-      ...(key ? ['"Authorization": f"Bearer {os.environ[\'DIGIVATED_KEY\']}",'] : []), ...(method === 'GET' ? [] : ['"Idempotency-Key": str(uuid.uuid4()),']),
+      ...(key ? [written(key) ? `"Authorization": "Bearer ${key}",` : '"Authorization": f"Bearer {os.environ[\'DIGIVATED_KEY\']}",'] : []), ...(method === 'GET' ? [] : ['"Idempotency-Key": str(uuid.uuid4()),']),
     ];
     const given = [
       `"${BASE}${path}",`, ...(query && Object.keys(query).length ? [`params=${inOneLine(query)},`] : []),
       ...(headers.length ? [`headers={\n        ${headers.join('\n        ')}\n    },`] : []), ...(method === 'GET' ? [] : [`json=${indent(python(body || {}), 4)},`]),
     ];
-    const needs = [...(key ? ['import os'] : []), ...(method === 'GET' ? [] : ['import uuid']), 'import requests'];
+    const needs = [...(key && !written(key) ? ['import os'] : []), ...(method === 'GET' ? [] : ['import uuid']), 'import requests'];
     return `${needs.join('\n')}\n\nresponse = requests.${method.toLowerCase()}(\n    ${given.join('\n    ')}\n)\nprint(response.json())`;
   },
 };

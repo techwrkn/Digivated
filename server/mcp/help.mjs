@@ -48,7 +48,7 @@ const SAME = [
   'delete remove erase close', 'edit change update rename modify correct', 'backlink backlinks dofollow nofollow', 'rank position algorithm', 'rule terms policy allowed', 'cancel cancelled canceled cancellation stop unsubscribe', 'subscription renew renewal monthly', 'upvote vote voting votes',
   'sponsor sponsorship advertise advertising advert ads', 'contact support email reach', 'legit legitimate safe scam trust trustworthy real reliable', 'queue wait waiting', 'submit submission add upload', 'buy bought purchase',
   'duration expire expiry expiration stay last', 'paging pagination paginate', 'founder owner', 'review rating testimonial', 'agent assistant bot', 'compare comparison versus vs', 'data privacy personal', 'startup saas',
-  'traffic visitor visit click', 'user customer audience', 'key token',
+  'traffic visitor visit click', 'user customer audience', 'key token', 'test sandbox staging dummy',
 ].map(line => line.split(' '));
 
 /** The part of a word that stays when it is counted or bent: launches, launched and launching are one word. */

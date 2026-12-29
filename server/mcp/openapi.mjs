@@ -4,7 +4,7 @@ import { SCOPES } from '../../src/data/ai-apps.mjs';
 import { KEYS_URL } from '../../src/data/ai-connect.mjs';
 import { errorCodes } from '../../src/data/api-basics.mjs';
 import { SITE } from './data.mjs';
-import { API_VERSION, LIMITS } from './limits.mjs';
+import { API_VERSION, LIMITS, TEST_KEY } from './limits.mjs';
 import { GROUPS, SHAPES, toolByName } from './tools.mjs';
 
 const DOCS = SITE + '/developers/api';
@@ -24,8 +24,8 @@ const share = node => {
 
 const EXAMPLES = {
   search: { query: 'indie startups', limit: 2 }, fetch: { id: 'product:indiepvp' }, list_products: { sort: 'newest', limit: 2 }, get_product: { product: 'indiepvp' }, get_leaderboard: { board: 'today', limit: 3 }, plan_climb: { product: 'indiepvp', target_rank: 1 },
-  list_threads: { forum: 'feedback', limit: 2 }, list_news: { limit: 2 }, get_badge: { product: 'indiepvp', style: 'rank' }, get_my_stats: { days: 7 }, list_my_notifications: { limit: 2 }, read_website: { url: 'https://example.com' },
-  launch_product: { name: 'Example App', website: 'https://example.com', tagline: 'Plan your week in one minute', category: 'productivity', plan: 'free', preview: true }, update_product: { product: 'example-app', tagline: 'Plan your whole week in one minute' },
+  list_threads: { forum: 'feedback', limit: 2 }, list_news: { limit: 2 }, get_badge: { product: 'indiepvp', style: 'rank' }, get_my_stats: { days: 7 }, list_my_notifications: { limit: 2 }, read_website: { url: 'https://example.org' },
+  launch_product: { name: 'My Next App', website: 'https://example.org', tagline: 'Find any note in two words', category: 'productivity', plan: 'free', preview: true }, update_product: { product: 'example-app', tagline: 'Plan your whole week in one minute' },
   verify_badge: { product: 'example-app' }, create_checkout: { item: 'boost', product: 'example-app', points: 20 }, update_my_profile: { headline: 'Building Example App' },
   start_thread: { forum: 'feedback', title: 'What should I fix first on my landing page?', body: 'I launched yesterday and most visitors leave after a few seconds.' }, reply_to_thread: { thread: 'what-did-you-ship-this-week', text: 'I shipped dark mode.' },
 };
@@ -44,7 +44,7 @@ function operation(tool, group) {
     ...inPath.map(name => ({ name, in: 'path', required: true, description: input.properties[name].description.replace(/\. Not needed .*$/, ''), schema: { type: 'string' }, example: sample[name] })),
     ...(reading ? fields.filter(([name]) => !inPath.includes(name)).map(([name, { description, ...rest }]) => ({ name, in: 'query', required: Boolean(input.required?.includes(name)), description, schema: rest, ...(sample[name] !== undefined ? { example: sample[name] } : {}) })) : [ref('parameters', 'IdempotencyKey')]),
   ];
-  const good = (description, extra = {}) => ({ description, headers: { ...room, ...extra }, content: { 'application/json': { schema } } });
+  const good = (description, extra = {}) => ({ description, headers: { ...room, ...(tool.scope ? { 'Test-Mode': ref('headers', 'Test-Mode') } : {}), ...extra }, content: { 'application/json': { schema } } });
   const answers = tool.name === 'launch_product'
     ? { 200: good('A preview. Nothing was submitted.'), 201: good('The product is in the queue.'), 202: good('Waiting for payment. Open checkout.url, then ask GET /me/products until the status is live.') }
     : { [tool.status]: good(tool.status === 201 ? 'Done.' : 'The answer.', { ...(reading ? {} : { 'Idempotency-Replayed': ref('headers', 'Idempotency-Replayed') }), ...(schema.properties?.next_cursor ? { Link: ref('headers', 'Link') } : {}) }) };
@@ -89,7 +89,9 @@ export function openapi() {
 
 **Retries.** Send an \`Idempotency-Key\` with POST and PATCH. The same request with the same key runs once and gets the same answer for ${LIMITS.idempotencyHours} hours.
 
-**Trying it safely.** Reading changes nothing. \`launch_product\` with \`preview: true\` checks everything without submitting, and \`create_checkout\` only makes a payment link, so nothing is ever charged by a request.
+**Test mode.** Send \`${TEST_KEY}\` as the key to use a sandbox for everything that needs a sign-in. It speaks for a made-up maker with one live product, \`example-app\`. Every check and error is the real one, nothing is saved, posted, charged or fetched, and the answers carry \`Test-Mode: true\`. More at ${DOCS}#sandbox.
+
+**Looking first.** With your own key, \`launch_product\` with \`preview: true\` checks everything without submitting, and \`create_checkout\` only makes a payment link, so no request ever charges anyone.
 
 **Versions.** Version 1 stays at /api/v1. New addresses and new fields can be added at any time. Anything that would break a program gets a new version, announced at ${DOCS}#versions with \`Deprecation\` and \`Sunset\` headers at least 90 days ahead.`,
       termsOfService: SITE + '/terms', contact: { name: 'Digivated', url: SITE + '/contact' }, license: { name: 'Digivated terms of use', url: SITE + '/terms' },
@@ -104,7 +106,7 @@ export function openapi() {
           type: 'oauth2', description: 'Sign in as a maker with OAuth 2.1 and PKCE (S256). Apps can register themselves.', 'x-oauth2-metadata-url': SITE + '/.well-known/oauth-authorization-server',
           flows: { authorizationCode: { authorizationUrl: SITE + '/oauth/authorize', tokenUrl: SITE + '/oauth/token', refreshUrl: SITE + '/oauth/token', scopes: Object.fromEntries(Object.entries(SCOPES).map(([id, scope]) => [id, scope.label])) } },
         },
-        personalKey: { type: 'http', scheme: 'bearer', bearerFormat: 'dgk_…', description: 'A key you make yourself in your dashboard’s settings, with the permissions you choose.' },
+        personalKey: { type: 'http', scheme: 'bearer', bearerFormat: 'dgk_…', description: `A key you make yourself in your dashboard’s settings, with the permissions you choose. \`${TEST_KEY}\` works for everyone and answers from the sandbox.` },
       },
       parameters: {
         IdempotencyKey: { name: 'Idempotency-Key', in: 'header', required: false, description: `Any text of up to 255 characters that is new for each new request, such as a UUID. Sending the same request again with it is safe for ${LIMITS.idempotencyHours} hours.`, schema: { type: 'string', maxLength: 255 }, example: '8f0a6c1e-5b0e-4f55-9d3a-0c9a5b7a2e11' },
@@ -114,6 +116,7 @@ export function openapi() {
         RateLimit: { description: 'How many requests are left and when the count starts over, in seconds.', schema: { type: 'string' }, example: '"default";r=97;t=41' },
         'Retry-After': { description: 'Seconds to wait before the next request.', schema: { type: 'integer' }, example: 41 },
         'Idempotency-Replayed': { description: 'Set to true when this is the kept answer to an earlier request with the same Idempotency-Key.', schema: { type: 'string', enum: ['true'] } },
+        'Test-Mode': { description: 'Set to true when the answer is made up, because the request came with the test key.', schema: { type: 'string', enum: ['true'] } },
         Link: { description: 'The address of the next page, with rel="next".', schema: { type: 'string' } },
         'WWW-Authenticate': { description: 'Where to sign in and which permissions are needed.', schema: { type: 'string' } },
       },

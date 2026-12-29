@@ -1,5 +1,6 @@
 // What every program that uses the public API needs to know once. The reference page, the AI docs and /auth.md share it.
-import { API_VERSION, LIMITS } from '../../server/mcp/limits.mjs';
+import { API_VERSION, LIMITS, TEST_KEY } from '../../server/mcp/limits.mjs';
+import { codeFor } from '../lib/api-code.mjs';
 import { SCOPES } from './ai-apps.mjs';
 import { KEYS_URL } from './ai-connect.mjs';
 
@@ -26,7 +27,9 @@ export const errorCodes = [
 ];
 export const errorExample = { error: { code: 'not_found', message: 'No live product matches “indipvp”.', hint: 'Closest live products: IndiePvP (indiepvp).', documentation_url: SITE + '/developers/api#errors' } };
 
-/** Each part has a title, Markdown paragraphs and sometimes something to copy or a table. */
+const firstTest = { method: 'GET', path: '/me/products', key: TEST_KEY };
+
+/** Each part has a title, Markdown paragraphs and sometimes a table or something to copy, or to run when it has a request. */
 export const basics = [
   {
     id: 'sign-in', title: 'Keys and sign-in',
@@ -40,6 +43,22 @@ export const basics = [
     table: { head: ['Permission', 'What it allows'], rows: Object.entries(SCOPES).map(([id, scope]) => ['`' + id + '`', scope.detail]) },
   },
   {
+    id: 'sandbox', title: 'Test mode',
+    text: [
+      `Build without an account. Send \`${TEST_KEY}\` as your key, and everything that needs a sign-in answers from a sandbox, here and in [the MCP server](${SITE}/developers/mcp). You act as Ada Moreno, a made-up maker with one live product, \`example-app\`.`,
+      'The checks, the errors and the shape of every answer are the real ones, and nothing is saved, posted, charged or fetched. These answers carry the header `Test-Mode: true`. What is public, such as the leaderboard, stays live.',
+      '**With your own key** you can look before you act as well. `launch_product` with `preview: true` checks the whole listing without submitting it, and `create_checkout` only makes a payment link. Nothing is paid until a person opens it.',
+    ],
+    code: { title: 'Your first test', text: codeFor('curl', firstTest), request: firstTest },
+    table: { head: ['To see', 'Send'], rows: [
+      ['A website that is already listed', '`launch_product` with the website `https://example.com`. The answer is `409`.'],
+      ['A website that can’t be opened', '`read_website` or `launch_product` with an address that ends in `.invalid`. The answer is `422`.'],
+      ['A product that isn’t yours', 'Any `product` other than `example-app`. The answer is `404`.'],
+      ['A badge that isn’t there yet', '`verify_badge` with the `page_url` `https://example.com/no-badge`. The answer has `found: false`.'],
+      ['A key that stopped working', 'Any other key you make up. The answer is `401`.'],
+    ] },
+  },
+  {
     id: 'errors', title: 'Errors',
     text: ['An error has a normal HTTP status and a body that says what went wrong and what to try next. The `code` never changes, so a program can act on it.'],
     code: { title: 'An error', text: JSON.stringify(errorExample, null, 2) },
@@ -48,7 +67,7 @@ export const basics = [
   {
     id: 'limits', title: 'Limits',
     text: [
-      `You can send ${LIMITS.visitor} requests a minute without a key and ${LIMITS.maker} with one. Every answer says how many are left.`,
+      `You can send ${LIMITS.visitor} requests a minute without a key or with the test key, and ${LIMITS.maker} with your own. Every answer says how many are left.`,
       'Past the limit you get a 429 with a `Retry-After` header: the number of seconds to wait.',
     ],
     code: { title: 'In every answer', text: `RateLimit-Policy: "default";q=${LIMITS.visitor};w=60\nRateLimit: "default";r=97;t=41` },
@@ -60,14 +79,7 @@ export const basics = [
   },
   {
     id: 'retries', title: 'Safe retries',
-    text: [`Send an \`Idempotency-Key\` with every POST and PATCH, such as a new UUID. If the connection drops, send the same request with the same key again. It runs once, and you get the first answer back. Digivated remembers each key for ${LIMITS.idempotencyHours} hours.`],
-  },
-  {
-    id: 'sandbox', title: 'Trying things safely',
-    text: [
-      'You can test against the real API, because no request can charge anyone or launch something by surprise.',
-      '**Reading** never changes anything. **launch_product** with `preview: true` is the sandbox for launches: it checks the whole listing and shows how it will look without submitting it. **create_checkout** only makes a payment link, and nothing is paid until a person opens it.',
-    ],
+    text: [`Send an \`Idempotency-Key\` with every POST and PATCH, such as a new UUID. If the connection drops, send the same request with the same key again. It runs once, and you get the first answer back. Digivated remembers each key for ${LIMITS.idempotencyHours} hours, and for ${LIMITS.testMinutes} minutes in test mode.`],
   },
   {
     id: 'versions', title: 'Versions',

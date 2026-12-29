@@ -1,5 +1,5 @@
 // The words on the developer pages. Their Markdown versions and the documentation AI apps search use the same ones.
-import { LIMITS } from '../../server/mcp/limits.mjs';
+import { LIMITS, TEST_KEY } from '../../server/mcp/limits.mjs';
 import { LOGIN_URL } from './ai-connect.mjs';
 
 export const homeIntro = 'Read the live leaderboard, search indie products and news, and launch from your own code or AI agent. It’s free, and reading needs no key.';
@@ -9,16 +9,17 @@ export const waysIn = count => [
   ['/openapi.json', 'OpenAPI file', 'For your tools. Import it into Postman, or let it write a client in your language.'],
 ];
 export const agentIntro = 'Give your agent Digivated’s tools with a few lines. It works like this with any model.';
-export const agentKey = 'Everything public works as it is. To act for your own account, make a free key and add the commented line. The key goes in your environment as `DIGIVATED_KEY`, not in your code.';
+export const agentKey = `Everything public works as it is. To act for your own account, make a free key and add the commented line. The key goes in your environment as \`DIGIVATED_KEY\`, not in your code. While you build, use \`${TEST_KEY}\` there and every answer is made up.`;
 export const terms = [
   ['It’s free', 'The API and the MCP server cost nothing. You only pay for what you would pay for on the site, such as Instant Launch.'],
   ['Room to work', `${LIMITS.visitor} requests a minute without a key and ${LIMITS.maker} with one. Every answer says how many are left.`],
   ['No request can charge you', 'A launch or a points purchase gives you a payment link. Nothing is paid until a person opens it.'],
-  ['Safe to try', 'A launch can be sent as a preview. It checks the whole listing without submitting anything.'],
+  ['A sandbox to build in', `The key \`${TEST_KEY}\` works for everyone. It checks like the real thing, answers with made-up data and saves nothing.`],
 ];
 export const homeQuestions = [
   { id: 'what-can-i-build', question: 'What can I build with it?', answer: 'A bot that posts today’s leaders, a widget with your live rank, a script that launches your next product, or an agent that watches your results and tells you what to do next.' },
   { id: 'need-a-key', question: 'Do I need a key?', answer: 'Not to read what is public: products, the leaderboard, threads, news and daily results. You need a key or a sign-in to launch, edit your products, post, or read your own numbers.' },
+  { id: 'test-mode', question: 'Can I test without an account?', answer: `Yes. Send ${TEST_KEY} as your key, to the API or the MCP server. You act as a made-up maker with one live product. Every check and error is the real one, and nothing is saved, posted or charged.` },
   { id: 'mcp-or-api', question: 'Should I use MCP or the API?', answer: 'Use MCP when an AI model decides what to do. Use the API when your own code does. Both do the same things with the same permissions.' },
   { id: 'other-makers', question: 'Can my app act for other makers?', answer: 'Yes. Send them through Digivated’s sign-in, which is OAuth 2.1 with PKCE. Your app can register itself, and each maker chooses what it may do.' },
   { id: 'show-the-data', question: 'Can I show Digivated’s data on my site?', answer: 'Yes. Link each product to its Digivated page, and keep an answer for a minute instead of asking again on every visit.' },
