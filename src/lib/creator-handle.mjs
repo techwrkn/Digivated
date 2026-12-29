@@ -8,7 +8,7 @@ export const RESERVED_HANDLES = new Set([
   'api', 'app', 'www', 'mail', 'email', 'login', 'logout', 'signin', 'signup', 'account', 'dashboard', 'settings',
   'creator', 'creators', 'maker', 'makers', 'profile', 'people', 'community', 'threads', 'news', 'tools', 'daily',
   'wall', 'pricing', 'submit', 'launch', 'badges', 'about', 'faq', 'privacy', 'terms', 'null', 'undefined', 'anonymous',
-  'everyone', 'here', 'me', 'you',
+  'everyone', 'here', 'me', 'you', 'example',
 ]);
 
 export const normalizeHandle = value => String(value ?? '').trim().replace(/^@+/, '').toLowerCase();

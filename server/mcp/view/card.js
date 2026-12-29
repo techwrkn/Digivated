@@ -68,7 +68,8 @@ function show(result) {
   let data = result.structuredContent;
   if (!data) { try { data = JSON.parse(said); } catch { return note(said); } }
   const draw = makeDrawings({ locale: () => host.locale, visit, send: can.message ? say : null })[view];
-  try { app.replaceChildren(...draw(data).flat(3).filter(Boolean)); } catch { note('This answer could not be drawn here. It is in the chat above.'); }
+  try { app.replaceChildren(...draw(data).flat(3).filter(Boolean)); } catch { return note('This answer could not be drawn here. It is in the chat above.'); }
+  if (result._meta?.['digivated/test']) app.append(h('p', { class: 'soft small', style: 'margin-top:16px' }, 'Test mode. This data is made up.'));
 }
 
 dress();

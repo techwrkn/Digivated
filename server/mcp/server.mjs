@@ -5,12 +5,13 @@ import { memorySkillFiles, SkillCatalog } from '@modelcontextprotocol/server/ext
 import { z } from 'zod';
 import { skills } from '../../src/data/agent-skills.mjs';
 import { guideText, pricingText } from '../../src/data/ai-guide.mjs';
-import { asApiError, floor, helpDetails, leaderboard, link, productDetails, SITE, threadDetails } from './data.mjs';
+import { asApiError, floor, helpDetails, leaderboard, line, link, productDetails, SITE, threadDetails } from './data.mjs';
 import { askToSignIn } from './oauth.mjs';
-import { findDocs, readDoc } from './docs.mjs';
+import { docs, findDocs, mainDocs, readDoc } from './docs.mjs';
 import { help, mainTopics } from './help.mjs';
+import { MADE_UP } from './sandbox.mjs';
 import { boardText, helpText, productText, threadText } from './text.mjs';
-import { runTool, TOOLS } from './tools.mjs';
+import { pretends, runTool, TOOLS } from './tools.mjs';
 import { VIEW_CSP, VIEW_TYPE, viewAddress, views } from './views.mjs';
 
 const ICONS = [{ src: link('/digivated-icon-512.png'), mimeType: 'image/png', sizes: ['512x512'] }, { src: link('/favicon.svg'), mimeType: 'image/svg+xml', sizes: ['any'] }];
@@ -39,6 +40,8 @@ function problem(error, tool) {
     : code === 'missing_permission' ? askToSignIn('mcp', { error: 'insufficient_scope', message: 'The maker has to allow this first', scopes }) : '';
   return { isError: true, content: [{ type: 'text', text: [message, hint].filter(Boolean).join(' ') }], _meta: { 'digivated/error': { code, message, ...(hint ? { hint } : {}) }, ...(signIn ? { 'mcp/www_authenticate': [signIn] } : {}) } };
 }
+/** An answer to the test key says so, to the model, to the program and on the card. */
+const made = answer => ({ ...answer, content: [...answer.content, { type: 'text', text: MADE_UP }], _meta: { ...answer._meta, 'digivated/test': true } });
 
 export const toolMeta = tool => ({
   securitySchemes: tool.scope ? [{ type: 'oauth2', scopes: [tool.scope] }] : [{ type: 'noauth' }],
@@ -50,7 +53,8 @@ let catalog;
 const FRESH = { ttlMs: 300_000, cacheScope: 'public' };
 // Every request is answered by itself, so there is nothing to announce later.
 const STILL = { tools: { listChanged: false }, prompts: { listChanged: false }, resources: { listChanged: false } };
-const markdown = (uri, text) => ({ contents: [{ uri: uri.href, mimeType: 'text/markdown', text }] });
+/** Adds readable pages to a server, each as Markdown. */
+const reader = server => (name, address, about, load) => server.registerResource(name, address, { mimeType: 'text/markdown', ...about }, async (uri, given) => ({ contents: [{ uri: uri.href, mimeType: 'text/markdown', text: await load(given) }] }));
 
 export async function makeServer(ctx) {
   catalog ??= SkillCatalog.load(memorySkillFiles(Object.fromEntries(skills.map(skill => [`${skill.name}/SKILL.md`, skill.text]))));
@@ -63,12 +67,13 @@ export async function makeServer(ctx) {
     server.registerTool(tool.name, {
       title: tool.title, description: tool.description, inputSchema: tool.input, outputSchema: tool.output, annotations: { title: tool.title, ...tool.hints }, _meta: toolMeta(tool),
     }, async args => {
-      try { return answerWith(await runTool(ctx, tool, args)); } catch (error) { return problem(error, tool); }
+      const answer = await runTool(ctx, tool, args).then(answerWith, error => problem(error, tool));
+      return pretends(ctx, tool) ? made(answer) : answer;
     });
   }
 
   const slugs = async value => (await floor(ctx)).map(item => item.slug).filter(slug => slug.startsWith(String(value || '').toLowerCase())).slice(0, 20);
-  const read = (name, address, about, load) => server.registerResource(name, address, { mimeType: 'text/markdown', ...about }, async (uri, given) => markdown(uri, await load(given)));
+  const read = reader(server);
   read('guide', 'digivated://guide', { title: 'How Digivated works', description: 'Launching, points and climbing, in one page.' }, async () => guideText());
   read('pricing', 'digivated://pricing', { title: 'Pricing', description: 'What is free and what each paid option costs.' }, async () => pricingText());
   read('leaderboard', 'digivated://leaderboard', { title: 'The Floor right now', description: 'Today’s board and the all-time top 20.' }, async () => boardText(await leaderboard(ctx, { board: 'today', limit: 20 }), await leaderboard(ctx, { board: 'all_time', limit: 20 })));
@@ -78,7 +83,7 @@ export async function makeServer(ctx) {
   }), { title: 'A product', description: 'One live product with its description and reviews.' }, async ({ slug }) => productText(await productDetails(ctx, String(slug))));
   read('thread', new ResourceTemplate('digivated://thread/{slug}', { list: undefined }), { title: 'A thread', description: 'One community thread with its replies.' }, async ({ slug }) => threadText(await threadDetails(ctx, String(slug))));
   read('help', new ResourceTemplate('digivated://help/{topic}', {
-    list: async () => ({ resources: mainTopics.map(item => ({ uri: 'digivated://help/' + item.id, name: item.id, title: item.title, mimeType: 'text/markdown' })) }),
+    list: async () => ({ resources: mainTopics.map(item => ({ uri: 'digivated://help/' + item.id, name: item.id, title: item.title, description: line(item.text, 160), mimeType: 'text/markdown' })) }),
     complete: { topic: value => help.map(item => item.id).filter(id => id.startsWith(value)) },
   }), { title: 'A help answer', description: 'One answer from Digivated’s own help.' }, async ({ topic }) => helpText(helpDetails(String(topic))));
 
@@ -107,14 +112,18 @@ const LOOK = { readOnlyHint: true, destructiveHint: false, idempotentHint: true,
 export function makeDocsServer() {
   const server = new McpServer(DOCS_SERVER, {
     instructions: 'The public documentation of Digivated, a launch platform and live leaderboard for indie products. Find a page with search_docs, then read it with read_doc. To search products or act for a maker, connect https://digivated.com/mcp instead.',
-    capabilities: STILL, cacheHints: { 'tools/list': FRESH, 'server/discover': FRESH },
+    capabilities: { tools: STILL.tools, resources: STILL.resources }, cacheHints: { 'tools/list': FRESH, 'resources/list': FRESH, 'resources/templates/list': FRESH, 'server/discover': FRESH },
   });
+  reader(server)('page', new ResourceTemplate('digivated://docs/{id}', {
+    list: async () => ({ resources: mainDocs().map(item => ({ uri: 'digivated://docs/' + item.id, name: item.id, title: item.title, description: line(item.summary, 160), mimeType: 'text/markdown' })) }),
+    complete: { id: value => docs().map(item => item.id).filter(id => id.startsWith(value)).slice(0, 100) },
+  }), { title: 'A documentation page', description: 'One page of Digivated’s documentation, by the id search_docs returns.' }, async ({ id }) => readDoc(String(id)).text);
   const tool = (name, title, description, input, output, run) => server.registerTool(name, {
     title, description, inputSchema: z.object(input), outputSchema: z.object(output), annotations: { title, ...LOOK }, _meta: { securitySchemes: [{ type: 'noauth' }] },
   }, async args => { try { return answerWith(await run(args)); } catch (error) { return problem(error, { scope: null }); } });
   const text = z.string();
-  tool('search_docs', 'Search the documentation', 'Search Digivated’s help and developer documentation: launching, points, pricing, the badge, connecting AI apps, the API and every tool. Returns pages to open with read_doc.',
-    { query: text.trim().min(1).max(200).describe('What to look for, in plain words'), limit: z.number().int().min(1).max(20).default(8) }, { results: z.array(z.object({ id: text.describe('Send it to read_doc'), title: text, url: text, summary: text })) }, findDocs);
-  tool('read_doc', 'Read a documentation page', 'Read one documentation page in full, as Markdown. Takes an id from search_docs.', { id: text.trim().min(1).max(100).describe('An id from search_docs, such as pricing or launch_product') }, { id: text, title: text, url: text, text }, ({ id }) => readDoc(id));
+  tool('search_docs', 'Search the documentation', 'Search Digivated’s help and developer documentation: launching, points, pricing, the badge, connecting AI apps, the API and every tool. Use it first for any question about how Digivated works or how to build with it. Returns the best matching pages, each with a summary and the id that opens it with read_doc.',
+    { query: text.trim().min(1).max(200).describe('What to look for, in plain words'), limit: z.number().int().min(1).max(20).default(8).describe('How many pages to return, best match first') }, { results: z.array(z.object({ id: text.describe('Send it to read_doc'), title: text, url: text, summary: text })) }, findDocs);
+  tool('read_doc', 'Read a documentation page', 'Read one page of Digivated’s documentation in full. Use it after search_docs with the id that fits the question, or go straight to a page you know, such as pricing. Returns the title, the address to link to and the whole text as Markdown.', { id: text.trim().min(1).max(100).describe('An id from search_docs, such as pricing or launch_product') }, { id: text, title: text, url: text, text }, ({ id }) => readDoc(id));
   return server;
 }

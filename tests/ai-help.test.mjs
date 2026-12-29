@@ -56,6 +56,7 @@ test('the documentation finds pages by what they are about', () => {
   assert.equal(first('rate limit'), 'api-limits');
   assert.equal(first('pagination'), 'api-paging');
   assert.equal(first('retry'), 'api-retries');
+  for (const words of ['sandbox', 'test mode', 'test key', 'staging']) assert.equal(first(words), 'api-sandbox', words);
   assert.equal(first('get badge code'), 'get_badge');
   assert.equal(first('create checkout'), 'create_checkout');
   assert.equal(first('how does it work'), 'guide');

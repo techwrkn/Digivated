@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
+import { TEST_KEY } from '../server/mcp/limits.mjs';
 import { toolByName } from '../server/mcp/tools.mjs';
 import { agentCode } from '../src/data/agent-code.mjs';
 import { basics, errorCodes } from '../src/data/api-basics.mjs';
@@ -59,7 +60,8 @@ test('the reference shows every address with an answer that has the shape it pro
 });
 
 test('every example is code that runs in its language', () => {
-  const written = Object.fromEntries(Object.keys(LANGUAGES).map(language => [language, operations.map(item => codeFor(language, item.request))]));
+  const requests = [...operations.map(item => item.request), ...basics.flatMap(part => part.code?.request || [])];
+  const written = Object.fromEntries(Object.keys(LANGUAGES).map(language => [language, requests.map(request => codeFor(language, request))]));
   for (const code of written.js) assert.doesNotThrow(() => new Function(`return async () => {\n${code}\n}`), code);
   const shell = spawnSync('bash', ['-n'], { input: written.curl.join('\n\n') });
   assert.equal(shell.status, 0, String(shell.stderr));
@@ -70,6 +72,10 @@ test('every example is code that runs in its language', () => {
     assert.equal(code.includes('DIGIVATED_KEY'), Boolean(item.scope), `${item.name} in ${language}`);
     assert.equal(/idempotency-key/i.test(code), item.method !== 'GET', `${item.name} in ${language}`);
   }
+  // The first test has its key written out, so it runs as it is.
+  const { request, text } = basics.find(part => part.id === 'sandbox').code;
+  assert.equal(text, codeFor('curl', request));
+  for (const language of Object.keys(LANGUAGES)) assert.match(codeFor(language, request), new RegExp(`Bearer ${TEST_KEY}(?!\\w)`));
   assert.equal(tint('{ "name": "<b>" }'), '{ "name": <i>"&lt;b&gt;"</i> }');
 });
 

@@ -43,7 +43,7 @@ const inPath = (route, found) => Object.fromEntries(route.names.map((name, at) =
 }));
 
 /** Runs a change once for each Idempotency-Key. The same request sent again gets the first answer back. */
-async function once(redis, user, key, print, run) {
+async function once(redis, user, key, print, seconds, run) {
   if (!key) return run();
   if (!/^[\x21-\x7e]{1,255}$/.test(key)) throw new ApiError(400, 'Idempotency-Key can have up to 255 letters, numbers and signs, without spaces.');
   const place = 'digivated:ai:once:' + createHash('sha256').update(user + ':' + key).digest('hex');
@@ -55,7 +55,7 @@ async function once(redis, user, key, print, run) {
   }
   try {
     const done = await run();
-    await redis(['SET', place, JSON.stringify({ print, ...done }), 'EX', LIMITS.idempotencyHours * 3600]);
+    await redis(['SET', place, JSON.stringify({ print, ...done }), 'EX', seconds]);
     return done;
   } catch (error) { await redis(['DEL', place]).catch(() => {}); throw error; }
 }
@@ -73,7 +73,8 @@ export function makeRestHandler(deps = {}) {
     try {
       const now = (deps.now || Date.now)(), token = bearer(req), redis = () => makeContext(deps).redis();
       const signed = token ? await checkToken(redis(), token, RESOURCES.api, { now, account: deps.account, env: deps.env }) : null;
-      const room = signed ? makers(signed.user.id) : visitors(caller(req));
+      // The test key is everyone's, so its room and its retries are counted for each caller.
+      const testing = signed?.user.test, room = signed && !testing ? makers(signed.user.id) : visitors(caller(req));
       showRoom(res, room);
       if (!room.ok) return fail(new ApiError(429, 'Too many requests.', `Try again in ${room.reset} seconds.`));
       if (req.headers.authorization && !signed) return signIn('invalid_token', 'This key or sign-in does not work here.', 401);
@@ -84,13 +85,15 @@ export function makeRestHandler(deps = {}) {
       const { route: { tool, ...route }, found } = match;
       if (tool.scope && !signed) return signIn('invalid_token', 'Sign in to Digivated to use this.', 401);
       if (tool.scope && !signed.scopes.includes(tool.scope)) return signIn('insufficient_scope', 'This key or app was not given permission for that.', 403, [...signed.scopes, tool.scope]);
+      if (tool.scope && testing) res.setHeader('Test-Mode', 'true');
       const reading = method === 'GET', args = { ...(reading ? fromQuery(route, url.searchParams) : await fromBody(route, req)), ...inPath(route, found) };
       const key = reading ? '' : String(req.headers['idempotency-key'] || '');
       const run = async () => {
         const body = await runTool(makeContext({ ...deps, user: signed?.user || null, scopes: signed?.scopes || [], requestKey: key }), tool, args);
         return { status: { preview: 200, waiting_for_payment: 202 }[body.status] || tool.status, body };
       };
-      const { status, body, replayed } = await once(redis(), signed?.user.id, key, createHash('sha256').update(JSON.stringify([method, path, args])).digest('hex'), run);
+      const print = createHash('sha256').update(JSON.stringify([method, path, args])).digest('hex');
+      const { status, body, replayed } = await once(redis(), testing ? 'test:' + caller(req) : signed?.user.id, key, print, testing ? LIMITS.testMinutes * 60 : LIMITS.idempotencyHours * 3600, run);
       const headers = {};
       if (replayed) headers['Idempotency-Replayed'] = 'true';
       if (body.next_cursor) { url.searchParams.set('cursor', body.next_cursor); headers.Link = `<${SITE}${url.pathname}${url.search}>; rel="next"`; }

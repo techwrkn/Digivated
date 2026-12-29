@@ -67,7 +67,7 @@ export function makeMcpHandler(deps = {}) {
       catch { return send(req, res, 503, { error: 'temporarily_unavailable', error_description: 'Digivated could not check the sign-in. Try again in a minute.' }, { headers: { 'Retry-After': '30' } }); }
       if (!signed) return refuse(req, res, { status: 401, error: 'invalid_token', message: 'This sign-in has ended' }, login);
     }
-    const room = signed ? makers(signed.user.id) : visitors(caller(req));
+    const room = signed && !signed.user.test ? makers(signed.user.id) : visitors(caller(req));
     showRoom(res, room);
     if (!room.ok) return rpcError(req, res, 429, -32029, `Too many requests. Try again in ${room.reset} seconds.`);
     if (login && !signed) return refuse(req, res, FIRST, login);

@@ -8,6 +8,7 @@ import { NEWS_CATEGORIES } from '../../src/lib/news-story.mjs';
 import { CATEGORIES } from '../v2-store.mjs';
 import * as data from './data.mjs';
 import * as maker from './maker.mjs';
+import { sandbox } from './sandbox.mjs';
 import { openItem } from './text.mjs';
 
 const LOOK = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
@@ -112,8 +113,8 @@ export const TOOLS = [
   {
     name: 'get_daily_results', title: 'See a past day’s results', hints: LOOK, rest: ['GET', '/daily-results'],
     description: 'The final standings of a finished day, and which other days are saved. Leave date out for the latest finished day.',
-    input: { date: z.string().max(10).meta({ format: 'date' }).optional().describe('A finished day as YYYY-MM-DD, in UTC') },
-    output: { date: text, page_url: text, other_dates: z.array(text), products: z.array(z.object({ position: whole, slug: text, name: text, tagline: text, page_url: text, points: z.number(), clicks: whole })) },
+    input: { date: z.string().max(10).meta({ format: 'date' }).optional().describe('A finished day as YYYY-MM-DD, in UTC'), limit: upTo(50, 10) },
+    output: { date: text, page_url: text, other_dates: z.array(text), total: whole.describe('How many products gained points that day'), products: z.array(z.object({ position: whole, slug: text, name: text, tagline: text, page_url: text, points: z.number(), clicks: whole })) },
     run: data.dailyResults,
   },
   {
@@ -285,11 +286,13 @@ function explain(tool, args, issue) {
   const fits = issue.values ? 'Use one of: ' + issue.values.join(', ') + '.' : about ? [about.description?.replace(/\.?$/, '.'), fieldWords(about).replaceAll('`', '')].filter(Boolean).join(' ') : issue.message;
   return new data.ApiError(400, `${field} ${wrong}.`, fits);
 }
+/** With the test key, a maker's tools answer from the sandbox. Everything public stays live and real. */
+export const pretends = (ctx, tool) => Boolean(tool.scope && ctx.user?.test);
 /** Checks what was sent, runs the tool, and returns exactly what it promises: nothing missing and nothing extra. */
 export async function runTool(ctx, tool, args) {
   const sent = tool.input.safeParse(args ?? {});
   if (!sent.success) throw explain(tool, args, sent.error.issues[0]);
   if (tool.scope && !ctx.user) throw new data.ApiError(401, 'Sign in to Digivated to use this.');
   if (tool.scope && !ctx.scopes.includes(tool.scope)) throw new data.ApiError(403, 'This app was not given permission for that.', `It needs “${SCOPES[tool.scope].label}”. The maker can allow it by connecting the app again.`, 'missing_permission');
-  return tool.output.parse(await tool.run(ctx, sent.data));
+  return tool.output.parse(await (pretends(ctx, tool) ? sandbox[tool.name] : tool.run)(ctx, sent.data));
 }

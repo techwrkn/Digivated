@@ -77,7 +77,7 @@ export const faq = [
   {
     id: 'api',
     question: 'Does Digivated have an API?',
-    answer: 'Yes, and it is free. The Digivated API answers in JSON with the live leaderboard, products, makers, threads, news and daily results, and reading needs no key. With a personal key your own code can also launch and edit your products and read their numbers.',
+    answer: 'Yes, and it is free. The Digivated API answers in JSON with the live leaderboard, products, makers, threads, news and daily results, and reading needs no key. With a personal key your own code can also launch and edit your products and read their numbers, and a test key lets you build it without an account.',
   },
   {
     id: 'pilot',

@@ -17,7 +17,7 @@ export const productText = item => lines([
   item.rating && `Rated ${item.rating.average} of 5 from ${count(item.rating.count, 'verified review')}.`, '',
   item.website_url && `- Website: ${item.website_url}`, `- Digivated page: ${item.page_url}`, `- Category: ${categoryLabels[categoryKey(item.category)]}`,
   item.maker && `- Maker: ${linked(item.maker.name, item.maker.page_url)}`, `- Launched: ${item.launched_at.slice(0, 10)}`, '',
-  item.description && '## About\n\n' + item.description, '',
+  item.description && item.description.trim() !== item.tagline.trim() && '## About\n\n' + item.description, '',
   item.reviews.length > 0 && '## Reviews\n\n' + item.reviews.map(review => `${review.author || 'A maker'}, ${review.rating} of 5, ${review.date}\n\n${quote(review.text)}`).join('\n\n'),
 ]);
 /** The two boards of The Floor, as they stand on the home page. */

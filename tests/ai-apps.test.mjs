@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import sharp from 'sharp';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
+import { TEST_KEY } from '../server/mcp/limits.mjs';
 import { createKey } from '../server/mcp/oauth.mjs';
+import { exampleFor } from '../server/mcp/openapi.mjs';
+import { MADE_UP } from '../server/mcp/sandbox.mjs';
 import { TOOLS } from '../server/mcp/tools.mjs';
 import { aiApps, maker } from './helpers/ai-apps.mjs';
 
@@ -21,7 +24,7 @@ async function open(t) {
   } });
   t.after(() => app.close());
   const connect = async (user, scopes = ['products:write', 'community:write'], options = { versionNegotiation: { mode: 'auto' } }) => {
-    const headers = user ? { Authorization: 'Bearer ' + (await createKey(app.redis, user, { name: 'Test key', scopes })).key } : {};
+    const headers = user ? { Authorization: 'Bearer ' + (user === TEST_KEY ? user : (await createKey(app.redis, user, { name: 'Test key', scopes })).key) } : {};
     const client = new Client({ name: 'test', version: '1.0.0' }, options);
     await client.connect(new StreamableHTTPClientTransport(new URL(app.url + '/mcp'), { requestInit: { headers } }));
     t.after(() => client.close());
@@ -75,6 +78,15 @@ test('anyone can look around: products, the board, search, threads and help', { 
   assert.equal(plan.cost_usd, plan.points_needed / 10);
   assert.ok(plan.ways.findIndex(way => way.cost_usd === 0) < plan.ways.findIndex(way => way.cost_usd > 0), 'free ways come first');
   assert.equal((await ok('get_launch_options')).instant.price_usd, 1);
+  // Older listings keep their logo as a path on the site, and an app needs the whole address.
+  await app.sql("UPDATE listings SET logo_url='/logos/tidepool.png' WHERE slug='tidepool'");
+  app.deps.kept.clear();
+  assert.equal((await ok('get_product', { product: 'tidepool' })).logo_url, 'https://digivated.com/logos/tidepool.png');
+  assert.equal((await ok('get_live_activity')).climbing_today.find(item => item.slug === 'tidepool').logo_url, 'https://digivated.com/logos/tidepool.png');
+  // A day's results say how many there were, and link to that day.
+  await app.sql(`INSERT INTO daily_snapshots(snapshot_date,rankings) VALUES (current_date - 1, '[{"slug":"tidepool","name":"Tidepool","points":12,"clicks":9},{"slug":"orbit","name":"Orbit","points":7,"clicks":4}]')`);
+  const day = await ok('get_daily_results', { limit: 1 });
+  assert.deepEqual([day.total, day.products.length, day.page_url], [2, 1, 'https://digivated.com/daily/' + day.date]);
   assert.match((await ok('get_badge', { product: 'orbit', theme: 'dark' })).jsx, /height=\{30\} \/>/);
   // Nothing public carries an email address or an account id.
   const all = JSON.stringify([board, found, opened, await ok('get_live_activity'), await ok('list_products'), await ok('list_threads'), await ok('search', { query: 'ada', type: 'maker' })]);
@@ -100,6 +112,28 @@ test('a maker sees only their own account, products and results', { skip: !live 
   await no('verify_badge', { product: 'tidepool' }, /not one of this maker’s products/);
   await no('create_checkout', { item: 'boost', product: 'tidepool', points: 10 }, /not one of this maker’s products/);
   assert.equal(typeof (await ok('list_my_notifications')).unread, 'number');
+});
+
+test('the test key answers from the sandbox, and every answer says so', { skip: !live }, async t => {
+  for (const options of [{ versionNegotiation: { mode: 'auto' } }, {}]) {
+    const { connect } = await open(t), { client, call } = await connect(TEST_KEY, [], options);
+    for (const tool of TOOLS.filter(row => row.scope)) {
+      const answer = await call(tool.name, exampleFor(tool.name));
+      assert.ok(!answer.isError, tool.name + ': ' + answer.content[0].text);
+      assert.deepEqual(JSON.parse(answer.content[0].text), answer.structuredContent);
+      assert.equal(answer.content[1].text, MADE_UP, tool.name);
+      assert.equal(answer._meta['digivated/test'], true);
+    }
+    const refused = await call('update_product', { product: 'orbit', tagline: 'Mine now' });
+    assert.equal(refused.isError, true);
+    assert.match(refused.content[0].text, /not one of this maker’s products/);
+    assert.equal(refused.content.at(-1).text, MADE_UP);
+    // What is public stays real, and it is not marked.
+    const board = await call('get_leaderboard', { board: 'all_time' });
+    assert.equal(board.structuredContent.products[0].slug, 'tidepool');
+    assert.ok(board.content.every(part => part.text !== MADE_UP) && !board._meta?.['digivated/test']);
+    assert.equal((await client.listTools()).tools.length, TOOLS.length);
+  }
 });
 
 test('launching: read the site, preview, submit once, and never twice', { skip: !live }, async t => {
@@ -216,12 +250,16 @@ test('resources, prompts and the cards can all be read', { skip: !live }, async 
   const { connect } = await open(t), { client } = await connect(null);
   const { resources } = await client.listResources();
   for (const { uri } of resources) assert.ok((await client.readResource({ uri })).contents[0].text.length > 40, uri);
+  assert.ok(resources.every(item => item.description), 'every resource says what it is');
+  const topics = resources.filter(item => item.uri.startsWith('digivated://help/'));
+  assert.equal(new Set(topics.map(item => item.description)).size, topics.length);
   const views = resources.filter(item => item.uri.startsWith('ui://'));
   const used = new Set((await client.listTools()).tools.flatMap(tool => tool._meta.ui?.resourceUri || []));
   assert.deepEqual([...used].sort(), views.map(item => item.uri).sort());
   const card = (await client.readResource({ uri: views[0].uri })).contents[0];
   assert.equal(card.mimeType, 'text/html;profile=mcp-app');
   assert.match(card.text, /^<!doctype html>/);
+  assert.match(card.text, /<meta name="color-scheme" content="light dark">/);
   assert.ok(!/<script[^>]+src=|https?:\/\/(?!digivated\.com)[\w.-]+/.test(card.text.replace(/<script>[\s\S]*<\/script>/, '')), 'nothing is loaded from elsewhere');
   const { prompts } = await client.listPrompts();
   for (const prompt of prompts) {
@@ -235,7 +273,25 @@ test('the documentation server only has documentation', { skip: !live }, async t
   const { app } = await open(t), client = new Client({ name: 'test', version: '1.0.0' }, { versionNegotiation: { mode: 'auto' } });
   await client.connect(new StreamableHTTPClientTransport(new URL(app.url + '/mcp/docs')));
   t.after(() => client.close());
-  assert.deepEqual((await client.listTools()).tools.map(tool => tool.name), ['search_docs', 'read_doc']);
+  const { tools } = await client.listTools();
+  assert.deepEqual(tools.map(tool => tool.name), ['search_docs', 'read_doc']);
+  for (const tool of tools) {
+    assert.ok(tool.description.length >= 80, tool.name);
+    assert.ok(Object.values(tool.inputSchema.properties).every(field => field.description), tool.name);
+  }
+  // It offers exactly what it has: tools, and pages to read with their ids completed. There are no prompts.
+  assert.deepEqual(Object.keys(client.getServerCapabilities()).sort(), ['completions', 'resources', 'tools']);
+  const { resources } = await client.listResources();
+  assert.ok(resources.length > 40 && new Set(resources.map(item => item.uri)).size === resources.length);
+  for (const { uri, title, description, mimeType } of resources) {
+    assert.ok(title && description && mimeType === 'text/markdown', uri);
+    assert.ok((await client.readResource({ uri })).contents[0].text.length > 40, uri);
+  }
+  const [template] = (await client.listResourceTemplates()).resourceTemplates;
+  assert.equal(template.uriTemplate, 'digivated://docs/{id}');
+  assert.deepEqual((await client.complete({ ref: { type: 'ref/resource', uri: template.uriTemplate }, argument: { name: 'id', value: 'connect-cl' } })).completion.values, ['connect-claude', 'connect-claude-code', 'connect-cline']);
+  assert.match((await client.readResource({ uri: 'digivated://docs/get_badge' })).contents[0].text, /badge/i);
+  await assert.rejects(client.readResource({ uri: 'digivated://docs/nope' }));
   const { structuredContent: { results } } = await client.callTool({ name: 'search_docs', arguments: { query: 'badge points' } });
   assert.ok(results.some(item => item.id === 'badge'));
   for (const { id } of results) assert.ok((await client.callTool({ name: 'read_doc', arguments: { id } })).structuredContent.text.length > 40);

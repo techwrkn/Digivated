@@ -22,8 +22,11 @@ import { findHelp, help } from './help.mjs';
 
 export const SITE = 'https://digivated.com';
 export const link = path => /^https?:\/\//.test(path || '') ? path : SITE + (path || '');
+/** A logo as an address that opens anywhere. Older listings keep theirs as a path on this site. */
+export const logoOf = item => item.logo_url ? link(item.logo_url) : null;
 export const day = value => String(value instanceof Date ? value.toISOString() : value || '').slice(0, 10);
-const line = (value, max) => clip(String(value ?? '').replace(/\s+/g, ' '), max);
+/** Any text on one line, cut where it gets too long. */
+export const line = (value, max) => clip(String(value ?? '').replace(/\s+/g, ' '), max);
 
 const CODES = {
   400: 'invalid_request', 401: 'sign_in_required', 403: 'not_allowed', 404: 'not_found', 405: 'method_not_allowed', 409: 'conflict', 410: 'expired',
@@ -127,7 +130,7 @@ export const today = items => items.filter(item => Number(item.today_points) > 0
 
 export const productCard = item => ({
   slug: item.slug, name: item.name, tagline: item.tagline, category: item.category_slug || 'other',
-  page_url: link('/p/' + item.slug), website_url: item.url || null, visit_url: link('/api/ref/' + item.slug), logo_url: item.logo_url || null,
+  page_url: link('/p/' + item.slug), website_url: item.url || null, visit_url: link('/api/ref/' + item.slug), logo_url: logoOf(item),
   rank: Number(item.rank) || null, points: Number(item.total_points) || 0, points_today: Number(item.today_points) || 0, upvotes: Number(item.upvotes) || 0,
   rating: Number(item.rating_count) ? { average: Number(item.rating_avg), count: Number(item.rating_count) } : null,
   maker: item.maker ? { name: item.maker.name, page_url: link(item.maker.url) } : null,
@@ -269,7 +272,7 @@ const REASONS = {
   base: 'launched', bought: 'bought points', wallet_spend: 'used wallet points', daily_sub: 'daily plan points', referral_visit: 'visitors', referral_buyer: 'a buyer sent by the maker',
   feedback: 'a review the maker wrote', badge_bonus: 'the site badge', streak_bonus: 'the discovery streak', upvote: 'upvotes',
 };
-const brief = row => ({ slug: row.slug, name: row.name, page_url: link('/p/' + row.slug), logo_url: row.logo_url || null });
+const brief = row => ({ slug: row.slug, name: row.name, page_url: link('/p/' + row.slug), logo_url: logoOf(row) });
 export async function liveActivity(ctx) {
   const live = await remember(ctx, 'live', 60, () => rows(ctx.db().rpc('digivated_v2_live')));
   return {
@@ -283,7 +286,7 @@ export async function liveActivity(ctx) {
   };
 }
 
-export async function dailyResults(ctx, { date } = {}) {
+export async function dailyResults(ctx, { date, limit = 50 } = {}) {
   if (date && (!Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0, 10) !== date)) throw new ApiError(400, 'That is not a calendar date.', 'Use YYYY-MM-DD, for example 2026-12-27.');
   const db = ctx.db();
   const dates = (await remember(ctx, 'days', 300, () => rows(db.from('daily_snapshots').select('snapshot_date').order('snapshot_date', { ascending: false }).limit(90)))).map(row => day(row.snapshot_date));
@@ -292,9 +295,10 @@ export async function dailyResults(ctx, { date } = {}) {
   if (!dates.includes(wanted) && wanted >= new Date(ctx.now()).toISOString().slice(0, 10)) throw new ApiError(404, 'That day has not finished yet.', 'Use get_leaderboard with the today board for what is happening now.');
   const saved = await remember(ctx, 'day:' + wanted, 3600, () => rows(db.from('daily_snapshots').select('snapshot_date,rankings').eq('snapshot_date', wanted).maybeSingle()));
   if (!saved) throw new ApiError(404, `There is no result saved for ${wanted}.`, 'Saved days: ' + dates.slice(0, 14).join(', ') + '.');
+  const ranking = saved.rankings || [];
   return {
-    date: wanted, page_url: link('/daily'), other_dates: dates.filter(value => value !== wanted).slice(0, 30),
-    products: (saved.rankings || []).slice(0, 50).map((row, index) => ({ position: index + 1, slug: row.slug, name: row.name, tagline: row.tagline || '', page_url: link('/p/' + row.slug), points: Number(row.points) || 0, clicks: Number(row.clicks) || 0 })),
+    date: wanted, page_url: link('/daily/' + wanted), other_dates: dates.filter(value => value !== wanted).slice(0, 30), total: ranking.length,
+    products: ranking.slice(0, limit).map((row, index) => ({ position: index + 1, slug: row.slug, name: row.name, tagline: row.tagline || '', page_url: link('/p/' + row.slug), points: Number(row.points) || 0, clicks: Number(row.clicks) || 0 })),
   };
 }
 
@@ -327,21 +331,36 @@ const allNews = ctx => remember(ctx, 'news', 300, async () => {
 });
 
 const SKIP = new Set(['the', 'and', 'for', 'with', 'from', 'that', 'this', 'what', 'which', 'where', 'who', 'how', 'does', 'can', 'are', 'you', 'your', 'about', 'any', 'some', 'find', 'show', 'get', 'digivated', 'of', 'to', 'in', 'on', 'is', 'it', 'an', 'or', 'do', 'me', 'my', 'by', 'at', 'much', 'many', 'best', 'good', 'like', 'want', 'need']);
+const plain = value => String(value ?? '').normalize('NFKD').replace(/\p{M}/gu, '');
+const anyCase = word => word.replace(/\p{L}/gu, letter => `[${letter}${letter.toUpperCase()}]`);
+/** What one typed word looks for. Up to three letters count only as a word of their own, so “mac” finds macOS and never machines.
+ *  Longer ones also find their other forms and what is built from them: users and user, stories and story, coding and code, task and taskboard. */
+function lookFor(word) {
+  const one = word === 'news' || word.length < 4 ? word : word.replace(/(?<=x|ch|sh|ss)es$|(?<=[^s])s$/, '');
+  const [, stem = ''] = /^(.{3,}?)(?:ies?|y)$/.exec(one) || [], [, root = ''] = /^(.{3,}?)(?:e|ing|ers?|ed)$/.exec(one) || [];
+  const forms = [
+    one.length > 3 ? anyCase(one) : `${anyCase(one)}(?:[sS]?(?!\\p{L})|(?=\\p{Lu}))`,
+    stem && anyCase(stem) + '(?:[yY]|[iI][eE][sS]?)(?!\\p{L})',
+    root && anyCase(root) + (root.length > 4 ? '' : '(?:[eE][sSdDrR]?|[eE][rR][sS]|[iI][nN][gG])(?!\\p{L})'),
+  ];
+  return new RegExp(`(?:^|[^\\p{L}\\p{N}])(?:${forms.filter(Boolean).join('|')})`, 'u');
+}
 /** Scores a title, a line and a longer text against what someone typed. Whole titles win, then titles, then the rest. */
 function scorer(query) {
-  const whole = String(query || '').trim().toLowerCase();
-  const terms = [...new Set(whole.normalize('NFKD').match(/[\p{L}\p{N}]{2,}/gu) || [])];
+  const whole = plain(query).trim().toLowerCase();
+  const terms = [...new Set(whole.match(/[\p{L}\p{N}]{2,}/gu) || [])];
   const useful = terms.filter(word => !SKIP.has(word)).slice(0, 8);
-  const tests = (useful.length ? useful : terms.slice(0, 8)).map(word => new RegExp('(?:^|[^\\p{L}\\p{N}])' + (word.length > 4 ? word.replace(/(?:ing|ers?|es|s)$/, '') : word), 'iu'));
+  const tests = (useful.length ? useful : terms.slice(0, 8)).map(lookFor);
   return ({ title = '', line: short = '', body = '' }) => {
+    const [first, second, rest] = [title, short, body].map(plain);
     let score = 0, hits = 0;
     for (const test of tests) {
-      const worth = test.test(title) ? 10 : test.test(short) ? 5 : test.test(body) ? 2 : 0;
+      const worth = test.test(first) ? 10 : test.test(second) ? 5 : test.test(rest) ? 2 : 0;
       if (worth) hits++;
       score += worth;
     }
     if (!hits) return 0;
-    return score * hits / tests.length + (String(title).toLowerCase() === whole ? 40 : 0);
+    return score * hits / tests.length + (first.toLowerCase() === whole ? 40 : 0);
   };
 }
 
@@ -353,7 +372,7 @@ const SOURCES = {
   async maker(ctx, judge) {
     return (await allMakers(ctx)).map(item => {
       const summary = line([item.headline, item.building && 'Building ' + item.building, item.bio].filter(Boolean).join('. '), 200);
-      return { id: 'maker:' + makerKey(item), title: line(item.name, 60), url: link(item.url), summary, score: judge({ title: `${item.name} ${item.handle || ''}`, line: summary, body: (item.skills || []).join(' ') }) * .9 };
+      return { id: 'maker:' + makerKey(item), title: line(item.name, 60), url: link(item.url), summary: summary || 'A maker on Digivated', score: judge({ title: `${item.name} ${item.handle || ''}`, line: summary, body: (item.skills || []).join(' ') }) * .9 };
     });
   },
   async thread(ctx, judge) {
@@ -364,8 +383,8 @@ const SOURCES = {
   },
   async help(ctx, judge, query, alone) {
     // Next to products and people, only an answer that covers most of the question belongs.
-    return findHelp(query).filter(({ fit }) => alone || fit >= .5).map(({ item, score }) => ({
-      id: 'help:' + item.id, title: item.title, url: link(item.path), summary: line(item.text, 200), score: score * (alone ? 1 : .85),
+    return findHelp(query).filter(({ fit }) => alone || fit >= .5).map(({ item, score, fit }) => ({
+      id: 'help:' + item.id, title: item.title, url: link(item.path), summary: line(item.text, 200), score: score * (alone ? 1 : .85), fit,
     }));
   },
   async tool(ctx, judge, query, alone) {
@@ -386,11 +405,13 @@ export async function searchAll(ctx, { query, type, limit = 10 }) {
     catch (error) { asApiError(error); missing.push(name); return []; }
   }));
   if (missing.length === types.length) throw new ApiError(503, 'Search is not answering right now.', 'Try again in a minute.');
+  // A question Digivated has answered itself is not about the news, even when a headline shares its words.
+  if (found.some(list => list.some(item => item.fit >= .75))) for (const item of found.flat()) if (item.type === 'news') item.score *= .4;
   // Without a chosen type, no single kind of result fills the whole list, and weak matches stay out of it.
   const share = type ? limit : Math.max(3, Math.ceil(limit * .6));
   const ranked = found.flatMap(list => list.sort((a, b) => b.score - a.score).slice(0, share)).sort((a, b) => b.score - a.score);
   const best = ranked.filter(item => type || item.score >= ranked[0].score * .25).slice(0, limit);
-  return { results: best.map(({ score: _score, ...item }) => item), ...(missing.length ? { not_searched: missing } : {}) };
+  return { results: best.map(({ score: _score, fit: _fit, ...item }) => item), ...(missing.length ? { not_searched: missing } : {}) };
 }
 
 export async function browseThreads(ctx, { forum, sort = 'trending', query = '', cursor, limit = 20 }) {

@@ -55,7 +55,7 @@ const schema = [{
 
     <section aria-labelledby="terms">
       <h2 id="terms">Free, with clear limits</h2>
-      <dl class="control">{terms.map(([title, text]) => <div><dt>{title}</dt><dd>{text}</dd></div>)}</dl>
+      <dl class="control">{terms.map(([title, text]) => <div><dt>{title}</dt><dd set:html={inline(text)}/></div>)}</dl>
     </section>
 
     <section aria-labelledby="files">

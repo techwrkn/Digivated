@@ -126,7 +126,7 @@
 .dev-ask .code-box>div{background:color-mix(in srgb,var(--wall-soft) 78%,transparent)}
 .dev-page .wall-head-actions{gap:10px 22px}.dev-page>section>.agent-code+p{margin-top:20px}
 .dev-do{display:flex;flex-wrap:wrap;align-items:center;gap:12px 26px;margin-top:20px}
-.dev-page>section>p code{padding:0;border:0;background:none;font-family:var(--wall-mono);font-size:.9em;color:var(--wall-ink)}
+:is(.dev-page>section>p,.control dd) code{padding:0;border:0;background:none;font-family:var(--wall-mono);font-size:.9em;color:var(--wall-ink)}
 .agent-code{margin-top:22px}.dev-page .agent-code label{margin:0}.agent-code [data-library]{display:none;margin-top:6px}
 .agent-code:has([value=openai]:checked) [data-library=openai],.agent-code:has([value=claude]:checked) [data-library=claude],.agent-code:has([value=ai-sdk]:checked) [data-library=ai-sdk],.agent-code:has([value=mcp]:checked) [data-library=mcp]{display:block}
 .agent-files li a:is(a){grid-template-columns:320px minmax(0,1fr)}.agent-files b{font-family:var(--wall-mono);font-size:14px;font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere}

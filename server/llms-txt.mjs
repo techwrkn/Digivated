@@ -2,6 +2,7 @@ import { contactEmail } from '../src/lib/contact.mjs';
 import { brandAssets } from '../src/data/brand-assets.mjs';
 import { WALL, badgeAssistantPrompt, faq, launchAssistantBadgeSteps, launchAssistantPrompt, launchAssistantSteps, launchSteps } from '../src/data/public-answers.mjs';
 import { llmsPagePaths } from '../src/data/public-pages.mjs';
+import { TEST_KEY } from './mcp/limits.mjs';
 
 const ORIGIN = 'https://digivated.com';
 const link = path => path === '/' ? `${ORIGIN}/` : `${ORIGIN}${path}`;
@@ -114,6 +115,7 @@ export function renderLlmsTxt() {
       ['https://digivated.com/mcp', 'MCP server', `For AI apps and agents, over Streamable HTTP. The tools named above are here. Reading needs no account, and acting for a maker uses their sign-in. [Setup for each app](${ORIGIN}/developers/mcp).`],
       ['/developers/api', 'Web API', `The same tools as plain JSON at https://digivated.com/api/v1, described in [OpenAPI](${ORIGIN}/openapi.json). Reading needs no key.`],
       ['/ask?query=launch+for+free', 'Questions in plain words', 'Put a question in the query and get matching products, makers, news and help as JSON.'],
+      ['/developers/api#sandbox', 'Test mode', `Send ${TEST_KEY} as the key to try everything that needs a sign-in, as a made-up maker. Nothing is saved, posted or charged.`],
       ['/auth.md', 'Signing a maker in', 'OAuth 2.1 for apps, or a personal key for a script, step by step.'],
       ['https://digivated.com/mcp/docs', 'Documentation server', 'A second MCP server that only searches and reads these pages.'],
       ['/.well-known/ai-catalog.json', 'Catalog', 'Both servers, the API and the skills for coding agents in one list.'],

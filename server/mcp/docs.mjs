@@ -2,7 +2,7 @@
 import { guideText, pricingText } from '../../src/data/ai-guide.mjs';
 import { connectApps } from '../../src/data/ai-connect.mjs';
 import { basics } from '../../src/data/api-basics.mjs';
-import { ApiError, link } from './data.mjs';
+import { ApiError, line, link } from './data.mjs';
 import { appGuide, authGuide, homeGuide, partGuide, toolGuide, toolItems } from './guides.mjs';
 import { finder, help } from './help.mjs';
 import { helpText } from './text.mjs';
@@ -19,10 +19,13 @@ export const docs = () => made ??= [
   ...toolItems().map(item => ({ id: item.name, title: item.name, path: '/developers/api#' + item.name, summary: item.about, text: () => toolGuide(item) + '\n' })),
 ];
 
+/** The pages an app shows as a list. The smaller answers and the tools are found by searching. */
+export const mainDocs = () => docs().filter(item => !/^(?:guide|brand|products|ai)-|_/.test(item.id) && !['search', 'fetch', 'whoami'].includes(item.id));
+
 let find;
 export function findDocs({ query, limit = 8 }) {
   find ??= finder(docs().map(item => ({ ...item, title: item.title.replaceAll('_', ' '), text: `${item.summary}\n${item.text()}`, page: item })), ['guide', 'developers', 'pricing']);
-  return { results: find(query).slice(0, limit).map(({ item: { page: item } }) => ({ id: item.id, title: item.title, url: link(item.path), summary: item.summary.length > 200 ? item.summary.slice(0, 199).trimEnd() + '…' : item.summary })) };
+  return { results: find(query).slice(0, limit).map(({ item: { page: item } }) => ({ id: item.id, title: item.title, url: link(item.path), summary: line(item.summary, 200) })) };
 }
 export function readDoc(id) {
   const found = docs().find(item => item.id === id);

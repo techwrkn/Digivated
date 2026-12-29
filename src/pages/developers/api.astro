@@ -43,8 +43,12 @@ const schema = [{
             <section id={part.id} class="op" aria-labelledby={`${part.id}-title`}>
               <h3 id={`${part.id}-title`}><a href={'#' + part.id}>{part.title}</a></h3>
               {part.text.map(text => <p set:html={inline(text)}/>)}
-              {part.code && <CodeBox bar title={part.code.title} text={part.code.text}/>}
-              {part.table && <div class="guide-table-wrap"><table class="guide-table"><thead><tr>{part.table.head.map(cell => <th scope="col">{cell}</th>)}</tr></thead><tbody>{part.table.rows.map(row => <tr>{row.map((cell, index) => index ? <td set:html={inline(cell)}/> : <th scope="row" set:html={inline(cell)}/>)}</tr>)}</tbody></table></div>}
+              {part.code && !part.code.request && <CodeBox bar title={part.code.title} text={part.code.text}/>}
+              {part.code?.request && <div data-try>
+                <CodeBox bar title={part.code.title} text={part.code.text} data-request={JSON.stringify(part.code.request)}><button slot="action" class="wall-btn" type="button" data-run hidden>Run it</button></CodeBox>
+                <details class="op-answer" hidden><summary>Answer</summary><pre tabindex="0"><code></code></pre></details>
+              </div>}
+              {part.table && <div class="guide-table-wrap"><table class="guide-table"><thead><tr>{part.table.head.map(cell => <th scope="col">{cell}</th>)}</tr></thead><tbody>{part.table.rows.map(row => <tr>{row.map((cell, index) => index ? <td><span set:html={inline(cell)}/></td> : <th scope="row" set:html={inline(cell)}/>)}</tr>)}</tbody></table></div>}
             </section>
           ))}
         </section>
@@ -59,7 +63,7 @@ const schema = [{
                 <p>{item.about}</p>
                 <p class="op-access">{item.scope ? <>Needs <a href="#sign-in"><code>{item.scope}</code></a>.</> : 'No key needed.'} In MCP this is the <code>{item.name}</code> tool.</p>
                 {item.fields.length > 0 && <dl class="op-fields">{item.fields.map(field => <div><dt><code>{field.name}</code>{field.needed && <span>Required</span>}</dt><dd><p set:html={inline(field.about.replace(/([^.?!])$/, '$1.'))}/>{field.kind && <p set:html={inline(field.kind)}/>}</dd></div>)}</dl>}
-                <CodeBox bar title="Example" text={codeFor('curl', item.request)} data-request={JSON.stringify(item.request)}>{!item.scope && <button slot="action" class="wall-btn" type="button" data-run hidden>Run it</button>}</CodeBox>
+                <CodeBox bar title="Example" text={codeFor('curl', item.request)} data-request={JSON.stringify(item.request)}><button slot="action" class="wall-btn" type="button" data-run hidden>{item.scope ? 'Run a test' : 'Run it'}</button></CodeBox>
                 <details class="op-answer"><summary>Example answer</summary><pre tabindex="0"><code set:html={tint(JSON.stringify(item.answer, null, 2))}/></pre></details>
               </section>
             ))}

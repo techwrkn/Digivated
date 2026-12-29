@@ -90,7 +90,8 @@ test('each file says what it is, and any app may read it', () => {
   assert.equal(headersFor('/pricing.md').Link, '<https://digivated.com/:path>; rel="canonical"');
   assert.equal(headersFor('/index.md').Link, '<https://digivated.com/>; rel="canonical"');
   assert.equal(headersFor('/auth.md').Link, undefined);
-  assert.equal(headersFor('/').Vary, 'Accept');
+  // The same address answers a person and an agent differently, and a cache has to know.
+  for (const path of ['/', '/index.md', '/pricing.md', '/p/orbit.md']) assert.equal(headersFor(path).Vary, 'Accept', path);
   for (const place of ['/index.md', '/llms.txt', '/openapi.json', '/developers', '/.well-known/api-catalog']) assert.ok(headersFor('/').Link.includes(`<${place}>`), place);
 });
 
