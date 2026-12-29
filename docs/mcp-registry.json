@@ -1,0 +1,35 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.digivated/mcp",
+  "title": "Digivated",
+  "description": "Discover, launch and grow indie products on Digivated’s live leaderboard.",
+  "version": "1.0.0",
+  "websiteUrl": "https://digivated.com",
+  "repository": {
+    "url": "https://github.com/techwrkn/Digivated",
+    "source": "github",
+    "subfolder": "server/mcp"
+  },
+  "icons": [
+    {
+      "src": "https://digivated.com/digivated-icon-512.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    },
+    {
+      "src": "https://digivated.com/favicon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://digivated.com/mcp"
+    }
+  ]
+}

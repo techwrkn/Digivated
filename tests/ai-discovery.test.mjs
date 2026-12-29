@@ -6,6 +6,7 @@ import { badgeAssistantPrompt, faq, launchAssistantBadgeSteps, launchAssistantPr
 import { indexablePublicPagePaths, publicPagePaths } from '../src/data/public-pages.mjs';
 import { siteSchema } from '../src/lib/site-schema.mjs';
 import { renderLlmsTxt, renderLlmsFullTxt } from '../server/llms-txt.mjs';
+import { serverCard } from '../server/mcp/files.mjs';
 import { crawlerAgents, renderRobotsTxt, robotAllows, robotDisallows } from '../server/robots-txt.mjs';
 import { changedPaths, indexNowPayload, needsAttention, pingIndexNow } from '../scripts/indexnow.mjs';
 import { launchSchemaGraph } from '../server/launch-schema.mjs';
@@ -103,6 +104,7 @@ test('site schema resolves, describes search, and matches FAQ answers', () => {
   assert.deepEqual(crumbs.map(item => item.name), ['Home', 'FAQ']);
   assert.deepEqual(crumbs.map(item => item.position), [1, 2]);
   const home = siteSchema({ path: '/', title: 'Home', description: 'd', canonicalUrl: 'https://digivated.com/', showBreadcrumb: false });
+  assert.ok(home['@graph'][0].sameAs.includes(serverCard().repository.url), 'the official repository is named');
   assert.equal(home['@graph'].some(node => node['@type'] === 'BreadcrumbList'), false);
   const nested = siteSchema({
     path: '/threads/new', title: 'Start a thread', description: 'd',

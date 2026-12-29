@@ -117,6 +117,14 @@ test('the file that proves the domain to the MCP registry is plain text at its o
   assert.ok(!vercel.redirects.some(rule => !rule.has && pattern(rule.source).test(path)));
 });
 
+test('the listing in the MCP registry is the server that is live', () => {
+  // docs/app-directories.md says how to send a newer one.
+  const listed = JSON.parse(readFileSync(new URL('../docs/mcp-registry.json', import.meta.url), 'utf8')), card = serverCard();
+  assert.deepEqual([listed.name, listed.title, listed.description, listed.websiteUrl], [card.name, card.title, card.description, SITE]);
+  assert.deepEqual(listed.remotes, [{ type: 'streamable-http', url: card.remotes[0].url }]);
+  for (const { src } of listed.icons) assert.ok(readFileSync(new URL('../public' + src.slice(SITE.length), import.meta.url)).length, src);
+});
+
 test('the server cards and the catalog describe what is really there', () => {
   for (const [card, address] of [[serverCard(), SITE + '/mcp'], [docsCard(), SITE + '/mcp/docs']]) {
     assert.match(card.name, /^com\.digivated\/[a-z-]+$/);
