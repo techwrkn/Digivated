@@ -23,68 +23,94 @@ const values = [
   ['Total launches', total ?? 70, 'launches'],
 ] as const;
 ---
-<dl class="launch-metrics" aria-label="Digivated statistics">
-  {values.map(([label,value,icon]) => <div>
-    <dt><MetricArt name={icon}/>{label}</dt>
-    <dd data-site-visits={label === 'Site visits' ? '' : undefined}>{label === 'Domain Rating' ? (
-      <a href="https://ahrefs.com/website-authority-checker/?input=digivated.com" target="_blank" rel="noopener noreferrer" aria-label={`Verify Digivated’s Domain Rating of ${value} on Ahrefs (opens in a new tab)`}>
-        {value}<span aria-hidden="true">↗</span>
-      </a>
-    ) : value.toLocaleString('en-US')}</dd>
-  </div>)}
-</dl>
-<small class="launch-established">(Est. October 2026)</small>
+<div class="launch-summary">
+  <dl class="launch-metrics" aria-label="Digivated statistics">
+    {values.map(([label, value, icon]) => (
+      <div class="stat">
+        <dt>{label}</dt>
+        <dd>
+          <MetricArt name={icon}/>
+          {icon === 'rating' ? (
+            <a href="https://ahrefs.com/website-authority-checker/?input=digivated.com" target="_blank" rel="noopener noreferrer" aria-label={`Verify Digivated’s Domain Rating of ${value} on Ahrefs (opens in a new tab)`}>
+              {value}
+              <svg aria-hidden="true" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5 9.5 2.5m-6 0h6v6"/></svg>
+            </a>
+          ) : <span data-site-visits={icon === 'visits' ? '' : undefined}>{value.toLocaleString('en-US')}</span>}
+        </dd>
+      </div>
+    ))}
+  </dl>
+  <small class="launch-established">Est. October 2026</small>
+</div>
 <style>
-  :global(.wall-main) .launch-established {
-    display: block;
+  .launch-summary {
     width: 100%;
-    padding: 11px 0 16px;
-    text-align: center;
-    font: 450 11px/1.3 var(--wall-sans);
-    color: rgb(0 0 0 / 62%);
+    margin-top: clamp(28px, 4vw, 48px);
+    padding: clamp(22px, 3vw, 34px) var(--gutter) 12px;
     background: var(--wall-soft);
+    color: var(--wall-ink);
+    container-type: inline-size;
   }
-  :global([data-theme=dark]) .launch-established { color: rgb(255 255 255 / 68%) }
-  :global(.wall-main) .launch-metrics {
-    display: flex;
-    justify-content: center;
-    gap: var(--panel-gap);
-    margin-block: clamp(32px,4vw,54px) 0;
-    width: 100%;
-    padding: 32px var(--gutter) 0;
-
-    background: var(--wall-soft);
-  }
-  .launch-metrics div {
+  .launch-metrics {
     display: grid;
-    align-content: center;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 660px;
+    margin: 0 auto;
+  }
+  .stat {
     position: relative;
-    flex: 0 1 218px;
-    padding: 16px 14px 16px 80px;
-
-    background: var(--wall-card);
-    border-radius: var(--r-card);
-    box-shadow: var(--surface-shadow);
+    display: grid;
+    justify-items: center;
+    gap: 5px;
   }
-  a { color: inherit; text-decoration: none }
-  a::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-card) }
-  a span { color: var(--wall-accent); margin-left: 6px; font-size: 16px }
-  .launch-metrics div:has(a:is(:hover,:focus-visible)) { background: var(--wall-tint); color: var(--wall-accent) }
-  dt { font-size: 13px; font-weight: 500; color: var(--wall-muted) }
-  dd { grid-row: 1; margin: 0; font-size: 23px; letter-spacing: -.04em; font-weight: 680; font-variant-numeric: tabular-nums }
-  dt :global(.metric-art) {
-    position: absolute; left: 18px; top: 50%; translate: 0 -50%;
-    filter: drop-shadow(0 4px 5px #135ce520);
-    transition: transform .35s var(--ease);
+  .stat + .stat::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10%;
+    height: 80%;
+    width: 1px;
+    background: color-mix(in srgb, var(--wall-muted) 22%, transparent);
   }
-  @media(prefers-reduced-motion:no-preference) {
-    .launch-metrics div:has(a:is(:hover,:focus-visible)) :global(.metric-art) { transform: translateY(-2px) rotate(-5deg) }
+  dt { font-size: clamp(11px, 3.2cqi, 13px); font-weight: 500; line-height: 1.4; color: var(--wall-muted) }
+  dd {
+    grid-row: 1;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: clamp(5px, 1.7cqi, 10px);
+    font-size: clamp(19px, 5.8cqi, 28px);
+    font-weight: 650;
+    line-height: 1.15;
+    letter-spacing: -.045em;
+    font-variant-numeric: tabular-nums;
   }
-  @media(max-width:650px) {
-    :global(.wall-main) .launch-metrics { padding: 22px 12px 0; gap: 8px; margin-top: 30px }
-    .launch-metrics div { text-align: center; padding: 43px 0 11px; border-radius: 12px }
-    dt :global(.metric-art) { width: 30px; height: 30px; top: 10px; left: 50%; translate: -50% 0 }
-    dt { font-size: clamp(10px, 2.8vw, 13px) }
-    dd { font-size: 19px }
+  dd :global(.metric-art) { width: .86em; height: .86em; color: var(--wall-accent) }
+  a { display: inline-flex; align-items: flex-start; gap: 3px; color: inherit; text-decoration: none }
+  a::after { content: ''; position: absolute; inset: 0; border-radius: 8px }
+  a svg { margin-top: .12em; color: var(--wall-muted); width: .48em; height: .48em }
+  a:is(:hover,:focus-visible), a:is(:hover,:focus-visible) svg { color: var(--wall-accent) }
+  a:focus-visible::after { outline: 2px solid var(--wall-accent); outline-offset: 3px }
+  .launch-established {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: clamp(16px, 4cqi, 22px);
+    font-size: 11px;
+    font-weight: 450;
+    letter-spacing: .015em;
+    color: var(--wall-muted);
+  }
+  .launch-established::before, .launch-established::after {
+    content: '';
+    width: min(12cqi, 68px);
+    height: 1px;
+    background: linear-gradient(to right, transparent, currentColor);
+    opacity: .28;
+  }
+  .launch-established::after { transform: scaleX(-1) }
+  @media (max-width: 650px) {
+    .launch-summary { padding-inline: 8px }
   }
 </style>
