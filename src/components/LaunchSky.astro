@@ -1,9 +1,7 @@
 ---
-import { mosaicBand, cloudFloor, pixelRocket } from '../lib/pixel-sky.mjs';
+import { mosaicBand, cloudFloor } from '../lib/pixel-sky.mjs';
 const band = mosaicBand({ cols: 124, rows: 14 });
 const floor = cloudFloor({ rows: 8, seed: 97 });
-const ship = pixelRocket();
-const puffs = [[-36,-8],[-22,-18],[-12,-24],[12,-20],[22,-12],[36,-6]];
 ---
 <div class="launch-sky" aria-hidden="true">
   <svg class="sky-mosaic" viewBox={`0 0 ${band.width} ${band.height}`} preserveAspectRatio="xMidYMin slice" fill="none" stroke-width={band.size}>
@@ -21,9 +19,6 @@ const puffs = [[-36,-8],[-22,-18],[-12,-24],[12,-20],[22,-12],[36,-6]];
   </svg>
   <svg class="templates" width="0" height="0">
     <defs>
-      <g id="pixel-ship" fill="none">{ship.inks.map(({ fill, line }) => <path stroke={fill} d={line}/>)}</g>
-      <g id="jet-long" fill="none">{ship.flames.long.map(({ fill, line }) => <path stroke={fill} d={line}/>)}</g>
-      <g id="jet-short" fill="none">{ship.flames.short.map(({ fill, line }) => <path stroke={fill} d={line}/>)}</g>
       <g id="day-cloud">
         <path fill="var(--cloud-shadow)" d="M0 34h10V24h14V14h12V6h22v8h10v10h18v7h10v9H0Z"/>
         <path fill="var(--cloud)" d="M0 29h10V19h14V9h12V1h22v8h10v10h18v7h10v9H0Z"/>
@@ -35,25 +30,6 @@ const puffs = [[-36,-8],[-22,-18],[-12,-24],[12,-20],[22,-12],[36,-6]];
     <div class:list={['rise-field', side]}>
       <svg class="cloud distant" viewBox="0 0 96 42"><use href="#day-cloud"/></svg>
       <svg class="cloud near" viewBox="0 0 96 42"><use href="#day-cloud"/></svg>
-      <svg class="rise-svg" viewBox="0 0 96 100">
-        <g class="rise-pad">
-          <path d="M14 88h68v6H14z" fill="#89ace3"/>
-          <path d="M9 85h78v5H9z" fill="#4e73b2"/>
-          <path d="M12 82h72v4H12z" fill="#c0d9ff"/>
-          <path d="M21 94h54v6H21z" fill="#daeaff"/>
-          {[0,1,2].map(i => <rect class="rise-light" x={35+i*11} y="86" width="5" height="3" style={`--offset:${i*260}ms`}/>)}
-        </g>
-        {puffs.map(([x,y],i) => (
-          <rect class="rise-smoke" x="43" y="76" width="10" height="10" style={`--x:${x}px;--y:${y}px;--offset:${i%3*110}ms`}/>
-        ))}
-        <g class="rise-rocket">
-          <g transform="translate(19.5 4) scale(3)">
-            <use class="exhaust long" href="#jet-long"/>
-            <use class="exhaust short" href="#jet-short"/>
-            <use href="#pixel-ship"/>
-          </g>
-        </g>
-      </svg>
     </div>
   ))}
 </div>
@@ -84,20 +60,15 @@ const puffs = [[-36,-8],[-22,-18],[-12,-24],[12,-20],[22,-12],[36,-6]];
   .launch-sky .distant { top:32%; right:7%; width:clamp(48px,6cqi,110px); opacity:.76 }
   .launch-sky .east .distant { top:40%; right:6% }
   .launch-sky .east .near { bottom:28% }
-  .launch-sky .rise-svg { bottom:8%; width:clamp(64px,7.8cqi,104px); left:50%; transform:translateX(-50%); overflow:visible }
   .launch-sky .rise-field::after {
     content:""; position:absolute; top:52%; left:18%; width:12px; height:12px;
     background:#659bfa; clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%);
   }
   .launch-sky .east::after { left:28%; top:37%; width:9px; height:9px; background:#ffb566 }
-  .launch-sky .rise-light { fill:#c7e6ff }
-  .launch-sky .rise-smoke,.launch-sky .exhaust { opacity:0 }
-  .launch-sky .rise-smoke { fill:var(--cloud); stroke:#99bcf3; transform-box:fill-box; transform-origin:center }
   @container(max-width:690px) {
     .launch-sky { bottom:auto; height:108px; background:linear-gradient(#cde6ff,transparent) }
     [data-theme=dark] .launch-sky { background:linear-gradient(#183367,transparent) }
     .launch-sky .rise-field { width:32% }
-    .launch-sky .rise-svg { width:47px; left:56%; bottom:12% }
     .launch-sky .sky-mosaic { height:64px }
     .launch-sky .sky-horizon { height:32px; mask-image:linear-gradient(90deg,#000 15%, transparent 36% 64%,#000 85%) }
     .launch-sky .near { left:-27%; bottom:16%; width:58px }
@@ -109,43 +80,12 @@ const puffs = [[-36,-8],[-22,-18],[-12,-24],[12,-20],[22,-12],[36,-6]];
     .launch-sky .sky-twinkle { animation:shimmer var(--length) ease-in-out var(--wait) infinite }
     .launch-sky .cloud { animation:float 12s ease-in-out var(--delay) infinite alternate }
     .launch-sky .distant { animation-duration:9s; animation-direction:alternate-reverse }
-    .launch-sky .rise-rocket,.launch-sky .exhaust,.launch-sky .rise-light,.launch-sky .rise-smoke {
-      animation:lift 12s linear calc(var(--delay) + var(--offset,0s)) infinite;
-    }
-    .launch-sky .long { animation-name:burn }
-    .launch-sky .short { animation-name:flicker }
-    .launch-sky .rise-smoke { animation-name:puff }
-    .launch-sky .rise-light { animation-name:signal }
     .launch-sky[data-paused] *,.launch-sky[data-paused] .rise-field::after { animation-play-state:paused }
   }
   @keyframes glint { 0%,100% { opacity:.28; transform:scale(.6) } 50% { opacity:1; transform:scale(1.1) } }
   @keyframes drop { from { opacity:0; transform:translateY(-15px) } }
   @keyframes shimmer { 50% { opacity:.18 } }
   @keyframes float { to { translate:18px -4px } }
-  @keyframes signal { 30%,45% { fill:#ffbc6a } 47%,66% { fill:#fff } }
-  @keyframes lift {
-    0%,40% { transform:none }
-    42% { transform:translate(-1px,-2px) }
-    44% { transform:translate(1px,0) }
-    46% { transform:translateY(-2px); animation-timing-function:cubic-bezier(.46,0,.75,.56) }
-    61% { opacity:1 }
-    73% { opacity:0; transform:translateY(-242px) }
-    74% { opacity:0; transform:translateY(6px) }
-    82%,100% { opacity:1; transform:none }
-  }
-  @keyframes burn {
-    0%,45%,52%,58%,64%,70%,100% { opacity:0 }
-    49%,55%,61%,67% { opacity:1 }
-  }
-  @keyframes flicker {
-    0%,41%,49%,55%,61%,67%,73%,100% { opacity:0 }
-    44%,52%,58%,64%,70% { opacity:1 }
-  }
-  @keyframes puff {
-    0%,45% { opacity:0; transform:scale(.3) }
-    49% { opacity:1 }
-    61%,100% { opacity:0; transform:translate(var(--x),var(--y)) scale(1.6) }
-  }
 </style>
 <script>
   const sky = document.querySelector<HTMLElement>('.launch-sky');

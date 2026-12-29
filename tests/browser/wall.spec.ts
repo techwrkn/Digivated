@@ -617,7 +617,9 @@ for (const [width, mode] of [[320, 'instant'], [1440, 'free']] as const) {
     await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
     const button = page.locator('[data-launch-cta]');
     const price = button.locator('[data-launch-price]');
-    await expect(page.locator('.launch-sky .rise-rocket')).toHaveCount(2);
+    await expect(page.locator('.launch-sky .rise-svg')).toHaveCount(0);
+    await expect(page.locator('.launch-sky .sky-mosaic')).toBeVisible();
+    await expect(page.locator('.launch-sky .cloud')).toHaveCount(4);
     await expect(button.locator('.launch-rocket')).toBeVisible();
     await expect(price).toHaveText('$1');
     await page.locator('#wall-launch-url').fill('example.com');
