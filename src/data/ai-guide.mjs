@@ -4,34 +4,37 @@ import { faq, launchSteps, WALL } from './public-answers.mjs';
 const usd = cents => '$' + (cents % 100 ? (cents / 100).toFixed(2) : cents / 100);
 const entry = id => faq.find(item => item.id === id), said = id => entry(id).answer, asked = id => entry(id).question;
 
-export const guideText = () => `# How Digivated works
+const STEPS = launchSteps.map((step, index) => `${index + 1}. ${step.title}. ${step.body}`).join('\n');
+/** The guide in someone's words: `say` gives the answer for an id of the FAQ. */
+export const guideFrom = (say, { steps = STEPS, earning = 'Earning points without paying' } = {}) => `# How Digivated works
 
-${said('what-is')}
+${say('what-is')}
 
 ## Launching
 
-${launchSteps.map((step, index) => `${index + 1}. ${step.title}. ${step.body}`).join('\n')}
+${steps}
 
 ## Ranking
 
-${said('how-ranked')}
+${say('how-ranked')}
 
-## Earning points without paying
+## ${earning}
 
-${said('earn-points').replace(/^Yes\. /, '')}
+${say('earn-points').replace(/^Yes\. /, '')}
 
 ## The badge
 
-${said('badge')}
+${say('badge')}
 
 ## ${asked('backlink')}
 
-${said('backlink')}
+${say('backlink')}
 
 Submit a product: https://digivated.com/submit
 See the leaderboard: https://digivated.com/
 Browse every product: https://digivated.com/products
 `;
+export const guideText = () => guideFrom(said);
 
 /** Every price in one table. The numbers are the ones checkout uses. */
 export const PRICES = [

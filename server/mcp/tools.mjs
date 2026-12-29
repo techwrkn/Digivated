@@ -50,7 +50,7 @@ export const TOOLS = [
   {
     name: 'fetch', title: 'Open a search result', hints: LOOK, rest: ['GET', '/items/{id}'],
     description: 'Open one search result and read it in full: a product with its reviews, a maker, a thread with its replies, a news story, a help answer or a tool. Takes an id from search, or the address of a Digivated page.',
-    input: { id: words(300, 'An id from search, such as product:orbit or help:price') },
+    input: { id: words(300, 'An id from search, such as product:orbit or help:badge') },
     output: { id: text, title: text, text, url: text, metadata: z.record(text, text) },
     run: (ctx, { id }) => openItem(ctx, id),
   },

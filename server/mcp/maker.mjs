@@ -36,31 +36,32 @@ const ownRows = (ctx, columns = COLUMNS) => rows(ctx.db().from('listings').selec
 const visible = item => item.status !== 'paused' || (item.extra_project && !item.is_paid);
 const STATUS = { active: 'live', queued: 'in_queue', paused: 'waiting_for_payment' };
 
-function nextStep(item, now) {
-  if (item.status === 'paused') return 'It goes live once its $5 is paid.';
-  if (item.status === 'queued') return 'Wait for its free place, or put it live today with Instant Launch for $1.';
+/** The next thing worth doing. Where nothing may be sold, it says how things stand and leaves out what could be bought. */
+function nextStep(item, now, sells = true) {
+  if (item.status === 'paused') return sells ? 'It goes live once its $5 is paid.' : `It is saved and on hold, because the free plan covers three active or queued projects. The maker finds it at ${link('/dashboard')}`;
+  if (item.status === 'queued') return sells ? 'Wait for its free place, or put it live today with Instant Launch for $1.' : 'Its place in the queue is saved, and its text and logo can still be changed.';
   const left = item.free_expires_at && !item.is_paid ? Math.ceil((Date.parse(item.free_expires_at) - now) / 86400000) : null;
-  if (left !== null && left <= 7) return `Its free listing ends on ${day(item.free_expires_at)}. Instant Launch keeps it up for $1 and adds 10 points.`;
+  if (left !== null && left <= 7) return `Its free listing ends on ${day(item.free_expires_at)}. ${sells ? 'Instant Launch keeps it up for $1 and adds 10 points.' : `What happens then is explained at ${link('/faq#how-long')}`}`;
   if (!item.badge_active) return `Add the Digivated badge to its website for 30 points${item.is_dofollow ? '' : ' and a dofollow link'}.`;
   return 'Share its referral link. Each new visitor it brings adds a point for 30 days.';
 }
 
 /** A product as its maker sees it. The score is its row on the board. */
-export function ownCard(item, score, now) {
+export function ownCard(item, score, now, sells = true) {
   const live = item.status === 'active';
   return {
-    slug: item.slug, name: item.name, tagline: item.tagline, description: clean(item.description), category: item.category_slug || 'other', status: STATUS[item.status],
+    slug: item.slug, name: item.name, tagline: item.tagline, description: clean(item.description), category: item.category_slug || 'other', status: item.status === 'paused' && !sells ? 'on_hold' : STATUS[item.status],
     website_url: item.url || null, page_url: link('/p/' + item.slug), logo_url: logoOf(item),
     rank: live ? Number(score?.rank) || null : null, points: Number((score || item).total_points) || 0, points_today: Number((score || item).today_points) || 0,
     upvotes: Number(score?.upvotes) || 0, clicks_to_website: Number((score || item).outbound_clicks) || 0,
     goes_live_on: item.status === 'queued' ? day(item.queue_release_date) : null, free_listing_ends_on: live && !item.is_paid && item.free_expires_at ? day(item.free_expires_at) : null,
-    badge_verified: Boolean(item.badge_active), dofollow_link: Boolean(item.is_dofollow), referral_url: live ? link('/api/ref/' + item.slug) : null, next_step: nextStep(item, now),
+    badge_verified: Boolean(item.badge_active), dofollow_link: Boolean(item.is_dofollow), referral_url: live ? link('/api/ref/' + item.slug) : null, next_step: nextStep(item, now, sells),
   };
 }
 export async function myProducts(ctx) {
   const [own, board] = await Promise.all([ownRows(ctx), floor(ctx)]);
   const scores = new Map(board.map(item => [item.id, item]));
-  return { products: own.filter(visible).map(item => ownCard(item, scores.get(item.id), ctx.now())) };
+  return { products: own.filter(visible).map(item => ownCard(item, scores.get(item.id), ctx.now(), ctx.sells)) };
 }
 
 export async function myAccount(ctx) {
@@ -83,7 +84,7 @@ export async function myAccount(ctx) {
 }
 
 /** One of the maker's own products, from its slug, name or address. With a single product, no name is needed. */
-export function pickOwn(own, wanted, { live = false, now } = {}) {
+export function pickOwn(own, wanted, { live = false, now, sells = true } = {}) {
   const text = clean(wanted).toLowerCase();
   const slug = /\/p\/([a-z0-9-]{1,80})/.exec(text)?.[1] || text;
   const found = text ? own.find(item => item.slug === slug) || own.find(item => item.name.toLowerCase() === text) || own.find(item => sameAddress(item.url, text)) : own.length === 1 ? own[0] : null;
@@ -92,10 +93,10 @@ export function pickOwn(own, wanted, { live = false, now } = {}) {
     if (!own.length) throw new ApiError(404, 'This account has no products yet.', 'launch_product adds the first one.');
     throw text ? new ApiError(404, 'That is not one of this maker’s products.', 'Say which one: ' + names + '.') : new ApiError(400, 'This maker has more than one product.', 'Say which one: ' + names + '.');
   }
-  if (live && found.status !== 'active') throw new ApiError(409, `${found.name} is not live yet.${found.status === 'queued' ? ` It goes live on ${day(found.queue_release_date)}.` : ''}`, nextStep(found, now));
+  if (live && found.status !== 'active') throw new ApiError(409, `${found.name} is not live yet.${found.status === 'queued' ? ` It goes live on ${day(found.queue_release_date)}.` : ''}`, nextStep(found, now, sells));
   return found;
 }
-const ownProduct = async (ctx, wanted, { live = false } = {}) => pickOwn((await ownRows(ctx)).filter(visible), wanted, { live, now: ctx.now() });
+const ownProduct = async (ctx, wanted, { live = false } = {}) => pickOwn((await ownRows(ctx)).filter(visible), wanted, { live, now: ctx.now(), sells: ctx.sells });
 const address = value => {
   try { const url = new URL(/^https?:\/\//i.test(value) ? value : 'https://' + value); return url.hostname.replace(/^www\./, '').toLowerCase() + url.pathname.replace(/\/+$/, ''); } catch { return ''; }
 };
@@ -207,7 +208,7 @@ export function launchFields(args, own) {
   const website = websiteOf(args.website), fields = listingFields({ name: args.name, tagline: args.tagline, description: args.description, category: args.category, url: website });
   return { website, fields, known: own.filter(visible).find(item => sameAddress(item.url, website) || item.name.toLowerCase() === fields.name.toLowerCase()) };
 }
-export const alreadyLive = item => new ApiError(409, `${item.name} is already live at ${page(item.slug)}.`, item.is_paid ? 'update_product changes its tagline, description, category or logo.' : 'update_product changes its details. The instant plan keeps it up after its 30 free days.');
+export const alreadyLive = (item, sells = true) => new ApiError(409, `${item.name} is already live at ${page(item.slug)}.`, item.is_paid || !sells ? 'update_product changes its tagline, description, category or logo.' : 'update_product changes its details. The instant plan keeps it up after its 30 free days.');
 /** What the maker should hear next, in the same words after every launch. */
 export const NEXT = {
   preview: ({ date, price }) => 'Nothing was submitted. If the maker agrees, call again without preview' + (date ? `. It would go live on ${date}.` : ` to get the $${price} payment link.`),
@@ -220,14 +221,15 @@ export async function launchProduct(ctx, args) {
   const db = ctx.db(), instant = args.plan === 'instant', own = await ownRows(ctx), { website, fields, known } = launchFields(args, own);
   if (known) {
     // Asking twice never lists a product twice. It returns the listing, or the payment link that is still missing.
-    if (known.status === 'active' && (known.is_paid || !instant)) throw alreadyLive(known);
+    if (known.status === 'active' && (known.is_paid || !instant)) throw alreadyLive(known, ctx.sells);
     if (known.status === 'queued' && !instant) return { status: 'in_queue', product: listingOf(known), page_url: page(known.slug), goes_live_on: day(known.queue_release_date), checkout: null, next_step: `It is already in the queue and goes live on ${day(known.queue_release_date)}. Nothing was submitted again.` };
+    if (!ctx.sells) throw new ApiError(409, `${known.name} is saved and on hold.`, nextStep(known, ctx.now(), false));
     const waiting = { product: listingOf(known), page_url: page(known.slug), goes_live_on: known.status === 'queued' ? day(known.queue_release_date) : null };
     if (args.preview) return { status: 'preview', ...waiting, checkout: null, next_step: NEXT.saved(known.extra_project ? 5 : 1) };
     return { status: STATUS[known.status], ...waiting, checkout: await checkout(ctx, { item: 'instant_launch' }, known), next_step: known.status === 'active' ? NEXT.stay : NEXT.pay };
   }
   const extra = own.filter(item => item.status !== 'paused').length >= 3;
-  if (extra && !instant) throw new ApiError(409, 'This maker already has three active or queued projects, which is what the free plan includes.', 'Each additional project costs $5 once with Instant Launch included. Ask the maker, then use the instant plan.');
+  if (extra && !instant) throw new ApiError(409, 'This maker already has three active or queued projects, which is what the free plan includes.', ctx.sells ? 'Each additional project costs $5 once with Instant Launch included. Ask the maker, then use the instant plan.' : `How many projects an account can have is explained at ${link('/pricing')}`);
   const taken = await rows(db.from('listings').select('id').eq('slug', fields.slug).maybeSingle());
   if (taken) {
     fields.slug = `${fields.slug.slice(0, 56)}-${new URL(website).hostname.replace(/^www\./, '').split('.')[0].toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 20) || 'app'}`;
@@ -251,6 +253,7 @@ export async function launchProduct(ctx, args) {
   const finish = profile.name && profile.hasLogo ? '' : ` Finish the maker’s profile too, so people see who made it: ${link('/welcome')}.`;
   if (saved.status === 'active') return { status: 'live', ...done, goes_live_on: null, checkout: null, next_step: 'It is live now.' + finish };
   if (!instant && saved.status === 'queued') return { status: 'in_queue', ...done, goes_live_on: day(saved.queue_release_date), checkout: null, next_step: NEXT.queued(day(saved.queue_release_date)) + finish };
+  if (!ctx.sells) return { status: 'on_hold', ...done, goes_live_on: null, checkout: null, next_step: nextStep(saved, ctx.now(), false) };
   try {
     return { status: 'waiting_for_payment', ...done, goes_live_on: saved.status === 'queued' ? day(saved.queue_release_date) : null, checkout: await checkout(ctx, { item: 'instant_launch' }, saved), next_step: NEXT.pay + finish };
   } catch (error) {
@@ -269,7 +272,7 @@ export const EDIT_HINT = 'Send at least one of tagline, description, category or
 export async function updateProduct(ctx, { product, tagline, description, category, logo_url: logo }) {
   const changed = changedIn({ tagline, description, category, logo }, EDIT_HINT);
   const item = await ownProduct(ctx, product);
-  if (item.status === 'paused') throw new ApiError(409, `${item.name} is waiting for its payment.`, nextStep(item, ctx.now()));
+  if (item.status === 'paused') throw new ApiError(409, `${item.name} is ${ctx.sells ? 'waiting for its payment' : 'on hold'}.`, nextStep(item, ctx.now(), ctx.sells));
   await allow(ctx, 'edit', 60, 'This account has made 60 edits through AI apps today, which is the daily limit.');
   let logoImage;
   if (logo) { const { image } = await findLogo(ctx, item.url, logo); logoImage = `data:${image.type};base64,${image.bytes.toString('base64')}`; }

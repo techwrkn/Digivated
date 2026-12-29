@@ -62,19 +62,20 @@ const rawWords = text => PHRASES.reduce((said, [phrase, word]) => said.replace(p
 const wordsOf = text => [...new Set(rawWords(text).filter(word => !SKIP.has(word)).map(stem).map(word => meaning.get(word) || word))];
 
 /** Finds the entries closest to a question, best first. Rare words count for more than common ones, and a title that asks the same thing wins.
+ *  `also` holds words people ask with that an entry does not use itself.
  *  `fit` says how much of the question an entry covers, from 0 to 1. `first` answers a question that only has everyday words, such as “how does it work”. */
 export function finder(entries, first = []) {
-  const known = entries.map(item => ({ item, title: new Set(wordsOf(item.title)), text: new Set(wordsOf(item.text)) })), seen = new Map();
+  const known = entries.map(item => ({ item, title: new Set(wordsOf(item.title)), also: new Set(wordsOf(item.also)), text: new Set(wordsOf(item.text)) })), seen = new Map();
   for (const { title, text } of known) for (const word of new Set([...title, ...text])) seen.set(word, (seen.get(word) || 0) + 1);
   const worth = word => Math.log(1 + known.length / (seen.get(word) || 1));
   return question => {
     const asked = wordsOf(question).slice(0, 10), whole = rawWords(question).join(' ');
     if (!asked.length) return whole ? known.filter(({ item }) => first.includes(item.id)).map(({ item }) => ({ item, fit: .5, score: 5 })) : [];
     const all = asked.reduce((sum, word) => sum + worth(word), 0);
-    return known.map(({ item, title, text }) => {
+    return known.map(({ item, title, also, text }) => {
       let found = 0, named = 0;
       for (const word of asked) {
-        if (title.has(word)) { found += worth(word); named++; } else if (text.has(word)) found += worth(word) * .5;
+        if (title.has(word)) { found += worth(word); named++; } else if (also.has(word)) found += worth(word); else if (text.has(word)) found += worth(word) * .5;
       }
       const fit = found / all, near = title.size ? named / title.size : 0;
       return { item, fit, score: 10 * asked.length * fit * (.6 + .4 * near) * (item.weight || 1) };

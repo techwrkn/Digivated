@@ -6,9 +6,9 @@ import { SCOPES } from '../../src/data/ai-apps.mjs';
 import { memberConfig } from '../member-community.mjs';
 import { readPublicJson } from '../project-site.mjs';
 import { ApiError, SITE } from './data.mjs';
-import { TEST_KEY } from './limits.mjs';
+import { NO_PAYMENTS, TEST_KEY } from './limits.mjs';
 
-export const RESOURCES = { mcp: SITE + '/mcp', api: SITE + '/api/v1' };
+export const RESOURCES = { mcp: SITE + '/mcp', api: SITE + '/api/v1', 'no-payments': NO_PAYMENTS };
 /** The same server at a second address, for apps that only ask for a sign-in while they connect. A token works at both. */
 export const LOGIN = RESOURCES.mcp + '?login';
 export const ALL_SCOPES = Object.keys(SCOPES);

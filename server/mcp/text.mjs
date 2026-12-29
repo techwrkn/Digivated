@@ -1,7 +1,8 @@
 // The same answers as readable Markdown: for opened search results, resources and the .md version of a page.
-import { livePage, markdownPath, pageOfMarkdown } from '../../src/lib/markdown-pages.mjs';
+import { livePage, MARKDOWN_NOTE, markdownPath, pageOfMarkdown } from '../../src/lib/markdown-pages.mjs';
 import { categoryKey, categoryLabels } from '../floor-categories.mjs';
 import { ApiError, helpDetails, link, makerDetails, newsDetails, productDetails, remember, threadDetails, toolDetails } from './data.mjs';
+import { OFFER } from './offers.mjs';
 
 export const count = (value, word) => `${Number(value).toLocaleString('en-US')} ${word}${Number(value) === 1 ? '' : 's'}`;
 export const lines = list => list.flat().filter(value => value !== null && value !== undefined && value !== false).join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
@@ -47,7 +48,7 @@ const OPEN = {
   async maker(ctx, key) { const item = await makerDetails(ctx, key); return { title: item.name, text: makerText(item), url: item.page_url, metadata: { products: String(item.products.length) } }; },
   async thread(ctx, key) { const item = await threadDetails(ctx, key); return { title: item.title, text: threadText(item), url: item.page_url, metadata: { forum: item.forum, author: item.author, created_at: item.created_at } }; },
   async news(ctx, key) { const item = await newsDetails(ctx, key); return { title: item.headline, text: newsText(item), url: item.page_url, metadata: { source: item.source, source_url: item.source_url || '', published_at: item.published_at } }; },
-  async help(_ctx, key) { const item = helpDetails(key); return { title: item.title, text: helpText(item), url: item.page_url, metadata: {} }; },
+  async help(ctx, key) { const item = helpDetails(key, ctx.help.all); return { title: item.title, text: helpText(item), url: item.page_url, metadata: {} }; },
   async tool(_ctx, key) { const item = toolDetails(key); return { title: item.name, text: toolText(item), url: item.url, metadata: { category: item.category, listed_on: item.page_url } }; },
 };
 /** The page behind a pasted Digivated address, as a path without its .md ending. */
@@ -67,7 +68,10 @@ export async function openItem(ctx, id) {
   const text = String(id || '').trim(), page = pastedPage(text), live = page && livePage(page);
   const [type, key] = live ? [live.name === 'story' ? 'news' : live.name, live.name === 'story' ? live.key.slice(-24) : live.key] : page ? [] : [text.slice(0, text.indexOf(':')), text.slice(text.indexOf(':') + 1)];
   if (key && Object.hasOwn(OPEN, type)) return { id: page ? `${type}:${key}` : text, ...await OPEN[type](ctx, key) };
-  if (!page || !markdownPath(page)) throw new ApiError(page ? 404 : 400, page ? 'There is no page at that address.' : 'That is not an id from search.', 'Ids look like product:orbit, thread:how-we-launched or help:price. Use search to find one.');
-  const said = await readPage(ctx, page);
-  return { id: link(page), title: /^# (.+)/m.exec(said)?.[1] || 'Digivated', text: said, url: link(page), metadata: {} };
+  if (!page || !markdownPath(page)) throw new ApiError(page ? 404 : 400, page ? 'There is no page at that address.' : 'That is not an id from search.', 'Ids look like product:orbit, thread:how-we-launched or help:badge. Use search to find one.');
+  const said = await readPage(ctx, page), title = /^# (.+)/m.exec(said)?.[1] || 'Digivated', done = { id: link(page), title, text: said, url: link(page), metadata: {} };
+  if (ctx.sells) return done;
+  // Where nothing may be sold, a page with prices on it is linked and not repeated.
+  const words = said.replace(MARKDOWN_NOTE, '').trimEnd() + '\n';
+  return { ...done, title: OFFER.test(title) ? 'A page on Digivated' : title, text: OFFER.test(words) ? `This page also covers paid options, which cannot be used here. Read it on the website: ${link(page)}\n` : words };
 }

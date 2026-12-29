@@ -4,7 +4,7 @@ import { WALL } from '../../src/data/public-answers.mjs';
 import { forumBySlug } from '../../src/data/forums.mjs';
 import { resourceGroups } from '../../src/data/link-resources.mjs';
 import { HANDLE_PATTERN } from '../../src/lib/creator-handle.mjs';
-import { LAUNCH_LINK } from '../../src/lib/launch-link.mjs';
+import { FREE_LAUNCH_LINK, LAUNCH_LINK } from '../../src/lib/launch-link.mjs';
 import { newsStoryPath, validNewsId } from '../../src/lib/news-story.mjs';
 import { creatorPath } from '../../src/lib/public-slug.mjs';
 import { matchTools } from '../../src/lib/tool-match.mjs';
@@ -19,7 +19,7 @@ import { idForSlug, loadCreatorSlugMap } from '../slug-index.mjs';
 import { redisClient } from '../submissions.mjs';
 import { listThreads } from '../threads.mjs';
 import { rows, SLUG, v2db, V2Error } from '../v2-store.mjs';
-import { findHelp, help } from './help.mjs';
+import { findHelp, help, mainTopics } from './help.mjs';
 
 export const SITE = 'https://digivated.com';
 export const link = path => /^https?:\/\//.test(path || '') ? path : SITE + (path || '');
@@ -55,6 +55,8 @@ export function makeContext(deps = {}) {
   let person;
   return {
     env, deps, user, scopes: deps.scopes || [], requestKey: deps.requestKey || '', now: deps.now || Date.now, kept: deps.kept || shared,
+    // Where nothing may be bought from a chat, no-payments.mjs turns this off and brings its own help.
+    sells: deps.sells !== false, help: deps.help || { all: help, main: mainTopics, find: findHelp },
     db: () => deps.db || v2db(env), redis: () => deps.redis || redisClient(env),
     // The account behind the sign-in, with its private email address. Loaded only by the few actions that need it.
     me: () => person ??= (deps.account || (async (...args) => (await import('./oauth.mjs')).accountById(...args)))(user.id, env),
@@ -230,15 +232,16 @@ export async function planClimb(ctx, { product, target_rank: wanted = 1 }) {
   const there = Boolean(plan.already_there) || (me ? Number(me.rank) <= target : needed === 0);
   const ways = [];
   if (!me) {
-    ways.push({ way: 'Instant Launch', points: 10, cost_usd: 1, note: 'Goes live as soon as the payment is confirmed, with 10 permanent points and a dofollow link.' });
-    if (needed > 10) ways.push({ way: 'Buy points after launching', points: Math.max(10, needed - 10), cost_usd: plan.extra_points_to_buy / 10, note: 'Each point costs $0.10. The smallest purchase is 10 points.' });
+    if (ctx.sells) ways.push({ way: 'Instant Launch', points: 10, cost_usd: 1, note: 'Goes live as soon as the payment is confirmed, with 10 permanent points and a dofollow link.' });
+    if (ctx.sells && needed > 10) ways.push({ way: 'Buy points after launching', points: Math.max(10, needed - 10), cost_usd: plan.extra_points_to_buy / 10, note: 'Each point costs $0.10. The smallest purchase is 10 points.' });
     ways.push({ way: 'Free launch', points: 0, cost_usd: 0, note: 'Joins the free queue and earns its points after it goes live.' });
-  } else if (!there) {
-    if (!Number(me.badge)) ways.push({ way: 'Digivated badge on the product’s own site', points: 30, cost_usd: 0, note: 'Counts for as long as the badge stays up, and gives the listing a dofollow link too.' });
+  }
+  if (!there && (me || !ctx.sells)) {
+    if (!Number(me?.badge)) ways.push({ way: 'Digivated badge on the product’s own site', points: 30, cost_usd: 0, note: 'Counts for as long as the badge stays up, and gives the listing a dofollow link too.' });
     ways.push({ way: 'Upvotes from signed-in visitors', points: 1, cost_usd: 0, note: `One point each. ${needed} would close the gap.` });
     ways.push({ way: 'New visitors from the product’s referral link', points: 1, cost_usd: 0, note: 'One point each for 30 days, up to 100 a day.' });
     ways.push({ way: 'Verified reviews of other products', points: 2, cost_usd: 0, note: 'Two points each for 30 days, up to 5 reviews a day.' });
-    ways.push({ way: 'Buy points', points: Math.max(10, needed), cost_usd: Math.max(10, needed) / 10, note: 'Each point costs $0.10. The smallest purchase is 10 points.' });
+    if (ctx.sells) ways.push({ way: 'Buy points', points: Math.max(10, needed), cost_usd: Math.max(10, needed) / 10, note: 'Each point costs $0.10. The smallest purchase is 10 points.' });
   }
   return {
     product: me ? productCard(me) : null, target_rank: target, already_there: there, points_needed: there ? 0 : needed,
@@ -266,7 +269,7 @@ export async function launchOptions(ctx) {
       logo: 'PNG, JPG or WebP, square looks best', description: 'Optional, up to 4,000 characters',
     },
     submit_url: link('/submit'),
-    launch_link: { template: LAUNCH_LINK, note: 'For a maker who is not signed in here. Put the listing in this address, with each value URL-encoded, and give them the link. It opens the launch form filled in, and they check it and submit it. launch is free or instant.' },
+    launch_link: { template: ctx.sells ? LAUNCH_LINK : FREE_LAUNCH_LINK, note: 'For a maker who is not signed in here. Put the listing in this address, with each value URL-encoded, and give them the link. It opens the launch form filled in, and they check it and submit it.' + (ctx.sells ? ' launch is free or instant.' : '') },
     pricing_url: link('/pricing'),
   };
 }
@@ -386,7 +389,7 @@ const SOURCES = {
   },
   async help(ctx, judge, query, alone) {
     // Next to products and people, only an answer that covers most of the question belongs.
-    return findHelp(query).filter(({ fit }) => alone || fit >= .5).map(({ item, score, fit }) => ({
+    return ctx.help.find(query).filter(({ fit }) => alone || fit >= .5).map(({ item, score, fit }) => ({
       id: 'help:' + item.id, title: item.title, url: link(item.path), summary: line(item.text, 200), score: score * (alone ? 1 : .85), fit,
     }));
   },
@@ -491,8 +494,8 @@ export function toolDetails(id) {
   }
   throw new ApiError(404, 'That tool is not in Digivated’s list.');
 }
-export function helpDetails(id) {
-  const found = help.find(item => item.id === id);
+export function helpDetails(id, known = help) {
+  const found = known.find(item => item.id === id);
   if (!found) throw new ApiError(404, 'There is no help topic with that name.', 'Search with the type help to find one.');
   return { id, title: found.title, text: found.text, page_url: link(found.path) };
 }

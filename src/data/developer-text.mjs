@@ -1,5 +1,5 @@
 // The words on the developer pages. Their Markdown versions and the documentation AI apps search use the same ones.
-import { LIMITS, SANDBOX, TEST_KEY } from '../../server/mcp/limits.mjs';
+import { LIMITS, NO_PAYMENTS, SANDBOX, TEST_KEY } from '../../server/mcp/limits.mjs';
 import { LOGIN_URL } from './ai-connect.mjs';
 
 export const homeIntro = 'Read the live leaderboard, search indie products and news, and launch from your own code or AI agent. It’s free, and reading needs no key.';
@@ -14,7 +14,7 @@ export const terms = [
   ['It’s free', 'The API and the MCP server cost nothing. You only pay for what you would pay for on the site, such as Instant Launch.'],
   ['Room to work', `${LIMITS.visitor} requests a minute without a key and ${LIMITS.maker} with one. Every answer says how many are left.`],
   ['No request can charge you', 'A launch or a points purchase gives you a payment link. Nothing is paid until a person opens it.'],
-  ['A sandbox to build in', '[The sandbox](https://digivated.com/developers/api#sandbox) needs no account. It checks like the real thing, answers with made-up data and saves nothing.'],
+  ['A sandbox to build in', `[The sandbox](https://digivated.com/developers/api#sandbox) at \`${SANDBOX.api}\` needs no account. It checks like the real thing, answers with made-up data and saves nothing.`],
 ];
 export const homeQuestions = [
   { id: 'what-can-i-build', question: 'What can I build with it?', answer: 'A bot that posts today’s leaders, a widget with your live rank, a script that launches your next product, or an agent that watches your results and tells you what to do next.' },
@@ -38,8 +38,9 @@ export const connectQuestions = [
   { id: 'try-it', question: 'Can I try it first?', answer: `Yes. Looking things up works right away. To try launching, editing and reading your own numbers without an account, add ${SANDBOX.mcp} to your app instead, with no sign-in. You act as a made-up maker, and nothing is saved, posted or charged.` },
   { id: 'not-connected', question: 'My AI app can’t connect. Can it still help me launch?', answer: 'Yes. Any AI chat can write your listing and give you a launch link, which opens Digivated’s launch form with everything filled in. You check it and submit it. The launch guide has a prompt for this that you can copy.' },
   { id: 'what-is-mcp', question: 'What is MCP?', answer: 'MCP, the Model Context Protocol, is the standard way for AI apps to use other services. Digivated runs its own MCP server, so there is nothing to install or host.' },
-  { id: 'sees', question: 'What can the app see?', answer: 'Everything that is public on Digivated and, once you sign in, your own products, points, visits and notifications. It never gets your email address, your password or your payment details.' },
+  { id: 'sees', question: 'What can the app see?', answer: 'Everything that is public on Digivated and, once you sign in, your own products, points, visits and notifications. It never gets your email address, your password or your card details.' },
   { id: 'asks-first', question: 'Will it post or launch without asking me?', answer: 'Digivated tells the app to show you a draft and wait for your yes, and most apps also ask before they use a tool that changes something. When you connect, you can leave launching and posting switched off.' },
+  { id: 'no-payments', question: 'Is there a version without payment links?', answer: `Yes. Connect ${NO_PAYMENTS} instead. It has the same tools with no prices and no payment links, for teams and app directories that don’t allow buying from a chat.` },
   { id: 'no-sign-in', question: 'It connected, but I can’t sign in. What now?', answer: `Remove Digivated from the app and add it again with ${LOGIN_URL}. That address asks for the sign-in straight away. If your app has no sign-in at all, make a personal key in your dashboard and send it as a Bearer token.` },
   { id: 'disconnect', question: 'How do I disconnect an app?', answer: 'Open your dashboard and choose Disconnect next to the app. It loses access to your account at once.' },
 ];

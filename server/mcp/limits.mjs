@@ -6,3 +6,5 @@ export const LIMITS = { visitor: 120, maker: 240, idempotencyHours: 24, testMinu
 export const TEST_KEY = 'dgk_test';
 /** Where every request counts as sent with the test key, for apps that connect by address alone. */
 export const SANDBOX = { mcp: 'https://digivated.com/mcp/sandbox', api: 'https://digivated.com/api/sandbox/v1' };
+/** The same server with no prices or payment links, for app directories and teams where nothing may be bought from a chat. */
+export const NO_PAYMENTS = 'https://digivated.com/mcp/no-payments';

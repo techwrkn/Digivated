@@ -25,7 +25,7 @@ const exampleApp = now => ({
   id: uuidFrom('example-app'), slug: 'example-app', name: 'Example App', tagline: 'Plan your week in one minute', description: 'Example App turns a list of tasks into a week you can finish.',
   url: 'https://example.com', logo_url: 'https://example.com/logo.png', category_slug: 'productivity', status: 'active', free_expires_at: dayBefore(now, DAYS.length - 1 - 30),
 });
-const own = (ctx, wanted, options) => pickOwn([exampleApp(ctx.now())], wanted, { ...options, now: ctx.now() });
+const own = (ctx, wanted, options) => pickOwn([exampleApp(ctx.now())], wanted, { ...options, now: ctx.now(), sells: ctx.sells });
 
 const notices = now => {
   const ago = hours => new Date(now - hours * 3600_000).toISOString(), page = link('/p/example-app');
@@ -61,7 +61,7 @@ export const sandbox = {
     live_products: 1, queued_products: 0, free_places_left: 2, discovery_streak: { day: 4, of: 30, done_today: false, points_saved: 3 },
     unread_notifications: notices(ctx.now()).filter(item => item.unread).length, dashboard_url: link('/dashboard'),
   }),
-  list_my_products: ctx => ({ products: [ownCard(exampleApp(ctx.now()), SCORE, ctx.now())] }),
+  list_my_products: ctx => ({ products: [ownCard(exampleApp(ctx.now()), SCORE, ctx.now(), ctx.sells)] }),
   get_my_stats(ctx, { product, days }) {
     const now = ctx.now(), date = at => dayBefore(now, DAYS.length - 1 - at);
     return statsOf(own(ctx, product, { live: true }), SCORE, {
@@ -82,7 +82,7 @@ export const sandbox = {
 
   async launch_product(ctx, args) {
     const instant = args.plan === 'instant', { website, fields, known } = launchFields(args, [exampleApp(ctx.now())]);
-    if (known && !instant) throw alreadyLive(known);
+    if (known && !instant) throw alreadyLive(known, ctx.sells);
     const item = known || { ...fields, category_slug: fields.category, logo_url: args.logo_url ? logoAt(args.logo_url) : new URL('/logo.png', opened(website)).href };
     const date = instant ? null : dayBefore(ctx.now(), -1), done = { product: listingOf(item), page_url: link('/p/' + item.slug), goes_live_on: date };
     if (args.preview) return { status: 'preview', ...done, checkout: null, next_step: known ? NEXT.saved(1) : NEXT.preview({ date, price: 1 }) };
