@@ -18,7 +18,7 @@ import { listing, review } from '../src/data/app-listing.mjs';
 const SITE = 'https://digivated.com', REPOSITORY = 'https://github.com/techwrkn/Digivated';
 const root = fileURLToPath(new URL('..', import.meta.url)), icon = await readFile(root + 'public/digivated-icon-512.png');
 const json = value => JSON.stringify(value, null, 2) + '\n';
-const about = { name: 'digivated', version: SERVER.version, description: listing.line, author: { name: 'Digivated', url: SITE }, homepage: SITE + '/developers/mcp', repository: REPOSITORY, keywords: listing.keywords };
+const about = { name: 'digivated', version: SERVER.version, description: listing.line, author: { name: 'Digivated', url: SITE }, homepage: SITE + '/developers/mcp', repository: REPOSITORY, license: 'MIT', keywords: listing.keywords };
 const manifest = more => json({ $schema: 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json', ...about, ...more });
 const servers = (url, more) => json({ $schema: 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json', mcpServers: { digivated: { type: 'streamable-http', url, ...more } } });
 const instructions = list => Object.fromEntries(list.map(skill => [`skills/${skill.name}/SKILL.md`, skill.text]));
@@ -56,12 +56,34 @@ ${listing.prompts.map(prompt => `- ${prompt}`).join('\n')}
 
 ## Help
 
-Questions go to ${SITE}/contact. Digivated’s [privacy policy](${SITE}/privacy) and [terms](${SITE}/terms) apply.
-`;
-const license = `Copyright (c) 2026 Digivated
+Questions go to ${SITE}/contact. Digivated’s [privacy policy](${SITE}/privacy) and [terms](${SITE}/terms) apply when you use it.
 
-You may install, copy and share this plugin, unchanged, to use Digivated with your own apps. All other rights are reserved.
-The plugin is provided as it is, without a warranty. Using Digivated itself is covered by ${SITE}/terms.
+## License
+
+This plugin is open source under the [MIT License](LICENSE). That covers this folder, not the rest of the repository or the Digivated name and logo.
+`;
+// The standard text, word for word, so that people and programs recognise it.
+const license = `MIT License
+
+Copyright (c) 2026 Digivated
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 `;
 
 /** Everything the repository holds, by its path. */
@@ -91,7 +113,7 @@ export const chatgptFiles = () => ({
   } } }),
   // Reading needs no sign-in, which is what "mixed" says. One sign-in asks for everything, and people can untick parts of it.
   'mcp.json': servers(NO_PAYMENTS, { extensions: { 'com.openai': { auth: { type: 'mixed', authorizationUrl: serverMetadata.authorization_endpoint, tokenUrl: serverMetadata.token_endpoint, client: { mode: 'cimd' }, baseScopes: Object.keys(SCOPES) } } } }),
-  'assets/icon.png': icon, ...instructions(plainSkills),
+  LICENSE: license, 'assets/icon.png': icon, ...instructions(plainSkills),
 });
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
