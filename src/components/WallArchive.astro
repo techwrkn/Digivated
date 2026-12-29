@@ -1,24 +1,34 @@
 ---
+import UiIcon from './UiIcon.astro';
 import Wall from '../layouts/Wall.astro';
 import PageHead from './PageHead.astro';
 const { noindex = false } = Astro.props;
 ---
 <Wall title="Daily Archive of final Floor standings" section="archive" canonicalPath="/daily" noindex={noindex}
   description="Every day’s Today LIVE leaderboard on The Floor, frozen at midnight UTC. See which indie products earned the most points on any date.">
-  <PageHead title="Daily Archive">How each day finished on The Floor, frozen at midnight UTC.
-    <form slot="actions" class="race-pick" data-archive-form><label for="archive-date">Jump to a day</label><input id="archive-date" type="date" required/></form>
-  </PageHead>
-  <div class="race" data-archive>
-    <nav class="race-days" aria-label="Recent days" data-archive-days></nav>
-    <h2 class="race-title" data-archive-title hidden></h2>
-    <p class="race-note" data-archive-status role="status">Loading the archive…</p>
+  <section class="race" data-archive>
+    <PageHead title="Daily Archive">
+      <a slot="actions" class="race-live" href="/">Today LIVE <UiIcon name="arrow"/></a>
+    </PageHead>
+    <div class="race-toolbar">
+      <form data-archive-form>
+        <button type="button" data-archive-picker aria-label="Choose date"><UiIcon name="calendar" size={20}/><span data-archive-label>Choose date</span></button>
+        <input id="archive-date" type="date" tabindex="-1" aria-label="Choose archive date" required/>
+      </form>
+      <div class="race-nav">
+        <button type="button" data-archive-newer aria-label="Show newer dates" disabled><UiIcon name="arrow-left"/></button>
+        <nav class="race-days" aria-label="Recent days" data-archive-days></nav>
+        <button type="button" data-archive-older aria-label="Show older dates" disabled><UiIcon name="arrow"/></button>
+      </div>
+      <div class="race-summary">
+        <p data-archive-status role="status">Loading standings…</p>
+        <div class="race-info" data-archive-info hidden>
+          <button type="button" aria-label="Day details" aria-describedby="race-tip" aria-expanded="false"><UiIcon name="info"/></button>
+          <span id="race-tip" role="tooltip" hidden></span>
+        </div>
+      </div>
+    </div>
     <div data-archive-results></div>
-    <p class="race-next"><b>Today is still open.</b> <a href="/">See who’s ahead right now</a> <a href="/how-the-floor-works">How does Digivated The Floor work?</a> <a href="/products">Browse the directory</a> <a href="/how-to-launch">Launch your product</a> <a href="/product-hunt-alternatives">Compare launch sites</a></p>
-    <section class="wall-section" aria-labelledby="archive-how">
-      <h2 id="archive-how">How to read a finished day</h2>
-      <p>Each archive page is the final Today LIVE board for one UTC date, frozen at midnight. Products are ordered by the points they gained that day, and ties go to the earlier listing. Points can be earned through upvotes, referred visitors, verified reviews and discovery activity, held through an optional verified badge, or bought in the open.</p>
-      <p>An empty finished day means no product earned points on that date. The date is kept so the archive stays complete and nearby days can still be compared. Live products remain in the <a href="/products">directory</a>, and the current board stays open on <a href="/">The Floor</a>.</p>
-    </section>
-  </div>
+  </section>
   <script>import '../scripts/v2-archive.js';</script>
 </Wall>

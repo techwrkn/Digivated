@@ -1,8 +1,11 @@
-// The Daily Archive: pick a day, watch it finish again.
 import { api, el, icon, number, money } from './v2-common.js';
+import { cardIconMarkup } from '../lib/card-icons.mjs';
 
 const $ = name => document.querySelector(`[data-archive-${name}]`);
-const [date, days, status, results, title] = [document.querySelector('#archive-date'), $('days'), $('status'), $('results'), $('title')];
+const date = document.querySelector('#archive-date');
+const days = $('days'), status = $('status'), results = $('results'), info = $('info');
+const trigger = info.querySelector('button'), tip = info.querySelector('[role=tooltip]');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const fromPath = () => location.pathname.match(/^\/daily\/(\d{4}-\d{2}-\d{2})\/?$/)?.[1] || new URLSearchParams(location.search).get('date') || '';
 const say = (day, options) => new Date(day + 'T00:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', ...options });
 const kept = new Map();
@@ -12,81 +15,155 @@ const snapshots = async day => {
 };
 let current = fromPath(), turn = 0;
 
+// Dated pages have a server-rendered date heading until the picker takes over.
+document.querySelector('[data-archive] h1').textContent = 'Daily Archive';
 date.max = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-document.querySelector('[data-archive-form]').addEventListener('submit', event => { event.preventDefault(); go(date.value); });
-date.addEventListener('change', () => go(date.value));
+$('form').addEventListener('submit', event => { event.preventDefault(); go(date.value); });
+function nativePicker() {
+  date.tabIndex = 0;
+  $('picker').hidden = true;
+  date.classList.add('native');
+}
+if (!date.showPicker) nativePicker();
+$('picker').onclick = () => {
+  try { date.showPicker(); } catch { nativePicker(); date.focus(); }
+};
+date.addEventListener('change', () => {
+  if (date.value && date.validity.valid) go(date.value);
+  else selectDate(current || days.firstElementChild?.dataset.day);
+});
 addEventListener('popstate', () => { current = fromPath(); void render(); });
 
+function toggleTip(open) {
+  tip.hidden = !open;
+  trigger.setAttribute('aria-expanded', String(open));
+}
+trigger.onclick = event => toggleTip(event.pointerType === 'mouse' || tip.hidden);
+trigger.onfocus = () => { if (trigger.matches(':focus-visible')) toggleTip(true); };
+info.onpointerenter = event => { if (event.pointerType === 'mouse') toggleTip(true); };
+info.onpointerleave = event => { if (event.pointerType === 'mouse') toggleTip(false); };
+document.addEventListener('pointerdown', event => { if (!info.contains(event.target)) toggleTip(false); });
+trigger.onblur = () => toggleTip(false);
+document.addEventListener('keydown', event => { if (event.key === 'Escape') toggleTip(false); });
+
 function go(day) {
-  // Recent-day links work independently of the required jump field.
-  if (!day || day > date.max) return;
-  date.value = day;
-  if (day === current && results.childElementCount) return;
+  if (!day || day > date.max || day === current && results.childElementCount) return;
   current = day;
   history.pushState(null, '', '/daily/' + day);
   void render();
 }
 
+function updateArrows() {
+  $('newer').disabled = days.scrollLeft <= 1;
+  $('older').disabled = days.scrollLeft + days.clientWidth >= days.scrollWidth - 1;
+}
+const behavior = () => reduced.matches ? 'instant' : 'smooth';
+days.onscroll = updateArrows;
+new ResizeObserver(updateArrows).observe(days);
+$('newer').onclick = () => days.scrollBy({ left: -days.clientWidth, behavior: behavior() });
+$('older').onclick = () => days.scrollBy({ left: days.clientWidth, behavior: behavior() });
+
 function showDays(dates, chosen) {
-  if (!days.childElementCount) days.replaceChildren(...dates.map(({ snapshot_date: day }) => el('a', { href: '/daily/' + day, 'data-day': day, 'aria-label': say(day, { dateStyle: 'full' }),
-    onclick: event => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button) return; event.preventDefault(); go(day); } },
-    el('span', {}, say(day, { weekday: 'short' })), el('b', {}, say(day, { day: 'numeric' })), el('span', {}, say(day, { month: 'short' })))));
-  for (const link of days.children) {
-    if (link.dataset.day !== chosen) { link.removeAttribute('aria-current'); continue; }
+  if (!days.childElementCount) days.replaceChildren(...dates.map(({ snapshot_date: day }) => el('a', {
+    href: '/daily/' + day, 'data-day': day, 'aria-label': say(day, { dateStyle: 'full' }),
+    onclick: event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button) return;
+      event.preventDefault();
+      go(day);
+    },
+  }, el('span', {}, say(day, { weekday: 'short' })), el('b', {}, say(day, { month: 'short', day: 'numeric' })))));
+  const previous = days.querySelector('[aria-current]');
+  previous?.removeAttribute('aria-current');
+  const link = [...days.children].find(node => node.dataset.day === chosen);
+  if (link) {
     link.setAttribute('aria-current', 'date');
-    days.scrollTo({ left: link.offsetLeft - days.clientWidth / 2 + link.offsetWidth / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    if (previous && previous !== link && !reduced.matches) {
+      link.animate([{ transform: `translateX(${previous.offsetLeft - link.offsetLeft}px)` }, { transform: 'none' }],
+        { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)', pseudoElement: '::after' });
+    }
+    if (link.offsetLeft < days.scrollLeft || link.offsetLeft + link.offsetWidth > days.scrollLeft + days.clientWidth) {
+      days.scrollTo({ left: link.offsetLeft - (days.clientWidth - link.offsetWidth) / 2, behavior: behavior() });
+    }
   }
+  updateArrows();
 }
 
-// The winner's bar is the logo itself: a flame behind a D that looks where it is going.
-const HEAD = '<svg class="race-head" viewBox="0 0 29.5 26" aria-hidden="true"><path d="M2.6 0h13.9a13 13 0 0 1 0 26H2.6A2.6 2.6 0 0 1 0 23.4V2.6A2.6 2.6 0 0 1 2.6 0Z"/><circle class="race-eye" cx="15.6" cy="13" r="5.4"/><circle class="race-pupil" cx="17.8" cy="13" r="2.5"/></svg>';
-
+const visits = n => number(n) + (Number(n) === 1 ? ' visit' : ' visits');
 function lane(item, index, top) {
-  const track = el('span', { class: 'race-track', 'aria-hidden': 'true' });
-  track.innerHTML = '<i></i>' + (index ? '' : HEAD);
-  return el('li', { class: 'wall-archive-row', style: '--share:' + Math.max(.02, (Number(item.points) || 0) / top).toFixed(3) + ';--i:' + Math.min(index, 14) },
-    el('span', { class: 'race-place' }, String(index + 1)),
-    item.logo_url ? icon(item.name, item.logo_url) : null,
-    el('a', { href: '/p/' + item.slug }, item.name), el('strong', {}, number(item.points) + (Number(item.points) === 1 ? ' pt' : ' pts')), track);
+  const link = el('a', { href: '/p/' + item.slug }, icon(item.name, item.logo_url), el('span', {}, item.name));
+  const score = el('strong', {}, number(item.points), el('small', {}, Number(item.points) === 1 ? ' pt' : ' pts'));
+  const row = el('li', { class: 'wall-archive-row', style: '--share:' + Math.max(.02, (Number(item.points) || 0) / top).toFixed(3) + ';--i:' + index % 10 },
+    el('span', { class: 'race-place' }, String(index + 1)), link,
+    el('span', { class: 'race-track', 'aria-hidden': 'true' }, el('i')), score);
+  if (item.tagline || item.clicks != null) {
+    const id = 'race-detail-' + index;
+    const detail = el('div', { id, class: 'race-detail', inert: true },
+      el('div', {}, item.tagline && el('span', {}, item.tagline), item.clicks != null && el('b', {}, visits(item.clicks))));
+    const button = el('button', { type: 'button', 'aria-label': 'Details for ' + item.name, 'aria-expanded': 'false', 'aria-controls': id });
+    button.innerHTML = cardIconMarkup('chevron');
+    button.onclick = () => {
+      detail.inert = !detail.inert;
+      button.setAttribute('aria-expanded', String(!detail.inert));
+    };
+    row.append(button, detail);
+  }
+  return row;
 }
 
-function showSnapshot({ snapshot_date: day, total_spent_cents: spent, total_clicks: clicks, rankings }) {
-  const [first, second] = rankings, lead = first && second ? Number(first.points) - Number(second.points) : 0;
-  title.hidden = !first;
-  if (first) title.replaceChildren(el('a', { href: '/p/' + first.slug }, first.name), !second ? ' had the day to itself' : lead > 0 ? ' won the day' : ' won on the earlier listing');
-  status.replaceChildren(el('b', {}, say(day, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })), ' ',
-    [lead > 0 && `${number(lead)} ${lead === 1 ? 'point' : 'points'} clear of ${second.name}.`, `${money(spent)} spent, ${number(clicks)} ${Number(clicks) === 1 ? 'visit' : 'visits'}.`].filter(Boolean).join(' '));
-  const top = Math.max(1, ...rankings.map(item => Number(item.points) || 0));
-  results.replaceChildren(...(rankings.length ? [el('ol', { class: 'race-lanes' }, rankings.map((item, index) => lane(item, index, top)))]
-    : [
-      el('p', { class: 'wall-note' }, `No products earned points on ${day} UTC, so this finished day has no ranked products to list. That is the complete frozen result for the date, not a missing page. Points on The Floor come from upvotes, referred visitors, verified reviews, discovery activity, an optional verified badge, or points bought in the open. A day with no point activity therefore closes with an empty board.`),
-      el('p', { class: 'wall-note' }, 'Use the ', el('a', { href: '/daily' }, 'Daily Archive'), ' to compare nearby finished days, browse the ', el('a', { href: '/products' }, 'product directory'), ' for live listings, read ', el('a', { href: '/how-the-floor-works' }, 'how The Floor works'), ', or see ', el('a', { href: '/' }, 'today’s leaderboard'), ' while it is still open.'),
-    ]));
+function showSnapshot({ total_spent_cents: spent, total_clicks: clicks, rankings }) {
+  const [first, second] = rankings;
+  if (!first) { status.textContent = 'No products earned points this day.'; return; }
+  const lead = second ? Number(first.points) - Number(second.points) : 0;
+  status.textContent = number(rankings.length) + (second ? ' products' : ' product');
+  tip.replaceChildren(...[
+    !second ? 'Only one product scored.' : lead ? `${first.name} won by ${number(lead)} ${lead === 1 ? 'point' : 'points'}.` : first.name + ' won the tie as the earlier listing.',
+    clicks != null && visits(clicks), spent != null && money(spent) + ' spent', 'Final at midnight UTC',
+  ].filter(Boolean).map(text => el('span', {}, text)));
+  info.hidden = false;
+  const list = el('ol', { class: 'race-lanes', 'aria-label': 'Final standings' });
+  const more = el('button', { class: 'race-more', type: 'button' }, 'Show more');
+  results.replaceChildren(list, more);
+  function appendRows() {
+    const start = list.childElementCount;
+    list.append(...rankings.slice(start, start + 10).map((item, i) => lane(item, start + i, Math.max(1, first.points))));
+    more.hidden = list.childElementCount >= rankings.length;
+    if (start) list.children[start].querySelector('a').focus({ preventScroll: true });
+  }
+  more.onclick = appendRows;
+  appendRows();
+}
+
+function selectDate(day) {
+  date.value = day || '';
+  $('label').textContent = date.value ? say(day, { month: 'short', day: 'numeric', year: 'numeric' }) : 'Choose date';
 }
 
 async function render() {
   const mine = ++turn, chosen = current;
-  date.value = chosen;
-  if (days.childElementCount) showDays([], chosen || days.firstElementChild.dataset.day);
-  title.hidden = true;
-  results.replaceChildren();
-  status.textContent = 'Loading standings…';
+  selectDate(chosen || days.firstElementChild?.dataset.day);
+  if (days.childElementCount) showDays([], date.value);
+  toggleTip(false);
+  info.hidden = true;
+  const initial = mine === 1 && results.childElementCount;
+  if (!initial) {
+    results.replaceChildren();
+    status.textContent = 'Loading standings…';
+  }
   results.setAttribute('aria-busy', 'true');
   try {
     const [list, picked] = await Promise.all([snapshots('').catch(error => { if (!chosen) throw error; return { dates: [] }; }), chosen ? snapshots(chosen) : null]);
-    // /daily opens on the newest finished day, so there is always a board to look at.
-    const newest = list.dates[0]?.snapshot_date;
-    const { snapshot } = picked || (newest ? await snapshots(newest) : {});
     if (mine !== turn) return;
-    date.value = chosen || newest || '';
-    showDays(list.dates, chosen || newest);
-    if (snapshot) { showSnapshot(snapshot); return; }
-    title.hidden = true;
+    const day = chosen || list.dates[0]?.snapshot_date;
+    selectDate(day);
+    showDays(list.dates, day);
+    const { snapshot } = picked || (day ? await snapshots(day) : {});
+    if (mine !== turn) return;
     results.replaceChildren();
-    status.textContent = chosen ? `No snapshot was recorded for ${say(chosen, { month: 'long', day: 'numeric', year: 'numeric' })}. Pick another day.` : 'The first snapshot will appear after the next UTC reset.';
-  } catch (error) {
+    if (snapshot) showSnapshot(snapshot);
+    else status.textContent = day ? 'No snapshot for this date. Choose another day.' : 'No finished days yet.';
+  } catch {
     if (mine !== turn) return;
-    status.textContent = error.status === 503 ? 'Daily snapshots appear here after each midnight UTC reset.' : error.message;
+    status.replaceChildren('Couldn’t load standings. ', el('button', { type: 'button', onclick: render }, 'Try again'));
   } finally { if (mine === turn) results.removeAttribute('aria-busy'); }
 }
 void render();
