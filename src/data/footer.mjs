@@ -9,7 +9,7 @@ export const footerSections = [
   ['Launch', [
     ['Submit a product', '/submit'], ['How it works', '/how-the-floor-works'], ['Pricing', '/pricing'],
     ['Site badges', '/badges'], ['Sponsor a spot', '/sponsor-digivated'], ['Free tools', '/tools'],
-    ['Tool directory', '/tool-directory'], ['Connect your AI', '/developers/mcp'],
+    ['Tool directory', '/tool-directory'], ['MCP', '/developers/mcp'],
   ]],
   ['Guides', [
     ['Launch guide', '/how-to-launch'], ['Launch checklist', '/launch-readiness-checklist'],
