@@ -4,7 +4,7 @@ How the connector and its plugin get into the places people find AI apps, and ho
 
 ## The official MCP registry
 
-Other directories and apps read this list. Digivated has been in it as `com.digivated/mcp` since December 29, 2026. `docs/mcp-registry.json` is what was sent.
+Other directories and apps read this list. Digivated has been [in it](https://registry.modelcontextprotocol.io/?q=digivated) as `com.digivated/mcp` since December 29, 2026. `docs/mcp-registry.json` is what was sent.
 
 A version can't be edited, only followed by a newer one. To send one:
 

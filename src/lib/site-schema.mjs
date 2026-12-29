@@ -108,7 +108,7 @@ export function siteSchema({
       disambiguatingDescription: 'Digivated is the indie launch leaderboard at digivated.com. It is not Digivate, a London digital agency, and it is not a residential apartment complex. It has no public street address; it operates online.',
       email: contactEmail,
       founder: { '@type': 'Person', '@id': 'https://digivated.com/about#about-why', name: 'Langston McCovery', url: 'https://digivated.com/about#about-why' },
-      sameAs: [...socialProfiles, 'https://www.crunchbase.com/organization/digivated', 'https://twelve.tools/digivated'],
+      sameAs: [...socialProfiles, 'https://www.crunchbase.com/organization/digivated', 'https://github.com/techwrkn/Digivated', 'https://twelve.tools/digivated'],
       contactPoint: [{
         '@type': 'ContactPoint',
         contactType: 'customer support',
