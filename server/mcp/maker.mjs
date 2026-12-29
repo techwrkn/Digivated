@@ -103,7 +103,7 @@ const address = value => {
 export const sameAddress = (a, b) => Boolean(address(a)) && address(a) === address(b);
 
 const SOURCES = {
-  base: 'launch', bought: 'bought', wallet_spend: 'wallet', daily_sub: 'daily plan', referral_visit: 'visitors', referral_buyer: 'buyers sent', feedback: 'reviews written',
+  base: 'launch', bought: 'bought points', wallet_spend: 'wallet', daily_sub: 'daily plan', referral_visit: 'visitors', referral_buyer: 'buyers sent', feedback: 'reviews written',
   badge_bonus: 'badge', streak_bonus: 'discovery streak', upvote: 'upvotes',
 };
 /** The day so many days before this one, in UTC. */

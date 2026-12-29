@@ -61,6 +61,14 @@ test('every address for agents reaches the code that answers it', () => {
   for (const path of ['/oauth/consent', '/mcpx', '/mcp/docs/server-card', '/mcp/server-card', '/mcp/sandboxes', '/mcp/payments', '/api/sandbox', '/api/sandbox/v2/me', '/asked', '/.well-known/ai-catalog.json']) assert.equal(sentTo(path), undefined, path);
 });
 
+test('someone who guesses where the sandbox is gets there', () => {
+  const forward = path => vercel.redirects.find(rule => !rule.has && pattern(rule.source).test(path));
+  for (const [path, place] of [['/sandbox', '/developers/api#sandbox'], ['/docs/sandbox', '/developers/api#sandbox'], ['/developers/sandbox/', '/developers/api#sandbox'], ['/api/sandbox', '/api/sandbox/v1'], ['/api/sandbox/', '/api/sandbox/v1']]) {
+    assert.deepEqual([forward(path)?.destination, forward(path)?.permanent], [place, false], path);
+  }
+  for (const path of ['/sandboxes', '/api/sandbox/v1', '/api/sandbox/v1/me', '/developers', '/mcp/sandbox', '/docs']) assert.equal(forward(path), undefined, path);
+});
+
 test('public pages have a Markdown address, and private ones never do', () => {
   const given = vercel.redirects.filter(rule => rule.destination === '/:path.md').map(rule => pattern(rule.source));
   assert.equal(given.length, 2, 'One rule reads the Accept header and one knows agent browsers.');

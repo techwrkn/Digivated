@@ -1,0 +1,14 @@
+{
+  "name": "digivated",
+  "description": "Find indie products, read the live leaderboard, and launch and look after your own products on Digivated.",
+  "owner": {
+    "name": "Digivated"
+  },
+  "plugins": [
+    {
+      "name": "digivated",
+      "source": "./plugins/digivated",
+      "description": "Find indie products, read the live leaderboard, and launch and look after your own products on Digivated."
+    }
+  ]
+}

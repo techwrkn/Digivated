@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "digivated",
+  "version": "1.0.0",
+  "description": "Find indie products, read the live leaderboard, and launch and look after your own products on Digivated.",
+  "author": {
+    "name": "Digivated",
+    "url": "https://digivated.com"
+  },
+  "homepage": "https://digivated.com/developers/mcp",
+  "repository": "https://github.com/techwrkn/Digivated",
+  "keywords": [
+    "product launch",
+    "indie products",
+    "indie makers",
+    "startups",
+    "leaderboard",
+    "marketing"
+  ]
+}

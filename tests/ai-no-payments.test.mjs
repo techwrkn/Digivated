@@ -10,6 +10,7 @@ import { OFFER, withoutOffers } from '../server/mcp/offers.mjs';
 import { exampleFor } from '../server/mcp/openapi.mjs';
 import { TOOLS } from '../server/mcp/tools.mjs';
 import { plainSkills, skills } from '../src/data/agent-skills.mjs';
+import { review } from '../src/data/app-listing.mjs';
 import { FREE_LAUNCH_LINK } from '../src/lib/launch-link.mjs';
 import { MARKDOWN_NOTE } from '../src/lib/markdown-pages.mjs';
 import { aiApps, maker } from './helpers/ai-apps.mjs';
@@ -181,6 +182,31 @@ test('a launch joins the free queue, and a fourth project is explained without a
   assert.deepEqual([held.status, /digivated\.com\/dashboard$/.test(held.next_step)], ['on_hold', true]);
   await no('launch_product', next(2), /Extra 2 is saved and on hold/);
   await no('update_product', { product: held.slug, tagline: 'New words' }, /on hold/);
+});
+
+test('what a reviewer of ChatGPT’s directory tries works the way the listing says', { skip: !live }, async t => {
+  const { app, connect } = await open(t), looking = await connect(null), own = await connect(maker(1)), [newest, board, climb, mine, preview] = review.positive;
+  const named = item => item.tools_triggered.split(', '), detail = label => new RegExp(label + ': (.+?)\\.?(?= [A-Z][a-z]+: |$)').exec(preview.prompt)[1];
+  assert.deepEqual([newest, board, climb, mine, preview].map(named), [['list_products'], ['get_leaderboard'], ['plan_climb'], ['list_my_products', 'get_my_stats'], ['launch_product']]);
+  await app.sql("UPDATE listings SET category_slug='ai' WHERE slug IN ('orbit','paperlane')");
+  const { products } = await looking.ok('list_products', { category: 'ai', sort: 'newest' });
+  assert.deepEqual([products.map(item => item.slug).sort(), products.every(item => item.name && item.tagline && item.visit_url && item.category === 'ai')], [['orbit', 'paperlane'], true]);
+  const floor = await looking.ok('get_leaderboard');
+  assert.ok(floor.products.length && floor.products.every((item, index) => item.position === index + 1 && item.name && item.points >= 0));
+  // Fewer than five products are live here, so rank 5 is open and rank 1 stands in for it.
+  assert.equal((await looking.ok('plan_climb', { target_rank: 5 })).points_needed, 0);
+  const plan = await looking.ok('plan_climb', { target_rank: 1 });
+  assert.ok(plan.points_needed > 0 && plan.ways.length >= 3 && plan.ways.every(way => way.way && !('cost_usd' in way)));
+  // The two that need an account ask for a sign-in first, and then show what belongs to it.
+  for (const name of [...named(mine), ...named(preview)]) assert.ok(noPayments.toolByName.get(name).scope, name);
+  assert.ok((await own.ok('list_my_products')).products.every(item => item.name && 'points' in item));
+  assert.ok(await own.ok('get_my_stats', { product: 'orbit', days: 7 }));
+  const shown = await own.ok('launch_product', { name: detail('Name'), website: detail('Website'), tagline: detail('Tagline'), category: detail('Category'), logo_url: detail('Logo'), preview: true });
+  assert.deepEqual([shown.status, shown.product.name, shown.product.tagline, /^\d{4}-\d\d-\d\d$/.test(shown.goes_live_on)], ['preview', 'Quiet Calendar', 'A calm weekly calendar for small teams', true]);
+  assert.ok(!(await own.ok('list_my_products')).products.some(item => item.name === 'Quiet Calendar'), 'a preview saves nothing');
+  // What they are told cannot be done has no tool that could do it.
+  assert.ok(!noPayments.tools.some(tool => /vote|review|buy|checkout|purchase|email/.test(tool.name)));
+  assert.equal(review.negative.length, 3);
 });
 
 test('it has its own sign-in, and a token for one server does not open the other', { skip: !live }, async t => {

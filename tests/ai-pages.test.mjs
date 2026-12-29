@@ -5,7 +5,7 @@ import { SANDBOX, TEST_KEY } from '../server/mcp/limits.mjs';
 import { toolByName } from '../server/mcp/tools.mjs';
 import { agentCode } from '../src/data/agent-code.mjs';
 import { basics, errorCodes } from '../src/data/api-basics.mjs';
-import { connectApps, connectText, LOGIN_URL, mainAction, MCP_URL } from '../src/data/ai-connect.mjs';
+import { connectApps, connectText, LOGIN_URL, mainAction, MCP_URL, pluginCommands } from '../src/data/ai-connect.mjs';
 import answers from '../src/data/api-examples.json' with { type: 'json' };
 import { openapi } from '../server/mcp/openapi.mjs';
 import { aiMark } from '../src/lib/ai-marks.mjs';
@@ -27,11 +27,14 @@ test('every app on the connect page has a logo, clear steps and an address that 
     const main = mainAction(app);
     assert.ok(main.label && (main.href || main.copy), app.name);
     // Whatever a person copies or presses names Digivated's own server, and the one this app needs.
-    const said = [main.copy, app.command, ...(app.code || []).map(item => item.text)].filter(Boolean);
+    const said = [main.copy, app.command, ...(app.code || []).filter(item => !item.plugin).map(item => item.text)].filter(Boolean);
     for (const text of said) assert.ok(text.includes(app.address) && !text.replaceAll(app.address, '').includes('digivated.com'), `${app.name}: ${text}`);
     for (const item of app.code || []) if (item.lang === 'json') assert.doesNotThrow(() => JSON.parse(item.text), `${app.name}: ${item.title}`);
     assert.ok(connectText(app).includes(app.address), app.name);
+    // zsh, the shell on every Mac, reads a bare question mark as a pattern and refuses the command.
+    if (app.command?.includes('?')) assert.match(app.command, /"[^"]*\?[^"]*"/, app.name);
   }
+  assert.deepEqual(connectApps.flatMap(app => (app.code || []).filter(item => item.plugin).map(item => [app.id, item.text])), [['claude-code', pluginCommands.claude], ['codex', pluginCommands.codex]]);
 });
 
 test('a one-press link carries the right name and address', () => {
