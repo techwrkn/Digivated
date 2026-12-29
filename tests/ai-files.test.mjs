@@ -107,6 +107,16 @@ test('each file says what it is, and any app may read it', () => {
   for (const place of ['/index.md', '/llms.txt', '/openapi.json', '/developers', '/.well-known/api-catalog']) assert.ok(headersFor('/').Link.includes(`<${place}>`), place);
 });
 
+test('the file that proves the domain to the MCP registry is plain text at its own address', () => {
+  // The registry follows no redirect and wants one record a line: github.com/modelcontextprotocol/registry, authentication.
+  const path = '/.well-known/mcp-registry-auth', record = readFileSync(new URL('../public' + path, import.meta.url), 'utf8');
+  const [, key] = /^v=MCPv1; k=ed25519; p=([A-Za-z0-9+/]{43}=)\n$/.exec(record);
+  assert.equal(Buffer.from(key, 'base64').length, 32);
+  assert.equal(headersFor(path)['Content-Type'], 'text/plain; charset=utf-8');
+  assert.equal(sentTo(path), undefined);
+  assert.ok(!vercel.redirects.some(rule => !rule.has && pattern(rule.source).test(path)));
+});
+
 test('the server cards and the catalog describe what is really there', () => {
   for (const [card, address] of [[serverCard(), SITE + '/mcp'], [docsCard(), SITE + '/mcp/docs']]) {
     assert.match(card.name, /^com\.digivated\/[a-z-]+$/);

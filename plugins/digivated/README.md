@@ -36,4 +36,8 @@ For Claude, ChatGPT, Cursor, VS Code and every other app there is a button or a 
 
 ## Help
 
-Questions go to https://digivated.com/contact. Digivated’s [privacy policy](https://digivated.com/privacy) and [terms](https://digivated.com/terms) apply.
+Questions go to https://digivated.com/contact. Digivated’s [privacy policy](https://digivated.com/privacy) and [terms](https://digivated.com/terms) apply when you use it.
+
+## License
+
+This plugin is open source under the [MIT License](LICENSE). That covers this folder, not the rest of the repository or the Digivated name and logo.

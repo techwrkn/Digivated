@@ -41,7 +41,10 @@ test('every app finds the same plugin, the same server and the same skills', () 
     assert.ok(!about.includes(': '), `${name}: a colon would need quotes`);
   }
   // Claude's directory shows the README as the listing and wants a licence.
-  assert.ok(files[IN + 'README.md'].replace(/```[\s\S]*?```/g, '').split(/\s+/).length > 150 && files[IN + 'LICENSE'].length > 100);
+  assert.ok(files[IN + 'README.md'].replace(/```[\s\S]*?```/g, '').split(/\s+/).length > 150);
+  for (const one of [claude, cursor, open, sheet]) assert.equal(one.license, 'MIT');
+  assert.match(files[IN + 'LICENSE'], /^MIT License\n\nCopyright \(c\) 2026 Digivated\n\nPermission is hereby granted, free of charge,/);
+  assert.equal(upload.LICENSE, files[IN + 'LICENSE']);
 });
 
 test('the package for ChatGPT’s directory keeps to its rules', async () => {
