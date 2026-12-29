@@ -33,7 +33,7 @@ export const docsCard = () => card('docs', DOCS_SERVER, MCP_URL + '/docs');
 const skillPath = name => `/.well-known/agent-skills/${name}/SKILL.md`;
 const ASKS = {
   'launch-on-digivated': ['Launch my product on Digivated', 'List my app somewhere for free and get its first visitors'],
-  'grow-on-digivated': ['How do I climb the Digivated leaderboard?', 'Review how my Digivated listing did this week'],
+  'grow-on-digivated': ['How do I run The Floor on Digivated?', 'Review how my Digivated listing did this week'],
   'install-digivated-badge': ['Add the Digivated badge to my website', 'Get 30 points and a dofollow link for my product'],
 };
 /** Everything here in one list. The same document answers at both well-known addresses. */

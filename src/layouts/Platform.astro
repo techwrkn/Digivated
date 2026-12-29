@@ -9,7 +9,7 @@ import { sectionNames, siteSchema } from '../lib/site-schema.mjs';
 import { HOME_TITLE_SUFFIX, SOCIAL_IMAGE, SOCIAL_IMAGE_ALT, pageTitle as formatPageTitle } from '../lib/page-title.mjs';
 import { BRAND_VERSION } from '../data/brand-assets.mjs';
 import { markdownPath } from '../lib/markdown-pages.mjs';
-const { title = HOME_TITLE_SUFFIX, description = 'Launch indie apps, AI tools and side projects free in the daily queue, or go live today for $1 and climb The Floor leaderboard.', canonicalPath, noindex = false, showBreadcrumb = true, faq = [], schema = [], rail, width = 'content' } = Astro.props;
+const { title = HOME_TITLE_SUFFIX, description = 'Launch indie apps, AI tools and side projects free in the daily queue, or go live today for $1 and run The Floor.', canonicalPath, noindex = false, showBreadcrumb = true, faq = [], schema = [], rail, width = 'content' } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 // Every page shares The Floor's header, footer and theme. Account pages get roomier spacing.
 const accountShell = ['/dashboard', '/notifications', '/emails', '/login', '/saved'].includes(path);

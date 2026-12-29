@@ -29,13 +29,14 @@ const values = [
       <div class="stat">
         <dt>{label}</dt>
         <dd>
-          <MetricArt name={icon}/>
           {icon === 'rating' ? (
-            <a href="https://ahrefs.com/website-authority-checker/?input=digivated.com" target="_blank" rel="noopener noreferrer" aria-label={`Verify Digivated’s Domain Rating of ${value} on Ahrefs (opens in a new tab)`}>
-              {value}
+            <a class="rating-badge" href="https://ahrefs.com/website-authority-checker/?input=digivated.com" target="_blank" rel="noopener noreferrer" aria-label={`Verify Digivated’s Domain Rating of ${value} on Ahrefs (opens in a new tab)`}>
+              <MetricArt name="rating"/>
+              <b>DR {value}</b>
+              <span>Ahrefs</span>
               <svg aria-hidden="true" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5 9.5 2.5m-6 0h6v6"/></svg>
             </a>
-          ) : <span data-site-visits={icon === 'visits' ? '' : undefined}>{value.toLocaleString('en-US')}</span>}
+          ) : <><MetricArt name={icon}/><span data-site-visits={icon === 'visits' ? '' : undefined}>{value.toLocaleString('en-US')}</span></>}
         </dd>
       </div>
     ))}
@@ -86,11 +87,38 @@ const values = [
     font-variant-numeric: tabular-nums;
   }
   dd :global(.metric-art) { width: .86em; height: .86em; color: var(--wall-accent) }
-  a { display: inline-flex; align-items: flex-start; gap: 3px; color: inherit; text-decoration: none }
-  a::after { content: ''; position: absolute; inset: 0; border-radius: 8px }
-  a svg { margin-top: .12em; color: var(--wall-muted); width: .48em; height: .48em }
-  a:is(:hover,:focus-visible), a:is(:hover,:focus-visible) svg { color: var(--wall-accent) }
-  a:focus-visible::after { outline: 2px solid var(--wall-accent); outline-offset: 3px }
+  .rating-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: clamp(4px, 1cqi, 7px);
+    padding: 0 clamp(7px, 1.8cqi, 12px);
+    height: clamp(26px, 7cqi, 34px);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--wall-card) 94%, var(--wall-accent));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wall-accent) 20%, transparent), 0 2px 4px #123a8b08;
+    color: var(--wall-ink);
+    font-size: clamp(12px, 3.4cqi, 15px);
+    letter-spacing: -.02em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .rating-badge :global(.metric-art) { width: 1.18em; height: 1.18em }
+  .rating-badge b { font-weight: 680 }
+  .rating-badge span {
+    padding-left: 7px;
+    border-left: 1px solid var(--wall-hair);
+    color: var(--wall-muted);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  .rating-badge > svg { color: var(--wall-accent); width: .78em; height: .78em }
+  .rating-badge::after { content: ''; position: absolute; inset: 0 }
+  .rating-badge:is(:hover,:focus-visible) { color: var(--wall-accent); background: var(--wall-card) }
+  .rating-badge:focus-visible { outline: 2px solid var(--wall-accent); outline-offset: 3px }
+  @container (max-width: 540px) {
+    .rating-badge span { display: none }
+  }
   .launch-established {
     display: flex;
     align-items: center;

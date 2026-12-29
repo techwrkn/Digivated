@@ -1,9 +1,9 @@
 ---
 name: grow-on-digivated
-description: Review a product’s results on Digivated and plan how to climb The Floor, free ways first. Use for weekly reviews, rank questions, or when a launch has gone quiet.
+description: Review a product’s results on Digivated and plan how to run The Floor, free ways first. Use for weekly reviews, rank questions, or when a launch has gone quiet.
 ---
 
-# Climb the Digivated leaderboard
+# Run The Floor
 
 You need the Digivated MCP server at https://digivated.com/mcp, signed in as the maker.
 

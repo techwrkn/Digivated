@@ -5,7 +5,7 @@ Find indie products, read the live leaderboard, and launch and look after your o
 The plugin connects your app to Digivated’s own MCP server at `https://digivated.com/mcp` and adds three skills that show it how to do a job well:
 
 - **Launch a product on Digivated** (`launch-on-digivated`)
-- **Climb the Digivated leaderboard** (`grow-on-digivated`)
+- **Run The Floor** (`grow-on-digivated`)
 - **Add the Digivated badge to a website** (`install-digivated-badge`)
 
 You can look things up without an account. Launching, editing, posting and your own numbers need a sign-in, which your app opens when it is first needed. You choose there what the app may do, and you can disconnect it at any time in your dashboard. A launch is previewed before it is submitted, and nothing is ever paid from a chat.

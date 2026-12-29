@@ -21,8 +21,8 @@ You need ${sells ? 'the Digivated MCP server at https://digivated.com/mcp' : 'Di
 6. Finish with two things that help most right away: the badge on their site, worth 30 points and a dofollow link, and their referral link, where each new visitor adds a point.
 
 Never promise traffic, sales or a rank. Never ask for a password${sells ? ' or card number' : ''}.`),
-  skill('grow-on-digivated', 'Climb the Digivated leaderboard',
-    `Review a product’s results on Digivated and plan how to climb The Floor${sells ? ', free ways first' : ''}. Use for weekly reviews, rank questions, or when a launch has gone quiet.`, `
+  skill('grow-on-digivated', 'Run The Floor',
+    `Review a product’s results on Digivated and plan how to run The Floor${sells ? ', free ways first' : ''}. Use for weekly reviews, rank questions, or when a launch has gone quiet.`, `
 You need ${sells ? 'the Digivated MCP server at https://digivated.com/mcp' : 'Digivated’s tools'}, signed in as the maker.
 
 1. \`list_my_products\` shows rank, points, clicks and one suggested next step for each product.

@@ -91,8 +91,8 @@ function scene(width, height, { d = 84, gap = 20, at = .8, climb = .34, dark = f
 }
 
 const cards = {
-  home: ['Launch your product.<br><em>Climb The Floor.</em>', 'Launch indie apps and AI tools, free or for $1.'],
-  default: ['Launch your product.<br><em>Climb The Floor.</em>', 'Launch indie apps and AI tools, free or for $1.'],
+  home: ['Launch your product.<br><em>Run The Floor.</em>', 'Launch indie apps and AI tools, free or for $1.'],
+  default: ['Launch your product.<br><em>Run The Floor.</em>', 'Launch indie apps and AI tools, free or for $1.'],
   threads: ['Talk shop with indie makers.', 'Ask questions, share progress and get feedback.'],
   thread: ['Join the discussion.', 'Read the thread and add your reply.'],
   projects: ['See what makers are building.', 'Independent products and the people behind them.'],
