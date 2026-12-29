@@ -69,8 +69,8 @@ export const connectApps = [
       'Start Codex and ask about Digivated.',
     ],
     more: 'Other ways to add it', code: [
-      { title: 'Run these instead to add it as a plugin with three skills', lang: 'bash', text: pluginCommands.codex, plugin: true },
-      { title: 'Or add this to ~/.codex/config.toml', lang: 'toml', text: `[mcp_servers.digivated]\nurl = "${MCP_URL}"` },
+      { title: 'As a plugin with three skills', lang: 'bash', text: pluginCommands.codex, plugin: true },
+      { title: 'In ~/.codex/config.toml', lang: 'toml', text: `[mcp_servers.digivated]\nurl = "${MCP_URL}"` },
     ],
   },
   {
