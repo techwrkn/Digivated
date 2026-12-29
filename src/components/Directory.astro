@@ -1,0 +1,129 @@
+---
+import Wall from '../layouts/Wall.astro';
+import PageHead from './PageHead.astro';
+import Icon from './UiIcon.astro';
+import Logo from './DirectoryLogo.astro';
+import {contactEmail,contactEmailHref} from '../lib/contact.mjs';
+import {directories, views, directoryPages, entries, viewPath, ratingSource, checked} from '../data/directories.mjs';
+import '../styles/directories.css';
+const { view } = Astro.props;
+const path = viewPath(view);
+const item = directories.find(d => d.slug === view);
+const [,heading,about] = directoryPages.find(([url]) => path === url)!;
+const title = item ? item.name + ' directory listing guide' : heading;
+const tracker = view === 'tracker', leaderboard = view === 'leaderboard';
+const prices = (d:typeof directories[number]) => view === 'instant' ? d.instant : d.price;
+const list = item ? directories.filter(d=> d.focus === item.focus && d !== item).slice(0,4) : view === 'submit' ? [] : entries(view);
+const canonical = 'https://digivated.com' + path;
+const profileText = item ? item.name + ' on ' + item.domain + '. ' + about : about;
+const description = profileText.length < 110 ? profileText + ' Compare similar directories and save your picks.'
+  : profileText.length > 160 ? profileText.slice(0,159).replace(/\s+\S*$/, '') + '…' : profileText;
+const schema = tracker || !list.length ? [] : item ? [{
+  '@type':'WebSite', name:item.name, url:new URL(item.url).origin, subjectOf:{'@id':canonical+'#webpage'}
+}] : [{
+  '@type':'ItemList', name:title, '@id':canonical+'#list', mainEntityOfPage:{'@id':canonical+'#webpage'},
+  numberOfItems:list.length, itemListElement:list.map((d,i)=>({'@type':'ListItem',position:i+1,name:d.name,url:'https://digivated.com'+d.path}))
+}];
+const tabs = Object.keys(views);
+const profileActions = ['Saved','Submitted','Live','Skipped'];
+---
+<Wall title={title} description={description} section="tools" canonicalPath={path} noindex={tracker} schema={schema} pageType={item || !list.length ? 'WebPage' : 'CollectionPage'}>
+  <div class="dirs" data-directory={view}>
+    {(item || view === 'submit' || tracker) && <a class="dir-back" href="/directories"><Icon name="arrow-left"/>Startup directories</a>}
+    {!item && <PageHead title={title}>
+      {view !== 'submit' && <Fragment slot="actions">
+        {!tracker && <a class="wall-btn" href="/directories/tracker"><Icon name="bookmark"/>Tracker <span data-saved></span></a>}
+        <a class="wall-btn wall-primary" href={tracker?'/directories':'/directories/submit'}><Icon name="plus"/>{tracker?'Find sites':'Add directory'}</a>
+      </Fragment>}
+    </PageHead>}
+    {item && <article class="dir-profile" data-profile={item.slug}>
+      <header>
+        <Logo item={item}/>
+        <div><h1>{item.name}</h1><a href={item.url} target="_blank" rel="noopener noreferrer">{item.domain} <Icon name="external" size={15}/></a></div>
+        <div class="dir-actions">
+          <button class="wall-btn" data-save={item.slug} aria-pressed="false"><Icon name="save"/><span>Save</span></button>
+          <a class="wall-btn wall-primary" href={item.url} target="_blank" rel="noopener noreferrer">Visit site <Icon name="external"/></a>
+        </div>
+      </header>
+      <dl>
+        {[[ 'Category',item.focus ], ['Entry',item.price],['Listing',item.timing],['Domain Rating',item.dr || 'Unconfirmed']].map(([term,value])=><div><dt>{term}</dt><dd>{value}</dd></div>)}
+      </dl>
+      <p>{item.advice}</p>
+      {item.follow && <p><strong>Dofollow</strong> {item.follow}</p>}
+      {item.instant && <p><strong>Instant option</strong> {item.instant}</p>}
+      <details><summary>Sources & updates</summary>
+        <p>Checked <time datetime={checked}>Dec 29, 2026</time>. <a href={item.source} target="_blank" rel="noopener noreferrer">Publisher’s terms</a> {item.dr && <a href={ratingSource} target="_blank" rel="noopener noreferrer">DR via Findly</a>}</p>
+        <a href={'/directories/submit?site='+encodeURIComponent(item.url)}>Claim or correct this listing</a>
+      </details>
+      {item.dr && <details><summary>Share leaderboard badge</summary>
+        <div class="dir-share"><img alt={item.name+' on Digivated'} src={'/directories/'+item.slug+'.svg'} width="210" height="48"/>
+        <button class="wall-btn" data-embed={item.slug}>Copy embed</button><a href={item.path+'.svg'} download>Download SVG</a></div>
+      </details>}
+    </article>}
+    {view === 'submit' && <><form class="dir-form" data-suggestion data-mail={contactEmailHref}>
+      <label>Directory URL<input required name="site" type="url" pattern="https?://.+" placeholder="https://example.com" maxlength="350"/></label>
+      <label>Request<select name="request"><option>Suggest a directory</option><option>Correct a listing</option><option>Claim a listing</option></select></label>
+      <label>Submission rules or proof of ownership<textarea required name="notes" rows="4" maxlength="750" placeholder="Link to public pricing, guidelines or a page identifying you as the owner."></textarea></label>
+      <div class="dir-actions"><button class="wall-btn wall-primary">Open email draft <Icon name="arrow"/></button><button type="button" class="wall-btn" data-copy-request>Copy details</button></div>
+    </form>
+      <p class="dir-contact">Send the URL and listing details to <a href={contactEmailHref}>{contactEmail}</a> for review.</p>
+    </>}
+    {list.length > 0 && <>
+      {tracker && <details id="plan" class="dir-planner"><summary><Icon name="sparkle"/>Build a launch plan</summary>
+        <form data-plan>
+          <label>Audience<select name="audience">{['Launch','AI','SaaS','Developer','Design'].map(group=><option>{group}</option>)}</select></label>
+          <label>Budget in USD<input type="number" min="0" max="10000" name="budget" value="0" required/></label>
+          <button class="wall-btn wall-primary">Preview plan</button>
+        </form>
+        <div data-preview hidden><p data-total></p><ol></ol><button type="button" class="wall-btn" data-add-plan>Save plan to tracker</button></div>
+      </details>}
+      {item ? <h2>Similar directories</h2> : tracker ? <div class="dir-tools">
+        <select aria-label="Submission status" data-status-filter><option value="">All statuses</option>{profileActions.map(a=><option>{a}</option>)}</select>
+        <button class="wall-btn" data-export>Export CSV</button>
+        <small>Saved in this browser</small>
+      </div> : <>
+        <nav class="dir-tabs" aria-label="Directory lists">
+          {tabs.map(key=><a href={viewPath(key)} aria-current={view===key?'page':undefined}>{views[key as keyof typeof views][0]}</a>)}
+        </nav>
+        <div class="dir-tools">
+          <label class="dir-search"><Icon name="search"/><input type="search" placeholder="Search directories" aria-label="Search directories" data-search autocomplete="off"/></label>
+          <button class="dir-filter" aria-label="Filters" aria-expanded="false" aria-controls="dir-options"><Icon name="sliders"/></button>
+          <div id="dir-options">
+          {!['ai','saas'].includes(view) && <select aria-label="Audience" data-focus><option value="">All audiences</option>{['Launch','AI','SaaS','Developer','Design'].map(c=><option>{c}</option>)}</select>}
+          {!leaderboard && <select aria-label="Sort directories" data-sort><option value="">Default order</option><option value="name">Name A–Z</option><option value="dr">Highest DR</option>{view!=='dofollow' && view!=='instant' && view!=='free' && <option value="free">Free first</option>}</select>}
+          </div>
+        </div>
+      </>}
+      {!item && <div class="dir-line"><span role="status" data-count>{tracker ? '' : list.length + ' sites'}</span>
+        <button type="button" class="wall-btn" data-compare hidden>Compare</button>
+        <button class="dir-hint" type="button" popovertarget="dir-method"><Icon name="info" size={16}/>Sources</button>
+        <div id="dir-method" popover>
+          <strong>Checked Dec 29, 2026</strong>
+          <p>DR is a snapshot of Ahrefs Domain Rating <a href={ratingSource} target="_blank" rel="noopener noreferrer">reported by Findly</a>. Only rated sites enter the leaderboard. Equal scores sort by name.</p>
+          <p>Prices are in USD. Dofollow means a publisher advertises a followed link on a qualifying plan. Check terms on each profile.</p>
+          <a href="/launch-statistics">See the data</a>
+        </div>
+      </div>}
+      <ol class:list={['dir-list',{ranked:leaderboard,tracking:tracker}]} data-list>
+        {list.map((d,i)=><li hidden={tracker || undefined} data-id={d.slug} data-category={d.focus} data-name={d.name} data-dr={d.dr||0} data-cost={d.price} data-order={i} style={i<10?'--row:'+i:undefined} data-domain={d.domain}>
+          {leaderboard && <b class="dir-position">{i+1}</b>}
+          <a href={d.path} class="dir-name"><Logo item={d}/><span>{d.name}</span></a>
+          <span class="dir-focus">{d.focus}</span>
+          {!tracker && <span class:list={['dir-price',{free:prices(d)==='Free'}]}>{view==='dofollow' ? <Icon name="link" size={16}/> : prices(d)}</span>}
+          {!tracker && <span class="dir-dr">{d.dr && <><small>DR</small> {d.dr}</>}</span>}
+          {tracker && <select aria-label={'Status for '+d.name} data-state>{profileActions.map(a=><option>{a}</option>)}</select>}
+          <button type="button" class="dir-mark" aria-label={'Save '+d.name} aria-pressed="false" data-save={d.slug}><Icon name="save"/></button>
+          <a class="dir-out" aria-label={'Visit '+d.name} href={d.url} rel="noopener noreferrer" target="_blank"><Icon name="external"/></a>
+          {view==='dofollow' && <span class="dir-note">{d.follow}</span>}
+          {leaderboard && <span class="dir-meter" aria-hidden="true"><i style={'width:'+d.dr+'%'}></i></span>}
+        </li>)}
+      </ol>
+      <div class="dir-empty" hidden data-empty>{tracker?'No matching saved sites.':'No matches.'} <a href="/directories">Browse all</a></div>
+      <button class="wall-btn dir-more" hidden data-more>Show more <Icon name="chevron"/></button>
+      <dialog data-comparison aria-label="Compare saved directories"><form method="dialog"><h2>Compare saved sites</h2><button aria-label="Close"><Icon name="close"/></button></form><div data-grid></div></dialog>
+    </>}
+    <div class="dir-links"><a href="/launch-statistics"><Icon name="chart"/>Launch statistics</a><a href="/tools/backlink-checker"><Icon name="link"/>Check a link</a>{!tracker && <a href="/directories/tracker#plan"><Icon name="sparkle"/>Build a plan</a>}<a href="/developers/api#build_launch_plan"><Icon name="code"/>API</a></div>
+    <p class="dir-notice" role="status" data-notice></p>
+  </div>
+  <script>import '../scripts/directories.js';</script>
+</Wall>

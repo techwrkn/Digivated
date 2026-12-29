@@ -23,6 +23,8 @@ const share = node => {
 };
 
 const EXAMPLES = {
+  search_directories: { audience: 'AI', limit: 2 }, get_directory: { directory: 'digivated' }, compare_directories: { sites: 'uneed,devhunt' },
+  find_dofollow_directories: { limit: 2 }, build_launch_plan: { audience: 'SaaS', budget_usd: 0, limit: 2 },
   search: { query: 'indie startups', limit: 2 }, fetch: { id: 'product:indiepvp' }, list_products: { sort: 'newest', limit: 2 }, get_product: { product: 'indiepvp' }, get_leaderboard: { board: 'today', limit: 3 }, plan_climb: { product: 'indiepvp', target_rank: 1 },
   list_threads: { forum: 'feedback', limit: 2 }, list_news: { limit: 2 }, get_badge: { product: 'indiepvp', style: 'rank' }, get_my_stats: { days: 7 }, list_my_notifications: { limit: 2 }, read_website: { url: 'https://example.org' },
   launch_product: { name: 'My Next App', website: 'https://example.org', tagline: 'Find any note in two words', category: 'productivity', plan: 'free', preview: true }, update_product: { product: 'example-app', tagline: 'Plan your whole week in one minute' },

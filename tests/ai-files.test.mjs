@@ -11,6 +11,7 @@ import { connectApps } from '../src/data/ai-connect.mjs';
 import { basics } from '../src/data/api-basics.mjs';
 import { connectQuestions } from '../src/data/developer-text.mjs';
 import { resourceGroups } from '../src/data/link-resources.mjs';
+import { directoryPages } from '../src/data/directories.mjs';
 import { publicPagePaths } from '../src/data/public-pages.mjs';
 import { markdownPath, pageOfMarkdown } from '../src/lib/markdown-pages.mjs';
 import { pageMarkdown } from '../src/lib/page-markdown.mjs';
@@ -152,7 +153,7 @@ test('the server cards and the catalog describe what is really there', () => {
 
 test('no file for agents holds a dead link', () => {
   const assets = readdirSync(new URL('../public', import.meta.url), { recursive: true }).map(name => '/' + name);
-  const known = new Set([...assets, ...pages, ...Object.keys(files), ...publicPagePaths.map(markdownPath), ...resourceGroups.flatMap(group => ['/tools/' + group.slug, `/tools/${group.slug}.md`]), '/llms.txt', '/llms-full.txt', '/sitemap.xml']);
+  const known = new Set([...assets, ...pages, ...directoryPages.map(([path]) => path), ...Object.keys(files), ...publicPagePaths.map(markdownPath), ...resourceGroups.flatMap(group => ['/tools/' + group.slug, `/tools/${group.slug}.md`]), '/llms.txt', '/llms-full.txt', '/sitemap.xml']);
   const shapes = [/^\/(?:p|creator|threads|news|daily|badge|categories)\/[^/]+$/, /^\/@[^/]+$/, /^\/api\/v1(?:\/|$)/, /^\/api\/ref\/[^/]+$/];
   const anchors = { '/developers/api': [...TOOLS.map(tool => tool.name), ...basics.map(part => part.id)], '/developers/mcp': [...connectApps.map(app => app.id), ...connectQuestions.map(item => item.id)] };
   let seen = 0;

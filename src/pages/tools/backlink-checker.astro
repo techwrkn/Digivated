@@ -1,0 +1,63 @@
+---
+import Wall from '../../layouts/Wall.astro';
+import PageHead from '../../components/PageHead.astro';
+import Icon from '../../components/UiIcon.astro';
+import '../../styles/directories.css';
+---
+<Wall section="tools" title="Free backlink checker for HTML links" description="Check a listing link for nofollow, sponsored and UGC attributes. Paste HTML or open a saved page locally to find links to your domain.">
+  <div class="dirs">
+    <a class="dir-back" href="/directories"><Icon name="arrow-left"/>Startup directories</a>
+    <PageHead title="Backlink checker"/>
+    <form class="dir-form" id="link-inspector">
+      <label>Target domain<input type="text" inputmode="url" placeholder="yourproduct.com" maxlength="255" required name="domain"/></label>
+      <label>Listing HTML<textarea name="markup" placeholder={'<a href="https://yourproduct.com">Visit</a>'} rows="6" required maxlength="5000000"></textarea></label>
+      <div class="dir-actions"><button class="wall-btn wall-primary">Check links <Icon name="arrow"/></button>
+      <label class="wall-btn">Open HTML file<input type="file" accept=".html,.htm,.txt" hidden/></label></div>
+      <div role="status" aria-live="polite" id="inspection"></div>
+    </form>
+    <details><summary>What gets checked?</summary><p>Files stay in your browser. This checks absolute links in the supplied HTML, including subdomains. Redirects, page rules and search indexing are outside this check.</p></details>
+    <div class="dir-links"><a href="/directories/dofollow">Dofollow directories</a><a href="/directories/tracker">My tracker</a></div>
+  </div>
+  <script>
+    const form=document.querySelector<HTMLFormElement>('#link-inspector')!;
+    const result=document.querySelector<HTMLElement>('#inspection')!;
+    const file=form.querySelector('input[type=file]') as HTMLInputElement;
+    const markup=form.querySelector('textarea')!;
+    file.onchange=async()=>{
+      const page=file.files?.[0];
+      if(!page) return;
+      if(page.size>5000000){result.textContent='Choose a file under 5 MB.';return;}
+      markup.value=await page.text();
+      result.textContent='';
+    };
+    form.onsubmit=event=>{
+      event.preventDefault();
+      const domain=String(new FormData(form).get('domain')).trim();
+      const host=(value:string)=>{
+        const u=new URL(value.startsWith('//')?'https:'+value:value);
+        if(!['http:','https:'].includes(u.protocol)) throw new Error();
+        return u.hostname.toLowerCase().replace(/^www\./,'');
+      };
+      let target;
+      try {
+        target=host(/^https?:\/\//i.test(domain)?domain:'https://'+domain);
+        if(!target.includes('.')) throw new Error();
+      } catch {result.textContent='Enter a valid domain.';return;}
+      const template=document.createElement('template');
+      template.innerHTML=markup.value;
+      const links=[];
+      for(const node of template.content.querySelectorAll('a[href]')) {
+        const href=node.getAttribute('href')!.trim();
+        let dest;
+        try {dest=host(href);} catch {continue;}
+        if(dest!==target && !dest.endsWith('.'+target)) continue;
+        const flags=(node.getAttribute('rel')||'').toLowerCase().split(/\s+/).filter(rel=>['nofollow','sponsored','ugc'].includes(rel));
+        const p=document.createElement('p');
+        p.textContent=(flags.join(', ') || 'Unqualified link')+' — '+href;
+        links.push(p);
+      }
+      result.replaceChildren(links.length+' matching '+(links.length===1?'link':'links'),...links.slice(0,50));
+      if(links.length>50) result.append('Showing first 50.');
+    };
+  </script>
+</Wall>

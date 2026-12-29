@@ -1,3 +1,4 @@
+import { directoryPages } from '../src/data/directories.mjs';
 import { contactEmail } from '../src/lib/contact.mjs';
 import { brandAssets } from '../src/data/brand-assets.mjs';
 import { WALL, badgeAssistantPrompt, faq, launchAssistantBadgeSteps, launchAssistantPrompt, launchAssistantSteps, launchSteps } from '../src/data/public-answers.mjs';
@@ -14,6 +15,7 @@ const pricing = `Up to ten free launches go live each day in submission order, o
 
 // [heading, [[path, name, what it holds], …]]
 const sections = [
+  ['Launch directories', directoryPages],
   ['Main pages', [
     ['/', 'The Floor', 'The live leaderboard of indie products. Today LIVE ranks the points gained today and All-time ranks every point. Ties go to the earlier listing. Sponsors are labeled and never change ranks.'],
     ['/products', 'All products', 'The full directory of live indie products, readable without JavaScript. Each entry has a name, tagline, category, upvotes and links to its page and website. Search with /products?q=, order with ?sort=upvotes, ?sort=points or ?sort=name, and page with ?page=2. Newest first by default.'],

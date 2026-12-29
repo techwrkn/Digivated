@@ -1,3 +1,4 @@
+import { directoryTools } from './directories.mjs';
 // Everything an AI app or a program can do on Digivated, in one list. The MCP server, the public API and its reference are
 // all made from it, and the browser tools in public/webmcp.js call it, so a tool behaves the same everywhere.
 import { z } from 'zod';
@@ -261,6 +262,7 @@ export const TOOLS = [
     output: { id: text, thread: text, author: text, text, page_url: text },
     run: maker.replyToThread,
   },
+  ...directoryTools.map(tool => ({ ...tool, hints: LOOK })),
 ].map(tool => ({ scope: null, status: 200, ...tool, input: z.object(tool.input), output: z.object(tool.output) }));
 
 export const toolByName = new Map(TOOLS.map(tool => [tool.name, tool]));
@@ -269,6 +271,7 @@ export const SHAPES = { Product: productCard, Listing: listing, Checkout: checko
 /** The same tools in the order a person would read about them. */
 export const GROUPS = [
   { id: 'find', title: 'Find things', about: 'Search, browse and open everything that is public.', tools: ['search', 'fetch', 'list_products', 'get_product', 'list_threads', 'list_news'] },
+  { id: 'directories', title: 'Launch directories', about: 'Compare sites and plan submissions.', tools: directoryTools.map(tool => tool.name) },
   { id: 'floor', title: 'The Floor', about: 'The live leaderboard, past days, what a rank takes and how to launch.', tools: ['get_leaderboard', 'get_daily_results', 'get_live_activity', 'plan_climb', 'get_launch_options', 'get_badge'] },
   { id: 'account', title: 'Your account', about: 'Your own points, products, results and notifications.', tools: ['whoami', 'get_my_account', 'list_my_products', 'get_my_stats', 'list_my_notifications', 'read_website'] },
   { id: 'launches', title: 'Your products', about: 'Launch, edit, check the badge and prepare a payment link.', tools: ['launch_product', 'update_product', 'verify_badge', 'create_checkout'] },

@@ -57,6 +57,7 @@ export function breadcrumbItems(path, currentName, canonicalUrl) {
   if (path.startsWith('/tools/') && path !== '/tools') items.push({ name: 'Tools', item: `${SITE}/tools` });
   if (path.startsWith('/resources/')) items.push({ name: 'Tools', item: `${SITE}/tools` });
   if (path.startsWith('/threads/') && path !== '/threads') items.push({ name: 'Community', item: `${SITE}/community` });
+  if (path.startsWith('/directories/')) items.push({ name: 'Startup directories', item: `${SITE}/directories` });
   if (path.startsWith('/daily/')) items.push({ name: 'Daily Archive', item: `${SITE}/daily` });
   if (path.startsWith('/p/')) items.push({ name: 'Products', item: `${SITE}/products` });
   if (path.startsWith('/developers/')) items.push({ name: 'Developers', item: `${SITE}/developers` });

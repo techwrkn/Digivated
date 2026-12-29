@@ -619,5 +619,163 @@
   "author": "Ada Moreno",
   "text": "I shipped dark mode.",
   "page_url": "https://digivated.com/threads/what-did-you-ship-this-week#comment-9a9455f6-8bff-47b6-adcf-8b202de188f4"
+ },
+ "search_directories": {
+  "directories": [
+   {
+    "slug": "toolify",
+    "name": "Toolify",
+    "audience": "AI",
+    "entry": "Check site",
+    "listing": "Submission",
+    "follow_terms": null,
+    "dr": 73,
+    "advice": "Pick the most specific AI task and supply a direct link to try the product.",
+    "url": "https://www.toolify.ai/submit",
+    "source": "https://www.toolify.ai/submit",
+    "profile": "https://digivated.com/directories/toolify"
+   },
+   {
+    "slug": "future-tools",
+    "name": "Future Tools",
+    "audience": "AI",
+    "entry": "Check site",
+    "listing": "Editorial",
+    "follow_terms": null,
+    "dr": null,
+    "advice": "Choose the primary use case, disclose the pricing model and give the reviewer a working demo.",
+    "url": "https://www.futuretools.io/submit-a-tool",
+    "source": "https://www.futuretools.io/submit-a-tool",
+    "profile": "https://digivated.com/directories/future-tools"
+   }
+  ],
+  "checked": "2026-12-29",
+  "dr_source": "https://findly.tools/directories/leaderboard",
+  "total": 37
+ },
+ "get_directory": {
+  "directories": [
+   {
+    "slug": "digivated",
+    "name": "Digivated",
+    "audience": "Launch",
+    "entry": "Free",
+    "listing": "Queue",
+    "follow_terms": "Verified badge or Instant Launch",
+    "dr": null,
+    "advice": "The free listing lasts 30 days. Choose Instant Launch for a permanent spot on The Floor.",
+    "url": "https://digivated.com/submit",
+    "source": "https://digivated.com/pricing",
+    "profile": "https://digivated.com/directories/digivated"
+   }
+  ],
+  "checked": "2026-12-29",
+  "dr_source": "https://findly.tools/directories/leaderboard",
+  "total": 1
+ },
+ "compare_directories": {
+  "directories": [
+   {
+    "slug": "uneed",
+    "name": "Uneed",
+    "audience": "Launch",
+    "entry": "Free",
+    "listing": "Queue",
+    "follow_terms": null,
+    "dr": null,
+    "advice": "Use the waiting list if your date is flexible. Fast-track and choosing a specific date are separate upgrades.",
+    "url": "https://www.uneed.best/submit-a-tool",
+    "source": "https://www.uneed.best/pricing",
+    "profile": "https://digivated.com/directories/uneed"
+   },
+   {
+    "slug": "devhunt",
+    "name": "DevHunt",
+    "audience": "Developer",
+    "entry": "Free",
+    "listing": "Launch week",
+    "follow_terms": "Paid launch only",
+    "dr": 72,
+    "advice": "List a developer tool for a permanent nofollow page. A scheduled launch costs $49.",
+    "url": "https://devhunt.org/login",
+    "source": "https://devhunt.org/faq",
+    "profile": "https://digivated.com/directories/devhunt"
+   }
+  ],
+  "checked": "2026-12-29",
+  "dr_source": "https://findly.tools/directories/leaderboard",
+  "total": 2
+ },
+ "find_dofollow_directories": {
+  "directories": [
+   {
+    "slug": "digivated",
+    "name": "Digivated",
+    "audience": "Launch",
+    "entry": "Free",
+    "listing": "Queue",
+    "follow_terms": "Verified badge or Instant Launch",
+    "dr": null,
+    "advice": "The free listing lasts 30 days. Choose Instant Launch for a permanent spot on The Floor.",
+    "url": "https://digivated.com/submit",
+    "source": "https://digivated.com/pricing",
+    "profile": "https://digivated.com/directories/digivated"
+   },
+   {
+    "slug": "devhunt",
+    "name": "DevHunt",
+    "audience": "Developer",
+    "entry": "Free",
+    "listing": "Launch week",
+    "follow_terms": "Paid launch only",
+    "dr": 72,
+    "advice": "List a developer tool for a permanent nofollow page. A scheduled launch costs $49.",
+    "url": "https://devhunt.org/login",
+    "source": "https://devhunt.org/faq",
+    "profile": "https://digivated.com/directories/devhunt"
+   }
+  ],
+  "checked": "2026-12-29",
+  "dr_source": "https://findly.tools/directories/leaderboard",
+  "total": 17
+ },
+ "build_launch_plan": {
+  "directories": [
+   {
+    "slug": "product-hunt",
+    "name": "Product Hunt",
+    "audience": "Launch",
+    "entry": "Free",
+    "listing": "Scheduled",
+    "follow_terms": null,
+    "dr": null,
+    "advice": "Lead with a clear demo and prepare a maker comment for launch day.",
+    "url": "https://www.producthunt.com/launch",
+    "source": "https://www.producthunt.com/launch",
+    "profile": "https://digivated.com/directories/product-hunt"
+   },
+   {
+    "slug": "uneed",
+    "name": "Uneed",
+    "audience": "Launch",
+    "entry": "Free",
+    "listing": "Queue",
+    "follow_terms": null,
+    "dr": null,
+    "advice": "Use the waiting list if your date is flexible. Fast-track and choosing a specific date are separate upgrades.",
+    "url": "https://www.uneed.best/submit-a-tool",
+    "source": "https://www.uneed.best/pricing",
+    "profile": "https://digivated.com/directories/uneed"
+   }
+  ],
+  "checked": "2026-12-29",
+  "dr_source": "https://findly.tools/directories/leaderboard",
+  "total": 2,
+  "steps": [
+   "Prepare a demo, logo and one-line pitch for SaaS audiences.",
+   "Start with review queues. Confirm each eligibility rule before submitting.",
+   "Space out launches and record referral visits for each listing."
+  ],
+  "estimated_usd": 0
  }
 }

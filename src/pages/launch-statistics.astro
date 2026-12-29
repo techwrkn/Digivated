@@ -1,0 +1,60 @@
+---
+import { readFileSync } from 'node:fs';
+import Wall from '../layouts/Wall.astro';
+import PageHead from '../components/PageHead.astro';
+import { directories, entries } from '../data/directories.mjs';
+import Icon from '../components/UiIcon.astro';
+import '../styles/directories.css';
+const csv='/data/directory-study-2026-12.csv';
+const days=readFileSync('public'+csv,'utf8').trim().split('\n').slice(1).map(line=>{
+  const [date,ranked,points,ones,url]=line.split(',');
+  return {date,ranked:+ranked,points:+points,ones:+ones,url};
+});
+const peak=Math.max(...days.map(d=>d.ranked));
+const median=days.map(d=>d.ranked).sort((a,b)=>a-b)[Math.floor(days.length/2)];
+const title='Indie launch statistics';
+const description='Daily ranked products and winning scores on Digivated for December 16–28, 2026. Compare directory entry fees and published review windows.';
+const stats=[['Free routes',entries('free').length,'free'],['Dofollow offers',entries('dofollow').length,'dofollow'],['Instant options',entries('instant').length,'instant']];
+const dataset={'@type':'Dataset',name:title,description,url:'https://digivated.com/launch-statistics',temporalCoverage:'2026-12-16/2026-12-28',creator:{'@type':'Organization',name:'Digivated'},distribution:{'@type':'DataDownload',encodingFormat:'text/csv',contentUrl:'https://digivated.com'+csv}};
+---
+<Wall title={title} description={description} section="tools" schema={[dataset]}>
+ <div class="dirs">
+  <a class="dir-back" href="/directories"><Icon name="arrow-left"/>Startup directories</a>
+  <PageHead title={title}><a class="wall-btn" slot="actions" href={csv} download>Download CSV <Icon name="arrow"/></a></PageHead>
+  <section class="dir-profile study">
+    <div class="dir-actions"><h2>Dec 16–28, 2026</h2><select id="metric" aria-label="Chart metric"><option value="ranked">Ranked products</option><option value="points">Winning points</option></select></div>
+    <p id="stat-result" aria-live="polite">Median of {median} ranked products per day. Peak of {peak} on Dec 28.</p>
+    <div class="bars">
+      {days.map(d=><a href={d.url} aria-label={d.date+', '+d.ranked+' products, '+d.points+' winning points'} data-ranked={d.ranked} data-points={d.points}>
+        <span style={'height:'+ Math.max(1,d.ranked/peak*100)+'%'}><b>{d.ranked}</b></span><small>{d.date.slice(-2)}</small>
+      </a>)}
+    </div>
+  </section>
+  <h2>Directory snapshot</h2>
+  <p>{directories.length} sites checked on Dec 29, 2026</p>
+  <div class="study-counts">{stats.map(([label,n,key])=><a href={'/directories/'+key}><b>{n}</b>{label}</a>)}</div>
+  <details><summary>Prices and review windows</summary>
+   {directories.filter(d=>d.instant || /hours|days/.test(d.timing)).map(d=><p class="study-row"><a href={d.path}>{d.name}</a><span>{d.price}</span><span>{d.timing}</span>{d.instant && <span>Instant {d.instant}</span>}</p>)}
+  </details>
+  <details><summary>Method and sources</summary>
+   <p>Each UTC day counts products with points on <a href="/daily">The Floor</a>. A product may appear on multiple days. The median includes the empty day. A zero winning score marks a day without a winner.</p>
+   <p>Directory counts overlap. A free listing can require a badge. Some followed links require a paid tier. Review windows are publisher estimates. Unconfirmed terms are excluded from each count.</p>
+   <a href="/indie-launch-data">Launch queue study</a>
+  </details>
+  <div class="dir-links"><a href="/directories.csv" download>Directory CSV</a><a href="/directories/leaderboard">DR leaderboard</a></div>
+ </div>
+ <script>
+ const metric=document.querySelector<HTMLSelectElement>('#metric')!;
+ const bars=Array.from(document.querySelectorAll<HTMLAnchorElement>('.bars a'));
+ metric.onchange=()=>{
+   const values=bars.map(a=>Number(a.dataset[metric.value]));
+   const max=Math.max(...values);
+   const median=values.slice().sort((a,b)=>a-b)[Math.floor(values.length/2)];
+   bars.forEach((a,i)=>{
+     a.querySelector('span')!.style.height=Math.max(1,values[i]/max*100)+'%';
+     a.querySelector('b')!.textContent=String(values[i]);
+   });
+   document.querySelector('#stat-result')!.textContent='Median of '+median+' '+(metric.value==='points'?'winning points':'ranked products')+' per day. Peak of '+max+' on Dec '+bars[values.indexOf(max)].querySelector('small')!.textContent+'.';
+ };
+ </script>
+</Wall>

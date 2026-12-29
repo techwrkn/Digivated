@@ -1,0 +1,4 @@
+---
+const { item } = Astro.props;
+---
+<span class="dir-logo" aria-hidden="true">{item.name[0]}<img src={item.slug === 'digivated' ? '/digivated-icon-192.png' : 'https://icons.duckduckgo.com/ip3/' + item.domain + '.ico'} referrerpolicy="no-referrer" width="36" height="36" alt="" loading="lazy"/></span>
