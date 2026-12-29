@@ -287,8 +287,8 @@ function explain(tool, args, issue) {
   const fits = issue.values ? 'Use one of: ' + issue.values.join(', ') + '.' : about ? [about.description?.replace(/\.?$/, '.'), fieldWords(about).replaceAll('`', '')].filter(Boolean).join(' ') : issue.message;
   return new data.ApiError(400, `${field} ${wrong}.`, fits);
 }
-/** With the test key, a maker's tools answer from the sandbox. Everything public stays live and real. */
-export const pretends = (ctx, tool) => Boolean(tool.scope && ctx.user?.test);
+/** With the test key or a sample account, a maker's tools answer from the sandbox. What is public stays live and real, and so are the websites a sample account reads. */
+export const pretends = ({ user }, tool) => Boolean(tool.scope && (user?.test || (user?.sample && tool.name !== 'read_website')));
 /** Checks what was sent, runs the tool, and returns exactly what it promises: nothing missing and nothing extra. */
 export async function runTool(ctx, tool, args) {
   const sent = tool.input.safeParse(args ?? {});

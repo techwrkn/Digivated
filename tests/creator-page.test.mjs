@@ -68,6 +68,16 @@ test('Vercel creator rewrites dispatch with either the original or destination U
  }
 });
 
+test('the link of test mode’s made-up maker opens its guide, unless a real maker has the name',async()=>{
+ const open=async name=>{
+  const record={public:true,name};
+  const redis=async([op,key])=>op==='ZCARD'?1:op==='ZREVRANGE'?[id]:op==='MGET'?[JSON.stringify(record)]:op==='GET'&&String(key).endsWith(id)?JSON.stringify(record):null;
+  const res=response();await makeCreatorPageHandler({template,redis})({method:'GET',url:'/@example'},res);return [res.statusCode,res.headers.Location];
+ };
+ assert.deepEqual(await open('Maker'),[307,'/developers/api#sandbox']);
+ assert.deepEqual(await open('Example'),[301,'/creator/example']);
+});
+
 test('creator page links active products server side',()=>{
  const html=renderCreatorPage(template,{id,profile:{name:'Maker',bio:'Building'},products:[{slug:'fieldnotes',name:'Fieldnotes'},{slug:'Bad Slug',name:'Nope'}]});
  assert.ok(html.includes('Products by Maker'));

@@ -133,7 +133,7 @@ export const today = items => items.filter(item => Number(item.today_points) > 0
 
 export const productCard = item => ({
   slug: item.slug, name: item.name, tagline: item.tagline, category: item.category_slug || 'other',
-  page_url: link('/p/' + item.slug), website_url: item.url || null, visit_url: link('/api/ref/' + item.slug), logo_url: logoOf(item),
+  page_url: item.page || link('/p/' + item.slug), website_url: item.url || null, visit_url: item.page || link('/api/ref/' + item.slug), logo_url: logoOf(item),
   rank: Number(item.rank) || null, points: Number(item.total_points) || 0, points_today: Number(item.today_points) || 0, upvotes: Number(item.upvotes) || 0,
   rating: Number(item.rating_count) ? { average: Number(item.rating_avg), count: Number(item.rating_count) } : null,
   maker: item.maker ? { name: item.maker.name, page_url: link(item.maker.url) } : null,
@@ -162,8 +162,11 @@ export async function findProduct(ctx, wanted) {
   const items = await floor(ctx), text = String(wanted || '').trim(), low = text.toLowerCase();
   const slug = /\/p\/([a-z0-9-]{1,80})/.exec(low)?.[1] || low;
   const host = text.includes('.') ? hostOf(text) : '';
-  const found = items.find(item => item.slug === slug) || items.find(item => item.name.toLowerCase() === low)
-    || (host && host !== 'digivated.com' && items.find(item => hostOf(item.url) === host));
+  const pick = list => list.find(item => item.slug === slug) || list.find(item => item.name.toLowerCase() === low)
+    || (host && host !== 'digivated.com' && list.find(item => hostOf(item.url) === host));
+  let found = pick(items);
+  // The account of an app reviewer has products that are on no public page.
+  if (!found && ctx.user?.sample) ctx.madeUp = Boolean(found = pick(await (await import('./sandbox.mjs')).samples(ctx)));
   if (found) return found;
   const judge = scorer(text);
   let near = items.map(item => ({ item, score: judge({ title: item.name, line: item.tagline }) })).filter(row => row.score).sort((a, b) => b.score - a.score).slice(0, 3);

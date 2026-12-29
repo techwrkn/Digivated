@@ -28,7 +28,7 @@ jobs:
       - run: npm ci
       - run: node --test --test-concurrency=1 tests/admin.test.mjs tests/admin-desk.test.mjs tests/stripe-sync.test.mjs tests/stripe-billing.test.mjs tests/admin-accounts.test.mjs tests/admin-overview.test.mjs tests/notifications.test.mjs tests/project-views.test.mjs tests/launch-collections.test.mjs tests/discussions.test.mjs tests/threads.test.mjs tests/feedback-points.test.mjs tests/launch-visibility.test.mjs tests/badge-first-launch.test.mjs tests/project-account.test.mjs tests/plans.test.mjs tests/account-deletion.test.mjs
       # The MCP server, the public API, sign-in for AI apps and the pages agents read.
-      - run: node --test --test-concurrency=1 tests/ai-apps.test.mjs tests/ai-sign-in.test.mjs tests/ai-api.test.mjs tests/ai-ask.test.mjs tests/ai-files.test.mjs tests/ai-pages.test.mjs
+      - run: node --test --test-concurrency=1 tests/ai-apps.test.mjs tests/ai-sign-in.test.mjs tests/ai-api.test.mjs tests/ai-ask.test.mjs tests/ai-files.test.mjs tests/ai-pages.test.mjs tests/ai-no-payments.test.mjs
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test tests/browser/admin-workspace.spec.ts tests/browser/admin-wall.spec.ts --workers=1

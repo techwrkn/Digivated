@@ -74,9 +74,9 @@ export function makeAiAppsHandler(deps = {}) {
         return { app: ask.client.name, host: ask.client.host, local: ask.client.local, returns_to: placeOf(ask.redirect), scopes: shown(ask.scopes, ask.resource === RESOURCES['no-payments']), for: ask.resource === RESOURCES.api ? 'api' : 'mcp' };
       }
       const body = await inputBody(req, 8000), user = await who(req);
-      if (body.action === 'answer') return { redirect: await answerAsk(redis, String(body.request || ''), user.id, { allow: body.allow === true, scopes: Array.isArray(body.scopes) ? body.scopes : [] }) };
+      if (body.action === 'answer') return { redirect: await answerAsk(redis, String(body.request || ''), user.id, { allow: body.allow === true, scopes: Array.isArray(body.scopes) ? body.scopes : [], sample: user.sample }) };
       if (body.action === 'disconnect') { await revokeGrant(redis, String(body.id || ''), user.id); return { connections: await connections(redis, user.id) }; }
-      if (body.action === 'key') return { created: await createKey(redis, user.id, body), connections: await connections(redis, user.id) };
+      if (body.action === 'key') return { created: await createKey(redis, user.id, { ...body, sample: user.sample }), connections: await connections(redis, user.id) };
       throw new V2Error(400, 'Choose what to do.');
     } catch (error) {
       throw error instanceof ApiError ? new V2Error(error.status, error.message) : error;

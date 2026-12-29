@@ -34,7 +34,7 @@ const COLUMNS = 'id,slug,name,tagline,description,url,logo_url,category_slug,sta
 const ownRows = (ctx, columns = COLUMNS) => rows(ctx.db().from('listings').select(columns).eq('user_id', ctx.user.id).in('status', ['active', 'queued', 'paused']).order('created_at').limit(100));
 // Products the owner paused by hand are not the maker's to act on. A paused extra project is waiting for its payment.
 const visible = item => item.status !== 'paused' || (item.extra_project && !item.is_paid);
-const STATUS = { active: 'live', queued: 'in_queue', paused: 'waiting_for_payment' };
+export const STATUS = { active: 'live', queued: 'in_queue', paused: 'waiting_for_payment' };
 
 /** The next thing worth doing. Where nothing may be sold, it says how things stand and leaves out what could be bought. */
 function nextStep(item, now, sells = true) {
@@ -209,6 +209,13 @@ export function launchFields(args, own) {
   return { website, fields, known: own.filter(visible).find(item => sameAddress(item.url, website) || item.name.toLowerCase() === fields.name.toLowerCase()) };
 }
 export const alreadyLive = (item, sells = true) => new ApiError(409, `${item.name} is already live at ${page(item.slug)}.`, item.is_paid || !sells ? 'update_product changes its tagline, description, category or logo.' : 'update_product changes its details. The instant plan keeps it up after its 30 free days.');
+export const alreadyQueued = item => ({
+  status: 'in_queue', product: listingOf(item), page_url: page(item.slug), goes_live_on: day(item.queue_release_date), checkout: null,
+  next_step: `It is already in the queue and goes live on ${day(item.queue_release_date)}. Nothing was submitted again.`,
+});
+export const planIsFull = (sells = true) => new ApiError(409, 'This maker already has three active or queued projects, which is what the free plan includes.', sells ? 'Each additional project costs $5 once with Instant Launch included. Ask the maker, then use the instant plan.' : `How many projects an account can have is explained at ${link('/pricing')}`);
+/** A listing that waits for its payment. Where nothing may be sold it is on hold, and only the website can move it on. */
+export const held = (item, now, sells = true) => new ApiError(409, `${item.name} is ${sells ? 'waiting for its payment' : 'saved and on hold'}.`, nextStep(item, now, sells));
 /** What the maker should hear next, in the same words after every launch. */
 export const NEXT = {
   preview: ({ date, price }) => 'Nothing was submitted. If the maker agrees, call again without preview' + (date ? `. It would go live on ${date}.` : ` to get the $${price} payment link.`),
@@ -222,14 +229,14 @@ export async function launchProduct(ctx, args) {
   if (known) {
     // Asking twice never lists a product twice. It returns the listing, or the payment link that is still missing.
     if (known.status === 'active' && (known.is_paid || !instant)) throw alreadyLive(known, ctx.sells);
-    if (known.status === 'queued' && !instant) return { status: 'in_queue', product: listingOf(known), page_url: page(known.slug), goes_live_on: day(known.queue_release_date), checkout: null, next_step: `It is already in the queue and goes live on ${day(known.queue_release_date)}. Nothing was submitted again.` };
-    if (!ctx.sells) throw new ApiError(409, `${known.name} is saved and on hold.`, nextStep(known, ctx.now(), false));
+    if (known.status === 'queued' && !instant) return alreadyQueued(known);
+    if (!ctx.sells) throw held(known, ctx.now(), false);
     const waiting = { product: listingOf(known), page_url: page(known.slug), goes_live_on: known.status === 'queued' ? day(known.queue_release_date) : null };
     if (args.preview) return { status: 'preview', ...waiting, checkout: null, next_step: NEXT.saved(known.extra_project ? 5 : 1) };
     return { status: STATUS[known.status], ...waiting, checkout: await checkout(ctx, { item: 'instant_launch' }, known), next_step: known.status === 'active' ? NEXT.stay : NEXT.pay };
   }
   const extra = own.filter(item => item.status !== 'paused').length >= 3;
-  if (extra && !instant) throw new ApiError(409, 'This maker already has three active or queued projects, which is what the free plan includes.', ctx.sells ? 'Each additional project costs $5 once with Instant Launch included. Ask the maker, then use the instant plan.' : `How many projects an account can have is explained at ${link('/pricing')}`);
+  if (extra && !instant) throw planIsFull(ctx.sells);
   const taken = await rows(db.from('listings').select('id').eq('slug', fields.slug).maybeSingle());
   if (taken) {
     fields.slug = `${fields.slug.slice(0, 56)}-${new URL(website).hostname.replace(/^www\./, '').split('.')[0].toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 20) || 'app'}`;
@@ -272,7 +279,7 @@ export const EDIT_HINT = 'Send at least one of tagline, description, category or
 export async function updateProduct(ctx, { product, tagline, description, category, logo_url: logo }) {
   const changed = changedIn({ tagline, description, category, logo }, EDIT_HINT);
   const item = await ownProduct(ctx, product);
-  if (item.status === 'paused') throw new ApiError(409, `${item.name} is ${ctx.sells ? 'waiting for its payment' : 'on hold'}.`, nextStep(item, ctx.now(), ctx.sells));
+  if (item.status === 'paused') throw held(item, ctx.now(), ctx.sells);
   await allow(ctx, 'edit', 60, 'This account has made 60 edits through AI apps today, which is the daily limit.');
   let logoImage;
   if (logo) { const { image } = await findLogo(ctx, item.url, logo); logoImage = `data:${image.type};base64,${image.bytes.toString('base64')}`; }

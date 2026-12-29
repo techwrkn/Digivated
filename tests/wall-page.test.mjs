@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { makeWallPageHandler, renderArchivePage, renderCategoryPage, renderProductPage, wallTarget } from '../server/wall-page.mjs';
 import { buildSitemapEntries } from '../server/sitemap.mjs';
 import { makePublicRouter } from '../server/public-router.mjs';
+import { handleReferral } from '../server/v2-api.mjs';
 
 const template = `<!doctype html><html><head><title>Product | Digivated</title><meta name="description" content="x"><meta name="robots" content="noindex,follow"><link rel="canonical" href="https://digivated.com/wall-product"><meta property="og:url" content="https://digivated.com/wall-product"><meta property="og:title" content="x"><meta name="twitter:title" content="x"><script type="application/ld+json">{}</script></head><body><div class="wall-product-heading" data-product-heading><h1>Product details</h1></div><p data-product-status role="status">Loading product…</p><p class="wall-description" data-description></p><nav class="internal-links" data-internal-links hidden></nav></body></html>`;
 const archive = `<!doctype html><html><head><title>Daily Archive | Digivated</title><meta name="description" content="x"><meta name="robots" content="noindex,follow"><link rel="canonical" href="https://digivated.com/daily"><script type="application/ld+json">{}</script></head><body><h1>Daily Archive<span>.</span></h1><p class="wall-note" data-archive-status role="status">Loading the archive…</p><div data-archive-results></div></body></html>`;
@@ -52,6 +53,23 @@ test('missing products and empty dates are 404 and noindex', async () => {
   const live = await call(makeWallPageHandler({ db: fakeDb(product), template: { product: template } }), '/p/fieldnotes');
   assert.equal(live.status, 200);
   assert.match(live.headers['cache-control'], /s-maxage/);
+});
+
+test('the links of test mode’s made-up product open its guide, unless a real product has the name', async t => {
+  const open = row => call(makeWallPageHandler({ db: fakeDb(row), template: { product: template } }), '/p/example-app');
+  const guided = await open(null);
+  assert.deepEqual([guided.status, guided.headers.location], [307, '/developers/api#sandbox']);
+  assert.equal((await open({ ...product, slug: 'example-app' })).status, 200);
+  assert.equal((await open({ ...product, slug: 'example-app', status: 'queued' })).status, 404);
+  // Its referral link does the same, and counts nothing.
+  const env = { DIGIVATED_V2_SUPABASE_URL: 'https://fixture.supabase.co', DIGIVATED_V2_SUPABASE_SECRET_KEY: 'fixture' }, before = { ...process.env }, asked = [];
+  Object.assign(process.env, env);
+  t.after(() => { for (const name of Object.keys(env)) if (before[name] === undefined) delete process.env[name]; else process.env[name] = before[name]; });
+  t.mock.method(globalThis, 'fetch', async url => { asked.push(new URL(url).pathname); return new Response('[]', { headers: { 'content-type': 'application/json' } }); });
+  const visit = slug => call(handleReferral, '/api/ref/' + slug), sent = await visit('example-app');
+  assert.deepEqual([sent.status, sent.headers.location], [302, '/developers/api#sandbox']);
+  assert.equal((await visit('nobody')).status, 404);
+  assert.deepEqual(asked, ['/rest/v1/listings', '/rest/v1/listings']);
 });
 
 test('titles and descriptions do not repeat the name or tagline, and logos are absolute', () => {

@@ -3,7 +3,7 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { SCOPES } from '../../src/data/ai-apps.mjs';
-import { memberConfig } from '../member-community.mjs';
+import { isSample, memberConfig } from '../member-community.mjs';
 import { readPublicJson } from '../project-site.mjs';
 import { ApiError, SITE } from './data.mjs';
 import { NO_PAYMENTS, TEST_KEY } from './limits.mjs';
@@ -164,12 +164,12 @@ export async function startSignIn(redis, params, { read, now = Date.now() } = {}
 }
 export const readAsk = async (redis, id) => /^[A-Za-z0-9_-]{32}$/.test(id || '') ? parse(await redis(['GET', prefix + 'ask:' + id])) : null;
 /** The maker's answer. A yes becomes a code that works once, for five minutes, only for this app. */
-export async function answerAsk(redis, id, user, { allow, scopes = [] }) {
+export async function answerAsk(redis, id, user, { allow, scopes = [], sample }) {
   const ask = await readAsk(redis, id);
   if (!ask || Number(await redis(['DEL', prefix + 'ask:' + id])) !== 1) throw new ApiError(410, 'This request has expired. Start again from your AI app.');
   if (!allow) return answer(ask.redirect, { error: 'access_denied', error_description: 'The sign-in was cancelled.', state: ask.state });
   const given = ask.scopes.filter(scope => scope === 'account:read' || scopes.includes(scope)), code = 'dgs_' + random();
-  await redis(['SET', prefix + 'code:' + print(code), JSON.stringify({ user, client: ask.client, redirect: ask.redirect, challenge: ask.challenge, resource: ask.resource, scopes: given }), 'EX', 300]);
+  await redis(['SET', prefix + 'code:' + print(code), JSON.stringify({ user, sample, client: ask.client, redirect: ask.redirect, challenge: ask.challenge, resource: ask.resource, scopes: given }), 'EX', 300]);
   return answer(ask.redirect, { code, state: ask.state });
 }
 
@@ -212,7 +212,7 @@ export async function exchange(redis, form, { now = Date.now(), account = accoun
     if (form.redirect_uri !== undefined && form.redirect_uri !== code.redirect) throw new SignInError('invalid_grant', 'redirect_uri does not match the sign-in.');
     if (typeof form.code_verifier !== 'string' || !/^[A-Za-z0-9._~-]{43,128}$/.test(form.code_verifier) || challengeOf(form.code_verifier) !== code.challenge) throw new SignInError('invalid_grant', 'code_verifier does not match the sign-in.');
     if (form.resource && resourceFor(form.resource) !== code.resource) throw new SignInError('invalid_target', 'resource does not match the sign-in.');
-    const grant = { id: randomBytes(9).toString('hex'), kind: 'app', user: code.user, client: code.client.id, name: code.client.name, host: code.client.host || placeOf(code.redirect), resource: code.resource, scopes: code.scopes, at: now };
+    const grant = { id: randomBytes(9).toString('hex'), kind: 'app', user: code.user, sample: code.sample, client: code.client.id, name: code.client.name, host: code.client.host || placeOf(code.redirect), resource: code.resource, scopes: code.scopes, at: now };
     const tokens = await issue(redis, grant, now);
     await redis(['SET', prefix + 'spent:' + key, grant.id, 'EX', 600]);
     return tokens;
@@ -225,9 +225,10 @@ export async function exchange(redis, form, { now = Date.now(), account = accoun
     if (form.resource && resourceFor(form.resource) !== grant.resource) throw new SignInError('invalid_target', 'resource does not match the sign-in.');
     // The same token twice within a minute is a retry. Later, someone else may have a copy.
     if (row.used && now - row.used > GRACE) { await revokeGrant(redis, id); throw new SignInError('invalid_grant', 'This token was already used. Sign in again.'); }
-    try { await account(grant.user, env); }
+    let person;
+    try { person = await account(grant.user, env); }
     catch (error) { if (error?.status !== 401) throw error; await revokeGrant(redis, id); throw new SignInError('invalid_grant', 'This account can no longer sign in.'); }
-    return issue(redis, grant, now);
+    return issue(redis, { ...grant, sample: person.sample }, now);
   }
   throw new SignInError('unsupported_grant_type', 'Use authorization_code or refresh_token.');
 }
@@ -248,10 +249,10 @@ export async function checkToken(redis, token, resource, { now = Date.now(), acc
   if (grant.kind === 'app' && (grant.resource !== resource || !(row.e > now))) return null;
   // A key has no refresh, so its account is looked at once a day.
   if (grant.kind === 'key' && !(now - grant.used < DAY * 1000)) {
-    try { await account(grant.user, env); } catch (error) { if (error?.status !== 401) throw error; await revokeGrant(redis, grant.id); return null; }
+    try { grant.sample = (await account(grant.user, env)).sample; } catch (error) { if (error?.status !== 401) throw error; await revokeGrant(redis, grant.id); return null; }
     await redis(['SET', grantKey(grant.id), JSON.stringify({ ...grant, used: now }), 'XX']);
   }
-  return { user: { id: grant.user }, scopes: grant.scopes, client: grant.client || 'key', name: grant.name, grant: grant.id, expiresAt: row.e ? Math.floor(row.e / 1000) : hourAhead };
+  return { user: { id: grant.user, ...(grant.sample ? { sample: true } : {}) }, scopes: grant.scopes, client: grant.client || 'key', name: grant.name, grant: grant.id, expiresAt: row.e ? Math.floor(row.e / 1000) : hourAhead };
 }
 
 /* ---------- What the maker sees and controls ---------- */
@@ -265,12 +266,12 @@ export async function connections(redis, user) {
     .map(({ id, kind, name, host, scopes, at, used, resource }) => ({ id, kind, name, host: host || null, scopes, created_at: new Date(at).toISOString(), last_used_at: new Date(used || at).toISOString(), for: resource === RESOURCES.api ? 'api' : 'mcp' }));
 }
 /** A key for programs and apps that cannot open a sign-in page. It is shown once and works until it is removed. */
-export async function createKey(redis, user, { name, scopes }, now = Date.now()) {
+export async function createKey(redis, user, { name, scopes, sample }, now = Date.now()) {
   const title = nameOf(name), given = ALL_SCOPES.filter(scope => scope === 'account:read' || (Array.isArray(scopes) && scopes.includes(scope)));
   if (title.length < 2) throw new ApiError(400, 'Name the key, so you know later what uses it.');
   if ((await connections(redis, user)).filter(item => item.kind === 'key').length >= 10) throw new ApiError(409, 'You have ten keys. Remove one first.');
   const id = randomBytes(9).toString('hex'), key = `dgk_${id}_${random()}`;
-  await redis(['SET', grantKey(id), JSON.stringify({ id, kind: 'key', user, name: title, scopes: given, at: now, used: now })]);
+  await redis(['SET', grantKey(id), JSON.stringify({ id, kind: 'key', user, sample, name: title, scopes: given, at: now, used: now })]);
   await redis(['SET', tokenKey(key), JSON.stringify({ g: id })]);
   await redis(['SADD', grantsKey(user), id]);
   return { id, key, name: title, scopes: given };
@@ -291,7 +292,7 @@ export async function accountById(id, env = process.env) {
   const user = data?.user;
   if (!user?.email || !user.email_confirmed_at || Date.parse(user.banned_until || 0) > Date.now()) throw new ApiError(401, 'This account can no longer sign in.');
   const name = String(user.user_metadata?.full_name || user.user_metadata?.name || '').replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
-  return { id: user.id, createdAt: user.created_at, email: user.email.trim().toLowerCase(), ...(name.length >= 2 && !name.includes('@') ? { displayName: name } : {}) };
+  return { id: user.id, createdAt: user.created_at, email: user.email.trim().toLowerCase(), ...(name.length >= 2 && !name.includes('@') ? { displayName: name } : {}), ...(isSample(user) ? { sample: true } : {}) };
 }
 
 /** An id that stays the same for as long as the account exists and says nothing about who it is. */

@@ -8,6 +8,8 @@ export function memberConfig(env){
  if(url.protocol!=='https:'||!url.hostname.endsWith('.supabase.co')||url.pathname!=='/'||!env.COMMUNITY_SUPABASE_PUBLISHABLE_KEY)return null;
  return {url:url.origin,key:env.COMMUNITY_SUPABASE_PUBLISHABLE_KEY,google:env.COMMUNITY_GOOGLE_ENABLED==='true'};
 }
+/** An account for the people who review apps. Only the owner can mark one (docs/app-reviewer-account.md), and its AI apps work with sample data. */
+export const isSample=user=>user?.app_metadata?.sample_data===true;
 export function imageBytes(data){
  const m=typeof data==='string'&&data.match(/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/);
  if(!m)throw new AdminError(400,'Choose a JPG, PNG, or WebP image.');

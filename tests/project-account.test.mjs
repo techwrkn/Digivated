@@ -86,6 +86,10 @@ test('account tokens require provider verification and confirmed email',async()=
  const password=['e30',Buffer.from(JSON.stringify({...payload,amr:[{method:'password'}]})).toString('base64url'),'signature'].join('.');
  assert.deepEqual(await verifiedAccount({headers:{authorization:`Bearer ${password}`}},env,fetcher),{...account,mailboxVerified:false});
  assert.equal(await verifiedAccount(req,env,async()=>({ok:false})),null);
+ // Only the owner can mark an account for app reviewers. What people can change about themselves never counts.
+ const marked=more=>verifiedAccount(req,env,async()=>({ok:true,json:async()=>({...account,created_at:account.createdAt,email_confirmed_at:'2026-01-01T00:00:00Z',...more})}));
+ assert.deepEqual(await marked({app_metadata:{sample_data:true}}),{...account,sample:true});
+ for(const more of [{user_metadata:{sample_data:true}},{app_metadata:{sample_data:'true'}},{app_metadata:{}},{sample_data:true,sample:true}])assert.deepEqual(await marked(more),account);
  assert.equal(await verifiedAccount(req,env,async()=>({ok:true,json:async()=>({...account,email_confirmed_at:null})})),null);
 });
 test('signing in with Google, GitHub or another account counts only when it verified the same email',async()=>{

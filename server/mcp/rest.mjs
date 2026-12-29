@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { ApiError, asApiError, makeContext, SITE } from './data.mjs';
 import { API_VERSION, LIMITS, SANDBOX, TEST_KEY } from './limits.mjs';
 import { askToSignIn, checkToken, RESOURCES } from './oauth.mjs';
-import { runTool, TOOLS } from './tools.mjs';
+import { pretends, runTool, TOOLS } from './tools.mjs';
 import { addressOf, bearer, bodyOf, caller, limiter, openToAll, send, showRoom } from './wire.mjs';
 
 const DOCS = SITE + '/developers/api', SANDBOX_BASE = new URL(SANDBOX.api).pathname;
@@ -89,11 +89,12 @@ export function makeRestHandler(deps = {}) {
       const { route: { tool, ...route }, found } = match;
       if (tool.scope && !signed) return signIn('invalid_token', 'Sign in to Digivated to use this.', 401);
       if (tool.scope && !signed.scopes.includes(tool.scope)) return signIn('insufficient_scope', 'This key or app was not given permission for that.', 403, [...signed.scopes, tool.scope]);
-      if (tool.scope && testing) res.setHeader('Test-Mode', 'true');
+      if (pretends({ user: signed?.user }, tool)) res.setHeader('Test-Mode', 'true');
       const reading = method === 'GET', args = { ...(reading ? fromQuery(route, url.searchParams) : await fromBody(route, req)), ...inPath(route, found) };
       const key = reading ? '' : String(req.headers['idempotency-key'] || '');
       const run = async () => {
-        const body = await runTool(makeContext({ ...deps, user: signed?.user || null, scopes: signed?.scopes || [], requestKey: key }), tool, args);
+        const ctx = makeContext({ ...deps, user: signed?.user || null, scopes: signed?.scopes || [], requestKey: key }), body = await runTool(ctx, tool, args);
+        if (ctx.madeUp) res.setHeader('Test-Mode', 'true');
         return { status: { preview: 200, waiting_for_payment: 202 }[body.status] || tool.status, body };
       };
       const print = createHash('sha256').update(JSON.stringify([method, path, args])).digest('hex');
