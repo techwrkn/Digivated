@@ -1,5 +1,5 @@
 ---
-import DuoIcon from './DuoIcon.astro';
+import DockIcon from './DockIcon.astro';
 
 // What is happening on The Floor, one tap away. On a phone it is the bar at the bottom of every page;
 // on a computer (side) it stands in the empty margin beside the ranking.
@@ -12,7 +12,7 @@ const views = [
   ['upvoted', 'Most upvoted', 'upvoted'],
   ['clicked', 'Most clicks sent', 'clicked'],
   ['expiring', 'Points expiring soon', 'expiring'],
-];
+] as const;
 ---
 <div class:list={['live-dock', { 'has-side': side }]} data-live-dock data-nosnippet>
   <section class="live-panel" id="live-panel" aria-labelledby="live-title" data-live-panel inert>
@@ -33,7 +33,7 @@ const views = [
     <div class="live-keys" role="group" aria-label="Live from The Floor" data-live-keys>
       {views.map(([view, label, icon]) => (
         <button class="live-key" type="button" data-live={view} aria-expanded="false" aria-controls="live-panel" aria-label={label}>
-          <DuoIcon name={icon} size={24}/>
+          <DockIcon name={icon}/>
           {view === 'activity' && <i class="live-now" data-live-now hidden></i>}
           <span class="live-name" aria-hidden="true">{label}</span>
         </button>
