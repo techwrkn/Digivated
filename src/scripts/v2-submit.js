@@ -1,7 +1,7 @@
 import { shareLaunch } from './launch-share.js';
 import { accountConnection } from './account-session.js';
 import { accountData, api, busy, buy, el, money, number } from './v2-common.js';
-import { askD, openD, takeDraft } from './helper.js';
+import { askD, takeDraft } from './helper.js';
 import { setRank } from './rank-mark.js';
 import { fitFile, fitImage } from './fit-image.js';
 import { keepDraft } from './keep-draft.js';
@@ -392,7 +392,7 @@ form.addEventListener('submit', event => {
     }
     startOver();
     pending = null;
-    showDone(listing, fields.url);
+    showDone(listing);
     await render();
     loadQueueDate();
   });
@@ -408,12 +408,9 @@ void render();
 
 /* ---------- After a free launch: what happens next, in the same place ---------- */
 
-function showDone(listing, url) {
+function showDone(listing) {
   const done = document.querySelector('[data-done]');
   done.querySelector('[data-done-title]').textContent = listing.name + ' is queued for ' + day(listing.queue_release_date) + '.';
-  done.querySelector('[data-done-posts]').onclick = () => {
-    openD(`Write my launch posts for ${listing.name}: ${url}`);
-  };
   done.querySelector('[data-done-more]').onclick = () => { done.hidden = true; stage.classList.remove('is-done'); form.elements.url.focus(); };
   done.hidden = false;
   stage.classList.add('is-done');

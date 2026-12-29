@@ -1,7 +1,6 @@
 ---
 import DuoIcon from './DuoIcon.astro';
 import Cta from './Cta.astro';
-import PilotCard from './PilotCard.astro';
 import Logo from './Logo.astro';
 
 const { section = '' } = Astro.props;
@@ -39,7 +38,6 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
         </div>
       ))}
     </nav>
-    <PilotCard/>
     <div class="wall-account">
       <button class="wall-theme" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode">
         <DuoIcon name="moon" class="wall-to-dark"/>
@@ -65,7 +63,6 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
       {links.map(([key, href, label, icon]) => <a href={href} aria-current={section === key ? 'page' : undefined}><DuoIcon name={icon} again/>{label}</a>)}
       <a href="/pricing" aria-current={section === 'pricing' ? 'page' : undefined}><DuoIcon name="wallet" again/>Pricing</a>
       <a href="/developers/mcp" aria-current={path === '/developers/mcp' ? 'page' : undefined}><DuoIcon name="connect" again/>MCP</a>
-      <PilotCard/>
       <div class="wall-mobile-account">
         <a href="/login" data-wall-signin><DuoIcon name="login" class="wall-if-out" again/><DuoIcon name="dashboard" class="wall-if-in" again/><span>Sign in</span></a>
         <Cta launch href="/#claim">Take a spot</Cta>

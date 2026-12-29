@@ -19,7 +19,7 @@ const topics = [
   [/\b(product directory|products page|all products|browse products|find products)\b/i, '/products', 'Browse products', answer('directory')],
   [/\b(launch data|launch statistics|launch stats)\b/i, '/indie-launch-data', 'Explore launch data', 'Use the published launch data for dated observations. Check the sample size and date range before applying those numbers to your launch.'],
   [/\b(checklist|launch readiness)\b/i, '/launch-readiness-checklist', 'Review launch readiness', answer('share-product')],
-  [/\b(pilot|what can you do)\b/i, '/faq#pilot', 'See how Pilot works', answer('pilot')],
+  [/\b(pilot|what can you do)\b/i, '/faq#autofill', 'Autofill a listing', answer('autofill')],
   [/\b(report a|cheating|suspicious|ranking integrity)\b/i, '/ranking-integrity#report', 'Report a ranking issue', 'Include the product URL, when you noticed the issue and what changed. Leave passwords and payment details out of the report.'],
 ];
 export const guidePages = Object.fromEntries(topics.map(([, href, label]) => [href, label]));

@@ -8,7 +8,7 @@ const get = selector => document.querySelector(selector);
 const attribute = value => String(value).replace(/[&"<>]/g, char => ({
   '&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;',
 })[char]);
-const signIn = () => el('a', { href: '/login?next=%2Ftools' }, 'Sign in and Pilot can do this for you.');
+const signIn = () => el('a', { href: '/login?next=%2Ftools' }, 'Sign in for AI suggestions.');
 
 /* ---------- Find a tool ---------- */
 const find = get('[data-find]'), found = get('[data-find-results]'), more = get('[data-find-more]'), told = get('[data-find-message]');
@@ -32,7 +32,7 @@ async function look() {
   const picks = matchTools(text, await directory());
   if (mine !== asked) return;
   showPicks(picks);
-  if (!picks.length) told.textContent = 'No obvious match yet. Add a word, or let Pilot look.';
+  if (!picks.length) told.textContent = 'No obvious match yet. Add a word, or try AI suggestions.';
 }
 let wait;
 want.addEventListener('focus', () => void directory(), { once: true });
@@ -42,7 +42,7 @@ for (const idea of document.querySelectorAll('[data-find-idea]')) idea.addEventL
 get('[data-find-ask]').addEventListener('click', async event => {
   const button = event.currentTarget, mine = ++asked;
   button.disabled = true;
-  told.textContent = 'Pilot is going through the directory…';
+  told.textContent = 'Searching the directory…';
   try {
     const { ai, picks } = await api('/api/helper', { auth: true, body: { task: 'tools', note: want.value.trim() } });
     if (mine !== asked) return;

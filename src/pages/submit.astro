@@ -12,7 +12,7 @@ import EditListing from '../components/EditListing.astro';
   <PageHead title="Launch your product">List an app, AI tool or side project on Digivated. Join the free queue or choose Instant Launch.</PageHead>
   <section class="submit-intro" data-submit-intro>
     <h2>What you’ll need</h2>
-    <p>Bring your website, product name, tagline, category and logo. Pilot can draft your listing from the link. Check your maker name, photo and handle before submitting.</p>
+    <p>Bring your website, product name, tagline, category and logo. Paste your link to autofill the listing. Check your maker name, photo and handle before submitting.</p>
     <p>Up to three active or queued projects can use the free queue, with no badge required. Up to ten free launches go live each day just after midnight UTC, one per maker per day, and stay listed for 30 days. Once you’re live, a <a href="/badges">verified site badge</a> adds 30 points and a free dofollow link. Instant Launch costs $1 for an included spot, goes live today with 10 permanent points and a dofollow link, and has no expiry. Each additional project costs $5 with Instant Launch included.</p>
     <p><a href="/how-the-floor-works">How The Floor works</a>, <a href="/product-hunt-alternatives">Product Hunt alternatives</a>, <a href="/products">AI startup directory</a>, <a href="/tool-directory">AI tools directory</a>, or <a href="/pricing">compare pricing</a>. Listing an AI product? Read <a href="/how-to-launch-an-ai-tool">launching an AI tool step by step</a> first.</p>
   </section>
@@ -48,7 +48,7 @@ import EditListing from '../components/EditListing.astro';
     <section class="wall-fill" aria-labelledby="fill-title" data-fill>
       <Rocket/>
       <h2 id="fill-title">Start with your link</h2>
-      <p>Pilot reads your site and fills in the rest. You can change anything. <button type="button" class="wall-text-btn" data-helper-open data-helper-task="launch" aria-haspopup="dialog">Ask Pilot</button></p>
+      <p>Paste your website link to autofill your listing. You can edit every field before submitting.</p>
       <div class="wall-field-go">
         <label class="wall-sr" for="submit-url">Website URL</label>
         <input id="submit-url" name="url" type="url" form="submit-form" required maxlength="1024" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="yourproduct.com"/>
@@ -81,7 +81,7 @@ import EditListing from '../components/EditListing.astro';
       <Rocket flame/>
       <h2 id="done-title" data-done-title></h2>
       <p>You’ll get an email when it’s live. Until then, get people ready.</p>
-      <div class="wall-form-actions"><button class="wall-btn wall-primary" type="button" data-done-posts>Write my launch posts</button><a class="wall-btn" href="/dashboard?tab=profile">Finish my profile</a><button class="wall-text-btn" type="button" data-done-more>Launch another</button></div>
+      <div class="wall-form-actions"><a class="wall-btn wall-primary" href="/developers/mcp">Set up MCP</a><a class="wall-btn" href="/dashboard?tab=profile">Finish my profile</a><button class="wall-text-btn" type="button" data-done-more>Launch another</button></div>
     </section>
   </div>
   <section class="wall-section" aria-labelledby="queued-title" data-listings-section hidden><h2 id="queued-title">Your listings</h2><ul class="wall-list" data-your-listings></ul></section>

@@ -303,7 +303,7 @@ async function newPage() {
       status.textContent = 'Add a detail about your product or what you tried first.';
       field.body.focus(); return;
     }
-    if (note.length > 3000) { status.textContent = 'Pilot can polish up to 3,000 characters at once.'; return; }
+    if (note.length > 3000) { status.textContent = 'AI can polish up to 3,000 characters at once.'; return; }
     tidy.disabled = true;
     tidy.setAttribute('aria-busy','true');
     status.textContent = 'Preparing a suggestion…';
@@ -311,7 +311,7 @@ async function newPage() {
       const written = await api('/api/helper', { task: 'thread', forum: field.forum.value, note });
       if (snapshot() !== source) { status.textContent = 'Your draft changed. Polish again when ready.'; return; }
       if (written.ai && written.title?.length >= 8 && written.body?.length >= 10) {
-        preview(written.title,written.body,'Pilot’s suggestion');
+        preview(written.title,written.body,'AI suggestion');
       } else {
         const first = body.split(/\n|(?<=[.?!])\s/)[0];
         const headline = title || (first.length >= 8 && first.length <= THREAD_TITLE_MAX ? first : questions[field.forum.value]);

@@ -307,7 +307,8 @@ export function makeHelperHandler(deps = {}) {
     const key = `digivated:helper:${new Date().toISOString().slice(0, 10)}:${user.id}`;
     const used = Number(await redis(['INCR', key]));
     if (used === 1) await redis(['EXPIRE', key, 172800]);
-    if (!Number.isFinite(used) || used > HELPER_DAILY_LIMIT) throw new V2Error(429, `That’s ${HELPER_DAILY_LIMIT} drafts today. Pilot is back after midnight UTC.`);
+    if (!Number.isFinite(used) || used > HELPER_DAILY_LIMIT) throw new V2Error(429, `That’s ${HELPER_DAILY_LIMIT} drafts today. Try again after midnight UTC.`);
+    if (input.task === 'coach') throw new V2Error(410, 'For launch guidance, connect an AI app at /developers/mcp.');
     return runHelper(input, deps);
   });
 }

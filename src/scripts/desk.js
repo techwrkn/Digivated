@@ -4,7 +4,6 @@
 import { accountData, api, busy, buy, domain, el, icon, number, price } from './v2-common.js';
 import { cover, flight, pad } from './desk-flight.js';
 import { glide } from './glide.js';
-import { openD } from './helper.js';
 import { editListing } from './listing-editor.js';
 import { pickProduct, renderAnalytics } from './desk-analytics.js';
 import { roll } from './text-motion.js';
@@ -193,7 +192,7 @@ function moves() {
   const unbadged = projects.find(item => item.stage === 'badge');
   if (unbadged) add(`Add the badge to ${domain(unbadged.url)}`, `${unbadged.name} launches once we find it.`, '', () => { state.picked = 'project-' + unbadged.id; show(); shelf.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
   if (!mine.length && !projects.length) add('Put your product on The Floor', 'Join the free queue, or go live now for $1.', '', '/submit');
-  if (state.profile !== null && state.profile < 100) add('Finish your profile', state.profile ? `${state.profile}% done. People look before they reply.` : 'Paste a link and Pilot writes the first version.', '', () => document.getElementById('account-tab-profile').click());
+  if (state.profile !== null && state.profile < 100) add('Finish your profile', state.profile ? `${state.profile}% done. People look before they reply.` : 'Paste a link to draft your profile.', '', () => document.getElementById('account-tab-profile').click());
   for (const item of mine.filter(row => !row.description || !row.logo_url).slice(0, 1)) add(`Fill in ${item.name}`, item.logo_url ? 'It has no description yet.' : 'It has no logo yet.', '', () => editListing(item, refresh));
   for (const item of live.filter(row => !Number(row.badge)).slice(0, 1)) add('Put the badge on your site', 'The biggest free lift there is. It counts while the badge stays up.', '+30', '/p/' + item.slug + '#badge');
   if (live.length && seen < todo) add('Visit today’s five products', streak.current_day > 1 ? `Day ${streak.current_day} of 30. ${seen} of ${todo} visited today.` : 'A few minutes a day builds a 30-day bonus.', '', '/#streak-title',
@@ -203,10 +202,6 @@ function moves() {
   box.hidden = !rows.length;
 }
 document.addEventListener('digivated:profile-progress', event => { state.profile = event.detail; moves(); });
-document.querySelector('[data-moves-ask]').addEventListener('click', () => {
-  const name = state.account?.listings[0]?.name;
-  openD(name ? `Look at how ${name} is doing and plan my next seven days.` : 'Plan my launch, step by step.');
-});
 
 /* ---------- Draw ---------- */
 function headline() {

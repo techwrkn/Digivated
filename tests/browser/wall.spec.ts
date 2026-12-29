@@ -575,7 +575,7 @@ test('desktop navigation uses direct keyboard links and gives way to the phone m
   await expect(page.getByRole('navigation', { name: 'Mobile navigation' })).toBeVisible();
 });
 
-test('the desktop rail stays docked and Pilot opens from its card', async ({ page }) => {
+test('the desktop rail stays docked and links to MCP', async ({ page }) => {
   await mockWall(page);
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(base + '/');
@@ -584,8 +584,8 @@ test('the desktop rail stays docked and Pilot opens from its card', async ({ pag
   await expect(rail).toHaveCSS('width', '244px');
   await page.evaluate(() => window.scrollBy(0, 500));
   expect((await rail.boundingBox())?.y).toBe(0);
-  await rail.getByRole('button', {name: /Pilot/}).click();
-  await expect(page.locator('#wall-pilot')).toBeVisible();
+  await expect(rail.locator('a[href="/developers/mcp"]:visible')).toHaveText('MCP');
+  await expect(page.locator('#wall-pilot')).toHaveCount(0);
 });
 
 test('snow follows the viewport, remembers the toggle and respects reduced motion', async ({ page }) => {

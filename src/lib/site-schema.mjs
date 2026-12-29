@@ -45,7 +45,7 @@ export const sectionNames = {
   '/brand': 'Logo and brand',
   '/contact': 'Contact',
   '/developers': 'Developers',
-  '/developers/mcp': 'Connect your AI',
+  '/developers/mcp': 'MCP',
   '/developers/api': 'API reference',
 };
 

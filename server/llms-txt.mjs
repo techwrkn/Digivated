@@ -37,7 +37,7 @@ const sections = [
   ]],
   ['Developers', [
     ['/developers', 'Digivated API', 'Where to start with the free API and MCP server, with a first request to run and code for agents.'],
-    ['/developers/mcp', 'Connect your AI', 'How to add Digivated to Claude, ChatGPT, Cursor, VS Code and other AI apps, one click or one command each.'],
+    ['/developers/mcp', 'MCP', 'How to add Digivated to Claude, ChatGPT, Cursor, VS Code and other AI apps, one click or one command each.'],
     ['/developers/api', 'API reference', 'Every address of the API with its fields, code to copy and a real answer.'],
   ]],
   ['Launch guides', [
@@ -143,7 +143,7 @@ export function renderLlmsTxt() {
     '',
     '## Answer sources',
     '',
-    ...['what-is', 'how-ranked', 'earn-points', 'clicks-and-points', 'price', 'connect-ai', 'pilot', 'feedback'].map(id => {
+    ...['what-is', 'how-ranked', 'earn-points', 'clicks-and-points', 'price', 'connect-ai', 'feedback'].map(id => {
       const item = faq.find(entry => entry.id === id);
       return `- [${item.question}](${ORIGIN}/faq#${id}): ${item.answer}`;
     }),

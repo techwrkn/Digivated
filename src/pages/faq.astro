@@ -5,7 +5,7 @@ import Answer from '../components/Answer.astro';
 import UiIcon from '../components/UiIcon.astro';
 import { faq } from '../data/public-answers.mjs';
 const plan: [string, string, string[]][] = [
-  ['start', 'Getting listed', ['what-is', 'share-product', 'free-place', 'when', 'how-long', 'edit-listing', 'pilot']],
+  ['start', 'Getting listed', ['what-is', 'share-product', 'free-place', 'when', 'how-long', 'edit-listing', 'autofill']],
   ['points', 'Points and places', ['how-ranked', 'earn-points', 'clicks-and-points', 'snipe', 'badge']],
   ['money', 'Price and links', ['price', 'refunds', 'backlink']],
   ['ai', 'AI apps and the API', ['connect-ai', 'ai-assisted-launch', 'api']],
@@ -32,7 +32,7 @@ const byId = new Map(faq.map(item => [item.id, item]));
         {item.id === 'free-place' && <p><a href="/tools/launch-queue-tracker">Check your deadline</a> or <a href="/launch-platforms-no-long-queue">compare free launch routes</a>.</p>}
         {item.id === 'when' && <p><a href="/indie-launch-data#wait-times">See past launch times and the current free date</a>.</p>}
         {item.id === 'earn-points' && <p><a href="/how-the-floor-works#floor-points">Compare point values and expiry periods</a>.</p>}
-        {item.id === 'pilot' && <p><a href="/submit">Prepare your launch</a></p>}
+        {item.id === 'autofill' && <p><a href="/submit">Prepare your launch</a></p>}
         {item.id === 'directory' && <p><a href="/products">Browse products and makers</a></p>}
         {item.id === 'price' && <p><a href="/pricing#offers">Compare launch options</a></p>}
         {item.id === 'ai-assisted-launch' && <p><a href="/how-to-launch#ai-assisted-launch">Use the AI-assisted launch guide</a></p>}

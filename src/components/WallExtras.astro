@@ -1,8 +1,7 @@
 ---
-// What opens over a page: the live dock, the wallet and Pilot. They come after the page in the source,
+// What opens over a page: the live dock and wallet. They come after the page in the source,
 // so its own heading is the first one that search engines, AI apps and screen readers meet.
 import LiveDock from './LiveDock.astro';
-import Pilot from './Pilot.astro';
 const { section = '' } = Astro.props;
 ---
 <LiveDock side={['wall', 'products', 'archive'].includes(section)}/>
@@ -16,4 +15,3 @@ const { section = '' } = Astro.props;
   </div>
   <p class="wall-note" data-wallet-message role="status"></p>
 </dialog>
-<Pilot/>

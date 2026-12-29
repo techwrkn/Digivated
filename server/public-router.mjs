@@ -32,7 +32,6 @@ import { makeBadgeHandler } from './badge.mjs';
 import { makeWallPageHandler, wallTarget } from './wall-page.mjs';
 import { makeProductsHandler } from './products-page.mjs';
 import { makeHelperHandler } from './helper.mjs';
-import { makeAgentHandler } from './agent.mjs';
 import { aiHandlers, aiPlace, lostPlace } from './mcp/routes.mjs';
 
 // Share one deployment entry point; each handler retains its validation and response.
@@ -74,7 +73,6 @@ export function defaultPublicHandlers(overrides = {}) {
     'return-emails': makeReturnEmailHandler(),
     badge: makeBadgeHandler(),
     helper: makeHelperHandler(),
-    agent: makeAgentHandler(),
     'wall-page': makeWallPageHandler(),
     'products-page': makeProductsHandler(),
     ...aiHandlers(),

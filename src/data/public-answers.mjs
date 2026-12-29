@@ -80,9 +80,9 @@ export const faq = [
     answer: 'Yes, and it is free. The Digivated API answers in JSON with the live leaderboard, products, makers, threads, news and daily results, and reading needs no key. With a personal key your own code can also launch and edit your products and read their numbers, and a sandbox lets you build it without an account.',
   },
   {
-    id: 'pilot',
-    question: 'What can Pilot do for a maker on Digivated?',
-    answer: 'Pilot is Digivated’s AI launch assistant. Sign in and paste your public product URL into a new Pilot chat to prepare a listing, creator profile, social posts and a seven-day plan. You review the drafts and confirm submission. Paid launches require checkout.',
+    id: 'autofill',
+    question: 'Can I autofill a listing from my website?',
+    answer: 'Yes. Sign in, paste your public product URL into the launch form and review the draft. You can edit the details before submitting.',
   },
   {
     id: 'directory',

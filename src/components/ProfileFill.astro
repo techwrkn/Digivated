@@ -1,14 +1,14 @@
 ---
-// The top of every profile form: paste one link and Pilot writes a first version. See src/scripts/profile-assist.js.
+// The top of every profile form: paste one link to create a first version. See src/scripts/profile-assist.js.
 import Rocket from './Rocket.astro';
 const { id } = Astro.props;
 ---
 <div class="wall-fill profile-fill" data-profile-fill>
   <Rocket/>
   <h3>Paste a link, get a profile</h3>
-  <p>Your site or your product’s. Pilot writes a first version for you to edit. <button type="button" class="wall-text-btn" data-helper-open data-helper-task="profile" aria-haspopup="dialog">Ask Pilot</button></p>
+  <p>Use your own website or your product’s. Review the draft before saving.</p>
   <div class="wall-field-go">
-    <label class="wall-sr" for={id + '-fill'}>Link for Pilot to read</label>
+    <label class="wall-sr" for={id + '-fill'}>Website URL</label>
     <input id={id + '-fill'} type="text" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="500" placeholder="yoursite.com" data-profile-url/>
     <button class="wall-btn wall-primary" type="button" data-profile-ask>Write it</button>
   </div>
