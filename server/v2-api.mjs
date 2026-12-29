@@ -21,6 +21,22 @@ export const referralMarkerCookie = counted => counted
   ? 'digivated_referral_counted=1; Path=/; Max-Age=1800; SameSite=Lax; Secure'
   : null;
 
+// Older snapshots store scores and slugs only. Keep standings intact even if artwork is unavailable.
+export async function archiveSnapshot(db, date) {
+  const snapshot = await rows(db.from('daily_snapshots').select('*').eq('snapshot_date', date).maybeSingle());
+  if (!snapshot?.rankings?.length) return snapshot;
+  const slugs = [...new Set(snapshot.rankings.filter(item => !item.logo_url && slugOk(item.slug)).map(item => item.slug))];
+  const logos = new Map();
+  // Bound the length of PostgREST filter URLs on busy days.
+  for (let i = 0; i < slugs.length; i += 60) {
+    const products = await rows(db.from('listings').select('slug,logo_url').eq('status', 'active')
+      .in('slug', slugs.slice(i, i + 60))).catch(() => []);
+    for (const product of products) if (product.logo_url) logos.set(product.slug, product.logo_url);
+  }
+  return { ...snapshot, rankings: snapshot.rankings.map(item =>
+    !item.logo_url && logos.has(item.slug) ? { ...item, logo_url: logos.get(item.slug) } : item) };
+}
+
 async function directory() {
   const response = await fetch('https://digivated.com/api/projects', { headers: noStore, signal: AbortSignal.timeout(5000), redirect: 'error' });
   if (!response.ok) throw new V2Error(503, 'The project directory is temporarily unavailable.');
@@ -149,7 +165,7 @@ export const handleWall = endpoint('GET POST', async (req, res, url) => {
     const date = url.searchParams.get('date');
     if (date && !dateOk(date)) throw new V2Error(400, 'Choose a valid UTC date.');
     return date
-      ? { snapshot: await rows(db.from('daily_snapshots').select('*').eq('snapshot_date', date).maybeSingle()) }
+      ? { snapshot: await archiveSnapshot(db, date) }
       : { dates: await rows(db.from('daily_snapshots').select('snapshot_date').order('snapshot_date', { ascending: false }).limit(90)) };
   }
   if (type === 'product') {

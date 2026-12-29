@@ -84,17 +84,23 @@ export function renderArchivePage(html, date, snapshot) {
   if (!snapshot) return setHead(html, { title: `No snapshot for ${date} | Digivated`, description: 'Daily Today LIVE leaderboards from The Floor.', canonical, indexable: false })
     .replace(/(<p\b[^>]*data-archive-status[^>]*>)[^<]*(<\/p>)/, (_, open, close) => `${open}No snapshot was recorded for ${escapeHtml(date)}.${close}`);
   const ranked = Array.isArray(snapshot.rankings) ? snapshot.rankings.filter(item => item && validSlug(item.slug)) : [];
-  const top = ranked.slice(0, 3).map((item, index) => `#${index + 1} ${item.name}`).join(', ');
+  const winner = ranked[0];
   const said = longDate(date);
   const title = `Top indie products on ${said}`;
   const description = trimText(ranked.length
-    ? `The Floor’s Today LIVE leaderboard for ${said} UTC, frozen at midnight: ${top}.`
+    ? `${winner.name} ranked first on The Floor on ${said} with ${Number(winner.points) || 0} ${Number(winner.points) === 1 ? 'point' : 'points'}. See the final indie product rankings for that day.`
     : `The Floor’s Today LIVE leaderboard for ${said} UTC. No products earned points that day.`, 160);
   const schema = siteSchema({ path: `/daily/${date}`, title, description, canonicalUrl: canonical, pageType: 'CollectionPage', breadcrumb: said, showBreadcrumb: true, socialProfiles });
-  if (ranked.length) schema['@graph'].push({
-    '@type': 'ItemList', '@id': `${canonical}#list`, name: title, numberOfItems: ranked.length,
-    itemListElement: ranked.slice(0, 50).map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: item.name, url: `${origin}/p/${item.slug}` })),
-  });
+  if (ranked.length) {
+    const page = schema['@graph'].find(node => node['@type'] === 'CollectionPage');
+    page.mainEntity = { '@id': `${canonical}#list` };
+    page.temporalCoverage = date;
+    schema['@graph'].push({
+      '@type': 'ItemList', '@id': page.mainEntity['@id'], name: title, numberOfItems: ranked.length,
+      itemListOrder: 'https://schema.org/ItemListOrderAscending',
+      itemListElement: ranked.slice(0, 50).map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: item.name, url: `${origin}/p/${item.slug}` })),
+    });
+  }
   const answer = ranked.length
     ? `<p class="wall-note">On ${said} UTC, ${ranked.length} product${ranked.length === 1 ? '' : 's'} earned points on The Floor. The board below is the frozen Today LIVE ranking for that day, ordered by points gained that day. Ties went to the earlier listing. Read <a href="/how-the-floor-works">how The Floor works</a>, browse the <a href="/products">product directory</a>, or see <a href="/daily">every archived day</a>.</p>`
     : `<p class="wall-note">No products earned points on ${said} UTC, so this finished day has no ranked products to list. That is the complete frozen result for the date, not a missing page. Points on The Floor come from upvotes, referred visitors, verified reviews, discovery activity, an optional verified badge, or points bought in the open. A day with no point activity therefore closes with an empty board.</p><p class="wall-note">Use the <a href="/daily">Daily Archive</a> to compare nearby finished days, browse the <a href="/products">product directory</a> for live listings, read <a href="/how-the-floor-works">how The Floor works</a>, or see <a href="/">today’s leaderboard</a> while it is still open.</p>`;

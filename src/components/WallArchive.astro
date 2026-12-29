@@ -4,8 +4,8 @@ import Wall from '../layouts/Wall.astro';
 import PageHead from './PageHead.astro';
 const { noindex = false } = Astro.props;
 ---
-<Wall title="Daily Archive of final Floor standings" section="archive" canonicalPath="/daily" noindex={noindex}
-  description="Every day’s Today LIVE leaderboard on The Floor, frozen at midnight UTC. See which indie products earned the most points on any date.">
+<Wall title="Daily Archive of Indie Product Rankings" pageType="CollectionPage" section="archive" canonicalPath="/daily" noindex={noindex}
+  description="Browse daily indie product rankings on Digivated. Pick a date to see which products led The Floor and how many points they earned by midnight UTC.">
   <section class="race" data-archive>
     <PageHead title="Daily Archive">
       <a slot="actions" class="race-live" href="/">Today LIVE <UiIcon name="arrow"/></a>
