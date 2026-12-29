@@ -6,18 +6,9 @@ const metrics = [
 ];
 ---
 <div class="wall-totals" data-pulse>
-  <p class="wall-live wall-live-hero metric" data-wall-live hidden>
-    <svg viewBox="0 0 24 24" aria-hidden="true" class="signal">
-      <path opacity=".46" d="M15.7 4.2a3.8 3.8 0 1 1 0 7.6 3.8 3.8 0 0 1 0-7.6ZM15.7 13c4.1 0 7.1 2.3 7.1 5 0 1.3-1.1 2-3 2H12v-6.3c1-.5 2.3-.7 3.7-.7Z"/>
-      <path d="M9 2.5a4.4 4.4 0 1 1 0 8.8 4.4 4.4 0 0 1 0-8.8ZM9 12.8c4.4 0 8 2.5 8 5.6 0 2.3-2.8 3.1-8 3.1s-8-.8-8-3.1c0-3.1 3.6-5.6 8-5.6Z"/>
-    </svg>
-    <b data-site-online></b>
-    <span class="caption">active now</span>
-    <span class="wall-sr"><b data-site-visits></b> site visits</span>
-  </p>
   <dl class="wall-pulse-grid" aria-label="Floor totals" hidden>
     {metrics.map(({key,label}, i) => (
-      <div class="metric" data-symbol={key} style={`--order:${i+1}`}>
+      <div class="metric" data-symbol={key} style={`--order:${i}`}>
         <dt class="caption">{label}</dt>
         <dd>
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -55,7 +46,6 @@ const metrics = [
   }
   .wall-totals [hidden] { display:none }
   .wall-pulse-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0; flex:1; min-width:0 }
-  .wall-live-hero { flex:0 0 25%; --order:0 }
   .wall-totals .metric {
     position:relative;
     display:grid;
@@ -66,7 +56,7 @@ const metrics = [
     gap:2px 5px;
     margin:0;
   }
-  .metric + .metric::before,.wall-live-hero:not([hidden]) + dl .metric:first-child::before {
+  .metric + .metric::before {
     content:""; position:absolute; left:0; top:16%; height:68%; width:1px;
     background:var(--wall-line-2);
   }
@@ -75,8 +65,7 @@ const metrics = [
     grid-area:symbol; width:15px; height:15px; justify-self:end; fill:currentColor;
     color:var(--wall-ink-2);
   }
-  .signal { color:var(--wall-ok) }
-  .metric [data-site-online], [data-pulse-stat] {
+  [data-pulse-stat] {
     grid-area:value; color:var(--wall-ink); font-size:15px; justify-self:start; line-height:1.1;
     font-weight:500; letter-spacing:-.015em; font-variant-numeric:tabular-nums;
   }
@@ -85,16 +74,16 @@ const metrics = [
   @container (min-width:700px) {
     .wall-totals .metric { grid-template-columns:auto auto auto; grid-template-areas:"symbol value caption"; column-gap:6px }
     .caption { font-size:12px }
-    .metric + .metric::before,.wall-live-hero:not([hidden]) + dl .metric:first-child::before { top:0; height:100% }
+    .metric + .metric::before { top:0; height:100% }
   }
   @container (max-width:340px) {
-    .wall-totals:has(.wide) :is([data-site-online], [data-pulse-stat]) { font-size:13px }
+    .wall-totals:has(.wide) [data-pulse-stat] { font-size:13px }
   }
   @container (max-width:260px) {
     .caption { align-self:start; min-height:2.6em }
     .metric svg { display:none }
     .wall-totals .metric { grid-template-columns:minmax(0,1fr); grid-template-areas:"value" "caption"; justify-items:center }
-    .metric [data-site-online], [data-pulse-stat] { justify-self:center }
+    [data-pulse-stat] { justify-self:center }
   }
   @media (prefers-reduced-motion:reduce) {
     .wall-totals, .wall-totals :global(*), .metric::before { transition:none!important; animation:none!important }
@@ -126,12 +115,6 @@ const metrics = [
       60% { transform:translateY(-2px) }
     }
     .metric { animation:metric-enter .46s var(--ease) calc(var(--order) * 65ms) backwards }
-    .signal path:first-child { transform-origin:center; animation:broadcast 3.4s ease-out infinite }
-
-    @keyframes broadcast {
-      0%,45%,100% { opacity:.46; transform:scale(1) }
-      12% { opacity:.76; transform:scale(1.08) }
-    }
     @keyframes metric-enter {
       from { opacity:0; transform:translateY(6px) }
       to { opacity:1; transform:translateY(0) }

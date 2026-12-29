@@ -142,11 +142,11 @@ test('nothing keeps moving when the visitor asks for less motion', async ({ page
   expect(running).toEqual([]);
 });
 
-test('the live pill counts up from site metrics and hides when they are unavailable', async ({ page }) => {
+test('the hero shows online activity beside the maker invite when available', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await mockWall(page);
   await page.goto(base + '/');
-  const pill = page.locator('.wall-live-hero');
+  const pill = page.locator('.maker-invite .wall-live-hero');
   await page.evaluate(() => {
     const send = (selector: string, detail: string) => document.querySelectorAll(selector).forEach(node => node.dispatchEvent(new CustomEvent('digivated:metric', { detail, cancelable: true })));
     send('.wall-live-hero [data-site-online]', '—');
@@ -155,13 +155,10 @@ test('the live pill counts up from site metrics and hides when they are unavaila
   await page.evaluate(() => {
     const send = (selector: string, detail: string) => document.querySelectorAll(selector).forEach(node => node.dispatchEvent(new CustomEvent('digivated:metric', { detail, cancelable: true })));
     send('.wall-live-hero [data-site-online]', '7');
-    send('.wall-live-hero [data-site-visits]', '12,480');
   });
   await expect(pill).toBeVisible();
   await expect(pill.locator('[data-site-online]')).toHaveText('7');
-  await expect(pill.locator('[data-site-visits]')).toHaveText('12,480');
   await expect(pill).toContainText('active now');
-  await expect(pill).toContainText('site visits');
 });
 
 test('the theme toggle switches, persists across Wall pages and keeps headings readable', async ({ page }) => {
@@ -481,10 +478,12 @@ test('live totals stay aligned at phone and desktop widths with large counts and
   await page.goto(base + '/');
   const strip = page.locator('[data-pulse]');
   await expect(strip.locator('[data-pulse-stat=clicks]')).toHaveAttribute('title', '1,234,567');
-  await strip.locator('[data-site-online]').evaluate(node => {
+  await expect(strip.locator('[data-site-online]')).toHaveCount(0);
+  const active = page.locator('.maker-invite [data-site-online]');
+  await active.evaluate(node => {
     node.dispatchEvent(new CustomEvent('digivated:metric', { detail: '1,287', cancelable: true }));
   });
-  await expect(strip.locator('[data-site-online]')).toHaveText('1,287');
+  await expect(active).toHaveText('1,287');
   await expect(strip.locator('[data-pulse-stat]')).toHaveText(['9,876', '1.23M', '236K']);
   for (const width of [320, 390, 768, 1440, 320]) {
     await page.setViewportSize({ width, height: 800 });
