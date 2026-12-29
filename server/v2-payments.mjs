@@ -122,9 +122,9 @@ export function isWallEvent(event) {
     UUID.test(invoiceCheckout(object) || '');
 }
 
-export async function stripe(config, path, { form, idempotency } = {}) {
+export async function stripe(config, path, { form, idempotency, method = form ? 'POST' : 'GET' } = {}) {
   const response = await fetch(STRIPE_API + path, {
-    method: form ? 'POST' : 'GET', body: form ? new URLSearchParams(form) : undefined,
+    method, body: form ? new URLSearchParams(form) : undefined,
     headers: {
       Authorization: 'Bearer ' + config.key, 'Stripe-Version': '2024-06-20',
       ...(idempotency ? { 'Idempotency-Key': idempotency } : {}),
@@ -133,7 +133,7 @@ export async function stripe(config, path, { form, idempotency } = {}) {
   });
   if (!response.ok) {
     console.warn('Digivated v2 Stripe request failed', response.status);
-    throw new V2Error(response.status === 404 ? 404 : 503, response.status === 404 ? 'Checkout not found.' : 'Checkout is temporarily unavailable.');
+    throw Object.assign(new V2Error(response.status === 404 ? 404 : 503, response.status === 404 ? 'Checkout not found.' : 'Checkout is temporarily unavailable.'), { stripe: response.status });
   }
   return response.json();
 }

@@ -80,8 +80,8 @@ if(state){
    });
    showProjects(items, session, failed === true);
   };
-  // Connected AI apps load with the settings they are shown in.
-  const openSettings=event=>{if(event.detail!=='settings')return;document.removeEventListener('dg:account-tab',openSettings);void import('./ai-connections.js').then(module=>module.mountAiApps());};
+  // Subscriptions and connected AI apps load with the settings they are shown in.
+  const openSettings=event=>{if(event.detail!=='settings')return;document.removeEventListener('dg:account-tab',openSettings);void import('./plans.js').then(module=>module.mountPlans());void import('./ai-connections.js').then(module=>module.mountAiApps());};
   document.addEventListener('dg:account-tab',openSettings);
   setupTabs();
   // Delete account: open, type DELETE, confirm. The server clears site data, then removes the sign-in.

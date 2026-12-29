@@ -2,6 +2,7 @@
 // this reads Stripe's own list of charges every hour and records anything they missed.
 import { UUID, action, rows, v2db } from './v2-store.mjs';
 import { paymentConfig, stripe, syncSubscription } from './v2-payments.mjs';
+import { mayCancel } from './v2-plans.mjs';
 
 const KEY = 'digivated:admin:stripe';
 const DAYS = 90;
@@ -93,15 +94,18 @@ const saved = async redis => { try { return JSON.parse(await redis(['GET', KEY])
 
 /** The last check, for the Money screen. */
 export async function lastSync(redis) {
-  const { at, stripe: taken, recorded, missing, failedAt } = await saved(redis);
-  return { at: at || null, stripe: taken || 0, recorded: recorded || 0, missing: missing || 0, failed: Boolean(failedAt) };
+  const { at, stripe: taken, recorded, missing, failedAt, cancels } = await saved(redis);
+  return { at: at || null, stripe: taken || 0, recorded: recorded || 0, missing: missing || 0, failed: Boolean(failedAt), cancels: cancels ?? null };
 }
 
-export async function runStripeSync(redis, options) {
+export async function runStripeSync(redis, options = {}) {
   try {
-    const result = await syncPayments(options);
+    const config = options.config || paymentConfig();
+    const result = await syncPayments({ ...options, config });
+    // Makers can cancel their own plans only while the key may change subscriptions.
+    result.cancels = await mayCancel(redis, config).catch(() => null);
     await redis(['SET', KEY, JSON.stringify(result)]);
-    console.log(JSON.stringify({ event: 'stripe_sync', outcome: 'ok', count: result.count, repaired: result.repaired, missing: result.missing }));
+    console.log(JSON.stringify({ event: 'stripe_sync', outcome: 'ok', count: result.count, repaired: result.repaired, missing: result.missing, cancels: result.cancels }));
     return result;
   } catch (error) {
     await redis(['SET', KEY, JSON.stringify({ ...await saved(redis), failedAt: new Date().toISOString() })]).catch(() => {});

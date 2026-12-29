@@ -27,7 +27,7 @@ export const faq = [
   {
     id: 'price',
     question: 'How much does it cost to launch on Digivated?',
-    answer: 'Up to three active or queued projects per maker can launch free, and a verified site badge gives a free listing a dofollow link. Every additional project costs $5 once with Instant Launch included. For the first three, Instant Launch costs $1 and it skips the queue and adds 10 permanent points, a dofollow link and no 30-day expiry. Extra points cost $0.10 each, from $1 for 10. Wallet packs are $2 for 20 points, $5 for 55 and $10 for 120. Always on Today is $3 a month and sponsor slots are $3 a week, plus $2 for a dofollow link. Stripe handles checkout.',
+    answer: 'Up to three active or queued projects per maker can launch free, and a verified site badge gives a free listing a dofollow link. Every additional project costs $5 once with Instant Launch included. For the first three, Instant Launch costs $1 and it skips the queue and adds 10 permanent points, a dofollow link and no 30-day expiry. Extra points cost $0.10 each, from $1 for 10. Wallet packs are $2 for 20 points, $5 for 55 and $10 for 120. Always on Today is $3 a month and sponsor slots are $3 a week, plus $2 for a dofollow link. You can cancel either at any time in your dashboard. Stripe handles checkout.',
   },
   {
     id: 'earn-points',
@@ -101,8 +101,8 @@ export const faq = [
   },
   {
     id: 'refunds',
-    question: 'Can I get a refund or stop a subscription?',
-    answer: 'Purchases are final except where a refund is required by law, and the terms shown at checkout apply. Always on Today and sponsor slots renew until you ask us to stop them. For either, email us the name of your listing and the date and amount of the payment.',
+    question: 'Can I cancel a subscription or get a refund?',
+    answer: 'You can cancel Always on Today or a sponsor slot at any time. Open the settings in your dashboard and choose Cancel next to it. It stays on until the last day you’ve paid for, and you won’t be charged again. Purchases are final except where a refund is required by law, and the terms shown at checkout apply. To ask about a refund, email us the name of your listing and the date and amount of the payment.',
   },
   {
     id: 'edit-listing',
@@ -117,7 +117,7 @@ export const faq = [
   {
     id: 'delete-account',
     question: 'How do I delete my account?',
-    answer: 'Open the settings in your dashboard and choose Delete my account. This removes your sign-in, profile, posts, comments, alerts and follows, takes your launches off the site and disconnects your AI apps. Payment records stay, as tax law requires. It can’t be undone.',
+    answer: 'Open the settings in your dashboard and choose Delete my account. This removes your sign-in, profile, posts, comments, alerts and follows, takes your launches off the site, cancels any subscription and disconnects your AI apps. Payment records stay, as tax law requires. It can’t be undone.',
   },
   {
     id: 'contact',

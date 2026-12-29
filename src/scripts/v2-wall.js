@@ -352,7 +352,7 @@ function listingOffer(title, kind, text) {
     actionButton('Continue to checkout', () => buy(kind, { listing: picker.value, dofollow: follow.checked })),
   ].filter(Boolean));
 }
-const bookSponsor = () => listingOffer('Book a sponsor slot', 'sponsor_slot', 'A week above The Floor for $3. Each eligible visitor from your ad earns your project a point for 30 days.');
+const bookSponsor = () => listingOffer('Book a sponsor slot', 'sponsor_slot', 'A place above The Floor for $3 a week. Each eligible visitor from your ad earns your project a point for 30 days. Cancel any time in your dashboard.');
 get('[data-sponsor]').addEventListener('click', bookSponsor);
 
 /* ---------- Leaderboard ---------- */
@@ -395,7 +395,7 @@ function commerce(item) {
         el('div', { class: 'wall-inline-field' }, points, el('span', {}, 'pts for'), total),
         actionButton('Buy points', () => buy('boost', { listing: item.id, points: Number(points.value) })),
         el('div', { class: 'wall-upsell' },
-          el('div', {}, el('b', {}, 'Always on Today'), el('small', {}, '+1 permanent point every day at 00:01 UTC')),
+          el('div', {}, el('b', {}, 'Always on Today'), el('small', {}, '+1 permanent point every day at 00:01 UTC. Cancel any time.')),
           actionButton('$3/month', () => buy('always_on_today', { listing: item.id }), 'wall-btn')),
         !item.is_dofollow ? el('div', { class: 'wall-upsell' },
           el('div', {}, el('b', {}, 'Dofollow link'), el('small', {}, 'Instant Launch adds 10 points and removes the 30-day expiry')),
@@ -612,7 +612,7 @@ function showNextRank(items) {
       ahead ? el('span', { class: 'way-track', 'aria-hidden': 'true' },
         el('i', { style: 'width:' + progress + '%' })) : null,
       ahead ? el('strong', {}, '#' + ahead.rank) : el('span', {}, 'Leading the board')),
-    ahead ? el('small', {}, number(need) + (need === 1 ? ' point' : ' points') + ' to move up') : null);
+    ...(ahead ? [el('small', {}, number(need) + (need === 1 ? ' point' : ' points') + ' to move up')] : []));
   target.hidden = false;
 }
 

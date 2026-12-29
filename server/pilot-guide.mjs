@@ -3,6 +3,7 @@ import { faq, launchAssistantBadgeSteps } from '../src/data/public-answers.mjs';
 // Only published copy and vetted routes go into the assistant's reference material.
 const answer = id => faq.find(item => item.id === id).answer;
 const topics = [
+  [/\b(refunds?|(cancel|stop)\w*\b.*\b(subscriptions?|plans?|sponsor\w*|slots?|always on today|renew\w*|paying))\b/i, '/faq#refunds', 'See how to cancel', answer('refunds')],
   [/\b(clicks?|referral visits?|visitor points?)\b/i, '/faq#clicks-and-points', 'Check visitor eligibility', answer('clicks-and-points')],
   [/\bbadges?\b/i, '/badges', 'Open site badges', answer('badge'), launchAssistantBadgeSteps.map((step, i) => (i + 1) + '. ' + step).join('\n')],
   [/\b(queue|wait time|when.*go live|launch date)\b/i, '/tools/launch-queue-tracker', 'Check the free queue', answer('when'), 'Choose your deadline in UTC in the queue tracker. Check availability again when you submit. An estimate does not reserve a place.'],

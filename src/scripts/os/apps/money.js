@@ -41,7 +41,7 @@ export function open(root) {
     const now = data.pulse.sponsors.find(item => item.active && item.slot === number);
     if (!now) return el('button', { type: 'button', class: 'slot is-open', data: { key: 'slot-' + number }, onclick: event => busy(event.currentTarget, () => placeSponsor(number)) }, el('b', null, String(number)), el('span', null, 'Open'), el('small', null, 'Place a sponsor'));
     const left = daysUntil(now.ends_at);
-    return el('article', { class: 'slot', data: { key: 'slot-' + number } }, face(now.name, now.logo, 40), el('span', null, el('b', null, now.name), el('small', null, now.tagline), el('small', null, now.paid ? `Slot ${number}, renews ${date(now.ends_at)}` : `Slot ${number}, ends ${left <= 1 ? 'within a day' : `in ${left} days`}`)),
+    return el('article', { class: 'slot', data: { key: 'slot-' + number } }, face(now.name, now.logo, 40), el('span', null, el('b', null, now.name), el('small', null, now.tagline), el('small', null, now.paid ? `Slot ${number}, paid until ${date(now.ends_at)}` : `Slot ${number}, ends ${left <= 1 ? 'within a day' : `in ${left} days`}`)),
       el('button', { type: 'button', class: 'plain', 'aria-haspopup': 'menu', 'aria-label': `More for ${now.name}`, onclick: event => { const button = event.currentTarget; menu(button, [
         { label: 'Visit their site', run: () => window.open(now.url, '_blank', 'noopener') },
         { label: 'Edit', run: async () => { const answer = await ask({ title: `Edit ${now.name}`, yes: 'Save', fields: sponsorFields(now) }); if (answer) busy(button, () => sponsor('edit', { id: now.id, ...answer }, `${answer.name} is saved.`)); } },
@@ -69,7 +69,7 @@ export function open(root) {
       const result = await api('', { action: 'stripe-check' }, 60000);
       await load('pulse');
       say(result.missing ? 'Some payments couldn’t be matched.' : result.repaired ? 'Fixed. Your money matches Stripe again.' : 'Your money matches Stripe.', { bad: result.missing > 0 });
-    })));
+    })), data.pulse.stripe?.cancels === false && [el('span', null, 'Makers have to email you to cancel a subscription, because Digivated’s Stripe key can’t change one. Edit the key and set Subscriptions to Write.'), link('Open Stripe keys', 'https://dashboard.stripe.com/apikeys')]);
     chart.replaceChildren(columns('Money in, last 30 days', days.map(item => ({ label: day(item.day), value: Number(item.cents), detail: money(item.cents) }))));
     refill(slots, Array.from({ length: 10 }, (_, index) => slot(index + 1)));
     tabs.redraw(lists.map(([value, label]) => [value, label, { paid: payments, open: checkouts, subs: subscriptions, disputes }[value].length]), view);

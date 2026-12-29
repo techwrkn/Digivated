@@ -18,7 +18,7 @@ What is stored in Redis: plan, opaque account ID, amount, status and the Stripe 
 | Variable | Value |
 | --- | --- |
 | `STRIPE_ENABLED` | `true` once everything below is set. Checkout stays closed otherwise. |
-| `STRIPE_SECRET_KEY` | A **restricted** key (`rk_live_...`) with only **Checkout Sessions: Write**. |
+| `STRIPE_SECRET_KEY` | A **restricted** key (`rk_live_...`) with **Checkout Sessions: Write**, **Subscriptions: Write**, **Charges: Read** and **Invoices: Read**. |
 | `STRIPE_WEBHOOK_SECRET` | The signing secret (`whsec_...`) of the webhook endpoint below. |
 | `STRIPE_PRICE_STARTER` | `price_1UgtJSAGwf8dWsF06gEKaMQk` ($3, "Digivated Starter") |
 | `STRIPE_PRICE_PRO` | `price_1UgtJTAGwf8dWsF0SnYoZn32` ($5, "Digivated Pro") |
@@ -36,7 +36,17 @@ The endpoint can use any Stripe API version: invoices are read back in the versi
 
 ## Hourly check
 
-`/api/cron/sync-payments` (`server/stripe-sync.mjs`) reads Stripe's paid charges from the last 90 days at 25 minutes past every hour. It records any payment the webhook missed on the day it was paid, corrects an amount that differs, and holds full refunds. The Money screen at `/admin` shows the last result and can run the same check. The key needs read access to charges, invoices, subscriptions and checkout sessions.
+`/api/cron/sync-payments` (`server/stripe-sync.mjs`) reads Stripe's paid charges from the last 90 days at 25 minutes past every hour. It records any payment the webhook missed on the day it was paid, corrects an amount that differs, and holds full refunds. The Money screen at `/admin` shows the last result and can run the same check.
+
+## Subscriptions
+
+Always on Today renews every month and a sponsor slot every week. Makers cancel them in their dashboard, under Settings (`server/v2-plans.mjs`, `/api/checkout?action=plans`):
+
+- **Cancel** lets the plan run to the last day that is paid for. **Keep it** undoes that until then.
+- When the last payment was refused, **Cancel now** ends the plan at once, so Stripe stops trying the card.
+- Deleting an account ends its plans first. If Stripe can't do that, nothing is deleted and the maker is told.
+
+All of this needs **Subscriptions: Write** on the key. Without it, makers see a link that emails you instead of a button, and the Money screen says so. The hourly check looks again, so the buttons come back within the hour. Changing a key's permissions doesn't change the key, so nothing in Vercel has to be updated.
 
 ## Go-live checklist
 

@@ -143,6 +143,14 @@ import '../styles/pages/desk.css';
           <h3 id="account-email-title">Your account</h3>
           <div><p>Signed in as <strong id="account-email"></strong></p><button class="button" id="account-sign-out" type="button">Sign out</button></div>
         </section>
+        <section aria-labelledby="account-plans-title" data-plans hidden>
+          <h3 id="account-plans-title">Subscriptions</h3>
+          <div>
+            <p>Cancel whenever you like. What you’ve paid for stays on until its last day.</p>
+            <ul class="desk-apps" data-plans-list hidden></ul>
+            <p class="fl-status" data-plans-status role="status" aria-live="polite"></p>
+          </div>
+        </section>
         <section aria-labelledby="account-notifications-title">
           <h3 id="account-notifications-title">Notifications</h3>
           <div><p>Choose which alerts you get in the app and by email. Updates about your listings and payments always arrive.</p><span class="desk-do"><a class="button" href="/notifications#notification-preferences">Manage notifications</a><a class="button" href="/notifications#notification-activity">View recent activity</a></span></div>
@@ -178,7 +186,7 @@ import '../styles/pages/desk.css';
         <section aria-labelledby="account-delete-title">
           <h3 id="account-delete-title">Delete your account</h3>
           <div>
-            <p>Removes your sign-in, maker profile and photo, notifications and alert settings, weekly email, return reminders, Notify me sign-ups, follows and feedback points, and unlinks Google. Your launches, posts, replies, comments, threads, sent messages and uploaded media are removed. Payment records stay, as tax law requires. This can’t be undone. See the <a href="/privacy">privacy policy</a> for what we keep and why.</p>
+            <p>Removes your sign-in, maker profile and photo, notifications and alert settings, weekly email, return reminders, Notify me sign-ups, follows and feedback points, and unlinks Google. Your launches, posts, replies, comments, threads, sent messages and uploaded media are removed, and any subscription is canceled right away. Payment records stay, as tax law requires. This can’t be undone. See the <a href="/privacy">privacy policy</a> for what we keep and why.</p>
             <button class="button desk-danger" id="account-delete-open" type="button">Delete my account</button>
             <form class="desk-fields desk-confirm" id="account-delete-form" hidden>
               <label for="account-delete-confirm">Type <strong>DELETE</strong> to confirm</label>

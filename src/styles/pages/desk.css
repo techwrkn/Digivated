@@ -269,11 +269,12 @@ p.desk-empty:not([hidden]){display:block}.desk-empty a:not(.button){color:var(--
 .desk-do{display:grid;justify-items:end}
 .desk-settings p{max-width:62ch;font-size:15.5px;line-height:1.55;color:var(--wall-muted);text-wrap:pretty}.desk-settings p strong{font-weight:640;color:var(--wall-ink);overflow-wrap:anywhere}
 .desk-settings p a{color:var(--wall-accent)}.desk-settings .fl-status:empty{display:none}
-/* AI apps: each connection on its own line, with the one thing you can do to it. */
+/* AI apps and subscriptions: each on its own line, with the one thing you can do to it. */
 .desk-settings .desk-apps:not([hidden]){grid-column:1/-1;display:grid;margin:14px 0 0;padding:0;list-style:none}
 .desk-apps li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:0 16px;padding:14px 0;border-top:1px solid var(--wall-hair)}
-.desk-apps li:last-child{padding-bottom:0}
+.desk-apps li:last-child{padding-bottom:0}.desk-settings .desk-apps:not([hidden])~.fl-status{margin-top:14px}
 .desk-app-mark{display:grid;place-items:center;width:44px;height:44px;border-radius:var(--r-control);background:var(--wall-card);box-shadow:var(--surface-shadow);font-size:18px;font-weight:680;color:var(--wall-ink)}.desk-app-mark svg{display:block}
+.desk-apps .wall-icon{width:44px;height:44px;border-radius:var(--r-control)}
 .desk-apps strong{display:block;font-size:16px;font-weight:640;letter-spacing:-.018em;color:var(--wall-ink);overflow-wrap:anywhere}
 .desk-apps small{display:block;font-size:14px;line-height:1.5;color:var(--wall-muted);text-wrap:pretty}
 .desk-settings .desk-key:not([hidden]){grid-column:1/-1;display:grid;gap:16px;margin-top:18px;padding-top:20px;border-top:1px solid var(--wall-hair)}.desk-key>*{max-width:560px}.desk-key label input:not([type=checkbox]){max-width:420px}
