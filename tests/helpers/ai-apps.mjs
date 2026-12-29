@@ -32,7 +32,7 @@ export async function aiApps({ redisDb = 9, deps = {}, handlers = {} } = {}) {
     signedIn: async req => { const id = /^Bearer site-(.+)$/.exec(req.headers.authorization || '')?.[1]; if (!people[id]) throw Object.assign(new Error('Sign in to Digivated to continue.'), { status: 401 }); return people[id]; },
     ...deps,
   };
-  const routes = [[/^\/mcp(?:\/docs)?\/?$/, makeMcpHandler(all)], [/^\/oauth\/(?:authorize|token|register|revoke)$/, makeOauthHandler(all)], [/^\/\.well-known\/oauth-/, makeDiscoveryHandler()], [/^\/api\/ai-apps$/, makeAiAppsHandler(all)]];
+  const routes = [[/^\/mcp(?:\/(?:docs|sandbox))?\/?$/, makeMcpHandler(all)], [/^\/oauth\/(?:authorize|token|register|revoke)$/, makeOauthHandler(all)], [/^\/\.well-known\/oauth-/, makeDiscoveryHandler()], [/^\/api\/ai-apps$/, makeAiAppsHandler(all)]];
   for (const [path, make] of Object.entries(handlers)) routes.push([new RegExp(path), make(all)]);
   const server = createServer((req, res) => {
     const found = routes.find(([path]) => path.test(new URL(req.url, SITE).pathname));

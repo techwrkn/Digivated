@@ -240,7 +240,7 @@ test('when a page cannot be read, the maker keeps what they typed and can carry 
   const form = page.locator('[data-submit-form]');
   await form.locator('[name=name]').fill('Driftwood');
   await page.locator('#submit-url').fill('https://driftwood.example');
-  await page.locator('.wall-fill button').first().click();
+  await page.getByRole('button', { name: 'Fill it in' }).click();
   await expect(page.locator('.wall-fill')).toContainText('could not be read');
   await expect(form.locator('[name=name]')).toHaveValue('Driftwood');
   await expect(form.locator('[name=name]')).toBeEditable();

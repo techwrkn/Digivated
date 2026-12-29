@@ -10,6 +10,7 @@ import { burst } from './burst.js';
 import { roll } from './text-motion.js';
 import { makerReady, makerStep } from './maker-step.js';
 import { trackPurchaseFromUrl } from './purchase-tracking.js';
+import { dropLink, filled, keepLink, readLaunchLink, waitingLink } from '../lib/launch-link.mjs';
 
 let paymentChecks = 0;
 const form = document.querySelector('[data-submit-form]');
@@ -18,7 +19,12 @@ const label = button.querySelector('[data-roll]');
 const message = document.querySelector('[data-submit-message]');
 const login = document.querySelector('[data-submit-login]');
 const list = document.querySelector('[data-your-listings]');
-const query = new URLSearchParams(location.search);
+// A launch link brings the listing along: /submit?url=…&name=…&tagline=… Its text leaves the address and waits in this browser.
+const { listing: linked, query } = readLaunchLink(location.search);
+if (filled(linked)) {
+  keepLink(linked, query.get('url'));
+  history.replaceState(null, '', location.pathname + (query.size ? '?' + query : '') + location.hash);
+}
 const plan = document.querySelector('[data-climb-plan]');
 const stage = document.querySelector('[data-submit-stage]');
 // Preview deployments have no accounts of their own: the form opens to look at, and nothing is sent.
@@ -67,7 +73,7 @@ function requireLogin() {
   login.hidden = false;
   access.hidden = true;
   document.querySelector('[data-submit-intro]').hidden = false;
-  if (['url', 'launch', 'boost', 'payment'].some(key => query.has(key))) location.replace(login.href);
+  if (filled(linked) || ['url', 'launch', 'boost', 'payment'].some(key => query.has(key))) location.replace(login.href);
 }
 
 // The Floor's calculator passes the extra points needed for the chosen rank.
@@ -91,27 +97,28 @@ function showPlan() {
   }
 }
 
-// What they typed last time, logo included. A link or launch choice from The Floor wins over it.
-let draft, kept, owner;
+// What they typed last time, logo included. A launch link, or a website or launch choice from The Floor, wins over it.
+let draft, kept, owner, given = {};
 function prepareDraft(id) {
   if (draft) return;
   owner = id;
   draft = keepDraft(form, 'digivated:launch-draft:' + owner, { extra: () => ({ logo: logoData }), onKept: () => { document.querySelector('[data-draft-kept]').hidden = false; } });
   kept = draft.restore();
-  const website = query.get('url');
-  if (website && website.length <= 1024) {
-    try {
-      const url = new URL(website);
-      if (['https:', 'http:'].includes(url.protocol) && !url.username && !url.password) {
-        // A different product starts from an empty form.
-        if (kept && form.elements.url.value && form.elements.url.value !== url.href) { startOver(); kept = null; }
-        form.elements.url.value = url.href;
-      }
-    } catch { /* Leave the website field empty for invalid links. */ }
+  const link = filled(linked) ? linked : waitingLink(query.get('url')), fields = form.elements;
+  let website = '';
+  try {
+    const url = new URL(query.get('url'));
+    if (['https:', 'http:'].includes(url.protocol) && !url.username && !url.password && url.href.length <= 1024) website = url.href;
+  } catch { /* Leave the website field as it is for invalid links. */ }
+  // A different product starts from an empty form.
+  const other = website ? fields.url.value && fields.url.value !== website : link.name && fields.name.value && fields.name.value !== link.name;
+  if (kept && other) { startOver(); kept = null; }
+  if (website) fields.url.value = website;
+  for (const [name, text] of Object.entries(link)) {
+    if (name === 'category' && ![...fields.category.options].some(option => option.value === text)) continue;
+    fields[name].value = given[name] = text;
   }
-  if (query.get('launch') === 'instant') {
-    form.querySelector('[name=launch][value=instant]').checked = true;
-  }
+  if (['free', 'instant'].includes(query.get('launch'))) form.querySelector(`[name=launch][value=${query.get('launch')}]`).checked = true;
   if (new FormData(form).get('launch') === 'instant') label.textContent = 'Launch today for $1';
 }
 
@@ -128,6 +135,7 @@ function openForm() {
   if (kept?.logo && !logoData && form.elements.url.value) setLogo(kept.logo);
   const waiting = takeDraft('listing', owner);
   if (waiting && waiting.url === form.elements.url.value) void useDraft(waiting);
+  else if (filled(given)) void useLink();
   // A form that was already filled in is left as they had it.
   else if (form.elements.name.value) { fillNote.textContent = 'Welcome back. Everything you typed is still here.'; document.querySelector('[data-draft-kept]').hidden = false; }
   else if (form.elements.url.value) void fill();
@@ -240,29 +248,46 @@ function normalUrl() {
   return field.checkValidity();
 }
 
-// Only empty fields are filled, so nothing the maker typed is replaced.
-async function useDraft(found) {
+const light = field => { field.classList.remove('is-filled'); void field.offsetWidth; field.classList.add('is-filled'); };
+const whatNext = () => logoData ? 'Check it, then launch.' : 'Add your logo, check the rest, then launch.';
+/** Every text is there, so the site only has to give the logo. */
+const written = () => given.category && ['name', 'tagline', 'description'].every(name => form.elements[name].value.trim());
+
+// Only empty fields are filled, so nothing the maker typed or a launch link said is replaced.
+async function useDraft(found, from = found.ai ? 'Drafted by AI from your page. ' : 'Filled in from your page. ') {
   for (const name of ['name', 'tagline', 'description', 'category']) {
     const field = form.elements[name];
-    if (!found[name] || (name !== 'category' && field.value.trim())) continue;
+    if (!found[name] || (name === 'category' ? given.category : field.value.trim())) continue;
     field.value = found[name];
-    field.classList.remove('is-filled'); void field.offsetWidth; field.classList.add('is-filled');
+    light(field);
   }
   if (found.logo && !logoData) {
     try { setLogo(await fitImage(found.logo)); } catch { /* The maker can still choose a file. */ }
   }
-  fillNote.textContent = (found.ai ? 'Drafted by AI from your page. ' : 'Filled in from your page. ') + (logoData ? 'Check it, then launch.' : 'Add your logo, check the rest, then launch.');
+  fillNote.textContent = from + whatNext();
   paint();
   draft.save();
 }
 
-async function fill() {
+/** A launch link brought the text. The site has the logo, and whatever the link left out. */
+async function useLink() {
+  dropLink();
+  for (const name of Object.keys(given)) light(form.elements[name]);
+  draft.save();
+  const from = 'Filled in from your link. ', website = form.elements.url.value;
+  if (website && !(logoData && written())) return fill(from);
+  fillNote.textContent = from + (website ? whatNext() : 'Add your website to finish.');
+  if (!website) form.elements.url.focus();
+}
+
+async function fill(from) {
   if (!normalUrl() || !form.elements.url.value) { form.elements.url.reportValidity(); return; }
+  const logoOnly = written();
   fillButton.disabled = true;
   document.querySelector('[data-fill]').classList.add('is-reading');
-  fillNote.textContent = 'Reading your site…';
-  try { await useDraft(await askD('listing', form.elements.url.value)); }
-  catch (error) { fillNote.textContent = error.message + ' You can fill in the form yourself.'; }
+  fillNote.textContent = (from || '') + (logoOnly ? 'Reading your site for the logo…' : 'Reading your site…');
+  try { await useDraft(await askD(logoOnly ? 'logo' : 'listing', form.elements.url.value), from); }
+  catch (error) { fillNote.textContent = from ? from + whatNext() : error.message + ' You can fill in the form yourself.'; }
   finally {
     fillButton.disabled = false;
     document.querySelector('[data-fill]').classList.remove('is-reading');
@@ -277,6 +302,7 @@ form.elements.url.addEventListener('keydown', event => { if (event.key === 'Ente
 
 function startOver() {
   pending = null;
+  given = {};
   draft.clear();
   form.reset();
   if (additional) updatePrice(3);

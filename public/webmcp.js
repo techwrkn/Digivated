@@ -1,5 +1,6 @@
 // Lets an AI agent inside the browser use Digivated on the page it is looking at, through WebMCP (webmachinelearning.github.io/webmcp).
-// A browser without WebMCP skips this file. The tools read public pages or open one. Submitting, paying, voting and reviewing stay with the person.
+// A browser without WebMCP skips this file. The tools read public pages, open one, or write in the launch form. Submitting, paying, voting and
+// reviewing stay with the person.
 (() => {
   const modelContext = document.modelContext || navigator.modelContext;
   if (!modelContext?.registerTool) return;
@@ -8,11 +9,11 @@
   const ROOM = 1500;
   const CATEGORIES = ['ai', 'developer-tools', 'productivity', 'design', 'marketing', 'business', 'other'];
   const PAGES = {
-    home: '/', products: '/products', community: '/community', news: '/news', tools: '/tools', 'daily results': '/daily', pricing: '/pricing', help: '/faq',
+    home: '/', products: '/products', 'launch form': '/submit', community: '/community', news: '/news', tools: '/tools', 'daily results': '/daily', pricing: '/pricing', help: '/faq',
     'ranking rules': '/ranking-integrity', 'connect an ai app': '/developers/mcp', api: '/developers/api', contact: '/contact',
   };
   const LOOK = { readOnlyHint: true, untrustedContentHint: false, consequentialHint: false }, READ_MAKERS = { ...LOOK, untrustedContentHint: true };
-  const OPEN = { readOnlyHint: false, untrustedContentHint: false, consequentialHint: false };
+  const CHANGE = { readOnlyHint: false, untrustedContentHint: false, consequentialHint: false };
   const text = { type: 'string' }, number = { type: 'number' }, words = description => ({ type: 'string', description }), list = properties => ({ type: 'array', items: { type: 'object', properties } });
   const answers = properties => ({ type: 'object', properties: { ...properties, error: words('What went wrong and what to try. Only there when something did') } });
 
@@ -45,6 +46,39 @@
     const here = url.origin === location.origin || url.origin === 'https://digivated.com';
     return here && /^(?:\/|https?:)/.test(String(value).trim()) && !/^\/(?:api|oauth|connect|login|mcp)(?:\/|$)/.test(url.pathname) ? url.pathname + url.search + url.hash : '';
   };
+
+  /* ---------- The launch form ---------- */
+
+  // The same limits as the form's own fields. A link to the form has less room for the description.
+  const listing = room => ({
+    name: { type: 'string', maxLength: 70, description: 'The product’s own name' }, tagline: { type: 'string', maxLength: 130, description: 'What it does and for whom, in one line' },
+    category: { type: 'string', enum: CATEGORIES, description: 'The category that fits best' },
+    description: { type: 'string', maxLength: room, description: 'What it does, who it is for and what makes it different, in plain text' },
+    plan: { type: 'string', enum: ['free', 'instant'], description: 'free joins the daily queue, instant goes live once the maker pays $1' },
+  });
+  const LISTING = { create: listing(1000), update: listing(4000) };
+  /** The fields an agent sent, or what is wrong with them. Not every browser checks them against the schema. */
+  function checked(input, fields) {
+    const sent = {};
+    for (const [name, { maxLength, enum: options }] of Object.entries(fields)) {
+      const said = String(input?.[name] ?? '').trim();
+      if (!said) continue;
+      if (maxLength && said.length > maxLength) return { error: `The ${name} takes up to ${maxLength} characters. This one has ${said.length}.` };
+      if (options && !options.includes(said)) return { error: `The ${name} is one of: ${options.join(', ')}.` };
+      sent[name] = said;
+    }
+    return { sent };
+  }
+  const openForm = () => { const form = document.getElementById?.('submit-form'); return form && !form.hidden ? form : null; };
+  /** What the open form holds, and what is still missing before the maker can submit it. */
+  function draftIn({ elements }) {
+    const NAMES = { url: 'website', logoFile: 'logo' }, missing = [...elements].filter(field => field.name && field.validity && !field.validity.valid).map(field => NAMES[field.name] || field.name);
+    if (document.querySelector('[data-claim-profile]:not([hidden], .is-saved)')) missing.push('the maker’s own name, photo and handle');
+    return {
+      draft: { website: elements.url.value, name: elements.name.value, tagline: elements.tagline.value, category: elements.category.value, description: short(elements.description.value, 500), plan: elements.launch.value },
+      missing, next_step: (missing.length ? 'Ask the maker for what is missing. ' : '') + 'The maker checks the listing and submits it.',
+    };
+  }
 
   const stop = new AbortController(), options = { signal: stop.signal };
   const tools = [
@@ -144,7 +178,7 @@
       annotations: LOOK,
       async execute(_input, { signal } = {}) {
         const { error, free, instant, what_you_need } = await read('/api/v1/launch-options', {}, signal);
-        return error ? { error } : { free, instant, what_you_need, next_step: 'open_launch_form opens the form for the maker.' };
+        return error ? { error } : { free, instant, what_you_need, next_step: 'create_launch_draft opens the form for the maker, filled in.' };
       },
     }, options),
 
@@ -153,10 +187,10 @@
       description: 'Open a page of Digivated in this tab for the person to see: a main page by its name, or a product, thread, maker or story by the address another tool returned.',
       inputSchema: {
         type: 'object', required: ['page'], additionalProperties: false,
-        properties: { page: { type: 'string', minLength: 1, maxLength: 500, description: 'home, products, community, news, tools, daily results, pricing, help, contact, or the address of a Digivated page' } },
+        properties: { page: { type: 'string', minLength: 1, maxLength: 500, description: 'home, products, launch form, community, news, tools, daily results, pricing, help, contact, or the address of a Digivated page' } },
       },
       outputSchema: answers({ opened: text }),
-      annotations: OPEN,
+      annotations: CHANGE,
       async execute({ page } = {}) {
         const place = publicPlace(page);
         return place ? go(place) : { error: `Use one of these names: ${Object.keys(PAGES).join(', ')}. Or use the address of a public Digivated page.` };
@@ -164,27 +198,46 @@
     }, options),
 
     () => modelContext.registerTool({
-      name: 'open_launch_form', title: 'Open the launch form',
-      description: 'Open the launch form in this tab and fill it in from the product’s website. The maker then signs in if needed, checks the listing and submits it.',
+      name: 'create_launch_draft', title: 'Start a launch draft',
+      description: 'Start a listing for a product: opens the launch form in this tab with these fields filled in, and reads the logo and whatever you leave out from the website. Nothing is submitted. The maker signs in if needed, checks the draft and submits it.',
       inputSchema: {
-        type: 'object', additionalProperties: false,
-        properties: {
-          website: { type: 'string', maxLength: 1000, description: 'Public address of the product. The form reads its name, tagline and logo there' },
-          plan: { type: 'string', enum: ['free', 'instant'], default: 'free', description: 'free joins the daily queue, instant goes live once the maker pays $1' },
-        },
+        type: 'object', required: ['website'], additionalProperties: false,
+        properties: { website: { type: 'string', maxLength: 1000, description: 'Public address of the product' }, ...LISTING.create },
       },
       outputSchema: answers({ opened: text, next_step: text }),
-      annotations: OPEN,
-      async execute({ website, plan } = {}) {
-        const said = String(website || '').trim(), fields = new URLSearchParams();
-        if (said) {
-          let url;
-          try { url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(said) ? said : 'https://' + said); } catch { url = null; }
-          if (!url || !/^https?:$/.test(url.protocol) || !url.hostname.includes('.')) return { error: 'The website needs a public address, such as https://example.com' };
-          fields.set('url', url.href);
-        }
-        if (plan === 'instant') fields.set('launch', 'instant');
-        return go('/submit' + (fields.size ? '?' + fields : ''), { next_step: 'The maker checks the form and submits it.' });
+      annotations: CHANGE,
+      async execute(input = {}) {
+        const said = String(input.website || '').trim();
+        let url;
+        try { url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(said) ? said : 'https://' + said); } catch { url = null; }
+        if (!url || !/^https?:$/.test(url.protocol) || !url.hostname.includes('.')) return { error: 'The website needs a public address, such as https://example.com' };
+        const { error, sent } = checked(input, LISTING.create);
+        if (error) return { error };
+        const { plan, ...fields } = sent;
+        go('/submit?' + new URLSearchParams({ url: url.href, ...fields, ...(plan ? { launch: plan } : {}) }));
+        return { opened: location.origin + '/submit', next_step: 'When the form has opened, update_launch_draft changes it and says what is missing. The maker checks it and submits it.' };
+      },
+    }, options),
+
+    () => modelContext.registerTool({
+      name: 'update_launch_draft', title: 'Change the launch draft',
+      description: 'Change the listing in the launch form that is open in this tab. Only the fields you send change. Returns the whole draft and what is still missing. Nothing is submitted: the maker does that.',
+      inputSchema: { type: 'object', additionalProperties: false, properties: LISTING.update },
+      outputSchema: answers({ draft: { type: 'object', properties: { website: text, name: text, tagline: text, category: text, description: text, plan: text } }, missing: { type: 'array', items: text }, next_step: text }),
+      annotations: CHANGE,
+      async execute(input = {}) {
+        const form = openForm();
+        if (!form) return { error: 'No launch form is open. Start one with create_launch_draft. If it asks for a sign-in, the maker does that first.' };
+        const { error, sent } = checked(input, LISTING.update);
+        if (error) return { error };
+        if (!Object.keys(sent).length) return { error: `Send at least one of: ${Object.keys(LISTING.update).join(', ')}.` };
+        const { plan, ...fields } = sent, choice = plan && form.querySelector(`[name=launch][value=${plan}]`);
+        if (choice?.disabled) return { error: 'All of this maker’s included projects are in use, so only the instant plan is open. It costs $5 once.' };
+        // The page hears about each change as if the maker had typed it, so the preview and the kept draft follow.
+        const heard = field => { for (const kind of ['input', 'change']) field.dispatchEvent(new Event(kind, { bubbles: true })); };
+        for (const [name, value] of Object.entries(fields)) { form.elements[name].value = value; heard(form.elements[name]); }
+        if (choice && !choice.checked) { choice.checked = true; heard(choice); }
+        return draftIn(form);
       },
     }, options),
   ];

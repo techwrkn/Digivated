@@ -90,12 +90,13 @@ export const TOOLS = [
   },
   {
     name: 'get_launch_options', title: 'See how to launch and what it costs', hints: LOOK, rest: ['GET', '/launch-options'],
-    description: 'The next open free launch date, places left, what Instant Launch costs and gives, and what a listing needs. Use it before launch_product or when someone asks about launching or pricing.',
+    description: 'The next open free launch date, places left, what Instant Launch costs and gives, what a listing needs, and how to write a launch link, which opens the launch form filled in without a sign-in here. Use it before launch_product or when someone asks about launching or pricing.',
     input: {},
     output: {
       free: z.object({ price_usd: z.number(), next_open_date: maybe, places_that_day: whole, places_left: whole, stays_live_days: whole, dofollow_link: flag, note: text }),
       instant: z.object({ price_usd: z.number(), price_usd_after_three_projects: z.number(), points_included: whole, expected_rank_now: whole.nullable(), dofollow_link: flag, note: text }),
-      what_you_need: z.object({ name: text, website: text, tagline: text, category: text, logo: text, description: text }), submit_url: text, pricing_url: text,
+      what_you_need: z.object({ name: text, website: text, tagline: text, category: text, logo: text, description: text }), submit_url: text,
+      launch_link: z.object({ template: text.describe('URI template of a link that opens the launch form filled in'), note: text }), pricing_url: text,
     },
     run: data.launchOptions,
   },

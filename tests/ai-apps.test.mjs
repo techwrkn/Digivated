@@ -7,6 +7,7 @@ import { createKey } from '../server/mcp/oauth.mjs';
 import { exampleFor } from '../server/mcp/openapi.mjs';
 import { MADE_UP } from '../server/mcp/sandbox.mjs';
 import { TOOLS } from '../server/mcp/tools.mjs';
+import { LAUNCH_LINK } from '../src/lib/launch-link.mjs';
 import { aiApps, maker } from './helpers/ai-apps.mjs';
 
 const live = !!process.env.DIGIVATED_TEST_REDIS_PORT;
@@ -23,10 +24,10 @@ async function open(t) {
     stripe: async (_config, path, { form, idempotency } = {}) => { asked.push({ path, form, idempotency }); return { id: 'cs_test_' + asked.length, object: 'checkout.session', url: 'https://checkout.stripe.com/c/pay/cs_test_' + asked.length, expires_at: Math.floor(Date.now() / 1000) + 86000, status: 'open', livemode: false }; },
   } });
   t.after(() => app.close());
-  const connect = async (user, scopes = ['products:write', 'community:write'], options = { versionNegotiation: { mode: 'auto' } }) => {
+  const connect = async (user, scopes = ['products:write', 'community:write'], options = { versionNegotiation: { mode: 'auto' } }, path = '/mcp') => {
     const headers = user ? { Authorization: 'Bearer ' + (user === TEST_KEY ? user : (await createKey(app.redis, user, { name: 'Test key', scopes })).key) } : {};
     const client = new Client({ name: 'test', version: '1.0.0' }, options);
-    await client.connect(new StreamableHTTPClientTransport(new URL(app.url + '/mcp'), { requestInit: { headers } }));
+    await client.connect(new StreamableHTTPClientTransport(new URL(app.url + path), { requestInit: { headers } }));
     t.after(() => client.close());
     const call = (name, args = {}) => client.callTool({ name, arguments: args });
     const ok = async (name, args) => { const answer = await call(name, args); assert.ok(!answer.isError, name + ': ' + answer.content[0].text); assert.deepEqual(JSON.parse(answer.content[0].text), answer.structuredContent); return answer.structuredContent; };
@@ -77,12 +78,18 @@ test('anyone can look around: products, the board, search, threads and help', { 
   assert.equal(plan.held_by.slug, 'tidepool');
   assert.equal(plan.cost_usd, plan.points_needed / 10);
   assert.ok(plan.ways.findIndex(way => way.cost_usd === 0) < plan.ways.findIndex(way => way.cost_usd > 0), 'free ways come first');
-  assert.equal((await ok('get_launch_options')).instant.price_usd, 1);
+  const options = await ok('get_launch_options');
+  assert.deepEqual([options.instant.price_usd, options.launch_link.template], [1, LAUNCH_LINK]);
   // Older listings keep their logo as a path on the site, and an app needs the whole address.
   await app.sql("UPDATE listings SET logo_url='/logos/tidepool.png' WHERE slug='tidepool'");
   app.deps.kept.clear();
   assert.equal((await ok('get_product', { product: 'tidepool' })).logo_url, 'https://digivated.com/logos/tidepool.png');
   assert.equal((await ok('get_live_activity')).climbing_today.find(item => item.slug === 'tidepool').logo_url, 'https://digivated.com/logos/tidepool.png');
+  // A question goes to the help first, even when a product's name begins with the same word.
+  await app.sql("UPDATE listings SET name='Launchry' WHERE slug='paperlane'");
+  app.deps.kept.clear();
+  assert.match((await ok('search', { query: 'how do I launch' })).results[0].id, /^help:/);
+  assert.equal((await ok('search', { query: 'launchry' })).results[0].id, 'product:paperlane');
   // A day's results say how many there were, and link to that day.
   await app.sql(`INSERT INTO daily_snapshots(snapshot_date,rankings) VALUES (current_date - 1, '[{"slug":"tidepool","name":"Tidepool","points":12,"clicks":9},{"slug":"orbit","name":"Orbit","points":7,"clicks":4}]')`);
   const day = await ok('get_daily_results', { limit: 1 });
@@ -114,9 +121,13 @@ test('a maker sees only their own account, products and results', { skip: !live 
   assert.equal(typeof (await ok('list_my_notifications')).unread, 'number');
 });
 
-test('the test key answers from the sandbox, and every answer says so', { skip: !live }, async t => {
-  for (const options of [{ versionNegotiation: { mode: 'auto' } }, {}]) {
-    const { connect } = await open(t), { client, call } = await connect(TEST_KEY, [], options);
+test('the test key and the sandbox address answer as the made-up maker, and every answer says so', { skip: !live }, async t => {
+  const { app, asked, connect } = await open(t), state = () => app.sql('SELECT * FROM listings ORDER BY id'), before = await state();
+  // At the sandbox address nobody needs a key, and a maker's own key does not reach their account.
+  for (const [user, path, options] of [[TEST_KEY, '/mcp', { versionNegotiation: { mode: 'auto' } }], [TEST_KEY, '/mcp', {}], [null, '/mcp/sandbox', { versionNegotiation: { mode: 'auto' } }], [null, '/mcp/sandbox', {}], [maker(1), '/mcp/sandbox', undefined]]) {
+    const { client, call } = await connect(user, undefined, options, path), inside = path === '/mcp/sandbox';
+    assert.equal(client.getServerVersion().name, inside ? 'digivated-sandbox' : 'digivated');
+    assert.equal(/^This is the sandbox/.test(client.getInstructions()), inside);
     for (const tool of TOOLS.filter(row => row.scope)) {
       const answer = await call(tool.name, exampleFor(tool.name));
       assert.ok(!answer.isError, tool.name + ': ' + answer.content[0].text);
@@ -132,8 +143,30 @@ test('the test key answers from the sandbox, and every answer says so', { skip: 
     const board = await call('get_leaderboard', { board: 'all_time' });
     assert.equal(board.structuredContent.products[0].slug, 'tidepool');
     assert.ok(board.content.every(part => part.text !== MADE_UP) && !board._meta?.['digivated/test']);
-    assert.equal((await client.listTools()).tools.length, TOOLS.length);
+    const { tools } = await client.listTools();
+    assert.equal(tools.length, TOOLS.length);
+    // An app that reads which tools need a sign-in never offers one in the sandbox.
+    assert.deepEqual(tools.filter(tool => tool._meta.securitySchemes[0].type === 'oauth2').map(tool => tool.name), inside ? [] : TOOLS.filter(tool => tool.scope).map(tool => tool.name));
   }
+  assert.deepEqual(await state(), before);
+  assert.deepEqual(asked, []);
+});
+
+test('the sandbox address never asks for a sign-in, and shows people its guide', { skip: !live }, async t => {
+  const { app } = await open(t), body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_my_account', arguments: {} } });
+  const send = (path, headers = {}) => fetch(app.url + path, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', ...headers }, body });
+  assert.equal((await send('/mcp')).status, 401);
+  for (const [path, headers] of [['/mcp/sandbox'], ['/mcp/sandbox/'], ['/mcp/sandbox?login'], ['/mcp/sandbox', { authorization: 'Bearer nonsense' }], ['/mcp/sandbox', { authorization: 'Basic nonsense' }], ['/mcp/sandbox', { 'user-agent': 'openai-mcp/1.0.0' }]]) {
+    const answer = await send(path, headers), said = await answer.json();
+    assert.equal(answer.status, 200, path);
+    assert.equal(answer.headers.get('www-authenticate'), null);
+    assert.equal(said.result.structuredContent.handle, 'example', path);
+  }
+  const page = await fetch(app.url + '/mcp/sandbox', { redirect: 'manual', headers: { accept: 'text/html' } });
+  assert.deepEqual([page.status, page.headers.get('location')], [307, '/developers/api#sandbox']);
+  assert.equal((await fetch(app.url + '/mcp/sandbox', { headers: { accept: 'text/event-stream' } })).status, 405);
+  // There is no sign-in to find for it either.
+  assert.equal((await fetch(app.url + '/.well-known/oauth-protected-resource/mcp/sandbox')).status, 404);
 });
 
 test('launching: read the site, preview, submit once, and never twice', { skip: !live }, async t => {
@@ -231,7 +264,7 @@ test('an older app gets the same tools through the older protocol', { skip: !liv
 
 test('an app that asks to listen for changes gets an empty yes at once', { skip: !live }, async t => {
   const { app } = await open(t), version = '2026-07-28', field = name => 'io.modelcontextprotocol/' + name;
-  for (const path of ['/mcp', '/mcp/docs']) {
+  for (const path of ['/mcp', '/mcp/docs', '/mcp/sandbox']) {
     const answer = await fetch(app.url + path, {
       method: 'POST', signal: AbortSignal.timeout(5000), headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', 'mcp-protocol-version': version, 'mcp-method': 'subscriptions/listen' },
       body: JSON.stringify({ jsonrpc: '2.0', id: 7, method: 'subscriptions/listen', params: { notifications: { toolsListChanged: true, resourceSubscriptions: ['digivated://pricing'] }, _meta: { [field('protocolVersion')]: version, [field('clientCapabilities')]: {} } } }),

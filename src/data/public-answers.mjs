@@ -67,7 +67,7 @@ export const faq = [
   {
     id: 'ai-assisted-launch',
     question: 'Can ChatGPT, Claude, Gemini, or another AI help me launch on Digivated?',
-    answer: 'Yes. An assistant can draft your name, tagline and description from your public website. You sign in, review the listing and submit or pay yourself. If you connect Digivated to your AI app, it can also send the listing once you say yes.',
+    answer: 'Yes. An assistant can draft your name, tagline and description from your public website and give you a link that opens the launch form filled in. You sign in, review the listing and submit or pay yourself. If you connect Digivated to your AI app, it can also send the listing once you say yes.',
   },
   {
     id: 'connect-ai',
@@ -77,7 +77,7 @@ export const faq = [
   {
     id: 'api',
     question: 'Does Digivated have an API?',
-    answer: 'Yes, and it is free. The Digivated API answers in JSON with the live leaderboard, products, makers, threads, news and daily results, and reading needs no key. With a personal key your own code can also launch and edit your products and read their numbers, and a test key lets you build it without an account.',
+    answer: 'Yes, and it is free. The Digivated API answers in JSON with the live leaderboard, products, makers, threads, news and daily results, and reading needs no key. With a personal key your own code can also launch and edit your products and read their numbers, and a sandbox lets you build it without an account.',
   },
   {
     id: 'pilot',
@@ -170,9 +170,9 @@ export const launchSteps = [
 
 // Shared by the public launch guide and the machine-readable site guide.
 export const launchAssistantSteps = [
-  'Share your public URL. Ask for a product name, a one-line tagline, a category and an optional description.',
-  'Sign in directly on Digivated. Keep passwords and payment details out of chat.',
-  'Upload a square logo, review the listing, then choose the free queue or Instant Launch yourself.',
+  'Share your public URL. Ask for a name, a one-line tagline, a category, a short description and a launch link with all of it.',
+  'Open the link, and the launch form is filled in. Sign in directly on Digivated, and keep passwords and payment details out of chat.',
+  'Check the logo, review the listing, then choose the free queue or Instant Launch yourself.',
 ];
 
 export const launchAssistantBadgeSteps = [
@@ -181,5 +181,5 @@ export const launchAssistantBadgeSteps = [
   'Enter that page’s URL on your Digivated product page to verify it.',
 ];
 
-export const launchAssistantPrompt = 'Read https://digivated.com/how-to-launch#ai-assisted-launch. Draft a Digivated listing from my public URL: name, one-line tagline, category and a short description. Ask about missing details and show me the draft. Leave sign-in, submitting and payment to me.';
+export const launchAssistantPrompt = 'Read https://digivated.com/how-to-launch#ai-assisted-launch. Draft a Digivated listing from my public URL: a name, a one-line tagline, a short description and a category (ai, developer-tools, productivity, design, marketing, business or other). Ask about missing details and show me the draft. Once I agree, give me a launch link with my details in it, URL-encoded: https://digivated.com/submit?url=…&name=…&tagline=…&category=…&description=… Leave sign-in, submitting and payment to me.';
 export const badgeAssistantPrompt = 'Add this exact badge to the visible footer of my site, on the page I verify on Digivated. Keep the link, and the text or image inside it, intact. Include it in the original HTML so it works without JavaScript. Show me the change before publishing.';

@@ -1,9 +1,11 @@
 // One request to the public API, written for a terminal, for JavaScript and for Python.
 // The reference is built with it, and its language switch writes the others in the browser.
+import { SANDBOX } from '../../server/mcp/limits.mjs';
+
 export const LANGUAGES = { curl: 'curl', js: 'JavaScript', python: 'Python' };
 const BASE = 'https://digivated.com/api/v1';
 
-export const requestUrl = ({ path, query }) => BASE + path + (query && Object.keys(query).length ? '?' + new URLSearchParams(query) : '');
+export const requestUrl = ({ path, query, sandbox }) => (sandbox ? SANDBOX.api : BASE) + path + (query && Object.keys(query).length ? '?' + new URLSearchParams(query) : '');
 const lines = value => JSON.stringify(value, null, 2);
 const inShell = value => `'${value.replaceAll("'", "'\\''")}'`;
 const indent = (text, by) => text.replaceAll('\n', '\n' + ' '.repeat(by));
@@ -34,12 +36,12 @@ const write = {
     ];
     return `const response = await fetch('${requestUrl(request)}'${options.length ? `, {\n  ${options.join('\n  ')}\n}` : ''});\nconsole.log(await response.json());`;
   },
-  python({ method, path, query, body, key }) {
+  python({ method, path, query, body, key, sandbox }) {
     const headers = [
       ...(key ? [written(key) ? `"Authorization": "Bearer ${key}",` : '"Authorization": f"Bearer {os.environ[\'DIGIVATED_KEY\']}",'] : []), ...(method === 'GET' ? [] : ['"Idempotency-Key": str(uuid.uuid4()),']),
     ];
     const given = [
-      `"${BASE}${path}",`, ...(query && Object.keys(query).length ? [`params=${inOneLine(query)},`] : []),
+      `"${requestUrl({ path, sandbox })}",`, ...(query && Object.keys(query).length ? [`params=${inOneLine(query)},`] : []),
       ...(headers.length ? [`headers={\n        ${headers.join('\n        ')}\n    },`] : []), ...(method === 'GET' ? [] : [`json=${indent(python(body || {}), 4)},`]),
     ];
     const needs = [...(key && !written(key) ? ['import os'] : []), ...(method === 'GET' ? [] : ['import uuid']), 'import requests'];

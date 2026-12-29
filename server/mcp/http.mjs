@@ -1,14 +1,16 @@
 // The address AI apps connect to: https://digivated.com/mcp. It answers the current protocol and the older one, keeps
 // nothing between requests, and asks for a sign-in only when a tool needs one. /mcp?login asks for it straight away, for
-// apps that only look for a sign-in while they connect. /mcp/docs serves the help on its own.
+// apps that only look for a sign-in while they connect. /mcp/sandbox answers everyone as the made-up maker of test mode, and
+// /mcp/docs serves the help on its own.
 import { createMcpHandler, isLegacyRequest, WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/server';
 import { asApiError, makeContext, SITE } from './data.mjs';
+import { TEST_KEY } from './limits.mjs';
 import { askToSignIn, checkToken, LOGIN, RESOURCES } from './oauth.mjs';
 import { makeDocsServer, makeServer } from './server.mjs';
 import { toolByName } from './tools.mjs';
 import { addressOf, bearer, bodyOf, caller, limiter, openToAll, send, showRoom } from './wire.mjs';
 
-const GUIDE = SITE + '/developers/mcp';
+const GUIDE = SITE + '/developers/mcp', GUIDE_SANDBOX = SITE + '/developers/api#sandbox';
 // Many people can share the address of one AI provider, so visitors without a sign-in get more room than one person needs.
 const visitors = limiter(600), makers = limiter(240);
 
@@ -53,14 +55,15 @@ async function answer(server, req, body, authInfo) {
 export function makeMcpHandler(deps = {}) {
   return async (req, res) => {
     if (openToAll(req, res, 'GET, POST, DELETE')) return;
-    const url = addressOf(req), docs = /\/docs\/?$/.test(url.pathname), login = !docs && url.searchParams.has('login');
+    const url = addressOf(req), place = /\/(docs|sandbox)\/?$/.exec(url.pathname)?.[1], docs = place === 'docs', sandbox = place === 'sandbox', login = !place && url.searchParams.has('login');
     if (req.method !== 'POST') {
       res.setHeader('Vary', 'Accept');
-      if (['GET', 'HEAD'].includes(req.method) && /text\/html/i.test(req.headers.accept || '')) return send(req, res, 307, '', { headers: { Location: '/developers/mcp' } });
+      if (['GET', 'HEAD'].includes(req.method) && /text\/html/i.test(req.headers.accept || '')) return send(req, res, 307, '', { headers: { Location: (sandbox ? GUIDE_SANDBOX : GUIDE).slice(SITE.length) } });
       if (login && !req.headers.authorization) return refuse(req, res, FIRST, login);
-      return send(req, res, 405, { error: 'method_not_allowed', message: 'This is Digivated’s MCP server. Add this address to an AI app, which will send POST requests to it.', guide: GUIDE }, { headers: { Allow: 'POST, OPTIONS' } });
+      return send(req, res, 405, { error: 'method_not_allowed', message: 'This is Digivated’s MCP server. Add this address to an AI app, which will send POST requests to it.', guide: sandbox ? GUIDE_SANDBOX : GUIDE }, { headers: { Allow: 'POST, OPTIONS' } });
     }
-    const token = docs ? null : bearer(req), now = (deps.now || Date.now)();
+    // In the sandbox a key that was sent is not looked at, so nobody's account can be reached from there by mistake.
+    const token = docs ? null : sandbox ? TEST_KEY : bearer(req), now = (deps.now || Date.now)();
     let signed = null;
     if (token || (!docs && req.headers.authorization)) {
       try { signed = token && await checkToken(makeContext(deps).redis(), token, RESOURCES.mcp, { now, account: deps.account, env: deps.env }); }
@@ -81,7 +84,7 @@ export function makeMcpHandler(deps = {}) {
     try {
       const ctx = makeContext({ ...deps, user: signed?.user || null, scopes: signed?.scopes || [] });
       const authInfo = signed && { token, clientId: signed.client, scopes: signed.scopes, expiresAt: signed.expiresAt, resource: new URL(RESOURCES.mcp) };
-      const reply = await answer(() => docs ? makeDocsServer(ctx) : makeServer(ctx), req, body, authInfo);
+      const reply = await answer(() => docs ? makeDocsServer(ctx) : makeServer(ctx, { sandbox }), req, body, authInfo);
       const text = await reply.text();
       return send(req, res, reply.status, text, { type: reply.headers.get('content-type') || 'application/json; charset=utf-8', headers: Object.fromEntries([...reply.headers].filter(([name]) => name.startsWith('mcp-') || name === 'www-authenticate')) });
     } catch (error) {

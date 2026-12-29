@@ -1,5 +1,6 @@
 import { accountSession } from './account-session.js';
 import { returnPath } from '../lib/return-path.mjs';
+import { waitingLink } from '../lib/launch-link.mjs';
 
 const form=document.getElementById('login-email-form');
 if(form){
@@ -32,6 +33,8 @@ if(form){
  // Someone who pasted their link on /launch before signing up sees their product named here.
  let launchHost='';
  if(destination==='/launch'){try{const start=JSON.parse(localStorage.getItem('digivated:launch-start:v1')||'null');if(start&&Date.now()-Number(start.at)<864e5&&typeof start.url==='string'){const host=new URL(start.url).hostname.replace(/^www\./,'');launchHost=host.length>48?host.slice(0,47)+'…':host;}}catch{}}
+ // A launch link says what the product is called.
+ if(submitReturn)launchHost=waitingLink(new URL(path,location.origin).searchParams.get('url')).name||'';
  const say=(message,tone='')=>{status.textContent=message;status.dataset.tone=tone;};
  const render=()=>{
   const c=copy[mode];

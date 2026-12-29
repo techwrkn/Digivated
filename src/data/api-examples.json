@@ -49,7 +49,7 @@
      "name": "Ada Moreno",
      "page_url": "https://digivated.com/creator/ada-moreno"
     },
-    "launched_at": "2026-12-25T03:35:16.232Z"
+    "launched_at": "2026-12-25T04:08:50.773Z"
    },
    {
     "slug": "indiepvp",
@@ -69,7 +69,7 @@
      "name": "Sam Okafor",
      "page_url": "https://digivated.com/creator/sam-okafor"
     },
-    "launched_at": "2026-12-20T03:35:16.227Z"
+    "launched_at": "2026-12-20T04:08:50.767Z"
    }
   ],
   "total": 4,
@@ -93,7 +93,7 @@
    "name": "Sam Okafor",
    "page_url": "https://digivated.com/creator/sam-okafor"
   },
-  "launched_at": "2026-12-20T03:35:16.227Z",
+  "launched_at": "2026-12-20T04:08:50.767Z",
   "description": "A launch and discovery platform for indie startups. Two products meet head to head, and the votes shape a shared leaderboard.",
   "points_by_source": {
    "launch_and_bought": 20,
@@ -137,7 +137,7 @@
      "name": "Sam Okafor",
      "page_url": "https://digivated.com/creator/sam-okafor"
     },
-    "launched_at": "2026-12-17T03:35:16.236Z"
+    "launched_at": "2026-12-17T04:08:50.778Z"
    },
    {
     "position": 2,
@@ -158,7 +158,7 @@
      "name": "Sam Okafor",
      "page_url": "https://digivated.com/creator/sam-okafor"
     },
-    "launched_at": "2026-12-20T03:35:16.227Z"
+    "launched_at": "2026-12-20T04:08:50.767Z"
    }
   ],
   "total": 3,
@@ -184,7 +184,7 @@
     "name": "Sam Okafor",
     "page_url": "https://digivated.com/creator/sam-okafor"
    },
-   "launched_at": "2026-12-20T03:35:16.227Z"
+   "launched_at": "2026-12-20T04:08:50.767Z"
   },
   "target_rank": 1,
   "already_there": false,
@@ -239,6 +239,10 @@
    "description": "Optional, up to 4,000 characters"
   },
   "submit_url": "https://digivated.com/submit",
+  "launch_link": {
+   "template": "https://digivated.com/submit{?url,name,tagline,category,description,launch}",
+   "note": "For a maker who is not signed in here. Put the listing in this address, with each value URL-encoded, and give them the link. It opens the launch form filled in, and they check it and submit it. launch is free or instant."
+  },
   "pricing_url": "https://digivated.com/pricing"
  },
  "get_live_activity": {
@@ -253,7 +257,7 @@
     "logo_url": "https://example.com/logo.png",
     "points": 3,
     "from": "visitors",
-    "at": "2026-12-29T03:35:16.284Z"
+    "at": "2026-12-29T04:08:50.840Z"
    },
    {
     "slug": "tidepool",
@@ -262,7 +266,7 @@
     "logo_url": "https://example.com/logo.png",
     "points": 3,
     "from": "visitors",
-    "at": "2026-12-29T03:35:16.283Z"
+    "at": "2026-12-29T04:08:50.839Z"
    }
   ],
   "climbing_today": [
@@ -287,14 +291,14 @@
     "name": "Paperlane",
     "page_url": "https://digivated.com/p/paperlane",
     "logo_url": "https://example.com/logo.png",
-    "at": "2026-12-25T03:35:16.232Z"
+    "at": "2026-12-25T04:08:50.773Z"
    },
    {
     "slug": "indiepvp",
     "name": "IndiePvP",
     "page_url": "https://digivated.com/p/indiepvp",
     "logo_url": "https://example.com/logo.png",
-    "at": "2026-12-20T03:35:16.227Z"
+    "at": "2026-12-20T04:08:50.767Z"
    }
   ],
   "most_upvoted": [],
@@ -347,15 +351,15 @@
  "list_threads": {
   "threads": [
    {
-    "slug": "what-should-i-fix-first-on-my-landing-page-bd7ecaa5",
+    "slug": "what-should-i-fix-first-on-my-landing-page-ff672337",
     "title": "What should I fix first on my landing page?",
     "excerpt": "I launched yesterday and most visitors leave after a few seconds.",
     "forum": "feedback",
     "author": "Ada Moreno",
-    "page_url": "https://digivated.com/threads/what-should-i-fix-first-on-my-landing-page-bd7ecaa5",
+    "page_url": "https://digivated.com/threads/what-should-i-fix-first-on-my-landing-page-ff672337",
     "upvotes": 0,
     "replies": 0,
-    "created_at": "2026-12-29T03:35:16.363Z"
+    "created_at": "2026-12-29T04:08:50.920Z"
    }
   ],
   "total": 1,
@@ -370,7 +374,7 @@
     "category": "indie-building",
     "source": "Harbor Cloud",
     "source_url": "https://example.com/news",
-    "published_at": "2026-12-29T01:35:16.340Z",
+    "published_at": "2026-12-29T02:08:50.896Z",
     "page_url": "https://digivated.com/news/harbor-cloud-lowers-its-database-prices-aaaaaaaaaaaaaaaaaaaaaaaa"
    }
   ],
@@ -498,7 +502,7 @@
     "text": "Sam Okafor replied to your thread What did you ship this week?: Congratulations on the launch.",
     "type": "reply",
     "url": "https://digivated.com/threads/what-did-you-ship-this-week",
-    "at": "2026-12-29T01:35:16.501Z",
+    "at": "2026-12-29T02:08:51.058Z",
     "unread": true
    },
    {
@@ -506,7 +510,7 @@
     "text": "2 upvotes today on your project Example App",
     "type": "upvote",
     "url": "https://digivated.com/p/example-app",
-    "at": "2026-12-28T22:35:16.501Z",
+    "at": "2026-12-28T23:08:51.058Z",
     "unread": true
    }
   ]
@@ -583,7 +587,7 @@
   "points": 20,
   "you_get": "Permanent points for the product, added as soon as the payment is confirmed.",
   "url": "https://digivated.com/developers/api#sandbox",
-  "expires_at": "2026-12-29T04:10:16.519Z"
+  "expires_at": "2026-12-29T04:43:51.076Z"
  },
  "update_my_profile": {
   "name": "Ada Moreno",
@@ -603,17 +607,17 @@
   "profile_url": "https://digivated.com/@example"
  },
  "start_thread": {
-  "id": "thread:what-should-i-fix-first-on-my-landing-page-9f65e4b1",
+  "id": "thread:what-should-i-fix-first-on-my-landing-page-416861a1",
   "title": "What should I fix first on my landing page?",
   "forum": "feedback",
   "author": "Ada Moreno",
-  "page_url": "https://digivated.com/threads/what-should-i-fix-first-on-my-landing-page-9f65e4b1"
+  "page_url": "https://digivated.com/threads/what-should-i-fix-first-on-my-landing-page-416861a1"
  },
  "reply_to_thread": {
-  "id": "3fe0f46e-c71a-4d2e-a7a4-e8e64aec39eb",
+  "id": "9a9455f6-8bff-47b6-adcf-8b202de188f4",
   "thread": "What did you ship this week",
   "author": "Ada Moreno",
   "text": "I shipped dark mode.",
-  "page_url": "https://digivated.com/threads/what-did-you-ship-this-week#comment-3fe0f46e-c71a-4d2e-a7a4-e8e64aec39eb"
+  "page_url": "https://digivated.com/threads/what-did-you-ship-this-week#comment-9a9455f6-8bff-47b6-adcf-8b202de188f4"
  }
 }

@@ -110,6 +110,9 @@
 .op-fields dt{display:grid;gap:1px;align-content:start;font-size:15px;line-height:1.5}.op-fields dt code{font-weight:560}.op-fields dt span{font-size:13px;color:var(--wall-muted)}
 .op-fields dd{margin:0}.api-ref .op-fields dd p{margin:0;font-size:15px;line-height:1.5}.api-ref .op-fields dd p+p{color:var(--wall-muted)}
 .op .code-box{margin-top:18px}.op .guide-table-wrap{margin-top:18px}.op .guide-table td{font-size:15px}
+/* A field’s name stays in one piece. On a phone, a single answer under it needs no label and gets the whole line. */
+.api-ref .guide-table th code{overflow-wrap:break-word}
+@media(max-width:720px){.api-ref .guide-table tbody [data-column]:nth-child(2):last-child{display:block}.api-ref .guide-table tbody [data-column]:nth-child(2):last-child::before{content:none}}
 .api-ref .read-text .op-answer>summary{margin:14px 0 0;font-size:14.5px;font-weight:600;letter-spacing:-.012em;list-style:none;text-decoration:underline 1.5px var(--wall-line-2);text-underline-offset:.42em}
 .api-ref .op-answer>summary::-webkit-details-marker{display:none}.op-answer>summary:hover{text-decoration-color:var(--wall-accent)}
 .wall-editorial .op-answer pre{max-height:440px;margin:12px 0 0;padding:14px 16px;overflow:auto;border:0;border-radius:var(--r-control);background:var(--wall-soft);color:var(--wall-ink-2);font-family:var(--wall-mono);font-size:13px;line-height:1.6;white-space:pre;scrollbar-width:thin}

@@ -8,7 +8,7 @@ import { agentIntro, agentKey, connectIntro, connectQuestions, control, homeIntr
 import { codeFor } from '../../src/lib/api-code.mjs';
 import { operationGroups } from '../../src/lib/api-operations.mjs';
 import { link, SITE } from './data.mjs';
-import { TEST_KEY } from './limits.mjs';
+import { SANDBOX, TEST_KEY } from './limits.mjs';
 import { ALL_SCOPES, askToSignIn, metadataUrl, RESOURCES, serverMetadata } from './oauth.mjs';
 import { GROUPS, toolByName, TOOLS } from './tools.mjs';
 
@@ -66,7 +66,8 @@ export const authGuide = () => page(
     ['An AI app that speaks MCP', `Connect to \`${RESOURCES.mcp}\`. The app does every step below by itself.`],
     ['A script or an agent for one maker', `A personal key. The maker makes it in [the dashboard](${KEYS_URL}) in a few seconds, picks its permissions and gives it to you as \`DIGIVATED_KEY\`. Go to “Use the access_token”.`],
     ['An app that many makers use', 'OAuth: register, send the maker to the sign-in, and exchange the code.'],
-    ['Still building', `The test key \`${TEST_KEY}\`. It works right now, for a made-up maker, and nothing it does is saved. [How test mode answers](${SITE}/developers/api#sandbox).`],
+    ['An assistant that can’t sign anyone in', `A [launch link](${SITE}/developers/api#launch-link). It opens the launch form with your draft filled in, and the maker signs in on the site and submits it.`],
+    ['Still building', `The sandbox. \`${SANDBOX.api}\` and \`${SANDBOX.mcp}\` need no key, and \`${TEST_KEY}\` is a key that does the same at the normal addresses. It speaks for a made-up maker, and nothing is saved. [How test mode answers](${SITE}/developers/api#sandbox).`],
   ]),
   'Ask only for the permissions you need:', table(['Permission', 'What it allows'], Object.entries(SCOPES).map(([id, scope]) => ['`' + id + '`', scope.detail])),
 
