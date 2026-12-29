@@ -13,6 +13,8 @@ let db, sql, client, stripe, listing;
 
 const post = (path, options) => {
   const url = new URL(path), at = url.pathname.replace('/v1', '');
+  // Whether the key may cancel a plan is asked about one that doesn't exist.
+  if (at === '/subscriptions/sub_DigivatedKeyCheck') return null;
   assert.equal(options.method, 'GET', 'the check only ever reads from Stripe');
   if (at === '/charges') return { data: stripe.charges, has_more: false };
   if (at === '/checkout/sessions') return { data: stripe.sessions.filter(item => item.payment_intent === url.searchParams.get('payment_intent')) };
@@ -28,12 +30,13 @@ before(async () => {
   [{ id: listing }] = await sql("INSERT INTO listings(user_id,slug,name,tagline,url,status,launched_at) VALUES ($1,'orbit','Orbit','Made for makers','https://example.com','active',now()) RETURNING id", [maker(1)]);
   globalThis.fetch = async (path, options) => {
     if (!String(path).startsWith('https://api.stripe.com/v1/')) throw new Error('No network in tests.');
-    return new Response(JSON.stringify(post(path, options)), { status: stripe.down ? 500 : 200 });
+    const found = post(path, options);
+    return new Response(JSON.stringify(found), { status: stripe.down ? 500 : found ? 200 : stripe.write ? 404 : 403 });
   };
 });
 after(async () => { globalThis.fetch = realFetch; await db.close(); });
 beforeEach(async () => {
-  stripe = { charges: [], sessions: [], subscriptions: {} };
+  stripe = { charges: [], sessions: [], subscriptions: {}, write: true };
   await sql('DELETE FROM sponsor_slots'); await sql('DELETE FROM digivated_v2_disputes');
   await sql('UPDATE point_ledger SET payment_ref=NULL'); await sql('DELETE FROM digivated_v2_payments'); await sql('DELETE FROM digivated_v2_checkout');
 });
@@ -104,11 +107,21 @@ test('a payment that cannot be recorded is reported, and a failed check keeps th
   assert.deepEqual([partly.missing, partly.stripe - partly.recorded], [1, 900]);
   stripe.charges.pop();
   await runStripeSync(redis, { db: client, config, now: NOW });
-  assert.deepEqual(await lastSync(redis), { at: new Date(NOW).toISOString(), stripe: 300, recorded: 300, missing: 0, failed: false });
+  assert.deepEqual(await lastSync(redis), { at: new Date(NOW).toISOString(), stripe: 300, recorded: 300, missing: 0, failed: false, cancels: true });
   stripe.down = true;
   await assert.rejects(runStripeSync(redis, { db: client, config, now: NOW }));
   const last = await lastSync(redis);
   assert.deepEqual([last.failed, last.recorded], [true, 300]);
+});
+
+test('the owner hears when Stripe’s key can’t cancel a maker’s plan', async () => {
+  const store = new Map(), redis = async ([command, key, value]) => command === 'SET' ? void store.set(key, value) : store.get(key) ?? null;
+  const cancels = async () => { await runStripeSync(redis, { db: client, config, now: NOW }); return (await lastSync(redis)).cancels; };
+  assert.equal((await lastSync(redis)).cancels, null);
+  stripe.write = false;
+  assert.equal(await cancels(), false);
+  stripe.write = true;
+  assert.equal(await cancels(), true);
 });
 
 test('sales another site makes through the same Stripe account are left alone', async () => {

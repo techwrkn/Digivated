@@ -43,6 +43,7 @@ export async function ownerDatabase() {
       neq(name, value) { values.push(value); where.push(`${name}<>$${values.length}`); return query; },
       in(name, list) { where.push(list.length ? `${name} IN (${list.map(value => '$' + values.push(value))})` : 'false'); return query; },
       is(name) { where.push(`${name} IS NULL`); return query; },
+      not(name) { where.push(`${name} IS NOT NULL`); return query; },
       gte(name, value) { values.push(value); where.push(`${name}>=$${values.length}`); return query; },
       order(name, { ascending = true } = {}) { tail = ` ORDER BY ${name} ${ascending ? 'ASC' : 'DESC'}`; return query; },
       limit(count) { tail += ` LIMIT ${count}`; return query; },

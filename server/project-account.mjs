@@ -164,8 +164,9 @@ export function makeProjectAccountHandler(deps={}) {
         const redis=deps.redis||redisClient(env);
         const admin=deps.adminClient||createClient(cfg.url,env.COMMUNITY_SUPABASE_SECRET_KEY,{auth:{autoRefreshToken:false,persistSession:false,detectSessionInUrl:false}});
         const { deleteAccount }=deps.deleteAccount?{deleteAccount:deps.deleteAccount}:await import('./account-deletion.mjs');
+        const { endPlans }=deps.endPlans?{endPlans:deps.endPlans}:await import('./v2-plans.mjs');
         try {
-          const result=await deleteAccount({redis,account,storage:admin.storage,secret:env.SUBMISSIONS_REDIS_REST_TOKEN,deleteUser:id=>admin.auth.admin.deleteUser(id)});
+          const result=await deleteAccount({redis,account,storage:admin.storage,secret:env.SUBMISSIONS_REDIS_REST_TOKEN,deleteUser:id=>admin.auth.admin.deleteUser(id),endPlans:user=>endPlans(user,{env})});
           return send(200,{deleted:true,...result});
         } catch(error) {
           return send(503,{error:error?.message?.startsWith('One of your launches')||error?.message?.startsWith('Your account could not')?error.message:'Your account could not be deleted. Please try again.'});

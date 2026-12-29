@@ -75,6 +75,7 @@ jobs:
           tests/browser/seo-audit.spec.ts
           tests/browser/floor-footer.spec.ts
           tests/browser/sentry.spec.ts
+          tests/browser/subscriptions.spec.ts
           tests/browser/wall.spec.ts
 
       # Keep the full suite available while older layout assertions are reviewed.

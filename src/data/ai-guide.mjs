@@ -43,8 +43,8 @@ export const PRICES = [
   { name: 'Additional project', usd: 5, per: 'once', get: 'Each project after the first three, with Instant Launch included.' },
   { name: 'Points for a product', usd: WALL.pointCents / 100, per: 'each', get: 'Permanent points, from 10 at a time.' },
   ...WALL.packs.map(([cents, points]) => ({ name: `Wallet pack, ${points} points`, usd: cents / 100, per: 'once', get: 'Points to use later, whenever you choose.' })),
-  { name: 'Always on Today', usd: WALL.alwaysOnCents / 100, per: 'a month', get: 'One point a day and a dofollow link while it runs.' },
-  { name: 'Sponsor spot', usd: WALL.sponsorCents / 100, per: 'a week', get: `A place beside the leaderboard. A dofollow link is ${usd(WALL.sponsorDofollowCents)} a week more.` },
+  { name: 'Always on Today', usd: WALL.alwaysOnCents / 100, per: 'a month', get: 'One point a day and a dofollow link while it runs. Cancel any time in the dashboard.' },
+  { name: 'Sponsor spot', usd: WALL.sponsorCents / 100, per: 'a week', get: `A place beside the leaderboard. A dofollow link is ${usd(WALL.sponsorDofollowCents)} a week more. Cancel any time in the dashboard.` },
   { name: 'Streak freeze', usd: WALL.freezeCents / 100, per: 'once', get: 'Keeps a Discovery Streak safe for 7 missed days.' },
 ];
 export const pricingText = () => `# Digivated pricing

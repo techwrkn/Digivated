@@ -255,7 +255,9 @@ async function clearPersonalData(redis, account, secret) {
   await redis(['DEL', accountIndex(account.email, secret), `${accountIndex(account.email, secret)}:legacy-scanned`]);
 }
 
-export async function deleteAccount({ redis, account, secret, deleteUser, storage }) {
+export async function deleteAccount({ redis, account, secret, deleteUser, storage, endPlans }) {
+  // First of all: while a plan runs, its owner must be able to sign in and stop it.
+  if (endPlans) await endPlans(account);
   if (storage) await eraseMedia(storage, account.id);
   await clearReferences(redis, account.id);
   const removedLaunches = await eraseLaunches(redis, account, secret);

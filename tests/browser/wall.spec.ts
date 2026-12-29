@@ -396,6 +396,17 @@ test('the maker of a product can confirm its reviews, and readers see that it wa
   await expect(await openReview(page, { verified: 3, verified_by_maker: true })).toContainText('Confirmed by the maker and 2 others');
 });
 
+for (const [place, goal, needs] of [[1, '#1Leading the board', ''], [2, '#2#1', '13 points to move up']] as const) test(`the maker in place ${place} sees where they stand`, async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await mockWall(page);
+  await seedMember(page);
+  await page.route('**/api/wall?view=account*', route => route.fulfill({ json: { wallet: 0, listings: [{ ...listings[place - 1], owned: true }] } }));
+  await page.goto(base + '/');
+  const card = page.locator('[data-next-rank]');
+  await expect(card.locator('.way-goal')).toHaveText(goal);
+  await expect(card).toHaveText(new RegExp(goal + needs + '$'));
+});
+
 test('the header wordmark keeps its capital D', async ({ page }) => {
   await mockWall(page);
   await page.goto(base + '/');

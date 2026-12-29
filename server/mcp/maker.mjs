@@ -323,8 +323,8 @@ const GETS = {
   instant_launch: 'The product goes live as soon as the payment is confirmed, with 10 permanent points and a dofollow link, and stays live.',
   boost: 'Permanent points for the product, added as soon as the payment is confirmed.',
   wallet_topup: 'Points in the maker’s wallet, to use whenever they choose.',
-  always_on_today: 'One point a day and a dofollow link for as long as it runs. It renews every month. To stop it, write to Digivated: https://digivated.com/contact',
-  sponsor_slot: 'A sponsor spot beside the leaderboard. It renews every week. To stop it, write to Digivated: https://digivated.com/contact',
+  always_on_today: 'One point a day and a dofollow link for as long as it runs. It renews every month until it’s canceled, which the maker can do at any time in their dashboard: https://digivated.com/dashboard?tab=settings',
+  sponsor_slot: 'A sponsor spot beside the leaderboard. It renews every week until it’s canceled, which the maker can do at any time in their dashboard: https://digivated.com/dashboard?tab=settings',
   streak_freeze: 'Keeps the Discovery Streak safe for 7 missed days.',
 };
 /** The same request always gives the same id, so a retry finds the payment page that is already open. */

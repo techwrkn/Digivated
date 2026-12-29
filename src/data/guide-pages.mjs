@@ -104,6 +104,7 @@ export const integrityFaq=[
 export const sponsorFaq=[
  {id:'sponsor-fit',question:'Who should sponsor Digivated?',answer:'Sponsor Digivated if indie makers, AI tool builders or side project founders are your buyers and a labeled weekly placement fits your launch. It is a small maker audience, not mass reach.'},
  {id:'sponsor-vs-always',question:'Always on Today or sponsor slot, which fits?',answer:'Always on Today is $3 a month for your own listing, with a daily permanent point and dofollow link. A sponsor slot is $3 a week for labeled placement, plus $2 a week for a dofollow link. Choose Always on Today to keep a listing present, sponsor to promote a campaign.'},
+ {id:'sponsor-cancel',question:'Can I cancel a Digivated sponsor slot?',answer:'Yes, at any time. A sponsor slot renews every week and Always on Today every month until you cancel in your dashboard settings. It stays on until the last day you’ve paid for, and you won’t be charged again.'},
  {id:'sponsor-guarantee',question:'Does sponsoring Digivated guarantee clicks or sales?',answer:'No. Digivated does not guarantee traffic, clicks, rankings or sales. Sponsorship buys labeled placement for the booked week.'}];
 export const readinessFaq=[
  {id:'ready-when',question:'When is my product ready to launch?',answer:'It is ready when a stranger can open the live link, understand who it helps, finish the core action, see pricing or limits, and contact you if stuck. Perfect polish can wait. A broken first minute cannot.'},
