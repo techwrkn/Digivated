@@ -1,6 +1,7 @@
 // What every program that uses the public API needs to know once. The reference page, the AI docs and /auth.md share it.
-import { API_VERSION, LIMITS, TEST_KEY } from '../../server/mcp/limits.mjs';
+import { API_VERSION, LIMITS, SANDBOX, TEST_KEY } from '../../server/mcp/limits.mjs';
 import { codeFor } from '../lib/api-code.mjs';
+import { launchLink, LINK_FIELDS } from '../lib/launch-link.mjs';
 import { SCOPES } from './ai-apps.mjs';
 import { KEYS_URL } from './ai-connect.mjs';
 
@@ -27,7 +28,7 @@ export const errorCodes = [
 ];
 export const errorExample = { error: { code: 'not_found', message: 'No live product matches “indipvp”.', hint: 'Closest live products: IndiePvP (indiepvp).', documentation_url: SITE + '/developers/api#errors' } };
 
-const firstTest = { method: 'GET', path: '/me/products', key: TEST_KEY };
+const firstTest = { method: 'GET', path: '/me/products', sandbox: true };
 
 /** Each part has a title, Markdown paragraphs and sometimes a table or something to copy, or to run when it has a request. */
 export const basics = [
@@ -45,7 +46,9 @@ export const basics = [
   {
     id: 'sandbox', title: 'Test mode',
     text: [
-      `Build without an account. Send \`${TEST_KEY}\` as your key, and everything that needs a sign-in answers from a sandbox, here and in [the MCP server](${SITE}/developers/mcp). You act as Ada Moreno, a made-up maker with one live product, \`example-app\`.`,
+      'Build without an account. In the sandbox you act as Ada Moreno, a made-up maker with one live product, `example-app`, and everything that needs a sign-in answers without one.',
+      `**By address.** Send your requests to \`${SANDBOX.api}\`, or connect [your AI app](${SITE}/developers/mcp) to \`${SANDBOX.mcp}\`. You need no key.`,
+      `**By key.** Keep the normal address and send \`${TEST_KEY}\` as your key.`,
       'The checks, the errors and the shape of every answer are the real ones, and nothing is saved, posted, charged or fetched. These answers carry the header `Test-Mode: true`. What is public, such as the leaderboard, stays live.',
       '**With your own key** you can look before you act as well. `launch_product` with `preview: true` checks the whole listing without submitting it, and `create_checkout` only makes a payment link. Nothing is paid until a person opens it.',
     ],
@@ -55,8 +58,17 @@ export const basics = [
       ['A website that can’t be opened', '`read_website` or `launch_product` with an address that ends in `.invalid`. The answer is `422`.'],
       ['A product that isn’t yours', 'Any `product` other than `example-app`. The answer is `404`.'],
       ['A badge that isn’t there yet', '`verify_badge` with the `page_url` `https://example.com/no-badge`. The answer has `found: false`.'],
-      ['A key that stopped working', 'Any other key you make up. The answer is `401`.'],
+      ['A key that stopped working', 'Any other key you make up, to the normal address. The answer is `401`.'],
     ] },
+  },
+  {
+    id: 'launch-link', title: 'Launch links',
+    text: [
+      'A launch link opens the launch form with a listing already filled in. It is only an address, so it needs no key and no request. An AI app or a script that can’t sign a maker in can still hand them a finished listing.',
+      'Put each value in the address, URL-encoded. Every field is optional. The maker opens the link, signs in, checks the listing and submits it, and nothing is sent before that.',
+    ],
+    code: { title: 'A launch link', text: launchLink({ url: 'https://example.com', name: 'Lanternfish', tagline: 'Read later, calmly', category: 'productivity' }) },
+    table: { head: ['Field', 'What it holds'], rows: Object.entries(LINK_FIELDS).map(([name, about]) => ['`' + name + '`', about]) },
   },
   {
     id: 'errors', title: 'Errors',

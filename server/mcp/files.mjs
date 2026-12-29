@@ -7,9 +7,10 @@ import { MCP_URL } from '../../src/data/ai-connect.mjs';
 import { pricingText } from '../../src/data/ai-guide.mjs';
 import { API_URL } from '../../src/data/api-basics.mjs';
 import { resourceGroups, resourceLinkCount } from '../../src/data/link-resources.mjs';
+import { LAUNCH_LINK } from '../../src/lib/launch-link.mjs';
 import { link, SITE } from './data.mjs';
 import { authGuide, connectGuide, homeGuide, referenceGuide } from './guides.mjs';
-import { API_VERSION, TEST_KEY } from './limits.mjs';
+import { API_VERSION, SANDBOX, TEST_KEY } from './limits.mjs';
 import { openapi } from './openapi.mjs';
 import { DOCS_SERVER, PROTOCOLS, SERVER } from './server.mjs';
 import { GROUPS, toolByName, TOOLS } from './tools.mjs';
@@ -75,10 +76,10 @@ const schemaMap = () => lines('<?xml version="1.0" encoding="UTF-8"?>', '<urlset
   feed('/products/feed.jsonl', 'schema.org'), feed('/news/feed.xml', 'rss'), '</urlset>');
 
 const developerIndex = () => lines(
-  '# Digivated for developers', '', '> Digivated’s MCP server and API, for AI apps, agents and your own code. Reading everything public needs no key. Acting for a maker needs their sign-in or a personal key.', '', `To build without an account, send \`${TEST_KEY}\` as the key. It speaks for a made-up maker, and nothing it does is saved: [test mode](${link('/developers/api#sandbox')}).`, '',
+  '# Digivated for developers', '', '> Digivated’s MCP server and API, for AI apps, agents and your own code. Reading everything public needs no key. Acting for a maker needs their sign-in or a personal key.', '', `To build without an account, use the sandbox: the same API at ${SANDBOX.api} and the same MCP server at ${SANDBOX.mcp}, with no key. Sending \`${TEST_KEY}\` as the key to the normal addresses does the same. You act as a made-up maker, and nothing is saved: [test mode](${link('/developers/api#sandbox')}).`, '',
   '## Guides', '', `- [Where to start](${link('/developers.md')}): The first request, and agents with the AI SDK, OpenAI or Claude.`, `- [Connect an AI app](${link('/developers/mcp.md')}): Claude, ChatGPT, Cursor, VS Code and every other app, step by step.`,
   `- [API reference](${link('/developers/api.md')}): Every address with its fields, an example and a real answer.`, `- [Signing in](${link('/auth.md')}): OAuth and personal keys for apps and agents.`, `- [Prices](${link('/pricing.md')}): What launching costs. The MCP server and the API are free.`, '',
-  '## Addresses', '', `- [MCP server](${MCP_URL}): ${TOOLS.length} tools. Add this address to an AI app.`, `- [Documentation MCP server](${MCP_URL}/docs): Search and read these pages, with no sign-in.`, `- [API](${API_URL}): Lists every address it has.`, '',
+  '## Addresses', '', `- [MCP server](${MCP_URL}): ${TOOLS.length} tools. Add this address to an AI app.`, `- [Documentation MCP server](${MCP_URL}/docs): Search and read these pages, with no sign-in.`, `- [API](${API_URL}): Lists every address it has.`, `- [API sandbox](${SANDBOX.api}): The same addresses in test mode, without a key.`, `- [MCP sandbox](${SANDBOX.mcp}): The same tools in test mode, without a sign-in.`, `- [Launch links](${link('/developers/api#launch-link')}): ${LAUNCH_LINK} opens the launch form filled in, without a key or a connection.`, '',
   '## Files', '', agentFiles.map(([path, about]) => `- [${path}](${link(path)}): ${about}`), '',
   GROUPS.map(group => [`## ${group.title}`, '', group.tools.map(name => `- [${name}](${link('/developers/api#' + name)}): ${toolByName.get(name).description}`), '']),
 ).trimEnd() + '\n';

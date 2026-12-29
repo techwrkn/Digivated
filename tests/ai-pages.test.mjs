@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
-import { TEST_KEY } from '../server/mcp/limits.mjs';
+import { SANDBOX, TEST_KEY } from '../server/mcp/limits.mjs';
 import { toolByName } from '../server/mcp/tools.mjs';
 import { agentCode } from '../src/data/agent-code.mjs';
 import { basics, errorCodes } from '../src/data/api-basics.mjs';
@@ -72,10 +72,13 @@ test('every example is code that runs in its language', () => {
     assert.equal(code.includes('DIGIVATED_KEY'), Boolean(item.scope), `${item.name} in ${language}`);
     assert.equal(/idempotency-key/i.test(code), item.method !== 'GET', `${item.name} in ${language}`);
   }
-  // The first test has its key written out, so it runs as it is.
+  // The first test runs as it is, because the sandbox needs no key. A key that everyone may use is written out.
   const { request, text } = basics.find(part => part.id === 'sandbox').code;
   assert.equal(text, codeFor('curl', request));
-  for (const language of Object.keys(LANGUAGES)) assert.match(codeFor(language, request), new RegExp(`Bearer ${TEST_KEY}(?!\\w)`));
+  for (const language of Object.keys(LANGUAGES)) {
+    assert.ok(codeFor(language, request).includes(SANDBOX.api + request.path) && !/Bearer/.test(codeFor(language, request)), language);
+    assert.match(codeFor(language, { ...request, sandbox: false, key: TEST_KEY }), new RegExp(`Bearer ${TEST_KEY}(?!\\w)`));
+  }
   assert.equal(tint('{ "name": "<b>" }'), '{ "name": <i>"&lt;b&gt;"</i> }');
 });
 

@@ -9,7 +9,7 @@ import { faq } from '../src/data/public-answers.mjs';
 // What people type, and the answer they should get first.
 const ASKED = {
   price: 'price', pricing: 'price', 'how much does it cost': 'price', 'is it free': 'free-place', 'free launch': 'free-place', refund: 'refunds', 'can I get my money back': 'refunds', 'cancel subscription': 'refunds',
-  backlinks: 'backlink', 'dofollow backlink': 'backlink', 'how do I verify my badge': 'badge', 'how does ranking work': 'how-ranked', 'earn points for free': 'earn-points', 'when will my product go live': 'when',
+  backlinks: 'backlink', 'dofollow backlink': 'backlink', 'how do I verify my badge': 'badge', 'how does ranking work': 'how-ranked', 'earn points for free': 'earn-points', 'when will my product go live': 'when', 'how do I launch': 'launch-steps', 'how to launch a product': 'launch-steps',
   'edit my listing': 'edit-listing', 'delete my account': 'delete-account', password: 'sign-in', 'log in problems': 'sign-in', support: 'contact', 'how long does my listing stay': 'how-long', advertise: 'guide-sponsor-fit',
   'is digivated legit': 'guide-legit-real', 'is it safe': 'guide-legit-real', 'who runs digivated': 'guide-legit-contact-faq', 'product hunt alternative': 'indie-platform', privacy: 'privacy', 'do you sell my data': 'privacy',
   'api key': 'api-need-a-key', 'rate limits': 'api-limits', 'what is mcp': 'ai-what-is-mcp', 'what is digivated': 'what-is', 'how does it work': 'what-is', 'verified reviews': 'guide-feedback-reviews', 'can I vote for my own product': 'guide-integrity-own-vote',
@@ -57,6 +57,8 @@ test('the documentation finds pages by what they are about', () => {
   assert.equal(first('pagination'), 'api-paging');
   assert.equal(first('retry'), 'api-retries');
   for (const words of ['sandbox', 'test mode', 'test key', 'staging']) assert.equal(first(words), 'api-sandbox', words);
+  assert.equal(first('launch links'), 'api-launch-link');
+  assert.equal(first('how to launch'), 'launch-steps');
   assert.equal(first('get badge code'), 'get_badge');
   assert.equal(first('create checkout'), 'create_checkout');
   assert.equal(first('how does it work'), 'guide');

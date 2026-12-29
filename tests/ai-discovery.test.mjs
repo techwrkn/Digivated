@@ -17,7 +17,7 @@ test('robots.txt allows AI crawlers and blocks private routes', () => {
   assert.equal(text, renderRobotsTxt());
   for (const agent of crawlerAgents) assert.match(text, new RegExp(`User-agent: ${agent.replace(/[.*]/g, '\\$&')}\\nAllow: /`));
   for (const path of robotDisallows) assert.ok(text.includes(`Disallow: ${path}`));
-  assert.deepEqual(robotAllows, ['/', '/api/v1/']);
+  assert.deepEqual(robotAllows, ['/', '/api/v1/', '/api/sandbox/']);
   assert.match(text, /Schemamap: https:\/\/digivated\.com\/schemamap\.xml\nAgentmap: https:\/\/digivated\.com\/\.well-known\/ai-catalog\.json/);
   assert.match(text, /Sitemap: https:\/\/digivated\.com\/sitemap\.xml/);
   assert.equal(text.includes('Disallow: /\n'), false);
@@ -41,7 +41,7 @@ test('llms files state live plan prices and public pages only', () => {
   assert.equal(full.includes(launchSteps[0].body), true);
   for (const text of [brief, full, ...faq.map(item => item.question + item.answer), ...launchSteps.map(step => step.body)]) {
     assert.equal(text.includes(emDash), false);
-    assert.equal(/\/admin|\/api\/(?!v1\b)|\/dashboard/.test(text), false);
+    assert.equal(/\/admin|\/api\/(?!(?:sandbox\/)?v1\b)|\/dashboard/.test(text), false);
   }
 });
 

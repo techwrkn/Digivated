@@ -1,10 +1,10 @@
-// The developer pages: one choice of language for every example, and requests that run right on the page. What needs a key
-// runs with the test key, so it never touches an account.
+// The developer pages: one choice of language for every example, and requests that run right on the page. What needs an
+// account runs in test mode, so it never touches a real one.
 import './copy.js';
 import './glide.js';
 import './reading.js';
 import { TEST_KEY } from '../../server/mcp/limits.mjs';
-import { codeFor, LANGUAGES, tint } from '../lib/api-code.mjs';
+import { codeFor, LANGUAGES, requestUrl, tint } from '../lib/api-code.mjs';
 
 const KEPT = 'digivated:code-language';
 const switcher = document.querySelector('[data-language]');
@@ -23,7 +23,7 @@ if (switcher) {
 }
 
 for (const button of document.querySelectorAll('[data-run]')) {
-  const place = button.closest('[data-try]'), { method, path, query, body, key } = JSON.parse(place.querySelector('[data-request]').dataset.request), answer = place.querySelector('.op-answer');
+  const place = button.closest('[data-try]'), request = JSON.parse(place.querySelector('[data-request]').dataset.request), { method, body, key, sandbox } = request, { pathname, search } = new URL(requestUrl(request)), answer = place.querySelector('.op-answer');
   button.hidden = false;
   button.addEventListener('click', async () => {
     button.disabled = true;
@@ -31,12 +31,12 @@ for (const button of document.querySelectorAll('[data-run]')) {
     const started = performance.now();
     let note, text, data;
     try {
-      const response = await fetch('/api/v1' + path + (query && Object.keys(query).length ? '?' + new URLSearchParams(query) : ''), {
+      const response = await fetch(pathname + search, {
         method, body: body && JSON.stringify(body), headers: { ...(key ? { Authorization: 'Bearer ' + TEST_KEY } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) },
       });
       data = await response.json();
       text = JSON.stringify(data, null, 2);
-      note = `${key ? 'Test' : 'Live'} answer, ${response.status} in ${Math.round(performance.now() - started)} ms`;
+      note = `${key || sandbox ? 'Test' : 'Live'} answer, ${response.status} in ${Math.round(performance.now() - started)} ms`;
     } catch { note = 'No answer. Check your connection and run it again.'; }
     button.disabled = false;
     button.textContent = 'Run it again';

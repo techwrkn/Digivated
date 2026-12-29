@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import sharp from 'sharp';
 import { makeContext } from '../server/mcp/data.mjs';
-import { API_VERSION, LIMITS, TEST_KEY } from '../server/mcp/limits.mjs';
+import { API_VERSION, LIMITS, SANDBOX, TEST_KEY } from '../server/mcp/limits.mjs';
 import { ALL_SCOPES, createKey } from '../server/mcp/oauth.mjs';
 import { exampleFor, openapi } from '../server/mcp/openapi.mjs';
 import { makeRestHandler } from '../server/mcp/rest.mjs';
@@ -16,15 +16,15 @@ const PAGE = '<!doctype html><html><head><title>Lanternfish: read later, calmly<
 
 async function open(t) {
   const asked = [];
-  const app = await aiApps({ redisDb: 10, handlers: { '^/api/v1(?:/|$)': deps => makeRestHandler(deps) }, deps: {
+  const app = await aiApps({ redisDb: 10, handlers: { '^/api/(?:sandbox/)?v1(?:/|$)': deps => makeRestHandler(deps) }, deps: {
     readSite: async url => ({ html: PAGE, url }), readImage: async () => ({ type: 'image/png', data: (await sharp({ create: { width: 600, height: 600, channels: 4, background: '#2258dc' } }).png().toBuffer()).toString('base64') }),
     launch: { store: async () => 'https://cglkjclolglwizwepvmy.supabase.co/storage/v1/object/public/logos/new.webp', notify: async () => {} },
     checkBadge: async () => false, payments: { key: 'sk_test_fixture', live: false },
     stripe: async (_config, path, { form, idempotency } = {}) => { asked.push({ path, form, idempotency }); return { id: 'cs_test_' + asked.length, object: 'checkout.session', url: 'https://checkout.stripe.com/c/pay/cs_test_' + asked.length, expires_at: Math.floor(Date.now() / 1000) + 86000, status: 'open', livemode: false }; },
   } });
   t.after(() => app.close());
-  const ask = async (method, path, { body, key, headers = {} } = {}) => {
-    const response = await fetch(app.url + '/api/v1' + path, { method, redirect: 'manual', headers: { ...(body === undefined ? {} : { 'Content-Type': 'application/json' }), ...(key ? { Authorization: 'Bearer ' + key } : {}), ...headers }, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body) });
+  const ask = async (method, path, { body, key, headers = {}, base = '/api/v1' } = {}) => {
+    const response = await fetch(app.url + base + path, { method, redirect: 'manual', headers: { ...(body === undefined ? {} : { 'Content-Type': 'application/json' }), ...(key ? { Authorization: 'Bearer ' + key } : {}), ...headers }, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body) });
     const text = await response.text();
     return { status: response.status, headers: response.headers, body: text && /json/.test(response.headers.get('content-type')) ? JSON.parse(text) : text };
   };
@@ -226,9 +226,34 @@ test('the test key works for everyone over the API, says so, and saves nothing',
   assert.match(first.headers.get('ratelimit-policy'), new RegExp(`;q=${LIMITS.visitor};`));
 });
 
+test('the sandbox address does the same without a key, whatever key is sent', { skip: !live }, async t => {
+  const { app, asked, ask, keyFor } = await open(t), base = new URL(SANDBOX.api).pathname, state = () => app.sql('SELECT * FROM listings ORDER BY id'), before = await state();
+  for (const key of [undefined, await keyFor(1), 'nonsense']) {
+    for (const tool of TOOLS.filter(row => row.scope)) {
+      const { method, path, query, body } = requestFor(tool.name), answer = await ask(method, path + (query ? '?' + new URLSearchParams(query) : ''), { key, body, base });
+      assert.ok(answer.status >= 200 && answer.status < 300, tool.name + JSON.stringify(answer.body));
+      assert.equal(answer.headers.get('test-mode'), 'true', tool.name);
+    }
+    // Their own product is not there, so a key sent by mistake changes nothing.
+    wrong(await ask('PATCH', '/me/products/orbit', { key, body: { tagline: 'Mine now' }, base }), 404, 'not_found', /example-app/);
+  }
+  assert.deepEqual(await state(), before);
+  assert.deepEqual(asked, []);
+  // What is public is live, pages lead on inside the sandbox, and its index lists its own addresses.
+  const list = await ask('GET', '/products?sort=points&limit=2', { base });
+  assert.deepEqual([list.body.products.map(item => item.slug), list.headers.get('test-mode')], [['tidepool', 'orbit'], null]);
+  assert.match(list.headers.get('link'), /^<https:\/\/digivated\.com\/api\/sandbox\/v1\/products\?/);
+  const [index, live] = [(await ask('GET', '', { base })).body, (await ask('GET', '')).body];
+  assert.equal(live.sandbox_url, SANDBOX.api);
+  assert.ok(index.endpoints.length === TOOLS.length && index.endpoints.every(row => row.url.startsWith(SANDBOX.api + '/')) && live.endpoints.every(row => row.url.startsWith('https://digivated.com/api/v1/')));
+  wrong(await ask('GET', '/nowhere', { base }), 404, 'not_found', /api\/sandbox\/v1\.$/);
+});
+
 test('the description of the API covers every tool and can be followed by a program', () => {
   const spec = openapi(), names = [], known = name => name.split('/').slice(1).reduce((at, part) => at?.[part], spec);
   assert.equal(spec.openapi, '3.1.0');
+  // Programs use the first server, so the real one stays first.
+  assert.deepEqual(spec.servers.map(server => server.url), ['https://digivated.com/api/v1', SANDBOX.api]);
   assert.deepEqual(GROUPS.flatMap(group => group.tools).sort(), TOOLS.map(tool => tool.name).sort());
   for (const [path, methods] of Object.entries(spec.paths)) for (const [method, call] of Object.entries(methods)) {
     names.push(call.operationId);

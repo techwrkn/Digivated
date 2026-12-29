@@ -4,6 +4,7 @@ import { WALL } from '../../src/data/public-answers.mjs';
 import { forumBySlug } from '../../src/data/forums.mjs';
 import { resourceGroups } from '../../src/data/link-resources.mjs';
 import { HANDLE_PATTERN } from '../../src/lib/creator-handle.mjs';
+import { LAUNCH_LINK } from '../../src/lib/launch-link.mjs';
 import { newsStoryPath, validNewsId } from '../../src/lib/news-story.mjs';
 import { creatorPath } from '../../src/lib/public-slug.mjs';
 import { matchTools } from '../../src/lib/tool-match.mjs';
@@ -264,7 +265,9 @@ export async function launchOptions(ctx) {
       name: 'Up to 70 characters', website: 'A public https address', tagline: 'One line, up to 130 characters', category: 'One of the seven product categories',
       logo: 'PNG, JPG or WebP, square looks best', description: 'Optional, up to 4,000 characters',
     },
-    submit_url: link('/submit'), pricing_url: link('/pricing'),
+    submit_url: link('/submit'),
+    launch_link: { template: LAUNCH_LINK, note: 'For a maker who is not signed in here. Put the listing in this address, with each value URL-encoded, and give them the link. It opens the launch form filled in, and they check it and submit it. launch is free or instant.' },
+    pricing_url: link('/pricing'),
   };
 }
 
@@ -397,6 +400,7 @@ const SOURCES = {
   },
 };
 
+const ASKS = /^\s*(?:how|what|when|where|why|which|who|can|could|do|does|is|are|will|should)\b|\?\s*$/i;
 /** One search over everything public on the site. A source that does not answer is left out and named. */
 export async function searchAll(ctx, { query, type, limit = 10 }) {
   const judge = scorer(query), types = type ? [type] : SEARCH_TYPES, missing = [];
@@ -405,8 +409,8 @@ export async function searchAll(ctx, { query, type, limit = 10 }) {
     catch (error) { asApiError(error); missing.push(name); return []; }
   }));
   if (missing.length === types.length) throw new ApiError(503, 'Search is not answering right now.', 'Try again in a minute.');
-  // A question Digivated has answered itself is not about the news, even when a headline shares its words.
-  if (found.some(list => list.some(item => item.fit >= .75))) for (const item of found.flat()) if (item.type === 'news') item.score *= .4;
+  // A question Digivated has answered itself is not about the news, even when a headline shares its words, and its answer goes before a product that only sounds alike.
+  if (found.some(list => list.some(item => item.fit >= .75))) for (const item of found.flat()) item.score *= item.type === 'news' ? .4 : item.fit >= .75 && ASKS.test(query) ? 1.6 : 1;
   // Without a chosen type, no single kind of result fills the whole list, and weak matches stay out of it.
   const share = type ? limit : Math.max(3, Math.ceil(limit * .6));
   const ranked = found.flatMap(list => list.sort((a, b) => b.score - a.score).slice(0, share)).sort((a, b) => b.score - a.score);

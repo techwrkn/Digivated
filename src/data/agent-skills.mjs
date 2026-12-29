@@ -4,7 +4,8 @@ const skill = (name, title, description, body) => ({ name, title, description, t
 export const skills = [
   skill('launch-on-digivated', 'Launch a product on Digivated',
     'Draft and submit an indie product, app or AI tool to the Digivated leaderboard. Use when someone wants to launch, list or get their first visitors, for free or for $1.', `
-You need the Digivated MCP server at https://digivated.com/mcp, signed in as the maker. Without it, write the same draft and send them to https://digivated.com/submit.
+You need the Digivated MCP server at https://digivated.com/mcp, signed in as the maker. Without it, write the same draft and give them a launch link with each value URL-encoded. It opens the launch form filled in, and they check it and submit it:
+\`https://digivated.com/submit?url=…&name=…&tagline=…&category=…&description=…\`
 
 1. Read the product’s page with \`read_website\`. Use only what it says. Do not invent features, numbers or customers.
 2. Call \`get_launch_options\` for the next free date and today’s Instant Launch price.

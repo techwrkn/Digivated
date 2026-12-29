@@ -4,7 +4,7 @@ import { SCOPES } from '../../src/data/ai-apps.mjs';
 import { KEYS_URL } from '../../src/data/ai-connect.mjs';
 import { errorCodes } from '../../src/data/api-basics.mjs';
 import { SITE } from './data.mjs';
-import { API_VERSION, LIMITS, TEST_KEY } from './limits.mjs';
+import { API_VERSION, LIMITS, SANDBOX, TEST_KEY } from './limits.mjs';
 import { GROUPS, SHAPES, toolByName } from './tools.mjs';
 
 const DOCS = SITE + '/developers/api';
@@ -89,7 +89,7 @@ export function openapi() {
 
 **Retries.** Send an \`Idempotency-Key\` with POST and PATCH. The same request with the same key runs once and gets the same answer for ${LIMITS.idempotencyHours} hours.
 
-**Test mode.** Send \`${TEST_KEY}\` as the key to use a sandbox for everything that needs a sign-in. It speaks for a made-up maker with one live product, \`example-app\`. Every check and error is the real one, nothing is saved, posted, charged or fetched, and the answers carry \`Test-Mode: true\`. More at ${DOCS}#sandbox.
+**Test mode.** The second server, ${SANDBOX.api}, is a sandbox that needs no key. Sending \`${TEST_KEY}\` as the key to the first one does the same. You act as a made-up maker with one live product, \`example-app\`. Every check and error is the real one, nothing is saved, posted, charged or fetched, and the answers carry \`Test-Mode: true\`. More at ${DOCS}#sandbox.
 
 **Looking first.** With your own key, \`launch_product\` with \`preview: true\` checks everything without submitting, and \`create_checkout\` only makes a payment link, so no request ever charges anyone.
 
@@ -97,7 +97,7 @@ export function openapi() {
       termsOfService: SITE + '/terms', contact: { name: 'Digivated', url: SITE + '/contact' }, license: { name: 'Digivated terms of use', url: SITE + '/terms' },
     },
     externalDocs: { description: 'Digivated API reference', url: DOCS },
-    servers: [{ url: SITE + '/api/v1', description: 'Digivated' }],
+    servers: [{ url: SITE + '/api/v1', description: 'Digivated' }, { url: SANDBOX.api, description: 'Sandbox. It needs no key, answers as a made-up maker and saves nothing. What is public is live.' }],
     tags: GROUPS.map(group => ({ name: group.title, description: group.about })),
     paths,
     components: {
@@ -116,7 +116,7 @@ export function openapi() {
         RateLimit: { description: 'How many requests are left and when the count starts over, in seconds.', schema: { type: 'string' }, example: '"default";r=97;t=41' },
         'Retry-After': { description: 'Seconds to wait before the next request.', schema: { type: 'integer' }, example: 41 },
         'Idempotency-Replayed': { description: 'Set to true when this is the kept answer to an earlier request with the same Idempotency-Key.', schema: { type: 'string', enum: ['true'] } },
-        'Test-Mode': { description: 'Set to true when the answer is made up, because the request came with the test key.', schema: { type: 'string', enum: ['true'] } },
+        'Test-Mode': { description: 'Set to true when the answer is made up, because the request went to the sandbox or came with the test key.', schema: { type: 'string', enum: ['true'] } },
         Link: { description: 'The address of the next page, with rel="next".', schema: { type: 'string' } },
         'WWW-Authenticate': { description: 'Where to sign in and which permissions are needed.', schema: { type: 'string' } },
       },

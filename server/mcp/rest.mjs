@@ -1,13 +1,14 @@
-// The public API: the tools of the MCP server as plain addresses under /api/v1. /openapi.json describes them.
+// The public API: the tools of the MCP server as plain addresses under /api/v1. /openapi.json describes them. The same
+// addresses under /api/sandbox/v1 answer everyone in test mode.
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { ApiError, asApiError, makeContext, SITE } from './data.mjs';
-import { API_VERSION, LIMITS } from './limits.mjs';
+import { API_VERSION, LIMITS, SANDBOX, TEST_KEY } from './limits.mjs';
 import { askToSignIn, checkToken, RESOURCES } from './oauth.mjs';
 import { runTool, TOOLS } from './tools.mjs';
 import { addressOf, bearer, bodyOf, caller, limiter, openToAll, send, showRoom } from './wire.mjs';
 
-const BASE = '/api/v1', DOCS = SITE + '/developers/api';
+const DOCS = SITE + '/developers/api', SANDBOX_BASE = new URL(SANDBOX.api).pathname;
 const visitors = limiter(LIMITS.visitor), makers = limiter(LIMITS.maker);
 // Public answers are shared for a few seconds, so a busy script does not make the site slower for everyone.
 const SHARED = 'public, max-age=0, s-maxage=20, stale-while-revalidate=60';
@@ -16,10 +17,12 @@ const routes = TOOLS.map(tool => {
   const [method, path] = tool.rest;
   return { tool, method, names: [...path.matchAll(/\{(\w+)\}/g)].map(found => found[1]), test: new RegExp('^' + path.replace(/\{\w+\}/g, '([^/]+)') + '$'), fields: z.toJSONSchema(tool.input, { io: 'input' }).properties || {} };
 });
-const index = {
-  name: 'Digivated API', version: API_VERSION, description: 'Read The Floor, search products and news, and manage your own launches.', documentation_url: DOCS, openapi_url: SITE + '/openapi.json', mcp_url: RESOURCES.mcp,
-  endpoints: TOOLS.map(tool => ({ operation: tool.name, method: tool.rest[0], url: SITE + BASE + tool.rest[1], summary: tool.title, scope: tool.scope })),
-};
+const index = sandbox => ({
+  name: sandbox ? 'Digivated API sandbox' : 'Digivated API', version: API_VERSION,
+  description: sandbox ? 'Try the Digivated API without a key, as a made-up maker. Nothing is saved, posted or charged, and everything public is live.' : 'Read The Floor, search products and news, and manage your own launches.',
+  documentation_url: DOCS + (sandbox ? '#sandbox' : ''), openapi_url: SITE + '/openapi.json', mcp_url: sandbox ? SANDBOX.mcp : RESOURCES.mcp, ...(sandbox ? { live_url: RESOURCES.api } : { sandbox_url: SANDBOX.api }),
+  endpoints: TOOLS.map(tool => ({ operation: tool.name, method: tool.rest[0], url: (sandbox ? SANDBOX.api : RESOURCES.api) + tool.rest[1], summary: tool.title, scope: tool.scope })),
+});
 
 const unknown = (name, route) => new ApiError(400, `There is no “${name}” here.`, 'Use only: ' + (Object.keys(route.fields).filter(field => !route.names.includes(field)).join(', ') || 'no fields at all') + '.', 'unknown_field');
 /** Words from the address become the numbers and yes or no values the tool expects. A wrong one is left for the tool to explain. */
@@ -62,7 +65,7 @@ async function once(redis, user, key, print, seconds, run) {
 
 export function makeRestHandler(deps = {}) {
   return async (req, res) => {
-    const url = addressOf(req), path = url.pathname.replace(/\/$/, '').slice(BASE.length), method = req.method === 'HEAD' ? 'GET' : req.method;
+    const url = addressOf(req), sandbox = url.pathname.startsWith(SANDBOX_BASE), base = new URL(sandbox ? SANDBOX.api : RESOURCES.api), path = url.pathname.replace(/\/$/, '').slice(base.pathname.length), method = req.method === 'HEAD' ? 'GET' : req.method;
     const here = routes.map(route => ({ route, found: route.test.exec(path) })).filter(row => row.found), match = here.find(row => row.route.method === method);
     const methods = path ? here.map(row => row.route.method) : ['GET'];
     if (openToAll(req, res, (methods.length ? methods : ['GET']).join(', '))) return;
@@ -71,7 +74,8 @@ export function makeRestHandler(deps = {}) {
     const fail = (error, headers = {}) => send(req, res, error.status, { error: { code: error.code, message: error.message, ...(error.hint ? { hint: error.hint } : {}), documentation_url: DOCS + '#errors' } }, { headers });
     const signIn = (error, message, status, scopes) => fail(new ApiError(status, message, 'Connect with a personal key or sign in with OAuth.', status === 403 ? 'missing_permission' : 'sign_in_required'), { 'WWW-Authenticate': askToSignIn('api', { error, message, scopes }) });
     try {
-      const now = (deps.now || Date.now)(), token = bearer(req), redis = () => makeContext(deps).redis();
+      // In the sandbox a key that was sent is not looked at, so nobody's account can be reached from there by mistake.
+      const now = (deps.now || Date.now)(), token = sandbox ? TEST_KEY : bearer(req), redis = () => makeContext(deps).redis();
       const signed = token ? await checkToken(redis(), token, RESOURCES.api, { now, account: deps.account, env: deps.env }) : null;
       // The test key is everyone's, so its room and its retries are counted for each caller.
       const testing = signed?.user.test, room = signed && !testing ? makers(signed.user.id) : visitors(caller(req));
@@ -79,8 +83,8 @@ export function makeRestHandler(deps = {}) {
       if (!room.ok) return fail(new ApiError(429, 'Too many requests.', `Try again in ${room.reset} seconds.`));
       if (req.headers.authorization && !signed) return signIn('invalid_token', 'This key or sign-in does not work here.', 401);
       if (path === '/openapi.json') return send(req, res, 307, '', { headers: { Location: '/openapi.json' } });
-      if (!path && method === 'GET') return send(req, res, 200, index, { cache: SHARED });
-      if (!match) return methods.length ? fail(new ApiError(405, `${req.method} does not work on this address.`, 'Use ' + methods.join(' or ') + '.', 'method_not_allowed'), { Allow: [...methods, 'OPTIONS'].join(', ') }) : fail(new ApiError(404, 'There is nothing at this address.', 'Every address is listed at ' + SITE + BASE + '.'));
+      if (!path && method === 'GET') return send(req, res, 200, index(sandbox), { cache: SHARED });
+      if (!match) return methods.length ? fail(new ApiError(405, `${req.method} does not work on this address.`, 'Use ' + methods.join(' or ') + '.', 'method_not_allowed'), { Allow: [...methods, 'OPTIONS'].join(', ') }) : fail(new ApiError(404, 'There is nothing at this address.', 'Every address is listed at ' + base + '.'));
 
       const { route: { tool, ...route }, found } = match;
       if (tool.scope && !signed) return signIn('invalid_token', 'Sign in to Digivated to use this.', 401);
