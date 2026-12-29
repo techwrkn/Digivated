@@ -4,6 +4,7 @@ import { setAddress } from './page-head.mjs';
 import { idForSlug, loadCreatorSlugMap } from './slug-index.mjs';
 import { readFile } from 'node:fs/promises';
 import { redisClient } from './submissions.mjs';
+import { EXAMPLE } from './mcp/limits.mjs';
 import { handleOwner } from './creator-handle.mjs';
 import { normalizeHandle, handleProblem } from '../src/lib/creator-handle.mjs';
 import { rows, v2db, v2dbConfig } from './v2-store.mjs';
@@ -108,6 +109,8 @@ export function makeCreatorPageHandler(deps = {}) {
           const record = index.records.find(item => String(item.id) === named);
           if (record && isPublicProfile(record)) { res.statusCode = 301; res.setHeader('Location', creatorPath(record, index.map)); res.setHeader('Cache-Control', 'public, max-age=300'); res.end(); return; }
         }
+        // Test mode's made-up maker has no page of their own, so their link opens the guide.
+        if (handle === EXAMPLE.handle) { res.statusCode = 307; res.setHeader('Location', EXAMPLE.guide); res.setHeader('Cache-Control', 'public, max-age=300'); res.end(); return; }
       } else if (uuid.test(queryId)) {
         let record;
         if (preview) {

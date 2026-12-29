@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
 import test from 'node:test';
 import { checkToken, redirectMatches, RESOURCES, safeRedirect } from '../server/mcp/oauth.mjs';
+import { exampleFor } from '../server/mcp/openapi.mjs';
+import { SAMPLE } from '../server/mcp/sandbox.mjs';
+import { TOOLS } from '../server/mcp/tools.mjs';
 import { aiApps, maker } from './helpers/ai-apps.mjs';
 
 const live = !!process.env.DIGIVATED_TEST_REDIS_PORT;
@@ -106,7 +109,7 @@ test('a sign-in gives an app exactly what the maker agreed to', { skip: !live },
   // The token itself is nowhere in storage, only its fingerprint.
   const keys = await app.redis(['KEYS', 'digivated:ai:*']);
   const all = keys.join() + (await Promise.all(keys.map(key => app.redis(['TYPE', key]).then(type => type === 'string' ? app.redis(['GET', key]) : '')))).join();
-  for (const secret of [tokens.body.access_token, tokens.body.refresh_token]) assert.ok(!all.includes(secret) && !all.includes(secret.split('_').pop()));
+  for (const secret of [tokens.body.access_token, tokens.body.refresh_token]) { const [, , ...own] = secret.split('_'); assert.equal(own.join('_').length, 43); assert.ok(!all.includes(own.join('_'))); }
   const [seen] = (await fetch(app.url + '/api/ai-apps', { headers: { Authorization: 'Bearer site-' + maker(1) } }).then(res => res.json())).connections;
   assert.deepEqual([seen.name, seen.host, seen.scopes], ['Try App', 'localhost', ['account:read', 'products:write']]);
   assert.ok(!JSON.stringify(seen).includes(client));
@@ -240,6 +243,134 @@ test('keys: shown once, limited, checked every day and removed at once', { skip:
   clock.now += 90_000_000;
   known.clear();
   assert.equal((await call(made.body.created.key)).status, 401);
+});
+
+/** An account the owner marked for app reviewers, signed in the normal way, and a second one beside it. */
+async function review(t, deps) {
+  const all = await open(t, { readSite: async url => ({ url, html: '<title>Quiet Calendar</title><h1>A calm week</h1>' }), ...deps }), { app, signIn, json } = all;
+  for (const n of [5, 6]) app.people[maker(n)].sample = true;
+  const connect = async (n, kind = 'mcp') => {
+    const { tokens, client } = await signIn({ user: maker(n), more: { resource: RESOURCES[kind] } });
+    let token = tokens.body.access_token;
+    const call = async (name, args = {}) => (await json(new URL(RESOURCES[kind]).pathname, { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }, { Authorization: 'Bearer ' + token })).body.result;
+    const ok = async (name, args) => { const answer = await call(name, args); assert.ok(!answer.isError, name + ': ' + answer.content[0].text); return answer.structuredContent; };
+    const no = async (name, args, words) => { const answer = await call(name, args); assert.equal(answer.isError, true, name); assert.match(answer.content[0].text, words); };
+    return { tokens, client, call, ok, no, use: next => { token = next; } };
+  };
+  const state = async () => ({ listings: await app.sql('SELECT * FROM listings ORDER BY id'), ledger: await app.sql('SELECT * FROM point_ledger ORDER BY id'), kept: (await app.redis(['KEYS', '*'])).filter(key => !/^digivated:(?:ai:|mcp:limit:)/.test(key)).sort(), threads: await app.redis(['ZRANGE', 'digivated:threads:all', 0, -1]), profile: await app.redis(['GET', 'digivated:creator:profile:' + maker(5)]) });
+  return { ...all, connect, state };
+}
+const CALENDAR = { name: 'Quiet Calendar', website: 'https://example.org', tagline: 'A calm week', category: 'productivity', logo_url: 'https://digivated.com/digivated-icon-512.png' };
+
+test('an app reviewer signs in like everyone and works with sample data that nobody else sees', { skip: !live }, async t => {
+  const { app, connect, state, json } = await review(t), before = await state(), { tokens, call, ok, no } = await connect(5), other = await connect(6);
+  const me = await ok('whoami');
+  assert.match(me.id, /^prf_[\w-]{27}$/);
+  assert.equal(me.name, 'Ada Moreno');
+  assert.notEqual(me.id, (await other.ok('whoami')).id);
+  // Every answer that is made up says so, and what is public stays real.
+  const list = await call('list_my_products'), [mine] = list.structuredContent.products;
+  assert.deepEqual([list.content.at(-1).text, list._meta['digivated/test']], [SAMPLE, true]);
+  assert.equal(mine.slug, 'example-app');
+  assert.equal((await call('get_leaderboard', { board: 'all_time' }))._meta?.['digivated/test'], undefined);
+  // Its rank is the one its points would have on the real board, wherever it is asked.
+  const points = (await ok('get_leaderboard', { board: 'all_time' })).products.map(item => item.points);
+  assert.equal(mine.rank, 1 + points.filter(value => value >= mine.points).length);
+  const found = await call('get_product', { product: 'Example App' }), plan = await ok('plan_climb', { product: 'example-app', target_rank: 1 });
+  assert.deepEqual([found.structuredContent.points, found.structuredContent.rank, found._meta['digivated/test']], [mine.points, mine.rank, true]);
+  assert.deepEqual([plan.product.rank, plan.points_needed], [mine.rank, points[0] - mine.points + 1]);
+  assert.match((await ok('get_badge', { product: 'example-app' })).html, /digivated\.com\/p\/example-app/);
+  // Read as a page it says the same, and nothing real is marked because it was asked for in the same breath.
+  const send = body => json('/mcp', body, { Authorization: 'Bearer ' + tokens.body.access_token }), ask = (id, name, args) => ({ jsonrpc: '2.0', id, method: 'tools/call', params: { name, arguments: args } });
+  const read = async slug => (await send({ jsonrpc: '2.0', id: 1, method: 'resources/read', params: { uri: 'digivated://product/' + slug } })).body.result.contents[0].text;
+  assert.ok((await read('example-app')).endsWith(SAMPLE) && !(await read('orbit')).includes(SAMPLE));
+  const both = (await send([ask(1, 'get_product', { product: 'example-app' }), ask(2, 'get_product', { product: 'orbit' }), ask(3, 'get_leaderboard', {})])).body;
+  assert.deepEqual(both.sort((a, b) => a.id - b.id).map(item => Boolean(item.result._meta?.['digivated/test'])), [true, false, false]);
+  // A website is read for real, and its text is not marked.
+  const site = await call('read_website', { url: 'example.org' });
+  assert.deepEqual([site.structuredContent.title, site._meta?.['digivated/test']], ['Quiet Calendar', undefined]);
+
+  // One step follows from the last: look, launch, find it in the list, and never launch it twice.
+  assert.equal((await ok('launch_product', { ...CALENDAR, preview: true })).status, 'preview');
+  assert.equal((await ok('list_my_products')).products.length, 1);
+  const sent = await ok('launch_product', CALENDAR), tomorrow = new Date(Date.now() + 86400_000).toISOString().slice(0, 10);
+  assert.deepEqual([sent.status, sent.goes_live_on, sent.product.logo_url], ['in_queue', tomorrow, CALENDAR.logo_url]);
+  assert.match((await ok('launch_product', CALENDAR)).next_step, /already in the queue/);
+  assert.deepEqual((await ok('list_my_products')).products.map(item => [item.name, item.status, item.goes_live_on]), [['Example App', 'live', null], ['Quiet Calendar', 'in_queue', tomorrow]]);
+  const account = await ok('get_my_account');
+  assert.deepEqual([account.live_products, account.queued_products, account.free_places_left], [1, 1, 1]);
+  assert.deepEqual((await ok('update_product', { product: sent.page_url, tagline: 'A week you can finish' })).changed, ['tagline']);
+  assert.equal((await ok('list_my_products')).products[1].tagline, 'A week you can finish');
+  await no('get_my_stats', { product: 'quiet-calendar' }, /not live yet/);
+  await no('update_product', { product: 'orbit', tagline: 'Mine now' }, /not one of this maker’s products/);
+  // A fourth project is refused like the real one, and its payment link never leads to a payment.
+  await ok('launch_product', { ...CALENDAR, name: 'Third', website: 'https://third.example' });
+  const fourth = { ...CALENDAR, name: 'Fourth', website: 'https://fourth.example' };
+  await no('launch_product', fourth, /three active or queued projects.*\$5/);
+  const paid = await ok('launch_product', { ...fourth, plan: 'instant' });
+  assert.deepEqual([paid.status, paid.checkout.price_usd, paid.checkout.url], ['waiting_for_payment', 5, 'https://digivated.com/developers/api#sandbox']);
+  await no('update_product', { product: 'fourth', tagline: 'New words' }, /waiting for its payment/);
+  // The badge counts once and shows everywhere.
+  assert.deepEqual([(await ok('verify_badge', { product: 'example-app' })).points_added, (await ok('verify_badge', { product: 'example-app' })).points_added], [30, 0]);
+  const badged = (await ok('list_my_products')).products[0], stats = await ok('get_my_stats', { product: 'example-app', days: 7 });
+  assert.deepEqual([badged.points, badged.badge_verified, badged.dofollow_link, stats.now.points], [mine.points + 30, true, true, mine.points + 30]);
+  assert.equal(stats.points.by_source.find(item => item.source === 'badge').points, 30);
+  // Their name goes with everything they write.
+  assert.equal((await ok('update_my_profile', { name: 'Ada M', headline: 'Calm software' })).headline, 'Calm software');
+  const thread = await ok('start_thread', { forum: 'feedback', title: 'Is the week view clear enough?' });
+  assert.equal(thread.author, 'Ada M');
+  assert.equal((await ok('reply_to_thread', { thread: thread.page_url, text: 'Thank you for looking.' })).thread, 'Is the week view clear enough');
+  // Links of things nobody else can open lead to the explanation.
+  for (const url of [sent.page_url, thread.page_url, (await ok('list_my_products')).products[1].page_url]) assert.match(url, /^https:\/\/digivated\.com\/developers\/api\?from=\/(?:p|threads)\/[a-z0-9-]+#sandbox$/);
+
+  assert.deepEqual((await other.ok('list_my_products')).products.map(item => [item.slug, item.points]), [['example-app', mine.points]]);
+  assert.deepEqual(await state(), before, 'nothing of it reached the site');
+  const kept = await app.redis(['KEYS', 'digivated:ai:sample:*']);
+  assert.deepEqual(kept, ['digivated:ai:sample:' + maker(5)]);
+  assert.ok(await app.redis(['TTL', kept[0]]) > 86_000 && await app.redis(['TTL', kept[0]]) <= 86_400);
+});
+
+test('every tool that needs a sign-in answers a reviewer, with prices and without', { skip: !live }, async t => {
+  const { connect } = await review(t);
+  for (const kind of ['mcp', 'no-payments']) {
+    const { call } = await connect(kind === 'mcp' ? 5 : 6, kind);
+    for (const { name } of TOOLS.filter(tool => tool.scope && (kind === 'mcp' || tool.name !== 'create_checkout'))) {
+      const { plan: _plan, ...args } = exampleFor(name), answer = await call(name, args);
+      assert.ok(!answer.isError, `${name}: ${answer.content[0].text}`);
+      assert.equal(answer.content.at(-1).text === SAMPLE, name !== 'read_website', name);
+      assert.doesNotMatch(JSON.stringify(answer), /undefined|NaN|stripe\.com\/c\//, name);
+    }
+  }
+});
+
+test('a queued sample goes live on its day, and a day without changes clears it', { skip: !live }, async t => {
+  const { app, connect, clock, refresh } = await review(t), { tokens, client, ok, use } = await connect(5);
+  await ok('launch_product', CALENDAR);
+  clock.now += 86_400_000;
+  const next = await refresh(tokens.body.refresh_token, client);
+  use(next.body.access_token);
+  const live = (await ok('list_my_products')).products[1];
+  assert.deepEqual([live.name, live.status, live.points, live.goes_live_on], ['Quiet Calendar', 'live', 0, null]);
+  assert.equal((await ok('get_my_stats', { product: 'quiet-calendar', days: 7 })).visits.total, 0);
+  assert.equal((await ok('get_product', { product: 'Quiet Calendar' })).page_url, live.page_url);
+  await app.redis(['DEL', 'digivated:ai:sample:' + maker(5)]);
+  assert.equal((await ok('list_my_products')).products.length, 1);
+});
+
+test('the mark follows the account, and nobody can give it to themselves', { skip: !live }, async t => {
+  const { app, connect, refresh, site, call, clock } = await review(t), { tokens, client, ok, use } = await connect(5);
+  assert.equal((await ok('list_my_products')).products[0].slug, 'example-app');
+  // Taken off, the next token is for the real account again.
+  delete app.people[maker(5)].sample;
+  use((await refresh(tokens.body.refresh_token, client)).body.access_token);
+  assert.ok((await ok('list_my_products')).products.every(item => item.slug !== 'example-app'));
+  // A key works the same way: what the form sends about it does not count, and it is looked at again every day.
+  const own = await site({ action: 'key', name: 'Mine', scopes: [], sample: true }, maker(1)), marked = await site({ action: 'key', name: 'Theirs', scopes: [], sample: false }, maker(6));
+  const slugs = async made => (await call(made.body.created.key, 'list_my_products')).body.result.structuredContent.products.map(item => item.slug).sort();
+  assert.deepEqual([await slugs(own), await slugs(marked)], [['orbit', 'paperlane'], ['example-app']]);
+  delete app.people[maker(6)].sample;
+  clock.now += 90_000_000;
+  assert.ok(!(await slugs(marked)).includes('example-app'));
 });
 
 test('only the maker on digivated.com can say yes', { skip: !live }, async t => {

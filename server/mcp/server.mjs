@@ -8,7 +8,7 @@ import { guideText, pricingText } from '../../src/data/ai-guide.mjs';
 import { asApiError, floor, helpDetails, leaderboard, line, link, productDetails, SITE, threadDetails } from './data.mjs';
 import { askToSignIn } from './oauth.mjs';
 import { docs, findDocs, mainDocs, readDoc } from './docs.mjs';
-import { MADE_UP } from './sandbox.mjs';
+import { MADE_UP, SAMPLE } from './sandbox.mjs';
 import { boardText, helpText, productText, threadText } from './text.mjs';
 import { pretends, runTool, TOOLS } from './tools.mjs';
 import { VIEW_CSP, VIEW_TYPE, viewAddress, views } from './views.mjs';
@@ -44,8 +44,8 @@ function problem(error, tool, kind = 'mcp') {
     : code === 'missing_permission' ? askToSignIn(kind, { error: 'insufficient_scope', message: 'The maker has to allow this first', scopes }) : '';
   return { isError: true, content: [{ type: 'text', text: [message, hint].filter(Boolean).join(' ') }], _meta: { 'digivated/error': { code, message, ...(hint ? { hint } : {}) }, ...(signIn ? { 'mcp/www_authenticate': [signIn] } : {}) } };
 }
-/** An answer to the test key says so, to the model, to the program and on the card. */
-const made = answer => ({ ...answer, content: [...answer.content, { type: 'text', text: MADE_UP }], _meta: { ...answer._meta, 'digivated/test': true } });
+/** A made-up answer says so, to the model, to the program and on the card. */
+const made = (answer, ctx) => ({ ...answer, content: [...answer.content, { type: 'text', text: ctx.user.sample ? SAMPLE : MADE_UP }], _meta: { ...answer._meta, 'digivated/test': true } });
 
 export const toolMeta = (tool, sandbox = false) => ({
   securitySchemes: tool.scope && !sandbox ? [{ type: 'oauth2', scopes: [tool.scope] }] : [{ type: 'noauth' }],
@@ -76,8 +76,9 @@ export async function makeServer(ctx, { sandbox = false, edition = MAIN } = {}) 
     server.registerTool(tool.name, {
       title: tool.title, description: tool.description, inputSchema: tool.input, outputSchema: tool.output, annotations: { title: tool.title, ...tool.hints }, _meta: toolMeta(tool, sandbox),
     }, async args => {
-      const answer = await runTool(ctx, tool, args).then(answerWith, error => problem(error, tool, edition.kind));
-      return pretends(ctx, tool) ? made(answer) : answer;
+      // Its own view of the request, so a made-up product marks this answer and not the others sent with it.
+      const here = Object.create(ctx), answer = await runTool(here, tool, args).then(answerWith, error => problem(error, tool, edition.kind));
+      return pretends(ctx, tool) || here.madeUp ? made(answer, ctx) : answer;
     });
   }
 
@@ -89,7 +90,10 @@ export async function makeServer(ctx, { sandbox = false, edition = MAIN } = {}) 
   read('product', new ResourceTemplate('digivated://product/{slug}', {
     list: async () => ({ resources: (await floor(ctx)).slice(0, 50).map(item => ({ uri: 'digivated://product/' + item.slug, name: item.slug, title: item.name, description: item.tagline, mimeType: 'text/markdown' })) }),
     complete: { slug: slugs },
-  }), { title: 'A product', description: 'One live product with its description and reviews.' }, async ({ slug }) => productText(await productDetails(ctx, String(slug))));
+  }), { title: 'A product', description: 'One live product with its description and reviews.' }, async ({ slug }) => {
+    const here = Object.create(ctx), text = productText(await productDetails(here, String(slug)));
+    return here.madeUp ? `${text}\n\n${SAMPLE}` : text;
+  });
   read('thread', new ResourceTemplate('digivated://thread/{slug}', { list: undefined }), { title: 'A thread', description: 'One community thread with its replies.' }, async ({ slug }) => threadText(await threadDetails(ctx, String(slug))));
   read('help', new ResourceTemplate('digivated://help/{topic}', {
     list: async () => ({ resources: ctx.help.main.map(item => ({ uri: 'digivated://help/' + item.id, name: item.id, title: item.title, description: line(item.text, 160), mimeType: 'text/markdown' })) }),

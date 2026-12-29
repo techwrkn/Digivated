@@ -8,7 +8,7 @@ import { allowsListingEdit, canEditScheduledDescription, editOwnedListing, editS
 import { createHmac } from 'node:crypto';
 import { claimGuestMaker, guestLinkKey } from './guest-makers.mjs';
 import { createClient } from '@supabase/supabase-js';
-import { memberConfig } from './member-community.mjs';
+import { isSample, memberConfig } from './member-community.mjs';
 import { redisClient } from './submissions.mjs';
 import { moveGuestListings, v2db, v2dbConfig } from './v2-store.mjs';
 import { noteReminderActivity, remindersAvailable } from './return-reminders.mjs';
@@ -97,7 +97,7 @@ export async function verifiedAccount(req, env, fetcher = fetch) {
   const metadata=user.user_metadata&&typeof user.user_metadata==='object'?user.user_metadata:{};
   const photoUrl=providerPhoto(metadata);
   const providerName=String(metadata.full_name||metadata.name||'').replace(/[\u0000-\u001f\u007f]/g,'').replace(/\s+/g,' ').trim().slice(0,40);
-  return {id:user.id,...(user.created_at ? {createdAt:user.created_at} : {}),email:user.email.trim().toLowerCase(),...(providerName.length>=2&&!providerName.includes('@')?{displayName:providerName}:{}),...(photoUrl?{photoUrl}:{}),...(mailboxVerified?{}:{mailboxVerified:false})};
+  return {id:user.id,...(user.created_at ? {createdAt:user.created_at} : {}),email:user.email.trim().toLowerCase(),...(providerName.length>=2&&!providerName.includes('@')?{displayName:providerName}:{}),...(photoUrl?{photoUrl}:{}),...(mailboxVerified?{}:{mailboxVerified:false}),...(isSample(user)?{sample:true}:{})};
 }
 
 const confirmName = value => String(value ?? '').replace(/\s+/g, ' ').trim().toLowerCase();

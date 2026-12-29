@@ -7,6 +7,7 @@ import { isPublicProfile } from './profile-visibility.mjs';
 import { creatorPath } from '../src/lib/public-slug.mjs';
 import { loadCreatorSlugMap } from './slug-index.mjs';
 import { redisClient } from './submissions.mjs';
+import { EXAMPLE } from './mcp/limits.mjs';
 import { setHead, trimText } from './page-head.mjs';
 import { productNode } from './product-schema.mjs';
 import { categoryKey, categoryLabels, floorCategoryPath } from './floor-categories.mjs';
@@ -147,6 +148,8 @@ export function makeWallPageHandler(deps = {}) {
           return res.end(req.method==='HEAD' ? undefined : image);
         }
         // Queued listings are still shown to their owner by the browser script, so the page keeps its template.
+        // Test mode's made-up product has no page of its own, so its links open the guide.
+        if (!product && target?.key === EXAMPLE.slug) { res.statusCode = 307; res.setHeader('Location', EXAMPLE.guide); res.setHeader('Cache-Control', 'public, max-age=300'); return res.end(); }
         if (!live) status = 404;
         let related = {};
         if (live) {

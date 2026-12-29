@@ -5,6 +5,7 @@ import { notifyReleased, notifyWallEvent } from './v2-notify.mjs';
 import { runLaunchMail } from './launch-mail.mjs';
 import { runStripeSync } from './stripe-sync.mjs';
 import { redisClient } from './submissions.mjs';
+import { EXAMPLE } from './mcp/limits.mjs';
 import { namedKey, profileMap, reviewAuthors } from './maker-cards.mjs';
 import { account, action, CATEGORIES, endpoint, inputBody, listingFields, rows, safeEqual, SLUG, urlField, UUID, V2Error, v2db, visitorHash } from './v2-store.mjs';
 
@@ -269,6 +270,8 @@ export const handleReferral = endpoint('GET', async (req, res, url) => {
   if (!slugOk(slug)) throw new V2Error(404, 'Listing not found.');
   const db = v2db();
   const listing = await rows(db.from('listings').select('id,url').eq('slug', slug).eq('status','active').maybeSingle());
+  // Test mode's made-up product has no website, so its link opens the guide.
+  if (!listing && slug === EXAMPLE.slug) { res.statusCode = 302; res.setHeader('Location', EXAMPLE.guide); res.end(); return; }
   if (!listing) throw new V2Error(404, 'Listing not found.');
   const visitor = visitorHash(req);
   const seen = async () => {
