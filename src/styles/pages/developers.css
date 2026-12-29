@@ -17,10 +17,21 @@
 .code-box.has-bar figcaption{display:flex;align-items:center;gap:20px;margin:0;color:var(--wall-muted)}.code-box.has-bar figcaption>span{flex:1;min-width:0}
 .code-box.has-bar .wall-btn{height:38px}
 
-/* The shelf: every app stands on the page, and a raised tile glides to the chosen one. */
+/* Swipe through a single row or unfold the full grid. */
 .app-setup{display:grid;grid-template-columns:minmax(0,364px) minmax(0,1fr);gap:0 clamp(20px,2.6vw,34px);align-items:start}
-.app-pick{min-width:0}.app-pick>p{margin:0 0 10px;font-size:15px;font-weight:640;line-height:20px;letter-spacing:-.018em}
-.app-shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-inline:-8px}
+.app-pick{min-width:0}
+.app-toolbar{display:flex;align-items:center;justify-content:space-between}
+.app-toolbar button{display:flex;align-items:center;gap:5px;min-height:44px;background:none;border:0;padding:0;color:var(--wall-ink);font:inherit;font-size:14px;cursor:pointer}
+.app-toolbar button:hover span{text-decoration:underline;text-underline-offset:3px}
+.app-toolbar svg{color:var(--wall-accent)}
+.app-toolbar [aria-expanded=true] svg{transform:rotate(180deg)}
+.app-toolbar p{margin:0;font-size:15px;font-weight:640;line-height:20px;letter-spacing:-.018em}
+.app-shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-inline:-8px;padding:4px 4px 16px;overflow:hidden;overflow-anchor:none}
+.app-shelf:not(.expanded){display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:4px;scrollbar-width:none;overscroll-behavior-x:contain}
+.app-shelf::-webkit-scrollbar{display:none}
+.app-shelf:not(.expanded) label{flex:0 0 max(76px,25%);scroll-snap-align:start}
+@media(min-width:561px) and (max-width:1080px){.app-shelf:not(.expanded) label{flex-basis:96px}}
+@media(prefers-reduced-motion:no-preference){.app-toolbar svg{transition:transform .3s var(--ease)}}
 .dev-page .app-shelf label{position:relative;margin:0;display:grid;grid-template-rows:42px auto;justify-items:center;align-content:center;gap:4px;height:90px;padding:0 4px;border-radius:18px;color:var(--wall-muted);font-size:12.5px;font-weight:540;line-height:1.2;letter-spacing:-.012em;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .2s}
 .app-shelf input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .app-shelf span{display:grid;place-items:center;color:var(--wall-ink);transition:transform .42s cubic-bezier(.3,1.45,.5,1)}
@@ -137,7 +148,7 @@
 @media(max-width:1080px){
   .app-setup{grid-template-columns:minmax(0,1fr)}
   .app-shelf{grid-template-columns:repeat(8,minmax(0,1fr))}
-  .app-cards{padding-top:22px}.app-card{min-height:0}
+  .app-cards{padding-top:4px}.app-card{min-height:0}
 }
 @media(max-width:900px){
   .api-map>div:not(.api-language)>div:is(div){display:none}.api-language:not([hidden]){flex:1 1 100%;padding-bottom:6px}

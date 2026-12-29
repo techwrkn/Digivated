@@ -27,8 +27,14 @@ const schema = [{
 
     <div class="app-setup">
       <div class="app-pick">
-        <p id="app-pick">Choose your app</p>
-        <div class="app-shelf" role="radiogroup" aria-labelledby="app-pick" data-app-shelf>
+        <div class="app-toolbar">
+          <p id="app-pick">Choose your app</p>
+          <button type="button" aria-expanded="false" aria-controls="app-options" data-app-toggle>
+            <span>Show all {apps.length}</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div id="app-options" class="app-shelf" role="radiogroup" aria-labelledby="app-pick" data-app-shelf>
           {apps.map((app, index) => (
             <label><input type="radio" name="app" value={app.id} checked={index === 0}/><span set:html={aiMark(app.mark, 28)}/>{app.name}</label>
           ))}
