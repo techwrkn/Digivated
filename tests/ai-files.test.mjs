@@ -48,9 +48,9 @@ test('a rewrite never adds a field nobody asked for', () => {
 
 test('every address for agents reaches the code that answers it', () => {
   const places = {
-    '/mcp': '/api/mcp', '/mcp/': '/api/mcp', '/mcp/docs': '/api/mcp', '/mcp/sandbox': '/api/mcp', '/mcp/sandbox/': '/api/mcp', '/api/sandbox/v1': '/api/v1', '/api/sandbox/v1/': '/api/v1', '/ask': '/api/ask', '/products/feed.jsonl': '/api/schema-feed', '/products/llms.txt': '/api/ai-pages', '/news/llms.txt': '/api/ai-pages', '/p/orbit.md': '/api/ai-pages',
+    '/mcp': '/api/mcp', '/mcp/': '/api/mcp', '/mcp/docs': '/api/mcp', '/mcp/sandbox': '/api/mcp', '/mcp/sandbox/': '/api/mcp', '/mcp/no-payments': '/api/mcp', '/mcp/no-payments/': '/api/mcp', '/api/sandbox/v1': '/api/v1', '/api/sandbox/v1/': '/api/v1', '/ask': '/api/ask', '/products/feed.jsonl': '/api/schema-feed', '/products/llms.txt': '/api/ai-pages', '/news/llms.txt': '/api/ai-pages', '/p/orbit.md': '/api/ai-pages',
     ...Object.fromEntries(['authorize', 'token', 'register', 'revoke'].map(step => ['/oauth/' + step, '/api/oauth'])),
-    ...Object.fromEntries(['oauth-protected-resource', 'oauth-protected-resource/mcp', 'oauth-protected-resource/api/v1', 'oauth-authorization-server', 'oauth-authorization-server/mcp'].map(path => ['/.well-known/' + path, '/api/oauth-discovery'])),
+    ...Object.fromEntries(['oauth-protected-resource', 'oauth-protected-resource/mcp', 'oauth-protected-resource/mcp/no-payments', 'oauth-protected-resource/api/v1', 'oauth-authorization-server', 'oauth-authorization-server/mcp'].map(path => ['/.well-known/' + path, '/api/oauth-discovery'])),
     ...Object.fromEntries(TOOLS.flatMap(tool => ['/api/v1', '/api/sandbox/v1'].map(base => [base + tool.rest[1].replace(/\{\w+\}/g, 'x'), '/api/v1']))),
   };
   for (const [path, place] of Object.entries(places)) {
@@ -58,7 +58,15 @@ test('every address for agents reaches the code that answers it', () => {
     assert.equal('/api/' + aiPlace(path), place, path + ' in the router');
   }
   // The consent page is a file of its own, and one more word after a known address is not that address.
-  for (const path of ['/oauth/consent', '/mcpx', '/mcp/docs/server-card', '/mcp/server-card', '/mcp/sandboxes', '/api/sandbox', '/api/sandbox/v2/me', '/asked', '/.well-known/ai-catalog.json']) assert.equal(sentTo(path), undefined, path);
+  for (const path of ['/oauth/consent', '/mcpx', '/mcp/docs/server-card', '/mcp/server-card', '/mcp/sandboxes', '/mcp/payments', '/api/sandbox', '/api/sandbox/v2/me', '/asked', '/.well-known/ai-catalog.json']) assert.equal(sentTo(path), undefined, path);
+});
+
+test('someone who guesses where the sandbox is gets there', () => {
+  const forward = path => vercel.redirects.find(rule => !rule.has && pattern(rule.source).test(path));
+  for (const [path, place] of [['/sandbox', '/developers/api#sandbox'], ['/docs/sandbox', '/developers/api#sandbox'], ['/developers/sandbox/', '/developers/api#sandbox'], ['/api/sandbox', '/api/sandbox/v1'], ['/api/sandbox/', '/api/sandbox/v1']]) {
+    assert.deepEqual([forward(path)?.destination, forward(path)?.permanent], [place, false], path);
+  }
+  for (const path of ['/sandboxes', '/api/sandbox/v1', '/api/sandbox/v1/me', '/developers', '/mcp/sandbox', '/docs']) assert.equal(forward(path), undefined, path);
 });
 
 test('public pages have a Markdown address, and private ones never do', () => {

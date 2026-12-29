@@ -6,9 +6,9 @@ import { SCOPES } from '../../src/data/ai-apps.mjs';
 import { memberConfig } from '../member-community.mjs';
 import { readPublicJson } from '../project-site.mjs';
 import { ApiError, SITE } from './data.mjs';
-import { TEST_KEY } from './limits.mjs';
+import { NO_PAYMENTS, TEST_KEY } from './limits.mjs';
 
-export const RESOURCES = { mcp: SITE + '/mcp', api: SITE + '/api/v1' };
+export const RESOURCES = { mcp: SITE + '/mcp', api: SITE + '/api/v1', 'no-payments': NO_PAYMENTS };
 /** The same server at a second address, for apps that only ask for a sign-in while they connect. A token works at both. */
 export const LOGIN = RESOURCES.mcp + '?login';
 export const ALL_SCOPES = Object.keys(SCOPES);
@@ -133,6 +133,8 @@ const once = (params, name) => { const all = params.getAll(name); if (all.length
 export function answer(redirect, values) {
   const url = new URL(redirect);
   for (const [key, value] of Object.entries({ ...values, iss: SITE })) if (value) url.searchParams.set(key, value);
+  // Some apps show a plus sign as it is, so a space is written the longer way.
+  url.search = url.search.replaceAll('+', '%20');
   return url.href;
 }
 /** Checks an app's request. What is wrong with it is shown to the person, in the words of src/scripts/ai-consent.js. */
@@ -165,7 +167,7 @@ export const readAsk = async (redis, id) => /^[A-Za-z0-9_-]{32}$/.test(id || '')
 export async function answerAsk(redis, id, user, { allow, scopes = [] }) {
   const ask = await readAsk(redis, id);
   if (!ask || Number(await redis(['DEL', prefix + 'ask:' + id])) !== 1) throw new ApiError(410, 'This request has expired. Start again from your AI app.');
-  if (!allow) return answer(ask.redirect, { error: 'access_denied', error_description: 'The maker said no.', state: ask.state });
+  if (!allow) return answer(ask.redirect, { error: 'access_denied', error_description: 'The sign-in was cancelled.', state: ask.state });
   const given = ask.scopes.filter(scope => scope === 'account:read' || scopes.includes(scope)), code = 'dgs_' + random();
   await redis(['SET', prefix + 'code:' + print(code), JSON.stringify({ user, client: ask.client, redirect: ask.redirect, challenge: ask.challenge, resource: ask.resource, scopes: given }), 'EX', 300]);
   return answer(ask.redirect, { code, state: ask.state });

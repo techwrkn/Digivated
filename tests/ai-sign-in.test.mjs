@@ -250,8 +250,9 @@ test('only the maker on digivated.com can say yes', { skip: !live }, async t => 
   assert.equal((await site({ action: 'answer', request, allow: true }, maker(1), { Authorization: '' })).status, 401);
   const shown = await (await get('/api/ai-apps?request=' + request)).json();
   assert.ok(!JSON.stringify(shown).includes('example.com'), 'the request says nothing about anyone');
-  const no = new URL((await site({ action: 'answer', request, allow: false })).body.redirect);
-  assert.deepEqual([no.searchParams.get('error'), no.searchParams.get('code')], ['access_denied', null]);
+  const refused = (await site({ action: 'answer', request, allow: false })).body.redirect, no = new URL(refused);
+  assert.deepEqual([no.searchParams.get('error'), no.searchParams.get('code'), no.searchParams.get('error_description')], ['access_denied', null, 'The sign-in was cancelled.']);
+  assert.ok(!refused.includes('+'), 'some apps would show a plus sign between the words');
   assert.equal((await site({ action: 'answer', request, allow: true })).status, 410, 'a request is answered once');
   assert.equal((await get('/api/ai-apps')).status, 401);
 });

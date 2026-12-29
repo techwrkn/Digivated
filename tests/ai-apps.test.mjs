@@ -264,7 +264,7 @@ test('an older app gets the same tools through the older protocol', { skip: !liv
 
 test('an app that asks to listen for changes gets an empty yes at once', { skip: !live }, async t => {
   const { app } = await open(t), version = '2026-07-28', field = name => 'io.modelcontextprotocol/' + name;
-  for (const path of ['/mcp', '/mcp/docs', '/mcp/sandbox']) {
+  for (const path of ['/mcp', '/mcp/docs', '/mcp/sandbox', '/mcp/no-payments']) {
     const answer = await fetch(app.url + path, {
       method: 'POST', signal: AbortSignal.timeout(5000), headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', 'mcp-protocol-version': version, 'mcp-method': 'subscriptions/listen' },
       body: JSON.stringify({ jsonrpc: '2.0', id: 7, method: 'subscriptions/listen', params: { notifications: { toolsListChanged: true, resourceSubscriptions: ['digivated://pricing'] }, _meta: { [field('protocolVersion')]: version, [field('clientCapabilities')]: {} } } }),
@@ -277,6 +277,20 @@ test('an app that asks to listen for changes gets an empty yes at once', { skip:
     assert.equal(ack.params._meta[field('subscriptionId')], 7);
     assert.deepEqual([end.id, end.result.resultType, more.length], [7, 'complete', 0]);
   }
+});
+
+test('a request that is sent wrong gets a clear answer and stays out of the error log', { skip: !live }, async t => {
+  const { app } = await open(t), field = name => 'io.modelcontextprotocol/' + name, version = '2026-07-28', logged = t.mock.method(console, 'error', () => {});
+  const list = { jsonrpc: '2.0', id: 1, method: 'tools/list', params: { _meta: { [field('protocolVersion')]: version, [field('clientCapabilities')]: {} } } }, right = { 'mcp-protocol-version': version, 'mcp-method': 'tools/list' };
+  const send = (body, headers = {}) => fetch(app.url + '/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', ...headers }, body: JSON.stringify(body) }).then(async answer => [answer.status, (await answer.json()).error?.message]);
+  assert.deepEqual(await send(list, right), [200, undefined]);
+  for (const [body, headers] of [[list, { ...right, 'mcp-method': 'prompts/list' }], [list, { ...right, 'mcp-protocol-version': '1900-01-01' }], [list, { 'mcp-protocol-version': version }], [{ ...list, params: {} }, right], [[list], right], [[], {}], [{ hello: 1 }, {}],
+    [{ ...list, params: { _meta: { [field('protocolVersion')]: '2099-01-01', [field('clientCapabilities')]: {} } } }, { ...right, 'mcp-protocol-version': '2099-01-01' }]]) {
+    const [status, message] = await send(body, headers);
+    assert.equal(status, 400, JSON.stringify([body, headers]));
+    assert.ok(message.length > 10);
+  }
+  assert.equal(logged.mock.callCount(), 0);
 });
 
 test('resources, prompts and the cards can all be read', { skip: !live }, async t => {

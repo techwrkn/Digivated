@@ -13,6 +13,8 @@ export const LINK_FIELDS = {
 const FORM = 'https://digivated.com/submit';
 /** The same as a URI template (RFC 6570), for programs and models. */
 export const LAUNCH_LINK = `${FORM}{?${Object.keys(LINK_FIELDS).join()}}`;
+/** The same with the free queue already chosen. */
+export const FREE_LAUNCH_LINK = `${FORM}?launch=free{&${Object.keys(LINK_FIELDS).filter(name => name !== 'launch').join()}}`;
 export const launchLink = fields => FORM + '?' + new URLSearchParams(fields);
 
 const cut = (text, max) => text.length > max ? text.slice(0, max + 1).replace(/\s+\S*$/, '').slice(0, max) : text;

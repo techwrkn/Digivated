@@ -4,6 +4,11 @@ export const MCP_URL = 'https://digivated.com/mcp';
 /** The same server for apps that only look for a sign-in while they connect. See server/mcp/http.mjs. */
 export const LOGIN_URL = MCP_URL + '?login';
 export const KEYS_URL = 'https://digivated.com/dashboard#ai-apps';
+/** The server and three skills in one. scripts/build-plugins.mjs writes it into plugins/digivated. */
+export const pluginCommands = {
+  claude: 'claude plugin marketplace add techwrkn/Digivated\nclaude plugin install digivated@digivated',
+  codex: 'codex plugin marketplace add techwrkn/Digivated\ncodex plugin add digivated@digivated',
+};
 
 const lines = value => JSON.stringify(value, null, 2);
 const packed = value => btoa(JSON.stringify(value));
@@ -51,18 +56,22 @@ export const connectApps = [
     steps: [
       'Run the command in your terminal. It adds Digivated to every project.',
       'Start Claude Code and ask about Digivated.',
-      'To use your own account, type `/mcp`, choose **digivated** and sign in.',
+      'To use your own account, run `claude mcp login digivated`, or type `/mcp` in Claude Code and choose **digivated**.',
     ],
+    more: 'Add it as a plugin with three skills', code: [{ title: 'Run these instead of the command above', lang: 'bash', text: pluginCommands.claude, plugin: true }],
   },
   {
     id: 'codex', name: 'Codex', mark: 'codex', where: 'App, terminal and editors', address: MCP_URL,
     command: `codex mcp add digivated --url ${MCP_URL}`,
     steps: [
       'Run the command in your terminal. The Codex app and editor extension use the same settings.',
+      'Codex opens the Digivated sign-in straight away. You can skip it and run `codex mcp login digivated` later.',
       'Start Codex and ask about Digivated.',
-      'To use your own account, run `codex mcp login digivated`.',
     ],
-    code: [{ title: 'Add this to ~/.codex/config.toml', lang: 'toml', text: `[mcp_servers.digivated]\nurl = "${MCP_URL}"` }],
+    more: 'Other ways to add it', code: [
+      { title: 'As a plugin with three skills', lang: 'bash', text: pluginCommands.codex, plugin: true },
+      { title: 'In ~/.codex/config.toml', lang: 'toml', text: `[mcp_servers.digivated]\nurl = "${MCP_URL}"` },
+    ],
   },
   {
     id: 'cursor', name: 'Cursor', mark: 'cursor', where: 'Editor', address: LOGIN_URL,
@@ -172,17 +181,17 @@ export const connectApps = [
     command: `copilot mcp add --transport http digivated ${MCP_URL}`,
     steps: [
       'Run the command in your terminal.',
-      'Follow the sign-in when GitHub Copilot CLI asks.',
-      'Ask about Digivated.',
+      'Start Copilot CLI and ask about Digivated.',
+      'To use your own account, type `/mcp auth digivated`.',
     ],
   },
   {
-    id: 'opencode', name: 'opencode', mark: 'opencode', where: 'Terminal', address: MCP_URL,
-    command: `opencode mcp add digivated --url ${MCP_URL}`,
+    id: 'opencode', name: 'opencode', mark: 'opencode', where: 'Terminal', address: LOGIN_URL,
+    command: `opencode mcp add digivated --url "${LOGIN_URL}"`,
     steps: [
       'Run the command in your terminal.',
+      'Run `opencode mcp auth digivated` and sign in to Digivated.',
       'Start opencode and ask about Digivated.',
-      'To use your own account, run `opencode mcp auth digivated`.',
     ],
   },
   {

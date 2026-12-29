@@ -99,19 +99,19 @@ export function makeDrawings({ locale = () => undefined, visit, send = null }) {
       ];
     },
     climb(data) {
-      const who = data.product ? data.product.name : 'A new launch', page = data.product?.page_url || 'https://digivated.com/submit';
+      const who = data.product ? data.product.name : 'A new launch', page = data.product?.page_url || 'https://digivated.com/submit', sells = data.cost_usd !== undefined;
       if (data.already_there) return [head(`${who} already holds rank ${number(data.target_rank)} or better`, data.product ? `It stands at rank ${number(data.product.rank)} with ${many(data.product.points, 'point')}.` : ''), actions(quiet('See it on Digivated', page))];
       return [
         head(`${who} to rank ${number(data.target_rank)}`, data.held_by ? `${data.held_by.name} holds it with ${many(data.held_by.points, 'point')}.` : ''),
-        figures([['Points needed', number(data.points_needed)], ['If bought', money(data.cost_usd)]]),
+        figures([['Points needed', number(data.points_needed)], ...(sells ? [['If bought', money(data.cost_usd)]] : [])]),
         h('h2', null, 'Ways to get there'),
-        h('div', { class: 'list', style: 'margin-top:4px' }, data.ways.map(way => h('div', { class: 'row words' }, h('span', null, h('strong', null, way.way), h('span', { class: 'soft small' }, way.note)), h('span', { class: 'value' }, way.points ? '+' + number(way.points) : '', h('span', { class: 'soft small' }, way.cost_usd ? money(way.cost_usd) : 'Free'))))),
+        h('div', { class: 'list', style: 'margin-top:4px' }, data.ways.map(way => h('div', { class: 'row words' }, h('span', null, h('strong', null, way.way), h('span', { class: 'soft small' }, way.note)), h('span', { class: 'value' }, way.points ? '+' + number(way.points) : '', h('span', { class: 'soft small' }, sells ? (way.cost_usd ? money(way.cost_usd) : 'Free') : way.points === 1 ? 'point' : way.points ? 'points' : ''))))),
         actions(quiet(data.product ? 'See it on Digivated' : 'Launch a product', page)),
       ];
     },
     'my-products'(data) {
       if (!data.products.length) return [head('No products yet', 'Send your website’s address in the chat to draft the first one.')];
-      const state = item => item.status === 'live' ? (item.rank ? 'Live at rank ' + number(item.rank) : 'Live') : item.status === 'in_queue' ? `In the queue, live on ${date(item.goes_live_on)}` : 'Waiting for payment';
+      const state = item => item.status === 'live' ? (item.rank ? 'Live at rank ' + number(item.rank) : 'Live') : item.status === 'in_queue' ? `In the queue, live on ${date(item.goes_live_on)}` : item.status === 'on_hold' ? 'On hold' : 'Waiting for payment';
       return [
         head(data.products.length === 1 ? 'Your product' : 'Your products'),
         h('div', { class: 'list' }, data.products.map(item => [row(item, { value: number(item.points), unit: item.points_today ? `${number(item.points_today)} today` : 'points', line: state(item) + (item.status === 'live' ? `, ${many(item.clicks_to_website, 'visit')}` : '') }), h('p', { class: 'soft small', style: 'padding:0 0 12px 56px' }, item.next_step)])),
@@ -135,6 +135,7 @@ export function makeDrawings({ locale = () => undefined, visit, send = null }) {
         preview: ['How it will look', 'Nothing is submitted yet.'],
         in_queue: ['It’s in the queue', pay ? `Its free place is saved. Pay ${money(pay.price_usd)} to go live today instead.` : 'Its free place is saved.'],
         live: ['It’s live', pay ? 'Instant Launch keeps it up for good and adds 10 points.' : 'People can find it and upvote it now.'],
+        on_hold: ['It’s saved and on hold', data.next_step],
         waiting_for_payment: ['One step left', pay ? 'It goes live as soon as Stripe confirms the payment.' : data.next_step],
       }[data.status];
       const submit = h('button', { class: 'go', type: 'button', onclick: async () => {

@@ -1,0 +1,25 @@
+{
+  "name": "digivated",
+  "version": "1.0.0",
+  "description": "Find indie products, read the live leaderboard, and launch and look after your own products on Digivated.",
+  "author": {
+    "name": "Digivated"
+  },
+  "homepage": "https://digivated.com/developers/mcp",
+  "repository": "https://github.com/techwrkn/Digivated",
+  "keywords": [
+    "product launch",
+    "indie products",
+    "indie makers",
+    "startups",
+    "leaderboard",
+    "marketing"
+  ],
+  "displayName": "Digivated",
+  "logo": "assets/icon.png",
+  "mcpServers": {
+    "digivated": {
+      "url": "https://digivated.com/mcp?login"
+    }
+  }
+}

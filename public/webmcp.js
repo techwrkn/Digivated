@@ -12,7 +12,7 @@
     home: '/', products: '/products', 'launch form': '/submit', community: '/community', news: '/news', tools: '/tools', 'daily results': '/daily', pricing: '/pricing', help: '/faq',
     'ranking rules': '/ranking-integrity', 'connect an ai app': '/developers/mcp', api: '/developers/api', contact: '/contact',
   };
-  const LOOK = { readOnlyHint: true, untrustedContentHint: false, consequentialHint: false }, READ_MAKERS = { ...LOOK, untrustedContentHint: true };
+  const LOOK = { readOnlyHint: true, untrustedContentHint: false, consequentialHint: false };
   const CHANGE = { readOnlyHint: false, untrustedContentHint: false, consequentialHint: false };
   const text = { type: 'string' }, number = { type: 'number' }, words = description => ({ type: 'string', description }), list = properties => ({ type: 'array', items: { type: 'object', properties } });
   const answers = properties => ({ type: 'object', properties: { ...properties, error: words('What went wrong and what to try. Only there when something did') } });
@@ -93,7 +93,8 @@
         },
       },
       outputSchema: answers({ results: list({ title: text, type: text, url: words('Page on Digivated. open_page takes it'), summary: text }) }),
-      annotations: READ_MAKERS,
+      // Makers wrote what this returns.
+      annotations: { readOnlyHint: true, untrustedContentHint: true, consequentialHint: false },
       async execute({ query, type } = {}, { signal } = {}) {
         const found = await read('/api/v1/search', { query, type, limit: 6 }, signal);
         if (found.error) return found;
@@ -113,7 +114,8 @@
         },
       },
       outputSchema: answers({ board: text, products: list({ position: number, name: text, tagline: text, points: words('Points on this board'), url: text }), resets_at: words('When the today board starts again') }),
-      annotations: READ_MAKERS,
+      // Makers wrote what this returns.
+      annotations: { readOnlyHint: true, untrustedContentHint: true, consequentialHint: false },
       async execute({ board = 'today', category } = {}, { signal } = {}) {
         const floor = await read('/api/v1/leaderboard', { board, category, limit: 10 }, signal);
         if (floor.error) return floor;
@@ -135,7 +137,8 @@
         name: text, tagline: text, description: text, category: text, url: text, website: words('Opens the product’s own website and counts the visit for its maker'), rank: number, points: number, points_today: number, upvotes: number,
         rating: { type: 'object', properties: { average: number, count: number } }, maker: text, reviews: list({ rating: number, text }),
       }),
-      annotations: READ_MAKERS,
+      // Makers wrote what this returns.
+      annotations: { readOnlyHint: true, untrustedContentHint: true, consequentialHint: false },
       async execute({ product } = {}, { signal } = {}) {
         const wanted = String(product || '').trim() || /^\/p\/([a-z0-9-]+)\/?$/.exec(location.pathname)?.[1];
         if (!wanted) return { error: 'Say which product, by name or website.' };

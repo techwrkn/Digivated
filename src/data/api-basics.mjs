@@ -50,7 +50,7 @@ export const basics = [
       `**By address.** Send your requests to \`${SANDBOX.api}\`, or connect [your AI app](${SITE}/developers/mcp) to \`${SANDBOX.mcp}\`. You need no key.`,
       `**By key.** Keep the normal address and send \`${TEST_KEY}\` as your key.`,
       'The checks, the errors and the shape of every answer are the real ones, and nothing is saved, posted, charged or fetched. These answers carry the header `Test-Mode: true`. What is public, such as the leaderboard, stays live.',
-      '**With your own key** you can look before you act as well. `launch_product` with `preview: true` checks the whole listing without submitting it, and `create_checkout` only makes a payment link. Nothing is paid until a person opens it.',
+      '**With your own key** you can look before you act as well. `launch_product` with `preview: true` checks the whole listing without submitting it. `create_checkout` only makes a payment link, and nothing is paid until a person opens it.',
     ],
     code: { title: 'Your first test', text: codeFor('curl', firstTest), request: firstTest },
     table: { head: ['To see', 'Send'], rows: [

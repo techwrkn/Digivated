@@ -20,7 +20,7 @@ export const aiHandlers = () => ({
 const PLACES = [
   // First, because /p/orbit.md also looks like a product called orbit.md.
   [/^\/(?!api\/).*\.md$|^\/(?:products|news)\/llms\.txt$/, 'ai-pages'],
-  [/^\/mcp(?:\/(?:docs|sandbox))?\/?$/, 'mcp'],
+  [/^\/mcp(?:\/(?:docs|sandbox|no-payments))?\/?$/, 'mcp'],
   [/^\/oauth\/(?:authorize|token|register|revoke)\/?$/, 'oauth'],
   [/^\/\.well-known\/oauth-(?:authorization-server|protected-resource)(?:\/|$)/, 'oauth-discovery'],
   [/^\/api\/(?:sandbox\/)?v1(?:\/|$)/, 'v1'],

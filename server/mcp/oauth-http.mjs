@@ -6,15 +6,17 @@ import { ALL_SCOPES, answerAsk, connections, createKey, endConnection, exchange,
 import { addressOf, bodyOf, caller, limiter, openToAll, send, showRoom } from './wire.mjs';
 
 const HOUR = 'public, max-age=3600';
+// Whose address this is. Any other one belongs to the main server.
+const KINDS = { '/api/v1': 'api', '/mcp/no-payments': 'no-payments' };
 /** What an app reads first: where to sign in and what it may ask for. */
 export function makeDiscoveryHandler() {
   return (req, res) => {
     if (openToAll(req, res, 'GET')) return;
     const url = addressOf(req), path = url.pathname.replace(/\/$/, '');
     if (!['GET', 'HEAD'].includes(req.method)) return send(req, res, 405, { error: 'method_not_allowed' }, { headers: { Allow: 'GET, HEAD, OPTIONS' } });
-    if (/\/oauth-authorization-server(?:\/mcp|\/api\/v1)?$/.test(path)) return send(req, res, 200, serverMetadata, { cache: HOUR });
-    const resource = /\/oauth-protected-resource(\/mcp|\/api\/v1)?$/.exec(path);
-    if (resource) return send(req, res, 200, resource[1] === '/api/v1' ? resourceMetadata('api') : resourceMetadata('mcp', url.searchParams.has('login')), { cache: HOUR });
+    if (/\/oauth-authorization-server(?:\/mcp(?:\/no-payments)?|\/api\/v1)?$/.test(path)) return send(req, res, 200, serverMetadata, { cache: HOUR });
+    const resource = /\/oauth-protected-resource(\/mcp(?:\/no-payments)?|\/api\/v1)?$/.exec(path), kind = KINDS[resource?.[1]] || 'mcp';
+    if (resource) return send(req, res, 200, resourceMetadata(kind, kind === 'mcp' && url.searchParams.has('login')), { cache: HOUR });
     return send(req, res, 404, { error: 'not_found' });
   };
 }
@@ -57,7 +59,7 @@ export function makeOauthHandler(deps = {}) {
   };
 }
 
-const shown = ids => ALL_SCOPES.filter(id => ids.includes(id)).map(id => ({ id, label: SCOPES[id].label, detail: SCOPES[id].detail, required: id === 'account:read' }));
+const shown = (ids, plain = false) => ALL_SCOPES.filter(id => ids.includes(id)).map(id => ({ id, label: SCOPES[id].label, detail: plain && SCOPES[id].plain || SCOPES[id].detail, required: id === 'account:read' }));
 /** The maker's side, used by the approval page and the dashboard with the site's own sign-in. */
 export function makeAiAppsHandler(deps = {}) {
   const who = deps.signedIn || account;
@@ -69,7 +71,7 @@ export function makeAiAppsHandler(deps = {}) {
         if (!id) return { connections: await connections(redis, (await who(req)).id), scopes: shown(ALL_SCOPES) };
         const ask = await readAsk(redis, id);
         if (!ask) throw new V2Error(410, 'This request has expired. Start again from your AI app.');
-        return { app: ask.client.name, host: ask.client.host, local: ask.client.local, returns_to: placeOf(ask.redirect), scopes: shown(ask.scopes), for: ask.resource === RESOURCES.api ? 'api' : 'mcp' };
+        return { app: ask.client.name, host: ask.client.host, local: ask.client.local, returns_to: placeOf(ask.redirect), scopes: shown(ask.scopes, ask.resource === RESOURCES['no-payments']), for: ask.resource === RESOURCES.api ? 'api' : 'mcp' };
       }
       const body = await inputBody(req, 8000), user = await who(req);
       if (body.action === 'answer') return { redirect: await answerAsk(redis, String(body.request || ''), user.id, { allow: body.allow === true, scopes: Array.isArray(body.scopes) ? body.scopes : [] }) };
