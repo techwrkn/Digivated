@@ -1,0 +1,35 @@
+name: Tell search engines what changed
+
+# Once a day, sends the pages that the live sitemap dates today or yesterday to IndexNow, which Bing and other search
+# engines read. It uses the public key file in public/ and needs no secret.
+on:
+  schedule:
+    - cron: '37 5 * * *'
+  workflow_dispatch:
+    inputs:
+      pages:
+        description: Other pages to send too, with spaces between them. For example /developers /developers/mcp
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: search-engines
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Send the changed pages
+        env:
+          INDEXNOW_PING: '1'
+          PAGES: ${{ inputs.pages }}
+        run: |
+          set -f
+          node scripts/indexnow.mjs --changed $PAGES

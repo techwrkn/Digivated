@@ -7,8 +7,9 @@ import { indexablePublicPagePaths, publicPagePaths } from '../src/data/public-pa
 import { siteSchema } from '../src/lib/site-schema.mjs';
 import { renderLlmsTxt, renderLlmsFullTxt } from '../server/llms-txt.mjs';
 import { crawlerAgents, renderRobotsTxt, robotAllows, robotDisallows } from '../server/robots-txt.mjs';
-import { indexNowPayload, pingIndexNow } from '../scripts/indexnow.mjs';
+import { changedPaths, indexNowPayload, needsAttention, pingIndexNow } from '../scripts/indexnow.mjs';
 import { launchSchemaGraph } from '../server/launch-schema.mjs';
+import { renderSitemap } from '../server/sitemap.mjs';
 
 const emDash = '—';
 
@@ -151,6 +152,22 @@ test('IndexNow rejects private, query and duplicate paths and surfaces failures'
   await assert.rejects(() => pingIndexNow(async () => ({ status: 403, text: async () => 'bad key' }), ['/faq']), /403/);
   const ok = await pingIndexNow(async () => ({ status: 202, text: async () => '' }), ['/faq']);
   assert.deepEqual(ok, { status: 202, count: 1 });
+});
+
+test('the daily IndexNow job sends the pages that the live sitemap dates today or yesterday', async () => {
+  const now = new Date('2026-06-10T05:37:00Z'), page = (path, lastmod) => ({ loc: `https://digivated.com${path}`, lastmod });
+  const live = {
+    'https://digivated.com/sitemap-core.xml': renderSitemap([page('/', '2026-06-10'), page('/faq'), page('/p/today', '2026-06-10T01:00:00Z'), page('/p/yesterday', '2026-06-09'), page('/p/older', '2026-06-08')]),
+    'https://digivated.com/sitemap-news.xml': renderSitemap([page('/news/story-1', '2026-06-10')]),
+  };
+  assert.deepEqual(await changedPaths(async url => ({ status: 200, text: async () => live[url] }), now), ['/', '/p/today', '/p/yesterday', '/news/story-1']);
+  await assert.rejects(() => changedPaths(async () => ({ status: 503, text: async () => '' }), now), /sitemap-core\.xml answered 503/);
+});
+
+test('only a refusal from IndexNow fails the daily job', async () => {
+  const answered = status => pingIndexNow(async () => ({ status, text: async () => '' }), ['/faq']).then(() => null, error => needsAttention(error));
+  assert.deepEqual(await Promise.all([403, 422, 429, 503].map(answered)), [true, true, false, false]);
+  assert.equal(needsAttention(new TypeError('fetch failed')), false);
 });
 
 test('homepage FAQ schema text and ids match the visible answers', () => {
