@@ -2,7 +2,7 @@
 import Directory from '../../components/Directory.astro';
 import { directories, views } from '../../data/directories.mjs';
 export function getStaticPaths() {
-  return [...Object.keys(views).filter(k => k !== 'all'), 'submit', 'tracker', ...directories.map(d => d.slug)]
+  return [...Object.keys(views).filter(k => k !== 'all'), 'submit', 'tracker', 'guides', ...directories.map(d => d.slug)]
     .map(slug => ({params:{slug}, props:{view:slug}}));
 }
 ---

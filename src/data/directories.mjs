@@ -2,9 +2,9 @@
 // name | URL | focus | lowest listed USD | advertised follow conditions | timing | advice | evidence | instant USD
 const records = `
 Product Hunt|www.producthunt.com/launch|Launch|0||Scheduled|Lead with a clear demo and prepare a maker comment for launch day.|help.producthunt.com/en/articles/17734646-8-launch-faq-and-myths
-Uneed|www.uneed.best/submit-a-tool|Launch|0||Queue|Use the waiting list if your date is flexible. Fast-track and choosing a specific date are separate upgrades.|www.uneed.best/pricing
+Uneed|www.uneed.best/submit-a-tool|Launch|0|Free launch with 20 upvotes, or qualifying paid launch|Queue|Use the waiting list if your date is flexible. Fast-track and choosing a specific date are separate upgrades.|www.uneed.best/pricing
 Digivated|digivated.com/submit|Launch|0|Verified badge or Instant Launch|Queue|The free listing lasts 30 days. Choose Instant Launch for a permanent spot on The Floor.|digivated.com/pricing|1
-Fazier|fazier.com/submit|Launch|0||Within 30 days|Basic review requires a homepage or footer link. Use Lite for immediate or scheduled publication.||29
+Fazier|fazier.com/submit|Launch|0|Premium launch|Within 30 days|Basic review requires a homepage or footer link. Use Lite for immediate or scheduled publication.||29
 DevHunt|devhunt.org/login|Developer|0|Paid launch only|Launch week|List a developer tool for a permanent nofollow page. A scheduled launch costs $49.|devhunt.org/faq
 Findly.tools|findly.tools/submit|Launch|0|Badge or premium|Review|Choose the free badge route for one link or a paid listing if you cannot add a badge.|findly.tools/pricing
 PeerPush|peerpush.com/submit|Launch|0||Queue|Free submissions wait for a launch slot. Check the live queue before paying to skip it.|peerpush.com/submit|45
@@ -23,14 +23,17 @@ Turbo0|turbo0.com/submit|Launch|0|Free and paid plans|Within 14 days|The free ti
 ShowMySites|www.showmysites.com/how-to-submit-website|Launch|0|Active reciprocal link or badge|Verification|Keep the badge or reciprocal link live if you want the listing link to stay followed.|www.showmysites.com/pricing
 Indie.Deals|indie.deals/submit|Launch|19||Within 72 hours|Standard goes through review. Pro skips the queue and features your deal for 15 days.|indie.deals/pricing|49
 IndieVoice|indievoice.app/submit|Launch|0|Verified free plan|Within 7 days|Start with the reviewed listing. Consider the monthly feature only if you need faster placement.
-PitchWall|pitchwall.co/submit|Launch|0||Launch day|Prepare your launch materials before choosing the free plan with one day of homepage visibility.
+PitchWall|pitchwall.co/submit|Launch|0|Free and paid launches|Minimum 30 days on free plan|Prepare your launch materials while the free submission is in the queue.
 Micro SaaS Examples|www.microsaasexamples.com/submit|SaaS|3|Pro or Featured|Within 7 days|Basic requires a permanent backlink. Pro includes a followed link and review within 24 hours.
 Trustpilot|trustpilot.com|SaaS|0||Business profile|Claim your business profile to manage customer reviews and respond publicly.|business.trustpilot.com/pricing
 AI Tool Board|aitoolboard.com/submit|AI|0||Review|Basic submissions await review. Use the official product URL and check paid placement separately.|aitoolboard.com/pricing
 AIFinder|aifinder.site/submit|AI|0|Standard listing|Within 72 hours|Send a working AI product for review and check the listing link after publication.|aifinder.site/pricing
-LaunchAI|launchai.tools/submit-ai-tool|AI|0||Verification|Verify a LaunchAI badge for the free route or use the paid option to publish without a badge.|launchai.tools/pricing
+LaunchAI|launchai.tools/submit-ai-tool|AI|0|Published product pages|Verification|Verify a LaunchAI badge for the free route or use the paid option to publish without a badge.|launchai.tools/pricing
 Toolkitly|www.toolkitly.com/submit|AI|29||Usually 48 hours|Paid listings receive editorial review. Make your domain and demo accessible to reviewers.|www.toolkitly.com/pricing
 CSS Design Awards|www.cssdesignawards.com/submit|Design|50||Jury review|Submit a live site and credit the design and development team.
+Launchy|www.launchy.tools/submit|Launch|0|Top three by votes or paid launch|Weekly batch|Free products join the next available batch. Highlight publishes instantly.|www.launchy.tools/pricing|19
+DailyPings|dailypings.com/submit|Launch|0|Free while badge is active, or premium|Badge verification|Add a homepage badge to publish free or choose Premium to publish immediately without a badge.|dailypings.com/pricing|19
+EarlyHunt|earlyhunt.com/submit|Launch|0|Top three on free plan or premium|Queue|Free entry requires a badge and starts with a nofollow link. Check the winner rules before submitting.|earlyhunt.com/pricing
 `.trim().split('\n');
 
 export const checked = '2026-12-29';
@@ -67,7 +70,10 @@ const verified = {
   "aifinder.site": 52,
   "launchai.tools": 32,
   "toolkitly.com": 14,
-  "cssdesignawards.com": 80
+  "cssdesignawards.com": 80,
+  "launchy.tools": 33,
+  "dailypings.com": 71,
+  "earlyhunt.com": 66
 };
 // Direct anchors to digivated.com in the public HTML. Scope is one profile per site.
 const samples = {
@@ -108,10 +114,10 @@ export const views = {
 };
 export function entries(view) {
   switch (view) {
-    case 'free': return directories.filter(d => d.price === 'Free');
-    case 'dofollow': return directories.filter(d => d.follow);
-    case 'instant': return directories.filter(d => d.instant);
-    case 'ai': case 'saas': return directories.filter(d => d.focus.toLowerCase() === view);
+    case 'free': return entries('leaderboard').filter(d => d.price === 'Free');
+    case 'dofollow': return entries('leaderboard').filter(d => d.follow);
+    case 'instant': return entries('leaderboard').filter(d => d.instant);
+    case 'ai': case 'saas': return entries('leaderboard').filter(d => d.focus.toLowerCase() === view);
     case 'new': return directories.slice(-24).reverse();
     case 'all': case 'leaderboard':
       return [...directories].sort((a,b) => b.dr-a.dr || a.name.localeCompare(b.name));
@@ -121,6 +127,7 @@ export function entries(view) {
 export const viewPath = key => '/directories' + (key === 'all' ? '' : '/' + key);
 export const directoryPages = [
   ...Object.entries(views).map(([key, [,title,desc]]) => [viewPath(key), title, desc]),
+  ['/directories/guides','Directory launch guides','Find the official submission page, entry price, backlink conditions and Ahrefs Domain Rating for each verified launch directory.'],
   ['/directories/submit','List your launch site','Submit a new launch site or startup directory for free review. Share your public pricing and submission rules so Digivated can verify your listing.'],
   ['/directories/tracker','Submission tracker','Build a directory launch plan, mark submissions as sent or live and export your saved sites to CSV. Your tracker stays in this browser.'],
   ['/tools/backlink-checker','Backlink checker','Inspect a link in pasted HTML for nofollow, sponsored and UGC attributes.'],

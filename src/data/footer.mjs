@@ -16,7 +16,7 @@ export const footerSections = [
   ['Launch', [
     ['Submit a product', '/submit'],
     ['Submission tracker', '/directories/tracker'],
-    ['Launch guide', '/how-to-launch'],
+    ['Directory launch guides', '/directories/guides'],
     ['Pricing', '/pricing'],
   ]],
   ['For AI agents', [

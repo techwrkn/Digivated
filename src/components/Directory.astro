@@ -2,7 +2,6 @@
 import Wall from '../layouts/Wall.astro';
 import PageHead from './PageHead.astro';
 import Icon from './UiIcon.astro';
-import { WALL } from '../data/public-answers.mjs';
 import Proof from './DirectoryProof.astro';
 import Logo from './DirectoryLogo.astro';
 import {contactEmail,contactEmailHref} from '../lib/contact.mjs';
@@ -13,9 +12,10 @@ const path = viewPath(view);
 const item = directories.find(d => d.slug === view);
 const [,heading,about] = directoryPages.find(([url]) => path === url)!;
 const title = item ? item.name + ' directory listing guide' : heading;
+const guideIndex = view === 'guides';
 const tracker = view === 'tracker', leaderboard = view === 'leaderboard';
 const prices = (d:typeof directories[number]) => view === 'instant' ? d.instant : d.price;
-const list = item ? directories.filter(d=> d.focus === item.focus && d !== item).slice(0,4) : view === 'submit' ? [] : entries(view);
+const list = item ? directories.filter(d=> d.focus === item.focus && d !== item).slice(0,4) : view === 'submit' ? [] : entries(guideIndex ? 'leaderboard' : view);
 const canonical = 'https://digivated.com' + path;
 const profileText = item ? item.name + ' on ' + item.domain + '. ' + about : about;
 
@@ -28,9 +28,9 @@ const schema = tracker || view === "submit" ? [] : item ? [{
   '@type':'ItemList', name:title,description:about, '@id':canonical+'#list', mainEntityOfPage:{'@id':canonical+'#webpage'},
   numberOfItems:list.length, itemListElement:list.map((d,i)=>({'@type':'ListItem',position:i+1,name:d.name,url:'https://digivated.com'+d.path}))
 }];
-const browse = !item && !tracker && view !== 'submit';
+const browse = !item && !tracker && view !== 'submit' && !guideIndex;
 const tabs = ['all','free','dofollow','leaderboard'];
-const guides = entries('leaderboard');
+const audiences = ['Launch','AI','SaaS','Developer','Design'];
 const extras = ['instant','ai','saas','new'];
 const profileActions = ['Saved','Submitted','Live','Skipped'];
 ---
@@ -82,7 +82,11 @@ const profileActions = ['Saved','Submitted','Live','Skipped'];
       <details><summary>How verification works</summary><p>We check your official listing terms and Domain Rating by <a href={ratingSource}>Ahrefs</a>. For corrections or claims, include a public source showing the change or your ownership.</p></details>
       </section>
     </>}
-    {list.length > 0 && <>
+    {(browse || guideIndex) && <nav class="dir-tabs dir-section-nav" aria-label="Directory pages">
+      {tabs.map(key=><a href={viewPath(key)} aria-current={view===key?'page':undefined}>{key==='leaderboard'?'Top DR':views[key as keyof typeof views][0]}</a>)}
+      <a id="guides" href="/directories/guides" aria-current={guideIndex?'page':undefined}>Guides</a>
+    </nav>}
+    {list.length > 0 && !guideIndex && <>
       {tracker && <details id="plan" class="dir-planner"><summary><Icon name="sparkle"/>Build a launch plan</summary>
         <form data-plan>
           <label>Audience<select name="audience">{['Launch','AI','SaaS','Developer','Design'].map(group=><option>{group}</option>)}</select></label>
@@ -97,18 +101,14 @@ const profileActions = ['Saved','Submitted','Live','Skipped'];
         <small>Saved in this browser</small>
       </div> : <>
         <div class="dir-panel-head">
-        <nav class="dir-tabs" aria-label="Directory lists">
-          {tabs.map(key=><a href={viewPath(key)} aria-current={view===key?'page':undefined}>{key==='leaderboard'?'Top DR':views[key as keyof typeof views][0]}</a>)}
-          {extras.includes(view) && <a href={path} aria-current="page">{views[view as keyof typeof views][0]}</a>}
-        </nav>
         <div class="dir-tools">
           <label class="dir-search"><Icon name="search"/><input type="search" placeholder="Search" aria-label="Search directories" data-search autocomplete="off"/></label>
           <button class="dir-filter" aria-label="Filters" aria-expanded="false" aria-controls="dir-options"><Icon name="sliders"/></button>
           <div id="dir-options">
           <select data-link aria-label="Link type"><option value="">Any link</option><option value="follow">Dofollow offer</option><option value="sample">Followed sample</option></select>
           <select data-minimum aria-label="Minimum DR"><option value="">Any DR</option>{[20,40,60,70,80,90].map(n=><option value={n}>DR {n}+</option>)}</select>
-          {!['ai','saas'].includes(view) && <select aria-label="Audience" data-focus><option value="">All audiences</option>{['Launch','AI','SaaS','Developer','Design'].map(c=><option>{c}</option>)}</select>}
-          {!leaderboard && <select aria-label="Sort directories" data-sort><option value="">{view==='all'?'Highest DR':'Default order'}</option><option value="name">Name A–Z</option>{view!=='all' && <option value="dr">Highest DR</option>}{view!=='dofollow' && view!=='instant' && view!=='free' && <option value="free">Free first</option>}</select>}
+          {!['ai','saas'].includes(view) && <select aria-label="Audience" data-focus><option value="">All audiences</option>{audiences.map(c=><option value={c}>{c} ({list.filter(d=>d.focus===c).length})</option>)}</select>}
+          {!leaderboard && <select aria-label="Sort directories" data-sort><option value="">{view==='new'?'Newest':'Highest DR'}</option><option value="name">Name A–Z</option>{view==='new' && <option value="dr">Highest DR</option>}{view!=='dofollow' && view!=='instant' && view!=='free' && <option value="free">Free first</option>}</select>}
           <div class="dir-extra">{extras.map(key=><a href={viewPath(key)}>{views[key as keyof typeof views][0]}</a>)}<button type="button" data-reset>Reset</button></div>
           </div>
         </div>
@@ -121,7 +121,7 @@ const profileActions = ['Saved','Submitted','Live','Skipped'];
         <div id="dir-method" popover>
           <strong>Sources &amp; verification</strong>
           <p>Every directory has a price checked against its official site and a Domain Rating from Ahrefs. Tap the blue check for evidence.</p>
-          <p>Followed and Nofollow describe one listing. Offers depend on the plan. Entry shows the lowest listed price in USD.</p>
+          <p>Observed links come from individual listings. Dofollow offers come from official terms and can depend on the plan. Check opens the publisher’s sources for unconfirmed links. Entry shows the lowest listed price in USD.</p>
           <p>Checked Dec 29, 2026. The leaderboard sorts by DR, then by name for ties.</p>
 
           <a href="/launch-statistics">See the data</a>
@@ -145,6 +145,7 @@ const profileActions = ['Saved','Submitted','Live','Skipped'];
                 <Proof item={d}/>
                 {view==='instant' && <p>Instant placement {d.instant}</p>}
                 {d.follow && <p>Dofollow offer — {d.follow}</p>}
+                {!d.evidence && !d.follow && <p>Link type unconfirmed. Check the publisher’s listing terms.</p>}
                 <div class="dir-actions">
                   <a href={d.path}>Listing guide</a>
                   <a href={d.url} target="_blank" rel="noopener noreferrer">Visit site ↗</a>
@@ -158,12 +159,11 @@ const profileActions = ['Saved','Submitted','Live','Skipped'];
               <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.8"/><circle cx="18" cy="18" r="15.8" pathLength="100"/></svg>{d.dr}
             </span>
             <span class="dir-type">
-              {d.evidence || d.follow ? (
-                <button type="button" popovertarget={'proof-'+d.slug} title={d.follow || 'View link evidence'}
-                  aria-label={d.name + ' link details'}>
-                  {view==='dofollow' || d.evidence?.link==='Followed' ? 'Dofollow' : d.evidence?.link ?? 'Offer'}
-                </button>
-              ) : <span class="dir-link-unknown" aria-label="Link type unverified" title="Link type unverified">—</span>}
+              <button type="button" class:list={{'dir-link-unknown':!d.evidence && !d.follow}}
+                popovertarget={'proof-'+d.slug} title={d.follow || (d.evidence ? 'View observed link' : 'Link type unconfirmed')}
+                aria-label={d.name + ' link details'}>
+                {view==='dofollow' || d.evidence?.link==='Followed' ? 'Dofollow' : d.evidence?.link ?? (d.follow?'Offer':'Check')}
+              </button>
             </span>
             <span class:list={['dir-price',{free:prices(d)==='Free'}]}>{prices(d)}</span>
           </>}
@@ -176,16 +176,10 @@ const profileActions = ['Saved','Submitted','Live','Skipped'];
       <button class="wall-btn dir-more" hidden data-more>Show more <Icon name="chevron"/></button>
       <dialog data-comparison aria-label="Compare saved directories"><form method="dialog"><h2>Compare saved sites</h2><button aria-label="Close"><Icon name="close"/></button></form><div class="dir-credit">Domain Rating by <a href={ratingSource}>Ahrefs</a></div><div data-grid></div></dialog>
     </>}
-    {view==='all' && <section class="dir-guides" id="guides">
-      <h2>Launch guides</h2>
+    {guideIndex && <section class="dir-guides" aria-label="Published launch guides">
       <div class="dir-credit">Domain Rating by <a href={ratingSource}>Ahrefs</a></div>
-      <div class="dir-cloud">{guides.map(d=><a href={d.path}><Logo item={d}/>{d.name}<small>DR {d.dr}</small></a>)}</div>
+      <div class="dir-cloud">{list.map(d=><a href={d.path}><Logo item={d}/><span>{d.name}</span><small>DR {d.dr}</small></a>)}</div>
     </section>}
-    {(view==='all' || view==='submit') && <section class="dir-promo">
-      <div><h2>Sponsor The Floor</h2><p>Optional ad placement for a live product. Directory rankings stay independent.</p></div>
-      <a class="wall-btn" href="/#sponsor-slots">View slots from ${WALL.sponsorCents/100}/week <Icon name="arrow"/></a>
-    </section>}
-    <div class="dir-links">{browse && <a href="/directories#guides">Launch guides</a>}<a href="/launch-statistics"><Icon name="chart"/>Launch statistics</a><a href="/tools/backlink-checker"><Icon name="link"/>Check a link</a>{!tracker && <a href="/directories/tracker#plan"><Icon name="sparkle"/>Build a plan</a>}<a href="/developers/api#build_launch_plan"><Icon name="code"/>API</a></div>
     <p class="dir-notice" role="status" data-notice></p>
   </div>
   <script>import '../scripts/directories.js';</script>
