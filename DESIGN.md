@@ -251,3 +251,12 @@ The owner liked the live dock on outclimbed.com and asked for one here in place 
 - **Color means the same thing:** each icon and its numbers wear the color those points have on the board.
 - **On a phone** it is on every page, with the launch button at its end. **On a computer** it stands in the right margin of The Floor, Products and Daily, where it covers nothing.
 - **Only real numbers:** the green light shows when a point landed in the last hour. An empty list says why. "Brought the most people" is left out because here it counts the same clicks.
+
+### The Home Screen guide — December 30, 2026
+
+The owner asked for a one-time, drawn-from-scratch moment on phones: an arrow and a few words that point at the browser's own button for adding Digivated to the Home Screen.
+
+- **No card:** the page fades into its own background and the words sit on it, so the arrow can run off the page. One pen stroke with one loop, in the accent blue. It draws once, then gives a small double tap now and then. Nothing moves under reduced motion.
+- **It aims:** the button is in a different place in iOS 27, 26 and older Safari, and in Chrome. `src/lib/home-guide.mjs` holds each one. Android gets one button when the browser offers its own prompt. When a browser changes its bar, change it there.
+- **Manners:** once per phone. It waits for the cookie answer and for Safari's bar to be at full size, keeps off the launch form, sign-in, checkout and dashboard, and closes if the reader scrolls on. Browsers inside other apps can't add a page, so they never see it.
+- **To see it again:** add `?homescreen` to any address on a phone.
