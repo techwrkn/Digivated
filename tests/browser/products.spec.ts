@@ -180,3 +180,21 @@ test('Products is in the menu on a phone and on a computer', async ({ page }) =>
   await page.reload();
   await expect(page.locator('.wall-nav, .wall-side, header').getByRole('link', { name: 'Products', exact: true }).first()).toBeVisible();
 });
+
+test('product sorting uses one native picker on touch screens', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  try {
+    const page = await context.newPage();
+    await open(page, '/products');
+    const sort = page.getByRole('combobox', { name: 'Sort by' });
+    await sort.tap();
+    await expect(page.locator('.pick')).toHaveCount(0);
+    await expect(sort).not.toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Escape');
+    await sort.selectOption('points');
+    await expect(page).toHaveURL(base + '/products?sort=points');
+    await expect(names(page).first()).toHaveText('Fixture 52');
+  } finally {
+    await context.close();
+  }
+});

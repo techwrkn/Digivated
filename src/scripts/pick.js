@@ -1,7 +1,14 @@
 // Every select opens our own list instead of the browser's. The select stays in place and keeps its value,
 // so forms, labels, "change" listeners and screen readers see the control they always did.
 let open = null;
-const wanted = target => { const field = target.closest?.('select'); return field && !field.multiple && !(field.size > 1) && !field.disabled && field.closest('.wall-body,.wall-editorial') ? field : null; };
+const touchInput = matchMedia('(pointer: coarse)');
+function wanted(target) {
+  const field = target.closest?.('select');
+  if (!field || field.multiple || field.size > 1 || field.disabled) return null;
+  // iOS can open its own picker even after the custom touch handler runs.
+  if (touchInput.matches && field.hasAttribute('data-native-touch-picker')) return null;
+  return field.closest('.wall-body,.wall-editorial') ? field : null;
+}
 const make = (tag, name, text) => { const node = document.createElement(tag); node.className = name; if (text !== undefined) node.textContent = text; return node; };
 
 function close(back = true) {
