@@ -8,7 +8,7 @@ import { creatorPath } from '../src/lib/public-slug.mjs';
 import { loadCreatorSlugMap } from './slug-index.mjs';
 import { redisClient } from './submissions.mjs';
 import { EXAMPLE } from './mcp/limits.mjs';
-import { setHead, trimText } from './page-head.mjs';
+import { fillDescription, setHead, trimText } from './page-head.mjs';
 import { productNode } from './product-schema.mjs';
 import { categoryKey, categoryLabels, floorCategoryPath } from './floor-categories.mjs';
 import { makeProductsHandler, renderCategoryPage } from './products-page.mjs';
@@ -48,7 +48,11 @@ export function renderProductPage(html, product, related = {}) {
   // Many taglines already start with the product name; don't say it twice.
   const title = trimText(!tagline || tagline.toLowerCase().startsWith(name.toLowerCase()) ? tagline || name : `${name}: ${tagline}`, 58);
   const tag = tagline.replace(/[.!?…]+$/, '');
-  const description = trimText(!body ? tagline : body.toLowerCase().startsWith(tag.toLowerCase()) ? body : `${tag}. ${body}`, 160);
+  const description = fillDescription(!body ? tagline : body.toLowerCase().startsWith(tag.toLowerCase()) ? body : `${tag}. ${body}`, [
+    `See the rank, points and reviews for ${name} on Digivated, the launch leaderboard for indie products.`,
+    `See the rank, points and reviews for ${name} on Digivated.`,
+    'See its rank, points and reviews on Digivated.',
+  ]);
   const schema = siteSchema({ path: `/p/${product.slug}`, title, description, canonicalUrl: canonical, breadcrumb: product.name, showBreadcrumb: true, socialProfiles });
   schema['@graph'].push(productNode(product, related.makerProfile && { name: related.makerProfile.name, url: related.makerProfile.path }));
   const page = schema['@graph'].find(node => node['@type'] === 'WebPage');

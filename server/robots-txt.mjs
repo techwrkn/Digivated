@@ -36,6 +36,7 @@ export const robotDisallows = [
   '/launch-template',
   '/carousels',
   '/rankings',
+  '/threads/new',
 ];
 
 // The public API and its sandbox are the parts of /api/ that are there to be read by programs. The longer rule wins.

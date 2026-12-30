@@ -1,7 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { redisClient } from './submissions.mjs';
 import { threadKey } from './discussions.mjs';
-import { setAddress } from './page-head.mjs';
+import { fillDescription, setAddress } from './page-head.mjs';
+import { threadPageTitle } from '../src/lib/threads-ui.mjs';
+import { titleRepeats } from '../src/lib/community-feed.mjs';
 import { forums } from '../src/data/forums.mjs';
 
 const origin = 'https://digivated.com';
@@ -15,9 +17,13 @@ const forumName = slug => forums.find(forum => forum.slug === slug)?.name || 'Ge
 export function renderThreadPage(template, { slug, thread, status = 200 }) {
   const available = status === 200 && thread;
   const canonical = available ? `${origin}/threads/${thread.slug}` : `${origin}/threads/${slug || ''}`;
-  const title = available ? `${thread.title} | Digivated Threads` : 'Thread | Digivated';
+  const title = available ? threadPageTitle(thread.title) : 'Thread | Digivated';
   const description = available
-    ? String(thread.body || '').replace(/\s+/g, ' ').trim().slice(0, 160) || `A discussion in ${forumName(thread.forum)} on Digivated Threads.`
+    ? fillDescription(thread.body, [
+      `Read the replies and join this ${forumName(thread.forum)} discussion on Digivated, where indie makers share launches, questions and feedback.`,
+      `Read the replies and join this ${forumName(thread.forum)} discussion with indie makers on Digivated.`,
+      'Read the replies and join in on Digivated.',
+    ])
     : 'A discussion on Digivated Threads.';
   let html = setAddress(template, canonical, Boolean(available)).replace(/<title>[^<]*<\/title>/, () => `<title>${escape(title)}</title>`)
     .replace(/<meta\b[^>]*(?:name|property)="(description|og:description|twitter:description|og:title|twitter:title|og:url)"[^>]*>/g,
@@ -37,8 +43,20 @@ export function renderThreadPage(template, { slug, thread, status = 200 }) {
     return start + JSON.stringify(data).replace(/</g, '\\u003c') + end;
   });
   html = html.replace(/<meta\b[^>]*name="robots"[^>]*>/g, '');
+  if (available) html = showThread(html, thread);
   if (!available) html = html.replace('</head>', '<meta name="robots" content="noindex,follow"></head>');
   return html;
+}
+
+// The post itself is in the first response, for search engines and AI apps that do not run scripts.
+// The browser script fills the same places again and adds the author, votes and replies.
+function showThread(html, thread) {
+  const body = String(thread.body || ''), text = body.split(/\n{2,}/).filter(Boolean).map(part => `<p>${escape(part)}</p>`).join('');
+  return html
+    .replace(/<h1\b([^>]*\bdata-thread-title\b[^>]*)>[^<]*<\/h1>/, (_, attributes) => `<h1${attributes}${titleRepeats(thread.title, body) ? ' class="sr-only"' : ''}>${escape(thread.title)}</h1>`)
+    .replace(/(<div\b[^>]*\bdata-thread-body\b[^>]*>)<\/div>/, (_, open) => `${open}${text}</div>`)
+    .replace(/(<div\b[^>]*\bdata-thread-root\b[^>]*?)\shidden(?=[\s>])/, '$1')
+    .replace(/(<(?:p|div)\b[^>]*\bdata-thread-(?:status|skeleton)\b[^>]*)>/g, '$1 hidden>');
 }
 
 export function threadSlugFromPath(pathname) {

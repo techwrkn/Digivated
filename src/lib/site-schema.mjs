@@ -1,5 +1,6 @@
 import { brandImageSchema } from '../data/brand-assets.mjs';
 import { contactEmail } from './contact.mjs';
+import { guideDates } from '../data/guide-dates.mjs';
 export const SITE = 'https://digivated.com';
 const ORG_ID = `${SITE}/#organization`;
 const SITE_ID = `${SITE}/#website`;
@@ -156,6 +157,22 @@ export function siteSchema({
         name: crumb.name,
         item: crumb.item,
       })),
+    });
+  }
+  const dates = guideDates[path];
+  if (dates) {
+    graph.push({
+      '@type': 'Article',
+      '@id': `${canonicalUrl}#article`,
+      headline: title.replace(/\s*\|\s*Digivated$/, ''),
+      description,
+      datePublished: dates[0],
+      dateModified: dates[1],
+      image: `${SITE}/share/default.png`,
+      author: { '@type': 'Organization', '@id': ORG_ID, name: 'Digivated', url: `${SITE}/` },
+      publisher: { '@id': ORG_ID },
+      mainEntityOfPage: { '@id': `${canonicalUrl}#webpage` },
+      inLanguage: 'en',
     });
   }
   if (faq.length) {

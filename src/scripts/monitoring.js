@@ -6,7 +6,9 @@ if (import.meta.env.PUBLIC_SENTRY_DSN) {
     Sentry.init({
       dsn: import.meta.env.PUBLIC_SENTRY_DSN,
       environment: import.meta.env.PUBLIC_SENTRY_ENVIRONMENT,
-      release: import.meta.env.PUBLIC_SENTRY_RELEASE,
+      // Read from the page, not built in: a commit in this file would rename it on every
+      // deployment, and any page still open or being crawled would then ask for a missing script.
+      release: document.querySelector('meta[name="release"]')?.content || undefined,
       defaultIntegrations: false,
       integrations: [Sentry.globalHandlersIntegration(), Sentry.browserApiErrorsIntegration(), Sentry.dedupeIntegration()],
       sendDefaultPii: false,

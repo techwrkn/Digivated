@@ -75,7 +75,7 @@ test('the links of test mode’s made-up product open its guide, unless a real p
 test('titles and descriptions do not repeat the name or tagline, and logos are absolute', () => {
   const html = renderProductPage(template, { ...product, name: 'ShipPress', tagline: 'ShipPress builds WordPress sites with AI', description: 'ShipPress builds WordPress sites with AI. Runs locally.', logo_url: '/media/project-logos/a.webp' });
   assert.match(html, /<title>ShipPress builds WordPress sites with AI \| Digivated<\/title>/);
-  assert.match(html, /name="description" content="ShipPress builds WordPress sites with AI\. Runs locally\."/);
+  assert.match(html, /name="description" content="ShipPress builds WordPress sites with AI\. Runs locally\. See the rank, points and reviews for ShipPress on Digivated[^"]*"/);
   assert.match(html, /"image":"https:\/\/digivated\.com\/media\/project-logos\/a\.webp"/);
 });
 

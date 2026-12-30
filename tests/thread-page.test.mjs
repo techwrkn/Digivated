@@ -21,7 +21,7 @@ test('thread pages ship their own title, description, canonical and structured d
   assert.match(body, /<title>Roast my landing page &lt;please&gt; \| Digivated Threads<\/title>/);
   assert.match(body, /<link rel="canonical" href="https:\/\/digivated.com\/threads\/roast-my-landing-page-abc12345">/);
   assert.match(body, /property="og:url" content="https:\/\/digivated.com\/threads\/roast-my-landing-page-abc12345"/);
-  assert.match(body, /name="description" content="I rebuilt the hero and pricing. What would you change first\?"/);
+  assert.match(body, /name="description" content="I rebuilt the hero and pricing. What would you change first\? Read the replies and join [^"]+"/);
   assert.ok(!body.includes('noindex'));
   const data = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(body)[1]);
   const post = data['@graph'].find(node => node['@type'] === 'DiscussionForumPosting');

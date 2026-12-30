@@ -32,6 +32,14 @@ export function starterPath(id) {
   return `/threads/new?forum=${encodeURIComponent(starter.forum)}&starter=${encodeURIComponent(starter.id)}`;
 }
 
+/** The page title for a thread: its own words without web addresses, short enough for a search result. */
+export function threadPageTitle(title) {
+  const words = String(title || '').replace(/\s*\(?https?:\/\/[^\s)]+\)?/g, '').replace(/\s+/g, ' ').trim() || 'Discussion';
+  if (words.length <= 50) return `${words} | Digivated Threads`;
+  const cut = words.slice(0, 49);
+  return `${(cut.slice(0, cut.lastIndexOf(' ')) || cut).replace(/[\s,.;:–—-]+$/, '')}… | Digivated Threads`;
+}
+
 export function discussPath(newsId) {
   return /^[a-f0-9]{24}$/.test(newsId || '') ? `/threads/new?news=${newsId}` : '';
 }

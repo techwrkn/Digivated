@@ -11,9 +11,8 @@ import '../../styles/pages/developers.css';
 const groups = operationGroups(), first = { ...requestFor('get_leaderboard'), query: { limit: 3 } };
 const count = groups.reduce((all, group) => all + group.operations.length, 0);
 const schema = [{
-  '@type': 'WebAPI', '@id': 'https://digivated.com/developers/api#api', name: 'Digivated API', url: API_URL, documentation: 'https://digivated.com/developers/api', termsOfService: 'https://digivated.com/terms', provider: { '@id': 'https://digivated.com/#organization' },
+  '@type': 'WebAPI', '@id': 'https://digivated.com/developers/api#api', name: 'Digivated API', url: API_URL, documentation: ['https://digivated.com/developers/api', 'https://digivated.com/openapi.json'], termsOfService: 'https://digivated.com/terms', provider: { '@id': 'https://digivated.com/#organization' },
   description: 'A free web API to read Digivated’s live leaderboard, search indie products and news, and manage a maker’s own launches.',
-  endpointDescription: 'https://digivated.com/openapi.json', endpointURL: API_URL,
 }];
 ---
 <Platform title="Digivated API reference: every address, field and answer" description="The free Digivated API: read the live leaderboard, search indie products, threads and news, and launch or edit your own products. No key needed to read." schema={schema}>

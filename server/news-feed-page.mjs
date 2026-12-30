@@ -5,9 +5,9 @@ import { renderNewsFeed } from '../src/lib/news-editorial.mjs';
 
 const ORIGIN = 'https://digivated.com';
 const CATEGORY_COPY = {
-  'ai-tech': 'AI and technology news, with the original source and publication time.',
-  markets: 'Markets news, with the original source and publication time.',
-  security: 'Security news, with the original source and publication time.',
+  'ai-tech': 'AI and technology news for indie makers: new models, tools and company moves in short summaries, each with its original source and publication time.',
+  markets: 'Markets news for builders and investors: earnings, stocks and company reports in short summaries, each with its original source and publication time.',
+  security: 'Security news for people who run software: breaches, patches and warnings in short summaries, each with its original source and publication time.',
   'indie-building': 'Indie building, product launches and discovery news for independent makers, with original sources and publication times.',
 };
 

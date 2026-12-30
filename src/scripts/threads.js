@@ -2,7 +2,7 @@
 import { humanError } from '../lib/human-error.mjs';
 import { forumBySlug, forums, starterById, THREAD_TITLE_MAX } from '../data/forums.mjs';
 import { titleRepeats } from '../lib/community-feed.mjs';
-import { discussPath } from '../lib/threads-ui.mjs';
+import { discussPath, threadPageTitle } from '../lib/threads-ui.mjs';
 import { accountSession } from './account-session.js';
 import { takeDraft } from './helper.js';
 import { api, avatar, mountDiscussion, personName, session, signInPrompt, timeAgo } from './discussion.js';
@@ -112,7 +112,7 @@ async function threadPage() {
   let thread;
   try { ({ thread } = await api(`/api/threads?slug=${encodeURIComponent(slug)}`)); }
   catch (error) { return lost(humanError(error)); }
-  document.title = `${thread.title} | Digivated Threads`;
+  document.title = threadPageTitle(thread.title);
   document.querySelector('link[rel=canonical]')?.setAttribute('href', `${location.origin}/threads/${thread.slug}`);
   const forum = forumBySlug[thread.forum], forumHref = `/community?forum=${thread.forum}`, forumName = forum?.name || thread.forumName;
   const back = $('[data-thread-back]'); back.href = forumHref; back.querySelector('span').textContent = forumName;

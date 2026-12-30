@@ -8,8 +8,14 @@ export function getStaticPaths() {
 }
 const { group } = Astro.props;
 const description = `${group.links.length} handpicked ${group.title} tools and sites for designers, makers and founders on Digivated. Upvote the ones that helped you.`;
+const page = `https://digivated.com/tools/${group.slug}`;
+const schema = [{
+  '@type': 'ItemList', '@id': `${page}#list`, name: `${group.title} tools`, mainEntityOfPage: { '@id': `${page}#webpage` },
+  numberOfItems: group.links.length,
+  itemListElement: group.links.map((link, index) => ({ '@type': 'ListItem', position: index + 1, name: link.label, url: link.href })),
+}];
 ---
-<Platform rail={false} width="wide" title={`${group.title} tools`} description={description} canonicalPath={`/tools/${group.slug}`}>
+<Platform schema={schema} rail={false} width="wide" title={`${group.title} tools`} description={description} canonicalPath={`/tools/${group.slug}`}>
   <PageHead title={group.title}>{description}</PageHead>
   <ToolDirectory group={group}/>
 </Platform>

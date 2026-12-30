@@ -249,6 +249,9 @@ if (ownerForm) {
   };
   ownerForm.addEventListener('change', event => { if (event.target.name === 'plan') syncPlan(); });
   syncPlan();
+  // A listing's claim link names its site after the #, so every link is still one page to a crawler.
+  const claimed = new URLSearchParams(location.hash.slice(1)).get('site') || new URLSearchParams(location.search).get('site');
+  if (claimed && /^https:\/\/\S+$/.test(claimed) && !ownerForm.elements.url.value) ownerForm.elements.url.value = claimed;
   let autofilling = false;
   const autofill = async () => {
     const input = ownerForm.elements.url;

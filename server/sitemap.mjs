@@ -5,7 +5,7 @@ import { isPublicProfile } from './profile-visibility.mjs';
 import { resourceArticlesVisible } from '../src/data/resource-publication.mjs';
 import { contentPublic, projectPublic } from './admin-store.mjs';
 import { NEWS } from './news-store.mjs';
-import { newsStoryPath, validNewsId } from '../src/lib/news-story.mjs';
+import { NEWS_CATEGORIES, newsStoryPath, validNewsId } from '../src/lib/news-story.mjs';
 import { newsIsIndexable, presentHeadline } from '../src/lib/news-editorial.mjs';
 import { assignSlugs, categoryPath, creatorPath } from '../src/lib/public-slug.mjs';
 import { redisClient } from './submissions.mjs';
@@ -108,6 +108,7 @@ export function buildSitemapEntries({
     if (!validNewsId(story?.id) || typeof story.headline !== 'string' || !story.headline.trim() || !newsIsIndexable(story)) continue;
     remember(pages, newsStoryPath(story), story.correctedAt || story.updatedAt || story.publishedAt || '');
   }
+  if (newsStories.length) for (const category of Object.keys(NEWS_CATEGORIES)) remember(pages, `/news?category=${category}`, newsUpdatedAt);
   for (const thread of threads) {
     if (!threadSlug.test(thread?.slug || '') || ['new', 'thread'].includes(thread.slug)) continue;
     remember(pages, `/threads/${thread.slug}`, thread.lastActivityAt || thread.updatedAt || thread.createdAt || '');

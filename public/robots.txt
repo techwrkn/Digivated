@@ -25,6 +25,7 @@ Disallow: /video-player
 Disallow: /launch-template
 Disallow: /carousels
 Disallow: /rankings
+Disallow: /threads/new
 
 User-agent: GPTBot
 Allow: /
@@ -48,6 +49,7 @@ Disallow: /video-player
 Disallow: /launch-template
 Disallow: /carousels
 Disallow: /rankings
+Disallow: /threads/new
 
 User-agent: OAI-SearchBot
 Allow: /
@@ -71,6 +73,7 @@ Disallow: /video-player
 Disallow: /launch-template
 Disallow: /carousels
 Disallow: /rankings
+Disallow: /threads/new
 
 User-agent: ChatGPT-User
 Allow: /
@@ -94,6 +97,7 @@ Disallow: /video-player
 Disallow: /launch-template
 Disallow: /carousels
 Disallow: /rankings
+Disallow: /threads/new
 
 User-agent: ClaudeBot
 Allow: /
@@ -117,6 +121,7 @@ Disallow: /video-player
 Disallow: /launch-template
 Disallow: /carousels
 Disallow: /rankings
+Disallow: /threads/new
 
 User-agent: Claude-User
 Allow: /
@@ -140,6 +145,7 @@ Disallow: /video-player
 Disallow: /launch-template
 Disallow: /carousels
 Disallow: /rankings
+Disallow: /threads/new
 
 User-agent: Claude-SearchBot
 Allow: /
@@ -163,6 +169,7 @@ Disallow: /video-player
 Disallow: /launch-template
 Disallow: /carousels
 Disallow: /rankings
+Disallow: /threads/new
 
 User-agent: PerplexityBot
 Allow: /
@@ -186,6 +193,7 @@ Disallow: /video-player
 Disallow: /launch-template
 Disallow: /carousels
 Disallow: /rankings
+Disallow: /threads/new
 
 User-agent: Perplexity-User
 Allow: /
@@ -209,6 +217,7 @@ Disallow: /video-player
 Disallow: /launch-template
 Disallow: /carousels
 Disallow: /rankings
+Disallow: /threads/new
 
 User-agent: Google-Extended
 Allow: /
@@ -232,6 +241,7 @@ Disallow: /video-player
 Disallow: /launch-template
 Disallow: /carousels
 Disallow: /rankings
+Disallow: /threads/new
 
 User-agent: Googlebot
 Allow: /
@@ -255,6 +265,7 @@ Disallow: /video-player
 Disallow: /launch-template
 Disallow: /carousels
 Disallow: /rankings
+Disallow: /threads/new
 
 User-agent: Bingbot
 Allow: /
@@ -278,6 +289,7 @@ Disallow: /video-player
 Disallow: /launch-template
 Disallow: /carousels
 Disallow: /rankings
+Disallow: /threads/new
 
 User-agent: Applebot
 Allow: /
@@ -301,6 +313,7 @@ Disallow: /video-player
 Disallow: /launch-template
 Disallow: /carousels
 Disallow: /rankings
+Disallow: /threads/new
 
 User-agent: Applebot-Extended
 Allow: /
@@ -324,6 +337,7 @@ Disallow: /video-player
 Disallow: /launch-template
 Disallow: /carousels
 Disallow: /rankings
+Disallow: /threads/new
 
 Sitemap: https://digivated.com/sitemap.xml
 # Structured data feeds, and everything an agent can connect to.

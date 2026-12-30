@@ -27,7 +27,7 @@ structured['@graph'].push(...schema);
     <meta charset="utf-8"/>
     <style is:inline>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style><script is:inline src="/theme.js?v=1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
-    <title>{pageTitle}</title>
+    <title>{pageTitle}</title>{process.env.VERCEL_GIT_COMMIT_SHA && <meta name="release" content={process.env.VERCEL_GIT_COMMIT_SHA}/>}
     <meta name="description" content={description}/>
     <meta name="application-name" content="Digivated"/>
     <meta name="apple-mobile-web-app-title" content="Digivated"/>

@@ -62,7 +62,7 @@ const profileActions = ['Saved','Submitted','Live','Skipped'];
       <Proof item={item}/>
       <details><summary>Sources & updates</summary>
         <p>Pricing and Domain Rating checked <time datetime={checked}>Dec 29, 2026</time>.</p>
-        <a href={'/directories/submit?site='+encodeURIComponent(item.url)}>Claim or correct this listing</a>
+        <a href={'/directories/submit#site='+encodeURIComponent(new URL(item.url).origin)}>Claim or correct this listing</a>
       </details>
       {Number.isFinite(item.dr) && <details><summary>Share leaderboard badge</summary>
         <div class="dir-share"><img alt={item.name+' on Digivated'} src={'/directories/'+item.slug+'.svg'} width="210" height="48"/>

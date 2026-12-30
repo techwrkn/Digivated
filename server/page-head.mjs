@@ -8,6 +8,15 @@ export function trimText(value, limit = 160) {
   return (cut.slice(0, cut.lastIndexOf(' ')) || cut).replace(/[\s,.;:–—-]+$/, '') + '…';
 }
 
+/** A short description gets the first ending that fits, so search results have a full line to show. */
+export function fillDescription(value, endings, { min = 110, max = 160 } = {}) {
+  const text = trimText(value, max);
+  if (text.length >= min) return text;
+  const start = !text || /[.!?…]$/.test(text) ? text : `${text}.`;
+  const ending = endings.find(line => `${start} ${line}`.trim().length <= max);
+  return ending ? `${start} ${ending}`.trim() : text;
+}
+
 /** Writes the page’s own address, and next to it the Markdown version AI apps can read. A missing page has none. */
 export function setAddress(html, canonical, readable = true) {
   const { origin, pathname } = new URL(canonical), markdown = readable && markdownPath(pathname);
