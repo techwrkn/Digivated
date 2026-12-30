@@ -129,7 +129,7 @@ const profileActions = ['Saved','Submitted','Live','Skipped'];
       </div>}
       {!tracker && <div class:list={['dir-columns',{ranked:browse}]} aria-hidden="true">
         {browse && <span>#</span>}<span>Directory</span><span class="dir-focus">Audience</span>
-        <span title="Domain Rating by Ahrefs">DR</span><span class="dir-entry">{view==='instant'?'Instant':'Entry'}</span><span class="dir-type">Link</span>
+        <span class="dir-rating-heading" title="Domain Rating by Ahrefs">DR</span><span class="dir-entry">{view==='instant'?'Instant':'Entry'}</span><span class="dir-type">Link</span>
       </div>}
       <ol class:list={['dir-list',{ranked:browse,tracking:tracker}]} data-list>
         {list.map((d,i)=><li hidden={tracker || undefined} data-id={d.slug} data-follow={d.follow || undefined} data-observed={d.evidence?.link} data-category={d.focus} data-name={d.name} data-dr={d.dr||0} data-cost={d.price} data-order={i} style={i<10?'--row:'+i:undefined} data-domain={d.domain}>

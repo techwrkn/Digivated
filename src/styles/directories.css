@@ -37,7 +37,7 @@
 .dirs [data-grid] article{scroll-snap-align:start;padding:14px;border-left:1px solid var(--wall-line);overflow-wrap:anywhere}
 .dirs [data-grid] p{margin:10px 0}
 .dir-list{list-style:none;margin:0;padding:0}
-.dir-columns,.dir-list li{display:grid;grid-template-columns:minmax(0,1fr) 14% 8% 11% 16% 44px 44px;align-items:center;padding-inline:10px}
+.dir-columns,.dir-list li{display:grid;grid-template-columns:minmax(0,1fr) 14% minmax(44px,8%) minmax(54px,11%) 16% 44px 44px;align-items:center;padding-inline:10px}
 .dir-columns{background:var(--wall-soft);min-height:37px;color:var(--wall-muted);font-size:13px;font-weight:570;border-radius:var(--r-d) var(--r-d) 0 0}
 .dir-brand,.dir-seal{display:flex;align-items:center;min-width:0}
 .dir-brand{grid-row:1}
@@ -51,7 +51,7 @@
 .dir-list li{position:relative;align-items:center;min-height:68px;padding:8px 10px;font-size:14px;border-bottom:1px solid var(--wall-hair);color:var(--wall-muted);transition:background .22s}
 .dir-list li:first-child{border-top:1px solid var(--wall-line)}
 .dir-list li:nth-child(-n+10){animation:dir-in .34s var(--ease) calc(var(--row)*24ms) backwards}
-.dirs .dir-name,.dirs .dir-name:hover{display:flex;align-items:center;gap:14px;min-width:0;min-height:44px;font-size:17px;line-height:1.25;letter-spacing:-.025em;font-weight:630;color:var(--wall-ink);text-decoration:none;overflow-wrap:anywhere;padding-right:0}
+.dirs .dir-name{display:flex;align-items:center;gap:14px;min-width:0;min-height:44px;font-size:17px;line-height:1.25;letter-spacing:-.025em;font-weight:630;color:var(--wall-ink);text-decoration:none;overflow-wrap:anywhere;padding-right:0}
 .dir-logo{position:relative;display:grid;place-items:center;flex:none;width:34px;height:34px;overflow:hidden;border-radius:50%;box-shadow:0 0 0 1px var(--wall-line);background:var(--wall-soft);color:var(--wall-muted);font-size:14px;transition:transform .3s var(--ease)}
 .dir-logo img{position:absolute;width:100%;height:100%;inset:0;background:white;object-fit:contain}
 .dirs .dir-out,.dirs .dir-mark{color:var(--wall-muted);width:44px;transition:color .2s,transform .22s var(--ease)}
@@ -96,8 +96,7 @@
  .dir-tools select{flex:1;width:0;font-size:14px;padding-inline:7px}
  .dir-search input{font-size:16px}
  .dir-focus,.dir-type{display:none}
- .dir-list li,.dir-columns{grid-template-columns:minmax(0,1fr) 30px 50px 36px 32px;padding-inline:0}
- .dir-columns>span:first-child{padding-left:6px}
+ .dir-list li,.dir-columns{grid-template-columns:minmax(0,1fr) 42px 50px 36px 32px;padding-inline:0}
  .dir-line{gap:10px;font-size:13px}
  .dir-line [data-compare]{order:4}
  .dir-seal{width:23px}
@@ -106,7 +105,7 @@
  .dir-logo{width:29px;height:29px}
  .dir-price,.dir-dr{font-size:13px}
  .dirs .dir-out,.dirs .dir-mark{width:100%}
- .dir-list.tracking li{grid-template-columns:minmax(0,1fr) 102px 38px 32px}
+ .dir-list.tracking li{grid-template-columns:minmax(0,1fr) 96px 32px 32px}
  .dir-list.tracking select{font-size:13px;padding:0 4px}
  .dir-profile dl{grid-template-columns:1fr 1fr}
  .dir-profile .dir-logo{width:42px;height:42px}
@@ -186,7 +185,7 @@
 .browse .dir-line{padding-inline:var(--panel-pad);font-size:13px;min-height:48px;gap:4px 16px}
 .browse .dir-columns,.browse .dir-list li{grid-template-columns:5% minmax(0,1fr) 14% 10% 11% 13% 40px 40px;padding:0 var(--panel-pad);border-radius:0}
 .browse .dir-columns{background:var(--wall-soft);min-height:38px;font-weight:500}
-.browse .dir-columns>span:nth-child(4){width:36px;text-align:center}
+.dir-rating-heading{width:36px;text-align:center}
 .browse .dir-list{padding:0;border-radius:0 0 22px 22px;border-bottom:1px solid var(--wall-line);overflow:clip}
 .browse .dir-list li{min-height:62px;border:0;box-shadow:inset 0 1px var(--wall-hair)}
 .browse .dir-position{padding:0;font-size:13px;font-weight:480}
@@ -228,7 +227,8 @@
  .browse .dir-seal{width:24px}
  .browse .dir-seal svg{width:14px}
  .browse :is(.dir-focus,.dir-mark,.dir-out,.dir-type){display:none}
- .browse .dir-dr{width:31px;height:31px;font-size:12px;justify-self:center}
+ .browse .dir-dr,.browse .dir-rating-heading{justify-self:center}
+ .browse .dir-dr{width:31px;height:31px;font-size:12px}
  .browse :is(.dir-price,.dir-entry,.dir-type){justify-self:end}
  .browse[data-directory=dofollow] :is(.dir-price,.dir-entry){display:none}
  .browse[data-directory=dofollow] .dir-type{display:block}

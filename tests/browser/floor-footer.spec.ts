@@ -100,3 +100,17 @@ test('directory navigation is consistent across screens and the old catalog stay
   }
   for (const path of ['/tools/', '/tool-directory/']) expect((await page.goto(base + path))?.ok()).toBe(true);
 });
+
+test('similar directory ratings and prices fit in their columns', async ({ page }) => {
+  await page.goto(base + '/directories/product-hunt/', { waitUntil: 'domcontentloaded' });
+  for (const width of [320, 390, 700, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    const columnsFit = await page.locator('.dir-list > li').evaluateAll(rows => rows.length > 0 && rows.every(row => {
+      const rating = row.querySelector('.dir-dr')!.getBoundingClientRect();
+      const price = row.querySelector('.dir-price')!.getBoundingClientRect();
+      const heading = document.querySelector('.dir-rating-heading')!.getBoundingClientRect();
+      return price.left - rating.right >= 6 && Math.abs(heading.left - rating.left) < 1;
+    }));
+    expect(columnsFit, `Rating and price columns at ${width}px`).toBe(true);
+  }
+});
