@@ -918,9 +918,15 @@ for (const button of document.querySelectorAll('[data-mode]')) {
     void refresh();
   });
 }
+const compactTopics = get('.compact-topics');
+compactTopics.addEventListener('change', () => {
+  categoryButtons.find(button => button.dataset.category === compactTopics.value)?.click();
+});
+compactTopics.parentElement.classList.add('has-picker');
 for (const button of categoryButtons) {
   button.addEventListener('click', () => {
     category = button.dataset.category;
+    compactTopics.value = category;
     for (const filter of categoryButtons) filter.setAttribute('aria-pressed', String(filter === button));
     void refresh();
   });

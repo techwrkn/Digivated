@@ -110,7 +110,6 @@ const profileActions = ['Saved','Submitted','Live','Skipped'];
       <details><summary>How verification works</summary><p>Owner listings are labeled Owner listed and carry no Domain Rating until Digivated verifies one. The 33 verified entries keep their checked price and Ahrefs Domain Rating. Paid listings stay permanent unless refunded or disputed. Spam and duplicate domains are removed.</p></details>
       </section>
     </>}
-    {browse && <section class="dir-add"><div><h2>Own a directory?</h2><p>Add it free with a dofollow Digivated badge, or $10 once for a permanent dofollow listing with no badge. This is for directory owners, not paid launch submissions.</p></div><a class="wall-btn wall-primary" href="/directories/submit">Add your directory</a></section>}
     {(browse || guideIndex) && <nav class="dir-tabs dir-section-nav" aria-label="Directory pages">
       {tabs.map(key=><a href={viewPath(key)} aria-current={view===key?'page':undefined}>{key==='leaderboard'?'Top DR':views[key as keyof typeof views][0]}</a>)}
       <a id="guides" href="/directories/guides" aria-current={guideIndex?'page':undefined}>Guides</a>

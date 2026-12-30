@@ -180,7 +180,7 @@ export function renderProducts(html, { key = '', listings = [], query = productQ
   const path = key ? `/categories/${key}` : '/products';
   // Orders of the same list share one address in search. Each further page is its own.
   const canonical = origin + address(path, { page: q || !shown.length ? 1 : page });
-  const heading = category ? `${category.noun[0].toUpperCase() + category.noun.slice(1)} launched by indie makers` : 'All indie products';
+  const heading = category ? `${category.noun[0].toUpperCase() + category.noun.slice(1)} launched by indie makers` : 'Products';
   const title = trimText((category ? heading : PRODUCTS_TITLE) + (page > 1 ? `, page ${page}` : ''), 70);
   const noun = amount => category ? many(amount, category.noun.replace(/s$/, ''), category.noun) : many(amount, 'app, AI tool or side project', 'apps, AI tools and side projects');
   const names = order(inside, 'newest').slice(0, 3).map(item => item.name).join(', ');
@@ -190,7 +190,7 @@ export function renderProducts(html, { key = '', listings = [], query = productQ
   const today = new Date(now).toISOString().slice(0, 10);
   const fresh = inside.filter(item => new Date(born(item)).toISOString().slice(0, 10) === today).length;
   const newest = Math.max(0, ...inside.map(born));
-  const live = category ? `${noun(inside.length)} by independent makers, live on Digivated.` : `Browse ${noun(inside.length)} by independent makers.`;
+  const live = category ? `${noun(inside.length)} by independent makers, live on Digivated.` : `Explore apps, AI tools and side projects from independent makers.`;
 
   const schema = siteSchema({ path, title, description, canonicalUrl: canonical, pageType: 'CollectionPage', breadcrumb: category ? category.label : 'Products', showBreadcrumb: true, faq: front ? productAnswers : [], socialProfiles });
   const collection = schema['@graph'].find(node => node['@type'] === 'CollectionPage');

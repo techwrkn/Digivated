@@ -100,7 +100,22 @@ async function go(url, { keep = 'push', typed = false } = {}) {
 /** On a phone the words scroll sideways; the chosen one is brought into view. */
 function showWord() {
   const row = find('.product-topics'), on = find('[aria-current]', row);
-  if (!on || row.scrollWidth <= row.clientWidth) return;
+  if (!on) return;
+  let picker = find('.compact-topics');
+  if (!picker) {
+    picker = document.createElement('select');
+    picker.className = 'compact-topics';
+    picker.setAttribute('aria-label', 'Product category');
+    picker.setAttribute('data-native-touch-picker', '');
+    picker.addEventListener('change', () => void go(wanted(picker.value)));
+    find('.product-bar').prepend(picker);
+    row.classList.add('has-picker');
+  }
+  picker.replaceChildren(...Array.from(row.querySelectorAll('a'), link => {
+    const label = link.firstChild.textContent.trim();
+    return new Option(label === 'All' ? 'All categories' : label, new URL(link.href).pathname, link === on, link === on);
+  }));
+  if (row.scrollWidth <= row.clientWidth) return;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   row.scrollTo({ left: on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' });
 }
