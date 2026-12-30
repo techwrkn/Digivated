@@ -7,6 +7,7 @@ import { runStripeSync } from './stripe-sync.mjs';
 import { redisClient } from './submissions.mjs';
 import { EXAMPLE } from './mcp/limits.mjs';
 import { namedKey, profileMap, reviewAuthors } from './maker-cards.mjs';
+import { registeredMakerCount } from './registered-makers.mjs';
 import { account, action, CATEGORIES, endpoint, inputBody, listingFields, priceChanges, rows, safeEqual, SLUG, urlField, UUID, V2Error, v2db, visitorHash } from './v2-store.mjs';
 
 const active = 'id,slug,name,tagline,description,url,category_slug,logo_url,created_at,launched_at,status,is_paid,is_dofollow,queue_release_date,total_points,today_points,price_model,price_cents,price_period';
@@ -117,7 +118,14 @@ export const handleWall = endpoint('GET POST', async (req, res, url) => {
     const user = await account(req, true).catch(() => null);
     return rows(db.rpc('digivated_v2_launch_quote', user ? { maker: user.id } : {}));
   }
-  if (type === 'stats') return { stats: await rows(db.rpc('digivated_v2_floor_stats')) };
+  if (type === 'stats') {
+    const [stats, registered] = await Promise.all([
+      rows(db.rpc('digivated_v2_floor_stats')),
+      // Homepage strip count. A failure here never breaks the floor totals.
+      registeredMakerCount(db).catch(() => null),
+    ]);
+    return { stats: { ...stats, ...(Number.isSafeInteger(registered) ? { registered_makers: registered } : {}) } };
+  }
   if (type === 'live') {
     // Public numbers, the same for everyone: every visitor's dock shares one answer a minute.
     const live = await rows(db.rpc('digivated_v2_live'));

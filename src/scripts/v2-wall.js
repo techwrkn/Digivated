@@ -742,11 +742,22 @@ async function refreshTotals(load) {
   get('[data-pulse-listed]').hidden = true;
   get('.wall-pulse-grid').hidden = false;
   document.querySelectorAll('[data-pulse-stat]').forEach(field => roll(field, metricLabel(field, stats[field.dataset.pulseStat])));
+  if (Number.isSafeInteger(stats.registered_makers)) showMakerCount(stats.registered_makers);
 }
 
 /* ---------- Loading ---------- */
 
-// The board is paginated. Count only distinct public profiles we can see.
+// Trusted by N+ makers. N is the registered maker total from the stats
+// endpoint, floored to the nearest ten so the claim never overstates it.
+// Until that lands, distinct makers on the board are an honest minimum.
+let makerFloor = 0;
+function showMakerCount(total) {
+  const invite = get('[data-maker-invite]');
+  if (!invite || !Number.isSafeInteger(total)) return;
+  makerFloor = Math.max(makerFloor, Math.floor(total / 10) * 10);
+  invite.hidden = makerFloor === 0;
+  if (makerFloor) invite.querySelector('strong').textContent = makerFloor + '+ makers';
+}
 function showMakers(items) {
   const invite = get('[data-maker-invite]');
   if (!invite) return;
@@ -754,10 +765,7 @@ function showMakers(items) {
   for (const { maker } of items) {
     if (maker?.handle && maker.url) profiles.set(maker.handle.toLowerCase(), maker);
   }
-  const minimum = Math.floor(profiles.size / 10) * 10;
-  invite.hidden = minimum === 0;
-  if (!minimum) return;
-  invite.querySelector('strong').textContent = minimum + '+ makers';
+  showMakerCount(profiles.size);
   const faces = [...profiles.values()].filter(maker => maker.logo_url).slice(0, 4);
   invite.querySelector('.maker-faces').replaceChildren(...faces.map(maker => icon(maker.handle, maker.logo_url)));
 }
