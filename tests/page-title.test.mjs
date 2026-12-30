@@ -9,7 +9,7 @@ test('professional pipe titles are shared and do not duplicate the brand', () =>
   assert.equal(pageTitle('/pricing', 'Pricing: free, $1 launch, $0.10 points'), 'Pricing: free, $1 launch, $0.10 points | Digivated');
   assert.equal(pageTitle('/about', 'About Digivated and The Floor leaderboard'), 'About Digivated and The Floor leaderboard');
   assert.equal(pageTitle('/connect-x', 'Connect X · Digivated'), 'Connect X | Digivated');
-  assert.match(SOCIAL_IMAGE_ALT, /^Digivated \| Launch your product/);
+  assert.match(SOCIAL_IMAGE_ALT, /^Digivated \| Startup Directory & Product Launches/);
 });
 
 test('layouts, schema title and manifest use the professional title system', async () => {
@@ -29,6 +29,6 @@ test('layouts, schema title and manifest use the professional title system', asy
   assert.match(platform, /const socialTitle = pageTitle/);
   assert.match(wall, /og:title" content=\{pageTitle\}/);
   assert.match(wall, /twitter:title" content=\{pageTitle\}/);
-  assert.equal(JSON.parse(manifest).name, 'Digivated | Launch Indie Apps and AI Tools');
-  assert.match(home, /title="Launch Indie Apps and AI Tools Free or for \$1"/);
+  assert.equal(JSON.parse(manifest).name, 'Digivated | Startup Directory & Product Launches');
+  assert.match(home, /title="Startup Directory & Product Launches"/);
 });

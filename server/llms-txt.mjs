@@ -96,7 +96,7 @@ const row = ([path, name, about]) => `- [${name}](${/^https:/.test(path) ? path 
 export function renderLlmsTxt() {
   assertPagesCovered();
   const lines = [
-    '# Digivated',
+    '# Digivated | Startup Directory & Product Launches',
     '',
     `> Digivated is a launch platform and directory for indie products. Makers list an app, AI tool or side project free in a daily queue, or go live the same day for ${money(WALL.instantLaunchCents)}, then rise on The Floor: an open leaderboard where every point is earned or bought at ${money(WALL.pointCents)}, and every score shows which. Each day’s leaderboard is frozen at midnight UTC in the Daily Archive.`,
     '',

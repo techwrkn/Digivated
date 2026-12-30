@@ -9,7 +9,7 @@ const asOf = new Date();
 const asOfIso = asOf.toISOString().slice(0, 10);
 const asOfLabel = asOf.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' });
 ---
-<Platform title="Launch Indie Apps and AI Tools Free or for $1" description="Digivated is a startup launch leaderboard and product directory. Join the free daily queue with no badge required, or launch your app or AI tool today for $1." showBreadcrumb={false}>
+<Platform title="Startup Directory & Product Launches" description="Digivated is a startup launch leaderboard and product directory. Join the free daily queue with no badge required, or launch your app or AI tool today for $1." showBreadcrumb={false}>
   <DiscoveryHero asOfIso={asOfIso} asOfLabel={asOfLabel}/>
   <HeadlineStrip/>
   <div class="dg-home">

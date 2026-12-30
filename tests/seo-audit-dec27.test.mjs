@@ -15,7 +15,7 @@ test('legacy home template carries current Floor facts', async () => {
     readFile(new URL('../src/components/DiscoveryHero.astro', import.meta.url), 'utf8'),
     readFile(new URL('../src/components/SiteRail.astro', import.meta.url), 'utf8'),
   ]);
-  assert.match(template, /Launch Indie Apps and AI Tools Free or for \$1/);
+  assert.match(template, /Startup Directory & Product Launches/);
   assert.doesNotMatch(template + hero + rail, /weekly launch board|Launch free and get a dofollow|Starter and Pro/);
 });
 
