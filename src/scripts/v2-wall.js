@@ -732,9 +732,14 @@ function setPulse(listed) {
   get('.wall-pulse-grid').hidden = true;
 }
 
-async function refreshTotals(load) {
+let statsRequest = 0;
+let statsAt = 0;
+async function refreshTotals() {
+  const request = ++statsRequest;
+  statsAt = Date.now();
   const { stats } = await api('/api/wall?view=stats').catch(() => ({}));
-  if (load !== generation) return;
+  if (request !== statsRequest) return;
+  showMakerCount(stats?.registered_makers);
   if (![stats?.products, stats?.clicks, stats?.points].every(Number.isSafeInteger)) {
     if (get('.wall-pulse-grid').hidden) setPulse('Totals are unavailable right now.');
     return;
@@ -742,21 +747,20 @@ async function refreshTotals(load) {
   get('[data-pulse-listed]').hidden = true;
   get('.wall-pulse-grid').hidden = false;
   document.querySelectorAll('[data-pulse-stat]').forEach(field => roll(field, metricLabel(field, stats[field.dataset.pulseStat])));
-  if (Number.isSafeInteger(stats.registered_makers)) showMakerCount(stats.registered_makers);
 }
 
 /* ---------- Loading ---------- */
 
-// Trusted by N+ makers. N is the registered maker total from the stats
-// endpoint, floored to the nearest ten so the claim never overstates it.
-// Until that lands, distinct makers on the board are an honest minimum.
-let makerFloor = 0;
+// Only confirmed registrations determine the count. Board profiles supply avatars.
 function showMakerCount(total) {
   const invite = get('[data-maker-invite]');
-  if (!invite || !Number.isSafeInteger(total)) return;
-  makerFloor = Math.max(makerFloor, Math.floor(total / 10) * 10);
-  invite.hidden = makerFloor === 0;
-  if (makerFloor) invite.querySelector('strong').textContent = makerFloor + '+ makers';
+  if (!invite) return;
+  invite.hidden = !Number.isSafeInteger(total) || total <= 0;
+  if (!invite.hidden) {
+    const label = total.toLocaleString('en-US') + (total === 1 ? ' maker' : ' makers');
+    const field = invite.querySelector('strong');
+    if (field.textContent !== label) field.textContent = label;
+  }
 }
 function showMakers(items) {
   const invite = get('[data-maker-invite]');
@@ -765,7 +769,6 @@ function showMakers(items) {
   for (const { maker } of items) {
     if (maker?.handle && maker.url) profiles.set(maker.handle.toLowerCase(), maker);
   }
-  showMakerCount(profiles.size);
   const faces = [...profiles.values()].filter(maker => maker.logo_url).slice(0, 4);
   invite.querySelector('.maker-faces').replaceChildren(...faces.map(maker => icon(maker.handle, maker.logo_url)));
 }
@@ -840,7 +843,7 @@ async function refresh({ append = false, quiet = false } = {}) {
     more.hidden = data.listings.length <= VISIBLE_PAGE_SIZE;
     offset = (append ? offset : 0) + visible.length;
     renderSponsors(data.sponsors);
-    if (!append) void refreshTotals(load);
+    if (!append) void refreshTotals();
     scheduleRefresh();
   } catch {
     if (load !== generation) return;
