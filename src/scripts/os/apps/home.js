@@ -42,9 +42,12 @@ export function needs(go) {
 export function open(root, { go }) {
   const stage = el('div', { class: 'stage' });
   root.append(head(hello(), new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })), stage);
-  const todo = el('div', { class: 'needs' }), next = el('div'), week = el('div'), feed = el('div', { class: 'feed' });
+  const todo = el('div', { class: 'needs' }), next = el('div'), week = el('div', { class: 'week' }), feed = el('div', { class: 'feed' });
   const notes = notesPanel();
-  const parts = el('div', { class: 'home' }, el('div', null, panel('Needs you', todo), panel('Latest', feed)), el('div', null, week, panel('Next launches', next), notes.node));
+  const parts = el('div', { class: 'home' }, week,
+    el('div', { class: 'work' }, panel('Needs you', todo), panel('Latest activity', feed)),
+    el('div', { class: 'schedule' }, panel('Next launches', next),
+      el('details', { class: 'panel notebook' }, el('summary', null, 'Notes'), notes.node)));
 
   function draw() {
     const wait = waiting('roster', 'pulse');
@@ -56,10 +59,10 @@ export function open(root, { go }) {
     const days = data.pulse.days, sum = (key, from, to) => days.slice(from, to).reduce((total, item) => total + Number(item[key]), 0);
     const tile = (key, label, format = num) => {
       const now = sum(key, -7), before = sum(key, -14, -7);
-      return el('button', { type: 'button', class: 'figure', data: { key }, onclick: () => go(key === 'cents' ? 'money' : 'numbers') }, el('span', null, label), el('b', null, format(now)),
-        el('small', null, now === before ? 'Same as the week before' : `${format(before)} the week before`), spark(days.map(item => Number(item[key]))));
+      return el('button', { type: 'button', class: 'figure', data: { key }, onclick: () => key === 'cents' ? go('money') : go('numbers', { series: key }) }, el('span', null, label), el('b', null, format(now)),
+        el('small', null, days.length < 14 ? 'No prior week' : now === before ? 'Unchanged' : `${now > before ? '+' : '−'}${format(Math.abs(now - before))} vs last week`), spark(days.slice(-7).map(item => Number(item[key]))));
     };
-    refill(week, el('section', { class: 'panel' }, el('h2', null, 'Last 7 days'), el('div', { class: 'tiles' }, tile('joined', 'People joined'), tile('submitted', 'Products sent in'), tile('clicks', 'Clicks to makers'), tile('cents', 'Money in', money))));
+    refill(week, !days.length ? empty('No recent activity') : el('section', { class: 'panel' }, el('h2', null, days.length >= 7 ? 'Last 7 days' : 'Recent activity'), el('div', { class: 'tiles' }, tile('joined', 'People joined'), tile('submitted', 'Products sent in'), tile('clicks', 'Clicks to makers'), tile('cents', 'Money in', money))));
 
     const booked = bookings(), dates = [...booked.keys()].sort().slice(0, 3);
     refill(next, dates.length ? dates.map(value => el('div', { class: 'next-day' }, el('p', null, el('b', null, day(value)), el('span', null, `${booked.get(value)} of ${DAILY_FREE_LAUNCHES}`)),
@@ -70,7 +73,7 @@ export function open(root, { go }) {
       const who = data.people?.find(person => person.id === item.user_id), name = who ? accountName(who) : item.email || 'Someone';
       return { submitted: [item.listing, `sent in by ${name}`], launched: [item.listing, 'went live'], joined: [name, 'joined'], paid: [name, `paid ${money(item.amount)}${item.listing ? ` for ${item.listing}` : ''}`], reviewed: [item.listing, `got a review, ${item.amount} out of 5`] }[item.kind];
     };
-    refill(feed, data.pulse.feed.slice(0, 14).map((item, index) => {
+    refill(feed, !data.pulse.feed.length ? el('p', { class: 'quiet' }, 'No activity yet.') : data.pulse.feed.slice(0, 14).map((item, index) => {
       const [name, text] = tell(item);
       return el('button', { type: 'button', data: { key: index + item.kind }, onclick: () => item.listing_id && data.roster.some(row => row.id === item.listing_id) ? openProduct(item.listing_id) : item.user_id && openPerson(item.user_id) },
         el('span', null, el('b', null, name), ' ' + text), el('time', null, ago(item.at)));
@@ -97,5 +100,5 @@ function notesPanel() {
   box.addEventListener('input', () => { dirty = true; state.textContent = ''; clearTimeout(wait); wait = setTimeout(save, 900); });
   box.addEventListener('blur', save);
   api('note').then(note => { box.value = note.text; at = note.at; box.disabled = false; }, error => { state.textContent = error.message; });
-  return { node: el('section', { class: 'panel notes' }, el('h2', null, 'Notes', state), box), stop: save };
+  return { node: el('section', { class: 'panel notes' }, box, state), stop: save };
 }

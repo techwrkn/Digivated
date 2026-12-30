@@ -1,6 +1,6 @@
 // Two small charts, both one series in the accent colour. Every bar can be read by pointer, by keyboard
 // and as a table.
-import { el } from './core.js';
+import { el, num } from './core.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const shape = (tag, props) => { const node = document.createElementNS(NS, tag); for (const [key, value] of Object.entries(props)) node.setAttribute(key, value); return node; };
@@ -15,16 +15,17 @@ export function spark(values) {
 }
 
 /** Days as columns. rows: [{ label, value, detail }]. The line above always says one of them in words. */
-export function columns(title, rows) {
+export function columns(title, rows, format = num) {
   if (!rows.some(row => row.value)) return el('figure', { class: 'chart' }, el('figcaption', null, title), el('p', { class: 'chart-read' }, 'Nothing yet'));
   const high = Math.max(...rows.map(row => row.value), 1);
   const readout = el('p', { class: 'chart-read', 'aria-live': 'polite' });
   let at = rows.length - 1;
   const bars = rows.map((row, index) => {
     const bar = el('span', { class: 'chart-bar', data: { index } }, el('i'));
-    bar.firstChild.style.height = row.value ? Math.max(3, row.value / high * 100) + '%' : '2px';
+    bar.firstChild.style.height = Math.max(0, row.value / high * 100) + '%';
     if (!row.value) bar.classList.add('is-none');
-    bar.addEventListener('pointerenter', () => show(index));
+    bar.addEventListener('pointerenter', () => { show(index); speak(); });
+    bar.addEventListener('click', () => { show(index); speak(); });
     return bar;
   });
   const show = index => {
@@ -43,8 +44,10 @@ export function columns(title, rows) {
   if (rows.length) { show(at); speak(); }
   const table = el('details', { class: 'chart-table' }, el('summary', null, 'See the numbers'), el('table', null, el('caption', { class: 'sr' }, title),
     el('tbody', null, [...rows].reverse().map(row => el('tr', null, el('th', { scope: 'row' }, row.label), el('td', null, row.detail))))));
-  return el('figure', { class: 'chart' }, el('figcaption', null, title), readout, plot,
-    el('div', { class: 'chart-ends', 'aria-hidden': 'true' }, el('span', null, rows[0]?.label), el('span', null, rows.at(-1)?.label)), table);
+  return el('figure', { class: 'chart' }, el('figcaption', null, title), readout,
+    el('div', { class: 'chart-grid' },
+      el('div', { class: 'chart-scale', 'aria-hidden': 'true' }, el('span', null, format(high)), el('span', null, format(0))), plot,
+    el('div', { class: 'chart-ends', 'aria-hidden': 'true' }, el('span', null, rows[0]?.label), rows.length > 1 && el('span', null, rows.at(-1)?.label))), table);
 }
 
 /** A ranked list where a thin bar shows each share. */
@@ -53,7 +56,7 @@ export function bars(rows, { empty = 'Nothing here yet.', limit = 8 } = {}) {
   const high = Math.max(...rows.map(row => row.value), 1), list = el('div', { class: 'bars' });
   const draw = count => {
     list.replaceChildren(...rows.slice(0, count).map(row => {
-      const fill = el('i'); fill.style.width = Math.max(1, row.value / high * 100) + '%';
+      const fill = el('i'); fill.style.width = Math.max(0, row.value / high * 100) + '%';
       const line = [el('span', { class: 'bars-name' }, row.name), el('b', null, row.shown ?? row.value.toLocaleString('en-US')), row.note && el('small', null, row.note), el('span', { class: 'bars-track', 'aria-hidden': 'true' }, fill)];
       return row.run ? el('button', { type: 'button', class: 'bars-row', onclick: row.run }, line) : el('div', { class: 'bars-row' }, line);
     }));

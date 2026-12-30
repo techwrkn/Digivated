@@ -70,7 +70,7 @@ export function open(root) {
       await load('pulse');
       say(result.missing ? 'Some payments couldn’t be matched.' : result.repaired ? 'Fixed. Your money matches Stripe again.' : 'Your money matches Stripe.', { bad: result.missing > 0 });
     })), data.pulse.stripe?.cancels === false && [el('span', null, 'Makers have to email you to cancel a subscription, because Digivated’s Stripe key can’t change one. Edit the key and set Subscriptions to Write.'), link('Open Stripe keys', 'https://dashboard.stripe.com/apikeys')]);
-    chart.replaceChildren(columns('Money in, last 30 days', days.map(item => ({ label: day(item.day), value: Number(item.cents), detail: money(item.cents) }))));
+    chart.replaceChildren(columns(`Money in · ${days.length} days`, days.map(item => ({ label: day(item.day), value: Number(item.cents), detail: money(item.cents) })), money));
     refill(slots, Array.from({ length: 10 }, (_, index) => slot(index + 1)));
     tabs.redraw(lists.map(([value, label]) => [value, label, { paid: payments, open: checkouts, subs: subscriptions, disputes }[value].length]), view);
     const now = rows();

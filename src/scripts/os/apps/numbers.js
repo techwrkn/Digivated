@@ -27,18 +27,19 @@ export async function campaignLink() {
   await copy(url);
 }
 
-export function open(root) {
+export function open(root, { params = {} } = {}) {
+  if (Object.hasOwn(series, params.series)) state.series = params.series;
   const own = el('div'), web = el('div');
   let ticket = 0;
-  const picks = words('Which number', Object.entries(series).map(([value, [label]]) => [value, label]), state.series, value => { state.series = value; picks.redraw(Object.entries(series).map(([key, [label]]) => [key, label]), value); draw(); });
+  const picks = words('Which number', Object.entries(series).map(([value, [label]]) => [value, label]), state.series, value => { state.series = value; picks.redraw(Object.entries(series).map(([key, [label]]) => [key, label]), value); picks.querySelector('[aria-pressed=true]')?.focus({ preventScroll: true }); draw(); });
   const span = words('How far back', spans, state.span, value => { state.span = value; span.redraw(spans, value); read(); });
-  root.append(head('Numbers', 'How the site is doing.', el('button', { type: 'button', class: 'loud', onclick: event => busy(event.currentTarget, campaignLink) }, 'Make a tracked link')),
-    el('section', { class: 'panel' }, el('h2', null, 'Your own records'), picks, own), el('div', { class: 'tools' }, el('h2', null, 'Visitors'), el('div', { class: 'tools-ends' }, span)), web);
+  root.append(head('Numbers', null, el('button', { type: 'button', class: 'loud', onclick: event => busy(event.currentTarget, campaignLink) }, 'Make a tracked link')),
+    el('section', { class: 'panel' }, el('h2', null, 'Daily activity'), picks, own), el('div', { class: 'tools' }, el('h2', null, 'Visitors'), el('div', { class: 'tools-ends' }, span)), web);
 
   function draw() {
     const wait = waiting('pulse');
     const [label, tell] = series[state.series];
-    own.replaceChildren(wait || columns(`${label}, last 30 days`, data.pulse.days.map(item => ({ label: day(item.day), value: Number(item[state.series]), detail: tell(Number(item[state.series])) }))));
+    own.replaceChildren(wait || columns(`${label} · ${plural(data.pulse.days.length, 'day')}`, data.pulse.days.map(item => ({ label: day(item.day), value: Number(item[state.series]), detail: tell(Number(item[state.series])) })), state.series === 'cents' ? money : num));
   }
   async function read() {
     const mine = ++ticket;
