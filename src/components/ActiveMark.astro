@@ -16,7 +16,8 @@ import { BLUE, FLAME, ROCKET } from '../lib/brand.mjs';
     color: var(--wall-ink);
     transform-origin: center;
   }
-  .active-mark g path { animation: none; opacity: 1 }
+  .active-mark g path { animation: none !important; opacity: 1 }
+  @media (prefers-reduced-motion: reduce) { .active-mark { animation: none !important } }
   @media (prefers-reduced-motion: no-preference) {
     .active-mark { animation: active-turn 2.4s cubic-bezier(.65,0,.2,1) infinite }
     @keyframes active-turn {
