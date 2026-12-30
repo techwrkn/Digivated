@@ -79,6 +79,7 @@ export function buildSitemapEntries({
   categories = [],
   wallListings = [],
   wallDays = [],
+  directoryListings = [],
 } = {}) {
   const pages = new Map();
   const guidesIndexable = articlesVisible || resources.some(resource => resource?.status === 'published' && resource.slug && !['guides', 'read'].includes(resource.slug));
@@ -136,6 +137,10 @@ export function buildSitemapEntries({
       if (!href || !isLiveResourceUrl(new URL(href))) continue;
       remember(pages, resource.url, resource.date || resource.publishedDate || '');
     }
+  }
+  for (const listing of directoryListings) {
+    if (!threadSlug.test(listing?.slug || '')) continue;
+    remember(pages, `/directories/owner/${listing.slug}`, listing.updatedAt || listing.createdAt || '');
   }
   return [...pages].map(([loc, lastmod]) => ({ loc, lastmod }));
 }
@@ -278,7 +283,16 @@ export async function loadDynamicSitemapSources(env, redisFactory = redisClient)
       } catch { /* Skip unreadable threads. */ }
     }
   } catch { /* Threads stay out if their index can't be read; the rest of the sitemap still builds. */ }
-  return { projects, creators, liveResources, newsUpdatedAt, threads, newsStories };
+  let directoryListings = [];
+  try {
+    const ids = await redis(['SMEMBERS', 'digivated:directory-listing:active']);
+    const raws = Array.isArray(ids) && ids.length ? await mget(redis, ids.map(id => `digivated:directory-listing:${id}`)) : [];
+    directoryListings = raws.flatMap(raw => {
+      try { const l = JSON.parse(raw); return l?.status?.startsWith('active_') ? [{ slug: l.slug, updatedAt: l.updatedAt || '', createdAt: l.createdAt || '' }] : []; }
+      catch { return []; }
+    });
+  } catch { /* Owner listings stay out if their index can't be read. */ }
+  return { projects, creators, liveResources, newsUpdatedAt, threads, newsStories, directoryListings };
 }
 
 async function readPublicJson(fetcher, url) {

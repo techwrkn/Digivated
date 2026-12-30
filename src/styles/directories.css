@@ -245,3 +245,10 @@
  .browse .dir-name{font-size:14px;gap:6px}
  .browse .dir-seal{width:20px}
 }
+.dir-honeypot{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.dir-owner-next{display:grid;gap:14px;margin-top:28px;padding-top:24px;border-top:1px solid var(--wall-line)}
+.dir-owner-next label{display:grid;gap:6px;font-size:14px;color:var(--wall-muted)}
+.dir-owner-next textarea,.dir-owner-next input{width:100%;box-sizing:border-box}
+.dir-owner-list .dir-brand small{display:block;color:var(--wall-muted);font-size:13px;margin-top:2px}
+.dir-dr-none{font-size:12px;color:var(--wall-muted)}
+@media(max-width:640px){.dir-owner-next .dir-actions{flex-direction:column;align-items:stretch}.dir-owner-next .wall-btn{justify-content:center}}

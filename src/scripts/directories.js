@@ -186,3 +186,88 @@ if(planner) {
     };
   };
 }
+
+// Owner listings merge under the verified register. They carry no Domain
+// Rating, so they never outrank a verified entry on the DR sort.
+const ownerList = document.querySelector('[data-owner-list]');
+if (ownerList) {
+  fetch('/api/directory-listings').then(r => r.ok ? r.json() : { listings: [] }).then(({ listings }) => {
+    if (!listings?.length) return;
+    ownerList.hidden = false;
+    for (const d of listings) {
+      const li = document.createElement('li');
+      li.dataset.id = d.slug; li.dataset.category = d.focus; li.dataset.name = d.name;
+      li.dataset.dr = '0'; li.dataset.cost = d.price; li.dataset.domain = d.domain;
+      li.dataset.follow = d.follow; li.dataset.owner = '1';
+      const brand = document.createElement('div'); brand.className = 'dir-brand';
+      const link = document.createElement('a'); link.className = 'dir-name'; link.href = d.path;
+      if (d.domain) { const img = document.createElement('img'); img.src = 'https://icons.duckduckgo.com/ip3/' + d.domain + '.ico'; img.onerror = () => img.remove(); img.alt = ''; img.width = 32; img.height = 32; img.loading = 'lazy'; link.append(img); }
+      const name = document.createElement('span'); name.textContent = d.name; link.append(name);
+      const note = document.createElement('small'); note.textContent = d.description;
+      brand.append(link, note);
+      const focus = document.createElement('span'); focus.className = 'dir-focus'; focus.textContent = d.focus;
+      const dr = document.createElement('span'); dr.className = 'dir-dr dir-dr-none'; dr.textContent = 'New'; dr.title = 'Owner listed. Domain Rating not verified yet.';
+      const type = document.createElement('span'); type.className = 'dir-type'; type.textContent = 'Dofollow';
+      const price = document.createElement('span'); price.className = 'dir-price' + (d.price === 'Free' ? ' free' : ''); price.textContent = d.price;
+      const visit = document.createElement('a'); visit.className = 'dir-out'; visit.href = d.url;
+      visit.rel = 'noopener'; visit.target = '_blank'; visit.setAttribute('aria-label', 'Visit ' + d.name); visit.textContent = '↗';
+      li.append(brand, focus, dr, type, price, document.createElement('span'), visit);
+      ownerList.append(li);
+      rows.push(li);
+    }
+    refresh();
+  }).catch(() => {});
+}
+
+const ownerForm = document.querySelector('[data-owner-listing]');
+if (ownerForm) {
+  const next = document.querySelector('[data-owner-next]');
+  const status = document.querySelector('[data-owner-status]');
+  let listingId = new URLSearchParams(location.search).get('listing') || '';
+  let token = sessionStorage.getItem('dg-directory-token') || '';
+  const post = async (action, payload) => {
+    const response = await fetch('/api/directory-listings?action=' + action, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'Something went wrong. Try again.');
+    return data;
+  };
+  ownerForm.onsubmit = async event => {
+    event.preventDefault();
+    const fields = Object.fromEntries(new FormData(ownerForm));
+    fields.entryPriceCents = Math.round(Number(fields.entryPrice || 0) * 100);
+    delete fields.entryPrice;
+    status.textContent = 'Creating your listing.';
+    try {
+      const data = await post('create', fields);
+      listingId = data.listing.id; token = data.token;
+      sessionStorage.setItem('dg-directory-token', token);
+      for (const key of ['text', 'light', 'dark']) {
+        document.querySelector(`[data-snippet="${key}"]`).value = data.snippets[key];
+      }
+      document.querySelector('[data-owner-token]').value = token;
+      next.hidden = false;
+      status.textContent = data.listing.name + ' is created. Verify a badge to go live free, or pay $10 once.';
+      next.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (error) { status.textContent = error.message; next.hidden = false; }
+  };
+  document.querySelector('[data-verify-badge]')?.addEventListener('click', async () => {
+    status.textContent = 'Checking your badge page.';
+    try {
+      const data = await post('verify', { id: listingId, token });
+      status.textContent = data.ok ? 'Badge verified. Your directory is live on Digivated.' : data.problem;
+    } catch (error) { status.textContent = error.message; }
+  });
+  document.querySelector('[data-pay-listing]')?.addEventListener('click', async () => {
+    status.textContent = 'Opening Stripe Checkout.';
+    try {
+      const data = await post('checkout', { id: listingId, token });
+      location.href = data.url;
+    } catch (error) { status.textContent = error.message; }
+  });
+  if (new URLSearchParams(location.search).get('paid')) {
+    next.hidden = false;
+    status.textContent = 'Payment received by Stripe. Your permanent listing activates when the signed webhook lands, usually within a minute.';
+  }
+}

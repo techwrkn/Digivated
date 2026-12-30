@@ -6,6 +6,7 @@ import { planRank } from '../src/lib/plans.mjs';
 import { BillingError, PAID_PLANS, applyStripeEvent, createCheckoutSession, stripeConfig, verifyStripeSignature } from './stripe-billing.mjs';
 import { applyWallEvent, isDisputeEvent, isWallEvent, paymentConfig } from './v2-payments.mjs';
 import { V2Error } from './v2-store.mjs';
+import { applyDirectoryListingEvent, isDirectoryListingEvent } from './directory-listings.mjs';
 
 const MAX_WEBHOOK_BYTES = 512 * 1024;
 
@@ -82,6 +83,12 @@ export function makeStripeWebhookHandler(deps = {}) {
       if (!verifyStripeSignature(body, req.headers['stripe-signature'], secret, deps.now)) return send(400, { error: 'Invalid signature.' });
       let event;
       try { event = JSON.parse(body); } catch { return send(400, { error: 'Invalid payload.' }); }
+      // Directory owner listings: separate metadata, same signed endpoint.
+      if (isDirectoryListingEvent(event) || ['charge.refunded','charge.dispute.created','charge.dispute.closed'].includes(event?.type)) {
+        const directoryResult = await (deps.applyDirectoryListingEvent || applyDirectoryListingEvent)(event, deps.redis || redisClient(env));
+        if (directoryResult.handled) return send(200, { received: true });
+        if (isDirectoryListingEvent(event)) return send(200, { received: true });
+      }
       // IndiePvP sells through the same Stripe account and looks after its own payments.
       if (event?.data?.object?.metadata?.site === 'indiepvp') return send(200, { received: true });
       const sharedDispute = isDisputeEvent(event) && (!env.DIGIVATED_V2_STRIPE_WEBHOOK_SECRET || env.DIGIVATED_V2_STRIPE_WEBHOOK_SECRET === secret);
