@@ -50,7 +50,7 @@ let cached = { at: 0, count: null };
 
 // Aggregate only. The account list itself never leaves the server.
 export async function registeredMakerCount(db, now = Date.now()) {
-  if (cached.count !== null && now - cached.at < 10 * 60 * 1000) return cached.count;
+  if (cached.count !== null && now - cached.at < 30_000) return cached.count;
   const users = [];
   for (let page = 1; page <= 100; page++) {
     const { data, error } = await db.auth.admin.listUsers({ page, perPage: 1000 });
