@@ -1,3 +1,4 @@
+import { fitFile, fitImage } from './fit-image.js';
 import { directories, launchPlan } from '../data/directories.mjs';
 
 const $ = key => document.querySelector('[data-'+key+']');
@@ -201,7 +202,7 @@ if (ownerList) {
       li.dataset.follow = d.follow; li.dataset.owner = '1';
       const brand = document.createElement('div'); brand.className = 'dir-brand';
       const link = document.createElement('a'); link.className = 'dir-name'; link.href = d.path;
-      if (d.domain) { const img = document.createElement('img'); img.src = 'https://icons.duckduckgo.com/ip3/' + d.domain + '.ico'; img.onerror = () => img.remove(); img.alt = ''; img.width = 32; img.height = 32; img.loading = 'lazy'; link.append(img); }
+      if (d.logo || d.domain) { const img = document.createElement('img'); img.src = d.logo || 'https://icons.duckduckgo.com/ip3/' + d.domain + '.ico'; img.onerror = () => img.remove(); img.alt = ''; img.width = 32; img.height = 32; img.loading = 'lazy'; link.append(img); }
       const wrap=document.createElement('span');wrap.className='dir-name-text';const name=document.createElement('strong');name.textContent=d.name;const note=document.createElement('small');note.textContent=d.description;wrap.append(name,note);link.append(wrap);brand.append(link);
       const focus = document.createElement('span'); focus.className = 'dir-focus'; focus.textContent = d.focus;
       const dr = document.createElement('span'); dr.className = 'dir-dr dir-dr-none'; dr.textContent = 'New'; dr.title = 'Owner listed. Domain Rating not verified yet.';
@@ -231,11 +232,56 @@ if (ownerForm) {
     if (!response.ok) throw new Error(data.error || 'Something went wrong. Try again.');
     return data;
   };
+  const formStatus = document.querySelector('[data-form-status]');
+  const autofillStatus = document.querySelector('[data-autofill-status]');
+  const preview = document.querySelector('[data-logo-preview]');
+  let logoImage = '';
+  const showLogo = value => { logoImage = value; preview.src = value; preview.hidden = !value; };
+  ownerForm.elements.logoFile.addEventListener('change', async event => {
+    const file = event.target.files[0]; if (!file) return;
+    try { showLogo(await fitFile(file)); formStatus.textContent = 'Logo ready.'; }
+    catch (error) { event.target.value = ''; formStatus.textContent = error.message; }
+  });
+  const syncPlan = () => {
+    const paid = ownerForm.elements.plan.value === 'paid';
+    document.querySelector('[data-badge-page]').hidden = paid;
+    document.querySelector('[data-create-listing]').firstChild.textContent = paid ? 'Continue to $10 listing ' : 'Create free listing ';
+  };
+  ownerForm.addEventListener('change', event => { if (event.target.name === 'plan') syncPlan(); });
+  syncPlan();
+  let autofilling = false;
+  const autofill = async () => {
+    const input = ownerForm.elements.url;
+    let value = input.value.trim();
+    if (value && !/^[a-z][a-z0-9+.-]*:\/\//i.test(value)) value = 'https://' + value;
+    input.value = value;
+    if (!value || autofilling || !input.checkValidity()) return;
+    autofilling = true;
+    const button = document.querySelector('[data-autofill]'); button.disabled = true;
+    autofillStatus.textContent = 'Reading your site…';
+    try {
+      const data = await post('autofill', { url: value });
+      let filled = 0;
+      for (const key of ['name','tagline','description','category','submitUrl','badgeUrl']) {
+        if (data[key] && !ownerForm.elements[key].value.trim()) { ownerForm.elements[key].value = data[key]; filled++; }
+      }
+      if (data.logo && !logoImage) {
+        try { showLogo(await fitImage(data.logo)); filled++; } catch {}
+      }
+      autofillStatus.textContent = filled ? 'Filled ' + filled + ' fields. Check them before you continue.' : 'Site read. Fill the rest yourself.';
+    } catch (error) { autofillStatus.textContent = error.message; }
+    finally { autofilling = false; button.disabled = false; }
+  };
+  document.querySelector('[data-autofill]').addEventListener('click', autofill);
+  ownerForm.elements.url.addEventListener('paste', () => setTimeout(autofill, 0));
+  ownerForm.elements.url.addEventListener('blur', () => { if (!ownerForm.elements.name.value.trim()) autofill(); });
   ownerForm.onsubmit = async event => {
     event.preventDefault();
     const fields = Object.fromEntries(new FormData(ownerForm));
-    fields.entryPriceCents = Math.round(Number(fields.entryPrice || 0) * 100);
-    delete fields.entryPrice;
+    delete fields.logoFile;
+    if (logoImage) fields.logoImage = logoImage;
+    if (fields.plan === 'paid') delete fields.badgeUrl;
+    formStatus.textContent = 'Creating your listing.';
     status.textContent = 'Creating your listing.';
     try {
       const data = await post('create', fields);
@@ -245,10 +291,14 @@ if (ownerForm) {
         document.querySelector(`[data-snippet="${key}"]`).value = data.snippets[key];
       }
       document.querySelector('[data-owner-token]').value = token;
+      const paid = fields.plan === 'paid';
+      document.querySelector('[data-free-next]').hidden = paid;
+      document.querySelector('[data-paid-next]').hidden = !paid;
       next.hidden = false;
-      status.textContent = data.listing.name + ' is created. Verify a badge to go live free, or pay $10 once.';
+      formStatus.textContent = '';
+      status.textContent = paid ? data.listing.name + ' is created. Pay $10 once to make it permanent.' : data.listing.name + ' is created. Add the badge, then verify to go live free.';
       next.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } catch (error) { status.textContent = error.message; next.hidden = false; }
+    } catch (error) { formStatus.textContent = error.message; status.textContent = error.message; }
   };
   document.querySelector('[data-verify-badge]')?.addEventListener('click', async () => {
     status.textContent = 'Checking your badge page.';
