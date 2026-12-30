@@ -314,13 +314,11 @@
 @media(max-width:520px) {
   .maker-invite { column-gap:10px }
   .maker-invite a:not([hidden]) { font-size:13px; gap:8px }
-  .invite-tail { display:none }
   .maker-invite .maker-faces .wall-icon { width:24px; height:24px }
   .maker-invite a:not([hidden]) + .wall-live-hero::before { margin-right:4px }
   .wall-live-hero { font-size:12px; gap:4px }
 }
 @media(max-width:370px) {
-  .maker-invite .invite-verb { display:none }
   .maker-invite a:not([hidden]) { font-size:12px }
   .maker-invite .maker-faces .wall-icon:nth-child(n+3) { display:none }
 }
