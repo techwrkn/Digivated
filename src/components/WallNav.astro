@@ -4,23 +4,21 @@ import Cta from './Cta.astro';
 import Logo from './Logo.astro';
 
 const { section = '' } = Astro.props;
-const links = [
-  ['wall', '/', 'The Floor', 'trophy'],
-  ['products', '/products', 'Products', 'products'],
-  ['archive', '/daily', 'Daily', 'calendar'],
-  ['community', '/community', 'Community', 'community'],
-  ['news', '/news', 'News', 'news'],
-  ['tools', '/tools', 'Tools', 'tools'],
-];
 const groups = [
   { label: 'Explore', items: [
-    links[0], links[1], links[2], links[3], links[4],
+    ['wall', '/', 'The Floor', 'trophy'],
+    ['products', '/products', 'Products', 'products'],
+    ['archive', '/daily', 'Daily', 'calendar'],
+    ['community', '/community', 'Community', 'community'],
+    ['news', '/news', 'News', 'news'],
   ] },
-  { label: 'For makers', items: [
-    links[5], ['badges', '/badges', 'Site badges', 'rating'], ['pricing', '/pricing', 'Pricing', 'wallet'], ['ai', '/developers/mcp', 'MCP', 'connect'],
+  { label: 'Launch', items: [
+    ['directories', '/directories', 'Directories', 'directory'],
+    ['pricing', '/pricing', 'Pricing', 'wallet'],
   ] },
 ];
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const current = (key:string, href:string): 'page' | undefined => (section ? section === key : path === href) ? 'page' : undefined;
 ---
 <header class="wall-top" data-wall-header>
   <div class="wall-head">
@@ -31,7 +29,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
         <div class="menu-group" role="group" aria-label={label}>
           <span aria-hidden="true">{label}</span>
           {items.map(([key, href, text, glyph]) => (
-            <a href={href} aria-current={(section ? section === key : path === href) ? 'page' : undefined}>
+            <a href={href} aria-current={current(key, href)}>
               <DuoIcon name={glyph} size={20} share/>{text}
             </a>
           ))}
@@ -60,9 +58,11 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
       </button>
     </div>
     <nav class="wall-mobile-menu" id="wall-mobile-menu" popover aria-label="Mobile navigation">
-      {links.map(([key, href, label, icon]) => <a href={href} aria-current={section === key ? 'page' : undefined}><DuoIcon name={icon} again/>{label}</a>)}
-      <a href="/pricing" aria-current={section === 'pricing' ? 'page' : undefined}><DuoIcon name="wallet" again/>Pricing</a>
-      <a href="/developers/mcp" aria-current={path === '/developers/mcp' ? 'page' : undefined}><DuoIcon name="connect" again/>MCP</a>
+      {groups.map(group => group.items.map(([key, href, label, icon], index) => (
+        <a href={href} class:list={{'menu-start': index === 0}} aria-current={current(key, href)}>
+          <DuoIcon name={icon} again/>{label}
+        </a>
+      )))}
       <div class="wall-mobile-account">
         <a href="/login" data-wall-signin><DuoIcon name="login" class="wall-if-out" again/><DuoIcon name="dashboard" class="wall-if-in" again/><span>Sign in</span></a>
         <Cta launch href="/#claim">Take a spot</Cta>

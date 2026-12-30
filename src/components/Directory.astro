@@ -27,10 +27,10 @@ const schema = tracker || !list.length ? [] : item ? [{
   '@type':'ItemList', name:title,description:about, '@id':canonical+'#list', mainEntityOfPage:{'@id':canonical+'#webpage'},
   numberOfItems:list.length, itemListElement:list.map((d,i)=>({'@type':'ListItem',position:i+1,name:d.name,url:'https://digivated.com'+d.path}))
 }];
-const tabs = Object.keys(views);
+const tabs = ['all','free','dofollow','leaderboard','instant','ai','saas','new'];
 const profileActions = ['Saved','Submitted','Live','Skipped'];
 ---
-<Wall title={title} description={description} section="tools" canonicalPath={path} noindex={tracker} schema={schema} pageType={item || !list.length ? 'WebPage' : 'CollectionPage'}>
+<Wall title={title} description={description} section="directories" canonicalPath={path} noindex={tracker} schema={schema} pageType={item || !list.length ? 'WebPage' : 'CollectionPage'}>
   <div class="dirs" data-directory={view}>
     {(item || view === 'submit' || tracker) && <a class="dir-back" href="/directories"><Icon name="arrow-left"/>Startup directories</a>}
     {!item && <PageHead title={title}>

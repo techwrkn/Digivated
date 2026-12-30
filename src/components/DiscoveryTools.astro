@@ -6,7 +6,7 @@ const index = resources.filter(r => r.status === 'published').map(r => ({type:'r
 const pages = [
   ['/discover','Projects','Discover independent projects and their builders.','directory explore builders'],
   ['/news','News','Verified reporting on AI, technology, markets and security.','breaking latest AI tech markets security news'],
-  ['/tools','Resources','Find useful sites by category.','design AI developer marketing resources links'],
+  ['/directories','Directories','Compare verified launch sites by price and Domain Rating.','free dofollow backlinks launch Ahrefs SEO'],
   ['/launch','Submit a project','Share your work for review.','submit listing builder'],
   ['/saved','Saved items','Return to your saved projects and collections.','favorites bookmarks collections'],
   ['/membership','Digivated Pro','$5 USD once: unlimited projects and 1on1 product feedback.','pro unlimited projects one time starter plan'],
@@ -17,12 +17,12 @@ const pages = [
 <script type="application/json" id="discovery-index" set:html={JSON.stringify([...pages,...index]).replace(/</g,'\u003c')}/>
 <dialog class="discovery-dialog search-dialog" id="discovery-search" aria-labelledby="discovery-search-title">
   <div class="search-header">
-    <div class="discovery-dialog-head"><div><h2 id="discovery-search-title">Search Digivated</h2><p class="search-subtitle">Find a project, a builder, or your next useful tool.</p></div><button type="button" class="discovery-close" data-close-search aria-label="Close search"><UiIcon name="close" size={18}/></button></div>
+    <div class="discovery-dialog-head"><div><h2 id="discovery-search-title">Search Digivated</h2><p class="search-subtitle">Find products, makers and launch sites.</p></div><button type="button" class="discovery-close" data-close-search aria-label="Close search"><UiIcon name="close" size={18}/></button></div>
     <div class="search-input-wrap"><label class="unified-search-label"><span class="sr-only">Search Digivated</span><UiIcon name="search" size={20}/><input id="unified-search-input" type="search" placeholder="Search Digivated…" autocomplete="off" spellcheck="false" aria-controls="unified-results"/></label><button type="button" id="clear-discovery-search" aria-label="Clear search" hidden><UiIcon name="close" size={16}/></button></div>
     <div class="search-scopes" role="group" aria-label="Search content type"><button type="button" data-search-type="all" aria-pressed="true">All</button><button type="button" data-search-type="project" aria-pressed="false">Projects</button><button type="button" data-search-type="resource" aria-pressed="false">Guides</button></div>
   </div>
   <div class="search-body">
-    <nav class="search-shortcuts" id="search-shortcuts" aria-label="Explore Digivated"><a href="/products"><UiIcon name="grid" size={16}/>Browse projects</a><a href="/tools"><UiIcon name="book" size={16}/>Resources</a></nav>
+    <nav class="search-shortcuts" id="search-shortcuts" aria-label="Explore Digivated"><a href="/products"><UiIcon name="grid" size={16}/>Browse projects</a><a href="/directories"><UiIcon name="book" size={16}/>Directories</a></nav>
     <p class="search-count" id="unified-search-status" role="status" aria-live="polite"></p>
     <nav class="unified-results" id="unified-results" aria-label="Search results"></nav>
     <div class="search-empty" id="unified-search-empty" hidden><span class="search-empty-icon" aria-hidden="true"><UiIcon name="search" size={24}/></span><h3>No matches yet</h3><p>Try a project name, builder, or a broader topic.</p><button type="button" id="reset-discovery-search">Clear search and filters <UiIcon name="arrow" size={15}/></button></div>

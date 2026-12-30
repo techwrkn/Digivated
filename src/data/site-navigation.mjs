@@ -5,7 +5,7 @@ export const primaryLinks = [
   ['/daily', 'Daily Archive', 'calendar'],
   ['/news', 'News', 'news'],
   ['/community', 'Community', 'community'],
-  ['/tools', 'Tools', 'tools'],
+  ['/directories', 'Directories', 'layers'],
 ];
 export const workspaceLinks = [
   ['/submit', 'Submit a product', 'plus-circle'],
@@ -28,13 +28,12 @@ export const dashboardSections = [
 export function isNavigationCurrent(path, href) {
   return !href.includes('?') && (
     path === href || (href === '/community' && path.startsWith('/threads')) || (href !== '/' && path.startsWith(href + '/')) ||
-    (href === '/tools' && (path.startsWith('/tools/') || path.startsWith('/resources/'))) ||
     (href === '/pricing' && ['/membership', '/promote', '/founding-members', '/checkout/success', '/checkout/canceled'].includes(path))
   );
 }
 // Footer shortcuts (kept short: the sidebar already lists every section).
 export const footerGroups = [
-  { title: 'Explore', links: [['/daily', 'Daily Archive'], ['/community', 'Community'], ['/pricing', 'Pricing']] },
+  { title: 'Explore', links: [['/directories', 'Directories'], ['/daily', 'Daily Archive'], ['/community', 'Community'], ['/pricing', 'Pricing']] },
   { title: 'Makers', links: [['/submit', 'Submit a product'], ['/how-to-launch', 'How to launch'], ['/badges', 'Embed badges'], ['/dashboard?tab=settings', 'Email settings']] },
   { title: 'Company', links: [['/about', 'About'], ['/faq', 'FAQ'], ['/contact', 'Contact'], ['/about#editorial-policy', 'Editorial policy'], ['/privacy', 'Privacy'], ['/terms', 'Terms']] },
 ];

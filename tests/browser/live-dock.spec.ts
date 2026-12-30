@@ -127,7 +127,7 @@ test.describe('on a phone', () => {
     await expect(page.locator('[data-live-now]')).toBeVisible();
     await page.getByRole('button', { name: 'Open navigation' }).tap();
     const menu = page.getByRole('navigation', { name: 'Mobile navigation' });
-    for (const [name, href] of [['The Floor', '/'], ['Products', '/products'], ['Daily', '/daily'], ['Community', '/community'], ['News', '/news'], ['Tools', '/tools']]) {
+    for (const [name, href] of [['The Floor', '/'], ['Products', '/products'], ['Daily', '/daily'], ['Community', '/community'], ['News', '/news'], ['Directories', '/directories'], ['Pricing', '/pricing']]) {
       await expect(menu.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
     }
   });

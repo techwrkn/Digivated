@@ -66,11 +66,14 @@
   .wall-menu-trigger{display:grid;place-content:center;gap:4px;flex:none;width:36px;height:36px;border:0;border-radius:var(--r-control);background:none;cursor:pointer;padding:0}
   .wall-menu-trigger span{display:block;width:16px;height:1.75px;background:var(--wall-ink);border-radius:2px}
   .wall-mobile-menu{display:none}
-  .wall-mobile-menu:popover-open{display:grid;gap:2px;position:fixed;inset:64px 12px auto auto;width:min(300px,calc(100vw - 24px));margin:0;padding:10px;background:var(--wall-card);color:var(--wall-ink);border:1px solid var(--wall-line);border-radius:18px;box-shadow:var(--wall-shadow-lg);transform-origin:calc(100% - 20px) 0;animation:wall-menu .22s var(--ease)}
+  .wall-mobile-menu:popover-open{display:grid;gap:2px;position:fixed;inset:64px 12px auto auto;max-height:calc(100dvh - 76px);overflow-y:auto;overscroll-behavior:contain;width:min(300px,calc(100vw - 24px));margin:0;padding:10px;background:var(--wall-card);color:var(--wall-ink);border:1px solid var(--wall-line);border-radius:18px;box-shadow:var(--wall-shadow-lg);transform-origin:calc(100% - 20px) 0;animation:wall-menu .22s var(--ease)}
   .wall-mobile-menu::backdrop{background:#0a0b0d33}
   .wall-mobile-menu>a,.wall-mobile-account>a:not(.wall-btn){display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:var(--r-control);text-decoration:none;color:var(--wall-ink);font-size:15px;font-weight:500}
   .wall-mobile-menu>a:not(:hover,[aria-current=page]) .duo{color:var(--wall-muted)}
   .wall-mobile-menu>a:hover,.wall-mobile-menu>a[aria-current=page]{background:var(--wall-soft);font-weight:600}
+  .wall-mobile-menu>a.menu-start:not(:first-child){margin-top:9px;position:relative}
+  .wall-mobile-menu>a.menu-start:not(:first-child)::before{content:"";position:absolute;inset:-6px 10px auto;height:1px;background:var(--wall-line)}
+  .wall-mobile-menu>a[aria-current=page]{color:var(--wall-accent);background:var(--wall-tint)}
   .wall-mobile-menu>.wall-ask{margin-top:8px}
   .wall-mobile-account{margin-top:8px;padding-top:8px;border-top:1px solid var(--wall-line);display:flex;align-items:center;justify-content:space-between}
 }

@@ -80,3 +80,23 @@ test('newsletter signup can retry a failed request and waits for inbox confirmat
   await expect(input).toHaveValue('');
   expect(attempts).toBe(2);
 });
+
+test('directory navigation is consistent across screens and the old catalog stays accessible by URL', async ({page}) => {
+  await page.goto(base + '/directories/leaderboard/');
+  for (const width of [1360, 390, 320]) {
+    await page.setViewportSize({width, height: 568});
+    const mobile = width < 1101;
+    if (mobile) await page.getByRole('button', {name:'Open navigation'}).click();
+    const menu = page.locator(mobile ? '.wall-mobile-menu' : '.wall-main-nav');
+    await expect(menu.locator('[aria-current=page]')).toHaveAttribute('href','/directories');
+    await expect(menu.locator('a[href="/tools"],a[href="/tool-directory"]')).toHaveCount(0);
+    await expect(menu.locator('a[href="/pricing"]')).toBeInViewport();
+    if (mobile) await page.keyboard.press('Escape');
+    const footer = page.locator('.wall-footer-links');
+    await expect(footer.locator('a')).toHaveCount(16);
+    await expect(footer.locator('a[href="/directories/leaderboard"]')).toHaveCount(1);
+    await expect(footer.locator('a[href="/tools"],a[href="/tool-directory"]')).toHaveCount(0);
+    expect(await footer.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
+  for (const path of ['/tools/', '/tool-directory/']) expect((await page.goto(base + path))?.ok()).toBe(true);
+});

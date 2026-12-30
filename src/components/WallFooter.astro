@@ -15,10 +15,9 @@ const year = new Date().getUTCFullYear();
   <div class="wall-footer-inner">
     <div class="wall-footer-brand">
       <a class="footer-logo" href="/" aria-label="Digivated home"><Logo width={146}/></a>
-      <p>Discover indie products and meet the makers behind them.</p>
       <form action="/api/return-emails?action=subscribe" method="post" data-footer-digest aria-labelledby="weekly-title">
         <h2 id="weekly-title">Get the newsletter</h2>
-        <p>Up to three new launches, once a week. Unsubscribe anytime.</p>
+        <p>Up to three products every week.</p>
         <div class="weekly-fields">
           <input aria-label="Newsletter email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required/>
           <button type="submit">Subscribe</button>
@@ -62,9 +61,9 @@ const year = new Date().getUTCFullYear();
       <p class="wall-live" data-wall-live hidden><span class="wall-live-dot" aria-hidden="true"></span><span><b data-site-online>0</b> active now</span><span><b data-site-visits>0</b> site visits</span></p>
     </div>
     <nav class="footer-info" aria-label="About Digivated">
-      <a href="/about">About</a><a href="/brand">Brand</a><a href="/faq">FAQ</a><a href="/ranking-integrity">Ranking rules</a>
-      <a href="/developers">Developers</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a>
-      <a href="/privacy#privacy-analytics" data-cookie-settings>Cookie settings</a><a href="/contact">Contact</a>
+      <a href="/about">About</a><a href="/contact">Contact</a><a href="/faq">FAQ</a>
+      <a href="/privacy">Privacy</a><a href="/terms">Terms</a>
+      <a href="/privacy#privacy-analytics" data-cookie-settings>Cookie settings</a>
     </nav>
     <nav class="wall-socials" aria-label="Digivated on social media">
       {footerSocial.map(([brand, href, label]) => (
