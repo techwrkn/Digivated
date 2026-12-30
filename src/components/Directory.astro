@@ -129,7 +129,7 @@ const profileActions = ['Saved','Submitted','Live','Skipped'];
       </div>}
       {!tracker && <div class:list={['dir-columns',{ranked:browse}]} aria-hidden="true">
         {browse && <span>#</span>}<span>Directory</span><span class="dir-focus">Audience</span>
-        <span class="dir-rating-heading" title="Domain Rating by Ahrefs">DR</span><span class="dir-entry">{view==='instant'?'Instant':'Entry'}</span><span class="dir-type">Link</span>
+        <span class="dir-rating-heading" title="Domain Rating by Ahrefs">DR</span><span class="dir-type">Link</span><span class="dir-entry">{view==='instant'?'Instant':'Entry'}</span>
       </div>}
       <ol class:list={['dir-list',{ranked:browse,tracking:tracker}]} data-list>
         {list.map((d,i)=><li hidden={tracker || undefined} data-id={d.slug} data-follow={d.follow || undefined} data-observed={d.evidence?.link} data-category={d.focus} data-name={d.name} data-dr={d.dr||0} data-cost={d.price} data-order={i} style={i<10?'--row:'+i:undefined} data-domain={d.domain}>
@@ -143,6 +143,7 @@ const profileActions = ['Saved','Submitted','Live','Skipped'];
               <div popover id={'proof-'+d.slug}>
                 <strong>{d.name}</strong>
                 <Proof item={d}/>
+                {view==='instant' && <p>Instant placement {d.instant}</p>}
                 {d.follow && <p>Dofollow offer — {d.follow}</p>}
                 <div class="dir-actions">
                   <a href={d.path}>Listing guide</a>
@@ -156,8 +157,15 @@ const profileActions = ['Saved','Submitted','Live','Skipped'];
             <span class="dir-dr" title="Domain Rating by Ahrefs" style={'--score:'+d.dr+';--hue:'+Math.round(40+d.dr*1.35)}>
               <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.8"/><circle cx="18" cy="18" r="15.8" pathLength="100"/></svg>{d.dr}
             </span>
+            <span class="dir-type">
+              {d.evidence || d.follow ? (
+                <button type="button" popovertarget={'proof-'+d.slug} title={d.follow || 'View link evidence'}
+                  aria-label={d.name + ' link details'}>
+                  {view==='dofollow' || d.evidence?.link==='Followed' ? 'Dofollow' : d.evidence?.link ?? 'Offer'}
+                </button>
+              ) : <span class="dir-link-unknown" aria-label="Link type unverified" title="Link type unverified">—</span>}
+            </span>
             <span class:list={['dir-price',{free:prices(d)==='Free'}]}>{prices(d)}</span>
-            <span class="dir-type">{(d.evidence || d.follow) && <button type="button" popovertarget={'proof-'+d.slug} title={d.follow || 'View link evidence'}>{view==='dofollow'?'Dofollow':d.evidence?.link ?? 'Offer'}</button>}</span>
           </>}
           {tracker && <select aria-label={'Status for '+d.name} data-state>{profileActions.map(a=><option>{a}</option>)}</select>}
           <button type="button" class="dir-mark" aria-label={'Save '+d.name} aria-pressed="false" data-save={d.slug}><Icon name="save"/></button>

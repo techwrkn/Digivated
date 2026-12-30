@@ -101,16 +101,29 @@ test('directory navigation is consistent across screens and the old catalog stay
   for (const path of ['/tools/', '/tool-directory/']) expect((await page.goto(base + path))?.ok()).toBe(true);
 });
 
-test('similar directory ratings and prices fit in their columns', async ({ page }) => {
-  await page.goto(base + '/directories/product-hunt/', { waitUntil: 'domcontentloaded' });
-  for (const width of [320, 390, 700, 1024, 1440]) {
-    await page.setViewportSize({ width, height: 800 });
-    const columnsFit = await page.locator('.dir-list > li').evaluateAll(rows => rows.length > 0 && rows.every(row => {
-      const rating = row.querySelector('.dir-dr')!.getBoundingClientRect();
-      const price = row.querySelector('.dir-price')!.getBoundingClientRect();
-      const heading = document.querySelector('.dir-rating-heading')!.getBoundingClientRect();
-      return price.left - rating.right >= 6 && Math.abs(heading.left - rating.left) < 1;
-    }));
-    expect(columnsFit, `Rating and price columns at ${width}px`).toBe(true);
+test('directory ratings and link types are adjacent and aligned', async ({ page }) => {
+  for (const path of ['/directories/', '/directories/dofollow/', '/directories/product-hunt/']) {
+    await page.goto(base + path, { waitUntil: 'domcontentloaded' });
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      const columnsFit = await page.locator('.dir-list > li:not([hidden])').evaluateAll(rows => {
+        const heading = document.querySelector('.dir-rating-heading')!.getBoundingClientRect();
+        return rows.length > 0 && rows.every(row => {
+          const rating = row.querySelector('.dir-dr')!.getBoundingClientRect();
+          const link = row.querySelector('.dir-type')!.getBoundingClientRect();
+          return link.left - rating.right >= 5 &&
+            Math.abs((heading.left + heading.right) - (rating.left + rating.right)) < 1 &&
+            link.right <= row.getBoundingClientRect().right;
+        });
+      });
+      expect(columnsFit, `${path} at ${width}px`).toBe(true);
+    }
   }
+
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto(base + '/directories/dofollow/');
+  const row = page.locator('.dir-list > li').first();
+  await row.getByRole('button', { name: /link details/ }).click();
+  await expect(row.locator('[popover]')).toBeVisible();
+  await expect(row.locator('[popover]')).toContainText('Dofollow offer');
 });
