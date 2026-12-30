@@ -82,11 +82,24 @@ const scoresOf = items => items.map(item => Number(item.total_points) || 0);
 
 /* Keep existing /#claim links and the pass-a-rank calculator in one flow. */
 const rankOptions = claim.querySelector('.rank-options');
+const launchTrigger = get('.start-launch');
+function closeLaunch() {
+  claim.hidden = true;
+  launchTrigger.setAttribute('aria-expanded', 'false');
+  if (location.hash === '#claim') history.replaceState(history.state, '', location.pathname + location.search);
+  launchTrigger.focus();
+}
+claim.querySelector('.close-launch').addEventListener('click', closeLaunch);
+claim.addEventListener('keydown', event => {
+  if (event.key === 'Escape') closeLaunch();
+});
 function showLaunch() {
+  claim.hidden = false;
+  launchTrigger.setAttribute('aria-expanded', 'true');
   claim.elements.url.focus({ preventScroll: true });
   claim.scrollIntoView({ block: 'center' });
 }
-addEventListener('hashchange', () => { if (location.hash === '#claim') showLaunch(); });
+addEventListener('hashchange', () => { if (location.hash === '#claim') showLaunch(); else if (!claim.hidden) closeLaunch(); });
 document.addEventListener('click', event => {
   const link = event.target.closest('a[href="#claim"], a[href="/#claim"]');
   if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -773,8 +786,6 @@ async function refreshTotals() {
   const { stats } = await api('/api/wall?view=stats').catch(() => ({}));
   if (request !== statsRequest) return;
   showMakerCount(stats?.registered_makers);
-  const active = get('[data-active-products]');
-  if (active && Number.isSafeInteger(stats?.products)) active.textContent = number(stats.products);
   if (![stats?.products, stats?.clicks, stats?.points].every(Number.isSafeInteger)) {
     if (get('.wall-pulse-grid').hidden) setPulse('Totals are unavailable right now.');
     return;

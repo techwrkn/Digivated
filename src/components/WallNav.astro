@@ -28,6 +28,10 @@ const current = (key:string, href:string): 'page' | undefined => (path === href 
 <header class="wall-top" data-wall-header>
   <div class="wall-head">
     <a class="wall-logo" href="/" aria-label="Digivated home"><Logo width={124}/></a>
+    {path === '/' && <a class="find-products" href="/products" aria-label="Search products">
+      <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <span>Search</span>
+    </a>}
     <Cta launch class="wall-submit-link" href="/#claim">Launch product</Cta>
     <nav aria-label="Main navigation" class="wall-main-nav">
       {groups.map(({ label, items }) => (
@@ -50,7 +54,7 @@ const current = (key:string, href:string): 'page' | undefined => (path === href 
         <DuoIcon name="bell"/>
         <span class="wall-bell-count" data-wall-bell-count hidden></span>
       </a>
-      <button class="wall-wallet" type="button" data-wallet aria-haspopup="dialog">
+      <button class="wall-wallet" aria-label="Wallet" type="button" data-wallet aria-haspopup="dialog">
         <DuoIcon name="wallet" again/>
         <span data-wallet-label>Wallet</span>
       </button>

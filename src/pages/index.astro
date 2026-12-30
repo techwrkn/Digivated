@@ -39,28 +39,20 @@ const ways = [
     <div class="floor-intro">
       <div class="wall-stage-say">
         <LaunchSky/>
-        <a class="floor-jump" href="#floor"><DuoIcon name="trophy" size={17}/>The Floor<svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></a>
+        <LaunchMetrics/>
         <h1 id="wall-title" data-letters aria-label="Launch your product. Run The Floor."><Letters text="Launch your product."/><Letters text="Run The Floor." from={9}/></h1>
-        <p>Join the free queue or launch today for $1. Climb the rankings with upvotes, referrals and verified reviews.</p>
+        <p>Discover indie apps and AI tools. Join the free launch queue or go live today for $1.</p>
         <div class="maker-invite">
           <a href="/community?view=makers" data-maker-invite hidden>
             <span class="maker-faces" aria-hidden="true"></span>
-            <span><strong></strong></span>
+            <span>Join <strong></strong> on Digivated</span>
           </a>
-          <span class="wall-live-hero" data-wall-live hidden>
-            <svg viewBox="0 0 20 16" width="20" height="16" fill="none" aria-hidden="true">
-              <circle cx="10" cy="8" r="2.4" fill="currentColor"/>
-              <g stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-                <path d="M6.3 4.4a5.2 5.2 0 0 0 0 7.2M13.7 4.4a5.2 5.2 0 0 1 0 7.2"/>
-                <path d="M3.9 2a8.6 8.6 0 0 0 0 12M16.1 2a8.6 8.6 0 0 1 0 12"/>
-              </g>
-            </svg>
-            <span><b data-site-online></b> active now</span>
-          </span>
         </div>
       </div>
 
-      <form class="wall-tile wall-claim" id="claim" action="/submit" method="get" data-claim novalidate>
+      <Cta launch href="#claim" class="start-launch" aria-expanded="false" aria-controls="claim">Launch your product</Cta>
+      <form hidden class="wall-tile wall-claim" id="claim" action="/submit" method="get" data-claim novalidate>
+        <button class="close-launch" aria-label="Close launch options" type="button">×</button>
         <div class="wall-claim-top">
           <fieldset class="wall-seg wall-launch-modes">
             <legend class="wall-sr">Launch type</legend>
@@ -117,10 +109,20 @@ const ways = [
   </section>
 
   <Snowfall/>
-  <LaunchMetrics/>
   <header class="catalog-head" id="floor">
     <div>
-      <h2>The Floor</h2>
+      <div class="floor-title"><h2>The Floor</h2>
+          <span class="wall-live-hero" data-wall-live hidden>
+            <svg viewBox="0 0 20 16" width="20" height="16" fill="none" aria-hidden="true">
+              <circle cx="10" cy="8" r="2.4" fill="currentColor"/>
+              <g stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                <path d="M6.3 4.4a5.2 5.2 0 0 0 0 7.2M13.7 4.4a5.2 5.2 0 0 1 0 7.2"/>
+                <path d="M3.9 2a8.6 8.6 0 0 0 0 12M16.1 2a8.6 8.6 0 0 1 0 12"/>
+              </g>
+            </svg>
+            <span><b data-site-online></b> active now</span>
+          </span>
+      </div>
       <p>Ranked by earned and paid points. <a href="/how-the-floor-works">How rankings work</a></p>
     </div>
     <form action="/products" role="search" class="catalog-search">
@@ -132,7 +134,7 @@ const ways = [
   <div class="wall-column">
     <section class="wall-board" id="leaderboard" aria-labelledby="leaderboard-title">
       <header class="wall-board-head">
-        <div><h3 id="leaderboard-title">Leaderboard</h3><p><span data-all-caption>Total points across all launches</span><span data-today-caption hidden>Points gained today. Resets in <span data-countdown>00:00:00</span><span data-today-price></span></span></p></div>
+        <div><h3 class="wall-sr" id="leaderboard-title">Leaderboard</h3><p><span data-all-caption>Total points across all launches</span><span data-today-caption hidden>Points gained today. Resets in <span data-countdown>00:00:00</span><span data-today-price></span></span></p></div>
         <div class="ranking-period" role="group" aria-label="Ranking period">
           <button type="button" data-mode="all" aria-pressed="true"><DuoIcon name="history"/>All-time</button>
           <button type="button" data-mode="today" aria-pressed="false"><DuoIcon name="today"/>Today</button>
