@@ -20,7 +20,7 @@ const sections = [
     ['/', 'The Floor', 'The live leaderboard of indie products. Today LIVE ranks the points gained today and All-time ranks every point. Ties go to the earlier listing. Sponsors are labeled and never change ranks.'],
     ['/products', 'All products', 'The full directory of live indie products, readable without JavaScript. Each entry has a name, tagline, category, upvotes and links to its page and website. Search with /products?q=, order with ?sort=upvotes, ?sort=points or ?sort=name, and page with ?page=2. Newest first by default.'],
     ['/submit', 'Submit a product', `List a product free in the launch queue, or go live today for ${money(WALL.instantLaunchCents)} with ${WALL.instantPoints} permanent points and a dofollow link. A logo upload is required.`],
-    ['/pricing', 'Pricing', 'Every price, what each option adds and what stays free.'],
+    ['/pricing', 'Pricing', 'Every price, what each option adds and what stays free. Directory owners list free while any official Digivated badge stays live with a dofollow link, or $10 once for a permanent dofollow listing with no badge at /directories/submit. Not a paid launch submission service.'],
     ['/daily', 'Daily Archive', 'Each day’s Today LIVE leaderboard, frozen at midnight UTC. Each date has its own page at /daily/YYYY-MM-DD.'],
     ['/community', 'Community', 'Posts, questions and new launches from makers. Search with /community?q=.'],
     ['/community?view=makers', 'Makers', 'Find and follow makers by name, by what they build or by what they are looking for.'],
