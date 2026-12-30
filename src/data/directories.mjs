@@ -113,17 +113,15 @@ export function entries(view) {
     case 'instant': return directories.filter(d => d.instant);
     case 'ai': case 'saas': return directories.filter(d => d.focus.toLowerCase() === view);
     case 'new': return directories.slice(-24).reverse();
-    case 'leaderboard': return directories.filter(d => Number.isFinite(d.dr)).sort((a,b) => b.dr-a.dr || a.name.localeCompare(b.name));
-    case 'all': return [...directories].sort((a,b) =>
-      Number(!!b.evidence)-Number(!!a.evidence) ||
-      (b.dr ?? -1)-(a.dr ?? -1) || a.added-b.added);
+    case 'all': case 'leaderboard':
+      return [...directories].sort((a,b) => b.dr-a.dr || a.name.localeCompare(b.name));
     default: return directories;
   }
 }
 export const viewPath = key => '/directories' + (key === 'all' ? '' : '/' + key);
 export const directoryPages = [
   ...Object.entries(views).map(([key, [,title,desc]]) => [viewPath(key), title, desc]),
-  ['/directories/submit','Submit a directory','Suggest a launch directory, claim your listing or correct an existing profile. Send a public source so Digivated can review your request.'],
+  ['/directories/submit','List your launch site','Submit a new launch site or startup directory for free review. Share your public pricing and submission rules so Digivated can verify your listing.'],
   ['/directories/tracker','Submission tracker','Build a directory launch plan, mark submissions as sent or live and export your saved sites to CSV. Your tracker stays in this browser.'],
   ['/tools/backlink-checker','Backlink checker','Inspect a link in pasted HTML for nofollow, sponsored and UGC attributes.'],
   ['/launch-statistics','Launch statistics','Compare daily rankings, directory prices and review windows.'],

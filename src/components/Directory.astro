@@ -2,6 +2,7 @@
 import Wall from '../layouts/Wall.astro';
 import PageHead from './PageHead.astro';
 import Icon from './UiIcon.astro';
+import { WALL } from '../data/public-answers.mjs';
 import Proof from './DirectoryProof.astro';
 import Logo from './DirectoryLogo.astro';
 import {contactEmail,contactEmailHref} from '../lib/contact.mjs';
@@ -20,23 +21,26 @@ const profileText = item ? item.name + ' on ' + item.domain + '. ' + about : abo
 
 const description = profileText.length < 110 ? profileText + ' Compare similar directories and save your picks.'
   : profileText.length > 160 ? profileText.slice(0,159).replace(/\s+\S*$/, '') + '…' : profileText;
-const schema = tracker || !list.length ? [] : item ? [{
+const schema = tracker || view === "submit" ? [] : item ? [{
   '@type':'WebSite', name:item.name, url:new URL(item.url).origin, description:profileText,
   citation:[item.source, ...(item.evidence?[item.evidence.url]:[]), ...(item.dr?[ratingSource]:[])], subjectOf:{'@id':canonical+'#webpage'}
 }] : [{
   '@type':'ItemList', name:title,description:about, '@id':canonical+'#list', mainEntityOfPage:{'@id':canonical+'#webpage'},
   numberOfItems:list.length, itemListElement:list.map((d,i)=>({'@type':'ListItem',position:i+1,name:d.name,url:'https://digivated.com'+d.path}))
 }];
-const tabs = ['all','free','dofollow','leaderboard','instant','ai','saas','new'];
+const browse = !item && !tracker && view !== 'submit';
+const tabs = ['all','free','dofollow','leaderboard'];
+const guides = entries('leaderboard');
+const extras = ['instant','ai','saas','new'];
 const profileActions = ['Saved','Submitted','Live','Skipped'];
 ---
 <Wall title={title} description={description} section="directories" canonicalPath={path} noindex={tracker} schema={schema} pageType={item || !list.length ? 'WebPage' : 'CollectionPage'}>
-  <div class="dirs" data-directory={view}>
+  <div class:list={["dirs",{browse}]} data-directory={view}>
     {(item || view === 'submit' || tracker) && <a class="dir-back" href="/directories"><Icon name="arrow-left"/>Startup directories</a>}
     {!item && <PageHead title={title}>
       {view !== 'submit' && <Fragment slot="actions">
         {!tracker && <a class="wall-btn" href="/directories/tracker"><Icon name="bookmark"/>Tracker <span data-saved></span></a>}
-        <a class="wall-btn wall-primary" href={tracker?'/directories':'/directories/submit'}><Icon name="plus"/>{tracker?'Find sites':'Add directory'}</a>
+        <a class="wall-btn wall-primary" href={tracker?'/directories':'/directories/submit'}><Icon name="plus"/>{tracker?'Find sites':'List your site'}</a>
       </Fragment>}
     </PageHead>}
     {item && <article class="dir-profile" data-profile={item.slug}>
@@ -65,13 +69,18 @@ const profileActions = ['Saved','Submitted','Live','Skipped'];
         <button class="wall-btn" data-embed={item.slug}>Copy embed</button><a href={item.path+'.svg'} download>Download SVG</a></div>
       </details>}
     </article>}
-    {view === 'submit' && <><form class="dir-form" data-suggestion data-mail={contactEmailHref}>
-      <label>Directory URL<input required name="site" type="url" pattern="https?://.+" placeholder="https://example.com" maxlength="350"/></label>
-      <label>Request<select name="request"><option>Suggest a directory</option><option>Correct a listing</option><option>Claim a listing</option></select></label>
-      <label>Submission rules or proof of ownership<textarea required name="notes" rows="4" maxlength="750" placeholder="Link to public pricing, guidelines or a page identifying you as the owner."></textarea></label>
+    {view === 'submit' && <>
+      <section class="dir-intake">
+      <p>Free to list, including new sites. No minimum DR.</p>
+      <form class="dir-form" data-suggestion data-mail={contactEmailHref}>
+      <label>Launch site URL<input required name="site" type="url" pattern="https?://.+" placeholder="https://example.com" maxlength="350"/></label>
+      <label>Request<select name="request"><option>List a launch site</option><option>Correct a listing</option><option>Claim a listing</option></select></label>
+      <label>Public pricing and submission rules<textarea required name="notes" rows="4" maxlength="750" placeholder="Paste links to the submission page and pricing, including any badge requirements."></textarea></label>
       <div class="dir-actions"><button class="wall-btn wall-primary">Open email draft <Icon name="arrow"/></button><button type="button" class="wall-btn" data-copy-request>Copy details</button></div>
     </form>
-      <p class="dir-contact">Send the URL and listing details to <a href={contactEmailHref}>{contactEmail}</a> for review.</p>
+      <p class="dir-contact">Send your draft to <a href={contactEmailHref}>{contactEmail}</a> for verification.</p>
+      <details><summary>How verification works</summary><p>We check your official listing terms and Domain Rating by <a href={ratingSource}>Ahrefs</a>. For corrections or claims, include a public source showing the change or your ownership.</p></details>
+      </section>
     </>}
     {list.length > 0 && <>
       {tracker && <details id="plan" class="dir-planner"><summary><Icon name="sparkle"/>Build a launch plan</summary>
@@ -87,16 +96,22 @@ const profileActions = ['Saved','Submitted','Live','Skipped'];
         <button class="wall-btn" data-export>Export CSV</button>
         <small>Saved in this browser</small>
       </div> : <>
+        <div class="dir-panel-head">
         <nav class="dir-tabs" aria-label="Directory lists">
-          {tabs.map(key=><a href={viewPath(key)} aria-current={view===key?'page':undefined}>{views[key as keyof typeof views][0]}</a>)}
+          {tabs.map(key=><a href={viewPath(key)} aria-current={view===key?'page':undefined}>{key==='leaderboard'?'Top DR':views[key as keyof typeof views][0]}</a>)}
+          {extras.includes(view) && <a href={path} aria-current="page">{views[view as keyof typeof views][0]}</a>}
         </nav>
         <div class="dir-tools">
-          <label class="dir-search"><Icon name="search"/><input type="search" placeholder="Search directories" aria-label="Search directories" data-search autocomplete="off"/></label>
+          <label class="dir-search"><Icon name="search"/><input type="search" placeholder="Search" aria-label="Search directories" data-search autocomplete="off"/></label>
           <button class="dir-filter" aria-label="Filters" aria-expanded="false" aria-controls="dir-options"><Icon name="sliders"/></button>
           <div id="dir-options">
+          <select data-link aria-label="Link type"><option value="">Any link</option><option value="follow">Dofollow offer</option><option value="sample">Followed sample</option></select>
+          <select data-minimum aria-label="Minimum DR"><option value="">Any DR</option>{[20,40,60,70,80,90].map(n=><option value={n}>DR {n}+</option>)}</select>
           {!['ai','saas'].includes(view) && <select aria-label="Audience" data-focus><option value="">All audiences</option>{['Launch','AI','SaaS','Developer','Design'].map(c=><option>{c}</option>)}</select>}
-          {!leaderboard && <select aria-label="Sort directories" data-sort><option value="">{view==='all'?'Link checks first':'Default order'}</option><option value="name">Name A–Z</option><option value="dr">Highest DR</option>{view!=='dofollow' && view!=='instant' && view!=='free' && <option value="free">Free first</option>}</select>}
+          {!leaderboard && <select aria-label="Sort directories" data-sort><option value="">{view==='all'?'Highest DR':'Default order'}</option><option value="name">Name A–Z</option>{view!=='all' && <option value="dr">Highest DR</option>}{view!=='dofollow' && view!=='instant' && view!=='free' && <option value="free">Free first</option>}</select>}
+          <div class="dir-extra">{extras.map(key=><a href={viewPath(key)}>{views[key as keyof typeof views][0]}</a>)}<button type="button" data-reset>Reset</button></div>
           </div>
+        </div>
         </div>
       </>}
       {!item && <div class="dir-line"><span role="status" data-count>{tracker ? '' : list.length + ' verified'}</span>
@@ -112,13 +127,13 @@ const profileActions = ['Saved','Submitted','Live','Skipped'];
           <a href="/launch-statistics">See the data</a>
         </div>
       </div>}
-      {!tracker && <div class:list={['dir-columns',{ranked:leaderboard}]} aria-hidden="true">
-        {leaderboard && <span>#</span>}<span>Directory</span><span class="dir-focus">Audience</span>
-        <span title="Domain Rating by Ahrefs">DR</span><span>{view==='instant'?'Instant':'Entry'}</span><span class="dir-type">Link</span>
+      {!tracker && <div class:list={['dir-columns',{ranked:browse}]} aria-hidden="true">
+        {browse && <span>#</span>}<span>Directory</span><span class="dir-focus">Audience</span>
+        <span title="Domain Rating by Ahrefs">DR</span><span class="dir-entry">{view==='instant'?'Instant':'Entry'}</span><span class="dir-type">Link</span>
       </div>}
-      <ol class:list={['dir-list',{ranked:leaderboard,tracking:tracker}]} data-list>
-        {list.map((d,i)=><li hidden={tracker || undefined} data-id={d.slug} data-category={d.focus} data-name={d.name} data-dr={d.dr||0} data-cost={d.price} data-order={i} style={i<10?'--row:'+i:undefined} data-domain={d.domain}>
-          {leaderboard && <b class="dir-position">{i+1}</b>}
+      <ol class:list={['dir-list',{ranked:browse,tracking:tracker}]} data-list>
+        {list.map((d,i)=><li hidden={tracker || undefined} data-id={d.slug} data-follow={d.follow || undefined} data-observed={d.evidence?.link} data-category={d.focus} data-name={d.name} data-dr={d.dr||0} data-cost={d.price} data-order={i} style={i<10?'--row:'+i:undefined} data-domain={d.domain}>
+          {browse && <b class="dir-position">{i+1}</b>}
           <div class="dir-brand">
             <a href={d.path} class="dir-name"><Logo item={d}/><span>{d.name}</span></a>
 
@@ -129,27 +144,40 @@ const profileActions = ['Saved','Submitted','Live','Skipped'];
                 <strong>{d.name}</strong>
                 <Proof item={d}/>
                 {d.follow && <p>Dofollow offer — {d.follow}</p>}
-                <a href={d.path}>View listing guide →</a>
+                <div class="dir-actions">
+                  <a href={d.path}>Listing guide</a>
+                  <a href={d.url} target="_blank" rel="noopener noreferrer">Visit site ↗</a>
+                  {!tracker && <button class="wall-btn" data-save={d.slug} aria-pressed="false"><span>Save</span></button>}
+                </div>
               </div>
           </div>
           <span class="dir-focus">{d.focus}</span>
           {!tracker && <>
-            <span class="dir-dr" title="Domain Rating by Ahrefs">{d.dr}</span>
+            <span class="dir-dr" title="Domain Rating by Ahrefs" style={'--score:'+d.dr+';--hue:'+Math.round(40+d.dr*1.35)}>
+              <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.8"/><circle cx="18" cy="18" r="15.8" pathLength="100"/></svg>{d.dr}
+            </span>
             <span class:list={['dir-price',{free:prices(d)==='Free'}]}>{prices(d)}</span>
-            <span class="dir-type">{(d.evidence || d.follow) && <a href={d.path} title={d.follow || 'View listing guide'}>{d.evidence?.link ?? 'Dofollow offer'}</a>}</span>
+            <span class="dir-type">{(d.evidence || d.follow) && <button type="button" popovertarget={'proof-'+d.slug} title={d.follow || 'View link evidence'}>{view==='dofollow'?'Dofollow':d.evidence?.link ?? 'Offer'}</button>}</span>
           </>}
           {tracker && <select aria-label={'Status for '+d.name} data-state>{profileActions.map(a=><option>{a}</option>)}</select>}
           <button type="button" class="dir-mark" aria-label={'Save '+d.name} aria-pressed="false" data-save={d.slug}><Icon name="save"/></button>
           <a class="dir-out" aria-label={'Visit '+d.name} href={d.url} rel="noopener noreferrer" target="_blank"><Icon name="external"/></a>
-          {view==='dofollow' && <span class="dir-note">{d.follow}</span>}
-          {leaderboard && <span class="dir-meter" aria-hidden="true"><i style={'width:'+d.dr+'%'}></i></span>}
         </li>)}
       </ol>
       <div class="dir-empty" hidden data-empty>{tracker?'No matching saved sites.':'No matches.'} <a href="/directories">Browse all</a></div>
       <button class="wall-btn dir-more" hidden data-more>Show more <Icon name="chevron"/></button>
       <dialog data-comparison aria-label="Compare saved directories"><form method="dialog"><h2>Compare saved sites</h2><button aria-label="Close"><Icon name="close"/></button></form><div class="dir-credit">Domain Rating by <a href={ratingSource}>Ahrefs</a></div><div data-grid></div></dialog>
     </>}
-    <div class="dir-links"><a href="/launch-statistics"><Icon name="chart"/>Launch statistics</a><a href="/tools/backlink-checker"><Icon name="link"/>Check a link</a>{!tracker && <a href="/directories/tracker#plan"><Icon name="sparkle"/>Build a plan</a>}<a href="/developers/api#build_launch_plan"><Icon name="code"/>API</a></div>
+    {view==='all' && <section class="dir-guides" id="guides">
+      <h2>Launch guides</h2>
+      <div class="dir-credit">Domain Rating by <a href={ratingSource}>Ahrefs</a></div>
+      <div class="dir-cloud">{guides.map(d=><a href={d.path}><Logo item={d}/>{d.name}<small>DR {d.dr}</small></a>)}</div>
+    </section>}
+    {(view==='all' || view==='submit') && <section class="dir-promo">
+      <div><h2>Sponsor The Floor</h2><p>Optional ad placement for a live product. Directory rankings stay independent.</p></div>
+      <a class="wall-btn" href="/#sponsor-slots">View slots from ${WALL.sponsorCents/100}/week <Icon name="arrow"/></a>
+    </section>}
+    <div class="dir-links">{browse && <a href="/directories#guides">Launch guides</a>}<a href="/launch-statistics"><Icon name="chart"/>Launch statistics</a><a href="/tools/backlink-checker"><Icon name="link"/>Check a link</a>{!tracker && <a href="/directories/tracker#plan"><Icon name="sparkle"/>Build a plan</a>}<a href="/developers/api#build_launch_plan"><Icon name="code"/>API</a></div>
     <p class="dir-notice" role="status" data-notice></p>
   </div>
   <script>import '../scripts/directories.js';</script>

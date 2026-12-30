@@ -40,13 +40,19 @@ function refresh() {
   const q = $('search')?.value.trim().toLowerCase() || '';
   const focus = $('focus')?.value;
   const status = $('status-filter')?.value;
+  const link = $('link')?.value;
+  const minimum = Number($('minimum')?.value || 0);
+  document.querySelector('.dir-filter')?.classList.toggle('applied',Boolean(link || minimum || focus || $('sort')?.value));
   let count = 0;
 
   for (const row of rows) {
     const {id,category,name,domain} = row.dataset;
     const match = tracker ? state.has(id) && (!status || status === state.get(id))
-      : (!focus || category===focus) && [name,domain,category].join(' ').toLowerCase().includes(q);
+      : Number(row.dataset.dr)>=minimum && (!link || (link==='sample' ? row.dataset.observed==='Followed' : !!row.dataset.follow)) &&
+        (!focus || category===focus) && [name,domain,category].join(' ').toLowerCase().includes(q);
     row.hidden = !match || ++count > limit;
+    const position = row.querySelector('.dir-position');
+    if (position && !row.hidden && $('directory').dataset.directory!=='leaderboard') position.textContent = String(count);
     if (tracker && match) row.querySelector('select').value = state.get(id);
 
   }
@@ -89,9 +95,14 @@ for (const row of rows) {
   const select = row.querySelector('select');
   if (select) select.onchange = () => toggle(row.dataset.id,select.value);
 }
-for (const name of ['search','focus','status-filter','sort']) {
+for (const name of ['search','focus','status-filter','sort','link','minimum']) {
   if ($(name)) $(name).oninput = () => { if(name==='sort') reorder(); runFilter(); };
 }
+if ($('reset')) $('reset').onclick=()=>{
+  for (const field of ['search','focus','sort','link','minimum']) if ($(field)) $(field).value='';
+  reorder();
+  runFilter();
+};
 if ($('more')) $('more').onclick = () => {
   const first = list.querySelectorAll('li:not([hidden])').length;
   limit += 15;
