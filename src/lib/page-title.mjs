@@ -1,8 +1,9 @@
-import { BRAND_VERSION, brandAssets } from '../data/brand-assets.mjs';
+import { brandAssets } from '../data/brand-assets.mjs';
 
 export const HOME_TITLE = 'Digivated | Startup Directory & Product Launches';
 export const HOME_TITLE_SUFFIX = 'Startup Directory & Product Launches';
-export const SOCIAL_IMAGE = `https://digivated.com${brandAssets.card.src}?v=${BRAND_VERSION}`;
+// Restored December 30, 2026: the old card design, cache-busted for X.
+export const SOCIAL_IMAGE = 'https://digivated.com/digivated-x-card.png?v=20261230';
 export const SOCIAL_IMAGE_ALT = brandAssets.card.alt;
 
 export function pageTitle(path, title) {
