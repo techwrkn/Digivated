@@ -82,43 +82,12 @@ const scoresOf = items => items.map(item => Number(item.total_points) || 0);
 
 /* Keep existing /#claim links and the pass-a-rank calculator in one flow. */
 const rankOptions = claim.querySelector('.rank-options');
-const launchTrigger = get('.start-launch');
-const pricing = get('.launch-pricing');
-pricing.addEventListener('keydown', event => {
-  if (event.key === 'Escape') {
-    pricing.open = false;
-    pricing.querySelector('summary').focus();
-  }
-});
-for (const plan of pricing.querySelectorAll('[data-plan]')) {
-  plan.addEventListener('click', () => {
-    boost = 0;
-    rankOptions.open = false;
-    claim.elements.launch.value = plan.dataset.plan;
-    renderCalculator();
-    if (!instant()) void refreshQueue();
-    launchTrigger.click();
-  });
-}
-function closeLaunch() {
-  claim.hidden = true;
-  launchTrigger.setAttribute('aria-expanded', 'false');
-  if (location.hash === '#claim') history.replaceState(history.state, '', location.pathname + location.search);
-  launchTrigger.focus();
-}
-claim.querySelector('.close-launch').addEventListener('click', closeLaunch);
-claim.addEventListener('keydown', event => {
-  if (event.key === 'Escape') closeLaunch();
-});
 function showLaunch() {
-  pricing.open = false;
   if (dialog.open) dialog.close();
-  claim.hidden = false;
-  launchTrigger.setAttribute('aria-expanded', 'true');
   claim.elements.url.focus({ preventScroll: true });
   claim.scrollIntoView({ block: 'center' });
 }
-addEventListener('hashchange', () => { if (location.hash === '#claim') showLaunch(); else if (!claim.hidden) closeLaunch(); });
+addEventListener('hashchange', () => { if (location.hash === '#claim') showLaunch(); });
 document.addEventListener('click', event => {
   const link = event.target.closest('a[href="#claim"], a[href="/#claim"]');
   if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -310,7 +279,6 @@ async function refreshQueue() {
   const full = Number.isInteger(capacity) && booked >= capacity;
   quote = full ? undefined : result;
   const day = quote?.date ? formatDay(date) : '';
-  get('[data-plan-date]').textContent = day;
   get('[data-free-label]').textContent = day || 'queue';
   get('[data-pass-date]').textContent = day || 'Next open day';
   const slots = get('[data-pass-slots]');

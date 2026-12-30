@@ -41,7 +41,7 @@ const ways = [
         <LaunchSky/>
         <LaunchMetrics/>
         <h1 id="wall-title" data-letters aria-label="Launch your product. Run The Floor."><Letters text="Launch your product."/><Letters text="Run The Floor." from={9}/></h1>
-        <p class="discovery">Launch for free or ${WALL.instantLaunchCents / 100} and help people find your product on
+        <p class="discovery">Help people discover your product through
           <span class="engines">
             <span class="engine-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18">
               <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.57c2.09-1.92 3.27-4.75 3.27-8.09Z"/>
@@ -60,21 +60,12 @@ const ways = [
         </div>
       </div>
 
-      <Cta launch href="#claim" class="start-launch" aria-expanded="false" aria-controls="claim">Launch your product</Cta>
-      <details class="launch-pricing">
-        <summary>Pricing <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m3 6 5 5 5-5"/></svg></summary>
-        <div>
-          <button type="button" data-plan="free"><span>Join the queue <small data-plan-date></small></span><b>Free</b></button>
-          <button type="button" data-plan="instant"><span>Launch today</span><b>${WALL.instantLaunchCents / 100}</b></button>
-          <a href="/pricing">All plans and limits ↗</a>
-        </div>
-      </details>
-      <form hidden class="wall-tile wall-claim" id="claim" action="/submit" method="get" data-claim novalidate>
-        <button class="close-launch" aria-label="Close launch options" type="button">×</button>
+      <form class="wall-tile wall-claim" id="claim" action="/submit" method="get" data-claim novalidate>
+
         <div class="wall-claim-top">
           <fieldset class="wall-seg wall-launch-modes">
             <legend class="wall-sr">Launch type</legend>
-            <label><input type="radio" name="launch" value="instant" checked/><span>Live today</span></label>
+            <label><input type="radio" name="launch" value="instant" checked/><span>Live today · ${WALL.instantLaunchCents / 100}</span></label>
             <label><input type="radio" name="launch" value="free"/><span><b class="wall-c-free">Free</b> <i data-free-label>queue</i></span></label>
           </fieldset>
           <p class="wall-claim-hint" data-launch-summary>10 permanent points and a dofollow link.</p>
@@ -133,7 +124,7 @@ const ways = [
   </section>
   <header class="catalog-head" id="floor">
     <div>
-      <div class="floor-title"><h2>The Floor</h2>
+      <div class="floor-title"><h2>The Floor</h2><a href="/how-the-floor-works">How rankings work</a>
           <span class="wall-live-hero" data-wall-live hidden>
             <svg viewBox="0 0 20 16" width="20" height="16" fill="none" aria-hidden="true">
               <circle cx="10" cy="8" r="2.4" fill="currentColor"/>
@@ -145,7 +136,7 @@ const ways = [
             <span><b data-site-online></b> active now</span>
           </span>
       </div>
-      <p>Ranked by earned and paid points. <a href="/how-the-floor-works">How rankings work</a></p>
+      <FloorTotals/>
     </div>
     <form action="/products" role="search" class="catalog-search">
       <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
@@ -197,9 +188,6 @@ const ways = [
           <p>{detail}</p>
         </details>)}
         <a href="/pricing">Pricing and rules ↗</a>
-      </section>
-      <section class="catalog-stats"><h2>On Digivated</h2>
-        <FloorTotals/>
       </section>
     </aside>
   </div>
