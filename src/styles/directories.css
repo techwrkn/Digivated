@@ -295,8 +295,12 @@
 
 .dir-mobile-meta{display:none}@media(max-width:680px){.dir-mobile-meta{display:block!important;color:var(--wall-accent)!important;margin-top:2px}.browse .dir-dr{grid-column:2;grid-row:1}.browse .dir-type{grid-column:2;grid-row:2}}
 
-/* Buyer clarity, green DR circles, simple owner flow */
-.dir-dr{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:#159947;color:#fff;font-size:14px;font-weight:720;letter-spacing:-.03em;box-shadow:inset 0 0 0 1px #0d7a3826}
+/* Buyer clarity, Findly-style DR gauge, simple owner flow */
+.dir-dr{width:32px;height:32px;display:grid;place-items:center;position:relative;border-radius:50%;background:#fff;color:#111827;box-shadow:none}
+.dir-dr svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke-width:3}
+.dir-dr circle{stroke:#e5e7eb}
+.dir-dr circle+circle{stroke:var(--dr-color);stroke-linecap:round;stroke-dasharray:var(--dr) 100;animation:none}
+.dir-dr b{position:relative;font-size:12px;font-weight:750;letter-spacing:-.03em;line-height:1}
 .dir-dr-none{width:auto;height:auto;background:none;color:var(--wall-muted);box-shadow:none}
 .dir-lede{font-size:17px;line-height:1.55;color:var(--wall-muted);margin:0 0 26px}
 .dir-step{border:0;border-top:1px solid var(--wall-line);padding:24px 0 4px;margin:0 0 24px;display:grid;gap:16px;min-width:0}
@@ -315,4 +319,4 @@
 .dir-plan input{justify-self:start;width:18px;height:18px;accent-color:var(--wall-accent)}
 .dir-plan strong{font-size:24px;letter-spacing:-.04em}.dir-plan span{font-weight:650}
 .dir-status{min-height:24px;color:var(--wall-muted)}
-@media(max-width:680px){.browse .dir-list li{grid-template-columns:minmax(0,1fr) 44px}.browse .dir-dr{grid-column:2;grid-row:1;width:38px;height:38px;justify-self:end}.browse .dir-type{grid-column:2;grid-row:2}.dir-two,.dir-plan-grid{grid-template-columns:1fr}.dir-url-row{align-items:stretch}.dir-url-row .wall-btn{justify-content:center}}
+@media(max-width:680px){.browse .dir-list li{grid-template-columns:minmax(0,1fr) 44px}.browse .dir-dr{grid-column:2;grid-row:1;width:30px;height:30px;justify-self:end}.browse .dir-type{grid-column:2;grid-row:2}.dir-two,.dir-plan-grid{grid-template-columns:1fr}.dir-url-row{align-items:stretch}.dir-url-row .wall-btn{justify-content:center}}
