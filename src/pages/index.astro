@@ -5,12 +5,8 @@ import LaunchMetrics from '../components/LaunchMetrics.astro';
 import FloorTotals from '../components/FloorTotals.astro';
 import Wall from '../layouts/Wall.astro';
 
-import Snowfall from '../components/Snowfall.astro';
-import LaunchSky from '../components/LaunchSky.astro';
 import RankMark from '../components/RankMark.astro';
-import Letters from '../components/Letters.astro';
 import Cta from '../components/Cta.astro';
-import KeepUpOnX from '../components/KeepUpOnX.astro';
 import Answer from '../components/Answer.astro';
 import { faq } from '../data/public-answers.mjs';
 const homeFaq = ['what-is', 'free-place', 'how-ranked', 'price', 'connect-ai'].map(id => faq.find(item => item.id === id));
@@ -32,36 +28,20 @@ const ways = [
 ---
 <Wall title="Startup Directory & Product Launches" section="wall" faq={homeFaq}
   description="Digivated is a startup launch leaderboard and product directory. Join the free daily queue with no badge required, or launch your app or AI tool today for $1.">
-  <section class="wall-hero" aria-labelledby="wall-title">
-    <button class="snow-toggle" type="button" aria-label="Falling snow" data-snow hidden>
-      <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        {[0,60,120].map(angle => <path transform={`rotate(${angle} 12 12)`} d="M12 1v22M9 3l3 3 3-3M9 21l3-3 3 3"/>)}
-      </svg>
-    </button>
+  <header class="catalog-head">
+    <div>
+      <h1 id="wall-title">The Floor</h1>
+      <p>Indie products ranked by earned and paid points. <a href="/how-the-floor-works">How rankings work</a></p>
+    </div>
+    <form action="/products" role="search" class="catalog-search">
+      <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input type="search" name="q" aria-label="Search all products" placeholder="Search all products" maxlength="100"/>
+      <button aria-label="Search" type="submit"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+    </form>
+  </header>
+  <section class="wall-hero" aria-label="Launch product" hidden>
     <div class="floor-intro">
-      <div class="wall-stage-say">
-        <LaunchSky/>
-        <a class="floor-jump" href="#leaderboard"><DuoIcon name="trophy" size={17}/>The Floor<svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></a>
-        <h1 id="wall-title" data-letters aria-label="Launch your product. Run The Floor."><Letters text="Launch your product."/><Letters text="Run The Floor." from={9}/></h1>
-        <p>Launch your indie app or AI tool for free or $1. Earn leaderboard points from upvotes, referrals and verified reviews.</p>
-        <div class="maker-invite">
-          <a href="/community?view=makers" data-maker-invite hidden>
-            <span class="maker-faces" aria-hidden="true"></span>
-            <span><span class="invite-verb">Trusted by </span><strong></strong></span>
-          </a>
-          <span class="wall-live-hero" data-wall-live hidden>
-            <svg viewBox="0 0 20 16" width="20" height="16" fill="none" aria-hidden="true">
-              <circle cx="10" cy="8" r="2.4" fill="currentColor"/>
-              <g stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-                <path d="M6.3 4.4a5.2 5.2 0 0 0 0 7.2M13.7 4.4a5.2 5.2 0 0 1 0 7.2"/>
-                <path d="M3.9 2a8.6 8.6 0 0 0 0 12M16.1 2a8.6 8.6 0 0 1 0 12"/>
-              </g>
-            </svg>
-            <span><b data-site-online></b> active now</span>
-          </span>
-        </div>
-      </div>
-
+      <div class="launch-heading"><h2>Launch your product</h2><button data-dismiss-launch type="button">Close</button></div>
       <form class="wall-tile wall-claim" id="claim" action="/submit" method="get" data-claim novalidate>
         <div class="wall-claim-top">
           <fieldset class="wall-seg wall-launch-modes">
@@ -92,7 +72,7 @@ const ways = [
           <p class="wall-claim-foot" data-claim-foot><b class="wall-c-free">Free</b> listing is always available.</p>
         </div>
       </form>
-      <KeepUpOnX/>
+
     </div>
     <div class="wall-stage is-parked" data-stage data-land-tile>
 
@@ -115,24 +95,16 @@ const ways = [
 
   </section>
 
-  <section id="sponsor-slots" style="scroll-margin-top:90px" class="wall-sponsors" aria-label="Sponsors">
-    <div class="wall-sponsor-grid" data-sponsors></div>
-    <button class="wall-sponsor-open" type="button" data-sponsor><span aria-hidden="true">+</span><b>Your product here</b><small data-sponsor-left>Sponsor spot, $3 a week</small></button>
-  </section>
-
-  <LaunchMetrics/>
-  <Snowfall/>
-
   <div class="wall-column">
     <section class="wall-board" id="leaderboard" aria-labelledby="leaderboard-title">
       <header class="wall-board-head">
-        <div><h2 id="leaderboard-title">The Floor</h2><p><span data-all-caption>Ranked by total points</span><span data-today-caption hidden>Points gained today. Resets in <span data-countdown>00:00:00</span><span data-today-price></span></span></p></div>
+        <div><h2 id="leaderboard-title">Leaderboard</h2><p><span data-all-caption>Total points across all launches</span><span data-today-caption hidden>Points gained today. Resets in <span data-countdown>00:00:00</span><span data-today-price></span></span></p></div>
         <div class="ranking-period" role="group" aria-label="Ranking period">
           <button type="button" data-mode="all" aria-pressed="true"><DuoIcon name="history"/>All-time</button>
           <button type="button" data-mode="today" aria-pressed="false"><DuoIcon name="today"/>Today</button>
         </div>
       </header>
-      <FloorTotals/>
+
       <div class="wall-categories" role="group" aria-label="Filter by category">
         {filters.map(([value, label]) => <button type="button" data-category={value} aria-pressed={value === '' ? 'true' : 'false'}>{label}</button>)}
       </div>
@@ -142,6 +114,15 @@ const ways = [
     </section>
 
     <aside class="wall-rail" aria-label="More on The Floor">
+      <section class="recent-products">
+        <div class="recent-title"><h2>New launches</h2><a href="/products">View all ↗</a></div>
+        <div data-new-products><a href="/products">Browse recent launches ↗</a></div>
+      </section>
+  <section id="sponsor-slots" style="scroll-margin-top:90px" class="wall-sponsors" aria-label="Sponsors">
+    <div class="wall-sponsor-grid" data-sponsors></div>
+    <button class="wall-sponsor-open" type="button" data-sponsor><span aria-hidden="true">+</span><b>Your product here</b><small data-sponsor-left>Sponsor spot, $3 a week</small></button>
+  </section>
+
       <section class="wall-streak" aria-labelledby="streak-title">
         <div class="five-head"><h2 id="streak-title">Daily Five</h2><span data-five-clock title="Time until the next UTC day"></span></div>
         <p class="wall-streak-progress" data-streak-progress><span class="five-intro">Discover five products a day. Finish 30 days to bank your bonus.</span></p>
@@ -161,9 +142,29 @@ const ways = [
         </details>)}
         <a href="/pricing">Pricing and rules ↗</a>
       </section>
+      <section class="catalog-stats"><h2>On Digivated</h2>
+        <FloorTotals/>
+        <div class="maker-invite">
+          <a href="/community?view=makers" data-maker-invite hidden>
+            <span class="maker-faces" aria-hidden="true"></span>
+            <span><span class="invite-verb"></span><strong></strong></span>
+          </a>
+          <span class="wall-live-hero" data-wall-live hidden>
+            <svg viewBox="0 0 20 16" width="20" height="16" fill="none" aria-hidden="true">
+              <circle cx="10" cy="8" r="2.4" fill="currentColor"/>
+              <g stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                <path d="M6.3 4.4a5.2 5.2 0 0 0 0 7.2M13.7 4.4a5.2 5.2 0 0 1 0 7.2"/>
+                <path d="M3.9 2a8.6 8.6 0 0 0 0 12M16.1 2a8.6 8.6 0 0 1 0 12"/>
+              </g>
+            </svg>
+            <span><b data-site-online></b> active now</span>
+          </span>
+        </div>
+      </section>
     </aside>
   </div>
 
+  <LaunchMetrics/>
   <section class="wall-block wall-split" aria-labelledby="what-is">
     <h2 id="what-is">What is Digivated?</h2>
     <div>

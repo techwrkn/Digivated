@@ -8,22 +8,27 @@ const groups = [
   { label: 'Explore', items: [
     ['wall', '/', 'The Floor', 'trophy'],
     ['products', '/products', 'Products', 'products'],
-    ['archive', '/daily', 'Daily', 'calendar'],
+    ['archive', '/daily', 'Daily archive', 'calendar'],
+  ] },
+  { label: 'Connect', items: [
     ['community', '/community', 'Community', 'community'],
     ['news', '/news', 'News', 'news'],
   ] },
-  { label: 'Launch', items: [
+  { label: 'For makers', items: [
     ['directories', '/directories', 'Directories', 'directory'],
+    ['tools', '/tools', 'Free tools', 'tools'],
+    ['badges', '/badges', 'Site badges', 'rating'],
+    ['mcp', '/developers/mcp', 'MCP', 'connect'],
     ['pricing', '/pricing', 'Pricing', 'wallet'],
   ] },
 ];
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const current = (key:string, href:string): 'page' | undefined => (section ? section === key : path === href) ? 'page' : undefined;
+const current = (key:string, href:string): 'page' | undefined => (path === href || (section === key && !groups.some(group => group.items.some(item => item[1] === path)))) ? 'page' : undefined;
 ---
 <header class="wall-top" data-wall-header>
   <div class="wall-head">
     <a class="wall-logo" href="/" aria-label="Digivated home"><Logo width={124}/></a>
-    <Cta launch class="wall-submit-link" href="/#claim">Take a spot</Cta>
+    <Cta launch class="wall-submit-link" href="/#claim">Launch product</Cta>
     <nav aria-label="Main navigation" class="wall-main-nav">
       {groups.map(({ label, items }) => (
         <div class="menu-group" role="group" aria-label={label}>
@@ -65,7 +70,7 @@ const current = (key:string, href:string): 'page' | undefined => (section ? sect
       )))}
       <div class="wall-mobile-account">
         <a href="/login" data-wall-signin><DuoIcon name="login" class="wall-if-out" again/><DuoIcon name="dashboard" class="wall-if-in" again/><span>Sign in</span></a>
-        <Cta launch href="/#claim">Take a spot</Cta>
+        <Cta launch href="/#claim">Launch product</Cta>
       </div>
     </nav>
   </div>

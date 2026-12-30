@@ -131,18 +131,6 @@
   .floor-intro .wall-presets { flex-basis: 100%; margin: 10px 0 0 }
 }
 
-.wall-hero:has(.floor-intro) ~ .wall-column {
-  margin-top: var(--page-space)!important;
-  column-gap: 32px;
-  .wall-streak, .wall-ways {
-    background: var(--wall-soft-0); border: 0; border-radius: var(--r-card);
-    padding: 22px; box-shadow: var(--surface-shadow);
-  }
-  .wall-row { margin: 0 0 16px; padding: 20px; transition: background .2s, box-shadow .25s }
-  .wall-row::before { display: none }
-  .wall-row:not(.is-own) { background: var(--wall-card); box-shadow: var(--surface-shadow) }
-  .wall-row:hover, .wall-row:focus-within { box-shadow: var(--surface-hover) }
-}
 
 /* Five positions on one track. Slot four is the leader in the rank calculator. */
 .floor-intro + .wall-stage {
@@ -264,7 +252,6 @@
 }
 
 @media(max-width:760px) {
-  .wall-hero:has(.floor-intro) ~ .wall-column .wall-row { padding:18px 14px }
 }
 
 .maker-invite { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px 15px; min-height:32px; margin:14px auto 0 }

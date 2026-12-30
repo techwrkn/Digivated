@@ -81,7 +81,57 @@ function landing(scores, points, full) {
 }
 const scoresOf = items => items.map(item => Number(item.total_points) || 0);
 
-/* ---------- Hero: calculator and claim ---------- */
+/* Keep existing /#claim links and the pass-a-rank calculator in one flow. */
+const launchPanel = get('.wall-hero');
+let returnTo;
+function showLaunch() {
+  if (launchPanel.hidden) returnTo = document.activeElement;
+  launchPanel.hidden = false;
+  claim.elements.url.focus({ preventScroll: true });
+  launchPanel.scrollIntoView({ block: 'start' });
+}
+function hideLaunch() {
+  launchPanel.hidden = true;
+  if (location.hash === '#claim') history.replaceState(history.state, '', location.pathname + location.search);
+  if (returnTo?.isConnected && returnTo !== document.body) returnTo.focus();
+  else get('.catalog-search input').focus();
+}
+get('[data-dismiss-launch]').addEventListener('click', hideLaunch);
+launchPanel.addEventListener('keydown', e => { if (e.key === 'Escape') hideLaunch(); });
+addEventListener('hashchange', () => {
+  if (location.hash === '#claim') showLaunch();
+  else launchPanel.hidden = true;
+});
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href="#claim"], a[href="/#claim"]');
+  if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  link.closest('[popover]:popover-open')?.hidePopover();
+  if (location.hash !== '#claim') history.pushState(history.state, '', '#claim');
+  showLaunch();
+});
+
+/* Read the same newest-first page as Products, without a second ranking algorithm. */
+async function showRecent() {
+  try {
+    const response = await fetch('/products', { signal: AbortSignal.timeout(8000) });
+    if (!response.ok) return;
+    const template = document.createElement('template');
+    template.innerHTML = await response.text();
+    const links = [];
+    for (const card of template.content.querySelectorAll('[data-product-results] .product-card')) {
+      const name = card.querySelector('h3 a')?.textContent;
+      const slug = card.dataset.slug;
+      if (!name || !slug) continue;
+      const image = card.querySelector('.wall-icon img')?.getAttribute('src');
+      links.push(el('a', { href: '/p/' + encodeURIComponent(slug) }, icon(name, image),
+        el('span', {}, el('b', {}, name), el('small', {}, card.querySelector('.product-foot a')?.textContent || ''))));
+      if (links.length === 5) break;
+    }
+    if (links.length) get('[data-new-products]').replaceChildren(...links);
+  } catch { /* The directory link remains available. */ }
+}
+
 
 function instant() { return claim.elements.launch.value === 'instant'; }
 
@@ -433,8 +483,7 @@ function commerce(item) {
         if (mode !== 'all') boost = boostFor(Number(item.total_points) + 1);
         claim.elements.launch.value = 'instant';
         renderCalculator();
-        get('#claim').scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'center' });
-        claim.elements.url.focus({ preventScroll: true });
+        showLaunch();
         return;
       }
       if (directAmount > 10000) {
@@ -780,10 +829,8 @@ async function loadLeaders() {
   todayLeaders = today.listings;
   leadersFull = leaders.length >= 60;
   boardLive = true;
-  const firstAll = price(cents(boostFor(pointsToReach(scoresOf(leaders), 1))));
-  const firstToday = price(cents(boostFor((Number(todayLeaders[0]?.today_points) || 0) + 1)));
-  get('[data-all-caption]').textContent = 'Ranked by total points. #1 costs ' + firstAll + ' to pass.';
-  get('[data-today-price]').textContent = '. #1 costs ' + firstToday + '.';
+  get('[data-all-caption]').textContent = 'Ranked by total points';
+
   renderCalculator();
 }
 
@@ -885,11 +932,13 @@ if (payment) {
   const toast = el('p', { class: 'wall-toast', role: 'status' }, payment === 'success'
     ? 'Checkout complete. Your listing or wallet updates as soon as the payment is confirmed.'
     : 'Checkout was canceled. Nothing was charged.');
-  get('.wall-hero').before(toast);
+  get('.catalog-head').before(toast);
   if (payment === 'success') { burst(toast); void trackPurchaseFromUrl(api); }
 }
 
+if (location.hash === '#claim') showLaunch();
 renderCalculator();
+void showRecent();
 void refreshQueue();
 void loadLeaders().catch(() => { /* The leaderboard request shows the fallback. */ });
 void refresh();
