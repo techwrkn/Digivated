@@ -71,7 +71,7 @@ test('the database refuses half a price', async () => {
   const db = new PGlite();
   await db.exec('CREATE TABLE public.listings (id int)');
   await db.exec("INSERT INTO public.listings VALUES (0)");
-  await db.exec(await readFile(new URL('../supabase/migrations/20261230063000_listing_price.sql', import.meta.url), 'utf8'));
+  await db.exec(await readFile(new URL('../supabase/migrations/20261230062140_listing_price.sql', import.meta.url), 'utf8'));
   const add = (...row) => db.query('INSERT INTO public.listings VALUES (1,$1,$2,$3)', row);
   for (const row of [[null, null, null], ['free', null, null], ['freemium', null, null], ['freemium', 900, 'year'], ['paid', 999, 'month']]) await add(...row);
   for (const row of [['paid', null, null], ['paid', 999, null], ['free', 999, 'month'], [null, 999, 'month'], ['cheap', null, null], ['paid', 0, 'month']]) await assert.rejects(add(...row), JSON.stringify(row));
