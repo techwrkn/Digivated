@@ -71,15 +71,36 @@ const profileActions = ['Saved','Submitted','Live','Skipped'];
     </article>}
     {view === 'submit' && <>
       <section class="dir-intake">
-      <p>Free to list, including new sites. No minimum DR.</p>
-      <form class="dir-form" data-suggestion data-mail={contactEmailHref}>
-      <label>Launch site URL<input required name="site" type="url" pattern="https?://.+" placeholder="https://example.com" maxlength="350"/></label>
-      <label>Request<select name="request"><option>List a launch site</option><option>Correct a listing</option><option>Claim a listing</option></select></label>
-      <label>Public pricing and submission rules<textarea required name="notes" rows="4" maxlength="750" placeholder="Paste links to the submission page and pricing, including any badge requirements."></textarea></label>
-      <div class="dir-actions"><button class="wall-btn wall-primary">Open email draft <Icon name="arrow"/></button><button type="button" class="wall-btn" data-copy-request>Copy details</button></div>
-    </form>
-      <p class="dir-contact">Send your draft to <a href={contactEmailHref}>{contactEmail}</a> for verification.</p>
-      <details><summary>How verification works</summary><p>We check your official listing terms and Domain Rating by <a href={ratingSource}>Ahrefs</a>. For corrections or claims, include a public source showing the change or your ownership.</p></details>
+      <p>Own a launch directory? List it here free while any official Digivated badge stays live on your site with a followed link. No badge? A permanent followed listing is $10 once through Stripe. This lists your directory. It is not a paid launch submission for products.</p>
+      <form class="dir-form" data-owner-listing>
+      <label>Directory name<input required name="name" maxlength="70" placeholder="Example Launch"/></label>
+      <label>Directory URL<input required name="url" type="url" pattern="https://.+" placeholder="https://example.com" maxlength="500"/></label>
+      <label>Submission page URL<input required name="submitUrl" type="url" pattern="https://.+" placeholder="https://example.com/submit" maxlength="500"/></label>
+      <label>Badge page URL<input name="badgeUrl" type="url" pattern="https://.+" placeholder="https://example.com" maxlength="500"/></label>
+      <label>Logo URL<input name="logo" type="url" pattern="https://.+" placeholder="https://example.com/logo.png" maxlength="500"/></label>
+      <label>Audience<select name="category">{audiences.concat(['Marketing','Other']).map(c=><option>{c}</option>)}</select></label>
+      <label>Lowest entry price in USD<input name="entryPrice" type="number" min="0" max="1000" step="0.01" value="0" required/></label>
+      <label>Owner email<input required name="email" type="email" maxlength="254" placeholder="you@example.com"/></label>
+      <label>Description<textarea required name="description" rows="3" minlength="30" maxlength="280" placeholder="Who your directory is for, what makers can submit, and how review works."></textarea></label>
+      <label class="dir-honeypot" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"/></label>
+      <div class="dir-actions"><button class="wall-btn wall-primary">Create listing <Icon name="arrow"/></button></div>
+      </form>
+      <div class="dir-owner-next" data-owner-next hidden>
+        <h2>Make it live</h2>
+        <p data-owner-status></p>
+        <p>Free route. Paste any one official badge on your site, publish, then verify. The link must stay followed, with no nofollow, ugc or sponsored. We recheck daily and suspend after three straight misses.</p>
+        <label>Plain badge<textarea readonly rows="2" data-snippet="text"></textarea></label>
+        <label>Light badge<textarea readonly rows="3" data-snippet="light"></textarea></label>
+        <label>Dark badge<textarea readonly rows="3" data-snippet="dark"></textarea></label>
+        <div class="dir-actions">
+          <button type="button" class="wall-btn wall-primary" data-verify-badge>Verify badge and go live free</button>
+          <button type="button" class="wall-btn" data-pay-listing>Pay $10 once, no badge</button>
+        </div>
+        <p>Keep your manage token private. It is shown once here and lets you verify or pay for this listing.</p>
+        <label>Manage token<input readonly data-owner-token/></label>
+      </div>
+      <p class="dir-contact">Already in the verified list? Open your directory page and use claim or correct. Questions go to <a href={contactEmailHref}>{contactEmail}</a>.</p>
+      <details><summary>How verification works</summary><p>Owner listings are labeled Owner listed and carry no Domain Rating until Digivated verifies one. The 33 verified entries keep their checked price and Ahrefs Domain Rating. Paid listings stay permanent unless refunded or disputed. Spam and duplicate domains are removed.</p></details>
       </section>
     </>}
     {(browse || guideIndex) && <nav class="dir-tabs dir-section-nav" aria-label="Directory pages">
@@ -172,6 +193,7 @@ const profileActions = ['Saved','Submitted','Live','Skipped'];
           <a class="dir-out" aria-label={'Visit '+d.name} href={d.url} rel="noopener noreferrer" target="_blank"><Icon name="external"/></a>
         </li>)}
       </ol>
+      <ol class="dir-list dir-owner-list" data-owner-list hidden></ol>
       <div class="dir-empty" hidden data-empty>{tracker?'No matching saved sites.':'No matches.'} <a href="/directories">Browse all</a></div>
       <button class="wall-btn dir-more" hidden data-more>Show more <Icon name="chevron"/></button>
       <dialog data-comparison aria-label="Compare saved directories"><form method="dialog"><h2>Compare saved sites</h2><button aria-label="Close"><Icon name="close"/></button></form><div class="dir-credit">Domain Rating by <a href={ratingSource}>Ahrefs</a></div><div data-grid></div></dialog>

@@ -128,7 +128,7 @@ export const viewPath = key => '/directories' + (key === 'all' ? '' : '/' + key)
 export const directoryPages = [
   ...Object.entries(views).map(([key, [,title,desc]]) => [viewPath(key), title, desc]),
   ['/directories/guides','Directory launch guides','Find the official submission page, entry price, backlink conditions and Ahrefs Domain Rating for each verified launch directory.'],
-  ['/directories/submit','List your launch site','Submit a new launch site or startup directory for free review. Share your public pricing and submission rules so Digivated can verify your listing.'],
+  ['/directories/submit','List your directory','Directory owners list free while any official Digivated badge stays live on their site with a followed link, rechecked daily. Or $10 once through Stripe for a permanent followed listing with no badge. Owner listings are labeled and carry no Domain Rating until verified. The 33 verified entries keep checked prices and Ahrefs Domain Rating.'],
   ['/directories/tracker','Submission tracker','Build a directory launch plan, mark submissions as sent or live and export your saved sites to CSV. Your tracker stays in this browser.'],
   ['/tools/backlink-checker','Backlink checker','Inspect a link in pasted HTML for nofollow, sponsored and UGC attributes.'],
   ['/launch-statistics','Launch statistics','Compare daily rankings, directory prices and review windows.'],
