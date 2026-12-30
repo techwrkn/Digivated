@@ -1,7 +1,7 @@
 import { BRAND_VERSION, brandAssets } from '../data/brand-assets.mjs';
 
-export const HOME_TITLE = 'Digivated | Launch Indie Apps and AI Tools Free or for $1';
-export const HOME_TITLE_SUFFIX = 'Launch Indie Apps and AI Tools Free or for $1';
+export const HOME_TITLE = 'Digivated | Startup Directory & Product Launches';
+export const HOME_TITLE_SUFFIX = 'Startup Directory & Product Launches';
 export const SOCIAL_IMAGE = `https://digivated.com${brandAssets.card.src}?v=${BRAND_VERSION}`;
 export const SOCIAL_IMAGE_ALT = brandAssets.card.alt;
 

@@ -4,7 +4,7 @@ import { BLUE, INK, PAPER } from '../lib/brand.mjs';
 
 const base = '/digivated-indie-product-launch-leaderboard';
 /** Raise this after redrawing a file, so sites that keep a copy fetch the new one. */
-export const BRAND_VERSION = '20261229';
+export const BRAND_VERSION = '20261229-2';
 
 export const brandAssets = {
   wordmark: {
@@ -28,7 +28,7 @@ export const brandAssets = {
   card: {
     name: 'Digivated social card', use: 'For link previews, posts and articles.',
     src: `${base}-social-card.png`, width: 1200, height: 630,
-    alt: 'Digivated | Launch your product. Run The Floor. Launch indie apps and AI tools, free or for $1.',
+    alt: 'Digivated | Startup Directory & Product Launches. Launch indie apps and AI tools, free or for $1.',
     files: [['Large PNG', `${base}-social-card-large.png`], ['PNG', `${base}-social-card.png`]],
   },
 };
