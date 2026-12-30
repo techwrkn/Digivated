@@ -15,6 +15,8 @@ const schema = [{
     offer('Instant Launch', WALL.instantLaunchCents, `Goes live today with ${WALL.instantPoints} permanent points, a dofollow link and no expiry.`),
     ...WALL.packs.map(([cents, points]) => offer(`${points} point wallet pack`, cents, `${points} points to spend on any listing.`)),
     offer('Always on Today', WALL.alwaysOnCents, 'Keeps a listing on the Today LIVE board. Billed monthly, cancel any time.'),
+    offer('Directory listing, free with badge', 0, 'Directory owners list free while any official Digivated badge stays live with a dofollow link.'),
+    offer('Directory listing, permanent', 1000, 'One-time permanent dofollow directory listing with no badge needed.'),
     offer('Sponsor slot', WALL.sponsorCents, 'A labeled sponsor slot. Billed weekly, cancel any time.'),
   ],
 }];
@@ -74,9 +76,17 @@ const schema = [{
     <p class="wall-note">Always on Today and sponsor slots renew until you cancel, which you can do at any time in your <a href="/dashboard?tab=settings">dashboard</a>. Payments run through Stripe Checkout. Prices are in US dollars. Purchases are final except where a refund is required by law.</p>
   </section>
 
+  <section class="wall-block wall-split" id="directory-listing" aria-labelledby="price-directory">
+    <h2 id="price-directory">Directory listing</h2>
+    <dl class="wall-price-extras">
+      <div><dt>Free with badge</dt><dd>Directory owners can list their directory free while any official Digivated badge stays live on their site with a dofollow link. We verify it automatically and recheck daily.</dd></div>
+      <div><dt>$10 once</dt><dd>Permanent dofollow listing in the directory index, no badge needed. Paid through Stripe Checkout and activated automatically.</dd></div>
+    </dl>
+    <p class="wall-note">This is for directory owners adding their directory. It is not a paid launch submission service for products. <a href="/directories/submit">Add your directory</a> or <a href="/directories">browse the directory index</a>.</p>
+  </section>
   <section class="wall-block wall-split" aria-labelledby="price-faq">
     <h2 id="price-faq">Questions</h2>
-    <div>{questions.map(item => <Answer id={item.id} question={item.question}><p>{item.answer}</p></Answer>)}</div>
+    <div><Answer id="directory-listing" question="How much does a directory listing cost?"><p>Free while any official Digivated badge stays live with a dofollow link, or $10 once for a permanent dofollow listing with no badge. <a href="/directories/submit">Add your directory</a>.</p></Answer>{questions.map(item => <Answer id={item.id} question={item.question}><p>{item.answer}</p></Answer>)}</div>
     <p class="wall-note"><a href="/how-the-floor-works">How does Digivated The Floor work?</a> See <a href="/ranking-integrity">how paid points affect rankings</a>, <a href="/is-digivated-legit#legit-payment">payment and refund terms</a> or <a href="/sponsor-digivated">sponsorship options</a>. Launching a model powered product? See <a href="/how-to-launch-an-ai-tool">what an AI tool launch costs and where to list it</a>.</p>
   </section>
   <script>

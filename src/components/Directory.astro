@@ -40,7 +40,7 @@ const profileActions = ['Saved','Submitted','Live','Skipped'];
     {!item && <PageHead title={title}>
       {view !== 'submit' && <Fragment slot="actions">
         {!tracker && <a class="wall-btn" href="/directories/tracker"><Icon name="bookmark"/>Tracker <span data-saved></span></a>}
-        <a class="wall-btn wall-primary" href={tracker?'/directories':'/directories/submit'}><Icon name="plus"/>{tracker?'Find sites':'List your site'}</a>
+        <a class="wall-btn wall-primary" href={tracker?'/directories':'/directories/submit'}><Icon name="plus"/>{tracker?'Find sites':'Add your directory'}</a>
       </Fragment>}
     </PageHead>}
     {item && <article class="dir-profile" data-profile={item.slug}>
@@ -71,6 +71,7 @@ const profileActions = ['Saved','Submitted','Live','Skipped'];
     </article>}
     {view === 'submit' && <>
       <section class="dir-intake">
+      <div class="dir-choices"><div><h2>Free with badge</h2><p>Embed any official Digivated badge with a dofollow link. Listing stays free while badge stays live.</p></div><div><h2>$10 once</h2><p>Permanent dofollow listing, no badge needed. Paid through Stripe, activated automatically.</p></div></div>
       <p>Own a launch directory? List it here free while any official Digivated badge stays live on your site with a followed link. No badge? A permanent followed listing is $10 once through Stripe. This lists your directory. It is not a paid launch submission for products.</p>
       <form class="dir-form" data-owner-listing>
       <label>Directory name<input required name="name" maxlength="70" placeholder="Example Launch"/></label>
@@ -103,6 +104,7 @@ const profileActions = ['Saved','Submitted','Live','Skipped'];
       <details><summary>How verification works</summary><p>Owner listings are labeled Owner listed and carry no Domain Rating until Digivated verifies one. The 33 verified entries keep their checked price and Ahrefs Domain Rating. Paid listings stay permanent unless refunded or disputed. Spam and duplicate domains are removed.</p></details>
       </section>
     </>}
+    {browse && <section class="dir-add"><div><h2>Own a directory?</h2><p>Add it free with a dofollow Digivated badge, or $10 once for a permanent dofollow listing with no badge. This is for directory owners, not paid launch submissions.</p></div><a class="wall-btn wall-primary" href="/directories/submit">Add your directory</a></section>}
     {(browse || guideIndex) && <nav class="dir-tabs dir-section-nav" aria-label="Directory pages">
       {tabs.map(key=><a href={viewPath(key)} aria-current={view===key?'page':undefined}>{key==='leaderboard'?'Top DR':views[key as keyof typeof views][0]}</a>)}
       <a id="guides" href="/directories/guides" aria-current={guideIndex?'page':undefined}>Guides</a>
@@ -150,13 +152,13 @@ const profileActions = ['Saved','Submitted','Live','Skipped'];
       </div>}
       {!tracker && <div class:list={['dir-columns',{ranked:browse}]} aria-hidden="true">
         {browse && <span>#</span>}<span>Directory</span><span class="dir-focus">Audience</span>
-        <span class="dir-rating-heading" title="Domain Rating by Ahrefs">DR</span><span class="dir-type">Link</span><span class="dir-entry">{view==='instant'?'Instant':'Entry'}</span>
+        <span class="dir-rating-heading" title="Domain Rating by Ahrefs">DR</span><span class="dir-type">Link</span><span class="dir-entry">{view==='instant'?'Instant':'Entry'}</span><span class="dir-verified">Verified</span>
       </div>}
       <ol class:list={['dir-list',{ranked:browse,tracking:tracker}]} data-list>
         {list.map((d,i)=><li hidden={tracker || undefined} data-id={d.slug} data-follow={d.follow || undefined} data-observed={d.evidence?.link} data-category={d.focus} data-name={d.name} data-dr={d.dr||0} data-cost={d.price} data-order={i} style={i<10?'--row:'+i:undefined} data-domain={d.domain}>
           {browse && <b class="dir-position">{i+1}</b>}
           <div class="dir-brand">
-            <a href={d.path} class="dir-name"><Logo item={d}/><span>{d.name}</span></a>
+            <a href={d.path} class="dir-name"><Logo item={d}/><span class="dir-name-text"><strong>{d.name}</strong><small>{d.advice}</small></span></a>
 
               <button type="button" class="dir-seal" popovertarget={'proof-'+d.slug} aria-label={'Verification for '+d.name} title="View verification">
                 <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 0 15 2 19 2.5 20.5 6 23 9 22 12 23 16 20 18 18 21.5 15 21.5 12 24 9 21.5 6 21.5 4 18 1 16 2 12 1 9 3.5 6 5 2.5 9 2Z"/><path fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m7.5 12 3 3 6-6"/></svg>
@@ -176,9 +178,7 @@ const profileActions = ['Saved','Submitted','Live','Skipped'];
           </div>
           <span class="dir-focus">{d.focus}</span>
           {!tracker && <>
-            <span class="dir-dr" title="Domain Rating by Ahrefs" style={'--score:'+d.dr+';--hue:'+Math.round(40+d.dr*1.35)}>
-              <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.8"/><circle cx="18" cy="18" r="15.8" pathLength="100"/></svg>{d.dr}
-            </span>
+            <span class="dir-dr" title="Domain Rating by Ahrefs">{d.dr}</span>
             <span class="dir-type">
               <button type="button" class:list={{'dir-link-unknown':!d.evidence && !d.follow}}
                 popovertarget={'proof-'+d.slug} title={d.follow || (d.evidence ? 'View observed link' : 'Link type unconfirmed')}
@@ -186,7 +186,7 @@ const profileActions = ['Saved','Submitted','Live','Skipped'];
                 {view==='dofollow' || d.evidence?.link==='Followed' ? 'Dofollow' : d.evidence?.link ?? (d.follow?'Offer':'Check')}
               </button>
             </span>
-            <span class:list={['dir-price',{free:prices(d)==='Free'}]}>{prices(d)}</span>
+            <span class:list={['dir-price',{free:prices(d)==='Free'}]}>{prices(d)}</span><span class="dir-verified"><time datetime={checked}>Dec 29, 2026</time></span>
           </>}
           {tracker && <select aria-label={'Status for '+d.name} data-state>{profileActions.map(a=><option>{a}</option>)}</select>}
           <button type="button" class="dir-mark" aria-label={'Save '+d.name} aria-pressed="false" data-save={d.slug}><Icon name="save"/></button>

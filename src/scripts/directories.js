@@ -202,16 +202,14 @@ if (ownerList) {
       const brand = document.createElement('div'); brand.className = 'dir-brand';
       const link = document.createElement('a'); link.className = 'dir-name'; link.href = d.path;
       if (d.domain) { const img = document.createElement('img'); img.src = 'https://icons.duckduckgo.com/ip3/' + d.domain + '.ico'; img.onerror = () => img.remove(); img.alt = ''; img.width = 32; img.height = 32; img.loading = 'lazy'; link.append(img); }
-      const name = document.createElement('span'); name.textContent = d.name; link.append(name);
-      const note = document.createElement('small'); note.textContent = d.description;
-      brand.append(link, note);
+      const wrap=document.createElement('span');wrap.className='dir-name-text';const name=document.createElement('strong');name.textContent=d.name;const note=document.createElement('small');note.textContent=d.description;wrap.append(name,note);link.append(wrap);brand.append(link);
       const focus = document.createElement('span'); focus.className = 'dir-focus'; focus.textContent = d.focus;
       const dr = document.createElement('span'); dr.className = 'dir-dr dir-dr-none'; dr.textContent = 'New'; dr.title = 'Owner listed. Domain Rating not verified yet.';
       const type = document.createElement('span'); type.className = 'dir-type'; type.textContent = 'Dofollow';
       const price = document.createElement('span'); price.className = 'dir-price' + (d.price === 'Free' ? ' free' : ''); price.textContent = d.price;
       const visit = document.createElement('a'); visit.className = 'dir-out'; visit.href = d.url;
       visit.rel = 'noopener'; visit.target = '_blank'; visit.setAttribute('aria-label', 'Visit ' + d.name); visit.textContent = '↗';
-      li.append(brand, focus, dr, type, price, document.createElement('span'), visit);
+      const pos=document.createElement('b');pos.className='dir-position';pos.textContent='';const verified=document.createElement('span');verified.className='dir-verified';verified.textContent='Owner listed';li.append(pos,brand,focus,dr,type,price,verified,document.createElement('span'),visit);
       ownerList.append(li);
       rows.push(li);
     }
