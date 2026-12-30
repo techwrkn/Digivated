@@ -11,6 +11,9 @@ import RankMark from '../components/RankMark.astro';
 import Cta from '../components/Cta.astro';
 import Answer from '../components/Answer.astro';
 import { WALL, faq } from '../data/public-answers.mjs';
+// Read the public aggregate without registering a visit during the build.
+const visits = await fetch('https://digivated.com/api/site-activity', {signal: AbortSignal.timeout(3500)})
+  .then(async response => response.ok ? (await response.json()).visits : null).catch(() => null);
 const homeFaq = ['what-is', 'free-place', 'how-ranked', 'price', 'connect-ai'].map(id => faq.find(item => item.id === id));
 
 const filters = [
@@ -41,15 +44,10 @@ const ways = [
         <LaunchSky/>
         <LaunchMetrics/>
         <h1 id="wall-title" data-letters aria-label="Launch your product. Run The Floor."><Letters text="Launch your product."/><Letters text="Run The Floor." from={9}/></h1>
-        <p class="discovery">Help people discover your product through
+        <p class="discovery">Launch your app or AI tool on Digivated{Number.isSafeInteger(visits) && visits > 0 ? `, a directory with ${visits.toLocaleString('en-US')} total visits` : ''}. Give people another way to find you through
           <span class="engines">
-            <span class="engine-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18">
-              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.57c2.09-1.92 3.27-4.75 3.27-8.09Z"/>
-              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.76c-.98.66-2.23 1.04-3.71 1.04-2.86 0-5.29-1.93-6.16-4.53H2.15v2.84A11 11 0 0 0 12 23Z"/>
-              <path fill="#FBBC05" d="M5.84 14.09a6.64 6.64 0 0 1 0-4.18V7.07H2.15a11 11 0 0 0 0 9.86Z"/>
-              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.2 1.64l3.15-3.15A10.56 10.56 0 0 0 12 1 11 11 0 0 0 2.15 7.07l3.69 2.84C6.71 7.31 9.14 5.38 12 5.38Z"/>
-            </svg></span> <b>Google</b> and
-            <span class="engine-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M10 3Q11.5 12 20 13Q11.5 14.5 10 23Q8.5 14.5 0 13Q8.5 12 10 3M19 0Q20 4 24 5Q20 6 19 10Q18 6 14 5Q18 4 19 0"/></svg></span> <b>AI search</b>.
+            <span class="engine-icon" aria-hidden="true"><img width="18" height="18" src="/ai/google-color.svg" alt=""/></span> <b>Google</b> and
+            <span class="engine-icon" aria-hidden="true"><img width="18" height="18" src="/ai/grok.svg" alt=""/></span> <b>AI search</b>.
           </span>
         </p>
         <div class="maker-invite">
@@ -198,7 +196,17 @@ const ways = [
     <div>
       <p>{homeFaq[0].answer}</p>
       {homeFaq.slice(1).map(item => <Answer id={item.id} question={item.question}><p>{item.answer}</p></Answer>)}
-      <p class="wall-note">Browse the <a href="/products">AI startup and indie product directory</a> or the <a href="/tool-directory">AI tools directory</a>. Compare <a href="/product-hunt-alternatives">Product Hunt alternatives</a>, read <a href="/where-to-launch-an-indie-product">where to launch an indie product</a>, see <a href="/how-the-floor-works">how The Floor works</a>, <a href="/launch-platforms-no-long-queue">launch platforms with no long free queue</a>, <a href="/indie-launch-data">indie launch data</a>, or <a href="/how-to-launch">how to launch</a>. Building something of your own? Use the free <a href="/developers">Digivated API</a> or <a href="/developers/mcp">MCP server</a>.</p>
+      <nav class="guide-index" aria-label="Launch resources">
+        <section><h3>Browse products</h3>
+          <a href="/products">Startup directory</a><a href="/tool-directory">AI tools</a><a href="/indie-launch-data">Indie launch data</a>
+        </section>
+        <section><h3>Plan a launch</h3>
+          <a href="/how-to-launch">How to launch</a><a href="/where-to-launch-an-indie-product">Where to launch</a><a href="/how-the-floor-works">How The Floor works</a>
+        </section>
+        <section><h3>Compare platforms</h3>
+          <a href="/product-hunt-alternatives">Product Hunt alternatives</a><a href="/launch-platforms-no-long-queue">Short launch queues</a>
+        </section>
+      </nav>
     </div>
   </section>
 

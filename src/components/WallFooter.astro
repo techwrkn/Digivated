@@ -11,13 +11,13 @@ const summaryPageType = aiSummaryPageType(path);
 const year = new Date().getUTCFullYear();
 ---
 <footer class="wall-footer">
-  <FeaturedOn/>
+
   <div class="wall-footer-inner">
     <div class="wall-footer-brand">
       <a class="footer-logo" href="/" aria-label="Digivated home"><Logo width={146}/></a>
       <form action="/api/return-emails?action=subscribe" method="post" data-footer-digest aria-labelledby="weekly-title">
-        <h2 id="weekly-title">Get the newsletter</h2>
-        <p>Up to three products every week.</p>
+        <h2 id="weekly-title">Weekly launches</h2>
+        <p>Get up to three new products in your inbox each week.</p>
         <div class="weekly-fields">
           <input aria-label="Newsletter email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required/>
           <button type="submit">Subscribe</button>
@@ -55,6 +55,7 @@ const year = new Date().getUTCFullYear();
       ))}
     </nav>
   </div>
+  <FeaturedOn/>
   <div class="footer-base">
     <div class="wall-footer-meta">
       <p>© {year} Digivated</p>
