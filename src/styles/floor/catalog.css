@@ -320,3 +320,8 @@ body:is(.wall-body,.wall-editorial) .wall-main{margin:0;border-radius:0}
  .wall-main .wall-hero .floor-intro .wall-stage-say .discovery{font-size:14px}
  .floor-intro .wall-launch-modes label span{padding-inline:9px;font-size:13px}
 }
+#floor .wall-totals .wall-pulse-grid .metric{display:inline-flex!important;flex-flow:row nowrap;align-items:baseline;white-space:nowrap}
+#floor .wall-totals .wall-pulse-grid .metric dd{display:contents}
+#floor .wall-totals .wall-pulse-grid .metric dt{order:2;align-self:baseline;min-height:0}
+#floor .wall-totals .wall-pulse-grid .metric+.metric::before{display:none}
+.engines .engine-icon:nth-of-type(2){margin-left:5px}
