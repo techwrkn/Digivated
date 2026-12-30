@@ -10,6 +10,7 @@ import LaunchSky from '../components/LaunchSky.astro';
 import RankMark from '../components/RankMark.astro';
 import Letters from '../components/Letters.astro';
 import Cta from '../components/Cta.astro';
+import KeepUpOnX from '../components/KeepUpOnX.astro';
 import Answer from '../components/Answer.astro';
 import { faq } from '../data/public-answers.mjs';
 const homeFaq = ['what-is', 'free-place', 'how-ranked', 'price', 'connect-ai'].map(id => faq.find(item => item.id === id));
@@ -91,6 +92,7 @@ const ways = [
           <p class="wall-claim-foot" data-claim-foot><b class="wall-c-free">Free</b> listing is always available.</p>
         </div>
       </form>
+      <KeepUpOnX/>
     </div>
     <div class="wall-stage is-parked" data-stage data-land-tile>
 
