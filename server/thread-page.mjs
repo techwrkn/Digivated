@@ -4,12 +4,10 @@ import { threadKey } from './discussions.mjs';
 import { fillDescription, setAddress } from './page-head.mjs';
 import { threadPageTitle } from '../src/lib/threads-ui.mjs';
 import { titleRepeats } from '../src/lib/community-feed.mjs';
-import { forums } from '../src/data/forums.mjs';
 
 const origin = 'https://digivated.com';
 const SLUG = /^[a-z0-9][a-z0-9-]{0,99}$/;
 const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-const forumName = slug => forums.find(forum => forum.slug === slug)?.name || 'General';
 
 // Thread pages are one static template filled in by the browser. Search engines
 // and link previews get the thread's own title, description, canonical URL and
@@ -20,8 +18,7 @@ export function renderThreadPage(template, { slug, thread, status = 200 }) {
   const title = available ? threadPageTitle(thread.title) : 'Thread | Digivated';
   const description = available
     ? fillDescription(thread.body, [
-      `Read the replies and join this ${forumName(thread.forum)} discussion on Digivated, where indie makers share launches, questions and feedback.`,
-      `Read the replies and join this ${forumName(thread.forum)} discussion with indie makers on Digivated.`,
+      `Read the replies and join in on Digivated, where indie makers share launches, questions and feedback.`,
       'Read the replies and join in on Digivated.',
     ])
     : 'A discussion on Digivated Threads.';

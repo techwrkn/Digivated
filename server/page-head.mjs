@@ -12,7 +12,7 @@ export function trimText(value, limit = 160) {
 export function fillDescription(value, endings, { min = 110, max = 160 } = {}) {
   const text = trimText(value, max);
   if (text.length >= min) return text;
-  const start = !text || /[.!?…]$/.test(text) ? text : `${text}.`;
+  const start = /[\p{L}\p{N})"”’']$/u.test(text) ? `${text}.` : text;
   const ending = endings.find(line => `${start} ${line}`.trim().length <= max);
   return ending ? `${start} ${ending}`.trim() : text;
 }
