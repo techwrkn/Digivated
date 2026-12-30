@@ -184,7 +184,7 @@ const profileActions = ['Saved','Submitted','Live','Skipped'];
           </div>
           <span class="dir-focus">{d.focus}</span>
           {!tracker && <>
-            <span class="dir-dr" title="Domain Rating by Ahrefs">{d.dr}</span>
+            <span class="dir-dr" title="Domain Rating by Ahrefs" role="img" aria-label={'DR '+d.dr} style={'--dr:'+d.dr+';--dr-color:'+(d.dr>=80?'#059669':d.dr>=60?'#22c55e':d.dr>=40?'#f59e0b':d.dr>=20?'#f97316':'#dc2626')}><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" pathLength="100"/><circle cx="18" cy="18" r="15" pathLength="100"/></svg><b>{d.dr}</b></span>
             <span class="dir-type">
               <button type="button" class:list={{'dir-link-unknown':!d.evidence && !d.follow}}
                 popovertarget={'proof-'+d.slug} title={d.follow || (d.evidence ? 'View observed link' : 'Link type unconfirmed')}
