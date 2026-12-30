@@ -8,6 +8,7 @@ import { keepDraft } from './keep-draft.js';
 import { editListing } from './listing-editor.js';
 import { burst } from './burst.js';
 import { roll } from './text-motion.js';
+import { priceFields } from './price-fields.js';
 import { makerReady, makerStep } from './maker-step.js';
 import { trackPurchaseFromUrl } from './purchase-tracking.js';
 import { dropLink, filled, keepLink, readLaunchLink, waitingLink } from '../lib/launch-link.mjs';
@@ -32,6 +33,7 @@ const lookOnly = document.documentElement.hasAttribute('data-preview');
 const fillNote = document.querySelector('[data-fill-note]');
 const logoInput = form.querySelector('[data-logo-input]');
 const logoPreview = document.querySelector('[data-logo-preview]');
+const price = priceFields(form);
 let logoData = null;
 let queue;
 const BOOST_KEY = 'digivated:climb-boost';
@@ -218,6 +220,7 @@ form.addEventListener('input', paint);
 /* ---------- The preview beside the form ---------- */
 
 function paint() {
+  price.sync();
   const fields = form.elements;
   const instant = new FormData(form).get('launch') === 'instant';
   const show = (name, text) => { document.querySelector('[data-preview-' + name + ']').textContent = text; };
@@ -353,6 +356,7 @@ form.addEventListener('submit', event => {
   }
   const fields = Object.fromEntries(new FormData(form));
   delete fields.logoFile;
+  Object.assign(fields, price.read());
   fields.logoImage = logoData;
   void busy(button, message, async () => {
     if (maker && !(await maker.save())) { message.textContent = 'Finish your maker card first.'; return; }

@@ -1,3 +1,4 @@
+import { readPrice } from '../src/lib/listing-price.mjs';
 import { createClient } from '@supabase/supabase-js';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { isIP } from 'node:net';
@@ -103,6 +104,14 @@ export function listingFields(body) {
     logo: urlField(body.logo, { optional: true, https: true }),
     category: CATEGORIES.includes(body.category) ? body.category : 'other',
   };
+}
+
+/** The price columns a maker sent, or nothing when the request does not mention a price. */
+export function priceChanges(body) {
+  if (body.pricing === undefined) return null;
+  const { price, error } = readPrice(body);
+  if (error) throw new V2Error(400, error);
+  return price;
 }
 
 // A visitor is identified by their network range, not the exact address, so hopping between

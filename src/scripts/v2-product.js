@@ -1,3 +1,4 @@
+import { priceLabel } from '../lib/listing-price.mjs';
 import { shareLaunch } from './launch-share.js';
 import { keepDraft } from './keep-draft.js';
 import { presentScore } from './v2-score-motion.js';
@@ -155,6 +156,8 @@ async function render() {
     const full = (item.description || '').trim(), short = (item.tagline || '').trim();
     const intro = /(…|\.\.\.)$/.test(short) && full.length <= 240 && full.startsWith(short.replace(/(…|\.\.\.)$/, '')) ? full : short;
     status.textContent = intro;
+    get('[data-product-price]').textContent = priceLabel(item);
+    get('[data-product-price]').hidden = !priceLabel(item);
     showOwner();
     void showContact();
     if (item.status !== 'active') {

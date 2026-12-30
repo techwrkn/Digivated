@@ -7,6 +7,7 @@ import RankMark from '../components/RankMark.astro';
 import Cta from '../components/Cta.astro';
 import MakerStep from '../components/MakerStep.astro';
 import EditListing from '../components/EditListing.astro';
+import PriceFields from '../components/PriceFields.astro';
 ---
 <Wall title="Submit your product free or launch today" description="Join Digivated’s free daily queue with no badge required, or use Instant Launch for $1 to go live today with 10 permanent points and a dofollow link.">
   <PageHead title="Launch your product">List an app, AI tool or side project on Digivated. Join the free queue or choose Instant Launch.</PageHead>
@@ -67,6 +68,7 @@ import EditListing from '../components/EditListing.astro';
         <label><span>Logo <small>Square PNG, JPG or WebP</small></span><input name="logoFile" type="file" accept="image/png,image/jpeg,image/webp" required data-logo-input/></label>
       </div>
       <label><span>Description <small>Optional</small></span><textarea name="description" rows="4" maxlength="4000"></textarea></label>
+      <PriceFields/>
       <p data-quota aria-live="polite"></p>
       <fieldset class="wall-options">
         <legend>When should it go live?</legend>

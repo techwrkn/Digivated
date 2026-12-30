@@ -2,16 +2,20 @@ import { api, busy, domain, el, icon } from './v2-common.js';
 import { askD } from './helper.js';
 import { fitFile } from './fit-image.js';
 import { keepDraft } from './keep-draft.js';
+import { priceFields } from './price-fields.js';
+import { readPrice } from '../lib/listing-price.mjs';
 
 const dialog = document.querySelector('[data-listing-editor]');
 const find = name => dialog.querySelector('[data-editor-' + name + ']');
 const form = dialog && find('form');
+const price = form && priceFields(form);
 let item, logo = '', draft, done, undo = null;
 
 const fields = () => ({ tagline: form.elements.tagline.value.trim(), description: form.elements.description.value.trim(), category: form.elements.category.value });
 const say = (text, ...more) => find('note').replaceChildren(text, ...more);
 
 function paint() {
+  price.sync();
   const frame = find('logo');
   if (logo) frame.replaceChildren(el('img', { src: logo, alt: '' }));
   else frame.replaceChildren(...icon(item.name, item.logo_url).childNodes);
@@ -25,7 +29,7 @@ function write({ tagline, description, category }) {
   form.elements.category.value = category || 'other';
 }
 
-const changed = () => Boolean(logo) || JSON.stringify(fields()) !== JSON.stringify({ tagline: (item.tagline || '').trim(), description: (item.description || '').trim(), category: item.category_slug || 'other' });
+const changed = () => Boolean(logo) || price.changed(item) || JSON.stringify(fields()) !== JSON.stringify({ tagline: (item.tagline || '').trim(), description: (item.description || '').trim(), category: item.category_slug || 'other' });
 
 /** Opens the editor on one of the signed-in maker's own listings. `onSaved` gets the new values. */
 export function editListing(listing, onSaved) {
@@ -36,6 +40,7 @@ export function editListing(listing, onSaved) {
   find('name').textContent = item.name;
   find('url').textContent = domain(item.url);
   write({ tagline: item.tagline, description: item.description, category: item.category_slug });
+  price.write(item);
   const key = 'digivated:listing-edit:' + item.id;
   // One form serves every listing, so the previous listing's draft must stop listening first.
   draft?.pause();
@@ -57,6 +62,7 @@ if (dialog) {
     draft.clear();
     logo = '';
     write({ tagline: item.tagline, description: item.description, category: item.category_slug });
+    price.write(item);
     find('kept').hidden = true;
     say('');
     paint();
@@ -91,8 +97,10 @@ if (dialog) {
     event.preventDefault();
     if (!form.elements.tagline.value.trim()) { say('Add a tagline first.'); form.elements.tagline.focus(); return; }
     if (!changed()) { dialog.close(); return; }
+    const { error } = readPrice(price.read());
+    if (error) { say(error); form.elements.priceAmount.focus(); return; }
     void busy(form.querySelector('[type=submit]'), find('note'), async () => {
-      const { listing } = await api('/api/listings', { auth: true, body: { edit: item.id, ...fields(), ...(logo ? { logoImage: logo } : {}) } });
+      const { listing } = await api('/api/listings', { auth: true, body: { edit: item.id, ...fields(), ...(price.changed(item) ? price.read() : {}), ...(logo ? { logoImage: logo } : {}) } });
       item = { ...item, ...listing };
       logo = '';
       draft.clear();

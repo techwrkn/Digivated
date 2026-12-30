@@ -10,6 +10,7 @@ import { redisClient } from './submissions.mjs';
 import { EXAMPLE } from './mcp/limits.mjs';
 import { fillDescription, setHead, trimText } from './page-head.mjs';
 import { productNode } from './product-schema.mjs';
+import { priceLabel } from '../src/lib/listing-price.mjs';
 import { categoryKey, categoryLabels, floorCategoryPath } from './floor-categories.mjs';
 import { makeProductsHandler, renderCategoryPage } from './products-page.mjs';
 
@@ -75,6 +76,7 @@ export function renderProductPage(html, product, related = {}) {
   return setHead(html, { title: `${title} | Digivated`, description, canonical, schema, indexable: true })
     .replace(/(<div\b[^>]*data-product-heading[^>]*>)\s*<h1\b[^>]*>[^<]*<\/h1>/, (_, open) => `${open}<h1>${escapeHtml(product.name)}</h1>`)
     .replace(/(<p\b[^>]*data-product-status[^>]*>)[^<]*(<\/p>)/, (_, open, close) => open + escapeHtml(product.tagline) + close)
+    .replace(/(<p\b[^>]*data-product-price\b[^>]*?)\shidden>[^<]*(<\/p>)/, (whole, open, close) => priceLabel(product) ? `${open}>${escapeHtml(priceLabel(product))}${close}` : whole)
     .replace(/(<p\b[^>]*data-description[^>]*>)(<\/p>)/, (_, open, close) => open + escapeHtml(product.description || '') + close);
 }
 
@@ -141,7 +143,7 @@ export function makeWallPageHandler(deps = {}) {
         if (!snapshot) status = 404;
         body = renderArchivePage(html, validDate(target?.key) ? target.key : 'unknown', snapshot);
       } else {
-        const product = validSlug(target?.key) ? await rows(db.from('listings').select('slug,name,tagline,description,url,logo_url,status,launched_at,rating_avg,rating_count,category_slug,user_id').eq('slug', target.key).maybeSingle()) : null;
+        const product = validSlug(target?.key) ? await rows(db.from('listings').select('slug,name,tagline,description,url,logo_url,status,launched_at,rating_avg,rating_count,category_slug,user_id,price_model,price_cents,price_period').eq('slug', target.key).maybeSingle()) : null;
         const live = product?.status === 'active' ? product : null;
         if (url.searchParams.get('card') === 'launch') {
           if (!live) { res.statusCode=404; return res.end(); }

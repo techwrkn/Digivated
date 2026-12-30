@@ -48,6 +48,8 @@ form.wall-launch-form{margin:0}
 .wall-product-heading{display:flex;align-items:center;gap:20px;min-height:84px}
 .wall-product-heading .wall-icon{position:relative;contain:paint;width:80px;height:80px;border-radius:20px;font-size:28px;view-transition-name:floor-product}
 .wall-product-heading h1{margin:0;font-size:clamp(30px,4.6vw,44px);letter-spacing:-.045em;line-height:1.05;font-weight:730;overflow-wrap:anywhere}
+.wall-product-price{margin:10px 0 0;font-size:16px;font-weight:560;font-variant-numeric:tabular-nums;color:var(--wall-ink)}
+.wall-price-fields{display:grid;gap:20px}.wall-price-fields [hidden]{display:none}
 .wall-product-tagline{margin:20px 0 0;max-width:46ch;font-size:20px;line-height:1.4;letter-spacing:-.015em;color:var(--wall-ink-2);text-wrap:pretty}
 .wall-product-maker{margin:4px 0 0;color:var(--wall-muted);font-size:14px}
 .wall-product-maker a{color:var(--wall-ink);font-weight:600;text-underline-offset:2px}

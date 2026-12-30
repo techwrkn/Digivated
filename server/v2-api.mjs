@@ -7,9 +7,9 @@ import { runStripeSync } from './stripe-sync.mjs';
 import { redisClient } from './submissions.mjs';
 import { EXAMPLE } from './mcp/limits.mjs';
 import { namedKey, profileMap, reviewAuthors } from './maker-cards.mjs';
-import { account, action, CATEGORIES, endpoint, inputBody, listingFields, rows, safeEqual, SLUG, urlField, UUID, V2Error, v2db, visitorHash } from './v2-store.mjs';
+import { account, action, CATEGORIES, endpoint, inputBody, listingFields, priceChanges, rows, safeEqual, SLUG, urlField, UUID, V2Error, v2db, visitorHash } from './v2-store.mjs';
 
-const active = 'id,slug,name,tagline,description,url,category_slug,logo_url,created_at,launched_at,status,is_paid,is_dofollow,queue_release_date,total_points,today_points';
+const active = 'id,slug,name,tagline,description,url,category_slug,logo_url,created_at,launched_at,status,is_paid,is_dofollow,queue_release_date,total_points,today_points,price_model,price_cents,price_period';
 const cronJobs = new Set(['daily-snapshot','daily-subs','release-queue','prune-expired','verify-badges','reap-free','launch-mail','sync-payments']);
 const noStore = { accept: 'application/json' };
 const slugOk = slug => slug && slug.length <= 80 && SLUG.test(slug);
@@ -171,7 +171,7 @@ export const handleWall = endpoint('GET POST', async (req, res, url) => {
   if (type === 'product') {
     const slug = url.searchParams.get('slug');
     if (!slugOk(slug)) throw new V2Error(404, 'Listing not found.');
-    const product = await rows(db.from('listings').select('id,user_id,description,url,logo_url,badge_url,badge_active,status').eq('slug', slug).maybeSingle());
+    const product = await rows(db.from('listings').select('id,user_id,description,url,logo_url,badge_url,badge_active,status,price_model,price_cents,price_period').eq('slug', slug).maybeSingle());
     if (!product || product.status === 'deleted' || (product.status !== 'active' && user?.id !== product.user_id)) {
       throw new V2Error(404, 'Listing not found.');
     }
@@ -218,9 +218,10 @@ export async function editListing(db, user, body, store = storeLogo) {
   if (!current) throw new V2Error(404, 'Choose a listing you own.');
   const { tagline, description, category } = listingFields({ ...body, name: current.name, slug: current.slug, url: current.url, logo: undefined });
   const image = body.logoImage ? logoImage(body.logoImage) : null;
-  const changes = { tagline, description, category_slug: category, ...(image ? { logo_url: await store(db, image) } : {}) };
+  const price = priceChanges(body);
+  const changes = { tagline, description, category_slug: category, ...price, ...(image ? { logo_url: await store(db, image) } : {}) };
   const listing = await rows(db.from('listings').update(changes).eq('id', current.id).eq('user_id', user.id)
-    .select('id,slug,name,url,tagline,description,category_slug,logo_url,status').maybeSingle());
+    .select('id,slug,name,url,tagline,description,category_slug,logo_url,status' + (price ? ',price_model,price_cents,price_period' : '')).maybeSingle());
   if (!listing) throw new V2Error(404, 'Choose a listing you own.');
   return { listing };
 }
@@ -231,13 +232,19 @@ export const handleListings = endpoint('POST', async req => {
   if (body.edit !== undefined) return editListing(v2db(), user, body);
   // Text first, so a bad field never leaves an orphaned upload behind.
   const fields = listingFields({ ...body, logo: undefined });
+  const price = priceChanges(body);
   const image = logoImage(body.logoImage);
-  return { listing: await submitListing(v2db(), user, fields, image) };
+  return { listing: await submitListing(v2db(), user, fields, image, { price }) };
 });
 
 /** Saves a checked listing. It joins the free queue, or waits for payment when the maker's included projects are used. */
-export async function submitListing(db, user, fields, image, { store = storeLogo, notify = notifyWallEvent } = {}) {
+export async function submitListing(db, user, fields, image, { store = storeLogo, notify = notifyWallEvent, price = null } = {}) {
   const listing = await action(db, 'submit', user.id, { ...fields, logo: await store(db, image) });
+  // The launch is already saved, so a price that fails to save never undoes it. The maker can add it from Edit.
+  if (price?.price_model) {
+    try { await rows(db.from('listings').update(price).eq('id', listing.id).eq('user_id', user.id)); }
+    catch (error) { console.error(JSON.stringify({ event: 'listing_price_failed', message: error?.message || 'Price was not saved.' })); }
+  }
   if (!listing.extra_project) await notify(db, listing.status === 'queued' ? 'queued' : 'live', { listing });
   return listing;
 }

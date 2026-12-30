@@ -1,0 +1,11 @@
+---
+// The price of a listing, on the launch form and in the listing editor. See src/scripts/price-fields.js.
+import { priceModels } from '../lib/listing-price.mjs';
+---
+<div class="wall-price-fields" data-price-fields>
+  <label><span>Price <small>What your product costs. Optional</small></span><select name="pricing">{priceModels.map(([value, label]) => <option value={value}>{label}</option>)}</select></label>
+  <div class="wall-pair" data-price-amount hidden>
+    <label><span data-price-label>Starts at, in US dollars</span><input name="priceAmount" type="text" inputmode="decimal" maxlength="10" placeholder="9.99" autocomplete="off"/></label>
+    <label>Billed<select name="pricePeriod"><option value="month">Monthly</option><option value="year">Yearly</option><option value="once">One time</option></select></label>
+  </div>
+</div>
