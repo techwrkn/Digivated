@@ -42,7 +42,7 @@ export default async function handler(req, res) {
 <p><a href="/directories">Startup directories</a></p>
 <img src="https://icons.duckduckgo.com/ip3/${esc(listing.domain)}.ico" alt="">
 <h1>${esc(listing.name)}</h1>
-<p class="meta">Owner listed · ${esc(listing.focus)} · Entry ${esc(listing.price)} · Domain Rating not verified yet</p>
+<p class="meta">Owner listed (${esc(listing.focus)}, Entry ${esc(listing.price)}, Domain Rating not verified yet)</p>
 <p>${esc(listing.description)}</p>
 <p><a href="${esc(listing.url)}" rel="noopener">Visit ${esc(listing.domain)}</a></p>
 <p class="meta">${listing.paid ? 'Permanent followed listing.' : 'Followed while the official Digivated badge stays live on their site.'}</p>
