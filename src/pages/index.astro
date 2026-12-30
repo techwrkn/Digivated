@@ -69,7 +69,7 @@ const ways = [
         <LaunchSky/>
         <LaunchMetrics/>
         <h1 id="wall-title" data-letters aria-label="Launch your product. Run The Floor."><Letters text="Launch your product."/><Letters text="Run The Floor." from={9}/></h1>
-        <p class="discovery">Launch on Digivated<span data-visit-phrase hidden={!Number.isSafeInteger(visits) || visits <= 0}>, a directory with <span data-site-visits>{visits?.toLocaleString('en-US')}</span> total visits,</span> and make your product easier to find on
+        <p class="discovery">Launch<span data-visit-phrase hidden={!Number.isSafeInteger(visits) || visits <= 0}> on a platform with <span data-site-visits>{visits?.toLocaleString('en-US')}</span> visits to date</span>, then get found on
           <span class="engines">
             <span class="engine-icon" aria-hidden="true"><img width="18" height="18" src="/ai/google-color.svg" alt=""/></span> <b>Google</b> and
             <span class="engine-icon ai-cycle" aria-hidden="true">{['grok','openai','claude-color','perplexity-color'].map(name => <img width="18" height="18" src={`/ai/${name}.svg`} alt=""/>)}</span> <b>AI search</b>.
