@@ -15,12 +15,12 @@ async function visits() {
   const response = await fetch('https://digivated.com/api/site-activity', { signal: AbortSignal.timeout(4000) });
   return response.ok ? (await response.json()).visits : null;
 }
-// The preview cannot register visits. Fall back to the last verified counts.
+// Keep unavailable totals distinct from a measured zero.
 const [total, traffic] = await Promise.all([launches().catch(() => null), visits().catch(() => null)]);
 const values = [
-  ['Site visits', Number.isSafeInteger(traffic) ? traffic : 25109, 'visits'],
+  ['Site visits', Number.isSafeInteger(traffic) ? traffic : null, 'visits'],
   ['Domain Rating', DOMAIN_RATING, 'rating'],
-  ['Total launches', total ?? 70, 'launches'],
+  [total == null ? 'Active products' : 'Total launches', total, 'launches'],
 ] as const;
 ---
 <div class="launch-summary">
@@ -36,26 +36,28 @@ const values = [
               <span>Ahrefs</span>
               <svg aria-hidden="true" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5 9.5 2.5m-6 0h6v6"/></svg>
             </a>
-          ) : <><MetricArt name={icon}/><span data-site-visits={icon === 'visits' ? '' : undefined}>{value.toLocaleString('en-US')}</span></>}
+          ) : <><MetricArt name={icon}/><span data-active-products={icon === 'launches' && total == null ? '' : undefined} data-site-visits={icon === 'visits' ? '' : undefined}>{value?.toLocaleString('en-US') ?? '—'}</span></>}
         </dd>
       </div>
     ))}
   </dl>
-  <small class="launch-established">Est. October 2026</small>
+
 </div>
 <style>
   .launch-summary {
     width: 100%;
-    margin-top: clamp(28px, 4vw, 48px);
-    padding: clamp(22px, 3vw, 34px) var(--gutter) 12px;
-    background: var(--wall-soft);
+    margin-top: 0;
+    padding: 0 var(--gutter);
+    background: transparent;
     color: var(--wall-ink);
     container-type: inline-size;
   }
   .launch-metrics {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    max-width: 660px;
+    max-width: 640px;
+    border-block:1px solid var(--wall-line);
+    padding-block:18px;
     margin: 0 auto;
   }
   .stat {
@@ -80,7 +82,7 @@ const values = [
     display: flex;
     align-items: center;
     gap: clamp(5px, 1.7cqi, 10px);
-    font-size: clamp(19px, 5.8cqi, 28px);
+    font-size: clamp(17px, 5cqi, 23px);
     font-weight: 650;
     line-height: 1.15;
     letter-spacing: -.045em;
@@ -119,25 +121,6 @@ const values = [
   @container (max-width: 540px) {
     .rating-badge span { display: none }
   }
-  .launch-established {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    margin-top: clamp(16px, 4cqi, 22px);
-    font-size: 11px;
-    font-weight: 450;
-    letter-spacing: .015em;
-    color: var(--wall-muted);
-  }
-  .launch-established::before, .launch-established::after {
-    content: '';
-    width: min(12cqi, 68px);
-    height: 1px;
-    background: linear-gradient(to right, transparent, currentColor);
-    opacity: .28;
-  }
-  .launch-established::after { transform: scaleX(-1) }
   @media (max-width: 650px) {
     .launch-summary { padding-inline: 8px }
   }

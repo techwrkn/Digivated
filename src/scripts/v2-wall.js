@@ -1,4 +1,3 @@
-import { DOMAIN_RATING } from '../data/domain-rating.mjs';
 import { accountData, ago, api, bar, breakdown, BUCKETS, busy, buy, domain, el, icon, metricLabel, money, number, price, webUrl } from './v2-common.js';
 import { setRank } from './rank-mark.js';
 import { burst } from './burst.js';
@@ -82,26 +81,12 @@ function landing(scores, points, full) {
 const scoresOf = items => items.map(item => Number(item.total_points) || 0);
 
 /* Keep existing /#claim links and the pass-a-rank calculator in one flow. */
-const launchPanel = get('.wall-hero');
-let returnTo;
+const rankOptions = claim.querySelector('.rank-options');
 function showLaunch() {
-  if (launchPanel.hidden) returnTo = document.activeElement;
-  launchPanel.hidden = false;
   claim.elements.url.focus({ preventScroll: true });
-  launchPanel.scrollIntoView({ block: 'start' });
+  claim.scrollIntoView({ block: 'center' });
 }
-function hideLaunch() {
-  launchPanel.hidden = true;
-  if (location.hash === '#claim') history.replaceState(history.state, '', location.pathname + location.search);
-  if (returnTo?.isConnected && returnTo !== document.body) returnTo.focus();
-  else get('.catalog-search input').focus();
-}
-get('[data-dismiss-launch]').addEventListener('click', hideLaunch);
-launchPanel.addEventListener('keydown', e => { if (e.key === 'Escape') hideLaunch(); });
-addEventListener('hashchange', () => {
-  if (location.hash === '#claim') showLaunch();
-  else launchPanel.hidden = true;
-});
+addEventListener('hashchange', () => { if (location.hash === '#claim') showLaunch(); });
 document.addEventListener('click', event => {
   const link = event.target.closest('a[href="#claim"], a[href="/#claim"]');
   if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -177,16 +162,13 @@ function renderCalculator() {
   if (instant()) {
     roll(cta, 'Launch My Product');
     roll(cost, price(paid));
-    summary.textContent = number(points) + ' permanent points and a dofollow link from Digivated (DR ' + DOMAIN_RATING + ').';
-    foot.replaceChildren(boost
-      ? '$1 launch plus ' + number(boost) + ' points for ' + price(boost * 10) + '. '
-      : '',
-      el('b', { class: 'wall-c-free' }, 'Free'), ' queue for 3 projects. Then $5 each.');
+    summary.textContent = number(points) + ' permanent points and a dofollow link.';
+    foot.textContent = boost ? '$1 launch + ' + price(boost * 10) + ' for ' + number(boost) + ' extra points.' : '';
   } else {
     roll(cta, 'Join free queue');
     summary.replaceChildren('30 days on The Floor.', el('span', { class: 'wall-claim-perk' },
       el('a', { href: '/badges' }, 'Verify your badge'), ' for a free dofollow link.'));
-    foot.textContent = 'If this date fills up, you’ll get the next open day.';
+    foot.textContent = 'Up to 3 active or queued projects free. Additional projects cost $5 each.';
   }
   claim.classList.toggle('is-free', !instant());
 }
@@ -334,6 +316,7 @@ amount.addEventListener('blur', () => {
 
 claim.addEventListener('submit', event => {
   if (instant()) {
+    if (!amount.validity.valid) rankOptions.open = true;
     updateTypedAmount();
     if (!amount.reportValidity()) {
       event.preventDefault();
@@ -483,6 +466,7 @@ function commerce(item) {
         if (mode !== 'all') boost = boostFor(Number(item.total_points) + 1);
         claim.elements.launch.value = 'instant';
         renderCalculator();
+        rankOptions.open = true;
         showLaunch();
         return;
       }
@@ -789,6 +773,8 @@ async function refreshTotals() {
   const { stats } = await api('/api/wall?view=stats').catch(() => ({}));
   if (request !== statsRequest) return;
   showMakerCount(stats?.registered_makers);
+  const active = get('[data-active-products]');
+  if (active && Number.isSafeInteger(stats?.products)) active.textContent = number(stats.products);
   if (![stats?.products, stats?.clicks, stats?.points].every(Number.isSafeInteger)) {
     if (get('.wall-pulse-grid').hidden) setPulse('Totals are unavailable right now.');
     return;
@@ -938,7 +924,7 @@ if (payment) {
   const toast = el('p', { class: 'wall-toast', role: 'status' }, payment === 'success'
     ? 'Checkout complete. Your listing or wallet updates as soon as the payment is confirmed.'
     : 'Checkout was canceled. Nothing was charged.');
-  get('.catalog-head').before(toast);
+  get('.wall-hero').before(toast);
   if (payment === 'success') { burst(toast); void trackPurchaseFromUrl(api); }
 }
 
