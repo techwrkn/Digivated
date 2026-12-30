@@ -11,14 +11,17 @@ const filters = {
 };
 const site = z.object({
   slug:z.string(),name:z.string(),audience:z.string(),entry:z.string(),listing:z.string(),
-  follow_terms:z.string().nullable(),dr:z.number().nullable(),advice:z.string(),url:z.string(),source:z.string(),profile:z.string(),
+  price_checked:z.string().nullable(),
+  link_sample:z.object({url:z.string(),rel:z.string(),checked:z.string(),link:z.string()}).nullable(),
+  follow_terms:z.string().nullable(),dr:z.number(),dr_attribution:z.string(),advice:z.string(),url:z.string(),source:z.string(),profile:z.string(),
 });
 const output = {directories:z.array(site),checked:z.string(),dr_source:z.string(),total:z.number()};
 function result(ctx,items,limit=items.length) {
   const clean = value => ctx.sells === false && OFFER.test(value) ? 'See directory profile' : value;
   return {checked,dr_source:ratingSource,total:items.length,directories:items.slice(0,limit).map(d=>({
     slug:d.slug,name:d.name,audience:d.focus,entry:clean(d.price),listing:clean(d.timing),
-    follow_terms:d.follow?clean(d.follow):null,dr:d.dr,advice:clean(d.advice),
+    price_checked:d.priceChecked,link_sample:d.evidence,
+    follow_terms:d.follow?clean(d.follow):null,dr:d.dr,dr_attribution:"Domain Rating by [Ahrefs](https://ahrefs.com/)",advice:clean(d.advice),
     url:ctx.sells === false ? 'https://'+d.domain : d.url,source:ctx.sells === false ? 'https://digivated.com'+d.path : d.source,profile:'https://digivated.com'+d.path,
   }))};
 }

@@ -40,23 +40,20 @@ function refresh() {
   const q = $('search')?.value.trim().toLowerCase() || '';
   const focus = $('focus')?.value;
   const status = $('status-filter')?.value;
-  const sorted = $('sort')?.value;
   let count = 0;
-  const visible = [];
+
   for (const row of rows) {
     const {id,category,name,domain} = row.dataset;
     const match = tracker ? state.has(id) && (!status || status === state.get(id))
       : (!focus || category===focus) && [name,domain,category].join(' ').toLowerCase().includes(q);
     row.hidden = !match || ++count > limit;
     if (tracker && match) row.querySelector('select').value = state.get(id);
-    if (!row.hidden) visible.push(row);
+
   }
-  if ($('count')) $('count').textContent = count + (count === 1 ? ' site' : ' sites');
+  if ($('count')) $('count').textContent = count + (tracker ? (count === 1 ? ' site' : ' sites') : ' verified');
   if ($('compare')) $('compare').hidden = state.size < 2;
   $('empty').hidden = count > 0;
   $('more').hidden = count <= limit;
-  if (sorted === 'dr') for (const row of visible) row.classList.add('by-rating');
-  else for (const row of visible) row.classList.remove('by-rating');
 }
 function reorder() {
   const order = $('sort')?.value;
@@ -111,7 +108,7 @@ if ($('compare')) $('compare').onclick = () => {
     a.href=d.path;
     a.textContent=d.name;
     card.append(a);
-    for(const value of [d.focus,d.price,d.timing,d.dr?'DR '+d.dr:'No DR data',d.follow?'Dofollow on '+d.follow:'Link type unconfirmed',d.advice]) {
+    for(const value of [d.focus,d.price,d.timing,'DR '+d.dr,...(d.follow?['Dofollow offer — '+d.follow]:[]),d.advice]) {
       const p=document.createElement('p');
       p.textContent=value;
       card.append(p);

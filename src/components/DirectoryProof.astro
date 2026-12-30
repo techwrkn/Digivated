@@ -1,0 +1,6 @@
+---
+const { item } = Astro.props;
+---
+{item.priceChecked && <p><a href={item.source} target="_blank" rel="noopener noreferrer">Official pricing</a> — {item.price} entry<br/><small>Verified <time datetime={item.priceChecked}>{item.priceChecked}</time></small></p>}
+{item.evidence && <p><a href={item.evidence.url} target="_blank" rel="noopener noreferrer">Digivated listing</a> — {item.evidence.link}<br/>
+  <small>Checked <time datetime={item.evidence.checked}>{item.evidence.checked}</time><br/>{item.evidence.rel ? 'rel="'+item.evidence.rel+'"' : 'No rel attribute'}</small></p>}

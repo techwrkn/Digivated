@@ -28,3 +28,20 @@ test('directory tools handle partial data, duplicate input and a zero budget',as
   assert.equal(plan.directories[0].audience,'AI');
   assert.ok(plan.directories.every(d=>d.entry==='Free'));
 });
+test('source badges require matching publisher domains and scoped link evidence', async()=>{
+  const host = url=>new URL(url).hostname.replace(/^www\./,'');
+  for(const site of directories) {
+    assert.ok(Number.isFinite(site.dr) && site.priceChecked);
+    if(site.priceChecked) {
+      assert.ok(host(site.source)===site.domain || host(site.source).endsWith('.'+site.domain));
+      assert.notEqual(site.price,'Check site');
+    }
+    if(site.evidence) {
+      assert.equal(host(site.evidence.url),site.domain);
+      assert.equal(site.evidence.link,/nofollow|ugc|sponsored/i.test(site.evidence.rel)?'Nofollow':'Followed');
+    }
+  }
+  const launch = (await api('get_directory',{directory:'LaunchNest'})).directories[0];
+  assert.equal(launch.link_sample.link,'Nofollow');
+  assert.equal(launch.follow_terms,'Featured listing');
+});

@@ -37,10 +37,22 @@
 .dirs [data-grid] article{scroll-snap-align:start;padding:14px;border-left:1px solid var(--wall-line);overflow-wrap:anywhere}
 .dirs [data-grid] p{margin:10px 0}
 .dir-list{list-style:none;margin:0;padding:0}
-.dir-list li{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 16% 15% 10% 44px 44px;align-items:center;min-height:68px;padding:8px 10px;font-size:14px;border-bottom:1px solid var(--wall-hair);color:var(--wall-muted);transition:background .22s}
+.dir-columns,.dir-list li{display:grid;grid-template-columns:minmax(0,1fr) 14% 8% 11% 16% 44px 44px;align-items:center;padding-inline:10px}
+.dir-columns{background:var(--wall-soft);min-height:37px;color:var(--wall-muted);font-size:13px;font-weight:570;border-radius:var(--r-d) var(--r-d) 0 0}
+.dir-brand,.dir-seal{display:flex;align-items:center;min-width:0}
+.dir-brand{grid-row:1}
+.dir-seal{background:none;border:0;cursor:pointer;padding:0;justify-content:center;height:36px;color:var(--wall-accent)}
+.dir-seal{flex:none;width:28px;transition:transform .24s var(--ease)}
+.dir-seal:hover{transform:scale(1.16)}
+.dir-credit{font-size:13px;color:var(--wall-muted)}
+.dir-profile .dir-credit{margin:-12px 0 20px}
+@container(max-width:365px){.dir-line .dir-credit{font-size:12px}.dir-line .dir-hint{font-size:0;gap:0;width:30px}}
+.dir-brand small,.dir-profile small{color:var(--wall-muted)}
+.dirs .dir-list .dir-type a{color:var(--wall-muted);font-size:13px}
+.dir-list li{position:relative;align-items:center;min-height:68px;padding:8px 10px;font-size:14px;border-bottom:1px solid var(--wall-hair);color:var(--wall-muted);transition:background .22s}
 .dir-list li:first-child{border-top:1px solid var(--wall-line)}
 .dir-list li:nth-child(-n+10){animation:dir-in .34s var(--ease) calc(var(--row)*24ms) backwards}
-.dirs .dir-name,.dirs .dir-name:hover{display:flex;align-items:center;gap:14px;min-width:0;min-height:44px;font-size:17px;line-height:1.25;letter-spacing:-.025em;font-weight:630;color:var(--wall-ink);text-decoration:none;overflow-wrap:anywhere;padding-right:10px}
+.dirs .dir-name,.dirs .dir-name:hover{display:flex;align-items:center;gap:14px;min-width:0;min-height:44px;font-size:17px;line-height:1.25;letter-spacing:-.025em;font-weight:630;color:var(--wall-ink);text-decoration:none;overflow-wrap:anywhere;padding-right:0}
 .dir-logo{position:relative;display:grid;place-items:center;flex:none;width:34px;height:34px;overflow:hidden;border-radius:50%;box-shadow:0 0 0 1px var(--wall-line);background:var(--wall-soft);color:var(--wall-muted);font-size:14px;transition:transform .3s var(--ease)}
 .dir-logo img{position:absolute;width:100%;height:100%;inset:0;background:white;object-fit:contain}
 .dirs .dir-out,.dirs .dir-mark{color:var(--wall-muted);width:44px;transition:color .2s,transform .22s var(--ease)}
@@ -52,7 +64,9 @@
 .dir-price.free{color:var(--wall-ok)}
 .dir-dr small{color:var(--wall-muted);font-weight:500}
 .dir-note{grid-column:1/-1;margin:0 0 4px 48px;font-size:13px}
-.dir-list.ranked li{grid-template-columns:44px minmax(0,1fr) 14% 13% 10% 44px 44px;padding-block:12px}
+.dir-columns.ranked,.dir-list.ranked li{grid-template-columns:36px minmax(0,1fr) 14% 8% 11% 16% 44px 44px}
+.ranked .dir-brand{grid-column:2}
+.dir-list.ranked li{padding-block:12px}
 .dir-position{padding-left:6px}
 .dir-list.ranked li:first-child,.dir-profile{background:var(--sky-wash);box-shadow:var(--surface-shadow);border-radius:var(--r-card);border:0}
 .dir-list.ranked li:first-child :is(.dir-dr,.dir-position){color:var(--wall-accent)}
@@ -89,14 +103,18 @@
  .dir-search{flex:1 1 100%}
  .dir-tools select{flex:1;width:0;font-size:14px;padding-inline:7px}
  .dir-search input{font-size:16px}
- .dir-focus{display:none}
- .dir-list li{grid-template-columns:minmax(0,1fr) auto 40px 34px;padding:7px 0}
+ .dir-focus,.dir-type{display:none}
+ .dir-list li,.dir-columns{grid-template-columns:minmax(0,1fr) 30px 50px 36px 32px;padding-inline:0}
+ .dir-columns>span:first-child{padding-left:6px}
+ .dir-line{gap:10px;font-size:13px}
+ .dir-line [data-compare]{order:4}
+ .dir-seal{width:23px}
+ .dir-seal svg{width:15px}
+ .dir-list.ranked li,.dir-columns.ranked{grid-template-columns:23px minmax(0,1fr) 30px 50px 36px 32px;padding-inline:0}
  .dirs .dir-name{font-size:15px;gap:9px}
  .dir-logo{width:29px;height:29px}
  .dir-price,.dir-dr{font-size:13px}
  .dirs .dir-out,.dirs .dir-mark{width:100%}
- .dir-list:not(.ranked) .dir-dr,.dir-list.ranked .dir-price{display:none}
- .dir-list.ranked li{grid-template-columns:30px minmax(0,1fr) auto 40px 34px;padding-inline:2px}
  .dir-meter{grid-column:2/4;margin:2px 0 0}
  .dir-note{margin-left:38px}
  .dir-list.tracking li{grid-template-columns:minmax(0,1fr) 102px 38px 32px}
@@ -157,7 +175,3 @@
 }
 
 .dirs .dir-planner{margin-top:14px}
-@container(max-width:680px){
- .dir-list li.by-rating[data-dr]:not([data-dr="0"]) .dir-dr{display:block}
- .dir-list li.by-rating[data-dr]:not([data-dr="0"]) .dir-price{display:none}
-}
