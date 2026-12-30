@@ -789,7 +789,8 @@ async function refreshTotals() {
 function showMakerCount(total) {
   const invite = get('[data-maker-invite]');
   if (!invite) return;
-  invite.hidden = !Number.isSafeInteger(total) || total <= 0;
+  if (!Number.isSafeInteger(total)) return;
+  invite.hidden = total <= 0;
   if (!invite.hidden) {
     const label = total.toLocaleString('en-US');
     const field = invite.querySelector('strong');
@@ -804,7 +805,10 @@ function showMakers(items) {
     if (maker?.handle && maker.url) profiles.set(maker.handle.toLowerCase(), maker);
   }
   const faces = [...profiles.values()].filter(maker => maker.logo_url).slice(0, 5);
-  invite.querySelector('.maker-faces').replaceChildren(...faces.map(maker => icon(maker.handle, maker.logo_url)));
+  const row = invite.querySelector('.maker-faces');
+  const current = [...row.children];
+  if (!faces.length || (current.length === faces.length && faces.every((maker, i) => current[i].dataset.portrait === maker.logo_url))) return;
+  row.replaceChildren(...faces.map(maker => current.find(node => node.dataset.portrait === maker.logo_url) ?? icon(maker.handle, maker.logo_url)));
 }
 
 async function loadLeaders() {
@@ -875,7 +879,7 @@ async function refresh({ append = false, quiet = false } = {}) {
     more.hidden = data.listings.length <= VISIBLE_PAGE_SIZE;
     offset = (append ? offset : 0) + visible.length;
     renderSponsors(data.sponsors);
-    if (!append) void refreshTotals();
+    if (!append) refreshVisibleStats();
     scheduleRefresh();
   } catch {
     if (load !== generation) return;
@@ -929,6 +933,7 @@ if (payment) {
 
 if (location.hash === '#claim') showLaunch();
 renderCalculator();
+void refreshTotals();
 void showRecent();
 void refreshQueue();
 void loadLeaders().catch(() => { /* The leaderboard request shows the fallback. */ });

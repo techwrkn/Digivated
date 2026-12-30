@@ -408,3 +408,54 @@ body:is(.wall-body,.wall-editorial) .wall-main{margin:0;border-radius:0}
  #wall-mobile-menu .launch-action .launch-bay{margin:0}
  #wall-mobile-menu a:focus-visible{outline:2px solid var(--wall-accent);outline-offset:-2px}
 }
+
+/* Keep the search line stationary while the provider changes. */
+.engines .engine-icon{width:1.62em;height:1.62em;overflow:hidden;vertical-align:middle}
+.engines .ai-cycle img{grid-area:1/1;opacity:0}
+.engines .ai-cycle img:first-child{opacity:1}
+@media(prefers-reduced-motion:no-preference){
+ .engines .ai-cycle img{animation:provider-cycle 12s cubic-bezier(.22,.68,.32,1) infinite}
+ .ai-cycle img:nth-child(1){animation-delay:-.5s}
+ .ai-cycle img:nth-child(2){animation-delay:-9.5s}
+ .ai-cycle img:nth-child(3){animation-delay:-6.5s}
+ .ai-cycle img:nth-child(4){animation-delay:-3.5s}
+ .engines:hover .ai-cycle img{animation-play-state:paused}
+ @keyframes provider-cycle{
+  0%{opacity:0;transform:translateY(65%) scale(.94)}
+  3%,25%{opacity:1;transform:translateY(0) scale(1)}
+  28%,100%{opacity:0;transform:translateY(-65%) scale(.94)}
+ }
+}
+.wall-main .floor-intro .maker-invite .maker-faces .wall-icon{width:32px;height:32px;box-shadow:0 0 0 2px var(--wall-bg)}
+.wall-main .floor-intro .maker-invite .maker-faces .wall-icon+.wall-icon{margin-left:-9px}
+.wall-main .wall-hero .floor-intro .maker-invite{margin-top:22px}
+.wall-main .wall-hero .floor-intro .maker-invite a:not([hidden]){font-size:15px;gap:14px;line-height:1.5}
+.wall-main .floor-intro .wall-stage-say .engines{margin-top:9px}
+.wall-main .wall-hero .floor-intro .wall-claim{margin-top:24px;gap:14px}
+@media(max-width:760px){
+ .wall-main .wall-hero .floor-intro .wall-stage-say .discovery{font-size:16px;line-height:1.6;margin-top:19px;max-width:38ch}
+ .wall-main .floor-intro .wall-stage-say{padding-top:88px}
+ .wall-main .floor-intro .wall-stage-say h1{line-height:1.1}
+ .wall-main .wall-hero .floor-intro .maker-invite a:not([hidden]){font-size:14px;gap:11px}
+ .wall-main .floor-intro .maker-invite .maker-faces .wall-icon{width:27px;height:27px}
+ .wall-main .wall-hero .floor-intro .wall-claim-top{gap:13px}
+ .wall-main .floor-intro .wall-claim-hint{font-size:14px}
+ .wall-main .wall-hero .floor-intro .wall-launch-field{gap:12px}
+ .wall-main .wall-hero .floor-intro .wall-launch-field input[type=url]{font-size:16px;min-height:50px}
+ .wall-main .wall-hero .floor-intro .wall-launch-field .wall-claim-cta{min-height:52px}
+ .wall-main .wall-hero{padding-bottom:15px}
+ .wall-main .catalog-head{padding-block:28px 10px}
+ .wall-main .wall-board .wall-row,.wall-main .product-card{padding-block:22px}
+ .wall-main .wall-board .wall-row .wall-tagline,.wall-main .product-card .wall-tagline{font-size:15px;line-height:1.5}
+ .wall-main .product-card h3{font-size:17px}
+ .wall-main .wall-board .wall-row .wall-meta{font-size:13px;margin-top:6px}
+ .wall-main .wall-board .wall-row .wall-take{min-height:32px}
+ .wall-main .bench-grid .bench-tool:not([hidden]){padding-block:22px}
+ .wall-main .bench-tool p{font-size:15px}
+ .wall-main .browse .dir-list li{padding-block:17px}
+ .wall-footer .wall-footer-links a{font-size:14px;padding-block:6px}
+}
+@media(max-width:379px){
+ .wall-main .wall-hero .floor-intro .maker-invite a:not([hidden]){flex-direction:column;gap:10px;font-size:15px}
+ .wall-main .floor-intro .maker-invite .maker-faces .wall-icon:nth-child(n){display:grid;width:32px;height:32px}
+}

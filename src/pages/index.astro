@@ -11,9 +11,33 @@ import RankMark from '../components/RankMark.astro';
 import Cta from '../components/Cta.astro';
 import Answer from '../components/Answer.astro';
 import { WALL, faq } from '../data/public-answers.mjs';
-// Read the public aggregate without registering a visit during the build.
-const visits = await fetch('https://digivated.com/api/site-activity', {signal: AbortSignal.timeout(3500)})
-  .then(async response => response.ok ? (await response.json()).visits : null).catch(() => null);
+import sharp from 'sharp';
+// Public snapshots keep the first paint independent of account and leaderboard latency.
+async function publicData(path: string) {
+  return fetch('https://digivated.com/api/' + path, {signal: AbortSignal.timeout(5000)})
+    .then(response => response.ok ? response.json() : null).catch(() => null);
+}
+async function portraits() {
+  const board = await publicData('wall?mode=all');
+  const logos = new Map<string,string>();
+  for (const { maker } of board?.listings ?? []) {
+    if (maker?.handle && maker.url && /^\/api\/creator-profile\?logo=[a-f0-9-]{36}$/i.test(maker.logo_url))
+      logos.set(maker.handle.toLowerCase(), maker.logo_url);
+  }
+  return Promise.all([...logos.values()].slice(0,5).map(async src => {
+    try {
+      const response = await fetch('https://digivated.com' + src, {signal: AbortSignal.timeout(4000), redirect:'error'});
+      if (!response.ok) return {src, image:src};
+      const bytes = await sharp(Buffer.from(await response.arrayBuffer()), {limitInputPixels:16000000})
+        .rotate().resize(64,64).webp({quality:81}).toBuffer();
+      return {src, image:'data:image/webp;base64,' + bytes.toString('base64')};
+    } catch { return {src, image:src}; }
+  }));
+}
+const [traffic, totals, faces] = await Promise.all([publicData('site-activity'), publicData('wall?view=stats'), portraits()]);
+const visits = traffic?.visits;
+const registered = totals?.stats?.registered_makers;
+const hasCount = Number.isSafeInteger(registered) && registered > 0;
 const homeFaq = ['what-is', 'free-place', 'how-ranked', 'price', 'connect-ai'].map(id => faq.find(item => item.id === id));
 
 const filters = [
@@ -44,16 +68,16 @@ const ways = [
         <LaunchSky/>
         <LaunchMetrics/>
         <h1 id="wall-title" data-letters aria-label="Launch your product. Run The Floor."><Letters text="Launch your product."/><Letters text="Run The Floor." from={9}/></h1>
-        <p class="discovery">Launch your app or AI tool on Digivated{Number.isSafeInteger(visits) && visits > 0 ? `, a directory with ${visits.toLocaleString('en-US')} total visits` : ''}. Give people another way to find you through
+        <p class="discovery">Launch on Digivated{Number.isSafeInteger(visits) && visits > 0 ? `, a directory with ${visits.toLocaleString('en-US')} total visits` : ''}, and make your product easier to find on
           <span class="engines">
             <span class="engine-icon" aria-hidden="true"><img width="18" height="18" src="/ai/google-color.svg" alt=""/></span> <b>Google</b> and
-            <span class="engine-icon" aria-hidden="true"><img width="18" height="18" src="/ai/grok.svg" alt=""/></span> <b>AI search</b>.
+            <span class="engine-icon ai-cycle" aria-hidden="true">{['grok','openai','claude-color','perplexity-color'].map(name => <img width="18" height="18" src={`/ai/${name}.svg`} alt=""/>)}</span> <b>AI search</b>.
           </span>
         </p>
         <div class="maker-invite">
-          <a href="/community?view=makers" data-maker-invite hidden>
-            <span class="maker-faces" aria-hidden="true"></span>
-            <span>Joined by <strong></strong> founders and makers</span>
+          <a href="/community?view=makers" data-maker-invite hidden={!hasCount}>
+            <span class="maker-faces" aria-hidden="true">{faces.map(face => <span class="wall-icon" data-portrait={face.src}><img width="32" height="32" src={face.image} alt=""/></span>)}</span>
+            <span>Joined by <strong>{hasCount ? registered.toLocaleString('en-US') : ''}</strong> founders and makers</span>
           </a>
         </div>
       </div>
