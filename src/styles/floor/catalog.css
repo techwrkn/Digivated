@@ -240,8 +240,8 @@ body:is(.wall-body,.wall-editorial) .wall-main{margin:0;border-radius:0}
 
 /* The launch controls open in place, including for direct #claim links. */
 .wall-main .wall-hero .floor-jump.authority{border-radius:999px;padding:0 12px 0 0;gap:7px;overflow:hidden;margin-bottom:21px;color:var(--wall-ink);vertical-align:middle}
-.authority span{background:var(--wall-action);color:white;padding:7px 12px;font-weight:660}
-.authority svg{color:var(--wall-accent);margin-left:3px}
+.authority span{background:#c55000;color:white;padding:7px 11px;font-weight:740;letter-spacing:-.02em}
+.authority svg{color:var(--wall-ok);margin-left:3px}
 .wall-main .floor-intro .wall-stage-say{padding-top:clamp(76px,8cqi,106px)}
 .wall-main .floor-intro .wall-stage-say p{font-size:clamp(15px,1.6cqi,18px);max-width:46ch;margin:17px auto 0;line-height:1.55;text-wrap:balance}
 .wall-main .wall-hero .floor-intro .maker-invite{margin:19px auto 0}
@@ -273,3 +273,6 @@ body:is(.wall-body,.wall-editorial) .wall-main{margin:0;border-radius:0}
  .wall-main .catalog-head p{font-size:13px}
 }
 @media(max-width:370px){.find-products span{display:none}.wall-head .find-products{background:none}}
+.wall-body .wall-main .floor-intro a.start-launch.wall-cta{border-radius:999px!important;overflow:hidden}
+.wall-main .authority:focus-visible,.wall-main .start-launch:focus-visible,.wall-head .find-products:focus-visible{outline:3px solid var(--wall-accent);outline-offset:4px}
+.wall-main .authority:hover{box-shadow:0 0 0 1px var(--wall-accent)}
