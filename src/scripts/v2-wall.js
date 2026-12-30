@@ -900,3 +900,9 @@ list.addEventListener('click', event => {
   if (link && !event.metaKey && !event.ctrlKey) link.closest('.wall-row').querySelector('.wall-icon').style.viewTransitionName = 'floor-product';
 });
 addEventListener('pageshow', event => { if (event.persisted) for (const mark of list.querySelectorAll('.wall-icon')) mark.style.viewTransitionName = ''; });
+
+function refreshVisibleStats() {
+  if (!document.hidden && Date.now() - statsAt >= 30000) void refreshTotals();
+}
+document.addEventListener('visibilitychange', refreshVisibleStats);
+setInterval(refreshVisibleStats, 30000);
