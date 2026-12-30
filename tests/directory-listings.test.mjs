@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   applyDirectoryListingEvent, badgeSnippets, createDirectoryCheckout,
-  createDirectoryListing, inspectDirectoryBadge, listActiveDirectoryListings,
+  autofillDirectory, createDirectoryListing, directoryAutofillFromHtml, inspectDirectoryBadge, listActiveDirectoryListings,
   recheckDirectoryBadges, validateDirectoryListing, verifyDirectoryBadge,
 } from '../server/directory-listings.mjs';
 
@@ -35,7 +35,7 @@ function fakeRedis() {
 const body = {
   name: 'Example Launch', url: 'https://example-launch.com', submitUrl: 'https://example-launch.com/submit',
   badgeUrl: 'https://example-launch.com', description: 'A launch directory for indie makers shipping small products.',
-  category: 'Launch', entryPriceCents: 0, email: 'owner@example-launch.com', logo: '',
+  category: 'Launch', plan: 'free_badge', email: 'owner@example-launch.com',
 };
 
 test('validation rejects editorial duplicates, cross-domain badge pages and spam', () => {
@@ -112,4 +112,31 @@ test('$10 checkout and webhook activation are idempotent, refunds suspend', asyn
   const indiepvp = structuredClone(event);
   indiepvp.data.object.metadata.site = 'indiepvp';
   assert.equal((await applyDirectoryListingEvent(indiepvp, redis)).handled, false);
+});
+
+test('autofill reads metadata, submit page, category and logo safely', async () => {
+  const html = '<title>Example Launch | Indie launches</title><meta name="description" content="A launch directory for indie makers. Submit small products for review."><link rel="icon" href="/icon.png"><a href="/submit">Submit a product</a>';
+  const found = directoryAutofillFromHtml(html, 'https://example-launch.com/');
+  assert.equal(found.name, 'Example Launch');
+  assert.equal(found.submitUrl, 'https://example-launch.com/submit');
+  assert.equal(found.category, 'Launch');
+  const filled = await autofillDirectory('https://example-launch.com', {
+    readSite: async () => ({ html, url: 'https://example-launch.com/' }),
+    readImage: async () => ({ type: 'image/png', data: 'aGVsbG8=' }),
+  });
+  assert.match(filled.logo, /^data:image\/png;base64,/);
+});
+
+test('plan choice and uploaded logo replace entry price and logo URL', async () => {
+  const redis = fakeRedis();
+  const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=';
+  let stored;
+  const { listing } = await createDirectoryListing(redis, { ...body, plan: 'paid', logoImage: png }, {
+    db: {}, store: async (db, image) => { stored = image; return 'https://example.supabase.co/storage/v1/object/public/wall-logos/test.png'; },
+  });
+  assert.equal(listing.plan, 'paid');
+  assert.equal(listing.status, 'pending_payment');
+  assert.equal(stored.type, 'image/png');
+  assert.match(listing.logo, /wall-logos/);
+  await assert.rejects(createDirectoryListing(fakeRedis(), { ...body, logoImage: 'data:image/png;base64,AAAA' }), /valid image/);
 });

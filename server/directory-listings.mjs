@@ -13,7 +13,9 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { directories } from '../src/data/directories.mjs';
 import { redisClient } from './submissions.mjs';
-import { readProjectSite } from './project-site.mjs';
+import { readProjectSite, readPublicImage, siteDetails, siteExtras } from './project-site.mjs';
+import { logoImage, storeLogo, LISTING_BODY_LIMIT } from './v2-logo.mjs';
+import { v2db } from './v2-store.mjs';
 import { paymentConfig, stripe } from './v2-payments.mjs';
 
 export const DIRECTORY_PRICE_CENTS = 1000;
@@ -71,11 +73,11 @@ export function validateDirectoryListing(body = {}) {
     fail(400, 'This directory cannot be listed.');
   }
   const category = DIRECTORY_CATEGORIES.includes(body.category) ? body.category : 'Launch';
-  const entryPriceCents = body.entryPriceCents === '' || body.entryPriceCents == null ? 0 : Number(body.entryPriceCents);
-  if (!Number.isInteger(entryPriceCents) || entryPriceCents < 0 || entryPriceCents > 100000) fail(400, 'Enter the lowest entry price in cents, or 0 for free.');
+  const plan = body.plan === 'paid' ? 'paid' : 'free_badge';
+  const tagline = body.tagline ? text(body.tagline, 'tagline', 90) : '';
   const email = text(body.email, 'email', 254).toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail(400, 'Enter a valid email address.');
-  const logo = httpsUrl(body.logo, 'logo URL', { optional: true });
+  const logo = '';
   const slug = slugify(body.slug || name);
   if (!slug || ['submit', 'tracker', 'guides', 'owner', 'all', 'free', 'dofollow', 'instant', 'ai', 'saas', 'new', 'leaderboard'].includes(slug)) {
     fail(400, 'Choose a different directory name.');
@@ -83,7 +85,7 @@ export function validateDirectoryListing(body = {}) {
   if (directories.some(d => d.domain === domain || d.slug === slug)) {
     fail(409, 'This directory is already in the verified list. Use claim or correct on its page.');
   }
-  return { name, slug, url, domain, submitUrl, badgeUrl, description, category, entryPriceCents, email, logo };
+  return { name, slug, url, domain, submitUrl, badgeUrl, description, tagline, category, plan, email, logo };
 }
 
 // Any official badge counts: a visible anchor to Digivated directories (or the
@@ -173,12 +175,44 @@ redis.call('SET', KEYS[3], ARGV[2])
 redis.call('SADD', KEYS[4], ARGV[2])
 return 'ok'`;
 
-export async function createDirectoryListing(redis, body, { now = new Date() } = {}) {
+export function directoryAutofillFromHtml(html, pageUrl) {
+  const base = siteDetails(html), extra = siteExtras(html, pageUrl);
+  const plain = value => String(value || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  const links = [...String(html).matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)]
+    .map(m => { try { return { href: new URL(m[1], pageUrl), label: plain(m[2]) }; } catch { return null; } }).filter(Boolean)
+    .filter(x => x.href.protocol === 'https:' && domainOf(x.href.href) === domainOf(pageUrl));
+  const submit = links.find(x => /(submit|launch|add.*(product|startup|site)|list.*(product|startup))/i.test(x.href.pathname + ' ' + x.label));
+  const haystack = `${base.name} ${base.description} ${plain(html).slice(0, 4000)}`.toLowerCase();
+  const category = /\bai\b|artificial intelligence/.test(haystack) ? 'AI'
+    : /developer|api|open source|github/.test(haystack) ? 'Developer'
+    : /saas|software as a service/.test(haystack) ? 'SaaS'
+    : /design|figma|ui\b|ux\b/.test(haystack) ? 'Design'
+    : /marketing|seo|growth/.test(haystack) ? 'Marketing' : 'Launch';
+  const description = plain(base.description).slice(0, 280);
+  return { name: (extra.name || base.name).slice(0, 70), tagline: description.split(/[.!?]/)[0].slice(0, 90),
+    description, category, submitUrl: submit?.href.href || '', icons: extra.icons };
+}
+export async function autofillDirectory(url, { readSite = readProjectSite, readImage = readPublicImage } = {}) {
+  const clean = httpsUrl(url, 'directory URL');
+  const page = await readSite(clean);
+  const found = directoryAutofillFromHtml(page.html, page.url || clean);
+  let logo = '';
+  for (const icon of found.icons) {
+    try { const image = await readImage(icon); logo = `data:${image.type};base64,${image.data}`; break; } catch {}
+  }
+  const { icons, ...rest } = found;
+  return { ...rest, url: page.url || clean, badgeUrl: page.url || clean, logo };
+}
+export async function createDirectoryListing(redis, body, { now = new Date(), env = process.env, store = storeLogo, db } = {}) {
   const fields = validateDirectoryListing(body);
+  if (body.logoImage) {
+    try { fields.logo = await store(db || v2db(env), logoImage(body.logoImage)); }
+    catch (error) { fail(error.status || 400, error.message || 'That logo could not be uploaded.'); }
+  }
   const id = randomUUID();
   const token = randomBytes(24).toString('base64url');
   const listing = {
-    id, ...fields, status: 'pending_badge', source: 'owner',
+    id, ...fields, status: fields.plan === 'paid' ? 'pending_payment' : 'pending_badge', source: 'owner',
     tokenHash: hashToken(token), badgeFailures: 0,
     badgeVerifiedAt: null, badgeCheckedAt: null, badgeRel: null,
     stripeProductId: null, stripePriceId: null, stripeSessionId: null,
@@ -343,11 +377,11 @@ export async function recheckDirectoryBadges(redis, { readSite = readProjectSite
 
 export function publicDirectoryListing(listing) {
   if (!listing) return null;
-  const price = listing.entryPriceCents === 0 ? 'Free' : `$${(listing.entryPriceCents / 100).toFixed(2).replace(/\.00$/, '')}`;
+  const price = listing.plan === 'paid' || listing.status === 'active_paid' ? '$10 once' : 'Free';
   return {
     id: listing.id, name: listing.name, slug: listing.slug, path: `/directories/owner/${listing.slug}`,
     url: listing.submitUrl, domain: listing.domain, focus: listing.category,
-    description: listing.description, advice: listing.description, logo: listing.logo || '',
+    description: listing.description, advice: listing.tagline || listing.description, tagline: listing.tagline || '', plan: listing.plan || 'free_badge', logo: listing.logo || '',
     price, dr: null, follow: listing.status === 'active_paid' ? 'Permanent followed listing' : 'Followed while badge is live',
     timing: 'Owner listed', source: listing.url, instant: '', evidence: null,
     ownerListed: true, verified: listing.status.startsWith('active_'),
@@ -397,19 +431,19 @@ async function bodyOf(req) {
   const chunks = []; let size = 0;
   for await (const chunk of req) {
     size += Buffer.byteLength(chunk);
-    if (size > 32000) fail(413, 'Too large.');
+    if (size > LISTING_BODY_LIMIT) fail(413, 'Too large.');
     chunks.push(Buffer.from(chunk));
   }
   try { return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); }
   catch { fail(400, 'Send JSON.'); }
 }
-async function rateLimit(redis, req) {
+async function rateLimit(redis, req, kind = 'create', max = 10) {
   const ip = String(req.headers['x-real-ip'] || req.socket?.remoteAddress || 'unknown').slice(0, 64);
-  const bucket = createHash('sha256').update(`${ip}:${new Date().toISOString().slice(0, 10)}`).digest('hex');
+  const bucket = createHash('sha256').update(`${kind}:${ip}:${new Date().toISOString().slice(0, 10)}`).digest('hex');
   const key = `digivated:directory-listing:rate:${bucket}`;
   const count = Number(await redis(['INCR', key]));
   if (count === 1) await redis(['EXPIRE', key, 86400]);
-  if (count > 10) fail(429, 'Too many listings today. Try again tomorrow.');
+  if (count > max) fail(429, 'Too many tries today. Try again tomorrow.');
 }
 
 export function makeDirectoryListingsHandler(deps = {}) {
@@ -435,9 +469,14 @@ export function makeDirectoryListingsHandler(deps = {}) {
         fail(403, 'Open Digivated to continue.');
       }
       const body = await bodyOf(req);
+      if (action === 'autofill') {
+        await rateLimit(redis, req, 'autofill', 30);
+        try { return json(res, 200, await autofillDirectory(body.url, deps)); }
+        catch (error) { fail(422, error.message || 'That site could not be read. Fill the form yourself.'); }
+      }
       if (action === 'create') {
         await rateLimit(redis, req);
-        const { listing, token, snippets } = await createDirectoryListing(redis, body);
+        const { listing, token, snippets } = await createDirectoryListing(redis, body, { env, store: deps.storeLogo, db: deps.db });
         return json(res, 201, { listing: publicDirectoryListing(listing), token, snippets, priceCents: DIRECTORY_PRICE_CENTS });
       }
       if (action === 'verify') return json(res, 200, await verifyDirectoryBadge(redis, body.id, body.token, deps));
