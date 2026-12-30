@@ -83,6 +83,23 @@ const scoresOf = items => items.map(item => Number(item.total_points) || 0);
 /* Keep existing /#claim links and the pass-a-rank calculator in one flow. */
 const rankOptions = claim.querySelector('.rank-options');
 const launchTrigger = get('.start-launch');
+const pricing = get('.launch-pricing');
+pricing.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    pricing.open = false;
+    pricing.querySelector('summary').focus();
+  }
+});
+for (const plan of pricing.querySelectorAll('[data-plan]')) {
+  plan.addEventListener('click', () => {
+    boost = 0;
+    rankOptions.open = false;
+    claim.elements.launch.value = plan.dataset.plan;
+    renderCalculator();
+    if (!instant()) void refreshQueue();
+    launchTrigger.click();
+  });
+}
 function closeLaunch() {
   claim.hidden = true;
   launchTrigger.setAttribute('aria-expanded', 'false');
@@ -94,6 +111,8 @@ claim.addEventListener('keydown', event => {
   if (event.key === 'Escape') closeLaunch();
 });
 function showLaunch() {
+  pricing.open = false;
+  if (dialog.open) dialog.close();
   claim.hidden = false;
   launchTrigger.setAttribute('aria-expanded', 'true');
   claim.elements.url.focus({ preventScroll: true });
@@ -291,6 +310,7 @@ async function refreshQueue() {
   const full = Number.isInteger(capacity) && booked >= capacity;
   quote = full ? undefined : result;
   const day = quote?.date ? formatDay(date) : '';
+  get('[data-plan-date]').textContent = day;
   get('[data-free-label]').textContent = day || 'queue';
   get('[data-pass-date]').textContent = day || 'Next open day';
   const slots = get('[data-pass-slots]');
@@ -387,7 +407,7 @@ function listingOffer(title, kind, text) {
     openAction(title, [
       el('p', {}, text),
       el('p', {}, 'Sponsor slots link to one of your live listings. Launch a product first.'),
-      el('a', { class: 'wall-btn wall-primary', href: '/#claim' }, 'Take a spot'),
+      el('a', { class: 'wall-btn wall-primary', href: '/#claim' }, 'Launch a product'),
     ]);
     return;
   }
@@ -616,7 +636,7 @@ function renderSponsors(sponsors) {
     .sort((a, b) => a.slot_position - b.slot_position);
   const open = SPONSOR_SLOTS - booked.length;
   get('[data-sponsor]').hidden = open < 1;
-  get('[data-sponsor-left]').textContent = open + (open === 1 ? ' spot' : ' spots') + ' open, $3 a week';
+  get('#sponsor-slots').hidden = false;
   get('[data-sponsors]').replaceChildren(...booked.map(sponsor => {
     const destination = webUrl(sponsor.target_url);
     const link = el('a', {
@@ -803,7 +823,7 @@ function showMakerCount(total) {
   if (!invite) return;
   invite.hidden = !Number.isSafeInteger(total) || total <= 0;
   if (!invite.hidden) {
-    const label = total.toLocaleString('en-US') + (total === 1 ? ' maker' : ' makers');
+    const label = total.toLocaleString('en-US');
     const field = invite.querySelector('strong');
     if (field.textContent !== label) field.textContent = label;
   }
@@ -815,7 +835,7 @@ function showMakers(items) {
   for (const { maker } of items) {
     if (maker?.handle && maker.url) profiles.set(maker.handle.toLowerCase(), maker);
   }
-  const faces = [...profiles.values()].filter(maker => maker.logo_url).slice(0, 4);
+  const faces = [...profiles.values()].filter(maker => maker.logo_url).slice(0, 5);
   invite.querySelector('.maker-faces').replaceChildren(...faces.map(maker => icon(maker.handle, maker.logo_url)));
 }
 

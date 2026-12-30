@@ -10,7 +10,7 @@ import Wall from '../layouts/Wall.astro';
 import RankMark from '../components/RankMark.astro';
 import Cta from '../components/Cta.astro';
 import Answer from '../components/Answer.astro';
-import { faq } from '../data/public-answers.mjs';
+import { WALL, faq } from '../data/public-answers.mjs';
 const homeFaq = ['what-is', 'free-place', 'how-ranked', 'price', 'connect-ai'].map(id => faq.find(item => item.id === id));
 
 const filters = [
@@ -41,16 +41,34 @@ const ways = [
         <LaunchSky/>
         <LaunchMetrics/>
         <h1 id="wall-title" data-letters aria-label="Launch your product. Run The Floor."><Letters text="Launch your product."/><Letters text="Run The Floor." from={9}/></h1>
-        <p>Discover indie apps and AI tools. Join the free launch queue or go live today for $1.</p>
+        <p class="discovery">Launch for free or ${WALL.instantLaunchCents / 100} and help people find your product on
+          <span class="engines">
+            <span class="engine-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.57c2.09-1.92 3.27-4.75 3.27-8.09Z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.76c-.98.66-2.23 1.04-3.71 1.04-2.86 0-5.29-1.93-6.16-4.53H2.15v2.84A11 11 0 0 0 12 23Z"/>
+              <path fill="#FBBC05" d="M5.84 14.09a6.64 6.64 0 0 1 0-4.18V7.07H2.15a11 11 0 0 0 0 9.86Z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.2 1.64l3.15-3.15A10.56 10.56 0 0 0 12 1 11 11 0 0 0 2.15 7.07l3.69 2.84C6.71 7.31 9.14 5.38 12 5.38Z"/>
+            </svg></span> <b>Google</b> and
+            <span class="engine-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M10 3Q11.5 12 20 13Q11.5 14.5 10 23Q8.5 14.5 0 13Q8.5 12 10 3M19 0Q20 4 24 5Q20 6 19 10Q18 6 14 5Q18 4 19 0"/></svg></span> <b>AI search</b>.
+          </span>
+        </p>
         <div class="maker-invite">
           <a href="/community?view=makers" data-maker-invite hidden>
             <span class="maker-faces" aria-hidden="true"></span>
-            <span>Join <strong></strong> on Digivated</span>
+            <span>Joined by <strong></strong> founders and makers</span>
           </a>
         </div>
       </div>
 
       <Cta launch href="#claim" class="start-launch" aria-expanded="false" aria-controls="claim">Launch your product</Cta>
+      <details class="launch-pricing">
+        <summary>Pricing <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m3 6 5 5 5-5"/></svg></summary>
+        <div>
+          <button type="button" data-plan="free"><span>Join the queue <small data-plan-date></small></span><b>Free</b></button>
+          <button type="button" data-plan="instant"><span>Launch today</span><b>${WALL.instantLaunchCents / 100}</b></button>
+          <a href="/pricing">All plans and limits ↗</a>
+        </div>
+      </details>
       <form hidden class="wall-tile wall-claim" id="claim" action="/submit" method="get" data-claim novalidate>
         <button class="close-launch" aria-label="Close launch options" type="button">×</button>
         <div class="wall-claim-top">
@@ -109,6 +127,10 @@ const ways = [
   </section>
 
   <Snowfall/>
+  <section id="sponsor-slots" class="wall-sponsors" aria-label="Sponsors" hidden>
+    <div class="wall-sponsor-grid" data-sponsors></div>
+    <button class="wall-sponsor-open" type="button" data-sponsor hidden>Advertise here <span>${WALL.sponsorCents / 100}/week</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg></button>
+  </section>
   <header class="catalog-head" id="floor">
     <div>
       <div class="floor-title"><h2>The Floor</h2>
@@ -157,11 +179,6 @@ const ways = [
         <div class="recent-title"><h2>New launches</h2><a href="/products">View all ↗</a></div>
         <div data-new-products><a href="/products">Browse recent launches ↗</a></div>
       </section>
-  <section id="sponsor-slots" style="scroll-margin-top:90px" class="wall-sponsors" aria-label="Sponsors">
-    <div class="wall-sponsor-grid" data-sponsors></div>
-    <button class="wall-sponsor-open" type="button" data-sponsor><span aria-hidden="true">+</span><b>Your product here</b><small data-sponsor-left>Sponsor spot, $3 a week</small></button>
-  </section>
-
       <section class="wall-streak" aria-labelledby="streak-title">
         <div class="five-head"><h2 id="streak-title">Daily Five</h2><span data-five-clock title="Time until the next UTC day"></span></div>
         <p class="wall-streak-progress" data-streak-progress><span class="five-intro">Discover five products a day. Finish 30 days to bank your bonus.</span></p>
