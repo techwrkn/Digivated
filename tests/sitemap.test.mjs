@@ -61,7 +61,8 @@ test('sitemap lists public pages and drops private, redirected, and member-only 
   });
   const locs = entries.map(entry => entry.loc);
   // The old directory and Feedback Points pages forward to The Floor and pricing.
-  for (const path of ['/discover', '/projects', '/categories', '/points', '/winners']) assert.ok(!locs.includes('https://digivated.com' + path));
+  for (const path of ['/discover', '/projects', '/points', '/winners']) assert.ok(!locs.includes('https://digivated.com' + path));
+  assert.ok(locs.includes('https://digivated.com/categories'));
   assert.ok(locs.includes('https://digivated.com/daily'));
   assert.equal(locs.includes('https://digivated.com/invstr'), false);
   assert.ok(locs.includes('https://digivated.com/resources/guides'));

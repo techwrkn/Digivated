@@ -6,6 +6,7 @@ import { API_URL } from '../../src/data/api-basics.mjs';
 import { faq } from '../../src/data/public-answers.mjs';
 import { livePage, MARKDOWN_NOTE, markdownPath, pageOfMarkdown } from '../../src/lib/markdown-pages.mjs';
 import { NEWS_CATEGORIES } from '../../src/lib/news-story.mjs';
+import { browseCategory, categoryDirectory, categoryIncludes } from '../browse-categories.mjs';
 import { categoryKey, floorCategories } from '../floor-categories.mjs';
 import { ApiError, asApiError, browseNews, browseThreads, dailyResults, floor, leaderboard, link, listMakers, makeContext, makerDetails, newsDetails, productDetails, threadDetails } from './data.mjs';
 import { boards, count, linked, lines, makerText, newsText, productText, sentence, threadText } from './text.mjs';
@@ -48,10 +49,15 @@ const WRITE = {
     const items = await floor(ctx);
     return ['# Indie product and AI startup directory', '', `${count(items.length, 'product')} by independent makers, live on Digivated and ordered by points in each category.`, '', page('/products'), '', ...directory(items)];
   },
+  async categories(ctx) {
+    const categories = categoryDirectory(await floor(ctx));
+    return ['# Categories', '', page('/categories'), '', categories.map(category =>
+      `- ${linked(category.label, link('/categories/' + category.key + '.md'))} (${count(category.count, 'product')})`)];
+  },
   async category(ctx, key) {
-    const found = Object.hasOwn(floorCategories, key) && floorCategories[key];
+    const found = browseCategory(key);
     if (!found) throw new ApiError(404, 'There is no category with that name.');
-    const items = (await floor(ctx)).filter(item => categoryKey(item.category_slug) === found.slug);
+    const items = (await floor(ctx)).filter(item => categoryIncludes(found, item));
     return [`# ${found.label} on Digivated`, '', items.length ? `${count(items.length, 'product')} by independent makers, ordered by points.` : `Nothing is live here yet. The first product could be yours: ${link('/submit')}`, '', page('/categories/' + key), '', items.slice(0, MOST).map(item => row(item))];
   },
   product: async (ctx, key) => [productText(await productDetails(ctx, await exact(ctx, key)))],

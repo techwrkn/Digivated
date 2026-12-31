@@ -3,7 +3,7 @@ import { publicPagePaths } from '../data/public-pages.mjs';
 
 /** Pages whose words change all day. server/mcp/pages.mjs writes these when someone asks; the rest are files made with the site. */
 const LIVE = {
-  home: /^\/$/, products: /^\/products$/, product: /^\/p\/([a-z0-9-]{1,80})$/, category: /^\/categories\/([a-z0-9-]{1,80})$/,
+  home: /^\/$/, products: /^\/products$/, product: /^\/p\/([a-z0-9-]{1,80})$/, categories: /^\/categories$/, category: /^\/categories\/([a-z0-9-]{1,80})$/,
   community: /^\/community$/, thread: /^\/threads\/(?!(?:new|thread)$)([a-z0-9][a-z0-9-]{0,99})$/, maker: /^\/(?:@|creator\/)([A-Za-z0-9_-]{1,80})$/,
   news: /^\/news$/, story: /^\/news\/((?:[a-z0-9-]{0,100}-)?[a-f0-9]{24})$/, days: /^\/daily$/, day: /^\/daily\/(\d{4}-\d{2}-\d{2})$/,
 };

@@ -228,3 +228,24 @@ test('a member learns which shown products they upvoted or own, and nobody elseâ
   assert.deepEqual(await read({ authorization: `Bearer h.${claims}.s` }), { upvoted: [product(2).id], owned: [product(3).id] });
   assert.deepEqual(asked.filter(([table]) => ['listings', 'digivated_v2_upvotes'].includes(table)).map(([, user]) => user), ['eq.' + member, 'eq.' + member]);
 });
+
+test('the category browser counts the same products as the collection pages', async () => {
+  const listings = [
+    product(0, { slug: 'autopod', category_slug: 'ai' }),
+    product(1, { slug: 'buildmyshopai', category_slug: 'other' }),
+    product(2, { slug: 'maczentra', category_slug: 'productivity' }),
+  ];
+  const browse = handler(listings, {
+    categoryDirectoryTemplate: '<main><ul><!--CATEGORY_INDEX--><!--/CATEGORY_INDEX--></ul></main>',
+  });
+  const index = await call(browse, '/categories');
+  assert.equal(index.status, 200);
+  assert.match(index.body, /href="\/categories\/e-commerce"[\s\S]*?aria-label="2 products"/);
+  assert.doesNotMatch(index.body, /href="\/categories\/video-audio"/);
+  const shop = await call(browse, '/categories/e-commerce');
+  assert.deepEqual(slugs(shop.body), ['autopod', 'buildmyshopai']);
+  assert.match(shop.body, /noindex,follow/);
+  const primary = await call(browse, '/categories/ai-tools');
+  assert.deepEqual(slugs(primary.body), ['autopod']);
+  assert.equal(canonical((await call(browse, '/products?q=autopod')).body), 'https://digivated.com/products');
+});

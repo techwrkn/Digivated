@@ -30,6 +30,7 @@ const sections = [
     ['/badges', 'Site badges', 'Badges for a maker’s own site, with or without a live rank, and a plain text link. A verified badge earns 30 points and a dofollow link while it stays up. Older Digivated badges still count.'],
   ]],
   ['Products by category', [
+    ['/categories', 'Browse categories', 'Product categories and curated collections with counts of live listings.'],
     ['/categories/ai-tools', 'AI tools', 'Live AI tools, newest first.'],
     ['/categories/developer-tools', 'Developer tools', 'Live developer tools, newest first.'],
     ['/categories/productivity', 'Productivity products', 'Live productivity products, newest first.'],

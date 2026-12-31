@@ -1,50 +1,53 @@
 ---
-import Platform from '../layouts/Platform.astro';
-import '../styles/pages/directory.css';
-import { projectCategories } from '../data/community.mjs';
-import { categoryPath } from '../lib/public-slug.mjs';
+import Wall from '../layouts/Wall.astro';
+import PageHead from '../components/PageHead.astro';
+import { categoryRows } from '../../server/category-directory.mjs';
 ---
-<Platform title="Startup and AI tool categories" description="Browse indie products by category, from AI agents and developer tools to design, marketing and productivity. Each launch links to the maker’s own site." showBreadcrumb={false}>
-  <section class="category-index">
-    <header><h1>Categories</h1></header>
-    <p class="category-intro">Digivated groups products by what they help people do. Names, makers, and short descriptions are on <a href="/products">All projects</a>, and you can <a href="/discover">browse launched AI startups and indie products</a> by category, maker or name.</p>
-    <p role="status" id="category-status" hidden></p>
-    <ul id="category-list"><!--CATEGORY_INDEX-->{projectCategories.map(name => <li><a href={categoryPath(name)}><span class="category-logo" aria-hidden="true"></span><span><strong>{name}</strong></span><span></span></a></li>)}<!--/CATEGORY_INDEX--></ul>
-    <a href="/products">Browse all products →</a>
+<Wall title="Indie product categories" description="Explore live indie products by category, from AI assistants and developer APIs to finance, education and creative tools." section="products" pageType="CollectionPage">
+  <section class="category-browser">
+    <PageHead title="Categories">Browse apps and tools by what they do
+      <a slot="actions" class="wall-btn" href="/products">All products <span aria-hidden="true">↗</span></a>
+    </PageHead>
+    <ul class="category-browse-list" aria-label="Product categories"><!--CATEGORY_INDEX--><Fragment set:html={categoryRows(null)}/><!--/CATEGORY_INDEX--></ul>
   </section>
-</Platform>
-<script>
-  import { loadDirectoryProjects } from '../scripts/directory-projects.js';
-  import { projectLogo } from '../scripts/project-logo.js';
-  import { categorySlug } from '../lib/public-slug.mjs';
-  const status = document.querySelector<HTMLElement>('#category-status')!;
-  const list = document.querySelector<HTMLUListElement>('#category-list')!;
-  loadDirectoryProjects().then(({projects}) => {
-    const groups = new Map<string, typeof projects>();
-    for (const project of projects) {
-      if (!project.category) continue;
-      const group = groups.get(project.category) ?? [];
-      group.push(project);
-      groups.set(project.category, group);
-    }
-    if (groups.size) list.replaceChildren();
-    for (const [name, items] of [...groups].sort((a,b) => b[1].length-a[1].length || a[0].localeCompare(b[0]))) {
-      const row = document.createElement('li');
-      const link = document.createElement('a');
-      link.href = '/categories/' + categorySlug(name);
-      const copy = document.createElement('span');
-      const title = document.createElement('strong');
-      title.textContent = name;
-      const sample = document.createElement('small');
-      sample.textContent = items.slice(0,3).map(item=>item.name).join(', ');
-      const count = document.createElement('span');
-      count.textContent = String(items.length);
-      count.setAttribute('aria-label',items.length+' products');
-      copy.append(title,sample);
-      link.append(projectLogo(items[0],'category-logo'),copy,count);
-      row.append(link);
-      list.append(row);
-    }
-    status.hidden = true;
-  }).catch(() => { status.hidden = false; status.textContent = 'Live counts are unavailable. The category links below still work.'; });
-</script>
+</Wall>
+<style is:global>
+.category-browser .category-browse-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--wall-card);
+  border: 1px solid var(--wall-line);
+  border-radius: var(--r-card);
+  overflow: hidden;
+}
+.category-browse-row + .category-browse-row { border-top: 1px solid var(--wall-hair) }
+.category-browse-row a {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto 16px;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 16px;
+  color: var(--wall-ink);
+  text-decoration: none;
+}
+.category-browse-row a:is(:hover,:focus-visible) { background: var(--wall-soft-0) }
+.category-browse-row a:focus-visible { outline-offset: -2px }
+.category-browse-icon {
+  display: grid;
+  width: 36px;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 10px;
+  border: 1px solid var(--wall-line);
+  color: var(--wall-accent);
+  background: var(--wall-soft-0);
+}
+.category-browse-name { font-size: 15px; font-weight: 600; overflow-wrap: anywhere }
+.category-browse-count { color: var(--wall-muted); font-size: 14px; font-variant-numeric: tabular-nums }
+.category-browse-arrow { grid-column: 4; color: var(--wall-faint) }
+@media (max-width: 420px) {
+  .category-browse-row a { gap: 9px; padding-inline: 12px }
+}
+</style>

@@ -28,12 +28,12 @@ async function fromLiveSite(fetcher) {
 }
 
 /** Every live product with its upvotes. Null when there is no database to ask. */
-export async function loadProducts({ env = process.env, db, fetcher } = {}) {
+export async function loadProducts({ env = process.env, db, fetcher, includeVotes = true } = {}) {
   if (!db && !v2dbConfig(env)) return fetcher ? fromLiveSite(fetcher) : null;
   const store = db || v2db(env);
   const [listings, votes] = await Promise.all([
     every(() => store.from('listings').select(columns).eq('status', 'active').order('id')),
-    every(() => store.from('point_ledger').select('id,listing_id,points').eq('bucket', 'upvote').eq('is_revoked', false).order('id')),
+    includeVotes ? every(() => store.from('point_ledger').select('id,listing_id,points').eq('bucket', 'upvote').eq('is_revoked', false).order('id')) : [],
   ]);
   const upvotes = new Map();
   for (const vote of votes) upvotes.set(vote.listing_id, (upvotes.get(vote.listing_id) || 0) + vote.points);

@@ -1,3 +1,4 @@
+import { categoryDirectory } from './browse-categories.mjs';
 import { indexablePublicPagePaths } from '../src/data/public-pages.mjs';
 import { brandAssets } from '../src/data/brand-assets.mjs';
 import { resourceGroups } from '../src/data/link-resources.mjs';
@@ -114,18 +115,16 @@ export function buildSitemapEntries({
     remember(pages, `/threads/${thread.slug}`, thread.lastActivityAt || thread.updatedAt || thread.createdAt || '');
   }
   // The Floor: each live product page and each frozen daily leaderboard.
-  const categoryCounts = new Map();
+  const validListings = [];
   const newest = wallListings.map(listing => sitemapLastmod(listing?.launched_at || listing?.created_at || '')).sort().at(-1);
   if (newest) remember(pages, '/products', newest);
   for (const listing of wallListings) {
     if (!threadSlug.test(listing?.slug || '')) continue;
     remember(pages, `/p/${listing.slug}`, listing.launched_at || listing.created_at || '');
-    const category = ['ai', 'developer-tools', 'productivity', 'design', 'marketing', 'business', 'other'].includes(listing.category_slug) ? listing.category_slug : 'other';
-    categoryCounts.set(category, (categoryCounts.get(category) || 0) + 1);
+    if (listing.name) validListings.push(listing);
   }
-  const categoryPaths = { ai: '/categories/ai-tools', other: '/categories/other-products' };
-  for (const [category, count] of categoryCounts) {
-    if (count >= 5) remember(pages, categoryPaths[category] || `/categories/${category}`);
+  for (const { key, count } of categoryDirectory(validListings)) {
+    if (count >= 5) remember(pages, `/categories/${key}`);
   }
   for (const day of wallDays) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day?.snapshot_date || '')) continue;

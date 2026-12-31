@@ -8,11 +8,14 @@ import { categoryAliases, categoryDestination } from './category-links.mjs';
 import { UNLISTED_FROM_PEOPLE } from './creator-profile.mjs';
 import { categoryKey, categoryLabels, floorCategories, floorCategoryPath } from './floor-categories.mjs';
 import { setHead, trimText } from './page-head.mjs';
+import { browseCategory, categoryIncludes } from './browse-categories.mjs';
+import { renderCategoryDirectory } from './category-directory.mjs';
 import { loadProducts } from './products-data.mjs';
 import { buildSitemapEntries, collectSiteSources } from './sitemap.mjs';
 import { SLUG } from './v2-store.mjs';
 
 const origin = 'https://digivated.com';
+const validListing = item => item && typeof item.slug === 'string' && item.slug.length <= 80 && SLUG.test(item.slug) && item.name;
 export const PAGE_SIZE = 24;
 export const PRODUCTS_TITLE = 'Indie product and AI startup directory';
 const sorts = [['newest', 'Newest'], ['upvotes', 'Most upvoted'], ['points', 'Most points'], ['name', 'Name, A to Z']];
@@ -88,13 +91,14 @@ function card(item, index, sort, now) {
 
 function view(all, { key, q, sort, page }, shown, found, now) {
   const path = key ? `/categories/${key}` : '/products';
-  const slug = key && floorCategories[key].slug;
+  const category = browseCategory(key);
   const inEach = new Map();
   for (const item of found) inEach.set(categoryKey(item.category_slug), (inEach.get(categoryKey(item.category_slug)) || 0) + 1);
-  const total = slug ? inEach.get(slug) || 0 : found.length;
+  const total = category ? found.filter(item => categoryIncludes(category, item)).length : found.length;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const word = (href, label, amount, on) => `<a href="${escapeHtml(address(href, { q, sort }))}"${on ? ' aria-current="page"' : ''}>${escapeHtml(label)} <small>${count(amount)}</small></a>`;
-  const topics = [word('/products', 'All', found.length, !key),
+  const topics = ['<a href="/categories">Browse categories</a>', word('/products', 'All', found.length, !key),
+    ...(category?.products ? [word(path, category.label, total, true)] : []),
     ...Object.entries(floorCategories).filter(([name, { slug: one }]) => name === key || all.some(item => categoryKey(item.category_slug) === one))
       .map(([name, { slug: one, label }]) => word(`/categories/${name}`, label, inEach.get(one) || 0, name === key))].join('');
   const said = q ? `${many(total, 'result')} for “${escapeHtml(q)}”` : many(total, 'product');
@@ -167,20 +171,20 @@ const withoutAnswers = html => html.replace(/<section\b[^>]*data-products-answer
 
 /** The product list, whole or one category of it. Returns null for a category that does not exist. */
 export function renderProducts(html, { key = '', listings = [], query = productQuery(), elsewhere = '', now = Date.now() } = {}) {
-  if (key && !Object.hasOwn(floorCategories, key)) return null;
+  if (key && !browseCategory(key)) return null;
   const { q, sort, page } = query;
-  const category = key ? floorCategories[key] : null;
-  const all = listings.filter(item => item && typeof item.slug === 'string' && item.slug.length <= 80 && SLUG.test(item.slug) && item.name);
-  const inside = category ? all.filter(item => categoryKey(item.category_slug) === category.slug) : all;
+  const category = browseCategory(key);
+  const all = listings.filter(validListing);
+  const inside = category ? all.filter(item => categoryIncludes(category, item)) : all;
   const found = search(all, q);
-  const ordered = order(category ? found.filter(item => categoryKey(item.category_slug) === category.slug) : found, sort, q);
+  const ordered = order(category ? found.filter(item => categoryIncludes(category, item)) : found, sort, q);
   const shown = ordered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const front = !key && !q && page === 1;
 
   const path = key ? `/categories/${key}` : '/products';
   // Orders of the same list share one address in search. Each further page is its own.
   const canonical = origin + address(path, { page: q || !shown.length ? 1 : page });
-  const heading = category ? `${category.noun[0].toUpperCase() + category.noun.slice(1)} launched by indie makers` : 'Products';
+  const heading = category?.products ? category.label : category ? `${category.noun[0].toUpperCase() + category.noun.slice(1)} launched by indie makers` : 'Products';
   const title = trimText((category ? heading : PRODUCTS_TITLE) + (page > 1 ? `, page ${page}` : ''), 70);
   const noun = amount => category ? many(amount, category.noun.replace(/s$/, ''), category.noun) : many(amount, 'app, AI tool or side project', 'apps, AI tools and side projects');
   const names = order(inside, 'newest').slice(0, 3).map(item => item.name).join(', ');
@@ -241,6 +245,13 @@ export function makeProductsHandler(deps = {}) {
     };
     if (!['GET', 'HEAD'].includes(req.method)) { res.setHeader('Allow', 'GET, HEAD'); return send(405, ''); }
     const url = new URL(req.url, origin);
+    if (/^\/categories\/?$/.test(url.pathname)) {
+      const template = deps.categoryDirectoryTemplate ?? await readFile(new URL('./generated/categories.html', import.meta.url), 'utf8');
+      const fetcher = deps.fetcher ?? (env.VERCEL_ENV === 'preview' ? fetch : undefined);
+      const listings = await loadProducts({ env, db: deps.db, fetcher, includeVotes: false }).catch(() => null);
+      return send(200, renderCategoryDirectory(template, listings?.filter(validListing)),
+        listings ? 'public, max-age=0, s-maxage=120, stale-while-revalidate=600' : 'no-store');
+    }
     const asked = /^\/categories\/([^/]+)\/?$/.exec(url.pathname)?.[1] ?? (url.pathname === '/api/wall-page' ? url.searchParams.get('category') : '');
     if (!asked) {
       // Old directory links named their category in the query.
@@ -252,7 +263,7 @@ export function makeProductsHandler(deps = {}) {
 
     const template = deps.template ?? await loadTemplate();
     const query = productQuery(url.searchParams);
-    if (asked && !Object.hasOwn(floorCategories, asked)) {
+    if (asked && !browseCategory(asked)) {
       const lost = setHead(template, { title: 'Category not found | Digivated', description: 'This category is not on Digivated.', canonical: `${origin}/products`, indexable: false })
         .replace(/(<h1\b[^>]*>)[^<]*(<\/h1>)/, '$1Category not found$2');
       return send(404, withoutAnswers(fill(fill(fill(lost, 'products-intro', 'That category isn’t one of ours.'), 'products-view', '<p><a class="wall-btn" href="/products">See all products</a></p>'), 'products-elsewhere', '')));
