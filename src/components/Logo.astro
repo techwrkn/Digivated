@@ -3,4 +3,8 @@ import { lockup } from '../lib/digi.mjs';
 interface Props { width?: number; kind?: 'row' | 'word'; class?: string }
 const { width = 124, kind = 'row', class: className = '' } = Astro.props;
 ---
-<svg xmlns="http://www.w3.org/2000/svg" class:list={['logo', `logo-${kind}`, className]} width={width} height={Math.round(width * 1100 / 5600)} viewBox="0 0 5600 1100" role="img" aria-label="Digivated" set:html={lockup('var(--wall-accent,#2258dc)', 'currentColor')}></svg>
+<svg xmlns="http://www.w3.org/2000/svg" class:list={['logo', `logo-${kind}`, className]} width={width} height={Math.round(width * 1100 / 5600)} viewBox="0 0 5600 1100" role="img" aria-label="Digivated" set:html={lockup('var(--digi-brand,#2258dc)', 'currentColor')}></svg>
+<style is:global>
+  :root { --digi-brand: #2258dc }
+  :root[data-theme="dark"] { --digi-brand: #98b7ff }
+</style>

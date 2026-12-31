@@ -3,7 +3,7 @@ import { mark } from '../lib/digi.mjs';
 interface Props { flame?: boolean; class?: string }
 const { class: className = '' } = Astro.props;
 ---
-<svg class:list={['d-eyes',className]} viewBox="0 0 100 110" aria-hidden="true" focusable="false"><path fill-rule="evenodd" fill="var(--digi-color,var(--wall-accent,#2258dc))" d={mark}/></svg>
+<svg class:list={['d-eyes',className]} viewBox="0 0 100 110" aria-hidden="true" focusable="false"><path fill-rule="evenodd" fill="var(--digi-color,var(--digi-brand,#2258dc))" d={mark}/></svg>
 <style>
   :global(.login-aside) .d-eyes { --digi-color:#98b7ff }
   :global(.maker-card-photo) .d-eyes { --digi-color:#fff }
