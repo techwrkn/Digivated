@@ -27,7 +27,7 @@ const socialTitle = pageTitle;
 const shareCards: Record<string,string> = { '/community':'community', '/threads':'threads', '/threads/thread':'thread', '/projects':'projects', '/news':'news', '/news/story':'news', '/creator':'creator', '/launch-template':'launch' };
 const shareCard = path === '/' ? '' : (shareCards[path] || 'default');
 const usesBrandedSocialCard = ['/', '/launch', '/brand'].includes(path);
-const socialImage = usesBrandedSocialCard ? SOCIAL_IMAGE : `https://digivated.com/share/${shareCard}.png?v=${BRAND_VERSION}`;
+const socialImage = SOCIAL_IMAGE;
 const socialImageAlt = path === '/community' ? 'Digivated Community. Meet the people behind the products.' : SOCIAL_IMAGE_ALT;
 const structuredData = siteSchema({
   path, title: pageTitle, description, canonicalUrl, pageType, breadcrumb, faq,
