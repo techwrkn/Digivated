@@ -1,7 +1,7 @@
 ---
 import ActiveMark from './ActiveMark.astro';
 import { footerSocial } from '../data/site-navigation.mjs';
-import { footerSections } from '../data/footer.mjs';
+import { footerSections, footerCompany } from '../data/footer.mjs';
 import { brandSvg } from '../lib/social-brands.mjs';
 import Logo from './Logo.astro';
 import { aiSummaryLinks, aiSummaryPageType } from '../lib/ai-summary.mjs';
@@ -12,50 +12,34 @@ const summaryPageType = aiSummaryPageType(path);
 const year = new Date().getUTCFullYear();
 ---
 <footer class="wall-footer">
-
-  <div class="wall-footer-inner">
+  <div class="wall-footer-top">
     <div class="wall-footer-brand">
-      <a class="footer-logo" href="/" aria-label="Digivated home"><Logo width={146}/></a>
-      <form action="/api/return-emails?action=subscribe" method="post" data-footer-digest aria-labelledby="weekly-title">
-        <h2 id="weekly-title">Weekly launches</h2>
-        <p>Get up to three new products in your inbox each week.</p>
-        <div class="weekly-fields">
-          <input aria-label="Newsletter email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required/>
-          <button type="submit">Subscribe</button>
-        </div>
-        <p role="status" data-footer-digest-status></p>
-      </form>
-      {summaryLinks.length > 0 && (
-        <nav class="footer-ai" aria-label="Summarize with AI">
-          <h2>Summarize with AI</h2>
-          <div>
-            {summaryLinks.map(link => (
-              <a
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={link.name}
-                aria-label={`Summarize this page with ${link.name}`}
-                data-ai-summary
-                data-ai-service={link.id}
-                data-ai-page-type={summaryPageType}
-              >
-                <img src={`/ai/${link.icon}.svg`} width="22" height="22" loading="lazy" decoding="async" alt=""/>
-              </a>
-            ))}
-          </div>
-        </nav>
-      )}
+      <a class="footer-logo" href="/" aria-label="Digivated home"><Logo width={136}/></a>
+      <p>The launch board for indie products. Launch free or for $1, then climb The Floor.</p>
+      <nav class="wall-socials" aria-label="Digivated on social media">
+        {footerSocial.map(([brand, href, label]) => (
+          <a href={href} rel="me noopener noreferrer" target="_blank" aria-label={label} title={label} set:html={brandSvg(brand, 17)}/>
+        ))}
+      </nav>
     </div>
-    <nav class="wall-footer-links" aria-label="Footer">
-      {footerSections.map(([title, links]) => (
-        <div>
-          <h2>{title}</h2>
-          {links.map(([label, href]) => <a href={href}>{label}</a>)}
-        </div>
-      ))}
-    </nav>
+    <form action="/api/return-emails?action=subscribe" method="post" data-footer-digest aria-labelledby="weekly-title">
+      <h2 id="weekly-title">Weekly launches</h2>
+      <p>Get up to three new products in your inbox each week.</p>
+      <div class="weekly-fields">
+        <input aria-label="Newsletter email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required/>
+        <button type="submit">Subscribe</button>
+      </div>
+      <p role="status" data-footer-digest-status></p>
+    </form>
   </div>
+  <nav class="wall-footer-links" aria-label="Footer">
+    {footerSections.map(([title, links]) => (
+      <div>
+        <h2>{title}</h2>
+        <ul>{links.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul>
+      </div>
+    ))}
+  </nav>
   <FeaturedOn/>
   <div class="footer-base">
     <div class="wall-footer-meta">
@@ -63,15 +47,30 @@ const year = new Date().getUTCFullYear();
       <p class="wall-live" data-wall-live hidden><ActiveMark/><span><b data-site-online>0</b> active now</span><span><b data-site-visits>0</b> site visits</span></p>
     </div>
     <nav class="footer-info" aria-label="About Digivated">
-      <a href="/about">About</a><a href="/contact">Contact</a><a href="/faq">FAQ</a>
-      <a href="/privacy">Privacy</a><a href="/terms">Terms</a>
+      {footerCompany.map(([label, href]) => <a href={href}>{label}</a>)}
       <a href="/privacy#privacy-analytics" data-cookie-settings>Cookie settings</a>
     </nav>
-    <nav class="wall-socials" aria-label="Digivated on social media">
-      {footerSocial.map(([brand, href, label]) => (
-        <a href={href} rel="me noopener noreferrer" target="_blank" aria-label={label} title={label} set:html={brandSvg(brand, 19)}/>
-      ))}
-    </nav>
+    {summaryLinks.length > 0 && (
+      <nav class="footer-ai" aria-label="Summarize with AI">
+        <h2>Summarize with AI</h2>
+        <div>
+          {summaryLinks.map(link => (
+            <a
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={link.name}
+              aria-label={`Summarize this page with ${link.name}`}
+              data-ai-summary
+              data-ai-service={link.id}
+              data-ai-page-type={summaryPageType}
+            >
+              <img src={`/ai/${link.icon}.svg`} width="18" height="18" loading="lazy" decoding="async" alt=""/>
+            </a>
+          ))}
+        </div>
+      </nav>
+    )}
   </div>
 </footer>
 <script>import '../scripts/weekly-signup.ts';</script>

@@ -97,7 +97,7 @@ const current = (key:string, href:string): 'page' | undefined => (path === href 
   const dialog = document.querySelector<HTMLDialogElement>('.quick-find')!;
   const input = dialog.querySelector('input')!;
   const query = dialog.querySelector('a')!;
-  const pages = Array.from(dialog.querySelectorAll('nav a'));
+  const pages = Array.from(dialog.querySelectorAll<HTMLAnchorElement>('nav a'));
   const open = () => {
     if (document.querySelector('dialog[open]')) return;
     dialog.showModal();

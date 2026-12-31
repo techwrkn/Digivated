@@ -260,3 +260,12 @@ The owner asked for a one-time, drawn-from-scratch moment on phones: an arrow an
 - **It aims:** the button is in a different place in iOS 27, 26 and older Safari, and in Chrome. `src/lib/home-guide.mjs` holds each one. Android gets one button when the browser offers its own prompt. When a browser changes its bar, change it there.
 - **Manners:** once per phone. It waits for the cookie answer and for Safari's bar to be at full size, keeps off the launch form, sign-in, checkout and dashboard, and closes if the reader scrolls on. Browsers inside other apps can't add a page, so they never see it.
 - **To see it again:** add `?homescreen` to any address on a phone.
+
+### One finish for every page — December 30, 2026
+
+The owner asked for spacing, type and consistency at the level of startupbase.io, with a footer that opens more of the site. Titles, headings, descriptions, structured data and addresses did not change.
+
+- **Type scale:** `src/styles/floor/finish.css` is loaded last and holds it. Page title 36 (29 on a phone), section 24 (22), body 16, detail 14, smallest 12. Do not set a page title size in a page or component; use `--page-heading` and `--section-heading`.
+- **One left edge:** every page, The Floor included, and the footer share the same column and leave the same 24px for the dock.
+- **Footer:** `src/data/footer.mjs` holds six groups and the company line. Link the final address, never one that redirects, and never the same page twice. `tests/site-navigation.test.mjs` checks both.
+- **Small words:** buttons use sentence case, dates read "Dec 29, 2026", and a value beside a link is set apart with space, not a dash.

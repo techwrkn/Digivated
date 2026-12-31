@@ -54,15 +54,15 @@ const routes = [
   update();
 </script>
 <style>
-.planner{max-width:880px;margin:auto;padding-bottom:var(--page-space)}
-h1,h2{letter-spacing:-.045em;line-height:1.08;margin:0}
+.planner{padding-bottom:var(--page-space)}
+h1,h2{margin:0}
 
 h2{margin-top:var(--page-space)}
-p{color:var(--wall-ink-2);line-height:1.65;margin:12px 0 20px}
+p{max-width:72ch;color:var(--wall-ink-2);line-height:1.6;margin:12px 0 20px}
 a{color:var(--wall-accent);font-weight:600;text-decoration:none}
-.fields{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr))}
+.fields{display:grid;align-items:start;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr))}
 label{display:grid;gap:8px;font-weight:600;font-size:14px;min-width:0}
-input,select{width:100%;box-sizing:border-box;min-width:0;min-height:46px;font:400 16px var(--wall-sans);background:var(--wall-soft);border:none;border-radius:var(--r-control);color:inherit;padding:10px}
+input,select{width:100%;box-sizing:border-box;min-width:0;height:46px;margin:0;font:400 16px var(--wall-sans);background:var(--wall-soft);border:none;border-radius:var(--r-control);color:inherit;padding:10px}
 #decision,section{background:var(--wall-soft);border-radius:var(--r-card);padding:20px;margin-block:14px}
 #decision{background:var(--wall-tint);font-weight:550}
 section:not([hidden]){background:var(--wall-card);box-shadow:var(--surface-shadow)}

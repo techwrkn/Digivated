@@ -324,22 +324,7 @@ body:is(.wall-body,.wall-editorial) .wall-main{margin:0;border-radius:0}
 .guide-index h3{font:630 15px var(--wall-sans);margin:0}
 .wall-main .guide-index a{font-size:14px;color:var(--wall-muted);text-decoration:none}
 .wall-main .guide-index a:hover{color:var(--wall-accent);text-decoration:underline}
-.wall-footer .wall-footer-inner{align-items:start;gap:32px;padding-block:36px;border-top:1px solid var(--wall-line)}
-.wall-footer .wall-footer-links>div{gap:8px}
-.wall-footer .wall-footer-links a{font-size:13.5px;line-height:1.55}
-.wall-footer .wall-footer-links a:hover{text-decoration:underline;text-underline-offset:4px}
-.wall-footer .footer-ai a{box-shadow:none}
-.wall-footer .featured-on{border-top:1px solid var(--wall-line);padding-block:20px}
-.wall-footer .footer-base{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
-@container(min-width:921px){
- .wall-footer .wall-footer-inner{grid-template-columns:minmax(230px,26%) minmax(0,1fr)}
-}
-@container(max-width:780px){
- .wall-footer .wall-footer-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px}
- .wall-footer .wall-footer-links>div{gap:4px}
- .wall-footer .wall-footer-brand{max-width:none;border-top:1px solid var(--wall-line);padding-top:24px}
- .wall-footer .weekly-fields{max-width:400px}
-}
+
 .wall-main .bench .bench-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
 .wall-main .bench-grid .bench-tool:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:18px 4px;min-height:0;height:auto;box-shadow:none;border:none;border-radius:0;background:none;border-bottom:1px solid var(--wall-line)}
 .wall-main .bench-tool .bench-art{display:none}
@@ -424,7 +409,6 @@ body:is(.wall-body,.wall-editorial) .wall-main{margin:0;border-radius:0}
  .wall-main .bench-grid .bench-tool:not([hidden]){padding-block:22px}
  .wall-main .bench-tool p{font-size:15px}
  .wall-main .browse .dir-list li{padding-block:17px}
- .wall-footer .wall-footer-links a{font-size:14px;padding-block:6px}
 }
 @media(max-width:379px){
  .wall-main .wall-hero .floor-intro .maker-invite a:not([hidden]){flex-direction:column;gap:10px;font-size:15px}

@@ -1,6 +1,7 @@
 ---
 const { item } = Astro.props;
+const day = (date: string) => new Date(date + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 ---
-{item.priceChecked && <p><a href={item.source} target="_blank" rel="noopener noreferrer">Official pricing</a> — {item.price} entry<br/><small>Verified <time datetime={item.priceChecked}>{item.priceChecked}</time></small></p>}
-{item.evidence && <p><a href={item.evidence.url} target="_blank" rel="noopener noreferrer">Digivated listing</a> — {item.evidence.link}<br/>
-  <small>Checked <time datetime={item.evidence.checked}>{item.evidence.checked}</time><br/>{item.evidence.rel ? 'rel="'+item.evidence.rel+'"' : 'No rel attribute'}</small></p>}
+{item.priceChecked && <p><a href={item.source} target="_blank" rel="noopener noreferrer">Official pricing</a> <span>{item.price} entry</span><br/><small>Verified <time datetime={item.priceChecked}>{day(item.priceChecked)}</time></small></p>}
+{item.evidence && <p><a href={item.evidence.url} target="_blank" rel="noopener noreferrer">Digivated listing</a> <span>{item.evidence.link}</span><br/>
+  <small>Checked <time datetime={item.evidence.checked}>{day(item.evidence.checked)}</time>, {item.evidence.rel ? <>link attribute <code>{item.evidence.rel}</code></> : 'no link attribute'}</small></p>}

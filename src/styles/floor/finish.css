@@ -1,0 +1,60 @@
+/* The finish: one type scale and one left edge for every page. Loaded last on purpose.
+   Page title 36, section 24, group 18, body 16, detail 14, smallest 12. */
+body:is(.wall-body,.wall-editorial){--page-heading:36px;--section-heading:24px;--title-space:-.034em}
+@media(max-width:760px){body:is(.wall-body,.wall-editorial){--page-heading:29px;--section-heading:22px}}
+
+/* The lead story opens the news without outgrowing the page. */
+body:is(.wall-body,.wall-editorial) .news-lead h3{font-size:clamp(28px,3.2vw,40px);font-weight:680;line-height:1.12;letter-spacing:-.036em}
+
+/* Every page title is the same size, weight and spacing. The home hero, articles, threads and people keep their own. */
+body:is(.wall-body,.wall-editorial) #main h1:where(:not(.sr-only,.floor-intro h1,.news-article h1,.talk-page h1,.creator-heading-copy h1,.consent h1)){
+  font-size:var(--page-heading);font-weight:680;line-height:1.14;letter-spacing:var(--title-space)
+}
+body.wall-body .wall-main .floor-intro .wall-stage-say h1{letter-spacing:-.045em}
+:is(.read-text,.dev-page,.products,.dirs,.planner,.badge-page) h2:is(h2,#main h2){
+  font-size:var(--section-heading);font-weight:660;line-height:1.25;letter-spacing:-.026em
+}
+
+/* Titles start at the same height on every page. */
+.bench .bench-head.bench-head{padding-top:0}
+.dirs .wall-page-title.wall-page-title{padding-top:var(--page-space)}
+.dirs .dir-back+.wall-page-title.wall-page-title{padding-top:12px}
+.wall-editorial .wall-main :is(.page-intro,.notifications-page>.settings-masthead).page-intro,
+.wall-editorial .wall-main .notifications-page>.settings-masthead{padding-top:var(--page-space)}
+.wall-main .planner .read-head.guide-opening{padding:var(--page-space) 0 28px;margin:0 0 28px;border:0;border-bottom:1px solid var(--wall-line);border-radius:0;background:none;box-shadow:none}
+
+/* Free tools: links sit together, and each pair of rows starts on one line. */
+.bench-links{display:flex;flex-wrap:wrap;gap:6px 24px}
+.wall-main .bench-grid .bench-tool.bench-tool:not([hidden]){align-items:start}
+
+/* Home: The Floor, sponsors and the questions share the left edge of every other page and stay clear of the dock. */
+@media(min-width:1101px){
+  body.wall-body .wall-main:has(.launch-sky){--page:1176px}
+  body.wall-body .wall-main:has(.launch-sky)>:is(.catalog-head,.wall-column,.wall-sponsors,.wall-split){
+    --column:min(var(--page),100% - 2*var(--gutter) - 24px);
+    width:var(--column);margin-inline:calc((100% - 24px - var(--column))/2) 0
+  }
+}
+.wall-split>div>p:first-child{margin-top:0;font-size:16px;line-height:1.6;color:var(--wall-ink-2)}
+.wall-split .answer>summary{font-size:17px}
+
+/* Similar directories: one column for each cell, so nothing wraps under the logo or lands on the date. */
+@container(min-width:721px){
+  .dirs:not(.browse) :is(.dir-columns,.dir-list:not(.tracking,.dir-owner-list) li){grid-template-columns:minmax(0,1fr) 76px 44px 84px 60px 96px 40px 40px;column-gap:8px}
+  .dir-columns .dir-rating-heading{width:32px}
+}
+.dirs .dir-section-nav.dir-section-nav:has(a:last-child[aria-current]){mask-image:none}
+.dir-profile p>span{margin-left:8px}
+.dir-profile code,.dirs [popover] code{font-size:12px}
+
+/* Categories fade out at the edge only when there are more to scroll to. */
+.product-topics{gap:0 clamp(14px,1.5vw,26px)}
+@supports(animation-timeline:scroll(self inline)){
+  @property --fade{syntax:'<length>';inherits:false;initial-value:0px}
+  .product-topics.product-topics{mask-image:linear-gradient(90deg,#000 calc(100% - var(--fade)),transparent);animation:topics-fade linear both;animation-timeline:scroll(self inline)}
+  @keyframes topics-fade{from{--fade:36px}to{--fade:0px}}
+}
+
+/* The search shortcut looks the same on both page layouts. */
+.wall-top .wall-head .find-products kbd{min-width:0;height:auto;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:inherit;letter-spacing:0}
+

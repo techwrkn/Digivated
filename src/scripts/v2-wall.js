@@ -60,7 +60,6 @@ let unlock = null;
 let loadTimer = 0;
 let quote;
 let leaders = [];        // All-time, uncategorised: powers the calculator.
-let todayLeaders = [];
 let leadersFull = false; // The first page was full, so ranks past it are unknown.
 let boardLive = false;
 let boost = 0;
@@ -161,7 +160,7 @@ function renderCalculator() {
   const summary = get('[data-launch-summary]');
   const foot = get('[data-claim-foot]');
   if (instant()) {
-    roll(cta, 'Launch My Product');
+    roll(cta, 'Launch my product');
     roll(cost, price(paid));
     summary.textContent = number(points) + ' permanent points and a dofollow link.';
     foot.textContent = boost ? '$1 launch + ' + price(boost * 10) + ' for ' + number(boost) + ' extra points.' : '';
@@ -812,10 +811,9 @@ function showMakers(items) {
 }
 
 async function loadLeaders() {
-  const [all, today] = await Promise.all([api('/api/wall?mode=all'), api('/api/wall?mode=today').catch(() => ({ listings: [] }))]);
+  const [all] = await Promise.all([api('/api/wall?mode=all'), api('/api/wall?mode=today').catch(() => ({ listings: [] }))]);
   leaders = all.listings;
   showMakers(leaders);
-  todayLeaders = today.listings;
   leadersFull = leaders.length >= 60;
   boardLive = true;
   get('[data-all-caption]').textContent = 'Ranked by total points';

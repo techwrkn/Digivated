@@ -4,7 +4,7 @@ const base = 'http://127.0.0.1:4321';
 const launchButton = '.wall-hero [data-launch-cta]';
 
 for (const width of [320, 390, 1440]) {
-  test(`the Launch My Product rocket stays readable and opens /submit at ${width}px`, async ({ browser }) => {
+  test(`the Launch my product rocket stays readable and opens /submit at ${width}px`, async ({ browser }) => {
     const context = await browser.newContext({
       viewport: { width, height: 900 },
       isMobile: width < 500,
@@ -13,9 +13,9 @@ for (const width of [320, 390, 1440]) {
     });
     const page = await context.newPage();
     await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
-    const button = page.locator('.wall-hero').getByRole('button', { name: /Launch My Product/ });
+    const button = page.locator('.wall-hero').getByRole('button', { name: /Launch my product/ });
     await expect(button).toBeVisible();
-    await expect(button.locator('[data-roll]')).toHaveText('Launch My Product');
+    await expect(button.locator('[data-roll]')).toHaveText('Launch my product');
     await expect(page.locator('#claim')).toHaveAttribute('action', '/submit');
     await expect(button.locator('.dg-launch-cta-rocket')).toBeVisible();
     await expect(button.locator('svg')).toHaveAttribute('aria-hidden', 'true');

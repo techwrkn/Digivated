@@ -1,23 +1,27 @@
+/* The footer shares the page's column, so its edges line up with the text above it. */
 .wall-footer {
-  --footer-width: min(100% - 2 * var(--gutter), 1120px);
   color: var(--wall-muted);
-  font: 450 13.5px/1.55 var(--wall-sans);
+  font: 450 14px/1.5 var(--wall-sans);
   background: var(--wall-canvas);
+  border-top: 1px solid var(--wall-line);
   container-type: inline-size;
 }
-.wall-footer :is(h2,p) { margin: 0 }
-.wall-footer h2 { color: var(--wall-ink); font: 640 14px/1.4 var(--wall-sans); letter-spacing: -.018em }
-.wall-footer a { text-decoration: none; color: inherit; transition: color .18s, transform .25s var(--ease) }
+.wall-footer :is(h2,p,ul) { margin: 0; padding: 0 }
+.wall-footer ul { list-style: none }
+.wall-footer li { margin: 0; padding: 0; line-height: 1.4 }
+.wall-footer h2 { color: var(--wall-ink); font: 620 14px/1.4 var(--wall-sans); letter-spacing: -.01em }
+.wall-footer a { text-decoration: none; color: inherit; transition: color .18s, background .18s }
 .wall-footer a:hover { color: var(--wall-accent) }
-.wall-footer :focus-visible { outline: 2px solid var(--wall-accent); outline-offset: 3px }
+.wall-footer :focus-visible { outline: 2px solid var(--wall-accent); outline-offset: 3px; border-radius: 4px }
 .wall-footer :is(button,input) { font: inherit; border: none }
 .wall-footer button { cursor: pointer }
-.wall-footer :is(.wall-footer-inner,.footer-base,.featured-on) { width: var(--footer-width); margin-inline: auto }
+.wall-footer > :is(.wall-footer-top,.wall-footer-links,.featured-on,.footer-base) { width: min(100% - 2 * var(--gutter), var(--page)); margin-inline: auto }
+@media(min-width:1101px) { .wall-footer { padding-right: 24px } } /* the same room the page leaves for the dock */
 
 /* The single row is complete without JS. The second copy scrolls into place as the first leaves. */
-.featured-on { padding: 42px 0 0; max-width: 740px }
-.featured-heading { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 16px }
-.wall-footer .featured-heading h2 { margin:0; text-transform: uppercase; font-size: 11px; font-weight: 660; letter-spacing: .19em; color: var(--wall-muted) }
+.featured-on { padding: 26px 0 30px; border-top: 1px solid var(--wall-line) }
+.featured-heading { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 8px }
+.wall-footer .featured-heading h2 { margin:0; font-size: 13px; font-weight: 560; letter-spacing: -.005em; color: var(--wall-muted) }
 .featured-heading button {
   display: none; align-items: center; justify-content: center; padding: 0; width: 32px; height: 32px;
   border-radius: 50%; color: var(--wall-muted); background: var(--wall-card); box-shadow: var(--wall-shadow);
@@ -49,76 +53,52 @@
   @keyframes badge-loop { to { transform: translateX(-100%) } }
 }
 
-.wall-footer-inner {
-  display: grid; grid-template-columns: minmax(245px, 27%) minmax(0,1fr); gap: clamp(26px, 4cqi, 48px);
-  padding-block: 38px 28px;
-}
+/* Brand and newsletter */
+.wall-footer-top { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,380px); gap: 32px 64px; align-items: start; padding-block: 48px 40px }
 .wall-footer-brand { min-width: 0 }
-.wall-footer-brand .footer-logo { display: inline-flex; color: var(--wall-ink); margin-bottom: 10px }
-.wall-footer-brand form { margin: 12px 0 18px }
-.wall-footer-brand form p { margin-block: 6px 12px; font-size: 13px }
-.weekly-fields {
-  display: flex; gap: 6px; border-radius: 15px; background: var(--wall-card);
-  padding: 5px; box-shadow: 0 5px 22px -9px #10254c25, 0 0 0 1px #7992bb1c;
-}
-@media(min-width:761px) { .wall-footer .weekly-fields input[type=email] { font-size: 13.5px; padding-left: 10px } }
-.weekly-fields:focus-within { box-shadow: var(--wall-ring) }
+.wall-footer .footer-logo { display: inline-flex; color: var(--wall-ink) }
+.wall-footer-brand > p { max-width: 38ch; margin-top: 12px; line-height: 1.6 }
+.wall-socials { display: flex; gap: 8px; margin-top: 18px }
+.wall-socials a { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r-control); color: var(--wall-ink-2); background: var(--wall-card); box-shadow: var(--surface-shadow) }
+.wall-footer-top form p { margin-top: 4px; font-size: 14px }
+.weekly-fields { display: flex; align-items: center; gap: 4px; margin-top: 14px; padding: 4px; border-radius: var(--r-card); background: var(--wall-card); box-shadow: var(--surface-shadow) }
+.weekly-fields:focus-within { box-shadow: inset 0 0 0 1px var(--wall-accent) }
 .wall-footer .weekly-fields input[type=email] {
-  border: 0; box-shadow: none; height: 40px;
-  flex: 1; min-width: 0; width: 100%; padding: 0 0 0 12px; background: transparent;
-  color: var(--wall-ink); outline: none;
+  flex: 1; min-width: 0; width: 100%; height: 40px; min-height: 0; margin: 0; padding: 0 0 0 12px; border: 0; box-shadow: none; outline: none;
+  background: transparent; color: var(--wall-ink); font-size: 14px;
 }
 .weekly-fields input::placeholder { color: var(--wall-muted) }
-.weekly-fields button {
-  padding: 0 15px; min-height: 40px; font-weight: 600; font-size: 13px;
-  background: var(--wall-action); color: var(--wall-on-action); border-radius: 10px;
-}
+.weekly-fields button { min-height: 40px; padding: 0 16px; font-weight: 600; font-size: 14px; background: var(--wall-action); color: var(--wall-on-action); border-radius: var(--r-control) }
 .weekly-fields button:hover { background: var(--wall-action-hover) }
 .weekly-fields button:disabled { opacity: .7; cursor: wait }
-.wall-footer-brand [role=status]:empty { display: none }
-.wall-footer-brand [role=status] { color: var(--wall-ink-2); margin-top: 12px }
-.footer-ai > div, .wall-socials { display: flex; align-items: center; gap: 8px }
-.footer-ai > div { margin-top: 10px }
-.footer-ai a,.wall-socials a {
-  display: grid; place-items: center; width: 40px; height: 40px;
-  border-radius: 12px; color: var(--wall-ink-2);
-}
-.footer-ai a { background: white; box-shadow: 0 3px 10px -4px #163c8726 }
-.wall-socials a { background: var(--wall-card) }
-.footer-ai a:hover,.wall-socials a:hover { transform: translateY(-3px) }
-.wall-footer-links { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 24px 16px }
-.wall-footer-links > div { display: flex; flex-direction: column; align-items: start; gap: 12px }
-.wall-footer-links h2 { margin-bottom: 6px }
-.wall-footer-links a { text-wrap: pretty; line-height: 1.45 }
-.footer-base,.footer-info,.wall-footer-meta { display: flex; align-items: center; flex-wrap: wrap }
-.footer-base { justify-content: space-between; border-top: 1px solid var(--wall-line); padding: 16px 0 30px; gap: 16px; font-size: 12.5px }
-.footer-info { gap: 10px 18px }
-.wall-footer-meta { gap: 4px 16px; flex-direction: column; align-items: flex-start }
-.wall-footer-meta .wall-live { padding-left: 3px; font-size: 11.5px }
-@container(max-width: 920px) {
-  .wall-footer-inner { grid-template-columns: 240px 1fr; gap: 36px }
-  .wall-footer-links { grid-template-columns: repeat(2,minmax(0,1fr)) }
-  .wall-footer-links > div { gap: 9px }
-  .footer-info { order: 3; width: 100% }
-}
-@container(max-width: 780px) {
-  .wall-footer-inner { grid-template-columns: 1fr; padding-block: 36px }
-  .wall-footer-brand { max-width: 420px }
-  .wall-footer-links { order: -1 }
-  .weekly-fields input { font-size: 16px }
-  .wall-footer-links { gap: 22px 16px }
-  .wall-footer-links a { padding-block: 4px }
-  .wall-footer-links > div { gap: 5px }
-  .featured-on { padding-top: 32px }
-  .footer-info { gap: 14px 20px }
-}
-@container(max-width: 500px) {
-  .wall-footer-links { font-size: 13px }
-  .wall-socials { gap: 4px }
-  .wall-socials a { width: 36px; height: 36px }
-  .wall-footer-meta .wall-live { flex-wrap: wrap }
-  .weekly-fields button { min-height: 44px }
+.wall-footer [data-footer-digest-status]:empty { display: none }
+.wall-footer [data-footer-digest-status] { color: var(--wall-ink-2); margin-top: 10px }
+
+/* Routes into the site */
+.wall-footer-links { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 32px 20px; padding-block: 36px 40px; border-top: 1px solid var(--wall-line) }
+.wall-footer-links ul { display: grid; gap: 10px; margin-top: 14px }
+.wall-footer-links a { display: inline-block; font-size: 13.5px; line-height: 1.4; text-wrap: pretty }
+
+/* The last line */
+.footer-base { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 14px 28px; padding: 20px 0 32px; border-top: 1px solid var(--wall-line); font-size: 13px }
+.wall-footer-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 18px }
+.wall-footer-meta .wall-live { font-size: 13px }
+.footer-info { display: flex; flex-wrap: wrap; gap: 8px 18px }
+.footer-ai, .footer-ai > div { display: flex; align-items: center; gap: 6px }
+.footer-ai { gap: 12px }
+.wall-footer .footer-ai h2 { font-size: 13px; font-weight: 500; color: var(--wall-muted) }
+.footer-ai a { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px var(--wall-line) }
+
+@container(max-width: 960px) { .wall-footer-links { grid-template-columns: repeat(3,minmax(0,1fr)) } }
+@container(max-width: 700px) {
+  .wall-footer-top { grid-template-columns: minmax(0,1fr); gap: 28px; padding-block: 36px 32px }
+  .wall-footer-links { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 30px 16px; padding-block: 30px 34px }
+  .wall-footer-links ul { gap: 2px; margin-top: 8px }
+  .wall-footer-links a { padding-block: 8px }
+  .wall-footer .weekly-fields input[type=email] { font-size: 16px }
+  .wall-socials a { width: 40px; height: 40px }
+  .footer-base { flex-direction: column; align-items: flex-start; gap: 18px }
+  .footer-info a { padding-block: 4px }
+  .footer-ai a { width: 38px; height: 38px }
   .wall-badges { gap: 18px 36px }
 }
-
-@media (prefers-reduced-motion: reduce) { .footer-ai a:hover { transform: none } }

@@ -83,7 +83,7 @@
   :is(.talk-list,.mk-grid,.creator-timeline,.creator-projects)>:nth-child(n+6){animation-delay:200ms}
   /* Blocks further down rise as they are reached. */
   @supports(animation-timeline:view()){
-    :is(.wall-block,.wall-footer-inner){animation:wall-reach linear both;animation-timeline:view();animation-range:entry 0% entry min(100%,220px)}
+    :is(.wall-block,.wall-footer-top){animation:wall-reach linear both;animation-timeline:view();animation-range:entry 0% entry min(100%,220px)}
     @keyframes wall-reach{from{opacity:.25;transform:translateY(26px)}}
   }
   @keyframes wall-grow{from{transform:scaleX(0)}}

@@ -172,7 +172,7 @@ const profileActions = ['Saved','Submitted','Live','Skipped'];
                 <strong>{d.name}</strong>
                 <Proof item={d}/>
                 {view==='instant' && <p>Instant placement {d.instant}</p>}
-                {d.follow && <p>Dofollow offer — {d.follow}</p>}
+                {d.follow && <p>Dofollow offer: {d.follow}</p>}
                 {!d.evidence && !d.follow && <p>Link type unconfirmed. Check the publisher’s listing terms.</p>}
                 <div class="dir-actions">
                   <a href={d.path}>Listing guide</a>

@@ -2,6 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {primaryLinks,workspaceLinks,moreLinks,footerGroups,footerSocial} from '../src/data/site-navigation.mjs';
+import {footerSections,footerCompany} from '../src/data/footer.mjs';
+import {floorCategories} from '../server/floor-categories.mjs';
 import {lineIcons} from '../src/lib/line-icons.mjs';
 test('shared public destinations use canonical current routes without repeated footer links',async()=>{
  const header=[...primaryLinks,...workspaceLinks,...moreLinks];
@@ -34,4 +36,18 @@ test('footer socials retain X and Pinterest without a Product Hunt icon',()=>{
  assert.ok(footerSocial.some(([brand])=>brand==='x'));
  assert.ok(footerSocial.some(([brand])=>brand==='pinterest'));
  assert.ok(!footerSocial.some(([brand,href])=>brand==='producthunt'||href.includes('producthunt.com')));
+});
+
+test('every footer link is unique, final and has a page',async()=>{
+ const links=[...footerSections.flatMap(([,items])=>items),...footerCompany];
+ assert.equal(new Set(links.map(([,href])=>href)).size,links.length);
+ assert.equal(new Set(links.map(([label])=>label)).size,links.length);
+ const {redirects}=JSON.parse(await readFile(new URL('../vercel.json',import.meta.url),'utf8'));
+ const {publicPagePaths}=await import('../src/data/public-pages.mjs');
+ for(const [label,href] of links){
+  assert.ok(!redirects.some(rule=>rule.source===href&&!rule.has),`${label} must not redirect`);
+  if(href.startsWith('/categories/')){assert.ok(Object.hasOwn(floorCategories,href.slice(12)),href);continue;}
+  if(/\.(md|txt)$/.test(href)||publicPagePaths.includes(href))continue;
+  await readFile(new URL('../src/pages'+href+'.astro',import.meta.url)).catch(()=>readFile(new URL('../src/pages'+href+'/index.astro',import.meta.url)));
+ }
 });

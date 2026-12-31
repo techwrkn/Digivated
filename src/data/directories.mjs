@@ -1,3 +1,4 @@
+import { DOMAIN_RATING } from './domain-rating.mjs';
 // Editorial register. URL is the publisher's entry point. Empty fields mean unknown.
 // name | URL | focus | lowest listed USD | advertised follow conditions | timing | advice | evidence | instant USD
 const records = `
@@ -43,7 +44,7 @@ export const ratingSource = 'https://ahrefs.com/';
 const verified = {
   "producthunt.com": 92,
   "uneed.best": 77,
-  "digivated.com": 29,
+  "digivated.com": DOMAIN_RATING, // read again on Dec 30
   "fazier.com": 86,
   "devhunt.org": 72,
   "findly.tools": 83,

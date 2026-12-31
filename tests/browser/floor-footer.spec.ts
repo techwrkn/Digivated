@@ -69,7 +69,7 @@ test('newsletter signup can retry a failed request and waits for inbox confirmat
   });
   await page.setViewportSize({ width: 390, height: 810 });
   await page.goto(base + '/community/', { waitUntil: 'domcontentloaded' });
-  const form = page.getByRole('form', { name: 'Get the newsletter' });
+  const form = page.getByRole('form', { name: 'Weekly launches' });
   const input = form.getByRole('textbox');
   await input.fill('reader@example.org');
   await form.getByRole('button').click();
@@ -89,13 +89,13 @@ test('directory navigation is consistent across screens and the old catalog stay
     if (mobile) await page.getByRole('button', {name:'Open navigation'}).click();
     const menu = page.locator(mobile ? '.wall-mobile-menu' : '.wall-main-nav');
     await expect(menu.locator('[aria-current=page]')).toHaveAttribute('href','/directories');
-    await expect(menu.locator('a[href="/tools"],a[href="/tool-directory"]')).toHaveCount(0);
+    await expect(menu.locator('a[href="/tools"]')).toHaveCount(1);
     await expect(menu.locator('a[href="/pricing"]')).toBeInViewport();
     if (mobile) await page.keyboard.press('Escape');
     const footer = page.locator('.wall-footer-links');
-    await expect(footer.locator('a')).toHaveCount(16);
-    await expect(footer.locator('a[href="/directories/leaderboard"]')).toHaveCount(1);
-    await expect(footer.locator('a[href="/tools"],a[href="/tool-directory"]')).toHaveCount(0);
+    const hrefs = await footer.locator('a').evaluateAll(links => links.map(link => link.getAttribute('href')));
+    expect(new Set(hrefs).size).toBe(hrefs.length);
+    for (const href of ['/directories/leaderboard', '/tools', '/tool-directory', '/categories/ai-tools']) expect(hrefs).toContain(href);
     expect(await footer.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   }
   for (const path of ['/tools/', '/tool-directory/']) expect((await page.goto(base + path))?.ok()).toBe(true);
