@@ -94,7 +94,7 @@ body:is(.wall-body,.wall-editorial) .wall-main{margin:0;border-radius:0}
 .wall-board .wall-row .wall-tagline{font-size:14px}
 .wall-main .wall-rail{position:static;display:grid;min-width:0;align-content:start;gap:24px}
 .wall-rail>section{min-width:0}
-.wall-rail :is(.wall-streak,.wall-ways,.catalog-stats){border-radius:0;box-shadow:none;background:none;padding:22px 0 0;border-top:1px solid var(--wall-line)}
+.wall-rail :is(.wall-streak,.wall-ways){border-radius:0;box-shadow:none;background:none;padding:22px 0 0;border-top:1px solid var(--wall-line)}
 .wall-rail .wall-totals{border:0;margin-top:10px}
 .recent-title{min-height:38px;margin-bottom:10px}
 .recent-title a{font-size:13px}
@@ -106,10 +106,6 @@ body:is(.wall-body,.wall-editorial) .wall-main{margin:0;border-radius:0}
 [data-new-products] b{font-size:14px;font-weight:610;letter-spacing:-.01em}
 [data-new-products] small{margin-top:2px;color:var(--wall-muted);font-size:12px}
 [data-new-products] a:hover{color:var(--wall-accent)}
-.wall-rail .wall-sponsors{display:grid;grid-template-columns:minmax(0,1fr);margin-top:0!important}
-.wall-rail .wall-sponsor-grid{flex-direction:column;overflow:visible}
-.wall-rail :is(.wall-sponsor-open,.wall-sponsor-slot){width:100%;min-width:0;flex:auto;border-radius:10px;padding:12px;box-sizing:border-box}
-.wall-rail .wall-sponsor-open>span{background:none;color:var(--wall-muted);width:24px}
 .wall-rail .wall-streak .wall-btn{background:var(--wall-soft);color:var(--wall-ink);box-shadow:none}
 @media(min-width:1001px){
   .wall-main .wall-column{grid-template-columns:minmax(0,1fr) clamp(248px,21vw,298px)}
@@ -207,9 +203,7 @@ body:is(.wall-body,.wall-editorial) .wall-main{margin:0;border-radius:0}
 }
 
 /* Original pixel sky, headline and launch calculator. */
-.wall-main .wall-hero{padding-bottom:22px;row-gap:18px}
-.wall-hero .floor-intro .wall-stage-say p{max-width:49ch;margin-top:14px}
-.wall-hero .maker-invite{margin-top:12px}
+.wall-main .wall-hero{padding-bottom:6px;row-gap:18px}
 .wall-hero .wall-claim{scroll-margin-top:80px}
 .floor-intro .wall-claim-top{flex-direction:column;gap:9px}
 .wall-hero .floor-intro .wall-claim-hint{text-align:center}
@@ -219,7 +213,7 @@ body:is(.wall-body,.wall-editorial) .wall-main{margin:0;border-radius:0}
 .rank-options summary{width:fit-content;margin:auto;cursor:pointer;padding:6px 2px;font-size:13px;font-weight:540;color:var(--wall-muted)}
 .rank-options summary:hover,.rank-options[open] summary{color:var(--wall-accent)}
 .rank-options .wall-calc{margin-top:10px}
-.wall-main .catalog-head{scroll-margin-top:64px;padding-block:28px 20px}
+.wall-main .catalog-head{scroll-margin-top:64px}
 .catalog-head h2{margin:0;font:660 28px/1.2 var(--wall-sans);letter-spacing:-.035em}
 .wall-board-head h3{margin:0}
 .wall-main .wall-hero .wall-launch-field{box-shadow:inset 0 0 0 1px var(--wall-line-2);border-radius:14px}
@@ -233,22 +227,17 @@ body:is(.wall-body,.wall-editorial) .wall-main{margin:0;border-radius:0}
   .wall-main .wall-hero .wall-claim .wall-launch-field{box-shadow:none}
   .wall-hero .floor-intro .wall-stage-say p{font-size:14px;line-height:1.5}
   .wall-hero .wall-launch-field input[type=url]{border:1px solid var(--wall-line)}
-  .wall-hero .floor-intro .wall-claim{gap:10px;margin-top:16px}
   .wall-hero .floor-intro .maker-invite{gap:8px 14px}
-  .wall-hero .floor-intro .maker-invite a{font-size:13px}
 }
 
-/* The launch controls open in place, including for direct #claim links. */
+/* Authority link and launch introduction. */
 .wall-main .wall-hero .floor-jump.authority{border-radius:999px;padding:0 12px 0 0;gap:7px;overflow:hidden;margin-bottom:21px;color:var(--wall-ink);vertical-align:middle}
 .authority span{background:#c55000;color:white;padding:7px 11px;font-weight:740;letter-spacing:-.02em}
 .authority svg{color:var(--wall-ok);margin-left:3px}
 .wall-main .floor-intro .wall-stage-say{padding-top:clamp(76px,8cqi,106px)}
 .wall-main .floor-intro .wall-stage-say p{font-size:clamp(15px,1.6cqi,18px);max-width:46ch;margin:17px auto 0;line-height:1.55;text-wrap:balance}
-.wall-main .wall-hero .floor-intro .maker-invite{margin:19px auto 0}
-.wall-main .wall-hero .maker-invite a:not([hidden]){font-size:clamp(13px,1.4cqi,15px)}
 .wall-hero .floor-intro .wall-claim{position:relative}
 .floor-title{display:flex;align-items:center;gap:16px}
-.wall-main .catalog-head{padding-block:27px 18px}
 .wall-main .wall-column:has(.wall-board){padding-top:16px;border-top:0}
 .find-products{display:none}
 @media(max-width:1100px){
@@ -257,7 +246,6 @@ body:is(.wall-body,.wall-editorial) .wall-main{margin:0;border-radius:0}
  .wall-head .find-products{display:flex;justify-self:center;align-items:center;justify-content:center;gap:8px;background:var(--wall-soft);color:var(--wall-ink-2);height:36px;border-radius:999px;text-decoration:none;font-size:14px;width:min(100%,240px)}
  .wall-head:has(.find-products) .wall-wallet span{display:none}
  .wall-head:has(.find-products) .wall-wallet{width:36px;justify-content:center;padding:0}
- .wall-main .catalog-head{padding-bottom:0}
  .wall-main .wall-column:has(.wall-board){padding-top:10px}
 }
 @media(max-width:540px){
@@ -272,14 +260,11 @@ body:is(.wall-body,.wall-editorial) .wall-main{margin:0;border-radius:0}
 .wall-main .authority:hover{box-shadow:0 0 0 1px var(--wall-accent)}
 
 /* Keep search destinations together even when the introduction wraps. */
-.wall-main .wall-hero .floor-intro .wall-stage-say .discovery{max-width:60ch;color:var(--wall-muted);line-height:1.55}
 .engines{display:block;margin-top:4px;white-space:nowrap}
 .engines b{color:var(--wall-ink);font-weight:580}
 .engine-icon{display:inline-grid;place-items:center;vertical-align:middle;margin:-2px 2px 0 1px;width:1.58em;height:1.58em;border-radius:7px;border:1px solid var(--wall-line);color:var(--wall-ink);background:var(--wall-card)}
 .engine-icon svg{width:1.02em;height:1.02em}
 .wall-hero .maker-invite .maker-faces{flex-wrap:nowrap;gap:0}
-.wall-hero .maker-invite .maker-faces .wall-icon{height:clamp(22px,2.5vw,31px);width:clamp(22px,2.5vw,31px)}
-.wall-hero .maker-invite .maker-faces .wall-icon+.wall-icon{margin-left:-6px}
 .wall-main #sponsor-slots{scroll-margin-top:78px;width:min(var(--page),100% - 2*var(--gutter))!important;padding:0;margin:8px auto 0!important;display:grid;grid-template-columns:minmax(0,1fr);gap:4px;align-items:center}
 .wall-main #sponsor-slots[hidden],#sponsor-slots .wall-sponsor-open[hidden]{display:none}
 #sponsor-slots .wall-sponsor-open{display:inline-flex;justify-self:center;justify-content:center;gap:6px;align-items:center;min-width:0;min-height:38px;padding:0 12px;width:fit-content;font-size:13px;font-weight:580;border:0;color:var(--wall-ink-2);background:none}
@@ -291,18 +276,6 @@ body:is(.wall-body,.wall-editorial) .wall-main{margin:0;border-radius:0}
 @media(min-width:1101px){
  .wall-main #sponsor-slots{width:min(var(--page),100% - 2*var(--gutter) - 24px)!important}
 }
-@media(max-width:490px){
- .wall-main .wall-hero .floor-intro .maker-invite a:not([hidden]){font-size:13px;gap:9px}
- .wall-hero .maker-invite .maker-faces .wall-icon{width:21px;height:21px}
- .wall-main .wall-hero .floor-intro .wall-stage-say .discovery{max-width:32ch}
-}
-@media(max-width:365px){
- .wall-hero .maker-invite a{flex-direction:column}
-}
-.wall-main .wall-hero .floor-intro .wall-claim{margin-top:18px;gap:10px}
-.wall-main .wall-hero .floor-intro .maker-invite{margin-top:14px}
-.wall-main .wall-hero .floor-intro .wall-stage-say .discovery{margin-top:12px;max-width:100%}
-.wall-main .wall-hero{padding-bottom:6px}
 .wall-main .floor-title{gap:12px;flex-wrap:wrap}
 .floor-title a{order:2;color:var(--wall-muted);font-size:13px;text-decoration:none;margin-left:auto}
 .floor-title a:hover{text-decoration:underline}
@@ -317,7 +290,6 @@ body:is(.wall-body,.wall-editorial) .wall-main{margin:0;border-radius:0}
  .catalog-head .wall-totals .metric .caption{font-size:12px}
  .catalog-head .wall-totals .metric [data-pulse-stat]{font-size:13px}
  .floor-title a{font-size:12px}
- .wall-main .wall-hero .floor-intro .wall-stage-say .discovery{font-size:14px}
  .floor-intro .wall-launch-modes label span{padding-inline:9px;font-size:13px}
 }
 #floor .wall-totals .wall-pulse-grid .metric{display:inline-flex!important;flex-flow:row nowrap;align-items:baseline;white-space:nowrap}
@@ -344,7 +316,7 @@ body:is(.wall-body,.wall-editorial) .wall-main{margin:0;border-radius:0}
 .quick-find small{color:var(--wall-muted)}
 .quick-find nav a:hover,.quick-find nav a:focus-visible{background:var(--wall-soft)}
 .wall-top .find-products:focus-visible,.quick-find :focus-visible,.wall-main .guide-index a:focus-visible{outline:2px solid var(--wall-accent);outline-offset:1px}
-.wall-main .wall-hero .floor-intro .wall-stage-say .discovery{max-width:50ch;line-height:1.5;text-wrap:balance;font-size:clamp(15px,1.45vw,18px)}
+.wall-main .wall-hero .floor-intro .wall-stage-say .discovery{margin-top:12px;color:var(--wall-muted);max-width:50ch;line-height:1.5;text-wrap:balance;font-size:clamp(15px,1.45vw,18px)}
 .engines .engine-icon{background:white;border-color:var(--wall-line)}
 .engine-icon img{width:1em;height:1em}
 .wall-main .guide-index{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:24px;padding-top:24px}
@@ -426,8 +398,7 @@ body:is(.wall-body,.wall-editorial) .wall-main{margin:0;border-radius:0}
   28%,100%{opacity:0;transform:translateY(-65%) scale(.94)}
  }
 }
-.wall-main .floor-intro .maker-invite .maker-faces .wall-icon{width:32px;height:32px;box-shadow:0 0 0 2px var(--wall-bg)}
-.wall-main .floor-intro .maker-invite .maker-faces .wall-icon+.wall-icon{margin-left:-9px}
+.wall-main .floor-intro .maker-invite .maker-faces .wall-icon{width:32px;height:32px;box-shadow:0 0 0 1.5px var(--wall-bg)}
 .wall-main .wall-hero .floor-intro .maker-invite{margin-top:22px}
 .wall-main .wall-hero .floor-intro .maker-invite a:not([hidden]){font-size:15px;gap:14px;line-height:1.5}
 .wall-main .floor-intro .wall-stage-say .engines{margin-top:9px}
@@ -464,7 +435,31 @@ body:is(.wall-body,.wall-editorial) .wall-main{margin:0;border-radius:0}
 .wall-main .maker-invite .maker-faces .wall-icon{isolation:isolate;position:relative;border-radius:50%}
 .wall-main .maker-invite .maker-faces .wall-icon::after{content:none}
 .wall-main .floor-intro .maker-invite .maker-faces .wall-icon+.wall-icon{margin-left:-6px}
-.wall-main .floor-intro .maker-invite .maker-faces .wall-icon{box-shadow:0 0 0 1.5px var(--wall-bg)}
 @media(min-width:380px) and (max-width:420px){
  .wall-main .wall-hero .floor-intro .maker-invite a:not([hidden]){gap:9px;font-size:clamp(13px,3.5vw,14px)}
+}
+/* Editorial pages share the directory's heading baseline. */
+.wall-main .read .read-head.guide-opening{
+  background:none;box-shadow:none;border-radius:0;margin:0 auto;
+  padding:var(--page-space) 0 28px;border-bottom:1px solid var(--wall-line)
+}
+.wall-main .guide-opening .guide-wave{display:none}
+.wall-main .read .guide-opening h1{font-size:clamp(30px,3vw,42px);line-height:1.13;max-width:26ch;letter-spacing:-.04em;text-wrap:balance}
+.wall-main .read .guide-opening p{max-width:66ch;font-size:clamp(16px,1.25vw,18px);line-height:1.6}
+.wall-main .read .read-facts{margin:0;padding:26px 0;border-bottom:1px solid var(--wall-line);gap:22px 30px;justify-content:space-between}
+.wall-main .read .read-facts dd{color:var(--wall-ink);font-size:clamp(25px,2.3vw,34px);letter-spacing:-.035em;font-weight:650}
+.wall-main .read .read-facts dt{font-size:14px;line-height:1.45;margin-top:6px}
+.wall-main .read .read-body{margin-top:28px}
+.wall-main .read .read-map{border-radius:var(--r-card)}
+.wall-main .read .read-map a{border-radius:var(--r-control)}
+.wall-main :is(.dev-first,.app-card,.dir-planner,.dir-profile){border-radius:var(--r-card)}
+@media(max-width:760px){
+ .wall-main .read .read-head.guide-opening{padding-block:26px 22px}
+ .wall-main .read .read-body{margin-top:20px}
+ .wall-main .read .read-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px;padding-block:22px}
+ .wall-main .read .read-facts dt{font-size:13px}
+ .wall-main .read .read-map{gap:4px 10px;padding:10px}
+ .wall-main .read .read-map a{padding:8px 6px}
+ .wall-main .read .read-text>section{scroll-margin-top:72px}
+ .wall-main .read pre,.wall-main .dev-first pre{max-width:100%;overflow-x:auto}
 }

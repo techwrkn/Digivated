@@ -279,33 +279,10 @@
   white-space:nowrap;
   color:var(--wall-muted);
 }
-.maker-invite a:not([hidden]) + .wall-live-hero::before {
-  content:"";
-  width:1px;
-  height:14px;
-  background:color-mix(in srgb,var(--wall-muted) 25%,transparent);
-  margin-right:8px;
-}
 .wall-live-hero b { font-weight:640; color:var(--wall-ink); font-variant-numeric:tabular-nums }
-.wall-live-hero svg { color:var(--wall-ok); width:18px }
-.wall-live-hero path:last-child { opacity:.45 }
-@media(prefers-reduced-motion:no-preference) {
-  .wall-live-hero path { animation:maker-wave 3.4s ease-in-out infinite }
-  .wall-live-hero path:last-child { animation-delay:.22s; --rest:.35 }
-  @keyframes maker-wave {
-    0%,38%,100% { opacity:var(--rest,.75) }
-    12% { opacity:.22 }
-    24% { opacity:1 }
-  }
-}
 @media(max-width:520px) {
   .maker-invite { column-gap:10px }
   .maker-invite a:not([hidden]) { font-size:13px; gap:8px }
   .maker-invite .maker-faces .wall-icon { width:24px; height:24px }
-  .maker-invite a:not([hidden]) + .wall-live-hero::before { margin-right:4px }
   .wall-live-hero { font-size:12px; gap:4px }
-}
-@media(max-width:370px) {
-  .maker-invite a:not([hidden]) { font-size:12px }
-  .maker-invite .maker-faces .wall-icon:nth-child(n+3) { display:none }
 }

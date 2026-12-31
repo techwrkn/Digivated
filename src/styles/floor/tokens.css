@@ -21,13 +21,11 @@
   --r-tile:24px;--r-card:18px;--r-control:12px;--r-d:12px;
   --surface-shadow:0 0 0 1px var(--wall-line),0 1px 2px #181a200a,0 4px 12px -4px #13295414;
   --surface-hover:0 0 0 1px var(--wall-line-2),0 2px 4px #181a200a,0 12px 28px -10px #16377829;
-  /* One sky for every gradient. --sky is the full one behind covers, --sky-wash is a soft light from the
-     top right of a card, and --sky-night is the deep one under white text. The stops ease out, so no edge shows. */
+  /* Preserve the illustrated sky. Panels use solid, theme-aware surfaces. */
   --sky:linear-gradient(#c9e4ff,#d9ebff 32%,#e8f2ff 60%,#fff2e4);
-  --sky-1:#dbe8ff;--sky-2:#e8f0ff;--sky-3:#f5f8ff;
-  --sky-wash:radial-gradient(130% 150% at 100% 0,var(--sky-1),var(--sky-2) 26%,var(--sky-3) 52%,var(--wall-card) 80%);
-  --sky-night:radial-gradient(130% 130% at 100% 0,#2a4d8f,#1c3667 30%,#142543 62%,#0e1628);
-  --action-fill:linear-gradient(#3568ec,var(--wall-action));
+  --sky-wash:var(--wall-soft-0);
+  --sky-night:#142543;
+  --action-fill:var(--wall-action);
   --action-shadow:inset 0 1px 2px #ffffff52,inset 0 0 0 1px #1648be45,0 6px 16px -8px #2254df88;
   --page-heading:clamp(32px,4vw,46px);
   --page-space:clamp(32px,4.5vw,60px);
@@ -50,7 +48,6 @@
   --wall-earned-text:#dab487;--wall-ok:#6fdca6;--wall-ok-tint:#10271c;--wall-warn:#f3b277;--wall-warn-tint:#261b10;--wall-bad:#ff8a80;
   --wall-select:#28447b;
   --sky:linear-gradient(#142e60,#122850 34%,#112346 62%,#1b2035);
-  --sky-1:#1e3158;--sky-2:#1a2844;--sky-3:#161f30;
   --wall-shadow:0 1px 2px #0006;--wall-shadow-lg:0 1px 2px #0008,0 16px 40px -16px #000c;
   --surface-shadow:0 0 0 1px var(--wall-line),0 4px 16px -8px #0006;
   --surface-hover:0 0 0 1px var(--wall-line-2),0 8px 24px -8px #0009;

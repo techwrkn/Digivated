@@ -98,8 +98,6 @@
 /* Live site numbers */
 .wall-live{display:inline-flex;align-items:center;gap:8px;color:var(--wall-muted);font-size:12.5px;font-variant-numeric:tabular-nums}
 .wall-live b{color:var(--wall-ink);font-weight:650}
-.wall-live-dot{position:relative;width:7px;height:7px;flex:none;display:inline-block;border-radius:50%;background:#16a35f}
-.wall-live-dot::after{content:'';position:absolute;inset:-3px;border-radius:50%;background:#16a35f;opacity:.25;animation:wall-ping 2.4s ease-out infinite}
 @keyframes wall-ping{0%{transform:scale(.6);opacity:.4}80%,100%{transform:scale(1.8);opacity:0}}
 
 /* Moving between pages: the menu holds still, the marker glides, the sheet cross-fades.
