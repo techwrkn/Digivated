@@ -84,3 +84,14 @@ body.wall-body .wall-main .floor-intro .wall-stage-say h1{letter-spacing:-.045em
    .wall-main .guide-mark:hover svg{translate:0 -2px}
  }
 }
+
+/* Keep the photo chooser separate from the overlapping homepage maker strip. */
+.maker-photo .maker-faces{display:grid;grid-template-columns:repeat(auto-fit,44px);gap:8px}
+.maker-photo .maker-faces button{width:44px;height:44px;min-width:0;border-radius:50%}
+@media(max-width:560px){
+ .maker-photo .maker-faces{grid-template-columns:repeat(3,44px);gap:9px}
+}
+@media(max-width:340px){
+ .maker-step .maker-photo{grid-template-columns:60px minmax(0,1fr);gap:10px}
+ .maker-step .maker-photo-face{width:60px;height:60px}
+}

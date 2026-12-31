@@ -123,7 +123,7 @@ export function makerStep(form, { key, profile = null, id = '', known = null, on
   async function save() {
     if (saved) return true;
     const handle = normalizeHandle(handles.input.value);
-    if (!shown()) return stop('Add a photo, or tap a D.', input);
+    if (!shown()) return stop('Upload a photo or choose an icon.', input);
     if (f.name.value.trim().length < 2) return stop('Add your name.', f.name);
     if (handleProblem(handle)) return stop(handleProblem(handle), handles.input);
     if (!handles.usable()) return stop('That handle is taken. Try another.', handles.input);

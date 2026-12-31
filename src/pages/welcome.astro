@@ -1,5 +1,6 @@
 ---
 import Wall from '../layouts/Wall.astro';
+import UiIcon from '../components/UiIcon.astro';
 import PageHead from '../components/PageHead.astro';
 import Rocket from '../components/Rocket.astro';
 import MakerStep from '../components/MakerStep.astro';
@@ -10,7 +11,7 @@ import MakerStep from '../components/MakerStep.astro';
   <div class="wall-launch" data-welcome hidden>
     <aside class="wall-launch-side" aria-label="Preview">
       <div class="maker-card">
-        <span class="maker-card-photo" data-card-photo aria-hidden="true"><Rocket/></span>
+        <span class="maker-card-photo" data-card-photo aria-hidden="true"><UiIcon name="profile" size={40}/></span>
         <strong data-card-name>Your name</strong>
         <span class="maker-card-handle">@<span data-card-handle>yourname</span></span>
         <p data-card-bio>What you make, in a line or two.</p>
