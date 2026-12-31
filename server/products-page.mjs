@@ -10,6 +10,7 @@ import { categoryKey, categoryLabels, floorCategories } from './floor-categories
 import { setHead, trimText } from './page-head.mjs';
 import { broadBrowseCategory, browseCategory, categoryIncludes, primaryBrowseCategory } from './browse-categories.mjs';
 import { categoryTrail, renderCategoryDirectory } from './category-directory.mjs';
+import { cleanListingText } from '../src/lib/product-overview.mjs';
 import { loadProducts } from './products-data.mjs';
 import { buildSitemapEntries, collectSiteSources } from './sitemap.mjs';
 import { SLUG } from './v2-store.mjs';
@@ -84,7 +85,7 @@ function card(item, index, sort, now) {
     : born(item) ? `<time datetime="${new Date(when).toISOString().slice(0, 10)}">${cardDate(when, now)}</time>` : '';
   return `<li class="product-card" data-slug="${escapeHtml(item.slug)}">`
     + `<span class="wall-icon" aria-hidden="true" data-letter="${letter}">${logo ? `<img src="${escapeHtml(logo)}" alt="" width="56" height="56" decoding="async" referrerpolicy="no-referrer"${index > 5 ? ' loading="lazy"' : ''}>` : letter}</span>`
-    + `<div class="product-words"><h3><a href="${page}">${name}</a>${item.badge_active ? tick : ''}</h3>${item.tagline ? `<p class="wall-tagline">${escapeHtml(item.tagline)}</p>` : ''}</div>`
+    + `<div class="product-words"><h3><a href="${page}">${name}</a>${item.badge_active ? tick : ''}</h3>${item.tagline ? `<p class="wall-tagline">${escapeHtml(cleanListingText(item.tagline))}</p>` : ''}</div>`
     + `<span class="product-vote" data-upvote="${escapeHtml(item.id)}" data-votes="${votes}" data-name="${name}"><a class="wall-up" href="${page}" aria-label="${many(votes, 'upvote')} for ${name}">${caret}<span class="wall-up-count">${count(votes)}</span></a></span>`
     + `<p class="product-foot"><a href="/categories/${topic.key}">${escapeHtml(topic.label)}</a>${fact}`
     + `<a class="product-visit" href="${direct ? escapeHtml(site) : `/api/ref/${escapeHtml(item.slug)}`}" target="_blank" rel="${direct ? 'noopener' : 'nofollow noopener'}" aria-label="Visit ${name}"${direct ? ' data-direct' : ''}>Visit site${out}</a></p></li>`;
@@ -198,7 +199,7 @@ export function renderProducts(html, { key = '', listings = [], query = productQ
       '@type': 'ItemList', '@id': `${canonical}#list`, name: heading, numberOfItems: ordered.length,
       itemListElement: shown.map((item, index) => ({
         '@type': 'ListItem', position: (page - 1) * PAGE_SIZE + index + 1, name: item.name, url: `${origin}/p/${item.slug}`,
-        ...(item.tagline ? { description: item.tagline } : {}), ...(item.logo_url && webUrl(item.logo_url) ? { image: webUrl(item.logo_url) } : {}),
+        ...(item.tagline ? { description: cleanListingText(item.tagline) } : {}), ...(item.logo_url && webUrl(item.logo_url) ? { image: webUrl(item.logo_url) } : {}),
       })),
     });
   }

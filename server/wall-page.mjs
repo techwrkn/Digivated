@@ -47,8 +47,8 @@ export function renderProductPage(html, product, related = {}) {
   const category = categoryKey(product.category_slug);
   const topic = primaryBrowseCategory(product);
   const name = String(product.name || '').trim();
-  const tagline = String(product.tagline || '').trim();
-  const body = String(product.description || '').trim();
+  const tagline = cleanListingText(product.tagline).trim();
+  const body = cleanListingText(product.description).trim();
   // Many taglines already start with the product name; don't say it twice.
   const title = trimText(!tagline || tagline.toLowerCase().startsWith(name.toLowerCase()) ? tagline || name : `${name}: ${tagline}`, 58);
   const tag = tagline.replace(/[.!?…]+$/, '');
