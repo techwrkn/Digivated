@@ -8,7 +8,7 @@ import { categoryAliases, categoryDestination } from './category-links.mjs';
 import { UNLISTED_FROM_PEOPLE } from './creator-profile.mjs';
 import { categoryKey, categoryLabels, floorCategories } from './floor-categories.mjs';
 import { setHead, trimText } from './page-head.mjs';
-import { browseCategory, categoryIncludes, primaryBrowseCategory } from './browse-categories.mjs';
+import { broadBrowseCategory, browseCategory, categoryIncludes, primaryBrowseCategory } from './browse-categories.mjs';
 import { categoryTrail, renderCategoryDirectory } from './category-directory.mjs';
 import { loadProducts } from './products-data.mjs';
 import { buildSitemapEntries, collectSiteSources } from './sitemap.mjs';
@@ -125,7 +125,7 @@ function renderFacts(inside, category, now) {
   const link = item => `<a href="/p/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a>`;
   const noun = amount => category ? category.noun.replace(/s$/, amount === 1 ? '' : 's') : amount === 1 ? 'product' : 'products';
   const groups = category ? [] : Object.values(floorCategories)
-    .map(({ slug, noun: name }) => [inside.filter(item => categoryKey(item.category_slug) === slug).length, name, slug])
+    .map(({ slug, noun: name }) => [inside.filter(item => broadBrowseCategory(item) === slug).length, name, slug])
     .filter(([amount]) => amount).sort((a, b) => (a[2] === 'other') - (b[2] === 'other') || b[0] - a[0])
     .map(([amount, name]) => `${count(amount)} ${escapeHtml(amount === 1 ? name.replace(/s$/, '') : name)}`);
   // A lead is only worth naming when one product holds it alone.
