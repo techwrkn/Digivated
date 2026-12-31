@@ -1,0 +1,23 @@
+[data-score-fuel].fuel:not([hidden]){
+  display:grid;grid-template-columns:60px minmax(0,1fr);gap:18px 16px;
+  margin:18px 0 8px;align-items:center;
+}
+.score-digi{display:block;width:100%;fill:var(--digi-brand,#2258dc)}
+.score-digi path+path{fill:var(--wall-bg);transform-box:fill-box;transform-origin:center}
+[data-score-fuel] .fuel-total{gap:4px}
+[data-score-fuel] .fuel-total strong{font-size:clamp(36px,4vw,46px);letter-spacing:-.05em;overflow-wrap:anywhere}
+.score-strip{grid-column:1/-1;display:flex;height:5px;background:var(--wall-soft-2);border-radius:5px;overflow:hidden}
+.fuel.is-looking .score-strip span:not(.is-on){opacity:.25}
+@media(max-width:600px){
+  [data-score-fuel].fuel:not([hidden]){grid-template-columns:52px minmax(0,1fr);gap:14px 12px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .score-digi{transition:transform .3s var(--ease);animation:digi-arrive .55s var(--ease)}
+  .score-digi path+path{animation:digi-blink 5.6s ease-in-out infinite}
+  .fuel.is-looking .score-digi{transform:translateY(-3px) rotate(8deg)}
+  .score-strip{animation:score-reveal .7s var(--ease)}
+  .score-strip span{transition:opacity .2s}
+  @keyframes score-reveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+  @keyframes digi-blink{0%,70%,74%,100%{transform:scaleY(1)}72%{transform:scaleY(.09)}}
+  @keyframes digi-arrive{from{transform:translateY(6px) rotate(-9deg)}65%{transform:translateY(-2px) rotate(3deg)}}
+}
