@@ -1,28 +1,34 @@
 // The official logo files, described once for the brand page, the sitemap, llms.txt and structured data.
 // scripts/build-brand.mjs draws them into public/.
-import { BLUE, INK, PAPER } from '../lib/brand.mjs';
+
 
 const base = '/digivated-indie-product-launch-leaderboard';
 /** Raise this after redrawing a file, so sites that keep a copy fetch the new one. */
-export const BRAND_VERSION = '20261229-2';
+export const BRAND_VERSION = 'digi-1';
 
 export const brandAssets = {
   wordmark: {
     name: 'Digivated wordmark', use: 'For white and light backgrounds.',
     src: `${base}-wordmark.png`, width: 2400, height: 1260,
-    alt: 'Digivated wordmark: the name in black, its D a rocket with a blue flame',
+    alt: 'Blue Digi icon and Digivated wordmark on white',
     files: [['SVG', `${base}-wordmark.svg`], ['Transparent PNG', `${base}-wordmark-transparent.png`], ['PNG', `${base}-wordmark.png`]],
   },
   logo: {
     name: 'Digivated logo', use: 'For icons, avatars and small spaces.',
     src: `${base}-logo.png`, width: 1024, height: 1024,
-    alt: 'Digivated logo: a white rocket shaped like a D on a blue tile',
+    alt: 'Digivated directory icon in blue',
     files: [['SVG', `${base}-logo.svg`], ['PNG', `${base}-logo.png`]],
+  },
+  darkIcon: {
+    name: 'Dark mode icon', use: 'For dark backgrounds.',
+    src: `${base}-logo-dark.png`, width: 1024, height: 1024,
+    alt: 'Digivated directory icon in light blue',
+    files: [['SVG', `${base}-logo-dark.svg`], ['PNG', `${base}-logo-dark.png`]],
   },
   white: {
     name: 'White wordmark', use: 'For black and dark backgrounds.',
     src: `${base}-wordmark-white.png`, width: 2400, height: 1260,
-    alt: 'Digivated wordmark in white with a blue flame, on black',
+    alt: 'Light blue Digi icon and white Digivated wordmark',
     files: [['SVG', `${base}-wordmark-white.svg`], ['Transparent PNG', `${base}-wordmark-white-transparent.png`]],
   },
   card: {
@@ -34,10 +40,10 @@ export const brandAssets = {
 };
 
 export const brandColors = [
-  ['Flame blue', BLUE, 'The flame and the icon'],
-  ['Ink', INK, 'The name and the rocket'],
-  ['White', PAPER, 'The name on dark'],
-  ['Action blue', '#2258dc', 'Buttons and links'],
+  ['Blue', '#2258dc', 'Icon on light'],
+  ['Light blue', '#98b7ff', 'Icon on dark'],
+  ['Ink', '#131928', 'Name on light'],
+  ['White', '#f3f5f8', 'Name on dark'],
 ];
 
 export const brandWords = {
@@ -47,7 +53,7 @@ export const brandWords = {
 
 export const brandFaq = [
   { id: 'not-digivate', question: 'Is Digivated the same as Digivate?', answer: 'No. Digivated is the indie product launch leaderboard at digivated.com. It is not Digivate, a London digital agency, and it is not a residential apartment complex. It operates online with no public street address.' },
-  { id: 'current-logo', question: 'Which Digivated logo is the current one?', answer: 'The blue tile with a white rocket is the current logo, and the wordmark is the name with a D that flies on a blue flame. The old black D mark is retired, so please replace it wherever you still show it.' },
+  { id: 'current-logo', question: 'Which Digivated logo is the current one?', answer: 'The current Digivated logo is a lowercase d with two eyes and two directory lines. Use the icon alone in small spaces or the full wordmark when space allows.' },
   { id: 'use-in-article', question: 'Can I use the Digivated logo in an article or directory?', answer: 'Yes. The files on this page are for press, directories, comparisons and partner pages. Keep the shape and colors as they are, and link the logo to digivated.com.' },
   { id: 'site-badge', question: 'My product is on Digivated. Which image goes on my site?', answer: 'Use a site badge instead of the logo. It links to your product page, and your listing gets 30 points for as long as the badge stays up.' },
 ];

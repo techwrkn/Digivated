@@ -1,9 +1,6 @@
 ---
-// The Digivated logo in the current text colour. "row" is the name on one line with the D flying into it;
-// "word" is the lowercase name with the D sitting on the v. Shapes live in src/lib/brand.mjs.
-import { FLAME, ROCKET, ROW, WORD } from '../lib/brand.mjs';
+import { lockup } from '../lib/digi.mjs';
 interface Props { width?: number; kind?: 'row' | 'word'; class?: string }
 const { width = 124, kind = 'row', class: className = '' } = Astro.props;
-const { box, letters, rocket } = kind === 'word' ? WORD : ROW;
 ---
-<svg xmlns="http://www.w3.org/2000/svg" class:list={['logo', `logo-${kind}`, className]} width={width} height={Math.round(width * box[1] / box[0])} viewBox={`0 0 ${box.join(' ')}`} role="img" aria-label="Digivated"><path fill="currentColor" d={letters}/>{kind === 'word' && <path class="logo-v" d={WORD.v}/>}<g transform={rocket}><g class="logo-ship"><path class="logo-fire" d={FLAME}/><path fill="currentColor" d={ROCKET}/></g></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" class:list={['logo', `logo-${kind}`, className]} width={width} height={Math.round(width * 1100 / 5600)} viewBox="0 0 5600 1100" role="img" aria-label="Digivated" set:html={lockup('var(--wall-accent,#2258dc)', 'currentColor')}></svg>

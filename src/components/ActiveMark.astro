@@ -1,29 +1,13 @@
 ---
-import { BLUE, FLAME, ROCKET } from '../lib/brand.mjs';
+import { mark } from '../lib/digi.mjs';
 ---
-<svg class="active-mark" viewBox="0 0 180 120" width="18" height="12" aria-hidden="true" focusable="false">
-  <g transform="translate(176 10) rotate(90)">
-    <path d={FLAME} fill={BLUE}/>
-    <path d={ROCKET} fill="currentColor"/>
-  </g>
+<svg class="active-mark" viewBox="0 0 100 110" width="16" height="18" aria-hidden="true" focusable="false">
+  <path fill-rule="evenodd" fill="var(--wall-accent,#2258dc)" d={mark}/>
 </svg>
 <style>
-  :global([data-wall-live]) svg.active-mark {
-    display: block;
-    flex: none;
-    width: 18px;
-    height: 12px;
-    color: var(--wall-ink);
-    transform-origin: center;
-  }
-  .active-mark g path { animation: none !important; opacity: 1 }
-  @media (prefers-reduced-motion: reduce) { .active-mark { animation: none !important } }
-  @media (prefers-reduced-motion: no-preference) {
-    .active-mark { animation: active-turn 2.4s cubic-bezier(.65,0,.2,1) infinite }
-    @keyframes active-turn {
-      0%,55% { transform: rotate(0) }
-      78% { transform: rotate(360deg) scale(1.18) }
-      100% { transform: rotate(360deg) }
-    }
+  :global([data-wall-live]) svg.active-mark {display:block;flex:none;width:16px;height:18px}
+  @media (prefers-reduced-motion:no-preference) {
+    .active-mark {animation:digi-lift 3s ease-in-out infinite}
+    @keyframes digi-lift { 45% {transform:translateY(-1.5px) rotate(-5deg)} }
   }
 </style>

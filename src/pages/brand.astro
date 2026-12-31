@@ -3,7 +3,7 @@ import Platform from '../layouts/Platform.astro';
 import Reading from '../components/Reading.astro';
 import Answer from '../components/Answer.astro';
 import { BRAND_VERSION, brandAssets, brandColors, brandFaq, brandImageSchema, brandWords } from '../data/brand-assets.mjs';
-import { ROCKET, flame } from '../lib/brand.mjs';
+import { mark } from '../lib/digi.mjs';
 import { contactEmail, contactEmailHref } from '../lib/contact.mjs';
 const shown = Object.entries(brandAssets);
 const fresh = (src: string) => `${src}?v=${BRAND_VERSION}`;
@@ -16,7 +16,7 @@ const [same, ...questions] = brandFaq;
       <h2 id="brand-logo">Digivated logo files</h2>
       <div class="brand-gallery">
         {shown.map(([key, asset]) => <figure id={key} class={`brand-${key}`}>
-          <img src={fresh(asset.src)} width={asset.width} height={asset.height} alt={asset.alt} loading={key === 'card' ? 'lazy' : 'eager'} decoding="async"/>
+          <img style={key === 'darkIcon' ? 'background:#101318;padding:16px' : key === 'logo' ? 'background:white;padding:16px' : undefined} src={fresh(asset.src)} width={asset.width} height={asset.height} alt={asset.alt} loading={key === 'card' ? 'lazy' : 'eager'} decoding="async"/>
           <figcaption>
             <span><strong>{asset.name}</strong>{asset.use}</span>
             <span class="brand-files">{asset.files.map(([label, file]) => <a href={fresh(file)} download={file.slice(1)} aria-label={`Download ${asset.name}, ${label}`}>{label}</a>)}</span>
@@ -30,7 +30,7 @@ const [same, ...questions] = brandFaq;
       <ul class="brand-colors">
         {brandColors.map(([name, hex, where]) => <li>
           <button type="button" data-copy={hex} aria-label={`Copy ${name}, ${hex}`}>
-            <svg viewBox="-3 -3 106 180" aria-hidden="true"><path class="brand-flame" d={flame(40)}/><path class="brand-ship" fill={hex} d={ROCKET}/></svg>
+            <svg viewBox="0 0 100 110" aria-hidden="true"><path fill={hex} fill-rule="evenodd" d={mark}/></svg>
             <span><strong>{name}</strong><code data-copy-label>{hex.toUpperCase()}</code>{where}</span>
           </button>
         </li>)}
@@ -57,9 +57,9 @@ const [same, ...questions] = brandFaq;
       <ul>
         <li>Link the logo to <a href="/">digivated.com</a> and name it Digivated, the indie product launch leaderboard.</li>
         <li>Leave clear space around it, at least half the height of the D.</li>
-        <li>Use the black wordmark on light backgrounds and the white one on dark.</li>
+        <li>Use the dark wordmark on light backgrounds and the white one on dark.</li>
         <li>Keep its shape and colors. Please don’t stretch, recolor or redraw it.</li>
-        <li>Replace the old black D mark. It is retired.</li>
+        <li>Replace earlier rocket logos with the current directory icon.</li>
       </ul>
       <p>Writing about the products? They are all in the <a href="/products">directory of launched indie products</a>, and the numbers are on <a href="/about">About Digivated</a>.</p>
     </section>
