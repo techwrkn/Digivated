@@ -354,3 +354,8 @@ button.bars-row:hover .bars-name{text-decoration:underline;text-underline-offset
   .bar-find span{font-size:14px}
   .home .need>.icon{justify-self:center}
 }
+
+.directory-entry { margin-block: 12px; overflow-wrap: anywhere }
+.directory-entry details { margin-block: 12px }
+.directory-entry summary { cursor: pointer }
+.directory-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px }

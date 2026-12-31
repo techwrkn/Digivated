@@ -1,5 +1,5 @@
 import { redisClient } from '../server/submissions.mjs';
-import { publicDirectoryListing } from '../server/directory-listings.mjs';
+import { directoryIsHidden, publicDirectoryListing } from '../server/directory-listings.mjs';
 
 const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export default async function handler(req, res) {
@@ -11,7 +11,7 @@ export default async function handler(req, res) {
     if (id) {
       const raw = await redis(['GET', `digivated:directory-listing:${id}`]);
       const record = raw ? JSON.parse(raw) : null;
-      if (record?.status?.startsWith('active_')) listing = publicDirectoryListing(record);
+      if (record?.status?.startsWith('active_') && !await directoryIsHidden(redis, id)) listing = publicDirectoryListing(record);
     }
   } catch { /* fall through to 404 */ }
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
@@ -28,7 +28,7 @@ export default async function handler(req, res) {
     subjectOf: { '@type': 'WebPage', '@id': canonical },
   };
   res.statusCode = 200;
-  res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=3600');
+  res.setHeader('Cache-Control', 'public, no-cache');
   res.end(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(listing.name)} directory listing | Digivated</title>
 <meta name="description" content="${esc(listing.description)}">

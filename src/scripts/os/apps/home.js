@@ -41,7 +41,7 @@ export function needs(go) {
 
 export function open(root, { go }) {
   const stage = el('div', { class: 'stage' });
-  root.append(head(hello(), new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })), stage);
+  root.append(head(hello(), new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }), act('Directories', () => go('directories'))), stage);
   const todo = el('div', { class: 'needs' }), next = el('div'), week = el('div', { class: 'week' }), feed = el('div', { class: 'feed' });
   const notes = notesPanel();
   const parts = el('div', { class: 'home' }, week,

@@ -3,7 +3,7 @@ import test from 'node:test';
 import {
   applyDirectoryListingEvent, badgeSnippets, createDirectoryCheckout,
   autofillDirectory, createDirectoryListing, directoryAutofillFromHtml, inspectDirectoryBadge, listActiveDirectoryListings,
-  recheckDirectoryBadges, validateDirectoryListing, verifyDirectoryBadge,
+  setDirectoryVisibility, recheckDirectoryBadges, validateDirectoryListing, verifyDirectoryBadge,
 } from '../server/directory-listings.mjs';
 
 function fakeRedis() {
@@ -13,6 +13,7 @@ function fakeRedis() {
     switch (cmd) {
       case 'GET': return kv.get(args[0]) ?? null;
       case 'SET': kv.set(args[0], args[1]); return 'OK';
+      case 'DEL': return Number(kv.delete(args[0]));
       case 'SADD': set(args[0]).add(args[1]); return 1;
       case 'SREM': set(args[0]).delete(args[1]); return 1;
       case 'SMEMBERS': return [...set(args[0])];
@@ -138,5 +139,19 @@ test('plan choice and uploaded logo replace entry price and logo URL', async () 
   assert.equal(listing.status, 'pending_payment');
   assert.equal(stored.type, 'image/png');
   assert.match(listing.logo, /wall-logos/);
-  await assert.rejects(createDirectoryListing(fakeRedis(), { ...body, logoImage: 'data:image/png;base64,AAAA' }), /valid image/);
+  await assert.rejects(createDirectoryListing(fakeRedis(), { ...body, logoImage: 'data:image/png;base64,AAAA' }, { db: {} }), /valid image/);
+});
+
+test('owner visibility survives status updates and cannot activate a pending directory', async () => {
+  const redis = fakeRedis();
+  const { listing } = await createDirectoryListing(redis, body);
+  const key = 'digivated:directory-listing:' + listing.id;
+  await setDirectoryVisibility(redis, listing.id, true);
+  await redis(['SET', key, JSON.stringify({ ...listing, status: 'active_paid' })]);
+  await redis(['SADD', 'digivated:directory-listing:active', listing.id]);
+  assert.equal((await listActiveDirectoryListings(redis)).length, 0);
+  await setDirectoryVisibility(redis, listing.id, false);
+  assert.equal((await listActiveDirectoryListings(redis))[0].status, 'active_paid');
+  await redis(['SET', key, JSON.stringify(listing)]);
+  assert.equal((await listActiveDirectoryListings(redis)).length, 0);
 });

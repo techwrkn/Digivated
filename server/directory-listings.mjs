@@ -25,6 +25,7 @@ const recordKey = id => `digivated:directory-listing:${id}`;
 const domainKey = domain => `digivated:directory-listing:domain:${domain}`;
 const slugKey = slug => `digivated:directory-listing:slug:${slug}`;
 const auditKey = id => `digivated:directory-listing:audit:${id}`;
+const visibilityKey = id => `digivated:directory-listing:hidden:${id}`;
 const ACTIVE_KEY = 'digivated:directory-listing:active';
 const ALL_KEY = 'digivated:directory-listing:all';
 const intentKey = intent => `digivated:directory-listing:intent:${intent}`;
@@ -390,20 +391,39 @@ export function publicDirectoryListing(listing) {
   };
 }
 
+export async function directoryIsHidden(redis, id) {
+  return Boolean(await redis(['GET', visibilityKey(id)]));
+}
+
+export async function setDirectoryVisibility(redis, id, hidden) {
+  if (typeof hidden !== 'boolean') fail(400, 'Choose whether to hide the directory.');
+  const listing = await getDirectoryListing(redis, id);
+  if (!listing) fail(404, 'Listing not found.');
+  if (hidden) await redis(['SET', visibilityKey(id), '1']);
+  else await redis(['DEL', visibilityKey(id)]);
+  return { hidden };
+}
+
 export async function listActiveDirectoryListings(redis) {
   const ids = await redis(['SMEMBERS', ACTIVE_KEY]);
   if (!Array.isArray(ids) || !ids.length) return [];
   const raws = await redis(['MGET', ...ids.map(recordKey)]);
-  return (Array.isArray(raws) ? raws : []).map(parse).filter(l => l && l.status.startsWith('active_'))
+  const visibility = await redis(['MGET', ...ids.map(visibilityKey)]);
+  return (Array.isArray(raws) ? raws : []).map(parse).filter((listing, index) => listing?.status.startsWith('active_') && !visibility[index])
     .map(publicDirectoryListing)
     .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
 }
 
-export async function adminDirectoryListings(redis, { status = '' } = {}) {
+export async function adminDirectoryListings(redis, { status = '', includeVisibility = false } = {}) {
   const ids = await redis(['SMEMBERS', ALL_KEY]);
   if (!Array.isArray(ids) || !ids.length) return [];
   const raws = await redis(['MGET', ...ids.map(recordKey)]);
-  return (Array.isArray(raws) ? raws : []).map(parse).filter(Boolean)
+  const visibility = includeVisibility ? await redis(['MGET', ...ids.map(visibilityKey)]) : [];
+  return (Array.isArray(raws) ? raws : []).map((raw, index) => {
+    const listing = parse(raw);
+    if (listing && includeVisibility) listing.hidden = Boolean(visibility[index]);
+    return listing;
+  }).filter(Boolean)
     .filter(l => !status || l.status === status)
     .map(({ tokenHash, ...rest }) => rest)
     .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
@@ -454,7 +474,7 @@ export function makeDirectoryListingsHandler(deps = {}) {
       const url = new URL(req.url, 'https://digivated.com');
       const action = url.searchParams.get('action') || '';
       if (req.method === 'GET' && !action) {
-        res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+        res.setHeader('Cache-Control', 'public, no-cache');
         return json(res, 200, { listings: await listActiveDirectoryListings(redis) });
       }
       if (req.method === 'GET' && action === 'admin') {

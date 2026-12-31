@@ -12,7 +12,7 @@ const sorts = {
 };
 const views = [['queued', 'Queue'], ['active', 'Live'], ['paused', 'Paused'], ['deleted', 'Removed'], ['all', 'Everything']];
 
-export function open(root, { params = {} }) {
+export function open(root, { params = {}, go }) {
   if (params.view) Object.assign(state, { find: '', shown: 60 }, params);
   chosen.clear();
   let held = null, last = null, visible = [];
@@ -21,7 +21,7 @@ export function open(root, { params = {} }) {
   const field = search('Find a product or maker', state.find, value => { state.find = value; state.shown = 60; draw(); });
   const sort = el('select', { 'aria-label': 'Order', value: state.sort, onchange: event => { state.sort = event.target.value; draw(); } }, Object.entries(sorts).map(([value, [label]]) => el('option', { value }, label)));
   const list = el('div', { class: 'list' }), bar = el('div', { class: 'bulk', role: 'region', 'aria-label': 'Chosen products' });
-  root.append(head('Launches', matchMedia('(pointer: coarse)').matches ? 'Tick several to change them together.' : 'Drag a product to another day, or tick several to change them together.'), el('div', { class: 'tools' }, tabs, el('div', { class: 'tools-ends' }, field, sort)), list, bar);
+  root.append(head('Launches', matchMedia('(pointer: coarse)').matches ? 'Tick several to change them together.' : 'Drag a product to another day, or tick several to change them together.', act('Directories', () => go('directories'))), el('div', { class: 'tools' }, tabs, el('div', { class: 'tools-ends' }, field, sort)), list, bar);
 
   const choose = (id, on, range) => {
     if (range && last) {

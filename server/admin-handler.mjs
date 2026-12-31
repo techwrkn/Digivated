@@ -1,3 +1,4 @@
+import { adminDirectoryListings, DirectoryListingError, setDirectoryVisibility } from './directory-listings.mjs';
 import { verifiedAccount } from './project-account.mjs';
 import { TECHWRK_ID } from './techwrk.mjs';
 import { verifyContribution } from './reputation-verification.mjs';
@@ -68,6 +69,7 @@ export function makeAdminHandler(deps = {}) {
         }
         const session = await requireSession(req, redis, cfg);
         if (req.headers['x-admin-csrf'] !== session.csrf) throw new AdminError(403, 'Refresh the dashboard before saving.');
+        if (body.action === 'directory-visibility') return send(200, await setDirectoryVisibility(redis, body.id, body.hidden));
         const desk = { env, db: deps.wallDb, redis };
         const change = { 'listing-change': changeListings, 'points-change': changePoints, 'wallet-change': changeWallet,
           'founder-change': changeFounder, 'review-change': changeReview, 'sponsor-change': changeSponsor };
@@ -142,6 +144,16 @@ export function makeAdminHandler(deps = {}) {
       const session = await requireSession(req, redis, cfg);
       const url = new URL(req.url, cfg.origin);
       const action = url.searchParams.get('action') || 'session';
+      if (action === 'directories') {
+        const records = await adminDirectoryListings(redis, { includeVisibility: true });
+        return send(200, { listings: records.map(record => ({
+          id: record.id, name: record.name, domain: record.domain, url: record.url,
+          slug: record.slug, status: record.status, plan: record.plan, email: record.email,
+          badgeUrl: record.badgeUrl, badgeVerifiedAt: record.badgeVerifiedAt,
+          badgeFailures: record.badgeFailures, paidAt: record.paidAt, createdAt: record.createdAt,
+          hidden: record.hidden,
+        })) });
+      }
       if(action==='news-list')return send(200,await listNewsRecords(redis,{status:url.searchParams.get('status')||'review',cursor:url.searchParams.get('cursor')||0}));
       if(action==='news-record')return send(200,await getNewsRecord(redis,url.searchParams.get('id')));
       if(action==='news-status')return send(200,{...await newsStatus(redis),enabled:env.NEWS_AUTO_PUBLISH_ENABLED==='true'});
@@ -229,6 +241,7 @@ export function makeAdminHandler(deps = {}) {
       }
       throw new AdminError(400, 'Invalid dashboard action.');
     } catch (error) {
+      if (error instanceof DirectoryListingError) return send(error.status, { error: error.message });
       // Never log private requests, passwords, cookies, Redis responses, or notes.
       send(error instanceof AdminError ? error.status : 503, { error: error instanceof AdminError ? error.message : 'Storage is unavailable. Check the submission storage settings or try again shortly.' });
     }

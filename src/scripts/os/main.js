@@ -17,7 +17,9 @@ import { open as talk } from './apps/talk.js';
 import { pref } from './prefs.js';
 import { closeAll, closeTop, windowCount } from './windows.js';
 
-const apps = { home, launches, people, money: moneyApp, talk, news, numbers, library, settings };
+import { open as directories } from './apps/directories.js';
+
+const apps = { home, launches, people, money: moneyApp, talk, news, numbers, library, settings, directories };
 const names = Object.fromEntries(APP_LIST);
 const lock = $('#lock'), os = $('#os'), sheet = $('#sheet'), form = $('#lock-form'), password = $('#lock-password'), note = $('#lock-note');
 let now = '', stop = null, find = null;
