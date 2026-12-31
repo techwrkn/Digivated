@@ -355,8 +355,13 @@ export async function collectSiteSources({ resources = [], env = process.env, re
   const dynamic = env?.SUBMISSIONS_REDIS_REST_URL && env?.SUBMISSIONS_REDIS_REST_TOKEN
     ? await loadDynamicSitemapSources(env, redisFactory)
     : fetcher ? await loadPublishedSiteSources(fetcher) : { projects: [], creators: [], liveResources: [], newsUpdatedAt: '' };
-  // Directory projects and categories now forward to The Floor, which lists its own /p/ pages.
-  return { resources, articlesVisible: resourceArticlesVisible, ...dynamic, projects: [], categories: [], ...await loadWallSitemapSources(env) };
+  const wall = await loadWallSitemapSources(env);
+  if (!wall.wallListings && env.VERCEL_ENV === 'preview' && fetcher) {
+    const { loadProducts } = await import('./products-data.mjs');
+    const listings = await loadProducts({ env, fetcher, includeVotes: false }).catch(() => null);
+    if (listings) wall.wallListings = listings;
+  }
+  return { resources, articlesVisible: resourceArticlesVisible, ...dynamic, projects: [], categories: [], ...wall };
 }
 
 export async function collectSitemapEntries(options) {
