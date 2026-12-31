@@ -168,7 +168,7 @@ export function siteSchema({
       description,
       datePublished: dates[0],
       dateModified: dates[1],
-      image: `${SITE}/share/default.png`,
+      image: `${SITE}/digivated-x-card-old-dec30.png`,
       author: { '@type': 'Organization', '@id': ORG_ID, name: 'Digivated', url: `${SITE}/` },
       publisher: { '@id': ORG_ID },
       mainEntityOfPage: { '@id': `${canonicalUrl}#webpage` },

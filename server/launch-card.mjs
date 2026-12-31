@@ -1,7 +1,8 @@
 import { launchSummary } from '../src/lib/launch-summary.mjs';
 import sharp from 'sharp';
 import { fileURLToPath } from 'node:url';
-import { rowBody, INK, BLUE } from '../src/lib/brand.mjs';
+import { INK, BLUE } from '../src/lib/brand.mjs';
+import { lockup } from '../src/lib/digi.mjs';
 
 const fontfile = fileURLToPath(new URL('./inter-latin-variable.ttf', import.meta.url));
 const svg = (w,h,body) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${body}</svg>`);
@@ -15,7 +16,7 @@ const pilots = [571,527,563,515,550].map((y,i) => {
 }).join('');
 const backdrop = svg(1200,630,`
   <rect width="1200" height="630" fill="#edf0f5"/>
-  <g transform="translate(556 50) scale(.316)">${rowBody()}</g>
+  <g transform="translate(556 50) scale(.04)">${lockup('#2258dc', INK)}</g>
   <rect x="556" y="398" width="464" height="72" rx="36" fill="${INK}"/>
   <path d="M604 448v-28m-13 13 13-13 13 13" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
   ${pilots}`);
