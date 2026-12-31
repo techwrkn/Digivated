@@ -38,6 +38,7 @@ for (const width of [390, 1280]) test(`a launch link fills in the whole form and
   await page.goto(link({ url: 'https://lanternfish.example/', ...listing, launch: 'instant', utm_source: 'chat' }));
   await expect(note(page)).toHaveText('Filled in from your link. Check it, then launch.');
   expect(await values(page)).toEqual({ url: 'https://lanternfish.example/', ...listing, launch: 'instant' });
+  await page.locator("[data-launch-review]").click();
   await expect(page.locator('[data-preview-name]')).toHaveText('Lanternfish');
   await expect(page.locator('[data-preview-logo] img')).toBeVisible();
   await expect(page.locator('#submit-form button[type=submit]')).toContainText('Launch today for $1');
@@ -46,6 +47,7 @@ for (const width of [390, 1280]) test(`a launch link fills in the whole form and
   expect([state.asked, state.sent]).toEqual([['logo'], []]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   // It is an ordinary draft from here on: a change stays, also after a reload.
+  await page.locator("[data-launch-edit]").click();
   await page.locator('#submit-form [name=tagline]').fill('My own words');
   await page.reload();
   await expect(note(page)).toHaveText('Welcome back. Everything you typed is still here.');
