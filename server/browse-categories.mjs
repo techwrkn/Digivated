@@ -3,17 +3,17 @@ import { categoryKey, floorCategories } from './floor-categories.mjs';
 // Public browsing collections. A product may appear in more than one collection
 // without changing its saved category, listing URL or position on The Floor.
 export const collections = {
-  'video-audio': { label: 'Video & audio', icon: 'image', products: [
+  'video-audio': { label: 'Video & audio', icon: 'video', products: [
     'tldw', 'wavly-the-world-s-first-voice-note-manager', 'kirkify', 'compressvid', 'launchry',
     'narva', 'fizzyfx', 'makefacelessvideo', 'loretry', 'orbit360-video', 'dictation-daddy',
   ] },
   'photo-image': { label: 'Photo & image', icon: 'image', products: ['lumadab', 'imagera', 'extractframes', 'zipora'] },
   utilities: { label: 'Utilities', icon: 'tools', products: ['maczentra', 'tamefile', 'officekit', 'zipora', 'hanintools', 'notchnook-pro', 'workroomcalc'] },
-  directories: { label: 'Directories', icon: 'grid', products: [
+  directories: { label: 'Directories', icon: 'folder', products: [
     'indiepvp', 'what-did-you-make', 'ai-toolz', 'source-dir', 'startupsmap', 'tool-prism',
     'saas-dune', 'tool-networker', 'radarmakers', 'attoriva', 'privaspot', 'mymidlist-middle-east-business-directory',
   ] },
-  games: { label: 'Games & puzzles', icon: 'box', products: ['the-daily-kick-off', 'skycotl-tools'] },
+  games: { label: 'Games & puzzles', icon: 'game', products: ['the-daily-kick-off', 'skycotl-tools'] },
   education: { label: 'Education', icon: 'book', products: ['solidcraft-cad', 'sheng', 'mathnava', 'yapkin', 'project-hl', 'dronacharya'] },
   finance: { label: 'Finance', icon: 'wallet', products: ['stocklife-portfolio', 'bbx-stocks-crypto', 'maher-ledger', 'hpt-trade-lab', 'hpt-firm-compare'] },
   'seo-marketing': { label: 'SEO & marketing', icon: 'chart', products: [
@@ -22,12 +22,12 @@ export const collections = {
   'ai-assistants': { label: 'AI assistants & agents', icon: 'sparkle', products: ['riff', 'replypick', 'arogo', 'super-agent', 'jung-gpt', 'heyopen', 'speechzap'] },
   'developer-apis': { label: 'Developer APIs & infrastructure', icon: 'cpu', products: ['api-stable', 'omophub', 'ai-panel', 'happywan-api', 'apidly-cloud', 'ai-model-tester'] },
   'website-building': { label: 'Website building', icon: 'globe', products: ['shippress', 'jobbit', 'buildmyshopai', 'shiprust', 'kitrepo'] },
-  'health-fitness': { label: 'Health & fitness', icon: 'bolt', products: ['fit-titans', 'singapore-swim-guild', 'aushealth'] },
+  'health-fitness': { label: 'Health & fitness', icon: 'pulse', products: ['fit-titans', 'singapore-swim-guild', 'aushealth'] },
   'jobs-careers': { label: 'Jobs & careers', icon: 'wallet', products: ['loopcv', 'dronacharya'] },
   'e-commerce': { label: 'E-commerce', icon: 'box', products: ['autopod', 'nexus-by-interoperia', 'payment-control-woocommerce-stripe', 'buildmyshopai'] },
 };
 
-const icons = { 'ai-tools': 'sparkle', 'developer-tools': 'cpu', productivity: 'clock', design: 'pen', marketing: 'chart', business: 'wallet', 'other-products': 'layers' };
+const icons = { 'ai-tools': 'sparkle', 'developer-tools': 'code', productivity: 'bolt', design: 'pen', marketing: 'chart', business: 'layers', 'other-products': 'grid' };
 export const browseCategories = {
   ...Object.fromEntries(Object.entries(floorCategories).map(([key, value]) => [key, { ...value, icon: icons[key] }])),
   ...Object.fromEntries(Object.entries(collections).map(([key, value]) => [key, { ...value, noun: value.label + ' products' }])),

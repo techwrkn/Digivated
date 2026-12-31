@@ -1,12 +1,13 @@
 ---
 import Wall from '../layouts/Wall.astro';
 import PageHead from '../components/PageHead.astro';
-import { categoryRows } from '../../server/category-directory.mjs';
+import { categoryRows, categoryTrail } from '../../server/category-directory.mjs';
 ---
 <Wall title="Indie product categories" description="Explore live indie products by category, from AI assistants and developer APIs to finance, education and creative tools." section="products" pageType="CollectionPage">
   <section class="category-browser">
+    <Fragment set:html={categoryTrail()}/>
     <PageHead title="Categories">Browse apps and tools by what they do
-      <a slot="actions" class="wall-btn" href="/products">All products <span aria-hidden="true">↗</span></a>
+      <a slot="actions" class="category-all" href="/products">All products</a>
     </PageHead>
     <ul class="category-browse-list" aria-label="Product categories"><!--CATEGORY_INDEX--><Fragment set:html={categoryRows(null)}/><!--/CATEGORY_INDEX--></ul>
   </section>
@@ -33,6 +34,7 @@ import { categoryRows } from '../../server/category-directory.mjs';
   text-decoration: none;
 }
 .category-browse-row a:is(:hover,:focus-visible) { background: var(--wall-soft-0) }
+.category-browse-row a:hover .category-browse-icon { color: var(--wall-accent) }
 .category-browse-row a:focus-visible { outline-offset: -2px }
 .category-browse-icon {
   display: grid;
@@ -41,7 +43,7 @@ import { categoryRows } from '../../server/category-directory.mjs';
   place-items: center;
   border-radius: 10px;
   border: 1px solid var(--wall-line);
-  color: var(--wall-accent);
+  color: var(--wall-ink-2);
   background: var(--wall-soft-0);
 }
 .category-browse-name { font-size: 15px; font-weight: 600; overflow-wrap: anywhere }

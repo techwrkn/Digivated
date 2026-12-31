@@ -167,7 +167,6 @@ body:is(.wall-body,.wall-editorial) .wall-main{margin:0;border-radius:0}
   .wall-main .wall-rail{padding-left:22px}
 }
 .wall-main .product-bar{margin-block:4px}
-.compact-topics{display:none}
 .wall-main .wall-board-head .ranking-period{width:auto;gap:16px}
 .wall-main .wall-board-head .ranking-period button{min-height:40px}
 .wall-main .wall-board-head .ranking-period button[aria-pressed=true]{color:var(--wall-accent)}
@@ -176,16 +175,10 @@ body:is(.wall-body,.wall-editorial) .wall-main{margin:0;border-radius:0}
 .wall-main .wall-board .wall-row{margin-inline:-8px;padding-inline:8px}
 .wall-main .wall-board .wall-row::before{inset-inline:8px}
 @media(max-width:960px){
-  .wall-main .product-topics.has-picker{display:none}
-  .wall-main .product-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;margin:10px 0 14px;min-height:0}
-  .wall-main .product-bar p{grid-column:1/-1;grid-row:2;font-size:13px}
-  .wall-main .product-bar .product-sort{grid-column:2;grid-row:1;font-size:14px}
+  .wall-main .product-bar{min-height:0;margin:10px 0 14px;gap:12px}
+  .wall-main .product-bar p{font-size:13px}
+  .wall-main .product-bar .product-sort{font-size:14px}
   .wall-main .product-sort span{display:none}
-  .wall-main .product-bar .compact-topics{
-    display:block;width:100%;min-width:0;background:var(--wall-bg);color:var(--wall-ink);
-    appearance:auto;border:1px solid var(--wall-line);border-radius:8px;box-shadow:none;height:42px;padding:0 8px;
-    font:540 14px var(--wall-sans);cursor:pointer
-  }
 }
 @media(max-width:760px),(min-width:1101px) and (max-width:1240px){
   .wall-main .wall-board.has-picker .wall-categories{display:none}

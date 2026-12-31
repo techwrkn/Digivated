@@ -37,14 +37,15 @@ test('the list opens newest first, with a page, a category, a date and a way out
   const html = renderProducts(template, { listings: [...many].reverse(), now });
   assert.equal(PAGE_SIZE, 24);
   assert.deepEqual(slugs(html), many.slice(0, 24).map(item => item.slug));
-  assert.match(html, /<h1 id="top">All indie products<\/h1>/);
+  assert.match(html, /<h1 id="top">Products<\/h1>/);
   assert.match(html, /Browse 30 apps, AI tools and side projects by independent makers\./);
   assert.match(html, /<h3><a href="\/p\/tool-0">Tool 0<\/a><\/h3>/);
   assert.match(html, /<time datetime="2026-12-27">Dec 27<\/time>/);
   assert.match(html, /href="\/api\/ref\/tool-0" target="_blank" rel="nofollow noopener"/);
   assert.match(html, /Showing 24 of 30/);
   assert.match(html, /href="\/products\?page=2" rel="next" data-more/);
-  assert.match(html, /<a href="\/products" aria-current="page">All <small>30<\/small><\/a><a href="\/categories\/ai-tools">AI tools <small>20<\/small><\/a><a href="\/categories\/design">Design <small>10<\/small>/);
+  assert.match(html, /href="\/categories\/ai-tools"/);
+  assert.doesNotMatch(html, /class="[^"]*product-topics/);
   assert.doesNotMatch(html, /Marketing|noindex/);
 });
 
@@ -123,7 +124,7 @@ test('structured data names the shown products, the questions and the newest dat
   assert.equal(graph(renderProducts(template, { listings: many, query: ask('page=2'), now })).find(node => node['@type'] === 'ItemList').itemListElement[0].position, 25);
   const questions = nodes.find(node => node['@type'] === 'FAQPage')?.mainEntity;
   assert.deepEqual(questions.map(item => item.name), productAnswers.map(item => item.question));
-  assert.deepEqual(nodes.find(node => node['@type'] === 'BreadcrumbList').itemListElement.map(item => item.name), ['Home', 'Products']);
+  assert.deepEqual(nodes.find(node => node['@type'] === 'BreadcrumbList').itemListElement.map(item => item.name), ['Home', 'Categories', 'All products']);
   const source = readFileSync(new URL('../src/pages/products.astro', import.meta.url), 'utf8');
   assert.match(source, /productAnswers\.map/, 'the questions in the schema are shown on the page');
 });
@@ -135,9 +136,9 @@ test('the handler serves lists, forwards old links and says so when something is
   assert.match(page.headers['cache-control'], /s-maxage=120/);
   assert.equal(slugs(page.body).length, 24);
   const design = await call(get, '/categories/design');
-  assert.match(design.body, /<h1 id="top">Design products launched by indie makers<\/h1>/);
+  assert.match(design.body, /<h1 id="top">Design<\/h1>/);
   assert.equal(slugs(design.body).length, 10);
-  assert.deepEqual(graph(design.body).find(node => node['@type'] === 'BreadcrumbList').itemListElement.map(item => item.name), ['Home', 'Products', 'Design']);
+  assert.deepEqual(graph(design.body).find(node => node['@type'] === 'BreadcrumbList').itemListElement.map(item => item.name), ['Home', 'Categories', 'Design']);
   assert.equal((await call(get, '/api/wall-page?category=design')).status, 200);
   const old = await call(get, '/products?category=AI%20Agents&utm_source=x');
   assert.deepEqual([old.status, old.headers.location], [301, '/categories/ai-tools?utm_source=x']);

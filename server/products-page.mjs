@@ -9,7 +9,7 @@ import { UNLISTED_FROM_PEOPLE } from './creator-profile.mjs';
 import { categoryKey, categoryLabels, floorCategories, floorCategoryPath } from './floor-categories.mjs';
 import { setHead, trimText } from './page-head.mjs';
 import { browseCategory, categoryIncludes } from './browse-categories.mjs';
-import { renderCategoryDirectory } from './category-directory.mjs';
+import { categoryTrail, renderCategoryDirectory } from './category-directory.mjs';
 import { loadProducts } from './products-data.mjs';
 import { buildSitemapEntries, collectSiteSources } from './sitemap.mjs';
 import { SLUG } from './v2-store.mjs';
@@ -92,15 +92,8 @@ function card(item, index, sort, now) {
 function view(all, { key, q, sort, page }, shown, found, now) {
   const path = key ? `/categories/${key}` : '/products';
   const category = browseCategory(key);
-  const inEach = new Map();
-  for (const item of found) inEach.set(categoryKey(item.category_slug), (inEach.get(categoryKey(item.category_slug)) || 0) + 1);
   const total = category ? found.filter(item => categoryIncludes(category, item)).length : found.length;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const word = (href, label, amount, on) => `<a href="${escapeHtml(address(href, { q, sort }))}"${on ? ' aria-current="page"' : ''}>${escapeHtml(label)} <small>${count(amount)}</small></a>`;
-  const topics = ['<a href="/categories">Browse categories</a>', word('/products', 'All', found.length, !key),
-    ...(category?.products ? [word(path, category.label, total, true)] : []),
-    ...Object.entries(floorCategories).filter(([name, { slug: one }]) => name === key || all.some(item => categoryKey(item.category_slug) === one))
-      .map(([name, { slug: one, label }]) => word(`/categories/${name}`, label, inEach.get(one) || 0, name === key))].join('');
   const said = q ? `${many(total, 'result')} for “${escapeHtml(q)}”` : many(total, 'product');
   const last = shown.length ? (page - 1) * PAGE_SIZE + shown.length : 0;
   const first = shown.length ? last - shown.length + 1 : 0;
@@ -116,7 +109,6 @@ function view(all, { key, q, sort, page }, shown, found, now) {
   return `<form class="product-search" id="product-search" role="search" action="${path}" data-product-search>${glass}`
     + `<label class="sr-only" for="product-q">Search products</label><input type="search" id="product-q" name="q" value="${escapeHtml(q)}" placeholder="Search products" maxlength="80" autocomplete="off" enterkeyhint="search">`
     + `<a class="product-clear" href="${escapeHtml(address(path, { sort: sort === 'match' ? 'newest' : sort }))}" data-product-clear${q ? '' : ' hidden'}>Clear</a><button class="sr-only" type="submit">Search</button></form>`
-    + `<nav class="wall-categories product-topics" aria-label="Product categories">${topics}</nav>`
     + `<div class="product-bar"><p data-product-count role="status">${said}</p><label class="product-sort"><span>Sort by</span><select name="sort" form="product-search" data-product-sort data-native-touch-picker>${choices}</select></label></div>`
     + `<section class="product-results" data-product-results aria-label="Products"><h2 class="sr-only">Products</h2>`
     + (shown.length ? `<ul class="product-grid">${shown.map((item, index) => card(item, index, sort, now)).join('')}</ul>` : `<div class="product-none">${nothing}</div>`)
@@ -194,9 +186,9 @@ export function renderProducts(html, { key = '', listings = [], query = productQ
   const today = new Date(now).toISOString().slice(0, 10);
   const fresh = inside.filter(item => new Date(born(item)).toISOString().slice(0, 10) === today).length;
   const newest = Math.max(0, ...inside.map(born));
-  const live = category ? `${noun(inside.length)} by independent makers, live on Digivated.` : `Explore apps, AI tools and side projects from independent makers.`;
+  const live = category ? '' : 'Explore apps, AI tools and side projects from independent makers.';
 
-  const schema = siteSchema({ path, title, description, canonicalUrl: canonical, pageType: 'CollectionPage', breadcrumb: category ? category.label : 'Products', showBreadcrumb: true, faq: front ? productAnswers : [], socialProfiles });
+  const schema = siteSchema({ path, title, description, canonicalUrl: canonical, pageType: 'CollectionPage', breadcrumb: category ? category.label : 'All products', showBreadcrumb: true, faq: front ? productAnswers : [], socialProfiles });
   const collection = schema['@graph'].find(node => node['@type'] === 'CollectionPage');
   if (newest) collection.dateModified = new Date(newest).toISOString();
   if (shown.length) {
@@ -214,8 +206,9 @@ export function renderProducts(html, { key = '', listings = [], query = productQ
     title: `${title} | Digivated`, description, canonical, schema,
     // Searches stay out of the index, and so does a category too small to answer one on its own.
     indexable: !q && shown.length > 0 && (!category || inside.length >= 5),
-  }).replace(/(<h1\b[^>]*>)[^<]*(<\/h1>)/, (_, open, close) => open + escapeHtml(heading) + close);
-  body = fill(body, 'products-intro', live + (fresh ? ` ${count(fresh)} launched today.` : ''));
+  }).replace(/(<h1\b[^>]*>)[^<]*(<\/h1>)/, (_, open, close) => open + escapeHtml(category?.label || heading) + close);
+  body = fill(body, 'products-trail', categoryTrail(category?.label || 'All products'));
+  body = fill(body, 'products-intro', live + (!category && fresh ? ` ${count(fresh)} launched today.` : ''));
   body = fill(body, 'products-view', view(all, { key, q, sort, page }, shown, found, now));
   body = fill(body, 'products-facts', !q && page === 1 ? renderFacts(inside, category, now) : '');
   body = fill(body, 'products-elsewhere', front ? elsewhere : '');

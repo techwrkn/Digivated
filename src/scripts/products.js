@@ -80,44 +80,11 @@ async function go(url, { keep = 'push', typed = false } = {}) {
     find(part).replaceChildren(...find(part, next).childNodes);
   }
   find('[data-product-sort]').value = sort;
-  // The words and the field stay in place: the blue line slides, and nobody loses their cursor.
-  const words = [...root.querySelectorAll('.product-topics a')];
-  for (const link of next.querySelectorAll('.product-topics a')) {
-    const old = words.find(word => new URL(word.href).pathname === new URL(link.href, location.origin).pathname);
-    if (!old) continue;
-    old.href = link.getAttribute('href');
-    old.replaceChildren(...link.childNodes);
-    if (link.hasAttribute('aria-current')) old.setAttribute('aria-current', 'page'); else old.removeAttribute('aria-current');
-  }
   find('[data-product-search]').action = find('[data-product-search]', next).getAttribute('action');
   if (!typed) find('#product-q').value = find('#product-q', next).value;
   const clear = find('[data-product-clear]'), fresh = find('[data-product-clear]', next);
   clear.hidden = fresh.hidden; clear.href = fresh.getAttribute('href');
-  showWord();
   void wakeCards(root.querySelectorAll('.product-card'));
-}
-
-/** On a phone the words scroll sideways; the chosen one is brought into view. */
-function showWord() {
-  const row = find('.product-topics'), on = find('[aria-current]', row);
-  if (!on) return;
-  let picker = find('.compact-topics');
-  if (!picker) {
-    picker = document.createElement('select');
-    picker.className = 'compact-topics';
-    picker.setAttribute('aria-label', 'Product category');
-    picker.setAttribute('data-native-touch-picker', '');
-    picker.addEventListener('change', () => void go(wanted(picker.value)));
-    find('.product-bar').prepend(picker);
-    row.classList.add('has-picker');
-  }
-  picker.replaceChildren(...Array.from(row.querySelectorAll('a'), link => {
-    const label = link.firstChild.textContent.trim();
-    return new Option(label === 'All' ? 'All categories' : label, new URL(link.href).pathname, link === on, link === on);
-  }));
-  if (row.scrollWidth <= row.clientWidth) return;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  row.scrollTo({ left: on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' });
 }
 
 async function more(link, byKey) {
@@ -168,7 +135,6 @@ if (root && find('[data-product-results]')) {
       return;
     }
     if (link.matches('[data-product-clear]')) { event.preventDefault(); find('#product-q').value = ''; find('#product-q').focus(); void go(link.href); return; }
-    if (link.matches('.product-topics a')) { event.preventDefault(); void go(wanted(new URL(link.href).pathname)); }
   });
   find('[data-product-search]').addEventListener('submit', event => { event.preventDefault(); void go(wanted(), { typed: true }); find('#product-q').blur(); });
   find('#product-q').addEventListener('input', () => {
@@ -183,6 +149,5 @@ if (root && find('[data-product-results]')) {
   root.addEventListener('change', event => { if (event.target.matches('[data-product-sort]')) void go(wanted()); });
   addEventListener('popstate', () => { if (!location.hash) void go(location.pathname + location.search, { keep: 'none' }); });
   addEventListener('pageshow', event => { if (event.persisted) for (const mark of root.querySelectorAll('.wall-icon')) mark.style.viewTransitionName = ''; });
-  showWord();
   void wakeCards(root.querySelectorAll('.product-card'));
 }

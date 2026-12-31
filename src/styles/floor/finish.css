@@ -47,13 +47,23 @@ body.wall-body .wall-main .floor-intro .wall-stage-say h1{letter-spacing:-.045em
 .dir-profile p>span{margin-left:8px}
 .dir-profile code,.dirs [popover] code{font-size:12px}
 
-/* Categories fade out at the edge only when there are more to scroll to. */
-.product-topics{gap:0 clamp(14px,1.5vw,26px)}
-@supports(animation-timeline:scroll(self inline)){
-  @property --fade{syntax:'<length>';inherits:false;initial-value:0px}
-  .product-topics.product-topics{mask-image:linear-gradient(90deg,#000 calc(100% - var(--fade)),transparent);animation:topics-fade linear both;animation-timeline:scroll(self inline)}
-  @keyframes topics-fade{from{--fade:36px}to{--fade:0px}}
+/* A direct path between the category browser and its lists. */
+.category-trail { padding-top: var(--page-space); font-size: 13px; color: var(--wall-muted) }
+.category-trail ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px }
+.category-trail li { display: flex; align-items: center; gap: 10px }
+.category-trail li + li::before { content: ""; width: 5px; height: 5px; border-top: 1px solid currentColor; border-right: 1px solid currentColor; transform: rotate(45deg) }
+.category-trail a { color: var(--wall-muted); text-decoration: none; display: flex; align-items: center; min-height: 32px }
+.category-trail a:is(:hover,:focus-visible) { color: var(--wall-accent); text-decoration: underline; text-underline-offset: 3px }
+.category-trail [aria-current] { color: var(--wall-ink); font-weight: 600 }
+.wall-main .category-browser .wall-page-title,
+.wall-main .products:has(.category-trail) .wall-page-title { padding-top: 9px }
+.wall-main .products .wall-page-title p:has([data-products-intro]:empty) { display: none }
+.wall-main .category-all {
+  display: inline-flex; align-items: center; min-height: 40px; width: max-content; padding-inline: 13px;
+  background: var(--wall-card); border: 1px solid var(--wall-line); border-radius: var(--r-control);
+  color: var(--wall-ink); text-decoration: none; font-size: 14px; font-weight: 600
 }
+.wall-main .category-all:is(:hover,:focus-visible) { border-color: var(--wall-accent); color: var(--wall-accent) }
 
 /* The search shortcut looks the same on both page layouts. */
 .wall-top .wall-head .find-products kbd{min-width:0;height:auto;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:inherit;letter-spacing:0}

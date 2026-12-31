@@ -22,9 +22,10 @@ const db = { from: (table: string) => {
 /** The real server code draws the page; only the products behind it are made up. */
 async function open(page: Page, path: string, before = async () => {}) {
   const template = await readFile(new URL('../../dist/products/index.html', import.meta.url), 'utf8');
-  const handler = makeProductsHandler({ template, db, env: {}, sources: async () => ({ creators: [{ name: 'Ada', path: '/creator/ada' }], wallDays: [{ snapshot_date: '2026-01-01' }] }) });
+  const categoryDirectoryTemplate = await readFile(new URL('../../dist/categories/index.html', import.meta.url), 'utf8');
+  const handler = makeProductsHandler({ template, categoryDirectoryTemplate, db, env: {}, sources: async () => ({ creators: [{ name: 'Ada', path: '/creator/ada' }], wallDays: [{ snapshot_date: '2026-01-01' }] }) });
   await page.route('**/api/**', route => route.fulfill({ status: 404, json: { error: 'Not in this test.' } }));
-  await page.route(url => url.origin === base && /^\/(products|categories\/[^/]+)\/?$/.test(url.pathname), async route => {
+  await page.route(url => url.origin === base && /^\/(products|categories(?:\/[^/]+)?)\/?$/.test(url.pathname), async route => {
     const url = route.request().url().slice(base.length);
     const headers: Record<string, string> = {};
     const res = { statusCode: 200, body: '', setHeader(key: string, value: string) { headers[key] = value; }, end(body = '') { this.body = body; } };
@@ -42,7 +43,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
     await open(page, '/products');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('All indie products');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Products');
     await expect(names(page)).toHaveCount(24);
     await expect(page.locator('.product-vote button')).toHaveCount(24);
     const shape = await page.evaluate(() => {
@@ -50,7 +51,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
       return {
         overflow: document.documentElement.scrollWidth - innerWidth,
         columns: getComputedStyle(document.querySelector('.product-grid')!).gridTemplateColumns.split(' ').length,
-        small: [...document.querySelectorAll('.product-topics a,.product-visit,.product-vote button,.product-sort select')].filter(node => (node as HTMLElement).offsetHeight < 40).length,
+        small: [...document.querySelectorAll('.product-visit,.product-vote button,.product-sort select')].filter(node => (node as HTMLElement).offsetHeight < 40).length,
         aligned: Math.abs(box('.product-search').left - box('.product-grid').left) < 1 && Math.abs(box('.product-search').right - box('.product-grid').right) < 1,
       };
     });
@@ -63,7 +64,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
 test('search, categories and orders work together, keep their address and survive Back', async ({ page }) => {
   await open(page, '/products');
   const field = page.getByRole('searchbox', { name: 'Search products' });
-  const words = page.getByRole('navigation', { name: 'Product categories' });
+  const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' });
   await field.pressSequentially('ledger');
   await expect(names(page)).toHaveCount(1);
   await expect(names(page)).toContainText('Quiet Ledger');
@@ -71,19 +72,21 @@ test('search, categories and orders work together, keep their address and surviv
   await expect(field).toBeFocused();
   await expect(page.locator('[data-product-count]')).toHaveText('1 result for “ledger”');
   await expect(page.locator('[data-product-sort]')).toHaveValue('match');
-  await expect(words.getByRole('link', { name: 'AI tools 0' })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Product category' })).toHaveCount(0);
 
   await page.getByRole('link', { name: 'Clear', exact: true }).click();
   await expect(names(page)).toHaveCount(24);
   await expect(field).toHaveValue('');
   await expect(page).toHaveURL(base + '/products');
 
-  await words.getByRole('link', { name: 'Design 17' }).click();
+  await breadcrumb.getByRole('link', { name: 'Categories' }).click();
+  await expect(page).toHaveURL(base + '/categories');
+  await page.getByRole('list', { name: 'Product categories' }).getByRole('link', { name: /Design/ }).click();
   await expect(page).toHaveURL(base + '/categories/design');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Design products launched by indie makers');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Design');
   await expect(page).toHaveTitle('Design products launched by indie makers | Digivated');
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://digivated.com/categories/design');
-  await expect(words.locator('[aria-current]')).toHaveText('Design 17');
+  await expect(breadcrumb.locator('[aria-current]')).toHaveText('Design');
   await expect(names(page)).toHaveCount(17);
 
   await page.locator('[data-product-sort]').selectOption('points');
@@ -94,6 +97,8 @@ test('search, categories and orders work together, keep their address and surviv
   await page.goBack();
   await expect(names(page).first()).toHaveText('Fixture 2');
   await expect(page.locator('[data-product-sort]')).toHaveValue('newest');
+  await page.goBack();
+  await expect(page).toHaveURL(base + '/categories');
   await page.goBack();
   await expect(page).toHaveURL(base + '/products');
   await expect(names(page)).toHaveCount(24);

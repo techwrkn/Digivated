@@ -54,7 +54,7 @@ export function breadcrumbItems(path, currentName, canonicalUrl) {
   const items = [{ name: 'Home', item: `${SITE}/` }];
   if (path === '/') return items;
   if (path.startsWith('/projects/') || path === '/launch-template') items.push({ name: 'Products', item: `${SITE}/products` });
-  if (path.startsWith('/categories/') || path === '/category-template') items.push({ name: 'Products', item: `${SITE}/products` });
+  if (path === '/products' || path.startsWith('/categories/') || path === '/category-template') items.push({ name: 'Categories', item: `${SITE}/categories` });
   if (path.startsWith('/tools/') && path !== '/tools') items.push({ name: 'Tools', item: `${SITE}/tools` });
   if (path.startsWith('/resources/')) items.push({ name: 'Tools', item: `${SITE}/tools` });
   if (path.startsWith('/threads/') && path !== '/threads') items.push({ name: 'Community', item: `${SITE}/community` });
@@ -62,7 +62,7 @@ export function breadcrumbItems(path, currentName, canonicalUrl) {
   if (path.startsWith('/daily/')) items.push({ name: 'Daily Archive', item: `${SITE}/daily` });
   if (path.startsWith('/p/')) items.push({ name: 'Products', item: `${SITE}/products` });
   if (path.startsWith('/developers/')) items.push({ name: 'Developers', item: `${SITE}/developers` });
-  items.push({ name: currentName, item: canonicalUrl });
+  items.push({ name: path === '/categories' ? 'Categories' : currentName, item: canonicalUrl });
   return items;
 }
 
