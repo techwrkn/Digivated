@@ -56,7 +56,7 @@ for (const width of [390, 1280]) test(`a half-finished launch is still there aft
 for (const path of ['/wall-product?slug=fieldnotes', '/dashboard']) test(`a listing is edited in place on ${path}`, async ({ page }) => {
   const saved = await signedIn(page);
   await page.goto(base + path);
-  await page.getByRole('button', { name: /^Edit/ }).first().click();
+  await page.getByRole('button', { name: path === '/dashboard' ? /^Manage$/ : /^Edit/ }).first().click();
   const editor = page.locator('[data-listing-editor]');
   await expect(editor).toBeVisible();
   await expect(editor.locator('[name=tagline]')).toHaveValue(listing.tagline);
@@ -65,7 +65,7 @@ for (const path of ['/wall-product?slug=fieldnotes', '/dashboard']) test(`a list
   await page.keyboard.press('Escape');
   await expect(editor).toBeHidden();
   expect(saved).toEqual([]);
-  await page.getByRole('button', { name: /^Edit/ }).first().click();
+  await page.getByRole('button', { name: path === '/dashboard' ? /^Manage$/ : /^Edit/ }).first().click();
   await expect(editor.locator('[name=tagline]')).toHaveValue('Notes that work anywhere');
   await expect(editor.locator('[data-editor-kept]')).toBeVisible();
   await editor.getByRole('button', { name: 'Save changes' }).click();
@@ -138,4 +138,34 @@ test('when a page cannot be read, the maker keeps what they typed and can carry 
   await expect(page.locator('.wall-fill')).toContainText('could not be read');
   await expect(form.locator('[name=name]')).toHaveValue('Driftwood');
   await expect(form.locator('[name=name]')).toBeEditable();
+});
+
+for (const width of [320,390,1280]) test(`product management and analytics stay with the selected listing at ${width}px`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 844 });
+  const saved = await signedIn(page);
+  const other = { ...listing, id:'33333333-3333-4333-8333-333333333333', slug:'studio', name:'Studio', category_slug:'design', rank:8, outbound_clicks:75, upvotes:11 };
+  await page.route('**/api/wall?view=account', route => route.fulfill({ json:{wallet:12, listings:[{...listing, outbound_clicks:47, upvotes:3},other]} }));
+  await page.goto(base+'/dashboard');
+  const cards = page.locator('[data-wall-listings] > li');
+  await expect(cards).toHaveCount(2);
+  await expect(cards.nth(1)).toContainText('Studio');
+  const fits = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  await fits();
+  await cards.nth(1).getByRole('button',{name:'Analytics'}).click();
+  const results = page.locator('#analytics-result');
+  await expect(results.locator('.desk-facts dd')).toHaveText(['75','11','#8','1']);
+  await fits();
+  await page.locator('#analytics-picker button').first().click();
+  await expect(results.locator('.desk-facts dd')).toHaveText(['47','3','#3','1']);
+  await page.getByRole('tab',{name:'Overview'}).click();
+  await cards.first().getByRole('button',{name:'Manage'}).click();
+  const editor = page.locator('[data-listing-editor]');
+  await editor.locator('[data-section=pricing]').click();
+  await editor.locator('[name=pricing]').selectOption('free');
+  await editor.locator('[data-section=preview]').click();
+  await expect(editor.locator('[data-editor-preview-facts]')).toContainText('Free');
+  expect(saved).toHaveLength(0);
+  await editor.getByRole('button',{name:'Save changes'}).click();
+  await expect(editor).toBeHidden();
+  expect(saved[0].body).toMatchObject({edit:listing.id,pricing:'free'});
 });

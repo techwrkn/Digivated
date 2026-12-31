@@ -270,6 +270,7 @@ export function socialLinks(form, { back = 'dashboard', live = () => false, onCh
       try { news = JSON.parse(sessionStorage.getItem(ARRIVED)); sessionStorage.removeItem(ARRIVED); } catch { return false; }
       if (!news || Date.now() - news.at > 5 * 60_000 || !tiles.has(news.network)) return false;
       const tile = tiles.get(news.network);
+      root.closest('[data-links-option]')?.setAttribute('open', '');
       requestAnimationFrame(() => root.scrollIntoView({ block: 'center' }));
       if (news.ok && connected[news.network]) {
         // A draft kept from before leaving does not know about the new link yet.

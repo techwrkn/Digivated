@@ -55,6 +55,7 @@ for (const width of [390, 1280]) test(`one tap links GitHub and comes back with 
   await page.setViewportSize({ width, height: 850 });
   const state = await room(page, { profile: { ...saved } });
   await page.goto(base + '/dashboard?tab=profile');
+  await page.locator('[data-links-option] summary').click();
   const socials = page.locator('#creator-profile-form [data-socials]');
   await page.locator('#creator-profile-form [name=headline]').fill('Half typed');
   await socials.getByRole('button', { name: 'GitHub' }).click();
@@ -89,6 +90,7 @@ test('from your own page it returns to the open editor, and everyone sees the ti
 test('a network we ask ourselves hands its one-time code to the server and nowhere else', async ({ page }) => {
   const state = await room(page, { profile: { ...saved }, answer: '?iss=https%3A%2F%2Fbsky.social&state=bluesky.dashboard.abc&code=one-time' });
   await page.goto(base + '/dashboard?tab=profile');
+  await page.locator('[data-links-option] summary').click();
   const socials = page.locator('#creator-profile-form [data-socials]');
   await expect(socials.getByRole('button', { name: 'Bluesky' })).toContainText('Connect');
   await socials.getByRole('button', { name: 'Bluesky' }).click();
@@ -103,6 +105,7 @@ test('a network we ask ourselves hands its one-time code to the server and nowhe
 test('saying no at the network changes nothing and keeps you signed in', async ({ page }) => {
   const state = await room(page, { profile: { ...saved }, answer: '&error=access_denied&error_description=The+user+denied+access#error=access_denied&error_description=The+user+denied+access' });
   await page.goto(base + '/dashboard?tab=profile');
+  await page.locator('[data-links-option] summary').click();
   const socials = page.locator('#creator-profile-form [data-socials]');
   await socials.getByRole('button', { name: 'GitHub' }).click();
   await expect(socials.getByRole('status')).toHaveText('You came back before linking GitHub. Nothing changed.');
@@ -114,6 +117,7 @@ test('saying no at the network changes nothing and keeps you signed in', async (
 test('when one tap is switched off the same tile takes a name', async ({ page }) => {
   await room(page, { manual: false });
   await page.goto(base + '/dashboard?tab=profile');
+  await page.locator('[data-links-option] summary').click();
   const form = page.locator('#creator-profile-form'), socials = form.locator('[data-socials]');
   await socials.getByRole('button', { name: 'GitHub' }).click();
   await expect(socials.getByText('GitHub can’t link by itself right now.')).toBeVisible();
@@ -133,6 +137,7 @@ test('when one tap is switched off the same tile takes a name', async ({ page })
 test('the first eight show, the rest open on ask, and a box opens right under its own line', async ({ page }) => {
   await room(page, { profile: { ...saved, socialLinks: ['https://twitch.tv/anadev'] } });
   await page.goto(base + '/dashboard?tab=profile');
+  await page.locator('[data-links-option] summary').click();
   const socials = page.locator('#creator-profile-form [data-socials]'), lines = socials.locator('.social:visible');
   // A linked one always shows, even from the second half.
   await expect(socials.getByRole('button', { name: 'Twitch @anadev' })).toBeVisible();

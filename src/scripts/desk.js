@@ -1,9 +1,8 @@
-// The dashboard's Overview: one product at a time, who is just ahead of it, and the next easy things to do.
-// The shelf at the top picks the product. Floor listings come from the account view; older directory launches (project-account.js) are folded
+// Floor listings come from the account view. Older directory launches (project-account.js) are folded
 // into the product they belong to, matched by website, so nothing is listed twice.
 import { accountData, api, busy, buy, domain, el, icon, number, price } from './v2-common.js';
 import { cover, flight, pad } from './desk-flight.js';
-import { glide } from './glide.js';
+import { primaryBrowseCategory } from '../../server/browse-categories.mjs';
 import { editListing } from './listing-editor.js';
 import { pickProduct, renderAnalytics } from './desk-analytics.js';
 import { roll } from './text-motion.js';
@@ -12,13 +11,13 @@ const panel = document.getElementById('dash-wall');
 const list = panel.querySelector('[data-wall-listings]');
 const directory = document.getElementById('dash-directory');
 const loose = document.getElementById('account-submissions');
-const signedIn = document.getElementById('account-signed-in');
+
 const total = item => Number(item?.total_points) || 0;
 const count = (value, one, many = one + 's') => number(value) + ' ' + (Number(value) === 1 ? one : many);
 const day = value => new Date(value + 'T00:00:00Z').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' });
 const older = (a, b) => Date.parse(a.created_at) < Date.parse(b.created_at) || (Date.parse(a.created_at) === Date.parse(b.created_at) && a.id < b.id);
-const shelf = document.querySelector('[data-shelf]');
-const state = { account: null, board: [], projects: [], session: null, profile: null, failed: false, picked: '' };
+
+const state = { account: null, board: [], projects: [], session: null, profile: null, failed: false };
 
 /* ---------- Passing the one ahead ---------- */
 const place = item => state.board.findIndex(other => other.id === item.id);
@@ -83,23 +82,28 @@ function standing(item) {
   return flight(at < 0 ? item : { ...item, ...state.board[at], name: item.name, logo_url: item.logo_url }, at < 0 ? {} : { ahead: up, behind: down });
 }
 
-function waiting(item) {
-  if (!item.queue_release_date) return pad(item, { words: 'In the free queue. We’ll show the day as soon as it has one.' });
-  const days = Math.ceil((Date.parse(item.queue_release_date + 'T00:00:00Z') - Date.now()) / 86400000);
-  return pad(item, { big: days > 1 ? days + ' days' : days === 1 ? 'Tomorrow' : 'Today', words: `Goes live ${day(item.queue_release_date)}.` });
+function viewAnalytics(item) {
+  pickProduct(item.id);
+  const tab = document.getElementById('account-tab-analytics');
+  tab.click();
+  tab.focus({ preventScroll: true });
+  tab.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
 }
 
 function product(item) {
   const live = item.status === 'active';
-  const fact = (value, label) => el('div', {}, el('dt', {}, label), el('dd', {}, number(value)));
-  return el('li', { class: 'desk-product', 'data-key': item.id, 'data-host': domain(item.url), 'data-listing': item.id, 'data-slug': item.slug, 'data-rank': (live && item.rank) || '' },
-    cover(title(item, item.tagline || domain(item.url), live && '/p/' + item.slug), live ? standing(item) : waiting(item)),
-    live ? pass(item) : null,
-    live ? el('dl', { class: 'desk-facts' }, fact(item.today_points, 'points today'), fact(item.outbound_clicks, 'clicks to your site'), fact(item.upvotes, 'upvotes')) : null,
-    el('div', { class: 'desk-actions' },
-      el('button', { class: 'button', type: 'button', 'aria-label': 'Edit ' + item.name, onclick: () => editListing(item, refresh) }, item.description ? 'Edit' : 'Add a description'),
-      el('a', { class: 'button', href: live ? '/p/' + item.slug : '/submit' }, live ? 'View page' : 'Manage'),
-      live ? copyLink(item) : null),
+  const status = live ? 'Published' : item.queue_release_date ? 'Queued for ' + day(item.queue_release_date) : 'Queued';
+  const action = (text, onclick, cls = '') => el('button', { type:'button', class:'button ' + cls, onclick }, text);
+  return el('li', { class: 'desk-product product-entry', 'data-key': item.id, 'data-host': domain(item.url), 'data-listing': item.id, 'data-slug': item.slug, 'data-rank': (live && item.rank) || '' },
+    el('header', {}, icon(item.name, item.logo_url), el('div', {},
+      el('h3', {}, item.name),
+      el('p', {}, el('span', { class: live ? 'published' : '' }, status), el('span', {}, primaryBrowseCategory(item).label)))),
+    el('div', { class:'entry-actions' },
+      el('a', { class:'button', href: live ? '/p/' + item.slug : '/submit' }, live ? 'View' : 'Queue'),
+      action('Manage', () => editListing(item, refresh), 'primary'),
+      live ? action('Analytics', () => viewAnalytics(item)) : null),
+    live ? el('details', { class:'entry-ranking' }, el('summary', {}, item.rank ? 'Ranking #' + number(item.rank) : 'Ranking & sharing'),
+      cover(title(item, item.tagline || domain(item.url), '/p/' + item.slug), standing(item)), pass(item), copyLink(item)) : null,
     el('details', { class: 'desk-more', hidden: true }, el('summary', {}, 'Badge and directory page'), el('div', {})));
 }
 
@@ -111,50 +115,15 @@ const first = () => el('li', { class: 'desk-product', 'data-key': 'first' },
   cover(title({ name: 'Your first launch' }, 'Draft your listing from its website'), null),
   el('div', { class: 'desk-actions' }, el('a', { class: 'button primary', href: '/submit' }, 'Submit your product')));
 
-/* ---------- The shelf: every product as a tile, one of them open ---------- */
-const cards = () => [...list.children, ...loose.querySelectorAll(':scope > article')];
-const keyOf = card => card.dataset.key || card.id;
-
-function tile(card) {
-  const key = keyOf(card), item = state.account?.listings.find(row => row.id === key) || state.projects.find(row => 'project-' + row.id === key);
-  const label = card.querySelector(':scope > .desk-cover [data-submission-state]');
-  const name = item?.name || card.querySelector('h3').textContent;
-  const live = item?.status === 'active';
-  const note = label ? label.textContent : !item ? 'Saved' : live ? (item.rank ? '#' + number(item.rank) : 'Live')
-    : item.queue_release_date ? new Date(item.queue_release_date + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : 'Waiting';
-  return el('button', { type: 'button', 'data-pick': key, 'aria-pressed': 'false', onclick: () => { state.picked = key; show(); } },
-    icon(name, item?.logo_url || item?.image), el('span', {}, el('b', {}, name), el('small', { 'data-tone': label?.dataset.tone }, note)));
+// A notification may point to a directory entry inside a product.
+function revealProject(id) {
+  const card = document.getElementById(id);
+  if (!card) return;
+  card.closest('.desk-more')?.setAttribute('open', '');
+  card.scrollIntoView({ block: 'start' });
 }
-
-function shelve() {
-  const all = cards();
-  shelf.replaceChildren(...all.map(tile), el('a', { href: '/submit' }, el('span', { class: 'desk-shelf-plus', 'aria-hidden': 'true' }), el('span', {}, el('b', {}, 'Add a product'))));
-  shelf.hidden = all.length < 2;
-  show();
-}
-
-function show() {
-  const all = cards();
-  // A project can be asked for by name (a link, or a pick) also after it moved under its listing.
-  const find = key => key && all.find(card => keyOf(card) === key || card.querySelector('#' + CSS.escape(key)));
-  const open = find(state.picked) || find(location.hash.startsWith('#project-') && location.hash.slice(1)) || all[0];
-  for (const card of all) card.hidden = card !== open;
-  for (const button of shelf.querySelectorAll('[data-pick]')) {
-    const on = Boolean(open) && button.dataset.pick === keyOf(open);
-    if (on && button.getAttribute('aria-pressed') !== 'true') button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    button.setAttribute('aria-pressed', String(on));
-  }
-  list.hidden = ![...list.children].some(card => !card.hidden);
-  directory.hidden = ![...loose.children].some(card => !card.hidden);
-  if (open?.dataset.listing) pickProduct(open.dataset.listing);
-}
-glide(shelf);
-// A notification can point at another project while this page is open.
 addEventListener('hashchange', () => {
-  if (!location.hash.startsWith('#project-')) return;
-  state.picked = location.hash.slice(1);
-  show();
-  document.getElementById(state.picked)?.scrollIntoView({ block: 'start' });
+  if (location.hash.startsWith('#project-')) revealProject(location.hash.slice(1));
 });
 
 /* ---------- Directory launches move under the product they belong to ---------- */
@@ -190,7 +159,7 @@ function moves() {
     typeof go === 'string' ? el('a', { href: go }, title) : el('button', { type: 'button', onclick: go }, title),
     el('span', {}, hint), points ? el('b', {}, points) : null, more));
   const unbadged = projects.find(item => item.stage === 'badge');
-  if (unbadged) add(`Add the badge to ${domain(unbadged.url)}`, `${unbadged.name} launches once we find it.`, '', () => { state.picked = 'project-' + unbadged.id; show(); shelf.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+  if (unbadged) add(`Add the badge to ${domain(unbadged.url)}`, `${unbadged.name} launches once we find it.`, '', () => revealProject('project-' + unbadged.id));
   if (!mine.length && !projects.length) add('Put your product on The Floor', 'Join the free queue, or go live now for $1.', '', '/submit');
   if (state.profile !== null && state.profile < 100) add('Finish your profile', state.profile ? `${state.profile}% done. People look before they reply.` : 'Add your name, photo and @handle', '', () => document.getElementById('account-tab-profile').click());
   for (const item of mine.filter(row => !row.description || !row.logo_url).slice(0, 1)) add(`Fill in ${item.name}`, item.logo_url ? 'It has no description yet.' : 'It has no logo yet.', '', () => editListing(item, refresh));
@@ -206,16 +175,6 @@ function moves() {
 document.addEventListener('digivated:profile-progress', event => { state.profile = event.detail; moves(); });
 
 /* ---------- Draw ---------- */
-function headline() {
-  const lede = document.getElementById('dash-lede');
-  if (signedIn.hidden) return;
-  const best = state.account?.listings.filter(item => item.status === 'active' && item.rank).sort((a, b) => a.rank - b.rank)[0];
-  const step = best && ahead(best);
-  if (!best) return;
-  // A whole sentence wraps on phones, and roll() only suits short labels on one line.
-  lede.textContent = `${best.name} is #${number(best.rank)} on The Floor` + (step?.next ? `, ${count(step.needed, 'point')} from passing ${step.next.name}.` : '.');
-}
-
 function draw() {
   const { account } = state;
   if (account) {
@@ -223,15 +182,23 @@ function draw() {
     const rows = [...account.listings].sort((a, b) => (a.status === 'active' ? a.rank || 1e6 : 1e9) - (b.status === 'active' ? b.rank || 1e6 : 1e9));
     const wallet = document.querySelector('[data-wall-stat="wallet"]');
     wallet.closest('.desk-wallet').hidden = false;
-    if (wallet.textContent !== number(account.wallet)) roll(wallet, number(account.wallet));
+    wallet.textContent = number(account.wallet);
     list.replaceChildren(...rows.map(product), ...(account.pendingProjects || []).map(unpaid));
     // Only once both lists are in, so nobody with a product sees an empty pad first.
     if (!list.childElementCount && !state.projects.length && state.session && !state.failed) list.append(first());
     panel.hidden = false;
   }
   fold();
-  shelve();
-  headline();
+  for (const card of loose.querySelectorAll(':scope > article[data-stage="live"]')) {
+    const project = state.projects.find(row => row.live && 'project-' + row.id === card.id);
+    const actions = card.querySelector('.desk-actions');
+    if (project && actions && !actions.querySelector('[data-project-stats]')) {
+      actions.prepend(el('button', { class: 'button', type: 'button', 'data-project-stats': 'true', onclick: () => viewAnalytics(project) }, 'Analytics'));
+    }
+  }
+  list.hidden = !list.childElementCount;
+  directory.hidden = !loose.childElementCount;
+
   moves();
   renderAnalytics({ listings: account?.listings || [], projects: state.projects, session: state.session, failed: state.failed });
 }
@@ -252,6 +219,6 @@ export function showProjects(projects, session, failed = false) {
   draw();
 }
 
-document.addEventListener('dg:account-ready', headline);
+
 document.querySelector('.desk-wallet [data-wall-topup]').addEventListener('click', () => document.getElementById('wall-wallet')?.showModal());
 void load();

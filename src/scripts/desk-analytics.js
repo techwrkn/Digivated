@@ -3,7 +3,7 @@ import { launchCaption } from '../lib/launch-summary.mjs';
 // of what people did on its page. The daily numbers exist for directory launches (/api/maker-stats, 60 days
 // in one request, so changing the period or the measure never waits).
 import { BUCKETS, domain, el, icon, number } from './v2-common.js';
-import { FLAME, ROCKET } from '../lib/brand.mjs';
+
 import { glide } from './glide.js';
 import { roll } from './text-motion.js';
 
@@ -39,35 +39,21 @@ function copy(label, text) {
 }
 
 /* ---------- Place and points ---------- */
-const NS = 'http://www.w3.org/2000/svg';
-const draws = (tag, attrs, ...children) => { const node = document.createElementNS(NS, tag); for (const key in attrs) node.setAttribute(key, attrs[key]); node.append(...children); return node; };
-
-/** The product page's D, filled with this product's points. One layer per source, biggest total at the floor. */
-function tank(item) {
-  const parts = BUCKETS.map(([key, , , tone]) => [Math.max(0, Number(item[key]) || 0), tone]).filter(([points]) => points);
-  const all = parts.reduce((points, [value]) => points + value, 0) || 1;
-  let filled = 0;
-  const layers = parts.map(([points, tone]) => {
-    const top = filled / all * 98;
-    filled += points;
-    return draws('rect', { x: 0, y: top, width: 100, height: points / all * 98 + 1, style: `fill:var(--wall-${tone})` });
-  });
-  return el('div', { class: 'desk-tank', 'aria-hidden': 'true' }, draws('svg', { viewBox: '0 0 100 171.4', focusable: 'false' },
-    draws('defs', {}, draws('clipPath', { id: 'desk-hull' }, draws('path', { d: ROCKET, 'clip-rule': 'evenodd' }))),
-    draws('path', { d: FLAME, class: 'flyer-flame' }),
-    draws('g', { 'clip-path': 'url(#desk-hull)' }, draws('rect', { width: 100, height: 98, class: 'fuel-empty' }), draws('g', { class: 'desk-tank-fuel' }, ...layers)),
-    draws('circle', { cx: 50, cy: 46.4, r: 7.4, class: 'fuel-eye' })));
-}
-
 function standing(item) {
-  const fact = (value, label) => el('div', {}, el('dt', {}, label), el('dd', {}, value));
+  const metric = (label, value, prefix = '') => value == null ? null :
+    el('div', {}, el('dt', {}, label), el('dd', {}, prefix + number(value)));
+  const sources = BUCKETS.filter(([key]) => Number(item[key]) > 0);
+  const sum = sources.reduce((n, [key]) => n + Number(item[key]), 0);
   return el('section', { class: 'desk-standing' },
-    el('dl', { class: 'desk-facts' }, item.rank ? fact('#' + number(item.rank), 'on The Floor') : null,
-      fact(number(item.today_points), 'points today'), fact(number(item.outbound_clicks), 'clicks to your site'), fact(number(item.upvotes), 'upvotes')),
-    el('div', { class: 'desk-points' }, tank(item),
-      el('div', {}, el('h3', {}, 'Where your points came from'), el('p', { class: 'desk-total' }, el('b', {}, number(item.total_points)), ' points in play'),
-        el('dl', { class: 'desk-sources' }, BUCKETS.map(([key, label, hint, tone]) => el('div', { style: `--tone:var(--wall-${tone})`, class: Number(item[key]) > 0 ? '' : 'is-empty' },
-          el('dt', {}, label, el('small', {}, hint)), el('dd', {}, number(item[key]))))))));
+    el('dl', { class: 'desk-facts' }, metric('Website clicks', item.outbound_clicks), metric('Upvotes', item.upvotes),
+      metric('All-time rank', item.rank, '#'), metric('Points today', item.today_points)),
+    item.total_points == null ? el('p', {class:'fl-status'}, 'Stats are unavailable right now') :
+      el('div', { class:'point-mix' },
+        el('h3', {}, 'Points in play', el('b', {}, number(item.total_points))),
+        sum ? el('div', {class:'point-strip', 'aria-hidden':'true'}, sources.map(([key,,,tone]) =>
+          el('span', {style:'flex:' + Number(item[key]) + ';background:var(--wall-' + tone + ')'}))) : null,
+        el('dl', {}, sources.map(([key,label,,tone]) => el('div', {style:'--tone:var(--wall-' + tone + ')'},
+          el('dt', {}, label), el('dd', {}, number(item[key])))))));
 }
 
 /* ---------- What people did ---------- */
@@ -160,7 +146,7 @@ function share(item) {
   const link = item.listing ? location.origin + '/api/ref/' + item.listing.slug : item.project?.pageUrl ? new URL(item.project.pageUrl, location.origin).href : '';
   if (!link) return null;
   const post = (href, text) => el('a', { class: 'button', href, target: '_blank', rel: 'noopener noreferrer' }, text);
-  return el('section', { class: 'desk-share' }, el('h3', {}, 'Bring people in'), el('p', {}, item.listing ? 'Each new person who comes through your link adds 1 point.' : 'Your launch page takes comments and upvotes.'),
+  return el('details', { class: 'desk-share' }, el('summary', {}, 'Share product'), el('p', {}, item.listing ? 'Each new person who comes through your link adds 1 point.' : 'Your launch page takes comments and upvotes.'),
     el('div', { class: 'desk-actions' }, copy('Copy your link', () => link),
       post('https://x.com/intent/post?text=' + encodeURIComponent(launchCaption({...item, description:item.project?.description || item.description}, true)) + '&url=' + encodeURIComponent(link), 'Post on X'),
       post('https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(link), 'Share on LinkedIn')));
@@ -177,14 +163,14 @@ function draw() {
   if (tab.hidden || !products.length) return;
   const item = products.find(one => one.key === chosen) || products[0];
   // Nothing is redrawn while its numbers are the same.
-  const mark = JSON.stringify([item.key, item.listing, item.project?.id]);
+  const mark = JSON.stringify([item.key, item.listing, item.project?.id, Boolean(session)]);
   if (mark === drawn) return;
   drawn = mark;
   const deep = el('div', { class: 'desk-deep' });
   result.replaceChildren(el('article', { class: 'desk-report' },
     el('header', {}, icon(item.name, item.logo), el('h3', {}, item.page ? el('a', { href: item.page }, item.name) : item.name)),
     item.listing ? standing(item.listing) : null, deep, share(item)));
-  if (!item.project) return;
+  if (!item.project || !session) return;
   deep.append(el('p', { class: 'fl-status', role: 'status' }, 'Loading the daily numbers…'));
   loadStats(item.project.id).then(data => deep.replaceChildren(...[chart(data), week(data), comments(data, item.project.pageUrl), award(data, item.project.id)].filter(Boolean)),
     error => { drawn = ''; deep.replaceChildren(el('p', { class: 'fl-status', role: 'status' }, error.message)); });
@@ -194,11 +180,16 @@ function pick(key) {
   chosen = key;
   for (const button of picker.children) button.setAttribute('aria-pressed', String(button.dataset.product === key));
   draw();
+  picker.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 /** Overview and Analytics stay on the same product. */
 export const pickProduct = key => { if (products.some(item => item.key === key)) pick(key); else chosen = key; };
 
 export function renderAnalytics({ listings, projects, session: current, failed }) {
+  if (session?.user?.id !== current?.user?.id) {
+    stats.clear();
+    drawn = '';
+  }
   session = current;
   const live = listings.filter(item => item.status === 'active');
   products = live.map(item => ({ key: item.id, name: item.name, logo: item.logo_url, page: '/p/' + item.slug, host: domain(item.url), listing: item }));

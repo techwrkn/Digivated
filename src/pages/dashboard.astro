@@ -13,7 +13,7 @@ import '../styles/pages/desk.css';
 <Platform width="wide" title="Maker dashboard" description="Your Digivated dashboard: your listings on The Floor, your wallet, your profile and your settings.">
   <header class="page-intro desk-intro">
     <div><h1 id="dash-title">Dashboard</h1><p class="lede" id="dash-lede">Manage your products and public profile</p></div>
-    <p class="desk-wallet" hidden><b data-wall-stat="wallet">0</b><span>points in your wallet</span><button class="wall-text-btn" type="button" data-wall-topup>Top up</button></p>
+    <p class="desk-wallet" hidden><b data-wall-stat="wallet">0</b><span>points</span><button class="wall-text-btn" type="button" data-wall-topup>Top up</button></p>
   </header>
   <section class="desk" aria-label="Your account">
     <p id="account-state" class="fl-status" role="status" aria-live="polite">Checking your sign-in…</p>
@@ -41,7 +41,7 @@ import '../styles/pages/desk.css';
       <MakerNavigation/>
       <section id="account-panel-projects" role="tabpanel" aria-labelledby="account-tab-projects" class="desk-panel">
         <h2 id="account-submissions-title" class="desk-section-title">Your products</h2>
-        <div class="desk-shelf" data-shelf role="group" aria-label="Your products" hidden></div>
+
         <div class="desk-grid">
           <div class="desk-main">
             <section id="dash-wall" aria-label="On The Floor" hidden>
@@ -49,17 +49,17 @@ import '../styles/pages/desk.css';
             </section>
             <section id="dash-directory" aria-label="Directory launches"><div id="account-submissions" class="desk-products" aria-live="polite"><p class="fl-status dash-loading">Loading your projects…</p></div></section>
           </div>
-          <aside class="desk-moves" id="dash-moves" aria-labelledby="dash-moves-title" hidden>
-            <h2 id="dash-moves-title">Next up</h2>
+          <details class="desk-moves" id="dash-moves" hidden>
+            <summary>Launch tips &amp; tools</summary>
             <ol data-moves></ol>
             <details data-more-moves hidden><summary>More actions</summary><ol data-extra-moves></ol></details>
             <a class="desk-connect-link" href="/developers/mcp">Connect AI tools</a>
-          </aside>
+          </details>
         </div>
         <footer class="desk-foot">
           <p id="account-plan-note" hidden><b data-plan-tag></b> <span data-plan-copy></span></p>
           <p id="dash-browser-note" hidden>You’re here to look around. Leave feedback to earn points, or <a href="/dashboard?tab=profile">switch to Maker</a> when you’re ready to launch.</p>
-          <nav aria-label="Dashboard resources"><a href="/">The Floor</a><a href="/daily">Daily archive</a><a href="/pricing#price-points">Points guide</a></nav>
+          <a href="/pricing#price-points">Points guide</a>
         </footer>
       </section>
       <section id="account-panel-analytics" role="tabpanel" aria-labelledby="account-tab-analytics" class="desk-panel" hidden>
@@ -71,31 +71,35 @@ import '../styles/pages/desk.css';
         <section class="creator-profile-editor" aria-labelledby="creator-profile-title">
           <h2 id="creator-profile-title" class="wall-sr">Your public profile</h2>
           <form id="creator-profile-form" class="desk-fields creator-profile-grid" hidden>
-            <ProfileFill id="profile"/>
+
             <section class="desk-part maker-profile-group" aria-labelledby="profile-who">
-              <h3 id="profile-who">Who you are</h3>
+              <h3 id="profile-who" class="wall-sr">Profile details</h3>
               <div class="creator-logo-editor">
                 <span class="creator-avatar" id="creator-logo-preview" aria-hidden="true">D</span>
                 <div class="maker-photo-details">
-                  <label for="creator-logo-input">Your photo or logo</label>
-                  <small id="creator-logo-help">Any square PNG, JPG or WebP. We resize it for you.</small>
-                  <input id="creator-logo-input" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="creator-logo-help"/>
+                  <label for="creator-logo-input">Change photo</label>
+                  <small id="creator-logo-help">PNG, JPG or WebP</small>
+                  <input id="creator-logo-input" class="wall-sr" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="creator-logo-help"/>
                 </div>
               </div>
               <div class="maker-profile-row">
                 <label>Display name<input name="name" maxlength="60" required placeholder="Your name or studio" autocomplete="nickname"/></label>
                 <HandleFields id="profile" socials={false}/>
               </div>
-              <label><span class="maker-field-label">Headline <small>One line under your name</small></span><input name="headline" maxlength="80" placeholder="Founder of Digivated"/></label>
-              <label><span class="maker-field-label">Short bio <small data-count-for="bio">Up to 240 characters</small></span><textarea name="bio" maxlength="240" rows="3" placeholder="What do you build?"></textarea></label>
+              <label><span class="maker-field-label">Headline</span><input name="headline" maxlength="80" placeholder="Founder of Digivated"/></label>
+              <label><span class="maker-field-label">Bio <small data-count-for="bio">Up to 240 characters</small></span><textarea name="bio" maxlength="240" rows="3" placeholder="What do you build?"></textarea></label>
               <div class="maker-profile-row">
                 <label><span class="maker-field-label">Website</span><input name="website" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="https://your-site.com"/></label>
-                <label><span class="maker-field-label">Contact email <small>Shown on your profile</small></span><input name="email" type="email" maxlength="120" autocomplete="email" placeholder="hello@yourproduct.com"/></label>
+                <label><span class="maker-field-label">Contact email <small>Public</small></span><input name="email" type="email" maxlength="120" autocomplete="email" placeholder="hello@yourproduct.com"/></label>
               </div>
             </section>
-            <section class="desk-part"><SocialLinks id="profile"/></section>
-            <details class="maker-profile-more" data-profile-more>
-              <summary>More about you <small>Skills, what you’re open to, what you’re building</small></summary>
+            <div class="profile-options">
+            <details class="profile-option" data-links-option>
+              <summary>Social links</summary>
+              <SocialLinks id="profile"/>
+            </details>
+            <details class="profile-option" data-profile-more>
+              <summary>Skills, location &amp; interests</summary>
               <div class="maker-profile-group">
                 <div class="maker-profile-row">
                   <label>Location<input name="location" maxlength="60" placeholder="Indianapolis, US" autocomplete="address-level2"/></label>
@@ -105,14 +109,19 @@ import '../styles/pages/desk.css';
                 <fieldset class="maker-open-to"><legend>Open to</legend><ProfileInterests/></fieldset>
               </div>
             </details>
-            <section class="desk-part maker-role-group" aria-labelledby="profile-role">
-              <h3 id="profile-role">How you use Digivated</h3>
+            <details class="profile-option maker-role-group">
+              <summary>Member type</summary>
               <div class="maker-role-switch" role="radiogroup" aria-label="Member type">
                 <label class="maker-role-option"><input type="radio" name="role" value="maker"/><span><strong>Maker</strong><small>Builds and launches projects</small></span></label>
                 <label class="maker-role-option"><input type="radio" name="role" value="browser"/><span><strong>Browser</strong><small>Explores and gives feedback</small></span></label>
               </div>
               <p class="maker-role-status" id="maker-role-status" role="status" aria-live="polite"></p>
-            </section>
+            </details>
+            <details class="profile-option">
+              <summary>Autofill from a website</summary>
+              <ProfileFill id="profile"/>
+            </details>
+            </div>
             <div class="desk-save">
               <button class="button primary" type="submit">Save profile</button>
               <a id="creator-profile-link" class="button" hidden>View your profile</a>
@@ -122,8 +131,9 @@ import '../styles/pages/desk.css';
           <button id="creator-profile-retry" class="button" type="button" hidden>Retry loading profile</button>
         </section>
         <aside class="desk-preview" aria-label="Profile preview" data-profile-preview hidden>
+          <details class="profile-option profile-sample">
+          <summary>Preview profile</summary>
           <div class="desk-card">
-            <span class="desk-card-sky" aria-hidden="true"><FlightScene/></span>
             <span class="desk-card-photo" data-preview-avatar>D</span>
             <strong data-preview-name>Your name</strong>
             <span class="desk-card-role" data-preview-role hidden></span>
@@ -133,8 +143,9 @@ import '../styles/pages/desk.css';
             <div class="desk-card-skills" data-preview-chips></div>
             <div class="desk-card-links" data-preview-links aria-hidden="true"></div>
           </div>
+          </details>
           <div class="profile-meter" data-profile-meter><span class="profile-meter-d" aria-hidden="true"></span><span><strong>Your profile is <b data-meter-value>0%</b> done</strong><button type="button" data-meter-next></button></span></div>
-          <p class="fl-hint">This is what everyone sees. Your account email stays private.</p>
+
         </aside>
       </section>
       <section id="account-panel-settings" role="tabpanel" aria-labelledby="account-tab-settings" class="desk-panel desk-settings" hidden>

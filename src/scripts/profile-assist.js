@@ -21,7 +21,10 @@ export function profileAssist(form, { key, photo, links, repaint }) {
   const f = form.elements;
   const draft = keepDraft(form, key, { skip: ['role'], extra: () => ({ photo: photo.get(), links: links.get() }) });
   draft.pause();
-  const say = (...parts) => note.replaceChildren(...parts);
+  const say = (...parts) => {
+    note.replaceChildren(...parts);
+    if (parts.length) fill.closest('.profile-option')?.setAttribute('open', '');
+  };
   const flash = field => { field.classList.remove('is-filled'); void field.offsetWidth; field.classList.add('is-filled'); };
 
   /* ---------- Meter ---------- */

@@ -3,7 +3,7 @@ import { askD } from './helper.js';
 import { fitFile } from './fit-image.js';
 import { keepDraft } from './keep-draft.js';
 import { priceFields } from './price-fields.js';
-import { readPrice } from '../lib/listing-price.mjs';
+import { priceLabel, readPrice } from '../lib/listing-price.mjs';
 
 const dialog = document.querySelector('[data-listing-editor]');
 const find = name => dialog.querySelector('[data-editor-' + name + ']');
@@ -13,6 +13,18 @@ let item, logo = '', draft, done, undo = null;
 
 const fields = () => ({ tagline: form.elements.tagline.value.trim(), description: form.elements.description.value.trim(), category: form.elements.category.value });
 const say = (text, ...more) => find('note').replaceChildren(text, ...more);
+
+function pane(name) {
+  for (const section of form.querySelectorAll('[data-pane]')) section.hidden = section.dataset.pane !== name;
+  for (const button of form.querySelectorAll('[data-section]')) button.setAttribute('aria-pressed', String(button.dataset.section === name));
+  if (name === 'preview') {
+    const { price: model, error } = readPrice(price.read());
+    find('preview-title').textContent = item.name;
+    find('preview-tagline').textContent = fields().tagline;
+    find('preview-description').textContent = fields().description;
+    find('preview-facts').textContent = [form.elements.category.selectedOptions[0]?.textContent, error || priceLabel(model)].filter(Boolean).join('  /  ');
+  }
+}
 
 function paint() {
   price.sync();
@@ -52,13 +64,16 @@ export function editListing(listing, onSaved) {
   find('kept').hidden = !unsaved;
   say('');
   paint();
+  pane('details');
   dialog.showModal();
   form.elements.tagline.focus();
 }
 
 if (dialog) {
+  for (const button of form.querySelectorAll('[data-section]')) button.onclick = () => pane(button.dataset.section);
   form.addEventListener('input', paint);
   find('discard').addEventListener('click', () => {
+    pane('details');
     draft.clear();
     logo = '';
     write({ tagline: item.tagline, description: item.description, category: item.category_slug });
@@ -85,6 +100,7 @@ if (dialog) {
       const fresh = await askD('listing', item.url);
       if (item !== target) return;
       undo = fields();
+      pane('details');
       write({ tagline: fresh.tagline || undo.tagline, description: fresh.description || undo.description, category: undo.category });
       paint();
       draft.save();
@@ -95,10 +111,10 @@ if (dialog) {
   });
   form.addEventListener('submit', event => {
     event.preventDefault();
-    if (!form.elements.tagline.value.trim()) { say('Add a tagline first.'); form.elements.tagline.focus(); return; }
+    if (!form.elements.tagline.value.trim()) { pane('details'); say('Add a tagline first.'); form.elements.tagline.focus(); return; }
     if (!changed()) { dialog.close(); return; }
     const { error } = readPrice(price.read());
-    if (error) { say(error); form.elements.priceAmount.focus(); return; }
+    if (error) { pane('pricing'); say(error); form.elements.priceAmount.focus(); return; }
     void busy(form.querySelector('[type=submit]'), find('note'), async () => {
       const { listing } = await api('/api/listings', { auth: true, body: { edit: item.id, ...fields(), ...(price.changed(item) ? price.read() : {}), ...(logo ? { logoImage: logo } : {}) } });
       item = { ...item, ...listing };

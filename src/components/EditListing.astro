@@ -12,11 +12,41 @@ const categories = [['ai', 'AI'], ['developer-tools', 'Developer tools'], ['prod
   </div>
   <p class="wall-editor-kept" data-editor-kept hidden><span>We kept your unsaved changes.</span> <button type="button" data-editor-discard>Discard them</button></p>
   <form class="wall-form" data-editor-form novalidate>
-    <div class="wall-editor-ask"><Rocket/><p><b>Want a fresh draft?</b> Generate a new draft from your website.</p><button class="wall-btn" type="button" data-editor-ask>Rewrite</button></div>
+    <div class="editor-switch" role="group" aria-label="Manage listing">
+      <button type="button" data-section="details" aria-pressed="true">Details</button>
+      <button type="button" data-section="pricing" aria-pressed="false">Pricing</button>
+      <button type="button" data-section="preview" aria-pressed="false">Preview</button>
+    </div>
+    <div class="editor-section" data-pane="details">
+    <div class="wall-editor-ask"><Rocket/><p>Draft from your website</p><button class="wall-btn" type="button" data-editor-ask>Rewrite</button></div>
     <label><span>Tagline <span class="wall-count" data-editor-count></span></span><textarea name="tagline" rows="2" maxlength="130" required></textarea></label>
-    <label><span>Description <small>What it does, who it is for, what makes it different</small></span><textarea name="description" rows="7" maxlength="4000"></textarea></label>
+    <label><span>Description <small>What it does, who it is for, what makes it different</small></span><textarea name="description" rows="4" maxlength="4000"></textarea></label>
     <label>Category<select name="category">{categories.map(([value, label]) => <option value={value}>{label}</option>)}</select></label>
-    <PriceFields/>
+    </div>
+    <div class="editor-section" data-pane="pricing" hidden><PriceFields/></div>
+    <section class="editor-section" data-pane="preview" hidden>
+      <h3 data-editor-preview-title></h3>
+      <p data-editor-preview-tagline></p>
+      <p data-editor-preview-facts></p>
+      <p data-editor-preview-description></p>
+    </section>
     <div class="wall-editor-foot"><p class="wall-note" data-editor-note role="status"></p><button class="wall-btn wall-primary" type="submit">Save changes</button></div>
   </form>
 </dialog>
+
+<style is:global>
+#listing-editor .editor-switch {display:flex;gap:22px;border-bottom:1px solid var(--wall-line)}
+#listing-editor .editor-switch button {background:none;border:0;padding:12px 0;color:var(--wall-muted);font:inherit;font-weight:600;font-size:15px;cursor:pointer;border-bottom:2px solid transparent}
+#listing-editor .editor-switch button[aria-pressed=true] {border-color:var(--wall-accent);color:var(--wall-ink)}
+#listing-editor .editor-section:not([hidden]) {display:grid;gap:18px;min-width:0}
+#listing-editor .editor-section[hidden] {display:none}
+#listing-editor [data-pane=preview] :is(h3,p) {margin:0;white-space:pre-line;overflow-wrap:anywhere;line-height:1.55}
+#listing-editor [data-editor-preview-facts] {color:var(--wall-accent);font-size:14px}
+#listing-editor .wall-editor-foot {position:static;flex-wrap:wrap;margin:0;padding:0}
+#listing-editor .wall-editor-foot .wall-primary {min-height:44px;width:100%}
+#listing-editor .wall-editor-foot p:empty {display:none}
+@media(prefers-reduced-motion:no-preference){
+ #listing-editor .editor-section:not([hidden]) {animation:editor-in .18s ease-out}
+ @keyframes editor-in {from{opacity:0;transform:translateY(4px)}}
+}
+</style>
