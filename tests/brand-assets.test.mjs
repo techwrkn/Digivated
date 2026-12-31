@@ -41,8 +41,8 @@ test('the shared homepage card is the official one, at the size the layouts decl
   assert.equal(SOCIAL_IMAGE_ALT, brandAssets.card.alt);
   for (const layout of ['Platform', 'Wall']) {
     const text = await readFile(new URL(`../src/layouts/${layout}.astro`, import.meta.url), 'utf8');
-    assert.match(text, /og:image:width" content="1200"/);
-    assert.match(text, /og:image:height" content="630"/);
+    assert.match(text, /og:image:width" content="2400"/);
+    assert.match(text, /og:image:height" content="1260"/);
   }
 });
 
