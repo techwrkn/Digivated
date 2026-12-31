@@ -2,6 +2,7 @@
 import DuoIcon from './DuoIcon.astro';
 import Cta from './Cta.astro';
 import Logo from './Logo.astro';
+import LanguagePicker from './LanguagePicker.astro';
 
 const { section = '' } = Astro.props;
 const groups = [
@@ -46,6 +47,7 @@ const current = (key:string, href:string): 'page' | undefined => (path === href 
       ))}
     </nav>
     <div class="wall-account">
+      <LanguagePicker variant="icon"/>
       <button class="wall-theme" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode">
         <DuoIcon name="moon" class="wall-to-dark"/>
         <DuoIcon name="sun" class="wall-to-light"/>
@@ -127,3 +129,41 @@ const current = (key:string, href:string): 'page' | undefined => (path === href 
     for (const page of pages) page.hidden = !page.textContent?.toLowerCase().includes(value.toLowerCase());
   });
 </script>
+
+<style is:global>
+.wall-account .dg-lang { position: relative; display: inline-flex; flex: none }
+.wall-account .dg-lang-trigger {
+  display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  border: 0; border-radius: var(--r-control); background: none; color: var(--wall-ink-2); cursor: pointer
+}
+.wall-account .dg-lang-trigger:is(:hover,[aria-expanded=true]) { background: var(--wall-soft); color: var(--wall-ink) }
+.wall-account .dg-lang-globe { stroke: currentColor; stroke-width: 1.75 }
+.wall-account .dg-lang-list {
+  position: absolute; z-index: 40; inset: calc(100% + 6px) auto auto 0; width: 200px;
+  max-height: min(320px, 58dvh); overflow-y: auto; overscroll-behavior: contain; margin: 0;
+  padding: 5px; list-style: none; background: var(--wall-card); border: 1px solid var(--wall-line);
+  border-radius: 12px; box-shadow: var(--wall-shadow-lg)
+}
+.wall-account .dg-lang[data-align=end] .dg-lang-list { left: auto; right: 0 }
+.wall-account .dg-lang[data-flip=up] .dg-lang-list { top: auto; bottom: calc(100% + 6px) }
+.wall-account .dg-lang-list li {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px;
+  padding: 7px 10px; border-radius: 7px; font-size: 14px; color: var(--wall-ink); cursor: pointer
+}
+.wall-account .dg-lang-list li:is(:hover,:focus-visible,[aria-selected=true]) { background: var(--wall-soft) }
+.wall-account .dg-lang-list li[aria-selected=true]::after { content: "✓"; color: var(--wall-accent) }
+@media (min-width:1101px) {
+  .wall-head .wall-account { grid-template-columns: minmax(0,1fr) repeat(3,auto) }
+  .wall-head .wall-account .dg-lang { grid-column: 2; grid-row: 2 }
+  .wall-head .wall-account .wall-bell { grid-column: 3 }
+  .wall-head .wall-account .wall-theme { grid-column: 4 }
+  .wall-account .dg-lang[data-align] .dg-lang-list {
+    top: auto; bottom: calc(100% + 6px); left: auto; right: -63px; width: min(184px,calc(var(--side) - 28px))
+  }
+}
+@media (max-width:480px) {
+  .wall-head .wall-account .dg-lang-trigger { width: 32px }
+  .wall-head .find-products { min-width: 0; padding-inline: 6px; justify-content: center }
+  .wall-head .find-products :is(span,kbd) { display: none }
+}
+</style>
