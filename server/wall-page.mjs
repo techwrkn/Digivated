@@ -1,3 +1,4 @@
+import { loadProducts } from './products-data.mjs';
 import { cleanListingText, overview } from '../src/lib/product-overview.mjs';
 import { readFile } from 'node:fs/promises';
 import { escapeHtml } from '../src/lib/news-story.mjs';
@@ -13,7 +14,7 @@ import { fillDescription, setHead, trimText } from './page-head.mjs';
 import { productNode } from './product-schema.mjs';
 import { priceLabel } from '../src/lib/listing-price.mjs';
 import { categoryKey, categoryLabels } from './floor-categories.mjs';
-import { primaryBrowseCategory } from './browse-categories.mjs';
+import { categoryIncludes, primaryBrowseCategory } from './browse-categories.mjs';
 import { makeProductsHandler, renderCategoryPage } from './products-page.mjs';
 
 export { renderCategoryPage, trimText };
@@ -73,7 +74,17 @@ export function renderProductPage(html, product, related = {}) {
     return `<div><dt>${label}</dt><dd>${content}</dd></div>`;
   }).join('');
   html = html.replace(/(<dl data-listing-facts[^>]*>)<\/dl>/, (_, open) => open + facts + '</dl>');
-  const similar = (related.similar || []).map(productLink).filter(Boolean);
+  const suggestions = (related.similar || []).filter(row => productLink(row) && row.slug !== product.slug).slice(0, 4);
+  const showCards = suggestions.length && html.includes('data-suggestions');
+  if (showCards) {
+    const cards = suggestions.map(row => {
+      const logo = /^https:\/\//i.test(row.logo_url || '') ? `<img loading="lazy" src="${escapeHtml(row.logo_url)}" alt="">` : `<i aria-hidden="true">${escapeHtml(row.name.slice(0, 1))}</i>`;
+      const price = priceLabel(row);
+      return `<a class="suggestion" href="/p/${escapeHtml(row.slug)}">${logo}<b>${escapeHtml(row.name)}</b><small>${escapeHtml(price || '↗')}</small><span>${escapeHtml(cleanListingText(row.tagline))}</span></a>`;
+    }).join('');
+    html = html.replace(/<section data-suggestions hidden><\/section>/, () => `<section data-suggestions><h2>More in ${escapeHtml(topic.label)}</h2>${cards}</section>`);
+  }
+  const similar = showCards ? [] : suggestions.map(productLink);
   const maker = (related.maker || []).map(productLink).filter(Boolean);
   const day = String(product.launched_at || '').slice(0, 10);
   const lines = [
@@ -149,9 +160,15 @@ export function makeWallPageHandler(deps = {}) {
       let preview = html;
       if (env.VERCEL_ENV === 'preview' && kind === 'product' && validSlug(target?.key)) {
         try {
-          const result = await fetch('https://digivated.com/api/wall?view=product&slug=' + target.key, { signal: AbortSignal.timeout(6000) });
+          const [result, listings] = await Promise.all([
+            fetch('https://digivated.com/api/wall?view=product&slug=' + target.key, { signal: AbortSignal.timeout(6000) }),
+            loadProducts({ env, fetcher: fetch, includeVotes: false }).catch(() => []),
+          ]);
           const item = result.ok && (await result.json()).product;
-          if (item?.status === 'active' && item.slug === target.key) preview = renderProductPage(html, item);
+          if (item?.status === 'active' && item.slug === target.key) {
+            const group = primaryBrowseCategory(item);
+            preview = renderProductPage(html, item, { similar: listings.filter(row => categoryIncludes(group, row)) });
+          }
         } catch { /* Client can still load the public listing. */ }
       }
       res.setHeader('Cache-Control', 'no-store'); res.statusCode = 200; res.end(req.method === 'HEAD' ? '' : preview); return; }
@@ -187,13 +204,15 @@ export function makeWallPageHandler(deps = {}) {
         if (live) {
           try {
             const day = String(live.launched_at || '').slice(0, 10);
+            const group = primaryBrowseCategory(live);
+            const candidates = db.from('listings').select('slug,name,category_slug,logo_url,tagline,price_model,price_cents,price_period').eq('status', 'active').neq('slug', live.slug);
             const [similar, maker, snapshot] = await Promise.all([
-              rows(db.from('listings').select('slug,name').eq('status', 'active').eq('category_slug', live.category_slug || 'other').neq('slug', live.slug).order('total_points', { ascending: false }).limit(6)),
+              rows((group.products ? candidates.in('slug', group.products) : candidates.eq('category_slug', group.slug)).order('total_points', { ascending: false }).limit(12)).catch(() => []),
               live.user_id ? rows(db.from('listings').select('slug,name').eq('status', 'active').eq('user_id', live.user_id).neq('slug', live.slug).order('total_points', { ascending: false }).limit(6)) : [],
               validDate(day) ? rows(db.from('daily_snapshots').select('snapshot_date').eq('snapshot_date', day).maybeSingle()).catch(() => null) : null,
             ]);
             const seen = new Set();
-            related = { archiveDate: snapshot?.snapshot_date, similar: (similar || []).filter(item => !seen.has(item.slug) && seen.add(item.slug)), maker: (maker || []).filter(item => !seen.has(item.slug) && seen.add(item.slug)) };
+            related = { archiveDate: snapshot?.snapshot_date, similar: (similar || []).filter(item => categoryIncludes(group, item)).slice(0, 4).filter(item => !seen.has(item.slug) && seen.add(item.slug)), maker: (maker || []).filter(item => !seen.has(item.slug) && seen.add(item.slug)) };
             // Maker profile link, resolved server side. The user id stays
             // in the query and is never rendered. Any failure just omits it.
             if (live.user_id && (deps.redis || env.SUBMISSIONS_REDIS_REST_URL)) {

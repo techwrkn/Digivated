@@ -4,6 +4,7 @@ import { priceLabel } from './listing-price.mjs';
 // Short examples based on the public maker descriptions. Only show one while
 // the listing still describes the relevant feature.
 const examples = new Map([
+  ['pack-to-reality', [/pack|counter/i, 'Trading card collectors curious about the cost of opening packs', 'Open a few virtual packs and compare the receipt with the price of buying the card you wanted']],
   ['autopod', [/test drive/i, 'Print-on-demand sellers', 'Enter a slogan in Test Drive and check how the design looks before listing it on Etsy or Shopify']],
   ['kinetixseo', [/re-scans/i, 'Site owners and marketers', 'Choose one landing page, apply the suggested fix and scan it again to check the change']],
   ['launchry', [/screenshots/i, 'Founders preparing a launch', 'Pick a video style and give your agent screenshots of one workflow, then adjust the timing in the editable project']],

@@ -70,7 +70,7 @@ test('a link still works when its website can’t be read, or has none', async (
   await expect(note(page)).toHaveText('Filled in from your link. Add your website to finish.');
   await expect(page.locator('#submit-url')).toBeFocused();
   // Another product starts from an empty form.
-  expect(await values(page)).toEqual({ url: '', name: 'Paperlane', tagline: '', category: 'ai', description: '', launch: 'free' });
+  expect(await values(page)).toEqual({ url: '', name: 'Paperlane', tagline: '', category: '', description: '', launch: 'free' });
 });
 
 test('a link waits while someone signs in, and its text never travels along', async ({ page }) => {

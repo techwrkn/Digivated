@@ -1,39 +1,19 @@
 ---
-import { DOMAIN_RATING } from '../data/domain-rating.mjs';
+
 import Wall from '../layouts/Wall.astro';
 import PageHead from '../components/PageHead.astro';
-import RankMark from '../components/RankMark.astro';
+
 import Cta from '../components/Cta.astro';
 import MakerStep from '../components/MakerStep.astro';
 import EditListing from '../components/EditListing.astro';
 import PriceFields from '../components/PriceFields.astro';
 ---
 <Wall title="Submit your product free or launch today" description="Join Digivated’s free daily queue with no badge required, or use Instant Launch for $1 to go live today with 10 permanent points and a dofollow link.">
-  <PageHead title="Launch your product">Start with your product’s website</PageHead>
-  <style>
-    .submit-intro{margin-block:var(--panel-gap) 0;padding:var(--panel-pad);border-radius:var(--r-card);background:var(--wall-soft-0);box-shadow:var(--surface-shadow)}
-    .submit-intro summary{cursor:pointer;font-weight:650}
-    .submit-intro p{max-width:72ch;line-height:1.6;margin:12px 0 0;color:var(--wall-ink-2)}
-    .submit-intro a{color:var(--wall-accent);font-weight:560;text-decoration:none}
-    .submit-intro a:hover{text-decoration:underline;text-underline-offset:3px}
-  </style>
+  <PageHead title="Launch your product">Preview your listing before it goes live</PageHead>
   <p data-submit-access role="status" class="wall-note">Checking your account…</p>
   <a class="wall-btn wall-primary" href="/login?next=%2Fsubmit" data-submit-login hidden style="width:max-content">Sign in or create an account</a>
   <noscript><a href="/login?next=%2Fsubmit">Sign in or create an account to submit</a></noscript>
   <div class="wall-launch" data-submit-stage hidden>
-    <aside class="wall-launch-side" aria-label="Preview">
-      <div class="wall-land-card is-date" data-land-tile>
-        <p data-land-label>Goes live on</p>
-        <RankMark rank="1" data-land-mark aria-hidden="true"/>
-        <span class="wall-land-date" data-land-date>the next open day</span>
-        <strong class="wall-sr" data-land></strong>
-      </div>
-      <div class="wall-live-row">
-        <span class="wall-icon" data-preview-logo aria-hidden="true">?</span>
-        <div><b data-preview-name>Your product</b><p data-preview-tagline>What it does, in one line.</p><small data-preview-category>AI</small></div>
-      </div>
-      <p class="wall-side-note">This is how it will look on The Floor.</p>
-    </aside>
     <section class="wall-fill" aria-labelledby="fill-title" data-fill>
       <h2 id="fill-title">Product website</h2>
       <p>We’ll use it to draft your listing</p>
@@ -55,14 +35,15 @@ import PriceFields from '../components/PriceFields.astro';
         <h2 id="listing-details" tabindex="-1">Product details</h2>
         <div class="wall-pair">
           <label>Product name<input name="name" required maxlength="70" autocomplete="organization"/></label>
-          <label>Category<select name="category"><option value="ai">AI</option><option value="developer-tools">Developer tools</option><option value="productivity">Productivity</option><option value="design">Design</option><option value="marketing">Marketing</option><option value="business">Business</option><option value="other">Other</option></select></label>
+          <label>Category<select name="category" required><option value="" disabled selected hidden>Choose a category</option><option value="ai">AI</option><option value="developer-tools">Developer tools</option><option value="productivity">Productivity</option><option value="design">Design</option><option value="marketing">Marketing</option><option value="business">Business</option><option value="other">Other</option></select></label>
         </div>
         <label><span>Tagline <span class="wall-count" data-count="tagline"></span></span><input name="tagline" required maxlength="130" placeholder="What does it do, and for whom?"/></label>
-        <div class="wall-logo-field">
+        <label class="logo-drop">
           <span class="wall-icon wall-logo-preview" data-logo-preview aria-hidden="true">+</span>
-          <label><span>Logo <small>Square PNG, JPG or WebP</small></span><input name="logoFile" type="file" accept="image/png,image/jpeg,image/webp" required data-logo-input/></label>
-        </div>
-        <label><span>Description <small>Optional</small></span><textarea name="description" rows="4" maxlength="4000"></textarea></label>
+          <span><b data-upload-label>Upload logo</b><small>Square PNG, JPG or WebP</small></span>
+          <input name="logoFile" aria-label="Product logo" type="file" accept="image/png,image/jpeg,image/webp" required data-logo-input/>
+        </label>
+        <label><span>Description <small>Optional</small></span><textarea name="description" rows="3" maxlength="4000" placeholder="Who uses it? Describe one thing they can do with it"></textarea></label>
         <PriceFields/>
         <button type="button" class="wall-btn wall-primary launch-review-button" data-launch-review>Review launch</button>
       </div>
@@ -71,16 +52,26 @@ import PriceFields from '../components/PriceFields.astro';
           <h2 id="launch-review-title" tabindex="-1">Review and launch</h2>
           <button type="button" class="wall-text-btn" data-launch-edit>Edit details</button>
         </header>
-        <p class="launch-review-summary" data-launch-summary></p>
-        <p data-quota aria-live="polite"></p>
-        <fieldset class="wall-options">
-          <legend>When should it go live?</legend>
-          <label><input type="radio" name="launch" value="free" checked/><span><b>Free</b><small><span data-queue-date>On the next open day.</span> Stays up for 30 days. Our badge on your site adds a dofollow link.</small></span><strong>$0</strong></label>
-          <label><input type="radio" name="launch" value="instant"/><span><b>Today</b><small>10 permanent points, a dofollow link from Digivated (DR {DOMAIN_RATING}), no expiry.</small></span><strong>$1</strong></label>
-        </fieldset>
-        <p class="wall-plan" data-climb-plan hidden style="margin:0"></p>
-        <div class="wall-form-actions"><Cta class="wall-submit-cta" type="submit">Join the free queue</Cta><p class="wall-kept" data-draft-kept hidden>Kept on this device. <button type="button" class="wall-text-btn" data-draft-clear>Start over</button></p></div>
+    <aside class="launch-sample" aria-label="Preview">
+      <div class="wall-live-row">
+        <span class="wall-icon" data-preview-logo aria-hidden="true">?</span>
+        <div><b data-preview-name>Your product</b><p data-preview-tagline>What it does, in one line.</p><small data-preview-category></small></div>
       </div>
+
+    </aside>
+        <p class="launch-review-summary" data-launch-summary></p>
+        <details class="review-description" hidden><summary>Product description</summary><p></p></details>
+
+        <fieldset class="wall-options">
+          <legend>Choose your launch</legend>
+          <label><input type="radio" name="launch" value="free" checked/><span><b>Free</b><small><span data-queue-date>On the next open day.</span> Listed for 30 days, no badge required</small></span><strong>$0</strong></label>
+          <label><input type="radio" name="launch" value="instant"/><span><b>Today</b><small>10 permanent points, a dofollow link and no expiry</small></span><strong>$1</strong></label>
+        </fieldset>
+        <p data-quota aria-live="polite"></p>
+        <p class="wall-plan" data-climb-plan hidden style="margin:0"></p>
+        <div class="wall-form-actions"><Cta class="wall-submit-cta" type="submit">Join the free queue</Cta></div>
+      </div>
+      <p class="wall-kept" data-draft-kept hidden>Kept on this device. <button type="button" class="wall-text-btn" data-draft-clear>Start over</button></p>
       <p class="wall-note" data-submit-message role="status"></p>
     </form>
     <section class="wall-done" data-done tabindex="-1" aria-labelledby="done-title" hidden>
@@ -91,12 +82,7 @@ import PriceFields from '../components/PriceFields.astro';
     </section>
   </div>
   <section class="wall-section" aria-labelledby="queued-title" data-listings-section hidden><h2 id="queued-title">Your listings</h2><ul class="wall-list" data-your-listings></ul></section>
-  <details class="submit-intro">
-    <summary>What you’ll need</summary>
-    <p>Bring your website, product name, tagline, category and logo. Paste your link to autofill the listing. Check your maker name, photo and handle before submitting.</p>
-    <p>Up to three active or queued projects can use the free queue, with no badge required. Up to ten free launches go live each day just after midnight UTC, one per maker per day, and stay listed for 30 days. Once you’re live, a <a href="/badges">verified site badge</a> adds 30 points and a free dofollow link. Instant Launch costs $1 for an included spot, goes live today with 10 permanent points and a dofollow link, and has no expiry. Each additional project costs $5 with Instant Launch included.</p>
-    <p><a href="/how-the-floor-works">How The Floor works</a>, <a href="/product-hunt-alternatives">Product Hunt alternatives</a>, <a href="/categories">AI startup directory</a>, <a href="/tool-directory">AI tools directory</a>, or <a href="/pricing">compare pricing</a>. Listing an AI product? Read <a href="/how-to-launch-an-ai-tool">launching an AI tool step by step</a> first.</p>
-  </details>
+  <nav class="launch-help" aria-label="Launch help"><a href="/how-to-launch">Launch guide</a><a href="/pricing">Compare plans</a></nav>
   <EditListing/>
   <script>import '../scripts/v2-submit.js';</script>
 </Wall>
@@ -110,4 +96,53 @@ import PriceFields from '../components/PriceFields.astro';
   .launch-review-summary { margin:0; color:var(--wall-muted); overflow-wrap:anywhere }
   .launch-review-button { justify-self:start }
   .wall-launch .maker-first { margin:4px 0 20px; padding:20px; background:var(--wall-canvas); border:0; border-radius:var(--r-card) }
+</style>
+
+<style is:global>
+.wall-main:has([data-submit-stage]) {max-width:680px;margin-inline:auto}
+.wall-main [data-submit-stage]:not([hidden]) {display:block}
+[data-submit-stage] :is(.wall-fill,.launch-details,.maker-first) {padding:clamp(16px,4vw,28px);background:var(--wall-card);border-radius:18px;border:1px solid var(--wall-line);box-shadow:var(--surface-shadow)}
+[data-submit-stage] .wall-fill:has(+ [data-claim-profile][hidden] + form:not([hidden])) :is(.launch-manual,h2+p) {display:none}
+[data-submit-stage] .wall-form label {font-size:15px;gap:8px;min-width:0}
+[data-submit-stage] .wall-form :is(input:not([type=radio]),textarea,select) {font-size:16px}
+[data-submit-stage] .wall-form .logo-drop {position:relative;display:flex;align-items:center;gap:15px;padding:16px;cursor:pointer;background:var(--wall-canvas);border:1px dashed var(--wall-line-2);border-radius:14px}
+.logo-drop:focus-within {outline:2px solid var(--wall-accent)}
+.logo-drop small {display:block;margin-top:4px}
+.logo-drop input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.logo-drop .wall-logo-preview {width:46px;height:46px;background:var(--wall-card);color:var(--wall-accent)}
+[data-submit-stage] :is(.launch-review-button,.wall-submit-cta) {width:100%;min-height:48px}
+[data-submit-stage] .wall-form-actions {display:grid;grid-template-columns:minmax(0,1fr)}
+[data-submit-stage] .wall-options {display:flex;flex-wrap:wrap;gap:10px}
+[data-submit-stage] .wall-options legend {font-size:16px}
+[data-submit-stage] .wall-options label {flex:1;display:grid;grid-template-columns:auto auto auto;align-content:start;align-items:center;justify-content:center;position:relative;gap:8px;background:var(--wall-canvas);padding:12px 6px;border:1px solid var(--wall-line);border-radius:12px}
+[data-submit-stage] .wall-options label:has(:checked) {border-color:var(--wall-accent);color:var(--wall-accent);background:var(--wall-tint)}
+[data-submit-stage] .wall-options label::before {display:none}
+[data-submit-stage] .wall-options label strong {font-size:15px}
+
+[data-submit-stage] .wall-options label span {display:contents}
+
+[data-submit-stage] .wall-options label small {grid-row:2;grid-column:1/-1;text-align:center;max-width:24ch;color:var(--wall-ink-2)}
+
+[data-submit-stage] [data-quota],.launch-review-summary {font-size:14px;line-height:1.5;margin:0;color:var(--wall-muted)}
+.launch-sample .wall-live-row {margin:0;padding:0;border:0}
+.launch-sample .wall-live-row p {display:block}
+.launch-sample .wall-live-row b {white-space:normal;overflow-wrap:anywhere}
+.review-description summary {cursor:pointer;font-size:15px;font-weight:600}
+.review-description p {white-space:pre-line;overflow-wrap:anywhere;line-height:1.6}
+[data-submit-stage] .wall-kept {text-align:center;margin:0}
+[data-submit-stage]:has([data-submit-form]:not([hidden])) .launch-manual {display:none}
+[data-submit-stage]:has([data-submit-form]:not([hidden])) [data-fill-go] {background:transparent;color:var(--wall-accent);box-shadow:none;border:none}
+[data-submit-stage] .wall-form :is(input,textarea,select) {font-weight:400}
+[data-submit-stage] .launch-details {scroll-margin-top:90px}
+[data-submit-stage] .launch-details h2 {scroll-margin-top:116px}
+[data-submit-stage] .wall-field-go {min-width:0}
+[data-submit-stage] .wall-field-go input {min-width:0}
+[data-submit-stage] .wall-live-row small {font-size:14px}
+[data-submit-stage] .launch-review-summary {margin-top:-10px}
+[data-submit-stage] .wall-options label small {font-weight:400}
+[data-submit-stage] .wall-options label:has(:focus-visible) {outline:2px solid var(--wall-accent)}
+.launch-help {display:flex;justify-content:center;gap:24px;font-size:14px;margin:24px 0}
+.launch-help a {color:var(--wall-muted);text-underline-offset:4px}
+[data-submit-stage] [data-submit-message]:empty {display:none}
+@media(max-width:370px){[data-submit-stage] .wall-options {flex-direction:column}}
 </style>

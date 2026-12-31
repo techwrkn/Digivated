@@ -21,26 +21,30 @@ import { starSvg, RATING_WORDS } from '../lib/rating.mjs';
     <div class="wall-product-body" data-product-details hidden>
       <div class="wall-product-main">
         <section class="listing-overview">
-          <h2>Overview</h2>
-          <p class="wall-description" data-description></p>
           <dl data-listing-facts></dl>
+          <h2>What it does</h2>
+          <p class="wall-description" data-description></p>
+          <div data-usage></div>
         </section>
+        <section data-suggestions hidden></section>
         <section class="wall-block" id="reviews">
           <div class="wall-section-head"><h2>Reviews</h2><span data-review-score></span></div>
           <ul class="review-list" data-reviews></ul>
           <form class="wall-form review-form" data-review-form>
-            <h3>Tell the maker how it went</h3>
+
             <fieldset class="review-rate">
               <legend class="sr-only">Rating</legend>
               <div class="review-heads">{[1, 2, 3, 4, 5].map(n => <label><input type="radio" name="rating" value={n} required aria-label={`${n} out of 5, ${RATING_WORDS[n].toLowerCase()}`}/><Fragment set:html={starSvg}/></label>)}</div>
-              <span class="review-word" data-review-word aria-hidden="true">Choose a rating</span>
+              <span class="review-word" data-review-word aria-hidden="true">Rate this product</span>
             </fieldset>
+            <div data-review-body hidden>
             <div class="review-paper">
               <textarea name="body" rows="5" minlength="60" maxlength="3000" aria-label="Your feedback" placeholder="Write it like you would to a friend who built it." required></textarea>
               <div class="review-starters">{['What worked', 'What I would change', 'Who it is for'].map(text => <button type="button" class="wall-text-btn" data-review-starter>{text}</button>)}</div>
               <div class="review-fill" data-review-fill></div>
             </div>
             <div class="review-send"><button class="wall-btn wall-primary" type="submit">Post review</button><p data-review-message role="status">Visit the product first. Your review shows your name, photo and profile, and earns you 2 points.</p></div>
+            </div>
           </form>
         </section>
         <section class="wall-block" id="badge" data-badge-section hidden>
@@ -51,8 +55,8 @@ import { starSvg, RATING_WORDS } from '../lib/rating.mjs';
         </section>
       </div>
       <aside class="wall-product-side" aria-label="Points and sharing">
-        <section><h2>Launch points</h2><div class="fuel" data-score-fuel aria-hidden="true" hidden></div><dl class="wall-breakdown" data-product-scores></dl></section>
-        <section><h2>Share this product</h2><p>Each unique visitor from this link adds 1 point. A referred purchase adds 5.</p><div class="wall-copy"><input data-referral aria-label="Referral link" readonly/><button type="button" class="wall-btn" data-copy-referral>Copy link</button></div></section>
+        <details open data-launch-points><summary>Launch points</summary><div data-performance></div><div class="fuel" data-score-fuel aria-hidden="true" hidden></div><dl class="wall-breakdown" data-product-scores></dl></details>
+        <details data-share-link><summary>Referral link</summary><p>Each unique visitor from this link adds 1 point. A referred purchase adds 5.</p><div class="wall-copy"><input data-referral aria-label="Referral link" readonly/><button type="button" class="wall-btn" data-copy-referral>Copy link</button></div></details>
       </aside>
     </div>
     <nav class="internal-links" data-internal-links aria-label="More on The Floor" hidden></nav>
@@ -65,15 +69,52 @@ import { starSvg, RATING_WORDS } from '../lib/rating.mjs';
 </Wall>
 
 <style is:global>
+.profile-back {padding-top:16px}
 .profile-back a {font-size:14px;color:var(--wall-muted);text-decoration:none}
 .profile-back a:hover {color:var(--wall-accent)}
-.wall-main [data-product] .wall-product-tagline {max-width:56ch;font-size:clamp(17px,2vw,20px);line-height:1.5}
-.listing-overview h2 {font-size:21px;letter-spacing:-.025em;margin:0 0 14px}
-.wall-main .listing-overview .wall-description {font-size:16px;line-height:1.75;max-width:65ch;white-space:pre-line;overflow-wrap:anywhere;margin:0}
-.listing-overview dl {margin:24px 0 36px;font-size:15px;line-height:1.55}
-.listing-overview dl>div {display:grid;grid-template-columns: minmax(84px,27%) minmax(0,1fr);gap:12px;border-top:1px solid var(--wall-hair);padding:13px 0}
-.listing-overview dt {color:var(--wall-muted)}
-.listing-overview dd {margin:0;overflow-wrap:anywhere;display:flex;flex-wrap:wrap;gap:6px 16px}
-.listing-overview a {color:var(--wall-accent);text-decoration:none}
-.listing-overview a:hover {text-decoration:underline}
+[data-product] {max-width:940px;margin:auto}
+[data-product] :is(.wall-product-head,[data-listing-facts],.wall-description,.suggestion,.wall-product-side details,[data-usage] p) {background:var(--wall-card);border:1px solid var(--wall-line);box-shadow:var(--surface-shadow);border-radius:18px}
+[data-product] .wall-product-head {padding:clamp(18px,3vw,28px);margin:18px 0 14px}
+[data-product] .wall-product-heading {min-height:0;gap:15px}
+[data-product] .wall-product-heading .wall-icon {width:60px;height:60px;border-radius:15px}
+[data-product] .wall-product-heading h1 {font-size:clamp(24px,3vw,34px);line-height:1.16}
+[data-product] .wall-product-tagline {max-width:64ch;margin:16px 0 0;font-size:17px;line-height:1.5;overflow-wrap:anywhere}
+[data-product] [data-product-links] {margin-top:18px;gap:8px}
+[data-product] [data-product-links] .wall-primary {flex:1;max-width:330px;min-height:46px}
+[data-product] .wall-product-body {border:0;padding:0;margin:0;gap:28px}
+[data-product] [data-listing-facts] {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;overflow:hidden}
+[data-listing-facts]>div {padding:16px 18px}
+[data-listing-facts]>div:nth-child(even) {border-left:1px solid var(--wall-line)}
+[data-listing-facts]>div:nth-child(n+3) {border-top:1px solid var(--wall-line)}
+[data-listing-facts]>div:last-child:nth-child(odd) {grid-column:1/-1}
+[data-listing-facts] dt {color:var(--wall-muted);font-size:13px}
+[data-listing-facts] dd {margin:5px 0 0;font-size:15px;font-weight:620;overflow-wrap:anywhere;display:flex;flex-wrap:wrap;gap:4px 12px}
+[data-listing-facts] a {color:var(--wall-accent);text-decoration:none}
+[data-product] :is(.listing-overview,[data-suggestions]) h2 {margin:32px 0 12px;font-size:21px;letter-spacing:-.03em}
+[data-product] :is(.wall-description,[data-usage] p) {padding:18px 20px;white-space:pre-line;line-height:1.68;font-size:16px;margin:0;overflow-wrap:anywhere;max-width:none}
+[data-product] .suggestion {display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px 12px;text-decoration:none;color:inherit;padding:16px;margin-top:10px}
+.suggestion img,.suggestion i {width:36px;height:36px;border-radius:10px;object-fit:contain;background:var(--wall-canvas);display:grid;place-items:center;font-style:normal}
+.suggestion span {grid-column:1/-1;font-size:15px;color:var(--wall-ink-2);line-height:1.5}
+.suggestion small {color:var(--wall-muted)}
+.suggestion:hover b {color:var(--wall-accent)}
+[data-product] .wall-product-side {gap:12px;top:84px}
+[data-product] .wall-product-side details {padding:18px}
+[data-product] summary {cursor:pointer;font-size:16px;font-weight:650}
+[data-product] .wall-product-stats {display:grid;grid-template-columns:1fr 1fr;margin:16px 0;gap:12px}
+[data-product] .wall-product-stats b {display:block;font-size:18px}
+[data-product] .wall-copy input {min-width:0}
+[data-product] [data-review-body] {display:grid;gap:16px;min-width:0}
+[data-product] [data-review-body][hidden] {display:none}
+[data-product] .review-form {margin-top:10px;padding-top:8px}
+[data-product] .review-rate {flex-wrap:wrap}
+[data-product] .review-starters {flex-wrap:wrap}
+[data-product] .wall-product-maker {display:flex;flex-wrap:wrap;gap:4px 12px;overflow-wrap:anywhere}
+@media(max-width:560px){
+ [data-product] [data-product-links] .wall-primary {min-width:128px;padding-inline:10px;font-size:14px}
+ [data-product] [data-product-links] .wall-up {padding-inline:8px}
+ [data-product] [data-product-links] {justify-content:space-between}
+ [data-product] .wall-product-maker {font-size:13px}
+ [data-product] .wall-product-heading .wall-icon {width:52px;height:52px}
+ [data-product] .wall-product-tagline {font-size:16px}
+}
 </style>

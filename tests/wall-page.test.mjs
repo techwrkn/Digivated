@@ -227,3 +227,15 @@ test('product overview uses public details, retains the date and omits missing f
   assert.doesNotMatch(page, /<dt>Pricing/);
   assert.doesNotMatch(renderProductPage(layout, { ...product, slug:'autopod', description:'Changed' }), /Try this/);
 });
+
+test('category suggestions are crawlable, escaped and exclude the current listing', () => {
+  const layout = template.replace('</body>', '<section data-suggestions hidden></section></body>');
+  const page = renderProductPage(layout, { ...product, slug: 'pack-to-reality' }, { similar: [
+    { slug: 'pack-to-reality', name: 'Self link' },
+    { slug: 'ledger', name: 'Ledger', tagline: 'Compare <costs>', price_model:'free' },
+  ] });
+  assert.match(page, /More in Finance/);
+  assert.match(page, /href="\/p\/ledger"/);
+  assert.match(page, /Compare &lt;costs&gt;/);
+  assert.doesNotMatch(page, /Self link/);
+});

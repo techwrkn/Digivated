@@ -2,7 +2,7 @@ import { shareLaunch } from './launch-share.js';
 import { accountConnection } from './account-session.js';
 import { api, busy, buy, el, money, number } from './v2-common.js';
 import { askD, takeDraft } from './helper.js';
-import { setRank } from './rank-mark.js';
+import { readPrice, priceLabel } from '../lib/listing-price.mjs';
 import { fitFile, fitImage } from './fit-image.js';
 import { keepDraft } from './keep-draft.js';
 import { editListing } from './listing-editor.js';
@@ -33,6 +33,7 @@ const start = document.querySelector('[data-fill]');
 let detailsOpen = false;
 function editDetails({ focus = false } = {}) {
   detailsOpen = true;
+  fillButton.textContent = 'Autofill';
   form.hidden = false;
   details.hidden = false;
   confirmation.hidden = true;
@@ -48,7 +49,7 @@ const logoInput = form.querySelector('[data-logo-input]');
 const logoPreview = document.querySelector('[data-logo-preview]');
 const price = priceFields(form);
 let logoData = null;
-let queue;
+
 const BOOST_KEY = 'digivated:climb-boost';
 let pending;
 let additional = false;
@@ -233,22 +234,16 @@ form.addEventListener('input', paint);
 function paint() {
   price.sync();
   const fields = form.elements;
-  const instant = new FormData(form).get('launch') === 'instant';
+
   const show = (name, text) => { document.querySelector('[data-preview-' + name + ']').textContent = text; };
   show('name', fields.name.value.trim() || 'Your product');
   show('tagline', fields.tagline.value.trim() || 'What it does, in one line.');
-  show('category', fields.category.selectedOptions[0].textContent);
+  show('category', fields.category.selectedOptions[0]?.textContent || '');
   const logo = document.querySelector('[data-preview-logo]');
   logo.replaceChildren(logoData ? el('img', { src: logoData, alt: '' }) : (fields.name.value.trim()[0] || '?').toUpperCase());
   const left = 130 - fields.tagline.value.length;
   form.querySelector('[data-count=tagline]').textContent = left < 40 ? left + ' left' : '';
-  document.querySelector('[data-land-tile]').classList.toggle('is-date', !instant);
-  document.querySelector('[data-land-label]').textContent = instant ? 'Projected rank' : 'Goes live on';
-  if (instant) {
-    const rank = Number.isInteger(queue?.instantRank) ? '#' + queue.instantRank : '#1';
-    setRank(document.querySelector('[data-land-mark]'), rank);
-    document.querySelector('[data-land]').textContent = rank;
-  }
+
 }
 
 /* ---------- "Fill it in" ---------- */
@@ -322,11 +317,23 @@ function reviewDetails() {
   if (form.hasAttribute('aria-busy')) return;
   normalUrl();
   if (!form.reportValidity()) return;
-  form.querySelector('[data-launch-summary]').textContent = form.elements.name.value.trim() + ' · ' + form.elements.url.value;
+  const result = readPrice(price.read());
+  if (result.error) {
+    message.textContent = result.error;
+    form.elements.priceAmount.focus();
+    return;
+  }
+  message.textContent = '';
+  form.querySelector('[data-launch-summary]').textContent = [new URL(form.elements.url.value).hostname, priceLabel(result.price)].filter(Boolean).join('   ');
+  const summary = form.querySelector('.review-description');
+  summary.querySelector('p').textContent = form.elements.description.value.trim();
+  summary.hidden = !summary.querySelector('p').textContent;
+  paint();
   details.hidden = true;
   confirmation.hidden = false;
   start.hidden = true;
-  confirmation.querySelector('h2').focus();
+  confirmation.querySelector('h2').focus({ preventScroll: true });
+  confirmation.scrollIntoView({ block: 'start' });
 }
 form.querySelector('[data-launch-review]').addEventListener('click', reviewDetails);
 form.elements.url.addEventListener('change', normalUrl);
@@ -338,6 +345,7 @@ form.elements.url.addEventListener('keydown', event => { if (event.key === 'Ente
 function startOver() {
   pending = null;
   detailsOpen = false;
+  fillButton.textContent = 'Continue';
   start.hidden = false;
   form.hidden = true;
   confirmation.hidden = true;
@@ -354,6 +362,7 @@ document.querySelector('[data-draft-clear]').addEventListener('click', () => { s
 
 function clearLogo() {
   logoData = null;
+  document.querySelector('[data-upload-label]').textContent = 'Upload logo';
   logoPreview.replaceChildren('+');
   logoPreview.classList.remove('has-logo');
   logoInput.required = true;
@@ -362,6 +371,7 @@ function clearLogo() {
 
 function setLogo(data) {
   logoData = data;
+  document.querySelector('[data-upload-label]').textContent = 'Replace logo';
   logoPreview.replaceChildren(el('img', { src: data, alt: '' }));
   logoPreview.classList.add('has-logo');
   logoInput.required = false;
@@ -464,10 +474,10 @@ function showDone(listing) {
 // Reloaded after each free submit, since that listing may have filled the day.
 function loadQueueDate() {
   void api('/api/wall?view=queue', { auth: true }).then(result => {
-    queue = result;
+
     if (result.date) {
       form.querySelector('[data-queue-date]').textContent = 'Goes live ' + day(result.date) + '.';
-      document.querySelector('[data-land-date]').textContent = new Date(result.date + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+
     }
     paint();
   }).catch(() => {});

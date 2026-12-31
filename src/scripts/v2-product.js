@@ -70,7 +70,7 @@ function verifyButton(review) {
 function showReviews(reviews) {
   const total = reviews.length;
   get('[data-reviews]').replaceChildren(...(total ? reviews.map(review => reviewItem(review, { action: verifyButton(review) }))
-    : [el('li', { class: 'review-none' }, item?.owned ? 'No reviews yet. Send your link to a few makers and ask what they think.' : `Nobody has reviewed ${item?.name || 'this'} yet. Yours would be the first.`)]));
+    : [el('li', { class: 'review-none' }, item?.owned ? 'No reviews yet. Send your link to a few makers and ask what they think.' : `Be the first to review ${item?.name || 'this'}`)]));
   get('[data-review-score]').replaceChildren(...(total ? [ratingMarks(reviews.reduce((sum, review) => sum + review.rating, 0) / total,
     `${(reviews.reduce((sum, review) => sum + review.rating, 0) / total).toFixed(1)} from ${total} ${total === 1 ? 'review' : 'reviews'}`)] : []));
 }
@@ -151,8 +151,9 @@ async function render() {
     // The server already wrote a full search title; only fill in the bare template's.
     if (/^Product\b/.test(document.title)) document.title = item.name + ' | Digivated';
     get('[data-product-heading]').replaceChildren(icon(item.name, item.logo_url), el('div', {}, el('h1', {}, item.name),
-      item.rank ? listingStats(item) : null,
+
       item.maker?.url ? el('p', { class: 'wall-product-maker' }, el('span', {}, 'Made by ', el('a', { href: item.maker.url }, item.maker.name))) : null));
+    get('[data-performance]').replaceChildren(...(item.rank ? [listingStats(item)] : []));
     // An older tagline that was cut short gives way to the full sentence it came from.
     const full = cleanListingText(item.description).trim(), short = cleanListingText(item.tagline).trim();
     const intro = /(…|\.\.\.)$/.test(short) && full.length <= 240 && full.startsWith(short.replace(/(…|\.\.\.)$/, '')) ? full : short;
@@ -171,7 +172,12 @@ async function render() {
     get('[data-description]').textContent = description;
     get('[data-description]').hidden = !description;
     const facts = overview({ ...item, launched_at: item.launched_at || get('[data-listing-facts]').dataset.launched });
-    get('[data-listing-facts]').replaceChildren(...facts.map(([label, value]) =>
+    const usage = facts.filter(([label]) => ['For', 'Try this'].includes(label));
+    get('[data-usage]').replaceChildren(...usage.flatMap(([label, value]) => [
+      el('h2', {}, label === 'For' ? 'Made for' : label), el('p', {}, value),
+    ]));
+    get('.listing-overview > h2').hidden = !description;
+    get('[data-listing-facts]').replaceChildren(...facts.filter(row => !usage.includes(row)).map(([label, value]) =>
       el('div', {}, el('dt', {}, label), el('dd', {}, ...(Array.isArray(value)
         ? value.map(([name, href]) => el('a', { href }, name)) : [value])))));
     get('.listing-overview').hidden = !description && !facts.length;
@@ -205,6 +211,8 @@ async function render() {
 const word = get('[data-review-word]'), words = reviewForm.elements.body, need = words.minLength;
 const progress = () => get('[data-review-fill]').style.setProperty('--fill', Math.min(1, words.value.trim().length / need));
 words.addEventListener('input', progress);
+if (matchMedia('(max-width:900px)').matches) get('[data-launch-points]').open = false;
+reviewForm.addEventListener('change', () => { get('[data-review-body]').hidden = false; });
 reviewForm.addEventListener('change', event => { if (event.target.name === 'rating') roll(word, RATING_WORDS[event.target.value]); });
 for (const starter of reviewForm.querySelectorAll('[data-review-starter]')) starter.addEventListener('click', () => {
   words.value = (words.value.trim() ? words.value.trimEnd() + '\n' : '') + starter.textContent + ': ';
@@ -213,6 +221,7 @@ for (const starter of reviewForm.querySelectorAll('[data-review-starter]')) star
 });
 const reviewDraft = keepDraft(reviewForm, 'digivated:review:' + location.pathname);
 if (reviewDraft.restore()) {
+  get('[data-review-body]').hidden = false;
   progress();
   const rated = Number(new FormData(reviewForm).get('rating'));
   if (rated) word.textContent = RATING_WORDS[rated];

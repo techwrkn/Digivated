@@ -37,6 +37,7 @@ for (const width of [390, 1280]) test(`a half-finished launch is still there aft
   await page.setViewportSize({ width, height: 900 });
   await signedIn(page);
   await page.goto(base + '/submit');
+  await page.locator('[data-launch-manual]').click();
   const form = page.locator('[data-submit-form]');
   await form.locator('[name=name]').fill('Driftwood');
   await form.locator('[name=tagline]').fill('A calmer reading list');
@@ -104,7 +105,7 @@ test('a choice opens our own list by mouse, keyboard and touch, and still change
     const context = await browser.newContext({ viewport: { width: 390, height: 760 }, hasTouch: touch, isMobile: touch }), page = await context.newPage();
     await signedIn(page);
     await page.goto(base + '/submit');
-    await page.locator('[data-submit-form]').evaluate(form => { (form as HTMLElement).hidden = false; });
+    await page.locator('[data-launch-manual]').click();
     const field = page.locator('[data-submit-form] select[name=category]'), list = page.locator('.pick');
     if (touch) await field.tap(); else await field.click();
     await expect(list).toBeVisible();
@@ -129,10 +130,11 @@ test('a choice opens our own list by mouse, keyboard and touch, and still change
 test('when a page cannot be read, the maker keeps what they typed and can carry on', async ({ page }) => {
   await signedIn(page);
   await page.goto(base + '/submit');
+  await page.locator('[data-launch-manual]').click();
   const form = page.locator('[data-submit-form]');
   await form.locator('[name=name]').fill('Driftwood');
   await page.locator('#submit-url').fill('https://driftwood.example');
-  await page.getByRole('button', { name: 'Fill it in' }).click();
+  await page.getByRole('button', { name: 'Autofill' }).click();
   await expect(page.locator('.wall-fill')).toContainText('could not be read');
   await expect(form.locator('[name=name]')).toHaveValue('Driftwood');
   await expect(form.locator('[name=name]')).toBeEditable();
