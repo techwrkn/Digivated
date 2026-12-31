@@ -1,3 +1,4 @@
+import { directoryIcon } from '../lib/directory-icons.mjs';
 import { fitFile, fitImage } from './fit-image.js';
 import { directories, launchPlan } from '../data/directories.mjs';
 
@@ -202,7 +203,22 @@ if (ownerList) {
       li.dataset.follow = d.follow; li.dataset.owner = '1';
       const brand = document.createElement('div'); brand.className = 'dir-brand';
       const link = document.createElement('a'); link.className = 'dir-name'; link.href = d.path;
-      if (d.logo || d.domain) { const img = document.createElement('img'); img.src = d.logo || 'https://icons.duckduckgo.com/ip3/' + d.domain + '.ico'; img.onerror = () => img.remove(); img.alt = ''; img.width = 32; img.height = 32; img.loading = 'lazy'; link.append(img); }
+      const logo = document.createElement('span');
+      logo.className = 'dir-logo';
+      logo.setAttribute('aria-hidden', 'true');
+      logo.textContent = d.name.charAt(0).toUpperCase();
+      const source = d.logo || directoryIcon(d.domain);
+      if (source) {
+        const img = document.createElement('img');
+        img.alt = '';
+        img.width = img.height = 32;
+        img.loading = 'lazy';
+        img.referrerPolicy = 'no-referrer';
+        img.addEventListener('error', () => img.remove(), { once: true });
+        img.src = source;
+        logo.append(img);
+      }
+      link.append(logo);
       const wrap=document.createElement('span');wrap.className='dir-name-text';const name=document.createElement('strong');name.textContent=d.name;const note=document.createElement('small');note.textContent=d.description;wrap.append(name,note);link.append(wrap);brand.append(link);
       const focus = document.createElement('span'); focus.className = 'dir-focus'; focus.textContent = d.focus;
       const dr = document.createElement('span'); dr.className = 'dir-dr dir-dr-none'; dr.textContent = 'New'; dr.title = 'Owner listed. Domain Rating not verified yet.';
