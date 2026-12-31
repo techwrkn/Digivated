@@ -2,7 +2,6 @@
 import { DOMAIN_RATING } from '../data/domain-rating.mjs';
 import Wall from '../layouts/Wall.astro';
 import PageHead from '../components/PageHead.astro';
-import Rocket from '../components/Rocket.astro';
 import RankMark from '../components/RankMark.astro';
 import Cta from '../components/Cta.astro';
 import MakerStep from '../components/MakerStep.astro';
@@ -10,7 +9,7 @@ import EditListing from '../components/EditListing.astro';
 import PriceFields from '../components/PriceFields.astro';
 ---
 <Wall title="Submit your product free or launch today" description="Join Digivated’s free daily queue with no badge required, or use Instant Launch for $1 to go live today with 10 permanent points and a dofollow link.">
-  <PageHead title="Launch your product">List an app, AI tool or side project on Digivated. Join the free queue or choose Instant Launch.</PageHead>
+  <PageHead title="Launch your product">Start with your product’s website</PageHead>
   <style>
     .submit-intro{margin-block:var(--panel-gap) 0;padding:var(--panel-pad);border-radius:var(--r-card);background:var(--wall-soft-0);box-shadow:var(--surface-shadow)}
     .submit-intro summary{cursor:pointer;font-weight:650}
@@ -21,11 +20,6 @@ import PriceFields from '../components/PriceFields.astro';
   <p data-submit-access role="status" class="wall-note">Checking your account…</p>
   <a class="wall-btn wall-primary" href="/login?next=%2Fsubmit" data-submit-login hidden style="width:max-content">Sign in or create an account</a>
   <noscript><a href="/login?next=%2Fsubmit">Sign in or create an account to submit</a></noscript>
-  <section class="maker-first" data-claim-profile aria-labelledby="claim-title" hidden>
-    <h2 id="claim-title">First, the maker</h2>
-    <p>Your photo and @handle sit beside your product on The Floor.</p>
-    <MakerStep id="claim" action="Save my profile"/>
-  </section>
   <div class="wall-launch" data-submit-stage hidden>
     <aside class="wall-launch-side" aria-label="Preview">
       <div class="wall-land-card is-date" data-land-tile>
@@ -41,43 +35,59 @@ import PriceFields from '../components/PriceFields.astro';
       <p class="wall-side-note">This is how it will look on The Floor.</p>
     </aside>
     <section class="wall-fill" aria-labelledby="fill-title" data-fill>
-      <Rocket/>
-      <h2 id="fill-title">Start with your link</h2>
-      <p>Paste your website link to autofill your listing. You can edit every field before submitting.</p>
+      <h2 id="fill-title">Product website</h2>
+      <p>We’ll use it to draft your listing</p>
       <div class="wall-field-go">
         <label class="wall-sr" for="submit-url">Website URL</label>
         <input id="submit-url" name="url" type="url" form="submit-form" required maxlength="1024" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="yourproduct.com"/>
-        <button class="wall-btn wall-primary" type="button" data-fill-go>Fill it in</button>
+        <button class="wall-btn wall-primary" type="button" data-fill-go>Continue</button>
       </div>
+      <button class="wall-text-btn launch-manual" type="button" data-launch-manual>Enter details manually</button>
       <p class="wall-note wall-fill-note" data-fill-note role="status"></p>
     </section>
+    <section class="maker-first" data-claim-profile aria-labelledby="claim-title" hidden>
+      <h2 id="claim-title">Maker profile</h2>
+      <p>Add the public details that sit beside your launch</p>
+      <MakerStep id="claim" action="Save profile"/>
+    </section>
     <form class="wall-form wall-launch-form" id="submit-form" data-submit-form hidden>
-      <div class="wall-pair">
-        <label>Product name<input name="name" required maxlength="70" autocomplete="organization"/></label>
-        <label>Category<select name="category"><option value="ai">AI</option><option value="developer-tools">Developer tools</option><option value="productivity">Productivity</option><option value="design">Design</option><option value="marketing">Marketing</option><option value="business">Business</option><option value="other">Other</option></select></label>
+      <div class="launch-details" data-launch-details>
+        <h2 id="listing-details" tabindex="-1">Product details</h2>
+        <div class="wall-pair">
+          <label>Product name<input name="name" required maxlength="70" autocomplete="organization"/></label>
+          <label>Category<select name="category"><option value="ai">AI</option><option value="developer-tools">Developer tools</option><option value="productivity">Productivity</option><option value="design">Design</option><option value="marketing">Marketing</option><option value="business">Business</option><option value="other">Other</option></select></label>
+        </div>
+        <label><span>Tagline <span class="wall-count" data-count="tagline"></span></span><input name="tagline" required maxlength="130" placeholder="What does it do, and for whom?"/></label>
+        <div class="wall-logo-field">
+          <span class="wall-icon wall-logo-preview" data-logo-preview aria-hidden="true">+</span>
+          <label><span>Logo <small>Square PNG, JPG or WebP</small></span><input name="logoFile" type="file" accept="image/png,image/jpeg,image/webp" required data-logo-input/></label>
+        </div>
+        <label><span>Description <small>Optional</small></span><textarea name="description" rows="4" maxlength="4000"></textarea></label>
+        <PriceFields/>
+        <button type="button" class="wall-btn wall-primary launch-review-button" data-launch-review>Review launch</button>
       </div>
-      <label><span>Tagline <span class="wall-count" data-count="tagline"></span></span><input name="tagline" required maxlength="130" placeholder="What does it do, and for whom?"/></label>
-      <div class="wall-logo-field">
-        <span class="wall-icon wall-logo-preview" data-logo-preview aria-hidden="true">+</span>
-        <label><span>Logo <small>Square PNG, JPG or WebP</small></span><input name="logoFile" type="file" accept="image/png,image/jpeg,image/webp" required data-logo-input/></label>
+      <div class="launch-details" data-launch-confirm hidden>
+        <header class="launch-review-head">
+          <h2 id="launch-review-title" tabindex="-1">Review and launch</h2>
+          <button type="button" class="wall-text-btn" data-launch-edit>Edit details</button>
+        </header>
+        <p class="launch-review-summary" data-launch-summary></p>
+        <p data-quota aria-live="polite"></p>
+        <fieldset class="wall-options">
+          <legend>When should it go live?</legend>
+          <label><input type="radio" name="launch" value="free" checked/><span><b>Free</b><small><span data-queue-date>On the next open day.</span> Stays up for 30 days. Our badge on your site adds a dofollow link.</small></span><strong>$0</strong></label>
+          <label><input type="radio" name="launch" value="instant"/><span><b>Today</b><small>10 permanent points, a dofollow link from Digivated (DR {DOMAIN_RATING}), no expiry.</small></span><strong>$1</strong></label>
+        </fieldset>
+        <p class="wall-plan" data-climb-plan hidden style="margin:0"></p>
+        <div class="wall-form-actions"><Cta class="wall-submit-cta" type="submit">Join the free queue</Cta><p class="wall-kept" data-draft-kept hidden>Kept on this device. <button type="button" class="wall-text-btn" data-draft-clear>Start over</button></p></div>
       </div>
-      <label><span>Description <small>Optional</small></span><textarea name="description" rows="4" maxlength="4000"></textarea></label>
-      <PriceFields/>
-      <p data-quota aria-live="polite"></p>
-      <fieldset class="wall-options">
-        <legend>When should it go live?</legend>
-        <label><input type="radio" name="launch" value="free" checked/><span><b>Free</b><small><span data-queue-date>On the next open day.</span> Stays up for 30 days. Our badge on your site adds a dofollow link.</small></span><strong>$0</strong></label>
-        <label><input type="radio" name="launch" value="instant"/><span><b>Today</b><small>10 permanent points, a dofollow link from Digivated (DR {DOMAIN_RATING}), no expiry.</small></span><strong>$1</strong></label>
-      </fieldset>
-      <p class="wall-plan" data-climb-plan hidden style="margin:0"></p>
-      <div class="wall-form-actions"><Cta class="wall-submit-cta" type="submit">Join the free queue</Cta><p class="wall-kept" data-draft-kept hidden>Kept on this device. <button type="button" class="wall-text-btn" data-draft-clear>Start over</button></p></div>
       <p class="wall-note" data-submit-message role="status"></p>
     </form>
     <section class="wall-done" data-done tabindex="-1" aria-labelledby="done-title" hidden>
-      <Rocket flame/>
+
       <h2 id="done-title" data-done-title></h2>
-      <p>You’ll get an email when it’s live. Until then, get people ready.</p>
-      <div class="wall-form-actions"><a class="wall-btn wall-primary" href="/developers/mcp">Set up MCP</a><a class="wall-btn" href="/dashboard?tab=profile">Finish my profile</a><button class="wall-text-btn" type="button" data-done-more>Launch another</button></div>
+      <p>We’ll email you when it goes live</p>
+      <div class="wall-form-actions"><a class="wall-btn wall-primary" href="/dashboard">View dashboard</a><button class="wall-text-btn" type="button" data-done-more>Launch another</button></div>
     </section>
   </div>
   <section class="wall-section" aria-labelledby="queued-title" data-listings-section hidden><h2 id="queued-title">Your listings</h2><ul class="wall-list" data-your-listings></ul></section>
@@ -90,3 +100,14 @@ import PriceFields from '../components/PriceFields.astro';
   <EditListing/>
   <script>import '../scripts/v2-submit.js';</script>
 </Wall>
+
+<style>
+  .wall-launch .wall-fill { grid-template-columns:minmax(0,1fr); padding:clamp(20px,4vw,30px); margin-bottom:20px }
+  .wall-fill .launch-manual { justify-self:start; margin-top:6px }
+  .wall-launch .launch-details:not([hidden]) { display:grid; gap:18px }
+  .launch-details h2 { margin:0; font-size:23px; letter-spacing:-.03em }
+  .launch-review-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px }
+  .launch-review-summary { margin:0; color:var(--wall-muted); overflow-wrap:anywhere }
+  .launch-review-button { justify-self:start }
+  .wall-launch .maker-first { margin:4px 0 20px; padding:20px; background:var(--wall-canvas); border:0; border-radius:var(--r-card) }
+</style>

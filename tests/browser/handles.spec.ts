@@ -42,6 +42,8 @@ for (const width of [390, 1280]) test(`the maker step needs a photo, keeps its d
   const step = page.locator('.maker-step');
   const handle = step.getByLabel('Your @handle'), hint = step.locator('[data-handle-status]');
   await step.getByLabel('Your name').fill('Ana Builds');
+  await step.getByLabel('Headline').fill('I make tools for designers');
+  await step.getByLabel('X or GitHub profile').fill('https://github.com/ana-dev');
   await handle.fill('taken_one');
   await expect(hint).toHaveText('That handle is taken.');
   await handle.fill('admin');
@@ -51,8 +53,8 @@ for (const width of [390, 1280]) test(`the maker step needs a photo, keeps its d
   await handle.fill('@Ana_Builds');
   await expect(handle).toHaveValue('ana_builds');
   await expect(hint).toContainText('is available');
-  await page.getByRole('button', { name: 'Save my profile' }).click();
-  await expect(page.locator('main')).toContainText('Add a photo');
+  await page.getByRole('button', { name: 'Save profile' }).click();
+  await expect(page.locator('main')).toContainText('Upload a photo or choose an icon');
   expect(claim).toBeNull();
   await page.reload();
   await expect(step.getByLabel('Your name')).toHaveValue('Ana Builds');
@@ -60,9 +62,9 @@ for (const width of [390, 1280]) test(`the maker step needs a photo, keeps its d
   await expect(hint).toContainText('is available');
   await step.locator('.maker-faces button').first().click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-  await page.getByRole('button', { name: 'Save my profile' }).click();
+  await page.getByRole('button', { name: 'Save profile' }).click();
   await expect(page.locator('.wall-done')).toBeVisible();
-  expect(claim).toMatchObject({ handle: 'ana_builds', name: 'Ana Builds' });
+  expect(claim).toMatchObject({ handle: 'ana_builds', name: 'Ana Builds', headline: 'I make tools for designers', socials: { github: 'https://github.com/ana-dev' } });
   expect(claim.image).toMatch(/^data:image\//);
 });
 
@@ -97,8 +99,21 @@ test('makers who already have a handle are not asked again', async ({ page }) =>
   await page.route('**/api/listings**', route => route.fulfill({ json: { listings: [] } }));
   await page.route('**/api/creator-profile', route => route.fulfill({ json: { profile: { name: 'Ana', handle: 'ana_builds', hasLogo: true, public: true }, id: userId } }));
   await page.goto(base + '/submit');
+  await expect(page.locator('[data-submit-form]')).toBeHidden();
+  await page.getByRole('button', { name: 'Enter details manually' }).click();
   await expect(page.locator('[data-submit-form]')).toBeVisible();
-  await page.waitForLoadState('networkidle');
+  await page.getByLabel('Website URL').fill('https://example.com');
+  await page.getByLabel('Product name').fill('Fieldnotes');
+  await page.getByLabel('Tagline').fill('Keep track of what you learn');
+  await page.locator('[data-logo-input]').setInputFiles({
+    name: 'logo.png', mimeType: 'image/png',
+    buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64'),
+  });
+  await expect(page.locator('[data-logo-preview] img')).toBeVisible();
+  await page.getByRole('button', { name: 'Review launch' }).click();
+  await expect(page.getByRole('heading', { name: 'Review and launch' })).toBeVisible();
+  await page.getByRole('button', { name: 'Edit details' }).click();
+  await expect(page.getByLabel('Product name')).toHaveValue('Fieldnotes');
   await expect(page.locator('[data-claim-profile]')).toBeHidden();
 });
 

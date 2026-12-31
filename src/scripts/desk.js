@@ -108,7 +108,7 @@ const unpaid = (item, index) => el('li', { class: 'desk-product', 'data-key': 's
   el('div', { class: 'desk-actions' }, el('a', { class: 'button primary', href: '/submit' }, 'Finish launching')));
 
 const first = () => el('li', { class: 'desk-product', 'data-key': 'first' },
-  cover(title({ name: 'Your first launch' }, 'Nothing on The Floor yet.'), pad({ name: '+' }, { words: 'Join the free queue, or launch instantly for $1.' })),
+  cover(title({ name: 'Your first launch' }, 'Draft your listing from its website'), null),
   el('div', { class: 'desk-actions' }, el('a', { class: 'button primary', href: '/submit' }, 'Submit your product')));
 
 /* ---------- The shelf: every product as a tile, one of them open ---------- */
@@ -192,13 +192,15 @@ function moves() {
   const unbadged = projects.find(item => item.stage === 'badge');
   if (unbadged) add(`Add the badge to ${domain(unbadged.url)}`, `${unbadged.name} launches once we find it.`, '', () => { state.picked = 'project-' + unbadged.id; show(); shelf.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
   if (!mine.length && !projects.length) add('Put your product on The Floor', 'Join the free queue, or go live now for $1.', '', '/submit');
-  if (state.profile !== null && state.profile < 100) add('Finish your profile', state.profile ? `${state.profile}% done. People look before they reply.` : 'Paste a link to draft your profile.', '', () => document.getElementById('account-tab-profile').click());
+  if (state.profile !== null && state.profile < 100) add('Finish your profile', state.profile ? `${state.profile}% done. People look before they reply.` : 'Add a name, photo and headline', '', () => document.getElementById('account-tab-profile').click());
   for (const item of mine.filter(row => !row.description || !row.logo_url).slice(0, 1)) add(`Fill in ${item.name}`, item.logo_url ? 'It has no description yet.' : 'It has no logo yet.', '', () => editListing(item, refresh));
-  for (const item of live.filter(row => !Number(row.badge)).slice(0, 1)) add('Put the badge on your site', 'The biggest free lift there is. It counts while the badge stays up.', '+30', '/p/' + item.slug + '#badge');
+  for (const item of live.filter(row => !Number(row.badge)).slice(0, 1)) add('Put the badge on your site', 'Earn points while your badge is verified', '+30', '/p/' + item.slug + '#badge');
   if (live.length && seen < todo) add('Visit today’s five products', streak.current_day > 1 ? `Day ${streak.current_day} of 30. ${seen} of ${todo} visited today.` : 'A few minutes a day builds a 30-day bonus.', '', '/#streak-title',
     el('i', { class: 'desk-five', 'aria-hidden': 'true' }, Array.from({ length: todo }, (_, index) => el('u', { class: index < seen ? 'is-done' : '' }))));
   if (live.length) add('Review another maker’s product', 'Honest feedback, up to five a day.', '+2', '/');
-  document.querySelector('[data-moves]').replaceChildren(...rows.slice(0, 4));
+  document.querySelector('[data-moves]').replaceChildren(...rows.slice(0, 2));
+  document.querySelector('[data-extra-moves]').replaceChildren(...rows.slice(2));
+  document.querySelector('[data-more-moves]').hidden = rows.length <= 2;
   box.hidden = !rows.length;
 }
 document.addEventListener('digivated:profile-progress', event => { state.profile = event.detail; moves(); });

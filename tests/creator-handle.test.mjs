@@ -95,13 +95,15 @@ test('the availability check explains each outcome and treats your own handle as
 test('claiming creates a public profile with the handle and socials, and nobody else can take it', async () => {
   const { redis, data } = memory();
   const { handler, as } = api(redis);
-  const claimed = await call(handler, { method: 'POST', url: '/api/creator-profile?action=claim', as: true, body: { image: PHOTO, handle: '@Ana_Builds', socials: { x: '@ana', github: 'ana-dev' } } });
+  const claimed = await call(handler, { method: 'POST', url: '/api/creator-profile?action=claim', as: true, body: { image: PHOTO, handle: '@Ana_Builds', headline: '  Indie maker  ', website: 'https://ana.example/', socials: { x: '@ana', github: 'ana-dev' } } });
   assert.equal(claimed.status, 200);
   assert.equal(claimed.json.handle, 'ana_builds');
   const saved = JSON.parse(data.get(`digivated:creator:profile:${ana}`));
   assert.deepEqual({ name: saved.name, handle: saved.handle, public: saved.public, social: saved.social, github: saved.github }, { name: 'ana_builds', handle: 'ana_builds', public: true, social: 'https://x.com/ana', github: 'https://github.com/ana-dev' });
   const publicView = await call(handler, { url: `/api/creator-profile?id=${ana}` });
   assert.equal(publicView.json.profile.handle, 'ana_builds');
+  assert.equal(publicView.json.profile.headline, 'Indie maker');
+  assert.equal(publicView.json.profile.website, 'https://ana.example/');
   as({ id: ben });
   const taken = await call(handler, { method: 'POST', url: '/api/creator-profile?action=claim', as: true, body: { image: PHOTO, handle: 'ana_builds' } });
   assert.equal(taken.status, 409);

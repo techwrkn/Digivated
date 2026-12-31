@@ -7,13 +7,12 @@ import EditListing from '../components/EditListing.astro';
 import Platform from '../layouts/Platform.astro';
 import MakerNavigation from '../components/MakerNavigation.astro';
 import FlightScene from '../components/FlightScene.astro';
-import Rocket from '../components/Rocket.astro';
 import { SCOPES } from '../data/ai-apps.mjs';
 import '../styles/pages/desk.css';
 ---
 <Platform width="wide" title="Maker dashboard" description="Your Digivated dashboard: your listings on The Floor, your wallet, your profile and your settings.">
   <header class="page-intro desk-intro">
-    <div><h1 id="dash-title">Dashboard</h1><p class="lede" id="dash-lede">Your listings on The Floor, your wallet, your profile and your settings.</p></div>
+    <div><h1 id="dash-title">Dashboard</h1><p class="lede" id="dash-lede">Manage your products and public profile</p></div>
     <p class="desk-wallet" hidden><b data-wall-stat="wallet">0</b><span>points in your wallet</span><button class="wall-text-btn" type="button" data-wall-topup>Top up</button></p>
   </header>
   <section class="desk" aria-label="Your account">
@@ -27,8 +26,8 @@ import '../styles/pages/desk.css';
       <button class="button primary" type="submit">Save new password</button>
     </form>
     <div id="account-sign-in" class="desk-gate" hidden>
-      <div class="desk-gate-copy"><h2>Everything you launch, in one place.</h2><p>See who is just ahead of you, what your points came from, and the next easy thing to do.</p><div class="fl-actions"><a class="button primary" href="/login">Log in or sign up</a><a class="button" href="/">See The Floor</a></div></div>
-      <div class="desk-cover"><div class="flight" aria-hidden="true"><FlightScene demo/></div></div>
+      <div class="desk-gate-copy"><h2>Sign in to your dashboard</h2><div class="fl-actions"><a class="button primary" href="/login">Log in or sign up</a><a class="button" href="/">See The Floor</a></div></div>
+
     </div>
     <div id="account-signed-in" hidden>
       <section class="desk-role" id="dash-role-choice" aria-labelledby="dash-role-choice-title" hidden>
@@ -41,7 +40,7 @@ import '../styles/pages/desk.css';
       </section>
       <MakerNavigation/>
       <section id="account-panel-projects" role="tabpanel" aria-labelledby="account-tab-projects" class="desk-panel">
-        <h2 id="account-submissions-title" class="wall-sr">Your products</h2>
+        <h2 id="account-submissions-title" class="desk-section-title">Your products</h2>
         <div class="desk-shelf" data-shelf role="group" aria-label="Your products" hidden></div>
         <div class="desk-grid">
           <div class="desk-main">
@@ -51,15 +50,16 @@ import '../styles/pages/desk.css';
             <section id="dash-directory" aria-label="Directory launches"><div id="account-submissions" class="desk-products" aria-live="polite"><p class="fl-status dash-loading">Loading your projects…</p></div></section>
           </div>
           <aside class="desk-moves" id="dash-moves" aria-labelledby="dash-moves-title" hidden>
-            <h2 id="dash-moves-title">Good next moves</h2>
+            <h2 id="dash-moves-title">Next up</h2>
             <ol data-moves></ol>
-            <a class="desk-ask" href="/developers/mcp"><Rocket/><span>Set up MCP</span></a>
+            <details data-more-moves hidden><summary>More actions</summary><ol data-extra-moves></ol></details>
+            <a class="desk-connect-link" href="/developers/mcp">Connect AI tools</a>
           </aside>
         </div>
         <footer class="desk-foot">
           <p id="account-plan-note" hidden><b data-plan-tag></b> <span data-plan-copy></span></p>
           <p id="dash-browser-note" hidden>You’re here to look around. Leave feedback to earn points, or <a href="/dashboard?tab=profile">switch to Maker</a> when you’re ready to launch.</p>
-          <p><a href="/">See The Floor</a> <a href="/daily">Daily Archive</a> <a href="/pricing#price-points">How points work</a></p>
+          <nav aria-label="Dashboard resources"><a href="/">The Floor</a><a href="/daily">Daily archive</a><a href="/pricing#price-points">Points guide</a></nav>
         </footer>
       </section>
       <section id="account-panel-analytics" role="tabpanel" aria-labelledby="account-tab-analytics" class="desk-panel" hidden>

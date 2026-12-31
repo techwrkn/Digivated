@@ -2,27 +2,26 @@
 import Wall from '../layouts/Wall.astro';
 import UiIcon from '../components/UiIcon.astro';
 import PageHead from '../components/PageHead.astro';
-import Rocket from '../components/Rocket.astro';
 import MakerStep from '../components/MakerStep.astro';
 ---
 <Wall title="Set up your maker profile" description="Add a photo, a name and your @handle. They sit beside everything you launch on Digivated." noindex>
-  <PageHead title="Meet the maker">People like to know who built it. Your photo and @handle sit beside everything you launch.</PageHead>
+  <PageHead title="Set up your profile">This is what people see when you launch or join a discussion</PageHead>
   <p data-welcome-access role="status" class="wall-note">Getting your profile ready…</p>
-  <div class="wall-launch" data-welcome hidden>
+  <div class="wall-launch onboarding-profile" data-welcome hidden>
     <aside class="wall-launch-side" aria-label="Preview">
       <div class="maker-card">
         <span class="maker-card-photo" data-card-photo aria-hidden="true"><UiIcon name="profile" size={40}/></span>
         <strong data-card-name>Your name</strong>
         <span class="maker-card-handle">@<span data-card-handle>yourname</span></span>
-        <p data-card-bio>What you make, in a line or two.</p>
+        <p data-card-bio>Your headline</p>
       </div>
-      <p class="wall-side-note">This is how people will see you. You can edit it whenever you like.</p>
+      <p class="wall-side-note">Public profile preview</p>
     </aside>
-    <MakerStep id="welcome" action="Save my profile" full>
+    <MakerStep id="welcome" action="Save profile">
       <a class="wall-text-btn" href="/dashboard" data-welcome-later>Do this later</a>
     </MakerStep>
     <section class="wall-done" data-done tabindex="-1" aria-labelledby="done-title" hidden>
-      <Rocket flame/>
+
       <h2 id="done-title" data-done-title></h2>
       <p data-done-text>Your profile is live. Next, put something on The Floor.</p>
       <div class="wall-form-actions"><a class="wall-btn wall-primary" href="/submit" data-done-next>Launch your product</a><a class="wall-btn" href="/dashboard?tab=profile" data-done-profile>See my profile</a></div>
@@ -31,3 +30,8 @@ import MakerStep from '../components/MakerStep.astro';
   <noscript><p class="wall-note">Turn on JavaScript to set up your profile.</p></noscript>
   <script>import '../scripts/welcome.js';</script>
 </Wall>
+
+<style>
+.onboarding-profile { margin-block:8px 40px; gap:24px 36px }
+.onboarding-profile .wall-launch-side { border-radius:var(--r-card); background:var(--wall-canvas); padding:20px }
+</style>

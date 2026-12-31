@@ -99,6 +99,8 @@ else (async()=>{
   words('creator-opento',wantsLine(p.openTo));
   words('creator-building',p.building||'');
   words('creator-skills',(Array.isArray(p.skills)?p.skills:[]).join(', '));
+  const about = document.querySelector('[data-creator-about]');
+  about.hidden = !(p.location || p.joinedAt || p.building || wantsLine(p.openTo) || p.skills?.length);
   const source=document.getElementById('creator-social');
   source.parentElement.querySelectorAll('[data-network]').forEach(node=>node.remove());
   for(const value of p.socialLinks||[]){

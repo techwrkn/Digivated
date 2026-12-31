@@ -346,3 +346,18 @@ p.desk-empty:not([hidden]){display:block}.desk-empty a:not(.button){color:var(--
 @keyframes cloud-twinkle{50%{opacity:.2}}
 @keyframes tank-fill{from{transform:translateY(98px)}}
 @media(prefers-reduced-motion:reduce){.desk :is(*,::before,::after){animation:none!important;transition:none!important}}
+
+/* Keep account navigation and the current product at the top of the workspace. */
+.wall-editorial .wall-main .page-intro.desk-intro {
+  background:none;
+  box-shadow:none;
+  border-radius:0;
+  padding-inline:0;
+  padding-block:16px;
+  margin-block:12px 4px;
+}
+.desk-section-title {margin:0 0 16px;font-size:22px;letter-spacing:-.025em}
+.desk-moves summary {cursor:pointer;font-size:14px;color:var(--wall-muted);padding-block:10px}
+.desk-connect-link {display:inline-block;margin-top:8px;font-size:14px;color:var(--wall-accent)}
+.desk-foot nav {display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px}
+.desk-gate .desk-gate-copy {grid-column:1/-1}

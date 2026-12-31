@@ -388,7 +388,7 @@ export function makeCreatorProfileHandler(deps={}){
     const name=String(body?.name||'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,60)||String(before.name||'').trim()||wanted;
     if(!await claimHandle(redis,account.id,wanted,String(before.handle||'')))return send(409,{error:'That handle is taken.'});
     const now=new Date().toISOString();
-    const profile={...before,name,bio:bio||String(before.bio||''),website:site?safeUrl(site):String(before.website||''),social:socials.social??String(before.social||''),
+    const profile={...before,name,...(Object.hasOwn(body,'headline')?{headline:clip(body.headline,80)}:{}),bio:bio||String(before.bio||''),website:site?safeUrl(site):String(before.website||''),social:socials.social??String(before.social||''),
       ...(socials.socialLinks?{socialLinks:socials.socialLinks}:{}),...(socials.github!==undefined?{github:socials.github}:{}),handle:wanted,
       public:before.public===false?false:true,hasLogo:true,createdAt:before.createdAt||now,updatedAt:now};
     if(photo.image)await redis(['SET',logoKey(account.id),photo.image]);

@@ -3,7 +3,7 @@ import { handleProblem, normalizeHandle } from '../lib/creator-handle.mjs';
 import { api, busy, el } from './v2-common.js';
 import { fitFile, fitImage } from './fit-image.js';
 import { mountHandleFields } from './handle-fields.js';
-import { askD } from './helper.js';
+import { profileLink } from '../lib/profile-networks.mjs';
 import { keepDraft } from './keep-draft.js';
 
 /** A maker is ready to launch with a photo, a name and an @handle. */
@@ -22,7 +22,6 @@ export function makerStep(form, { key, profile = null, id = '', known = null, on
   const empty = [...face.childNodes];
   const input = form.querySelector('[data-step-photo]');
   const note = form.querySelector('[data-step-note]');
-  const ask = form.querySelector('[data-step-ask]');
   const faces = [...form.querySelectorAll('[data-face]')];
   const handles = mountHandleFields(form);
   const savedPhoto = profile?.hasLogo ? '/api/creator-profile?logo=' + encodeURIComponent(id) : '';
@@ -34,7 +33,7 @@ export function makerStep(form, { key, profile = null, id = '', known = null, on
 
   const draft = keepDraft(form, key, { extra: () => ({ photo, follow }) });
   const shown = () => photo || savedPhoto;
-  const changed = () => onChange({ name: f.name.value.trim(), handle: handles.handle(), bio: f.bio?.value.trim() || '', photo: shown() });
+  const changed = () => onChange({ name: f.name.value.trim(), handle: handles.handle(), headline: f.headline.value.trim(), photo: shown() });
 
   function setPhoto(data, faceId = '') {
     photo = data;
@@ -59,7 +58,8 @@ export function makerStep(form, { key, profile = null, id = '', known = null, on
   /* ---------- What they already have ---------- */
   f.name.value = profile?.name && profile.name !== profile.handle ? profile.name : '';
   handles.input.value = profile?.handle || '';
-  if (f.bio) f.bio.value = profile?.bio || '';
+  f.headline.value = profile?.headline || '';
+  f.socialLink.value = profileLink(profile?.social, 'x') || profile?.github || '';
   if (f.website) f.website.value = profile?.website || '';
   const kept = draft.restore();
   if (kept && typeof kept.follow === 'boolean') follow = kept.follow;
@@ -78,7 +78,8 @@ export function makerStep(form, { key, profile = null, id = '', known = null, on
     if (shown()) return;
     try {
       const { image } = await api('/api/creator-profile?action=provider-photo', { auth: true });
-      if (image && !shown()) setPhoto(await fitImage(image));
+      const fitted = image && !shown() ? await fitImage(image) : '';
+      if (fitted && !shown()) setPhoto(fitted);
     } catch { /* They can add one. */ }
   }
 
@@ -100,22 +101,6 @@ export function makerStep(form, { key, profile = null, id = '', known = null, on
     draft.save();
   });
 
-  ask?.addEventListener('click', () => {
-    const link = f.website.value.trim();
-    if (!link) { note.textContent = 'Paste your link first.'; f.website.focus(); return; }
-    void busy(ask, note, async () => {
-      const result = await askD('profile', link);
-      if (result.bio) f.bio.value = result.bio;
-      if (!f.name.value.trim() && result.name) { f.name.value = result.name; if (follow) followName(); }
-      if (result.url) f.website.value = result.url;
-      if (!shown() && result.logo) { try { setPhoto(await fitImage(result.logo)); } catch { /* They can choose one. */ } }
-      saved = false;
-      changed();
-      draft.save();
-      note.textContent = result.ai ? 'Written by AI from your page. Change anything you like.' : 'Taken from your page. Change anything you like.';
-    });
-  });
-
   /* ---------- Saving ---------- */
   const stop = (text, field) => { note.textContent = text; field.focus(); field.scrollIntoView({ block: 'center' }); return false; };
 
@@ -128,12 +113,22 @@ export function makerStep(form, { key, profile = null, id = '', known = null, on
     if (handleProblem(handle)) return stop(handleProblem(handle), handles.input);
     if (!handles.usable()) return stop('That handle is taken. Try another.', handles.input);
     const website = f.website?.value.trim() || '';
+    const socialLink = f.socialLink.value.trim();
+    const socials = {};
+    if (socialLink) {
+      const github = (/^(?:https:\/\/)?(?:www\.)?github\.com\/[a-z0-9-]{1,39}\/?$/i.test(socialLink) ? socialLink : '');
+      const x = /^(?:https:\/\/)?(?:www\.)?(?:x|twitter)\.com\/[a-z0-9_]+\/?$/i.test(socialLink) ? profileLink(socialLink, 'x') : '';
+      if (!github && !x) return stop('Enter a link to your X or GitHub profile.', f.socialLink);
+      if (github) socials.github = github;
+      else socials.x = x;
+    }
     let result;
     try {
       result = await api('/api/creator-profile?action=claim', { auth: true, body: {
         handle, name: f.name.value.trim(),
         ...(photo ? { image: photo } : {}),
-        ...(f.bio?.value.trim() ? { bio: f.bio.value.trim() } : {}),
+        ...(f.headline.value.trim() ? { headline: f.headline.value.trim() } : {}),
+        ...(Object.keys(socials).length ? { socials } : {}),
         ...(website ? { website: /^https?:\/\//i.test(website) ? website : 'https://' + website } : {}),
       } });
     } catch (error) {

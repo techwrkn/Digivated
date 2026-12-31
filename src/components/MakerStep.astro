@@ -8,10 +8,8 @@ import HandleFields from './HandleFields.astro';
 interface Props {
   id: string;
   action: string;
-  /** Also ask for a line about the maker, a link and socials. */
-  full?: boolean;
 }
-const { id, action, full = false } = Astro.props;
+const { id, action } = Astro.props;
 ---
 <form class="wall-form maker-step" data-maker-step novalidate>
   <div class="maker-photo">
@@ -31,12 +29,21 @@ const { id, action, full = false } = Astro.props;
     <label>Your name<input name="name" required minlength="2" maxlength="60" autocomplete="name" placeholder="Your name or studio"/></label>
     <HandleFields id={id} socials={false} required/>
   </div>
-  {full && <>
+  <div class="maker-details">
+    <label>Headline <small>Optional</small><input name="headline" maxlength="80" placeholder="I build tools for independent designers"/></label>
     <div class="maker-about">
-      <label><span>What do you make? <small>Optional</small></span><textarea name="bio" rows="3" maxlength="240" placeholder="Small tools for people who work outdoors."></textarea></label>
-      <label><span>Your link <small>Optional</small></span><span class="wall-field-go"><input name="website" type="text" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="300" autocomplete="url" placeholder="yoursite.com"/><button class="wall-btn" type="button" data-step-ask>Write it for me</button></span></label>
+
+      <label><span>Your link <small>Optional</small></span><span class="wall-field-go"><input name="website" type="text" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="300" autocomplete="url" placeholder="yoursite.com"/></span></label>
+      <label><span>X or GitHub profile <small>Optional</small></span><input name="socialLink" inputmode="url" maxlength="300" placeholder="https://github.com/yourname"/></label>
     </div>
-  </>}
+  </div>
   <div class="wall-form-actions"><button class="wall-btn wall-primary" type="submit">{action}</button><slot/></div>
   <p class="wall-note" data-step-note role="status"></p>
 </form>
+
+<style>
+  .maker-details { display:grid; gap:16px }
+  .maker-details .maker-about { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px }
+  .maker-details label small { color:var(--wall-muted); font-weight:400 }
+  @media(max-width:620px){.maker-details .maker-about{grid-template-columns:minmax(0,1fr)}}
+</style>

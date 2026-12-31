@@ -1,6 +1,6 @@
 import { shareLaunch } from './launch-share.js';
 import { accountConnection } from './account-session.js';
-import { accountData, api, busy, buy, el, money, number } from './v2-common.js';
+import { api, busy, buy, el, money, number } from './v2-common.js';
 import { askD, takeDraft } from './helper.js';
 import { setRank } from './rank-mark.js';
 import { fitFile, fitImage } from './fit-image.js';
@@ -27,6 +27,19 @@ if (filled(linked)) {
   history.replaceState(null, '', location.pathname + (query.size ? '?' + query : '') + location.hash);
 }
 const plan = document.querySelector('[data-climb-plan]');
+const details = form.querySelector('[data-launch-details]');
+const confirmation = form.querySelector('[data-launch-confirm]');
+const start = document.querySelector('[data-fill]');
+let detailsOpen = false;
+function editDetails({ focus = false } = {}) {
+  detailsOpen = true;
+  form.hidden = false;
+  details.hidden = false;
+  confirmation.hidden = true;
+  start.hidden = false;
+  if (focus) details.querySelector('h2').focus();
+}
+
 const stage = document.querySelector('[data-submit-stage]');
 // Preview deployments have no accounts of their own: the form opens to look at, and nothing is sent.
 const lookOnly = document.documentElement.hasAttribute('data-preview');
@@ -126,7 +139,8 @@ function prepareDraft(id) {
 function openForm() {
   const first = stage.hidden;
   stage.hidden = false;
-  form.hidden = false;
+  form.hidden = !detailsOpen;
+  if (form.elements.name.value || query.has('payment')) editDetails();
   access.hidden = true;
   login.hidden = true;
   showPlan();
@@ -265,12 +279,14 @@ async function useDraft(found, from = found.ai ? 'Drafted by AI from your page. 
     try { setLogo(await fitImage(found.logo)); } catch { /* The maker can still choose a file. */ }
   }
   fillNote.textContent = from + whatNext();
+  editDetails();
   paint();
   draft.save();
 }
 
 /** A launch link brought the text. The site has the logo, and whatever the link left out. */
 async function useLink() {
+  editDetails();
   dropLink();
   for (const name of Object.keys(given)) light(form.elements[name]);
   draft.save();
@@ -282,18 +298,37 @@ async function useLink() {
 
 async function fill(from) {
   if (!normalUrl() || !form.elements.url.value) { form.elements.url.reportValidity(); return; }
+  editDetails();
   const logoOnly = written();
   fillButton.disabled = true;
+  form.setAttribute('aria-busy', 'true');
   document.querySelector('[data-fill]').classList.add('is-reading');
   fillNote.textContent = (from || '') + (logoOnly ? 'Reading your site for the logo…' : 'Reading your site…');
   try { await useDraft(await askD(logoOnly ? 'logo' : 'listing', form.elements.url.value), from); }
   catch (error) { fillNote.textContent = from ? from + whatNext() : error.message + ' You can fill in the form yourself.'; }
   finally {
     fillButton.disabled = false;
+    form.removeAttribute('aria-busy');
     document.querySelector('[data-fill]').classList.remove('is-reading');
   }
 }
-fillButton.addEventListener('click', () => void fill());
+fillButton.addEventListener('click', async () => {
+  await fill();
+  if (detailsOpen && document.activeElement === fillButton) details.querySelector('h2').focus();
+});
+document.querySelector('[data-launch-manual]').addEventListener('click', () => editDetails({ focus: true }));
+form.querySelector('[data-launch-edit]').addEventListener('click', () => editDetails({ focus: true }));
+function reviewDetails() {
+  if (form.hasAttribute('aria-busy')) return;
+  normalUrl();
+  if (!form.reportValidity()) return;
+  form.querySelector('[data-launch-summary]').textContent = form.elements.name.value.trim() + ' · ' + form.elements.url.value;
+  details.hidden = true;
+  confirmation.hidden = false;
+  start.hidden = true;
+  confirmation.querySelector('h2').focus();
+}
+form.querySelector('[data-launch-review]').addEventListener('click', reviewDetails);
 form.elements.url.addEventListener('change', normalUrl);
 form.elements.url.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); void fill(); } });
 
@@ -302,6 +337,10 @@ form.elements.url.addEventListener('keydown', event => { if (event.key === 'Ente
 
 function startOver() {
   pending = null;
+  detailsOpen = false;
+  start.hidden = false;
+  form.hidden = true;
+  confirmation.hidden = true;
   given = {};
   draft.clear();
   form.reset();
@@ -345,8 +384,10 @@ logoInput.addEventListener('change', async () => {
 form.addEventListener('submit', event => {
   event.preventDefault();
   if (form.hidden) return;
+  if (confirmation.hidden) { reviewDetails(); return; }
   if (lookOnly && !access.hidden) { message.textContent = 'This is a preview, so nothing was submitted.'; return; }
   if (!logoData) {
+    editDetails();
     message.textContent = 'Add your logo to continue.';
     logoInput.focus();
     return;
@@ -356,6 +397,7 @@ form.addEventListener('submit', event => {
   Object.assign(fields, price.read());
   fields.logoImage = logoData;
   void busy(button, message, async () => {
+    await makerSetup;
     if (maker && !(await maker.save())) { message.textContent = 'Finish your maker card first.'; return; }
     let listing = pending;
     if (!listing) {
@@ -434,9 +476,11 @@ loadQueueDate();
 
 // A product never goes up without its maker: anyone missing a photo, name or @handle adds them here first.
 let maker = null;
-(async () => {
+const makerSetup = (async () => {
   const card = document.querySelector('[data-claim-profile]');
-  if (!(await accountData())) return;
+  const connection = await accountConnection({ optional:true }).catch(() => null);
+  const session = await connection?.client.auth.getSession().catch(() => null);
+  if (!session?.data.session) return;
   let profile, id;
   // If the profile can't be read right now, the launch still goes ahead.
   try { ({ profile, id } = await api('/api/creator-profile', { auth: true })); } catch { return; }
@@ -444,12 +488,16 @@ let maker = null;
   card.hidden = false;
   maker = makerStep(card.querySelector('form'), {
     key: 'digivated:maker-draft:' + id, profile, id,
+    known: {
+      name: session.data.session.user.user_metadata?.full_name || session.data.session.user.user_metadata?.name || '',
+      handle: session.data.session.user.user_metadata?.user_name || '',
+    },
     onSaved: saved => {
       maker = null;
       card.classList.add('is-saved');
       card.replaceChildren(
         el('img', { src: saved.photo, alt: '', width: 48, height: 48 }),
-        el('div', {}, el('h2', {}, 'You’re @' + saved.handle), el('p', {}, 'Now for your product. ', el('a', { href: '/@' + saved.handle }, 'See your profile'))),
+        el('div', {}, el('h2', {}, 'You’re @' + saved.handle), el('p', {}, '', el('a', { href: '/@' + saved.handle }, 'View public profile'))),
       );
     },
   });

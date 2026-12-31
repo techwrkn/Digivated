@@ -17,7 +17,7 @@ function paint(maker) {
   photo.replaceChildren(...(maker.photo ? [el('img', { src: maker.photo, alt: '' })] : blank));
   get('data-card-name').textContent = maker.name || 'Your name';
   get('data-card-handle').textContent = maker.handle || 'yourname';
-  get('data-card-bio').textContent = maker.bio || 'What you make, in a line or two.';
+  get('data-card-bio').textContent = maker.headline || 'Your headline';
 }
 
 function finished(profile) {
