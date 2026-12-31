@@ -2,8 +2,8 @@ import { brandAssets } from '../data/brand-assets.mjs';
 
 export const HOME_TITLE = 'Digivated | Startup Directory & Product Launches';
 export const HOME_TITLE_SUFFIX = 'Startup Directory & Product Launches';
-// December 30, 2026 v2: same Free or $1 card layout, new blue d logo in the center, brand new filename so X drops its cached card.
-export const SOCIAL_IMAGE = 'https://digivated.com/digivated-x-card-new-logo-dec30-v2.png';
+// December 31, 2026: minimal Geist card, brand new filename so X drops its cached card.
+export const SOCIAL_IMAGE = 'https://digivated.com/digivated-x-card-dec31.png?v=1';
 export const SOCIAL_IMAGE_ALT = brandAssets.card.alt;
 
 export function pageTitle(path, title) {

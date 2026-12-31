@@ -33,9 +33,9 @@ export const brandAssets = {
   },
   card: {
     name: 'Digivated social card', use: 'For link previews, posts and articles.',
-    src: `${base}-social-card.png`, width: 1200, height: 630,
-    alt: 'Digivated | Startup Directory & Product Launches. Launch indie apps and AI tools, free or for $1.',
-    files: [['Large PNG', `${base}-social-card-large.png`], ['PNG', `${base}-social-card.png`]],
+    src: '/digivated-x-card-dec31.png', width: 2400, height: 1260,
+    alt: 'Digivated | Startup Directory & Product Launches. Discover new tools. Launch yours free.',
+    files: [['Large PNG', '/digivated-x-card-dec31.png'], ['PNG', '/digivated-x-card-dec31.png']],
   },
 };
 
