@@ -1,36 +1,27 @@
-/** Every address here is the final one: no redirects, no repeats.
+/** Footer destinations use their final URLs.
  * @type {Array<[string, Array<[string, string]>]>} */
 export const footerSections = [
   ['Discover', [
-    ['Products', '/products'], ['Daily archive', '/daily'], ['Community', '/community'],
-    ['News', '/news'], ['AI tools directory', '/tool-directory'], ['Launch statistics', '/launch-statistics'],
-    ['Indie launch data', '/indie-launch-data'],
+    ['Browse products', '/products'],
+    ['Daily archive', '/daily'],
+    ['Maker community', '/community'],
   ]],
-  ['Categories', [
-    ['AI tools', '/categories/ai-tools'], ['Developer tools', '/categories/developer-tools'],
-    ['Productivity', '/categories/productivity'], ['Design', '/categories/design'],
-    ['Marketing', '/categories/marketing'], ['Business', '/categories/business'],
+  ['Launch a product', [
+    ['Submit your product', '/submit'],
+    ['Check the next free slot', '/tools/launch-queue-tracker'],
+    ['Launch pricing', '/pricing'],
+    ['Get a site badge', '/badges'],
   ]],
-  ['For makers', [
-    ['Submit a product', '/submit'], ['How to launch', '/how-to-launch'], ['How The Floor works', '/how-the-floor-works'],
-    ['Pricing', '/pricing'], ['Free tools', '/tools'], ['Launch queue tracker', '/tools/launch-queue-tracker'],
-    ['Site badges', '/badges'], ['Backlink checker', '/tools/backlink-checker'],
+  ['Founder resources', [
+    ['Where to list your startup', '/directories'],
+    ['Compare launch platforms', '/product-hunt-alternatives'],
+    ['Launch wait times and data', '/indie-launch-data'],
+    ['Free launch tools', '/tools'],
   ]],
-  ['Directories', [
-    ['All directories', '/directories'], ['Free listings', '/directories/free'],
-    ['Dofollow listings', '/directories/dofollow'], ['DR leaderboard', '/directories/leaderboard'],
-    ['Launch guides', '/directories/guides'], ['Track submissions', '/directories/tracker'],
-    ['Add a directory', '/directories/submit'],
-  ]],
-  ['Compare', [
-    ['Product Hunt alternatives', '/product-hunt-alternatives'], ['Digivated vs Product Hunt', '/digivated-vs-product-hunt'],
-    ['Digivated vs Uneed', '/digivated-vs-uneed'], ['Digivated vs Fazier', '/digivated-vs-fazier'],
-    ['Digivated vs Peerlist', '/digivated-vs-peerlist'], ['Short launch queues', '/launch-platforms-no-long-queue'],
-    ['Launch cost calculator', '/tools/launch-cost'],
-  ]],
-  ['Developers & AI', [
-    ['Developer hub', '/developers'], ['API reference', '/developers/api'], ['Connect via MCP', '/developers/mcp'],
-    ['Directories.md', '/directories.md'], ['llms.txt', '/llms.txt'],
+  ['For developers and AI', [
+    ['Developer hub', '/developers'],
+    ['Connect your AI assistant', '/developers/mcp'],
+    ['Site index for AI', '/llms.txt'],
   ]],
 ];
 

@@ -11,11 +11,11 @@ const summaryLinks = showAiSummary ? aiSummaryLinks({ path, title, canonicalUrl 
 const summaryPageType = aiSummaryPageType(path);
 const year = new Date().getUTCFullYear();
 ---
-<footer class="wall-footer">
+<footer class="wall-footer" id="footer">
   <div class="wall-footer-top">
     <div class="wall-footer-brand">
       <a class="footer-logo" href="/" aria-label="Digivated home"><Logo width={136}/></a>
-      <p>The launch board for indie products. Launch free or for $1, then climb The Floor.</p>
+      <p>Discover indie apps and AI tools. Launch your own product and get feedback from other makers.</p>
       <nav class="wall-socials" aria-label="Digivated on social media">
         {footerSocial.map(([brand, href, label]) => (
           <a href={href} rel="me noopener noreferrer" target="_blank" aria-label={label} title={label} set:html={brandSvg(brand, 17)}/>
@@ -23,8 +23,8 @@ const year = new Date().getUTCFullYear();
       </nav>
     </div>
     <form action="/api/return-emails?action=subscribe" method="post" data-footer-digest aria-labelledby="weekly-title">
-      <h2 id="weekly-title">Weekly launches</h2>
-      <p>Get up to three new products in your inbox each week.</p>
+      <h2 id="weekly-title">Three launches worth a look</h2>
+      <p>Get up to three indie products from The Floor in one email each week.</p>
       <div class="weekly-fields">
         <input aria-label="Newsletter email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required/>
         <button type="submit">Subscribe</button>
