@@ -5,9 +5,15 @@
   "buildCommand": "npm run build && npm run monitoring:deploy && node scripts/verify-sentry.mjs && node scripts/initialize-news.mjs",
   "outputDirectory": "dist",
   "functions": {
-    "api/cron/verify-badges.js": { "maxDuration": 300 },
-    "api/cron/import-legacy.js": { "maxDuration": 300 },
-    "api/cron/launch-mail.js": { "maxDuration": 120 },
+    "api/cron/verify-badges.js": {
+      "maxDuration": 300
+    },
+    "api/cron/import-legacy.js": {
+      "maxDuration": 300
+    },
+    "api/cron/launch-mail.js": {
+      "maxDuration": 120
+    },
     "api/news-ingest.js": {
       "includeFiles": "server/**",
       "maxDuration": 300
@@ -80,7 +86,12 @@
           "value": "default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://images.higgs.ai https://icons.duckduckgo.com https://launchai.tools https://api.producthunt.com https://launchnest.io/badge/digivated.svg https://twelve.tools/badge0-light.svg https://fazier.com/api/v1/public/badges/launch_badges.svg https://img.turbo0.com/badge-listed-light.svg https://www.showmysites.com/static/backlink/blue_border.webp https://sumodir.com/badge.png https://swapfire.co/badge/digivated.svg https://startupfa.me/badges/featured-badge.webp https://peerpush.com/p/digivated/badge.png https://cglkjclolglwizwepvmy.supabase.co https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: https://cglkjclolglwizwepvmy.supabase.co; font-src 'self'; connect-src 'self' https://cglkjclolglwizwepvmy.supabase.co wss://cglkjclolglwizwepvmy.supabase.co https://o4512195501228032.ingest.us.sentry.io https://*.google-analytics.com https://www.googletagmanager.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests"
         }
       ],
-      "missing": [{ "type": "cookie", "key": "googtrans" }]
+      "missing": [
+        {
+          "type": "cookie",
+          "key": "googtrans"
+        }
+      ]
     },
     {
       "source": "/((?!(?:video-player|invstr)(?:/|$)).*)",
@@ -94,7 +105,12 @@
           "value": "default-src 'self'; script-src 'self' https://www.googletagmanager.com 'unsafe-inline' https://translate.google.com https://translate.googleapis.com https://translate-pa.googleapis.com; style-src 'self' 'unsafe-inline' https://www.gstatic.com https://translate.googleapis.com; img-src 'self' data: blob: https://images.higgs.ai https://icons.duckduckgo.com https://launchai.tools https://api.producthunt.com https://launchnest.io/badge/digivated.svg https://twelve.tools/badge0-light.svg https://fazier.com/api/v1/public/badges/launch_badges.svg https://img.turbo0.com/badge-listed-light.svg https://www.showmysites.com/static/backlink/blue_border.webp https://sumodir.com/badge.png https://swapfire.co/badge/digivated.svg https://startupfa.me/badges/featured-badge.webp https://peerpush.com/p/digivated/badge.png https://cglkjclolglwizwepvmy.supabase.co https://*.google-analytics.com https://www.googletagmanager.com https://www.gstatic.com https://www.google.com https://translate.google.com https://translate.googleapis.com https://fonts.gstatic.com; media-src 'self' blob: https://cglkjclolglwizwepvmy.supabase.co; font-src 'self'; connect-src 'self' https://cglkjclolglwizwepvmy.supabase.co wss://cglkjclolglwizwepvmy.supabase.co https://o4512195501228032.ingest.us.sentry.io https://*.google-analytics.com https://www.googletagmanager.com https://translate.googleapis.com https://translate-pa.googleapis.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests"
         }
       ],
-      "has": [{ "type": "cookie", "key": "googtrans" }]
+      "has": [
+        {
+          "type": "cookie",
+          "key": "googtrans"
+        }
+      ]
     },
     {
       "source": "/invstr/:path*",
@@ -133,121 +149,483 @@
     },
     {
       "source": "/media/project-logos/:file([a-f0-9-]{36}\\.[a-z0-9]+)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=600" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=600"
+        }
+      ]
     },
     {
       "source": "/media/project-logos/:file([a-f0-9-]{36}\\.[a-f0-9]{12}\\.[a-z0-9]+)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
     },
     {
       "source": "/speculation-rules.json",
       "headers": [
-        { "key": "Content-Type", "value": "application/speculationrules+json" },
-        { "key": "Cache-Control", "value": "public, max-age=300" }
+        {
+          "key": "Content-Type",
+          "value": "application/speculationrules+json"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300"
+        }
       ]
     },
     {
       "source": "/BingSiteAuth.xml",
       "headers": [
-        { "key": "Content-Type", "value": "application/xml; charset=utf-8" },
-        { "key": "Cache-Control", "value": "public, max-age=300" }
+        {
+          "key": "Content-Type",
+          "value": "application/xml; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300"
+        }
       ]
     },
     {
       "source": "/",
       "headers": [
-        { "key": "Vary", "value": "Accept" },
-        { "key": "Link", "value": "</index.md>; rel=\"alternate\"; type=\"text/markdown\", </llms.txt>; rel=\"describedby\"; type=\"text/plain\", </sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\", </openapi.json>; rel=\"service-desc\"; type=\"application/json\", </developers>; rel=\"service-doc\"; type=\"text/html\", </.well-known/api-catalog>; rel=\"api-catalog\"; type=\"application/linkset+json\", </.well-known/ai-catalog.json>; rel=\"ai-catalog\"; type=\"application/ai-catalog+json\"" }
+        {
+          "key": "Vary",
+          "value": "Accept"
+        },
+        {
+          "key": "Link",
+          "value": "</index.md>; rel=\"alternate\"; type=\"text/markdown\", </llms.txt>; rel=\"describedby\"; type=\"text/plain\", </sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\", </openapi.json>; rel=\"service-desc\"; type=\"application/json\", </developers>; rel=\"service-doc\"; type=\"text/html\", </.well-known/api-catalog>; rel=\"api-catalog\"; type=\"application/linkset+json\", </.well-known/ai-catalog.json>; rel=\"ai-catalog\"; type=\"application/ai-catalog+json\""
+        }
       ]
     },
     {
       "source": "/:path(.+)\\.md",
       "headers": [
-        { "key": "Content-Type", "value": "text/markdown; charset=utf-8" },
-        { "key": "Vary", "value": "Accept" },
-        { "key": "Access-Control-Allow-Origin", "value": "*" }
+        {
+          "key": "Content-Type",
+          "value": "text/markdown; charset=utf-8"
+        },
+        {
+          "key": "Vary",
+          "value": "Accept"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
       ]
     },
-    { "source": "/(.*llms(?:-full)?\\.txt|schemamap\\.xml)", "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }] },
-    { "source": "/index.md", "headers": [{ "key": "Link", "value": "<https://digivated.com/>; rel=\"canonical\"" }] },
-    { "source": "/:path((?!index\\.md$|auth\\.md$|\\.well-known/).+)\\.md", "headers": [{ "key": "Link", "value": "<https://digivated.com/:path>; rel=\"canonical\"" }] },
+    {
+      "source": "/(.*llms(?:-full)?\\.txt|schemamap\\.xml)",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
+    },
+    {
+      "source": "/index.md",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://digivated.com/>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/:path((?!index\\.md$|auth\\.md$|\\.well-known/).+)\\.md",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://digivated.com/:path>; rel=\"canonical\""
+        }
+      ]
+    },
     {
       "source": "/:path(server-card|mcp/server-card|mcp/docs/server-card)",
       "headers": [
-        { "key": "Content-Type", "value": "application/mcp-server-card+json" },
-        { "key": "Access-Control-Allow-Origin", "value": "*" },
-        { "key": "Access-Control-Allow-Methods", "value": "GET" },
-        { "key": "Access-Control-Allow-Headers", "value": "Content-Type, If-None-Match" },
-        { "key": "Access-Control-Expose-Headers", "value": "ETag" },
-        { "key": "Cache-Control", "value": "public, max-age=3600" }
+        {
+          "key": "Content-Type",
+          "value": "application/mcp-server-card+json"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Access-Control-Allow-Methods",
+          "value": "GET"
+        },
+        {
+          "key": "Access-Control-Allow-Headers",
+          "value": "Content-Type, If-None-Match"
+        },
+        {
+          "key": "Access-Control-Expose-Headers",
+          "value": "ETag"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
       ]
     },
     {
       "source": "/.well-known/:path(ai-catalog\\.json|ard\\.json)",
       "headers": [
-        { "key": "Content-Type", "value": "application/ai-catalog+json" },
-        { "key": "Access-Control-Allow-Origin", "value": "*" },
-        { "key": "Cache-Control", "value": "public, max-age=3600" }
+        {
+          "key": "Content-Type",
+          "value": "application/ai-catalog+json"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
       ]
     },
     {
       "source": "/.well-known/:path(mcp-registry-auth|openai-apps-challenge)",
       "headers": [
-        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
       ]
     },
     {
       "source": "/.well-known/api-catalog",
       "headers": [
-        { "key": "Content-Type", "value": "application/linkset+json; profile=\"https://www.rfc-editor.org/info/rfc9727\"" },
-        { "key": "Link", "value": "<https://digivated.com/.well-known/api-catalog>; rel=\"api-catalog\"" },
-        { "key": "Access-Control-Allow-Origin", "value": "*" },
-        { "key": "Cache-Control", "value": "public, max-age=3600" }
+        {
+          "key": "Content-Type",
+          "value": "application/linkset+json; profile=\"https://www.rfc-editor.org/info/rfc9727\""
+        },
+        {
+          "key": "Link",
+          "value": "<https://digivated.com/.well-known/api-catalog>; rel=\"api-catalog\""
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
       ]
     },
     {
       "source": "/:path(openapi\\.json|\\.well-known/mcp/server-card\\.json|\\.well-known/agent-skills/index\\.json)",
       "headers": [
-        { "key": "Content-Type", "value": "application/json; charset=utf-8" },
-        { "key": "Access-Control-Allow-Origin", "value": "*" },
-        { "key": "Cache-Control", "value": "public, max-age=3600" }
+        {
+          "key": "Content-Type",
+          "value": "application/json; charset=utf-8"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
       ]
     }
   ],
   "redirects": [
-    { "source": "/:path*", "has": [{ "type": "host", "value": "www.digivated.com" }], "destination": "https://digivated.com/:path*", "permanent": true },
-    { "source": "/", "has": [{ "type": "query", "key": "s", "value": "1" }], "missing": [{ "type": "query", "key": "utm_campaign" }], "destination": "/?utm_source=simolabs&utm_medium=social&utm_campaign=1day_test_1", "permanent": false },
-    { "source": "/", "has": [{ "type": "query", "key": "s", "value": "2" }], "missing": [{ "type": "query", "key": "utm_campaign" }], "destination": "/?utm_source=simolabs&utm_medium=social&utm_campaign=1day_test_2", "permanent": false },
-    { "source": "/", "has": [{ "type": "query", "key": "s", "value": "3" }], "missing": [{ "type": "query", "key": "utm_campaign" }], "destination": "/?utm_source=simolabs&utm_medium=social&utm_campaign=1day_test_3", "permanent": false },
-    { "source": "/", "has": [{ "type": "query", "key": "s", "value": "4" }], "missing": [{ "type": "query", "key": "utm_campaign" }], "destination": "/?utm_source=simolabs&utm_medium=social&utm_campaign=1day_test_4", "permanent": false },
-    { "source": "/new-launch", "destination": "/submit", "permanent": true },
-    { "source": "/launch", "missing": [{ "type": "query", "key": "resume" }], "destination": "/submit", "permanent": false },
-    { "source": "/(sandbox|docs/sandbox|developers/sandbox){/}?", "destination": "/developers/api#sandbox", "permanent": false },
-    { "source": "/api/sandbox{/}?", "destination": "/api/sandbox/v1", "permanent": false },
-    { "source": "/feedback-points", "destination": "/pricing", "permanent": true },
-    { "source": "/points", "destination": "/pricing", "permanent": true },
-    { "source": "/products/", "destination": "/products", "permanent": true },
-    { "source": "/directory", "destination": "/products", "permanent": true },
-    { "source": "/directory/", "destination": "/products", "permanent": true },
-    { "source": "/discover", "destination": "/products", "permanent": true },
-    { "source": "/projects", "destination": "/products", "permanent": true },
-    { "source": "/projects/", "destination": "/products", "permanent": true },
-    { "source": "/categories", "destination": "/products", "permanent": true },
-    { "source": "/categories/", "destination": "/products", "permanent": true },
-    { "source": "/email-preferences", "destination": "/emails", "permanent": true },
-    { "source": "/shop", "destination": "/pricing", "permanent": true },
-    { "source": "/:retiredGuide(ui-ux-prompt-packet|packet-example|start|library|fixes|builder|workflows|checklists|learn|toolkit)", "destination": "/tools", "permanent": true },
-    { "source": "/access", "destination": "/dashboard", "permanent": true },
-    { "source": "/winners", "destination": "/daily", "permanent": true },
-    { "source": "/membership", "destination": "/pricing", "permanent": true },
-    { "source": "/rankings", "destination": "/", "permanent": true },
-    {"source":"/account","destination":"/dashboard","permanent":true},
-    {"source":"/submit-project","destination":"/submit","permanent":true},
-    {"source":"/resources","destination":"/tools","permanent":true},
-    {"source":"/carousels","destination":"/resources/guides","permanent":true},
-    {"source":"/carousels/:slug","destination":"/resources/guides","permanent":true},
-    {"source":"/carousels/read","destination":"/resources/guides","permanent":true},
+    {
+      "source": "/share/:name.png",
+      "destination": "/digivated-x-card-old-dec30.png",
+      "permanent": true
+    },
+    {
+      "source": "/digivated-og-card.png",
+      "destination": "/digivated-x-card-old-dec30.png",
+      "permanent": true
+    },
+    {
+      "source": "/digivated-social-card-v2.png",
+      "destination": "/digivated-x-card-old-dec30.png",
+      "permanent": true
+    },
+    {
+      "source": "/digivated-social-card-v3.png",
+      "destination": "/digivated-x-card-old-dec30.png",
+      "permanent": true
+    },
+    {
+      "source": "/digivated-social-card-v4.png",
+      "destination": "/digivated-x-card-old-dec30.png",
+      "permanent": true
+    },
+    {
+      "source": "/digivated-social-card-v5.png",
+      "destination": "/digivated-x-card-old-dec30.png",
+      "permanent": true
+    },
+    {
+      "source": "/digivated-social-card-v6.png",
+      "destination": "/digivated-x-card-old-dec30.png",
+      "permanent": true
+    },
+    {
+      "source": "/digivated-social-card-v7.png",
+      "destination": "/digivated-x-card-old-dec30.png",
+      "permanent": true
+    },
+    {
+      "source": "/digivated-social-card-v8.png",
+      "destination": "/digivated-x-card-old-dec30.png",
+      "permanent": true
+    },
+    {
+      "source": "/digivated-social-card-v9.png",
+      "destination": "/digivated-x-card-old-dec30.png",
+      "permanent": true
+    },
+    {
+      "source": "/digivated-social-card-v10.png",
+      "destination": "/digivated-x-card-old-dec30.png",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.digivated.com"
+        }
+      ],
+      "destination": "https://digivated.com/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "s",
+          "value": "1"
+        }
+      ],
+      "missing": [
+        {
+          "type": "query",
+          "key": "utm_campaign"
+        }
+      ],
+      "destination": "/?utm_source=simolabs&utm_medium=social&utm_campaign=1day_test_1",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "s",
+          "value": "2"
+        }
+      ],
+      "missing": [
+        {
+          "type": "query",
+          "key": "utm_campaign"
+        }
+      ],
+      "destination": "/?utm_source=simolabs&utm_medium=social&utm_campaign=1day_test_2",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "s",
+          "value": "3"
+        }
+      ],
+      "missing": [
+        {
+          "type": "query",
+          "key": "utm_campaign"
+        }
+      ],
+      "destination": "/?utm_source=simolabs&utm_medium=social&utm_campaign=1day_test_3",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "s",
+          "value": "4"
+        }
+      ],
+      "missing": [
+        {
+          "type": "query",
+          "key": "utm_campaign"
+        }
+      ],
+      "destination": "/?utm_source=simolabs&utm_medium=social&utm_campaign=1day_test_4",
+      "permanent": false
+    },
+    {
+      "source": "/new-launch",
+      "destination": "/submit",
+      "permanent": true
+    },
+    {
+      "source": "/launch",
+      "missing": [
+        {
+          "type": "query",
+          "key": "resume"
+        }
+      ],
+      "destination": "/submit",
+      "permanent": false
+    },
+    {
+      "source": "/(sandbox|docs/sandbox|developers/sandbox){/}?",
+      "destination": "/developers/api#sandbox",
+      "permanent": false
+    },
+    {
+      "source": "/api/sandbox{/}?",
+      "destination": "/api/sandbox/v1",
+      "permanent": false
+    },
+    {
+      "source": "/feedback-points",
+      "destination": "/pricing",
+      "permanent": true
+    },
+    {
+      "source": "/points",
+      "destination": "/pricing",
+      "permanent": true
+    },
+    {
+      "source": "/products/",
+      "destination": "/products",
+      "permanent": true
+    },
+    {
+      "source": "/directory",
+      "destination": "/products",
+      "permanent": true
+    },
+    {
+      "source": "/directory/",
+      "destination": "/products",
+      "permanent": true
+    },
+    {
+      "source": "/discover",
+      "destination": "/products",
+      "permanent": true
+    },
+    {
+      "source": "/projects",
+      "destination": "/products",
+      "permanent": true
+    },
+    {
+      "source": "/projects/",
+      "destination": "/products",
+      "permanent": true
+    },
+    {
+      "source": "/categories",
+      "destination": "/products",
+      "permanent": true
+    },
+    {
+      "source": "/categories/",
+      "destination": "/products",
+      "permanent": true
+    },
+    {
+      "source": "/email-preferences",
+      "destination": "/emails",
+      "permanent": true
+    },
+    {
+      "source": "/shop",
+      "destination": "/pricing",
+      "permanent": true
+    },
+    {
+      "source": "/:retiredGuide(ui-ux-prompt-packet|packet-example|start|library|fixes|builder|workflows|checklists|learn|toolkit)",
+      "destination": "/tools",
+      "permanent": true
+    },
+    {
+      "source": "/access",
+      "destination": "/dashboard",
+      "permanent": true
+    },
+    {
+      "source": "/winners",
+      "destination": "/daily",
+      "permanent": true
+    },
+    {
+      "source": "/membership",
+      "destination": "/pricing",
+      "permanent": true
+    },
+    {
+      "source": "/rankings",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/account",
+      "destination": "/dashboard",
+      "permanent": true
+    },
+    {
+      "source": "/submit-project",
+      "destination": "/submit",
+      "permanent": true
+    },
+    {
+      "source": "/resources",
+      "destination": "/tools",
+      "permanent": true
+    },
+    {
+      "source": "/carousels",
+      "destination": "/resources/guides",
+      "permanent": true
+    },
+    {
+      "source": "/carousels/:slug",
+      "destination": "/resources/guides",
+      "permanent": true
+    },
+    {
+      "source": "/carousels/read",
+      "destination": "/resources/guides",
+      "permanent": true
+    },
     {
       "source": "/ai-tools",
       "destination": "/tools",
@@ -265,13 +643,23 @@
     },
     {
       "source": "/",
-      "has": [{ "type": "host", "value": "www.digivated.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "www.digivated.com"
+        }
+      ],
       "destination": "https://digivated.com/",
       "permanent": true
     },
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "www.digivated.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "www.digivated.com"
+        }
+      ],
       "destination": "https://digivated.com/:path*",
       "permanent": true
     },
@@ -364,106 +752,947 @@
       "destination": "https://digivated.com/",
       "permanent": false
     },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "design-inspiration" }], "destination": "/tools/design-inspiration", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "ui-components-icons-fonts-assets" }], "destination": "/tools/ui-components", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "ui-components" }], "destination": "/tools/ui-components", "permanent": true },
-    { "source": "/tools/ui-components-icons-fonts-assets", "destination": "/tools/ui-components", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "ai-chat-search" }], "destination": "/tools/ai-chat", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "ai-chat" }], "destination": "/tools/ai-chat", "permanent": true },
-    { "source": "/tools/ai-chat-search", "destination": "/tools/ai-chat", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "ai-writing-content" }], "destination": "/tools/ai-writing", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "ai-writing" }], "destination": "/tools/ai-writing", "permanent": true },
-    { "source": "/tools/ai-writing-content", "destination": "/tools/ai-writing", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "ai-media-generation" }], "destination": "/tools/ai-media", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "ai-media" }], "destination": "/tools/ai-media", "permanent": true },
-    { "source": "/tools/ai-media-generation", "destination": "/tools/ai-media", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "ai-agents-infrastructure" }], "destination": "/tools/ai-agents", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "ai-agents" }], "destination": "/tools/ai-agents", "permanent": true },
-    { "source": "/tools/ai-agents-infrastructure", "destination": "/tools/ai-agents", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "ai-models-apis-ml-platforms" }], "destination": "/tools/ai-models", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "ai-models" }], "destination": "/tools/ai-models", "permanent": true },
-    { "source": "/tools/ai-models-apis-ml-platforms", "destination": "/tools/ai-models", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "open-source-self-hosted" }], "destination": "/tools/open-source", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "open-source" }], "destination": "/tools/open-source", "permanent": true },
-    { "source": "/tools/open-source-self-hosted", "destination": "/tools/open-source", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "marketing-seo-growth" }], "destination": "/tools/marketing-seo", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "marketing-seo" }], "destination": "/tools/marketing-seo", "permanent": true },
-    { "source": "/tools/marketing-seo-growth", "destination": "/tools/marketing-seo", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "customer-support-crm" }], "destination": "/tools/customer-support", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "customer-support" }], "destination": "/tools/customer-support", "permanent": true },
-    { "source": "/tools/customer-support-crm", "destination": "/tools/customer-support", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "analytics-monitoring-observability" }], "destination": "/tools/analytics", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "analytics" }], "destination": "/tools/analytics", "permanent": true },
-    { "source": "/tools/analytics-monitoring-observability", "destination": "/tools/analytics", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "dev-hosting-data-infrastructure" }], "destination": "/tools/dev-hosting", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "dev-hosting" }], "destination": "/tools/dev-hosting", "permanent": true },
-    { "source": "/tools/dev-hosting-data-infrastructure", "destination": "/tools/dev-hosting", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "dev-tools-editors-frameworks" }], "destination": "/tools/dev-tools", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "dev-tools" }], "destination": "/tools/dev-tools", "permanent": true },
-    { "source": "/tools/dev-tools-editors-frameworks", "destination": "/tools/dev-tools", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "finance-investing-crypto" }], "destination": "/tools/finance", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "finance" }], "destination": "/tools/finance", "permanent": true },
-    { "source": "/tools/finance-investing-crypto", "destination": "/tools/finance", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "news-newsletters-reading" }], "destination": "/tools/newsletters", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "newsletters" }], "destination": "/tools/newsletters", "permanent": true },
-    { "source": "/tools/news-newsletters-reading", "destination": "/tools/newsletters", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "learning-courses-reference" }], "destination": "/tools/learning", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "learning" }], "destination": "/tools/learning", "permanent": true },
-    { "source": "/tools/learning-courses-reference", "destination": "/tools/learning", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "jobs-freelance-careers" }], "destination": "/tools/jobs", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "jobs" }], "destination": "/tools/jobs", "permanent": true },
-    { "source": "/tools/jobs-freelance-careers", "destination": "/tools/jobs", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "security-privacy" }], "destination": "/tools/security-privacy", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "health-fitness-wellness" }], "destination": "/tools/health-fitness", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "health-fitness" }], "destination": "/tools/health-fitness", "permanent": true },
-    { "source": "/tools/health-fitness-wellness", "destination": "/tools/health-fitness", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "travel-transport" }], "destination": "/tools/travel", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "travel" }], "destination": "/tools/travel", "permanent": true },
-    { "source": "/tools/travel-transport", "destination": "/tools/travel", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "music-podcasts-audio" }], "destination": "/tools/music-podcasts", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "music-podcasts" }], "destination": "/tools/music-podcasts", "permanent": true },
-    { "source": "/tools/music-podcasts-audio", "destination": "/tools/music-podcasts", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "gaming-esports" }], "destination": "/tools/gaming", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "gaming" }], "destination": "/tools/gaming", "permanent": true },
-    { "source": "/tools/gaming-esports", "destination": "/tools/gaming", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "real-estate-housing" }], "destination": "/tools/real-estate", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "real-estate" }], "destination": "/tools/real-estate", "permanent": true },
-    { "source": "/tools/real-estate-housing", "destination": "/tools/real-estate", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "legal-hr-business-ops" }], "destination": "/tools/legal-hr", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "legal-hr" }], "destination": "/tools/legal-hr", "permanent": true },
-    { "source": "/tools/legal-hr-business-ops", "destination": "/tools/legal-hr", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "writing-publishing-blogging" }], "destination": "/tools/writing", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "writing" }], "destination": "/tools/writing", "permanent": true },
-    { "source": "/tools/writing-publishing-blogging", "destination": "/tools/writing", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "social-media-community" }], "destination": "/tools/social", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "social" }], "destination": "/tools/social", "permanent": true },
-    { "source": "/tools/social-media-community", "destination": "/tools/social", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "e-commerce-shopping" }], "destination": "/tools/ecommerce", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "ecommerce" }], "destination": "/tools/ecommerce", "permanent": true },
-    { "source": "/tools/e-commerce-shopping", "destination": "/tools/ecommerce", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "data-spreadsheets-bi" }], "destination": "/tools/data", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "data" }], "destination": "/tools/data", "permanent": true },
-    { "source": "/tools/data-spreadsheets-bi", "destination": "/tools/data", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "indie-productivity-business" }], "destination": "/tools/indie-tools", "permanent": true },
-    { "source": "/tools", "has": [{ "type": "query", "key": "category", "value": "indie-tools" }], "destination": "/tools/indie-tools", "permanent": true },
-    { "source": "/tools/indie-productivity-business", "destination": "/tools/indie-tools", "permanent": true },
-    { "source": "/", "has": [{ "type": "header", "key": "accept", "value": ".*text/markdown.*" }], "destination": "/index.md", "permanent": false },
-    { "source": "/:path(directories|directories/[a-z0-9-]+|launch-statistics|products|submit|daily|news|tools|tool-directory|resources/guides|community|invstr|pricing|how-to-launch|badges|about|faq|product-hunt-alternatives|where-to-launch-an-indie-product|digivated-vs-product-hunt|how-to-get-first-users|how-to-launch-an-ai-tool|how-the-floor-works|launch-platforms-no-long-queue|indie-launch-data|is-digivated-legit|where-to-launch-a-saas|where-to-launch-a-side-project|get-feedback-before-product-hunt|ranking-integrity|sponsor-digivated|launch-readiness-checklist|digivated-vs-uneed|digivated-vs-fazier|digivated-vs-peerlist|privacy|terms|brand|developers|developers/mcp|developers/api|contact|p/[a-z0-9-]{1,80}|categories/[a-z0-9-]{1,80}|threads/(?!new$|thread$)[a-z0-9][a-z0-9-]{0,99}|creator/[a-z0-9-]{1,80}|@[A-Za-z0-9_-]{1,40}|news/[a-z0-9-]{0,101}[a-f0-9]{24}|daily/\\d{4}-\\d{2}-\\d{2}|tools/[a-z-]+){/}?", "has": [{ "type": "header", "key": "accept", "value": ".*text/markdown.*" }], "destination": "/:path.md", "permanent": false },
-    { "source": "/", "has": [{ "type": "header", "key": "user-agent", "value": ".*(?:ChatGPT-User|Claude-User|Perplexity-User).*" }], "missing": [{ "type": "header", "key": "accept", "value": ".*text/html.*" }], "destination": "/index.md", "permanent": false },
-    { "source": "/:path(directories|directories/[a-z0-9-]+|launch-statistics|products|submit|daily|news|tools|tool-directory|resources/guides|community|invstr|pricing|how-to-launch|badges|about|faq|product-hunt-alternatives|where-to-launch-an-indie-product|digivated-vs-product-hunt|how-to-get-first-users|how-to-launch-an-ai-tool|how-the-floor-works|launch-platforms-no-long-queue|indie-launch-data|is-digivated-legit|where-to-launch-a-saas|where-to-launch-a-side-project|get-feedback-before-product-hunt|ranking-integrity|sponsor-digivated|launch-readiness-checklist|digivated-vs-uneed|digivated-vs-fazier|digivated-vs-peerlist|privacy|terms|brand|developers|developers/mcp|developers/api|contact|p/[a-z0-9-]{1,80}|categories/[a-z0-9-]{1,80}|threads/(?!new$|thread$)[a-z0-9][a-z0-9-]{0,99}|creator/[a-z0-9-]{1,80}|@[A-Za-z0-9_-]{1,40}|news/[a-z0-9-]{0,101}[a-f0-9]{24}|daily/\\d{4}-\\d{2}-\\d{2}|tools/[a-z-]+){/}?", "has": [{ "type": "header", "key": "user-agent", "value": ".*(?:ChatGPT-User|Claude-User|Perplexity-User).*" }], "missing": [{ "type": "header", "key": "accept", "value": ".*text/html.*" }], "destination": "/:path.md", "permanent": false },
-    { "source": "/index.md", "has": [{ "type": "header", "key": "sec-fetch-site", "value": "cross-site" }, { "type": "header", "key": "sec-fetch-mode", "value": "navigate" }], "destination": "/", "permanent": false },
-    { "source": "/:path((?!index\\.md$|auth\\.md$|\\.well-known/).+)\\.md", "has": [{ "type": "header", "key": "sec-fetch-site", "value": "cross-site" }, { "type": "header", "key": "sec-fetch-mode", "value": "navigate" }], "destination": "/:path", "permanent": false }
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "design-inspiration"
+        }
+      ],
+      "destination": "/tools/design-inspiration",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "ui-components-icons-fonts-assets"
+        }
+      ],
+      "destination": "/tools/ui-components",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "ui-components"
+        }
+      ],
+      "destination": "/tools/ui-components",
+      "permanent": true
+    },
+    {
+      "source": "/tools/ui-components-icons-fonts-assets",
+      "destination": "/tools/ui-components",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "ai-chat-search"
+        }
+      ],
+      "destination": "/tools/ai-chat",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "ai-chat"
+        }
+      ],
+      "destination": "/tools/ai-chat",
+      "permanent": true
+    },
+    {
+      "source": "/tools/ai-chat-search",
+      "destination": "/tools/ai-chat",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "ai-writing-content"
+        }
+      ],
+      "destination": "/tools/ai-writing",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "ai-writing"
+        }
+      ],
+      "destination": "/tools/ai-writing",
+      "permanent": true
+    },
+    {
+      "source": "/tools/ai-writing-content",
+      "destination": "/tools/ai-writing",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "ai-media-generation"
+        }
+      ],
+      "destination": "/tools/ai-media",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "ai-media"
+        }
+      ],
+      "destination": "/tools/ai-media",
+      "permanent": true
+    },
+    {
+      "source": "/tools/ai-media-generation",
+      "destination": "/tools/ai-media",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "ai-agents-infrastructure"
+        }
+      ],
+      "destination": "/tools/ai-agents",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "ai-agents"
+        }
+      ],
+      "destination": "/tools/ai-agents",
+      "permanent": true
+    },
+    {
+      "source": "/tools/ai-agents-infrastructure",
+      "destination": "/tools/ai-agents",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "ai-models-apis-ml-platforms"
+        }
+      ],
+      "destination": "/tools/ai-models",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "ai-models"
+        }
+      ],
+      "destination": "/tools/ai-models",
+      "permanent": true
+    },
+    {
+      "source": "/tools/ai-models-apis-ml-platforms",
+      "destination": "/tools/ai-models",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "open-source-self-hosted"
+        }
+      ],
+      "destination": "/tools/open-source",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "open-source"
+        }
+      ],
+      "destination": "/tools/open-source",
+      "permanent": true
+    },
+    {
+      "source": "/tools/open-source-self-hosted",
+      "destination": "/tools/open-source",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "marketing-seo-growth"
+        }
+      ],
+      "destination": "/tools/marketing-seo",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "marketing-seo"
+        }
+      ],
+      "destination": "/tools/marketing-seo",
+      "permanent": true
+    },
+    {
+      "source": "/tools/marketing-seo-growth",
+      "destination": "/tools/marketing-seo",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "customer-support-crm"
+        }
+      ],
+      "destination": "/tools/customer-support",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "customer-support"
+        }
+      ],
+      "destination": "/tools/customer-support",
+      "permanent": true
+    },
+    {
+      "source": "/tools/customer-support-crm",
+      "destination": "/tools/customer-support",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "analytics-monitoring-observability"
+        }
+      ],
+      "destination": "/tools/analytics",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "analytics"
+        }
+      ],
+      "destination": "/tools/analytics",
+      "permanent": true
+    },
+    {
+      "source": "/tools/analytics-monitoring-observability",
+      "destination": "/tools/analytics",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "dev-hosting-data-infrastructure"
+        }
+      ],
+      "destination": "/tools/dev-hosting",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "dev-hosting"
+        }
+      ],
+      "destination": "/tools/dev-hosting",
+      "permanent": true
+    },
+    {
+      "source": "/tools/dev-hosting-data-infrastructure",
+      "destination": "/tools/dev-hosting",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "dev-tools-editors-frameworks"
+        }
+      ],
+      "destination": "/tools/dev-tools",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "dev-tools"
+        }
+      ],
+      "destination": "/tools/dev-tools",
+      "permanent": true
+    },
+    {
+      "source": "/tools/dev-tools-editors-frameworks",
+      "destination": "/tools/dev-tools",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "finance-investing-crypto"
+        }
+      ],
+      "destination": "/tools/finance",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "finance"
+        }
+      ],
+      "destination": "/tools/finance",
+      "permanent": true
+    },
+    {
+      "source": "/tools/finance-investing-crypto",
+      "destination": "/tools/finance",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "news-newsletters-reading"
+        }
+      ],
+      "destination": "/tools/newsletters",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "newsletters"
+        }
+      ],
+      "destination": "/tools/newsletters",
+      "permanent": true
+    },
+    {
+      "source": "/tools/news-newsletters-reading",
+      "destination": "/tools/newsletters",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "learning-courses-reference"
+        }
+      ],
+      "destination": "/tools/learning",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "learning"
+        }
+      ],
+      "destination": "/tools/learning",
+      "permanent": true
+    },
+    {
+      "source": "/tools/learning-courses-reference",
+      "destination": "/tools/learning",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "jobs-freelance-careers"
+        }
+      ],
+      "destination": "/tools/jobs",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "jobs"
+        }
+      ],
+      "destination": "/tools/jobs",
+      "permanent": true
+    },
+    {
+      "source": "/tools/jobs-freelance-careers",
+      "destination": "/tools/jobs",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "security-privacy"
+        }
+      ],
+      "destination": "/tools/security-privacy",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "health-fitness-wellness"
+        }
+      ],
+      "destination": "/tools/health-fitness",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "health-fitness"
+        }
+      ],
+      "destination": "/tools/health-fitness",
+      "permanent": true
+    },
+    {
+      "source": "/tools/health-fitness-wellness",
+      "destination": "/tools/health-fitness",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "travel-transport"
+        }
+      ],
+      "destination": "/tools/travel",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "travel"
+        }
+      ],
+      "destination": "/tools/travel",
+      "permanent": true
+    },
+    {
+      "source": "/tools/travel-transport",
+      "destination": "/tools/travel",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "music-podcasts-audio"
+        }
+      ],
+      "destination": "/tools/music-podcasts",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "music-podcasts"
+        }
+      ],
+      "destination": "/tools/music-podcasts",
+      "permanent": true
+    },
+    {
+      "source": "/tools/music-podcasts-audio",
+      "destination": "/tools/music-podcasts",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "gaming-esports"
+        }
+      ],
+      "destination": "/tools/gaming",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "gaming"
+        }
+      ],
+      "destination": "/tools/gaming",
+      "permanent": true
+    },
+    {
+      "source": "/tools/gaming-esports",
+      "destination": "/tools/gaming",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "real-estate-housing"
+        }
+      ],
+      "destination": "/tools/real-estate",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "real-estate"
+        }
+      ],
+      "destination": "/tools/real-estate",
+      "permanent": true
+    },
+    {
+      "source": "/tools/real-estate-housing",
+      "destination": "/tools/real-estate",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "legal-hr-business-ops"
+        }
+      ],
+      "destination": "/tools/legal-hr",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "legal-hr"
+        }
+      ],
+      "destination": "/tools/legal-hr",
+      "permanent": true
+    },
+    {
+      "source": "/tools/legal-hr-business-ops",
+      "destination": "/tools/legal-hr",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "writing-publishing-blogging"
+        }
+      ],
+      "destination": "/tools/writing",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "writing"
+        }
+      ],
+      "destination": "/tools/writing",
+      "permanent": true
+    },
+    {
+      "source": "/tools/writing-publishing-blogging",
+      "destination": "/tools/writing",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "social-media-community"
+        }
+      ],
+      "destination": "/tools/social",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "social"
+        }
+      ],
+      "destination": "/tools/social",
+      "permanent": true
+    },
+    {
+      "source": "/tools/social-media-community",
+      "destination": "/tools/social",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "e-commerce-shopping"
+        }
+      ],
+      "destination": "/tools/ecommerce",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "ecommerce"
+        }
+      ],
+      "destination": "/tools/ecommerce",
+      "permanent": true
+    },
+    {
+      "source": "/tools/e-commerce-shopping",
+      "destination": "/tools/ecommerce",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "data-spreadsheets-bi"
+        }
+      ],
+      "destination": "/tools/data",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "data"
+        }
+      ],
+      "destination": "/tools/data",
+      "permanent": true
+    },
+    {
+      "source": "/tools/data-spreadsheets-bi",
+      "destination": "/tools/data",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "indie-productivity-business"
+        }
+      ],
+      "destination": "/tools/indie-tools",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "indie-tools"
+        }
+      ],
+      "destination": "/tools/indie-tools",
+      "permanent": true
+    },
+    {
+      "source": "/tools/indie-productivity-business",
+      "destination": "/tools/indie-tools",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": ".*text/markdown.*"
+        }
+      ],
+      "destination": "/index.md",
+      "permanent": false
+    },
+    {
+      "source": "/:path(directories|directories/[a-z0-9-]+|launch-statistics|products|submit|daily|news|tools|tool-directory|resources/guides|community|invstr|pricing|how-to-launch|badges|about|faq|product-hunt-alternatives|where-to-launch-an-indie-product|digivated-vs-product-hunt|how-to-get-first-users|how-to-launch-an-ai-tool|how-the-floor-works|launch-platforms-no-long-queue|indie-launch-data|is-digivated-legit|where-to-launch-a-saas|where-to-launch-a-side-project|get-feedback-before-product-hunt|ranking-integrity|sponsor-digivated|launch-readiness-checklist|digivated-vs-uneed|digivated-vs-fazier|digivated-vs-peerlist|privacy|terms|brand|developers|developers/mcp|developers/api|contact|p/[a-z0-9-]{1,80}|categories/[a-z0-9-]{1,80}|threads/(?!new$|thread$)[a-z0-9][a-z0-9-]{0,99}|creator/[a-z0-9-]{1,80}|@[A-Za-z0-9_-]{1,40}|news/[a-z0-9-]{0,101}[a-f0-9]{24}|daily/\\d{4}-\\d{2}-\\d{2}|tools/[a-z-]+){/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": ".*text/markdown.*"
+        }
+      ],
+      "destination": "/:path.md",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(?:ChatGPT-User|Claude-User|Perplexity-User).*"
+        }
+      ],
+      "missing": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": ".*text/html.*"
+        }
+      ],
+      "destination": "/index.md",
+      "permanent": false
+    },
+    {
+      "source": "/:path(directories|directories/[a-z0-9-]+|launch-statistics|products|submit|daily|news|tools|tool-directory|resources/guides|community|invstr|pricing|how-to-launch|badges|about|faq|product-hunt-alternatives|where-to-launch-an-indie-product|digivated-vs-product-hunt|how-to-get-first-users|how-to-launch-an-ai-tool|how-the-floor-works|launch-platforms-no-long-queue|indie-launch-data|is-digivated-legit|where-to-launch-a-saas|where-to-launch-a-side-project|get-feedback-before-product-hunt|ranking-integrity|sponsor-digivated|launch-readiness-checklist|digivated-vs-uneed|digivated-vs-fazier|digivated-vs-peerlist|privacy|terms|brand|developers|developers/mcp|developers/api|contact|p/[a-z0-9-]{1,80}|categories/[a-z0-9-]{1,80}|threads/(?!new$|thread$)[a-z0-9][a-z0-9-]{0,99}|creator/[a-z0-9-]{1,80}|@[A-Za-z0-9_-]{1,40}|news/[a-z0-9-]{0,101}[a-f0-9]{24}|daily/\\d{4}-\\d{2}-\\d{2}|tools/[a-z-]+){/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(?:ChatGPT-User|Claude-User|Perplexity-User).*"
+        }
+      ],
+      "missing": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": ".*text/html.*"
+        }
+      ],
+      "destination": "/:path.md",
+      "permanent": false
+    },
+    {
+      "source": "/index.md",
+      "has": [
+        {
+          "type": "header",
+          "key": "sec-fetch-site",
+          "value": "cross-site"
+        },
+        {
+          "type": "header",
+          "key": "sec-fetch-mode",
+          "value": "navigate"
+        }
+      ],
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/:path((?!index\\.md$|auth\\.md$|\\.well-known/).+)\\.md",
+      "has": [
+        {
+          "type": "header",
+          "key": "sec-fetch-site",
+          "value": "cross-site"
+        },
+        {
+          "type": "header",
+          "key": "sec-fetch-mode",
+          "value": "navigate"
+        }
+      ],
+      "destination": "/:path",
+      "permanent": false
+    }
   ],
   "crons": [
-    {"path": "/api/cron/daily-snapshot", "schedule": "0 0 * * *"},
-    {"path": "/api/cron/daily-subs", "schedule": "1 0 * * *"},
-    {"path": "/api/cron/release-queue", "schedule": "2 0 * * *"},
-    {"path": "/api/cron/prune-expired", "schedule": "0 * * * *"},
-    {"path": "/api/cron/verify-badges", "schedule": "0 3 * * *"},
-    {"path": "/api/cron/directory-listings", "schedule": "30 3 * * *"},
-    {"path": "/api/cron/reap-free", "schedule": "0 4 * * *"},
-    {"path": "/api/cron/launch-mail", "schedule": "40 14-23 * * *"},
-    {"path": "/api/cron/sync-payments", "schedule": "25 * * * *"},
+    {
+      "path": "/api/cron/daily-snapshot",
+      "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/cron/daily-subs",
+      "schedule": "1 0 * * *"
+    },
+    {
+      "path": "/api/cron/release-queue",
+      "schedule": "2 0 * * *"
+    },
+    {
+      "path": "/api/cron/prune-expired",
+      "schedule": "0 * * * *"
+    },
+    {
+      "path": "/api/cron/verify-badges",
+      "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/cron/directory-listings",
+      "schedule": "30 3 * * *"
+    },
+    {
+      "path": "/api/cron/reap-free",
+      "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/cron/launch-mail",
+      "schedule": "40 14-23 * * *"
+    },
+    {
+      "path": "/api/cron/sync-payments",
+      "schedule": "25 * * * *"
+    },
     {
       "path": "/api/return-reminders",
       "schedule": "0 17 * * *"
@@ -486,51 +1715,190 @@
     }
   ],
   "rewrites": [
-    { "source": "/(.+)\\.md", "destination": "/api/ai-pages" },
-    { "source": "/(products|news)/llms.txt", "destination": "/api/ai-pages" },
-    { "source": "/mcp{/}?", "destination": "/api/mcp" },
-    { "source": "/mcp/(docs|sandbox|no-payments){/}?", "destination": "/api/mcp" },
-    { "source": "/oauth/(authorize|token|register|revoke){/}?", "destination": "/api/oauth" },
-    { "source": "/.well-known/(oauth-authorization-server|oauth-protected-resource)(/.*)?", "destination": "/api/oauth-discovery" },
-    { "source": "/api/v1/(.+)", "destination": "/api/v1" },
-    { "source": "/api/sandbox/v1{/}?", "destination": "/api/v1" },
-    { "source": "/api/sandbox/v1/(.+)", "destination": "/api/v1" },
-    { "source": "/ask{/}?", "destination": "/api/ask" },
-    { "source": "/products/feed.jsonl", "destination": "/api/schema-feed" },
-    { "source": "/directories/owner/:slug", "destination": "/api/directory-owner-page?slug=:slug" },
-    { "source": "/creators", "destination": "/api/retired-creator-page" },
-    { "source": "/creators/", "destination": "/api/retired-creator-page" },
-    { "source": "/inbox", "destination": "/api/retired-creator-page" },
-    { "source": "/inbox/", "destination": "/api/retired-creator-page" },
-    { "source": "/creator", "destination": "/api/creator-page" },
-    { "source": "/creator/:slug", "destination": "/api/creator-page?slug=:slug" },
-    { "source": "/@:handle", "destination": "/api/creator-page?handle=:handle" },
-    { "source": "/p/:slug", "destination": "/api/wall-page?slug=:slug" },
-    { "source": "/daily/:date", "destination": "/api/wall-page?date=:date" },
-    { "source": "/discover", "has": [{ "type": "query", "key": "category" }], "destination": "/api/category-page" },
-    { "source": "/discover", "destination": "/api/discover-page" },
-    { "source": "/categories", "destination": "/api/category-page" },
-    { "source": "/categories/", "destination": "/api/category-page" },
-    { "source": "/categories/:slug", "destination": "/api/wall-page?category=:slug" },
-    { "source": "/projects", "destination": "/api/project-index" },
-    { "source": "/projects/", "destination": "/api/project-index" },
-    { "source": "/products", "destination": "/api/products-page" },
-    { "source": "/sitemap.xml", "destination": "/api/sitemap?part=index" },
-    { "source": "/sitemap-core.xml", "destination": "/api/sitemap?part=core" },
-    { "source": "/sitemap-news.xml", "destination": "/api/sitemap?part=news" },
-    { "source": "/googlef8b001e22ee0d4b9.html", "destination": "/api/google-site-verification" },
-    { "source": "/projects/listing/:id", "destination": "/api/project-page?listing=:id" },
-    { "source": "/badge/:id", "destination": "/api/badge?id=:id" },
-    { "source": "/threads/:slug((?!new$|thread$)[a-z0-9][a-z0-9-]{0,99})", "destination": "/api/thread-page?slug=:slug" },
-    { "source": "/news/feed.xml", "destination": "/api/news-feed" },
-    { "source": "/news/atom.xml", "destination": "/api/news-feed" },
-    { "source": "/news", "destination": "/api/news-page" },
-    { "source": "/news/", "destination": "/api/news-page" },
-    { "source": "/news/:slug([a-z0-9-]{0,101}[a-f0-9]{24})", "destination": "/api/news-story-page?id=:slug" },
+    {
+      "source": "/(.+)\\.md",
+      "destination": "/api/ai-pages"
+    },
+    {
+      "source": "/(products|news)/llms.txt",
+      "destination": "/api/ai-pages"
+    },
+    {
+      "source": "/mcp{/}?",
+      "destination": "/api/mcp"
+    },
+    {
+      "source": "/mcp/(docs|sandbox|no-payments){/}?",
+      "destination": "/api/mcp"
+    },
+    {
+      "source": "/oauth/(authorize|token|register|revoke){/}?",
+      "destination": "/api/oauth"
+    },
+    {
+      "source": "/.well-known/(oauth-authorization-server|oauth-protected-resource)(/.*)?",
+      "destination": "/api/oauth-discovery"
+    },
+    {
+      "source": "/api/v1/(.+)",
+      "destination": "/api/v1"
+    },
+    {
+      "source": "/api/sandbox/v1{/}?",
+      "destination": "/api/v1"
+    },
+    {
+      "source": "/api/sandbox/v1/(.+)",
+      "destination": "/api/v1"
+    },
+    {
+      "source": "/ask{/}?",
+      "destination": "/api/ask"
+    },
+    {
+      "source": "/products/feed.jsonl",
+      "destination": "/api/schema-feed"
+    },
+    {
+      "source": "/directories/owner/:slug",
+      "destination": "/api/directory-owner-page?slug=:slug"
+    },
+    {
+      "source": "/creators",
+      "destination": "/api/retired-creator-page"
+    },
+    {
+      "source": "/creators/",
+      "destination": "/api/retired-creator-page"
+    },
+    {
+      "source": "/inbox",
+      "destination": "/api/retired-creator-page"
+    },
+    {
+      "source": "/inbox/",
+      "destination": "/api/retired-creator-page"
+    },
+    {
+      "source": "/creator",
+      "destination": "/api/creator-page"
+    },
+    {
+      "source": "/creator/:slug",
+      "destination": "/api/creator-page?slug=:slug"
+    },
+    {
+      "source": "/@:handle",
+      "destination": "/api/creator-page?handle=:handle"
+    },
+    {
+      "source": "/p/:slug",
+      "destination": "/api/wall-page?slug=:slug"
+    },
+    {
+      "source": "/daily/:date",
+      "destination": "/api/wall-page?date=:date"
+    },
+    {
+      "source": "/discover",
+      "has": [
+        {
+          "type": "query",
+          "key": "category"
+        }
+      ],
+      "destination": "/api/category-page"
+    },
+    {
+      "source": "/discover",
+      "destination": "/api/discover-page"
+    },
+    {
+      "source": "/categories",
+      "destination": "/api/category-page"
+    },
+    {
+      "source": "/categories/",
+      "destination": "/api/category-page"
+    },
+    {
+      "source": "/categories/:slug",
+      "destination": "/api/wall-page?category=:slug"
+    },
+    {
+      "source": "/projects",
+      "destination": "/api/project-index"
+    },
+    {
+      "source": "/projects/",
+      "destination": "/api/project-index"
+    },
+    {
+      "source": "/products",
+      "destination": "/api/products-page"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap?part=index"
+    },
+    {
+      "source": "/sitemap-core.xml",
+      "destination": "/api/sitemap?part=core"
+    },
+    {
+      "source": "/sitemap-news.xml",
+      "destination": "/api/sitemap?part=news"
+    },
+    {
+      "source": "/googlef8b001e22ee0d4b9.html",
+      "destination": "/api/google-site-verification"
+    },
+    {
+      "source": "/projects/listing/:id",
+      "destination": "/api/project-page?listing=:id"
+    },
+    {
+      "source": "/badge/:id",
+      "destination": "/api/badge?id=:id"
+    },
+    {
+      "source": "/threads/:slug((?!new$|thread$)[a-z0-9][a-z0-9-]{0,99})",
+      "destination": "/api/thread-page?slug=:slug"
+    },
+    {
+      "source": "/news/feed.xml",
+      "destination": "/api/news-feed"
+    },
+    {
+      "source": "/news/atom.xml",
+      "destination": "/api/news-feed"
+    },
+    {
+      "source": "/news",
+      "destination": "/api/news-page"
+    },
+    {
+      "source": "/news/",
+      "destination": "/api/news-page"
+    },
+    {
+      "source": "/news/:slug([a-z0-9-]{0,101}[a-f0-9]{24})",
+      "destination": "/api/news-story-page?id=:slug"
+    },
     {
       "source": "/projects/:slug",
       "destination": "/api/project-page?slug=:slug"
     },
-    { "source": "/((?!api/).*)", "has": [{ "type": "header", "key": "accept", "value": ".*text/markdown.*" }], "destination": "/api/ai-pages" }
+    {
+      "source": "/((?!api/).*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": ".*text/markdown.*"
+        }
+      ],
+      "destination": "/api/ai-pages"
+    }
   ]
 }
