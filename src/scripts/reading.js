@@ -52,6 +52,12 @@ for (const table of document.querySelectorAll('.guide-table')) {
   const headings = table.tHead?.rows[0]?.cells;
   if (!headings) continue;
   for (const row of table.tBodies[0].rows) {
-    for (const cell of row.cells) cell.dataset.column = headings[cell.cellIndex].textContent.trim();
+    for (const cell of row.cells) {
+      cell.dataset.column = headings[cell.cellIndex].textContent.trim();
+      if (cell.cellIndex === 0) continue;
+      const content = document.createElement('div');
+      content.append(...cell.childNodes);
+      cell.append(content);
+    }
   }
 }
