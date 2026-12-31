@@ -4,7 +4,7 @@ import { directoryPages } from './directories.mjs';
 // not pages to index. Account, admin, and API paths stay out of both lists.
 export const publicPagePaths = [
   ...directoryPages.map(([path]) => path),
-  '/', '/products', '/submit', '/daily', '/news', '/tools', '/tools/launch-queue-tracker', '/tool-directory', '/resources/guides',
+  '/', '/products', '/submit', '/daily', '/news', '/tools/launch-queue-tracker', '/tool-directory', '/resources/guides',
   '/community', '/invstr', '/pricing', '/how-to-launch', '/badges', '/about', '/faq',
   '/product-hunt-alternatives', '/where-to-launch-an-indie-product', '/digivated-vs-product-hunt',
   '/how-to-get-first-users', '/how-to-launch-an-ai-tool',

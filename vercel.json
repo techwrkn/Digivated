@@ -347,6 +347,8 @@
     }
   ],
   "redirects": [
+    { "source": "/tools", "destination": "/products", "permanent": false },
+    { "source": "/tools.md", "destination": "/products.md", "permanent": false },
     {
       "source": "/share/:name.png",
       "destination": "/digivated-x-card-old-dec30.png",

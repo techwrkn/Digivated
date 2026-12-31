@@ -16,7 +16,6 @@ export const footerSections = [
     ['Where to list your startup', '/directories'],
     ['Compare launch platforms', '/product-hunt-alternatives'],
     ['Launch wait times and data', '/indie-launch-data'],
-    ['Free launch tools', '/tools'],
   ]],
   ['For developers and AI', [
     ['Developer hub', '/developers'],

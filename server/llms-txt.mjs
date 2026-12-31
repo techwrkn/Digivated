@@ -25,7 +25,6 @@ const sections = [
     ['/community', 'Community', 'Posts, questions and new launches from makers. Search with /community?q=.'],
     ['/community?view=makers', 'Makers', 'Find and follow makers by name, by what they build or by what they are looking for.'],
     ['/news', 'News', 'Short summaries of AI, tech, markets, security and indie building news. Each item links to its original publisher.'],
-    ['/tools', 'Tools', 'Free launch tools, including a website audit, a ranking calculator, a tagline editor and a launch checklist, beside a directory of resources.'],
     ['/tools/launch-queue-tracker', 'Launch queue tracker', 'Shows whether a free launch on Digivated would go live before a deadline, beside five other ways to launch.'],
     ['/tool-directory', 'Tool directory', 'A hand-picked directory of tools for indie makers, sorted by what they do.'],
     ['/badges', 'Site badges', 'Badges for a maker’s own site, with or without a live rank, and a plain text link. A verified badge earns 30 points and a dofollow link while it stays up. Older Digivated badges still count.'],
