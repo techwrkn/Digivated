@@ -2,7 +2,7 @@
 // The profile step: a photo, a name and an @handle. It follows sign-up (/welcome) and sits above a first launch (/submit).
 // See src/scripts/maker-step.js.
 import { D_FACES, faceSvg } from '../lib/d-faces.mjs';
-import Rocket from './Rocket.astro';
+import UiIcon from './UiIcon.astro';
 import HandleFields from './HandleFields.astro';
 
 interface Props {
@@ -16,13 +16,13 @@ const { id, action, full = false } = Astro.props;
 <form class="wall-form maker-step" data-maker-step novalidate>
   <div class="maker-photo">
     <label class="maker-photo-pick" title="Choose a photo">
-      <span class="maker-photo-face" data-step-face aria-hidden="true"><Rocket/></span>
+      <span class="maker-photo-face" data-step-face aria-hidden="true"><UiIcon name="profile" size={36}/></span>
       <input class="wall-sr" type="file" accept="image/png,image/jpeg,image/webp" required aria-label="Profile photo" aria-describedby={`${id}-photo-note`} data-step-photo/>
     </label>
     <div>
       <p class="maker-photo-title">Your photo</p>
-      <p class="maker-photo-note" id={`${id}-photo-note`}>Upload your own, or let one of these stand in for you.</p>
-      <div class="maker-faces" role="group" aria-label="Use a D as your photo">
+      <p class="maker-photo-note" id={`${id}-photo-note`}>Upload a photo or choose an icon.</p>
+      <div class="maker-faces" role="group" aria-label="Choose a profile icon">
         {D_FACES.map(face => <button type="button" aria-label={face.name} aria-pressed="false" data-face={face.id} set:html={faceSvg(face)}/>)}
       </div>
     </div>

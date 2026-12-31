@@ -1,7 +1,6 @@
 ---
 import Platform from '../../layouts/Platform.astro';
 import PageHead from '../../components/PageHead.astro';
-import Rocket from '../../components/Rocket.astro';
 import UiIcon from '../../components/UiIcon.astro';
 import { REASONS } from '../../lib/reasons.mjs';
 import { forums, THREAD_BODY_MAX } from '../../data/forums.mjs';
@@ -31,7 +30,7 @@ const kinds = [['show', 'Show a build'], ['feedback', 'Get feedback'], ['introdu
     <div class="hub-grid" data-hub-panel="feed">
       <section class="hub-main" aria-label="Feed">
         <form class="post-box" data-post novalidate>
-          <span class="talk-face" data-post-face aria-hidden="true"><Rocket/></span>
+          <span class="talk-face" data-post-face aria-hidden="true"><UiIcon name="profile" size={22}/></span>
           <div class="post-fields">
             <label class="sr-only" for="post-text">Write a post</label>
             <textarea id="post-text" name="text" rows="1" maxlength={THREAD_BODY_MAX} placeholder="What are you working on?"></textarea>

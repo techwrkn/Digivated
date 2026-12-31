@@ -1,20 +1,20 @@
 ---
 import Wall from '../layouts/Wall.astro';
-import Rocket from '../components/Rocket.astro';
+import UiIcon from '../components/UiIcon.astro';
 import '../styles/launch-tools.css';
 import { resourceGroups, resourceLinkCount } from '../data/link-resources.mjs';
 const places = [['x', 'social', 'X'], ['linkedin', 'social', 'LinkedIn'], ['reddit', 'social', 'Reddit'], ['producthunt', 'launch', 'Product Hunt'], ['newsletter', 'email', 'a newsletter'], ['digivated', 'referral', 'Digivated']];
 const tools = [
-  ['audit','Launch audit','Launch','Check the public page for missing headlines, search metadata and sharing tags.','✓','10'],
-  ['rank','Launch calculator','Launch','Compare live rank targets and find your minimum launch budget.','↑','#10'],
-  ['tagline','Tagline studio','Write','Turn your idea into short pitches that fit a character limit.','Aa','60'],
-  ['checklist','Launch checklist','Launch','Work through the essentials and save your progress here.','✓','✓'],
-  ['page-preview','Search and social preview','Share','Preview your search listing and generate Open Graph tags.','www','↗'],
-  ['post','Launch post builder','Write','Draft a short announcement and a longer community post.','“','”'],
-  ['utm','Campaign link builder','Share','Make a trackable link for each place you share your launch.','↗','?'],
-  ['clock','Launch clock','Launch','See when The Floor resets in your time zone.','00','UTC'],
-  ['revenue','Revenue calculator','Growth','Model recurring revenue and set a customer target.','$','↗'],
-  ['finder','Tool finder','Growth','Describe a job and find sites that can help you do it.','⌕','+'],
+  ['audit','Launch audit','Launch','Check the public page for missing headlines, search metadata and sharing tags.','shield'],
+  ['rank','Launch calculator','Launch','Compare live rank targets and find your minimum launch budget.','graph'],
+  ['tagline','Tagline studio','Write','Turn your idea into short pitches that fit a character limit.','pen'],
+  ['checklist','Launch checklist','Launch','Work through the essentials and save your progress here.','check'],
+  ['page-preview','Search and social preview','Share','Preview your search listing and generate Open Graph tags.','eye'],
+  ['post','Launch post builder','Write','Draft a short announcement and a longer community post.','message'],
+  ['utm','Campaign link builder','Share','Make a trackable link for each place you share your launch.','link'],
+  ['clock','Launch clock','Launch','See when The Floor resets in your time zone.','clock'],
+  ['revenue','Revenue calculator','Growth','Model recurring revenue and set a customer target.','chart'],
+  ['finder','Tool finder','Growth','Describe a job and find sites that can help you do it.','search'],
 ];
 const tasks = ['Test sign-up on a phone and desktop','Check your live pricing and checkout','Write a one-line pitch','Prepare a square logo and social image','Preview search and sharing tags','Build campaign links for each channel','Submit your listing and confirm the date','Share the launch and ask for feedback','Review visits and follow up with users'];
 ---
@@ -23,17 +23,15 @@ const tasks = ['Test sign-up on a phone and desktop','Check your live pricing an
     <div id="tools" data-catalog>
       <header class="bench-head">
         <div><h1>Free tools<span>.</span></h1><p>One website, ten tools for your next launch.</p></div>
-        <div class="bench-links"><a href="/tools/launch-queue-tracker">Check launch dates</a>
+        <div class="bench-links"><a href="/tools/launch-queue-tracker">Check launch dates</a><a href="/tools/launch-cost">Estimate costs</a>
         <a href="#tool-directory">Browse {resourceLinkCount.toLocaleString('en-US')} resources</a></div>
       </header>
       <div data-import-home></div>
       <nav class="bench-filter" aria-label="Filter tools">{['All','Launch','Write','Share','Growth'].map(label=><button type="button" aria-pressed={label==='All'?'true':'false'}>{label}</button>)}</nav>
       <div class="bench-grid">
-        {tools.map(([key,name,group,description,mark,detail])=><a class="bench-tool" href={'#'+key} data-group={group}>
-          <div class={'bench-art art-'+key} aria-hidden="true">
-            {key==='rank' ? <Rocket/> : <b>{mark}</b>}<i>{detail}</i>
-          </div>
-          <div><h2>{name}</h2><p>{description}</p></div><span aria-hidden="true">↗</span>
+        {tools.map(([key,name,group,description,icon])=><a class="bench-tool" href={'#'+key} data-group={group}>
+          <div class="tool-symbol" aria-hidden="true"><UiIcon name={icon} size={21}/></div>
+          <div><h2>{name}</h2><p>{description}</p></div><span aria-hidden="true"><UiIcon name="arrow" size={17}/></span>
         </a>)}
       </div>
     </div>

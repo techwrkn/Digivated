@@ -42,7 +42,7 @@ export function logo(product, size = 48) {
   if (url) box.append(el('img', { src: url, alt: '', loading: 'lazy', decoding: 'async', width: size, height: size, onerror: event => event.target.remove() }));
   return box;
 }
-/** Their photo, or the logo of what they made, in the shape of the D. */
+/** Their photo, or the logo of what they made, in a circular frame. */
 export function face(person, className = '') {
   const product = productOf(person), url = picture(person.logoUrl) || picture(product?.logo_url);
   const tone = TONES[[...String(person.id)].reduce((sum, ch) => (sum * 31 + ch.charCodeAt(0)) >>> 0, 7) % TONES.length];

@@ -15,30 +15,6 @@
 .bench-tool h2 { font-size:19px; font-weight:680; letter-spacing:-.035em; line-height:1.1; margin:0 }
 .bench-tool p { color:var(--wall-muted); font-size:14px; line-height:1.45; margin:7px 0 0 }
 .bench-tool>span { align-self:start; color:var(--wall-muted); font-size:19px }
-.bench-art { --paint:#198cfa; width:76px; height:80px; position:relative; display:grid; place-items:center; isolation:isolate }
-.bench-art b,.bench-art i { display:grid; place-items:center; box-sizing:border-box; font-style:normal; font-weight:740; letter-spacing:-.06em }
-.bench-art b { width:56px; height:56px; font-size:28px; background:var(--paint); color:white; transform:rotate(-10deg); border-radius:10px 26px 26px 10px; box-shadow:inset 0 2px #fff3,0 6px 14px color-mix(in srgb,var(--paint) 22%,transparent) }
-.bench-art i { position:absolute; bottom:3px; right:0; min-width:33px; height:32px; padding:0 6px; font-size:15px; background:var(--wall-card); color:var(--wall-ink); border-radius:9px; transform:rotate(9deg); box-shadow:0 3px 12px #0a0b0d21 }
-.art-rank svg { width:44px; height:70px; transform:rotate(28deg) }
-.art-tagline { --paint:#7650cf }
-.art-checklist { --paint:#058967 }
-.art-checklist b { border-radius:10px; box-shadow:5px 5px #73d6b4 }
-.art-page-preview b { width:68px; height:48px; border-radius:9px; font-size:16px; border-top:10px solid #80c6ff }
-.art-post { --paint:#de6741 }
-.art-post b { border-radius:50% 50% 50% 5px; font:700 54px Georgia; padding-top:6px }
-.art-utm { --paint:#5766cd }
-.art-clock { --paint:#12789d }
-.art-clock b { border-radius:50%; font-variant-numeric:tabular-nums; font-size:23px }
-.art-revenue { --paint:#16834f }
-.art-revenue b { border-radius:50%; border:4px solid #5bb986 }
-.art-finder { --paint:#a44991 }
-.art-finder b { border-radius:50%; font-size:38px }
-@media(prefers-reduced-motion:no-preference) {
-  .bench-art>* { transition:transform .32s var(--ease) }
-  .bench-tool:is(:hover,:focus-visible) .bench-art b { transform:translateY(-4px) rotate(0) }
-  .bench-tool:is(:hover,:focus-visible) .bench-art i { transform:translate(2px,2px) rotate(0) }
-  .bench-tool:hover .art-rank svg { transform:translate(4px,-6px) rotate(35deg) }
-}
 .bench-tool:hover { box-shadow:var(--surface-hover) }
 .bench-tool:hover>span { color:var(--wall-accent) }
 .bench-back { display:inline-block; margin-bottom:24px }
@@ -63,7 +39,7 @@
   .bench-filter { margin:24px 0 }
   .bench-tool { padding:16px 12px; gap:10px; min-height:120px }
   .bench-tool h2 { font-size:17px }
-  .bench-art { width:60px; scale:.84 }
+
   .bench-tool p { font-size:13px }
   .bench-head p { font-size:15px }
 }

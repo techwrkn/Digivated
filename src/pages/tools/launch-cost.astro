@@ -1,4 +1,5 @@
 ---
+import SiteIdentity from '../../components/SiteIdentity.astro';
 import Wall from '../../layouts/Wall.astro';
 import PageHead from '../../components/PageHead.astro';
 import Icon from '../../components/UiIcon.astro';
@@ -14,7 +15,7 @@ const paid=directories.filter(d=>d.price!=='Free').length;
  <form id="cost-plan" autocomplete="off">
   <div class="total"><div><span>Estimated cost</span><output aria-live="polite">$0.00</output></div><span id="count">0 sites</span><button type="reset">Clear</button></div>
   {directories.map(d=><div class="option">
-   <div><a href={d.path}>{d.name}</a><small>{d.timing}</small></div>
+   <div><a href={d.path}><SiteIdentity name={d.name} url={d.url}>{d.name}<small>{d.timing}</small></SiteIdentity></a></div>
    <select aria-label={d.name+' plan'}>
     <option value="">Skip</option><option value={cents(d.price)}>Entry {d.price==='Free'?'free':d.price}</option>
     {d.instant && <option value={cents(d.instant)}>Instant {d.instant}</option>}
@@ -44,11 +45,13 @@ const paid=directories.filter(d=>d.price!=='Free').length;
 @media(max-width:1100px){.total{top:58px}}
 .option{scroll-margin-block:155px}
 .total div{margin-right:auto}
-span,small{display:block;color:var(--wall-muted);font-size:14px}
+.total span,small{display:block;color:var(--wall-muted);font-size:14px}
 output{font-size:var(--section-heading);font-weight:650}
 button{background:none;border:0;color:var(--wall-accent);cursor:pointer;text-decoration:underline;text-underline-offset:4px;padding:10px}
 .option a{font-weight:600;overflow-wrap:anywhere}
 .option select{width:180px;max-width:52%;flex:none}
-small{margin-top:4px}
+small{margin-top:3px;font-weight:400}
+.option{--symbol-size:32px}
+@media(max-width:480px){.option{--symbol-size:24px;gap:6px}.option select{max-width:45%;padding-inline:8px}}
 p{line-height:1.6;font-size:14px;margin:24px 0}
 </style>

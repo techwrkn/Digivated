@@ -1,0 +1,25 @@
+---
+interface Props { name: string; url: string }
+const {name,url}=Astro.props;
+const host=new URL(url,'https://digivated.com').hostname.replace(/^www\./,'');
+const src=host==='digivated.com'?'/digivated-icon-192.png':'https://icons.duckduckgo.com/ip3/'+host+'.ico';
+---
+<span class="site-identity"><span class="site-symbol" aria-hidden="true" data-initial={name.charAt(0).toUpperCase()}>
+  <img src={src} alt="" width="32" height="32" loading="lazy" decoding="async" referrerpolicy="no-referrer"/>
+</span><span><slot/></span></span>
+<script>
+  for(const icon of document.querySelectorAll<HTMLImageElement>('.site-symbol img')){
+    icon.addEventListener('error',()=>icon.remove(),{once:true});
+    if(icon.complete&&!icon.naturalWidth)icon.remove();
+  }
+</script>
+<style>
+.site-identity{display:inline-flex;vertical-align:middle;align-items:center;gap:10px;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.site-symbol{position:relative;display:grid;place-items:center;width:var(--symbol-size,28px);aspect-ratio:1;flex:none;border-radius:50%;overflow:hidden;background:var(--wall-soft-2);color:var(--wall-ink-2);box-shadow:0 0 0 1px var(--wall-line)}
+.site-symbol::before{content:attr(data-initial);font:600 13px var(--wall-sans)}
+img{position:absolute;inset:0;background:white;object-fit:contain;width:100%;height:100%}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .site-symbol{transition:transform .22s var(--ease)}
+ :global(a:hover) .site-symbol{transform:translateY(-2px)}
+}
+</style>

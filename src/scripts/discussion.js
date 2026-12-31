@@ -20,7 +20,7 @@ export function timeAgo(date) {
 export function avatar(person, size = 32) {
   const wrap = el('span', null, 'dg-avatar'); wrap.style.setProperty('--size', size + 'px'); wrap.setAttribute('aria-hidden', 'true');
   wrap.append(el('span', initials(person?.name)));
-  if (person?.avatar && person.avatar.startsWith('/')) { const img = el('img'); img.src = person.avatar; img.alt = ''; img.width = size; img.height = size; img.loading = 'lazy'; img.addEventListener('error', () => img.remove(), { once: true }); wrap.append(img); }
+  if (person?.avatar && person.avatar !== '/community-avatar.svg' && person.avatar.startsWith('/')) { const img = el('img'); img.src = person.avatar; img.alt = ''; img.width = size; img.height = size; img.loading = 'lazy'; img.addEventListener('error', () => img.remove(), { once: true }); wrap.append(img); }
   return wrap;
 }
 export function personName(person, tag = 'strong') {

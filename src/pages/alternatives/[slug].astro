@@ -1,4 +1,5 @@
 ---
+import SiteIdentity from '../../components/SiteIdentity.astro';
 import Wall from '../../layouts/Wall.astro';
 import PageHead from '../../components/PageHead.astro';
 import Icon from '../../components/UiIcon.astro';
@@ -20,7 +21,7 @@ const schema={'@type':'ItemList',name:group.name+' alternatives',itemListOrder:'
   <PageHead title={group.name+' alternatives'}>{group.intro}</PageHead>
   <p class="baseline"><strong>{original.name}</strong> {original.advice}</p>
   {rows.map(({site,goal,reason})=><section>
-   <div><span>{goal}</span><h2><a href={site.path}>{site.name}</a></h2></div>
+   <div><span>{goal}</span><h2><a href={site.path}><SiteIdentity name={site.name} url={site.url}>{site.name}</SiteIdentity></a></h2></div>
    <div><p>{reason}</p><details><summary>Submission terms</summary><p>{site.advice}</p><a href={site.source} rel="noopener noreferrer">Publisher’s terms</a></details></div>
    <div><strong>{site.price}</strong><span>{site.timing}</span></div>
   </section>)}
@@ -32,15 +33,19 @@ const schema={'@type':'ItemList',name:group.name+' alternatives',itemListOrder:'
  </div>
 </Wall>
 <style>
-.baseline,.sources,section span,summary{font-size:14px;color:var(--wall-muted)}
+.baseline,.sources,section div>span,summary{font-size:14px;color:var(--wall-muted)}
 .baseline,.sources{padding-block:20px}
 .baseline strong{margin-right:8px}
 section{display:grid;grid-template-columns:1fr 2fr 1fr;gap:24px;border-block:1px solid var(--wall-line);padding-block:26px}
 section+section{border-top:none}
-section span{display:block}
+section div>span{display:block}
 section div:last-child{text-align:right}
 h2{font-size:var(--section-heading);margin:4px 0}
-summary{cursor:pointer;margin-top:10px}
+summary{cursor:pointer;margin-top:10px;display:flex;align-items:center;gap:8px;width:fit-content}
+summary::after{content:'';width:6px;height:6px;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg) translateY(-2px)}
+details[open] summary::after{transform:rotate(225deg)}
+details[open] summary{margin-bottom:8px;color:var(--wall-accent)}
+@media(prefers-reduced-motion:no-preference){summary::after{transition:transform .2s var(--ease)}}
 p{margin:0;line-height:1.55}
 details p,.sources p{margin-bottom:10px}
 @container(max-width:700px){

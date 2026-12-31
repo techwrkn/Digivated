@@ -58,3 +58,29 @@ body.wall-body .wall-main .floor-intro .wall-stage-say h1{letter-spacing:-.045em
 /* The search shortcut looks the same on both page layouts. */
 .wall-top .wall-head .find-products kbd{min-width:0;height:auto;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:inherit;letter-spacing:0}
 
+
+/* The same reading rhythm on guides, comparisons, tools and company pages. */
+.wall-main :is(.read-text,.dev-page,.planner,.dirs) p:not(.read-big,.baseline,.dir-credit,.quiet){
+  font-family:var(--wall-sans);line-height:1.6;letter-spacing:-.006em
+}
+.wall-main .read-text p:not(.read-big){font-size:16px}
+.wall-main .read-head p,.wall-main .wall-page-title p{line-height:1.55;text-wrap:pretty}
+.wall-main .guide-table :is(th,td){vertical-align:middle;padding-block:15px}
+.wall-main .guide-table th:has(.site-identity){min-width:155px;--symbol-size:24px}
+.wall-main .guide-table tbody tr:focus-within{background:var(--wall-soft)}
+@media (hover:hover){
+ .wall-main .guide-table tbody tr:hover{background:var(--wall-soft)}
+}
+@media (prefers-reduced-motion:no-preference){
+ @keyframes dg-title-enter{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+ .wall-main :is(.wall-page-title,.read-head,.bench-head,.page-intro,.settings-masthead,.dir-profile>header,.dev-head){
+   animation:dg-title-enter .3s var(--ease) both
+ }
+ .wall-main .guide-table tbody tr{transition:background-color .16s}
+ .wall-main :is(.read-map a,.dir-links a,.guide-mark svg),.wall-footer li a{transition:color .18s,background-color .18s,translate .22s var(--ease)}
+ .wall-footer li a{display:inline-block}
+ @media(hover:hover){
+   .wall-footer li a:hover,.wall-main .dir-links a:hover{translate:2px 0}
+   .wall-main .guide-mark:hover svg{translate:0 -2px}
+ }
+}

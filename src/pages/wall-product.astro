@@ -2,7 +2,7 @@
 import Wall from '../layouts/Wall.astro';
 import EditListing from '../components/EditListing.astro';
 import FloorBadgePicker from '../components/FloorBadgePicker.astro';
-import { headSvg, RATING_WORDS } from '../lib/rating.mjs';
+import { starSvg, RATING_WORDS } from '../lib/rating.mjs';
 ---
 <Wall title="Indie product launch" description="A product on The Floor, the indie leaderboard." noindex>
   <div data-product>
@@ -27,8 +27,8 @@ import { headSvg, RATING_WORDS } from '../lib/rating.mjs';
             <h3>Tell the maker how it went</h3>
             <fieldset class="review-rate">
               <legend class="sr-only">Rating</legend>
-              <div class="review-heads">{[1, 2, 3, 4, 5].map(n => <label><input type="radio" name="rating" value={n} required aria-label={`${n} out of 5, ${RATING_WORDS[n].toLowerCase()}`}/><Fragment set:html={headSvg}/></label>)}</div>
-              <span class="review-word" data-review-word aria-hidden="true">How many does it earn?</span>
+              <div class="review-heads">{[1, 2, 3, 4, 5].map(n => <label><input type="radio" name="rating" value={n} required aria-label={`${n} out of 5, ${RATING_WORDS[n].toLowerCase()}`}/><Fragment set:html={starSvg}/></label>)}</div>
+              <span class="review-word" data-review-word aria-hidden="true">Choose a rating</span>
             </fieldset>
             <div class="review-paper">
               <textarea name="body" rows="5" minlength="60" maxlength="3000" aria-label="Your feedback" placeholder="Write it like you would to a friend who built it." required></textarea>

@@ -1,4 +1,5 @@
 ---
+import SiteIdentity from '../components/SiteIdentity.astro';
 import Platform from '../layouts/Platform.astro';
 import Reading from '../components/Reading.astro';
 import Answer from '../components/Answer.astro';
@@ -35,7 +36,7 @@ const schema = [{
           <thead><tr><th scope="col">Platform</th><th scope="col">Free route</th><th scope="col">Paid route</th><th scope="col">Best for</th><th scope="col">Main catch</th></tr></thead>
           <tbody>
             {launchPlatforms.map(platform => <tr>
-              <th scope="row"><a href={platform.source ?? platform.url}>{platform.name}</a></th>
+              <th scope="row"><a href={platform.source ?? platform.url}><SiteIdentity name={platform.name} url={platform.url}>{platform.name}</SiteIdentity></a></th>
               <td>{platform.free}</td><td>{platform.paid}</td><td>{platform.best}</td><td>{platform.catch}</td>
             </tr>)}
           </tbody>
