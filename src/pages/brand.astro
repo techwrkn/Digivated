@@ -5,7 +5,7 @@ import Answer from '../components/Answer.astro';
 import { BRAND_VERSION, brandAssets, brandColors, brandFaq, brandImageSchema, brandWords } from '../data/brand-assets.mjs';
 import { mark } from '../lib/digi.mjs';
 import { contactEmail, contactEmailHref } from '../lib/contact.mjs';
-const shown = Object.entries(brandAssets);
+const shown = (['wordmark', 'white', 'logo', 'darkIcon', 'card'] as const).map(key => [key, brandAssets[key]] as const);
 const fresh = (src: string) => `${src}?v=${BRAND_VERSION}`;
 const [same, ...questions] = brandFaq;
 ---
@@ -15,8 +15,8 @@ const [same, ...questions] = brandFaq;
     <section aria-labelledby="brand-logo">
       <h2 id="brand-logo">Digivated logo files</h2>
       <div class="brand-gallery">
-        {shown.map(([key, asset]) => <figure id={key} class={`brand-${key}`}>
-          <img style={key === 'darkIcon' ? 'background:#101318;padding:16px' : key === 'logo' ? 'background:white;padding:16px' : undefined} src={fresh(asset.src)} width={asset.width} height={asset.height} alt={asset.alt} loading={key === 'card' ? 'lazy' : 'eager'} decoding="async"/>
+        {shown.map(([key, asset]) => <figure id={key} class={`brand-${key}`} style={key === "wordmark" ? "grid-column:auto" : undefined}>
+          <img style={key === 'darkIcon' || key === 'logo' ? `background:${key === 'darkIcon' ? '#101318' : '#ffffff'};box-sizing:border-box;object-fit:contain;aspect-ratio:1200/630;padding:7%` : key === 'white' ? 'aspect-ratio:1200/630;background:#101318' : undefined} src={fresh(asset.src)} width={asset.width} height={asset.height} alt={asset.alt} loading={key === 'card' ? 'lazy' : 'eager'} decoding="async"/>
           <figcaption>
             <span><strong>{asset.name}</strong>{asset.use}</span>
             <span class="brand-files">{asset.files.map(([label, file]) => <a href={fresh(file)} download={file.slice(1)} aria-label={`Download ${asset.name}, ${label}`}>{label}</a>)}</span>
