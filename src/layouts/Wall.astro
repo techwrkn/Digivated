@@ -1,4 +1,5 @@
 ---
+import Snowfall from '../components/Snowfall.astro';
 import WallNav from '../components/WallNav.astro';
 import WallFooter from '../components/WallFooter.astro';
 import WallExtras from '../components/WallExtras.astro';
@@ -75,5 +76,6 @@ structured['@graph'].push(...schema);
     <script is:inline defer src="/site-activity.js"></script>
     <script is:inline defer src="/webmcp.js?v=3"></script>
     <script is:inline defer src="/_vercel/insights/script.js"></script>
-  </body>
+    <Snowfall/>
+</body>
 </html>

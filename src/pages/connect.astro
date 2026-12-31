@@ -1,4 +1,5 @@
 ---
+import Snowfall from '../components/Snowfall.astro';
 // Where a network returns someone who is linking it to their profile (src/scripts/social-links.js).
 // It has its own bare page: no menu, analytics or sign-in code may see the address it is opened with.
 import Rocket from '../components/Rocket.astro';
@@ -32,5 +33,6 @@ const networks = [...ONE_TAP, ...ONE_TAP_WITH_KEY];
       <noscript><p>Turn on JavaScript to link your account.</p></noscript>
     </main>
     <script>import '../scripts/connect.js';</script>
-  </body>
+  <Snowfall/>
+</body>
 </html>

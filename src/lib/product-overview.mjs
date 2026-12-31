@@ -1,5 +1,4 @@
-import { categoryLabels, floorCategoryPath } from '../../server/floor-categories.mjs';
-import { collections } from '../../server/browse-categories.mjs';
+import { collections, primaryBrowseCategory } from '../../server/browse-categories.mjs';
 import { priceLabel } from './listing-price.mjs';
 
 // Short examples based on the public maker descriptions. Only show one while
@@ -17,7 +16,9 @@ const examples = new Map([
 export function overview(item) {
   const topics = Object.entries(collections).filter(([, group]) => !group.legacy && group.products.includes(item.slug))
     .map(([key, group]) => [group.label, '/categories/' + key]);
-  if (Object.hasOwn(categoryLabels, item.category_slug)) topics.push([categoryLabels[item.category_slug], floorCategoryPath(item.category_slug)]);
+  const primary = primaryBrowseCategory(item);
+  const primaryPath = '/categories/' + primary.key;
+  const visibleTopics = [[primary.label, primaryPath], ...topics.filter(([, path]) => path !== primaryPath)];
   let domain = '';
   try { domain = new URL(item.url).hostname.replace(/^www\./, ''); } catch {}
   const date = Date.parse(item.launched_at || '');
@@ -26,7 +27,7 @@ export function overview(item) {
   return [
     ['For', matched ? example[1] : ''],
     ['Try this', matched ? example[2] : ''],
-    ['Category', topics],
+    ['Category', visibleTopics],
     ['Pricing', priceLabel(item)],
     ['Website', domain],
     ['Launched', Number.isFinite(date) ? new Date(date).toLocaleDateString('en-US', { dateStyle:'medium', timeZone:'UTC' }) : ''],

@@ -1,6 +1,6 @@
 ---
-const flakes = Array.from({ length: 54 }, (_, i) => {
-  const size = 2 + (i * 7 % 5);
+const flakes = Array.from({ length: 42 }, (_, i) => {
+  const size = 2 + (i * 7 % 4);
   const seconds = 26 - size * 2 + i % 4;
   return `left:${(i * 37.13 % 100).toFixed(2)}%;width:${size}px;--wind:${(i % 2 ? -1 : 1) * (12 + (i * 11 % 42))}px;animation-duration:${seconds}s;animation-delay:-${(i * 3.83 % seconds).toFixed(2)}s`;
 });
@@ -10,47 +10,57 @@ const flakes = Array.from({ length: 54 }, (_, i) => {
 </div>
 <style>
   .snowfall {
-    position: fixed; inset: 0 0 0 var(--side); width: auto; max-width: none;
+    position: fixed; inset: 0; width: auto; max-width: none;
     z-index: 5; overflow: hidden; pointer-events: none; user-select: none;
-    color: #b3d1ff;
+    color: #a2bce3; opacity: .6;
   }
-  :global([data-theme=dark]) .snowfall { color: #e2f0ff; opacity: .62 }
-  @media(max-width:1100px) { .snowfall { left: 0 } }
+  :global([data-theme=dark]) .snowfall { color: #e2f0ff; opacity: .48 }
   @media(max-width:650px) { .snowfall i:nth-child(even) { display: none } }
   .snowfall i { position: absolute; top: -8px; aspect-ratio: 1; border-radius: 50%; background: currentColor }
-  .snowfall i:nth-child(3n) { background: white; box-shadow: 0 0 3px #337eff50 }
+  .snowfall i:nth-child(3n) { background: color-mix(in srgb, currentColor 55%, white) }
   @media(prefers-reduced-motion:no-preference) {
-    .snowfall i { animation: snow-drift linear infinite }
+    .snowfall:not([hidden]) i { animation: snow-drift linear infinite }
   }
+  @media(prefers-reduced-motion:reduce) { .snowfall { display: none } }
   @keyframes snow-drift {
     0% { transform: translate3d(0,0,0); opacity: 0 }
     12% { opacity: .84 }
-    30% { transform: translate3d(var(--wind),30vh,0); opacity: .5 }
-    65% { transform: translate3d(0,65vh,0); opacity: .24 }
+    30% { transform: translate3d(var(--wind),30dvh,0); opacity: .5 }
+    65% { transform: translate3d(0,65dvh,0); opacity: .24 }
     92% { opacity: .44 }
-    100% { transform: translate3d(var(--wind),calc(100vh + 16px),0); opacity: 0 }
+    100% { transform: translate3d(var(--wind),calc(100dvh + 16px),0); opacity: 0 }
   }
 </style>
 <script>
   const toggle = document.querySelector<HTMLButtonElement>('[data-snow]');
   const layer = document.querySelector<HTMLElement>('.snowfall');
-  if (toggle && layer) {
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    let enabled = true;
-    try { enabled = localStorage.getItem('dg-snow') !== 'off'; } catch { /* Storage is optional. */ }
-    function sync() {
-      if (!toggle || !layer) return;
-      toggle.hidden = reduced.matches;
-      layer.hidden = reduced.matches || !enabled;
-      toggle.setAttribute('aria-pressed', String(!layer.hidden));
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const preferenceKey = 'dg-snow';
+  let enabled = true;
+
+  function sync() {
+    if (layer) layer.hidden = reducedMotion.matches || !enabled;
+    if (toggle) {
+      toggle.hidden = reducedMotion.matches;
+      toggle.setAttribute('aria-pressed', String(!reducedMotion.matches && enabled));
       toggle.title = enabled ? 'Turn off snow' : 'Turn on snow';
     }
-    sync();
-    reduced.addEventListener('change', sync);
-    toggle.addEventListener('click', () => {
-      enabled = !enabled;
-      sync();
-      try { localStorage.setItem('dg-snow', enabled ? 'on' : 'off'); } catch { /* Keep this page's choice. */ }
-    });
   }
+
+  function readPreference() {
+    try { enabled = localStorage.getItem(preferenceKey) !== 'off'; } catch { /* Storage is optional. */ }
+    sync();
+  }
+
+  readPreference();
+  reducedMotion.addEventListener('change', sync);
+  window.addEventListener('pageshow', readPreference);
+  window.addEventListener('storage', event => {
+    if (event.key === preferenceKey || event.key === null) readPreference();
+  });
+  toggle?.addEventListener('click', () => {
+    enabled = !enabled;
+    sync();
+    try { localStorage.setItem(preferenceKey, enabled ? 'on' : 'off'); } catch { /* Keep this page’s choice. */ }
+  });
 </script>

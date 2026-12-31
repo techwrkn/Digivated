@@ -1,4 +1,5 @@
 ---
+import Snowfall from '../components/Snowfall.astro';
 // The owner's workspace. Everything private is drawn by src/scripts/os after signing in;
 // this page holds only the lock screen, the dock and the empty places they fill.
 import '../styles/floor/tokens.css';
@@ -84,5 +85,6 @@ const Icon = 'svg';
     <dialog class="ask" id="ask" aria-labelledby="ask-title"></dialog>
     <div class="says" id="says" role="status" aria-live="polite"></div>
     <script>import '../scripts/os/main.js';</script>
-  </body>
+  <Snowfall/>
+</body>
 </html>

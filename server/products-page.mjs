@@ -6,9 +6,9 @@ import { productAnswers } from '../src/data/public-answers.mjs';
 import resources from '../src/data/resources.json' with { type: 'json' };
 import { categoryAliases, categoryDestination } from './category-links.mjs';
 import { UNLISTED_FROM_PEOPLE } from './creator-profile.mjs';
-import { categoryKey, categoryLabels, floorCategories, floorCategoryPath } from './floor-categories.mjs';
+import { categoryKey, categoryLabels, floorCategories } from './floor-categories.mjs';
 import { setHead, trimText } from './page-head.mjs';
-import { browseCategory, categoryIncludes } from './browse-categories.mjs';
+import { browseCategory, categoryIncludes, primaryBrowseCategory } from './browse-categories.mjs';
 import { categoryTrail, renderCategoryDirectory } from './category-directory.mjs';
 import { loadProducts } from './products-data.mjs';
 import { buildSitemapEntries, collectSiteSources } from './sitemap.mjs';
@@ -48,7 +48,7 @@ function address(path, { q = '', sort = 'newest', page = 1 } = {}) {
   return path + (params.size ? '?' + params : path === '/categories' ? '?sort=newest' : '');
 }
 
-const text = item => words([item.name, item.tagline, categoryLabels[categoryKey(item.category_slug)], webUrl(item.url).replace(/^https?:\/\/(?:www\.)?([^/]+).*/, '$1')].join(' '));
+const text = item => words([item.name, item.tagline, primaryBrowseCategory(item).label, categoryLabels[categoryKey(item.category_slug)], webUrl(item.url).replace(/^https?:\/\/(?:www\.)?([^/]+).*/, '$1')].join(' '));
 function search(items, q) {
   const terms = words(q).split(' ').filter(Boolean);
   return terms.length ? items.filter(item => { const all = text(item); return terms.every(term => all.includes(term)); }) : items;
@@ -74,6 +74,7 @@ const cardDate = (value, now) => shortDate(value).replace(`, ${new Date(now).get
 function card(item, index, sort, now) {
   const name = escapeHtml(item.name), page = `/p/${escapeHtml(item.slug)}`;
   const logo = item.logo_url && webUrl(item.logo_url), site = webUrl(item.url);
+  const topic = primaryBrowseCategory(item);
   const letter = escapeHtml((item.name.trim()[0] || '?').toUpperCase());
   const direct = item.is_dofollow && site;
   const votes = Number(item.upvotes) || 0;
@@ -85,7 +86,7 @@ function card(item, index, sort, now) {
     + `<span class="wall-icon" aria-hidden="true" data-letter="${letter}">${logo ? `<img src="${escapeHtml(logo)}" alt="" width="56" height="56" decoding="async" referrerpolicy="no-referrer"${index > 5 ? ' loading="lazy"' : ''}>` : letter}</span>`
     + `<div class="product-words"><h3><a href="${page}">${name}</a>${item.badge_active ? tick : ''}</h3>${item.tagline ? `<p class="wall-tagline">${escapeHtml(item.tagline)}</p>` : ''}</div>`
     + `<span class="product-vote" data-upvote="${escapeHtml(item.id)}" data-votes="${votes}" data-name="${name}"><a class="wall-up" href="${page}" aria-label="${many(votes, 'upvote')} for ${name}">${caret}<span class="wall-up-count">${count(votes)}</span></a></span>`
-    + `<p class="product-foot"><a href="${floorCategoryPath(item.category_slug)}">${escapeHtml(categoryLabels[categoryKey(item.category_slug)])}</a>${fact}`
+    + `<p class="product-foot"><a href="/categories/${topic.key}">${escapeHtml(topic.label)}</a>${fact}`
     + `<a class="product-visit" href="${direct ? escapeHtml(site) : `/api/ref/${escapeHtml(item.slug)}`}" target="_blank" rel="${direct ? 'noopener' : 'nofollow noopener'}" aria-label="Visit ${name}"${direct ? ' data-direct' : ''}>Visit site${out}</a></p></li>`;
 }
 

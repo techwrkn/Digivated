@@ -1,4 +1,5 @@
 ---
+import Snowfall from '../../components/Snowfall.astro';
 // Where an AI app sends someone to say yes (server/mcp/oauth.mjs). A bare page: no menu and no analytics see its address.
 import Rocket from '../../components/Rocket.astro';
 import { AI_MARKS, aiMark } from '../../lib/ai-marks.mjs';
@@ -38,5 +39,6 @@ import '../../styles/pages/consent.css';
       <noscript><p>Turn on JavaScript to connect an app.</p></noscript>
     </main>
     <script>import '../../scripts/ai-consent.js';</script>
-  </body>
+  <Snowfall/>
+</body>
 </html>

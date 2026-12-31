@@ -12,7 +12,8 @@ import { EXAMPLE } from './mcp/limits.mjs';
 import { fillDescription, setHead, trimText } from './page-head.mjs';
 import { productNode } from './product-schema.mjs';
 import { priceLabel } from '../src/lib/listing-price.mjs';
-import { categoryKey, categoryLabels, floorCategoryPath } from './floor-categories.mjs';
+import { categoryKey, categoryLabels } from './floor-categories.mjs';
+import { primaryBrowseCategory } from './browse-categories.mjs';
 import { makeProductsHandler, renderCategoryPage } from './products-page.mjs';
 
 export { renderCategoryPage, trimText };
@@ -44,6 +45,7 @@ export function renderProductPage(html, product, related = {}) {
     .replace(/(<p\b[^>]*data-product-status[^>]*>)[^<]*(<\/p>)/, (_, open, close) => `${open}This product isn’t on The Floor. <a href="/">Browse The Floor →</a>${close}`);
   const canonical = `${origin}/p/${product.slug}`;
   const category = categoryKey(product.category_slug);
+  const topic = primaryBrowseCategory(product);
   const name = String(product.name || '').trim();
   const tagline = String(product.tagline || '').trim();
   const body = String(product.description || '').trim();
@@ -59,7 +61,7 @@ export function renderProductPage(html, product, related = {}) {
   schema['@graph'].push(productNode(product, related.makerProfile && { name: related.makerProfile.name, url: related.makerProfile.path }));
   const page = schema['@graph'].find(node => node['@type'] === 'WebPage');
   page.mainEntity = { '@id': canonical + '#product' };
-  page.about = { '@id': origin + floorCategoryPath(category) + '#webpage' };
+  page.about = { '@id': origin + '/categories/' + topic.key + '#webpage' };
   const image = canonical + '?card=launch&v=4';
   html = html.replace(/<meta\b[^>]*(?:property|name)="(?:og:image[^"]*|twitter:image[^"]*|twitter:card)"[^>]*>/g, '')
     .replace('</head>', () => `<meta property="og:image" content="${image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${image}"><meta property="og:image:alt" content="${escapeHtml(name+' — '+tagline)}"></head>`);
@@ -78,7 +80,7 @@ export function renderProductPage(html, product, related = {}) {
     similar.length ? `<p>More ${escapeHtml(categoryWords(categoryLabels[category]))} ${similar.join(' ')}</p>` : '',
     related.makerProfile?.path && related.makerProfile?.name ? `<p>Made by <a href="${escapeHtml(related.makerProfile.path)}">${escapeHtml(related.makerProfile.name)}</a></p>` : '',
     maker.length ? `<p>More from this maker ${maker.join(' ')}</p>` : '',
-    `<p>Browse <a href="${floorCategoryPath(category)}">${escapeHtml(categoryLabels[category])}</a>${validDate(day) && related.archiveDate === day ? ` or see <a href="/daily/${day}">the board on ${longDate(day)}</a>` : ' or explore the <a href="/daily">Daily Archive</a>'}</p>`,
+    `<p>Browse <a href="/categories/${topic.key}">${escapeHtml(topic.label)}</a>${validDate(day) && related.archiveDate === day ? ` or see <a href="/daily/${day}">the board on ${longDate(day)}</a>` : ' or explore the <a href="/daily">Daily Archive</a>'}</p>`,
   ].filter(Boolean).join('');
   const links = `<h2>More on The Floor</h2>${lines}`;
   html = html.replace(/<nav\b[^>]*data-internal-links[^>]*><\/nav>/, () => `<nav class="internal-links" data-internal-links aria-label="More on The Floor">${links}</nav>`);
