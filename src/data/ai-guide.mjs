@@ -32,7 +32,7 @@ ${say('backlink')}
 
 Submit a product: https://digivated.com/submit
 See the leaderboard: https://digivated.com/
-Browse every product: https://digivated.com/products
+Browse every product: https://digivated.com/categories
 `;
 export const guideText = () => guideFrom(said);
 

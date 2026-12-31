@@ -129,7 +129,7 @@ body:is(.wall-body,.wall-editorial) .wall-main{margin:0;border-radius:0}
 .wall-main .product-vote{grid-area:1/3/2/4;justify-self:end}
 .wall-main .product-foot{grid-area:2/2/3/4;border:none;padding:0;margin:0;font-size:13px;gap:4px 14px;flex-wrap:wrap}
 .wall-main .product-foot a{height:auto;min-height:24px}
-.wall-main .product-foot .product-visit{color:var(--wall-accent)}
+.wall-main .product-foot .product-visit{color:var(--wall-accent);min-height:44px;display:inline-flex;align-items:center;gap:6px}
 .wall-main .product-search input#product-q{font-size:15px}
 .wall-main .product-bar{margin-block:16px}
 .wall-main :is(.dir-tabs,.news-filters,.hub-views,.bench-filter,.wall-categories){font-variant-numeric:tabular-nums}

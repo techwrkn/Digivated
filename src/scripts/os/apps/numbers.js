@@ -20,7 +20,7 @@ const quality = item => [item.signups && plural(item.signups, 'sign-up'), item.l
 
 export async function campaignLink() {
   const answer = await ask({ title: 'Make a tracked link', text: 'Visits through it show up under Campaigns. Don’t put names or emails in it.', yes: 'Make the link', fields: [
-    { label: 'Goes to', name: 'destination', options: [['/', 'Home'], ['/products', 'Products'], ['/launch', 'Launch a product'], ['/news', 'News'], ['/about', 'About']] }, { label: 'Where you’ll share it', name: 'source', placeholder: 'x', maxlength: 80, required: true },
+    { label: 'Goes to', name: 'destination', options: [['/', 'Home'], ['/categories', 'Products'], ['/launch', 'Launch a product'], ['/news', 'News'], ['/about', 'About']] }, { label: 'Where you’ll share it', name: 'source', placeholder: 'x', maxlength: 80, required: true },
     { label: 'Kind of place', name: 'medium', options: CAMPAIGN_MEDIUMS.map(value => [value, value.replace(/^./, letter => letter.toUpperCase())]) }, { label: 'Campaign', name: 'campaign', placeholder: 'january_launches', maxlength: 80, required: true }, { label: 'Which post or spot, if there are several', name: 'content', maxlength: 80 }] });
   if (!answer) return;
   const url = buildCampaignUrl(answer);

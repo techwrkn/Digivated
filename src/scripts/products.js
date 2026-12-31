@@ -45,7 +45,7 @@ function wanted(path = location.pathname) {
   const sort = find('[data-product-sort]').value;
   if (q) params.set('q', q);
   if (sort !== 'match' && !(sort === 'newest' && !q)) params.set('sort', sort);
-  return path + (params.size ? '?' + params : '');
+  return path + (params.size ? '?' + params : path === '/categories' ? '?sort=newest' : '');
 }
 
 async function read(url) {

@@ -42,7 +42,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
-    await open(page, '/products');
+    await open(page, '/categories?sort=newest');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Products');
     await expect(names(page)).toHaveCount(24);
     await expect(page.locator('.product-vote button')).toHaveCount(24);
@@ -62,13 +62,13 @@ for (const width of [320, 390, 768, 1024, 1440]) {
 }
 
 test('search, categories and orders work together, keep their address and survive Back', async ({ page }) => {
-  await open(page, '/products');
+  await open(page, '/categories?sort=newest');
   const field = page.getByRole('searchbox', { name: 'Search products' });
   const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' });
   await field.pressSequentially('ledger');
   await expect(names(page)).toHaveCount(1);
   await expect(names(page)).toContainText('Quiet Ledger');
-  await expect(page).toHaveURL(base + '/products?q=ledger');
+  await expect(page).toHaveURL(base + '/categories?q=ledger');
   await expect(field).toBeFocused();
   await expect(page.locator('[data-product-count]')).toHaveText('1 result for “ledger”');
   await expect(page.locator('[data-product-sort]')).toHaveValue('match');
@@ -77,7 +77,7 @@ test('search, categories and orders work together, keep their address and surviv
   await page.getByRole('link', { name: 'Clear', exact: true }).click();
   await expect(names(page)).toHaveCount(24);
   await expect(field).toHaveValue('');
-  await expect(page).toHaveURL(base + '/products');
+  await expect(page).toHaveURL(base + '/categories?sort=newest');
 
   await breadcrumb.getByRole('link', { name: 'Categories' }).click();
   await expect(page).toHaveURL(base + '/categories');
@@ -100,7 +100,7 @@ test('search, categories and orders work together, keep their address and surviv
   await page.goBack();
   await expect(page).toHaveURL(base + '/categories');
   await page.goBack();
-  await expect(page).toHaveURL(base + '/products');
+  await expect(page).toHaveURL(base + '/categories?sort=newest');
   await expect(names(page)).toHaveCount(24);
   await expect(page.getByRole('heading', { name: 'Good to know' })).toBeVisible();
 });
@@ -115,7 +115,7 @@ test('nothing found offers a way back', async ({ page }) => {
 });
 
 test('Show more adds the next products until all are shown', async ({ page }) => {
-  await open(page, '/products');
+  await open(page, '/categories?sort=newest');
   await page.getByRole('link', { name: 'Show more products' }).click();
   await expect(names(page)).toHaveCount(48);
   await expect(page.locator('.product-more p')).toHaveText('Showing 48 of 53');
@@ -125,30 +125,30 @@ test('Show more adds the next products until all are shown', async ({ page }) =>
   await expect(names(page)).toHaveCount(53);
   await expect(names(page).nth(48)).toBeFocused();
   await expect(more).toHaveCount(0);
-  await expect(page).toHaveURL(base + '/products');
+  await expect(page).toHaveURL(base + '/categories?sort=newest');
   expect(new Set(await names(page).allTextContents()).size).toBe(53);
   await page.getByRole('link', { name: 'Page 2', exact: true }).click();
   await expect(names(page)).toHaveCount(24);
   await expect(names(page).first()).toHaveText('Fixture 24');
-  await expect(page).toHaveURL(base + '/products?page=2');
+  await expect(page).toHaveURL(base + '/categories?page=2');
   await expect(page.locator('.product-more p')).toHaveText('Showing 25 to 48 of 53');
   await expect(page.locator('.product-bar')).toBeInViewport();
 });
 
 test('a visitor sees where each link goes, and a guest upvote asks them to sign in and come back', async ({ page }) => {
-  await open(page, '/products');
+  await open(page, '/categories?sort=newest');
   await page.route('**/api/wall?view=upvote', route => route.fulfill({ status: 401, json: { error: 'Sign in to upvote.' } }));
   const cards = page.locator('.product-card');
   await expect(cards.nth(0).getByRole('link', { name: 'Visit Fixture 0' })).toHaveAttribute('href', '/api/ref/fixture-0');
   await expect(cards.nth(1).getByRole('link', { name: 'Visit Fixture 1' })).toHaveAttribute('href', 'https://fixture-1.example/');
   await cards.nth(0).locator('.product-vote button').click();
-  await expect(cards.nth(0).getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login?next=/products');
+  await expect(cards.nth(0).getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login?next=/categories');
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });
 
 test('a member sees what they upvoted, and their own product cannot be', async ({ page }) => {
   let sent = '';
-  await open(page, '/products', async () => {
+  await open(page, '/categories?sort=newest', async () => {
     await seedMember(page);
     await page.route('**/api/wall?view=account', route => route.fulfill({ json: { wallet: 0, listings: [] } }));
     await page.route('**/api/wall?view=votes*', route => { sent = new URL(route.request().url()).searchParams.get('ids') || ''; return route.fulfill({ json: { upvoted: [id(2)], owned: [id(3)] } }); });
@@ -161,9 +161,9 @@ test('a member sees what they upvoted, and their own product cannot be', async (
 test('without scripts every filter, search and page is still a plain link or form', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  await open(page, '/products');
+  await open(page, '/categories?sort=newest');
   await page.getByRole('link', { name: 'Show more products' }).click();
-  await expect(page).toHaveURL(base + '/products?page=2');
+  await expect(page).toHaveURL(base + '/categories?page=2');
   await expect(names(page).first()).toHaveText('Fixture 24');
   await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Categories' }).click();
   await page.getByRole('list', { name: 'Product categories' }).getByRole('link', { name: /^AI tools/ }).click();
@@ -177,7 +177,7 @@ test('without scripts every filter, search and page is still a plain link or for
 
 test('Categories is in the menu on a phone and on a computer', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await open(page, '/products');
+  await open(page, '/categories?sort=newest');
   await page.getByRole('button', { name: 'Open navigation' }).click();
   const menu = page.getByRole('navigation', { name: 'Mobile navigation' });
   await expect(menu.getByRole('link', { name: 'Categories', exact: true })).toHaveAttribute('href', '/categories');
@@ -191,14 +191,14 @@ test('product sorting uses one native picker on touch screens', async ({ browser
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   try {
     const page = await context.newPage();
-    await open(page, '/products');
+    await open(page, '/categories?sort=newest');
     const sort = page.getByRole('combobox', { name: 'Sort by' });
     await sort.tap();
     await expect(page.locator('.pick')).toHaveCount(0);
     await expect(sort).not.toHaveAttribute('aria-expanded', 'true');
     await page.keyboard.press('Escape');
     await sort.selectOption('points');
-    await expect(page).toHaveURL(base + '/products?sort=points');
+    await expect(page).toHaveURL(base + '/categories?sort=points');
     await expect(names(page).first()).toHaveText('Fixture 52');
   } finally {
     await context.close();

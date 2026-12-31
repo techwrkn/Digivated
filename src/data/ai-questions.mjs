@@ -2,7 +2,7 @@
 // account, so they show an example, and the page says so.
 const DAY = 86_400_000;
 const day = ago => new Date(Date.now() - ago * DAY).toISOString().slice(0, 10);
-const yours = { name: 'Your product', slug: '', page_url: 'https://digivated.com/products', website_url: 'https://yourproduct.com', logo_url: null };
+const yours = { name: 'Your product', slug: '', page_url: 'https://digivated.com/categories', website_url: 'https://yourproduct.com', logo_url: null };
 const VISITS = [4, 7, 5, 9, 6, 11, 8, 12, 10, 9, 14, 13, 11, 16, 18, 15, 12, 19, 22, 17, 21, 24, 20, 18, 26, 23, 29, 25, 31, 28];
 
 export const questions = [

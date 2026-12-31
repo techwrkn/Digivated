@@ -47,13 +47,13 @@ const WRITE = {
       // The guide carries its own title and opening, which this page has already said.
       guideText().replace(/^# [^\n]*\n\n[^\n]*\n/, ''), '',
       '## More pages', '',
-      ...[['/products', 'Every live product by category'], ['/news', 'News for people who build products'], ['/community', 'Threads and makers'], ['/daily', 'How each finished day ended'], ['/tools', 'Free launch tools and 1,000+ hand-picked sites'], ['/pricing', 'What is free and what each option costs'], ['/faq', 'Answers to common questions'], ['/developers', 'The MCP server and the API']]
+      ...[['/categories', 'Every live product by category'], ['/news', 'News for people who build products'], ['/community', 'Threads and makers'], ['/daily', 'How each finished day ended'], ['/tools', 'Free launch tools and 1,000+ hand-picked sites'], ['/pricing', 'What is free and what each option costs'], ['/faq', 'Answers to common questions'], ['/developers', 'The MCP server and the API']]
         .map(([path, about]) => `- ${linked(about, link(markdownPath(path)))}`),
     ];
   },
   async products(ctx) {
     const items = await floor(ctx);
-    return ['# Indie product and AI startup directory', '', `${count(items.length, 'product')} by independent makers, live on Digivated and ordered by points in each category.`, '', page('/products'), '', ...directory(items)];
+    return ['# Indie product and AI startup directory', '', `${count(items.length, 'product')} by independent makers, live on Digivated and ordered by points in each category.`, '', page('/categories'), '', ...directory(items)];
   },
   async categories(ctx) {
     const categories = categoryDirectory(await categoryProducts(ctx));
@@ -118,7 +118,7 @@ const SECTIONS = {
 /** A missing page still says where the real ones are. */
 export const lostText = (path, why = 'There is no page at this address.') => lines([
   '# Page not found', '', `${why} You asked for ${link(path.slice(0, 300))}`, '', '## Where to look', '',
-  `- ${linked('Every page on Digivated', link('/llms.txt'))}`, `- ${linked('Products', link('/products.md'))}`, `- ${linked('Developer documentation', link('/developers.md'))}`, `- ${linked('Sitemap', link('/sitemap.xml'))}`, '',
+  `- ${linked('Every page on Digivated', link('/llms.txt'))}`, `- ${linked('Products', link('/categories.md'))}`, `- ${linked('Developer documentation', link('/developers.md'))}`, `- ${linked('Sitemap', link('/sitemap.xml'))}`, '',
   `To search, open ${API_URL}/search?query= with your words at the end, or connect ${MCP_URL}.`,
 ]);
 

@@ -6,7 +6,7 @@ import { resourceGroups, resourceLinkCount } from '../data/link-resources.mjs';
 const total = new Intl.NumberFormat('en-US').format(resourceLinkCount);
 ---
 <Platform rail={false} width="wide" title="AI tools directory for indie makers" description={`Browse ${total} handpicked AI tools and indie maker resources across ${resourceGroups.length} categories. This directory is separate from products launched on Digivated.`} canonicalPath="/tool-directory">
-  <PageHead title="AI tools directory">{total} tools and resources picked by hand for indie makers. This is the directory for tools you use. Launched products live in the <a href="/products">AI startup and indie product directory</a>. Ready to list yours? <a href="/submit">Submit your product free or launch today</a>. <a href="/tools">Find tools by task</a>. Built one of these yourself? Read <a href="/how-to-launch-an-ai-tool">how to launch an AI tool</a>.</PageHead>
+  <PageHead title="AI tools directory">{total} tools and resources picked by hand for indie makers. This is the directory for tools you use. Launched products live in the <a href="/categories">AI startup and indie product directory</a>. Ready to list yours? <a href="/submit">Submit your product free or launch today</a>. <a href="/tools">Find tools by task</a>. Built one of these yourself? Read <a href="/how-to-launch-an-ai-tool">how to launch an AI tool</a>.</PageHead>
   <ToolDirectory/>
 </Platform>
 <script>import '../scripts/resource-links.js';</script>

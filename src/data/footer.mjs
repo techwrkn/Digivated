@@ -3,7 +3,6 @@
 export const footerSections = [
   ['Discover', [
     ['Product categories', '/categories'],
-    ['Browse products', '/products'],
     ['Daily archive', '/daily'],
     ['Maker community', '/community'],
   ]],

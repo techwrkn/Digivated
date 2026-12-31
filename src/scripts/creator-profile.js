@@ -1,3 +1,4 @@
+import { overview } from '../lib/product-overview.mjs';
 import { postItem } from './creator-posts.js';
 import {profileEditor} from './profile-editor.js';
 import {profileAssist} from './profile-assist.js';
@@ -295,6 +296,18 @@ else (async()=>{
  let postsStatus = 'Loading posts…';
  status.textContent = postsStatus;
  const list=document.getElementById('creator-projects');
+ const topics=new Map();
+ for(const product of products.filter(item=>!item.queued)){
+   const categories=overview(product).find(([key])=>key==='Category');
+   if(categories)for(const [label,path] of categories[1])topics.set(path,label);
+ }
+ if(topics.size){
+   const nav=document.createElement('nav');nav.className='maker-topics';nav.setAttribute('aria-label','Product categories');
+   for(const [href,label] of [...topics].slice(0,5)){
+     const a=document.createElement('a');a.href=href;a.textContent=label;nav.append(a);
+   }
+   list.append(nav);
+ }
  // The maker's products on The Floor: rank, points and a link to each product page.
  for(const product of products){const slug=String(product.slug||'');if(!/^[a-z0-9][a-z0-9-]{0,79}$/.test(slug))continue;
  const article=document.createElement('article');article.className='creator-project creator-wall-product';

@@ -1,3 +1,4 @@
+import { overview } from '../lib/product-overview.mjs';
 import { priceLabel } from '../lib/listing-price.mjs';
 import { shareLaunch } from './launch-share.js';
 import { keepDraft } from './keep-draft.js';
@@ -157,7 +158,7 @@ async function render() {
     const intro = /(…|\.\.\.)$/.test(short) && full.length <= 240 && full.startsWith(short.replace(/(…|\.\.\.)$/, '')) ? full : short;
     status.textContent = intro;
     get('[data-product-price]').textContent = priceLabel(item);
-    get('[data-product-price]').hidden = !priceLabel(item);
+    get('[data-product-price]').hidden = true;
     showOwner();
     void showContact();
     if (item.status !== 'active') {
@@ -166,8 +167,14 @@ async function render() {
     }
     get('[data-product-details]').hidden = false;
     // The tagline is already under the name; only a real description is worth a second read.
-    get('[data-description]').textContent = item.description || '';
-    get('[data-description]').hidden = !full || full === intro;
+    const description = full.startsWith(intro) ? full.slice(intro.length).replace(/^[.\s]+/, '') : full;
+    get('[data-description]').textContent = description;
+    get('[data-description]').hidden = !description;
+    const facts = overview(item);
+    get('[data-listing-facts]').replaceChildren(...facts.map(([label, value]) =>
+      el('div', {}, el('dt', {}, label), el('dd', {}, ...(Array.isArray(value)
+        ? value.map(([name, href]) => el('a', { href }, name)) : [value])))));
+    get('.listing-overview').hidden = !description && !facts.length;
     get('[data-product-links]').replaceChildren(el('a', { class: 'wall-btn wall-primary', href: item.is_dofollow ? item.url : '/api/ref/' + item.slug,
       target: '_blank', rel: item.is_dofollow ? 'noopener' : 'nofollow noopener',
       onclick: () => {

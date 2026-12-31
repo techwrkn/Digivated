@@ -22,7 +22,7 @@ const REPEATED = new Set(['guide-legit-cost', 'guide-floor-what', 'guide-floor-b
 export const help = [
   ...from('/faq', faq),
   { id: 'launch-steps', title: 'How to launch on Digivated', path: '/how-to-launch', text: launchSteps.map((step, index) => `${index + 1}. ${step.title}: ${step.body}`).join('\n') },
-  ...from('/products', productAnswers, { before: 'products-' }),
+  ...from('/categories', productAnswers, { before: 'products-' }),
   { id: 'privacy', title: 'Privacy, and what Digivated keeps about you', path: '/privacy', text: 'Your published listing shows your project’s details and keeps your email address private. Stripe handles payments and receives card details directly. Google Analytics runs only after you accept it in the cookie notice. You can delete your account yourself in your dashboard. The privacy page says exactly what is collected and why.' },
   { id: 'terms', title: 'The rules for listing and paying on Digivated', path: '/terms', text: 'Submit work you have permission to share, and keep your listing accurate. The same listing rules apply to free and paid launches, and a listing that breaks them can be removed. Makers run the products listed here, so check a product’s own terms before you use or buy it.' },
   ...from('/developers/mcp', connectQuestions, { before: 'ai-', about: 'Digivated in AI apps: ', weight: .8 }),

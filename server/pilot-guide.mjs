@@ -16,7 +16,7 @@ const topics = [
   [/\b(earn points|upvotes?|free points)\b/i, '/faq#earn-points', 'See ways to earn points', answer('earn-points')],
   [/\b(feedback|reviews?)\b/i, '/community', 'Open Community', answer('feedback')],
   [/\b(analytics|traffic report)\b/i, '/dashboard?tab=analytics', 'Open analytics', 'Sign in and open Analytics in your dashboard. Compare product page views with visits to your website before you judge a change to your listing.', answer('clicks-and-points')],
-  [/\b(product directory|products page|all products|browse products|find products)\b/i, '/products', 'Browse products', answer('directory')],
+  [/\b(product directory|products page|all products|browse products|find products)\b/i, '/categories', 'Browse products', answer('directory')],
   [/\b(launch data|launch statistics|launch stats)\b/i, '/indie-launch-data', 'Explore launch data', 'Use the published launch data for dated observations. Check the sample size and date range before applying those numbers to your launch.'],
   [/\b(checklist|launch readiness)\b/i, '/launch-readiness-checklist', 'Review launch readiness', answer('share-product')],
   [/\b(pilot|what can you do)\b/i, '/faq#autofill', 'Autofill a listing', answer('autofill')],

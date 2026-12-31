@@ -347,8 +347,9 @@
     }
   ],
   "redirects": [
-    { "source": "/tools", "destination": "/products", "permanent": false },
-    { "source": "/tools.md", "destination": "/products.md", "permanent": false },
+    { "source": "/tools", "destination": "/categories", "permanent": false },
+    { "source": "/products.md", "destination": "/categories.md", "permanent": true },
+    { "source": "/tools.md", "destination": "/categories.md", "permanent": false },
     {
       "source": "/share/:name.png",
       "destination": "/digivated-x-card-old-dec30.png",
@@ -525,32 +526,32 @@
     },
     {
       "source": "/products/",
-      "destination": "/products",
+      "destination": "/categories",
       "permanent": true
     },
     {
       "source": "/directory",
-      "destination": "/products",
+      "destination": "/categories",
       "permanent": true
     },
     {
       "source": "/directory/",
-      "destination": "/products",
+      "destination": "/categories",
       "permanent": true
     },
     {
       "source": "/discover",
-      "destination": "/products",
+      "destination": "/categories",
       "permanent": true
     },
     {
       "source": "/projects",
-      "destination": "/products",
+      "destination": "/categories",
       "permanent": true
     },
     {
       "source": "/projects/",
-      "destination": "/products",
+      "destination": "/categories",
       "permanent": true
     },
     {

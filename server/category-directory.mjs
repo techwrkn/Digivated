@@ -4,6 +4,14 @@ import { lineIcons } from '../src/lib/line-icons.mjs';
 
 const number = new Intl.NumberFormat('en-US');
 const topicIcons = {
+  music: '<path d="M9 18V5l12-3v13"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="15" rx="3" ry="2.5"/>',
+  sales: '<path d="M12 2v20m5-15c0-4-10-4-10 1s10 3 10 8-10 5-10 1"/>',
+  social: '<circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8 10 7-4M8 14l7 4"/>',
+  browser: '<rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M6 6.5h.1m3 0h.1"/>',
+  workflow: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><path d="M6 10v5q0 3 3 3h5"/>',
+  briefcase: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M9 7V4h6v3M7 7v14M17 7v14"/>',
+  people: '<circle cx="9" cy="8" r="4"/><path d="M2 21v-2a7 5 0 0 1 14 0v2M16 4q6 4 0 8m2 3q4 1 4 6"/>',
+
   video: '<rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3"/>',
   code: '<path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-14-2 16"/>',
   game: '<path d="M8 6h8a4 4 0 0 1 4 3l1.5 5.5a2.6 2.6 0 0 1-4.4 2.7L15 15H9l-2.1 2.2a2.6 2.6 0 0 1-4.4-2.7L4 9a4 4 0 0 1 4-3Z"/><path d="M7 11h4m-2-2v4m7-3h.01m2 2h.01"/>',

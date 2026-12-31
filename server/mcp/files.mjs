@@ -85,7 +85,7 @@ const developerIndex = () => lines(
 ).trimEnd() + '\n';
 
 const toolIndex = () => lines(
-  '# AI tools directory', '', `> ${listed(resourceLinkCount)} tools and sites picked by hand for indie makers, in ${resourceGroups.length} categories. These are tools to use. Products launched on Digivated are in the [product directory](${link('/products.md')}).`, '',
+  '# AI tools directory', '', `> ${listed(resourceLinkCount)} tools and sites picked by hand for indie makers, in ${resourceGroups.length} categories. These are tools to use. Products launched on Digivated are in the [product directory](${link('/categories.md')}).`, '',
   '## Categories', '', resourceGroups.map(group => `- [${group.title}](${link(`/tools/${group.slug}.md`)}): ${group.links.length} sites, such as ${group.links.slice(0, 4).map(item => item.label).join(', ')}.`), '',
   '## Free launch tools', '', `- [Ten tools for a launch](${link('/tools.md')}): Page audit, launch calculator, tagline studio and more.`, `- [Free launch dates](${link('/tools/launch-queue-tracker.md')}): When a free launch would go live.`,
 );

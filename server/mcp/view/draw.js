@@ -80,11 +80,11 @@ export function makeDrawings({ locale = () => undefined, visit, send = null }) {
       ];
     },
     products(data) {
-      if (!data.products.length) return [head('No matching products', 'Try fewer or different words.'), actions(quiet('Browse every product', 'https://digivated.com/products'))];
+      if (!data.products.length) return [head('No matching products', 'Try fewer or different words.'), actions(quiet('Browse every product', 'https://digivated.com/categories'))];
       return [
         head('Products on Digivated', data.total > data.products.length ? `${number(data.products.length)} of ${many(data.total, 'product')}` : many(data.total, 'product')),
         h('div', { class: 'list' }, data.products.map(item => row(item, { value: number(item.points), unit: 'points' }))),
-        actions(quiet('Browse every product', 'https://digivated.com/products')),
+        actions(quiet('Browse every product', 'https://digivated.com/categories')),
       ];
     },
     product(data) {

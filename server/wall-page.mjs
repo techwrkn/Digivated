@@ -1,3 +1,4 @@
+import { overview } from '../src/lib/product-overview.mjs';
 import { readFile } from 'node:fs/promises';
 import { escapeHtml } from '../src/lib/news-story.mjs';
 import { siteSchema } from '../src/lib/site-schema.mjs';
@@ -62,6 +63,11 @@ export function renderProductPage(html, product, related = {}) {
   const image = canonical + '?card=launch&v=4';
   html = html.replace(/<meta\b[^>]*(?:property|name)="(?:og:image[^"]*|twitter:image[^"]*|twitter:card)"[^>]*>/g, '')
     .replace('</head>', () => `<meta property="og:image" content="${image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${image}"><meta property="og:image:alt" content="${escapeHtml(name+' — '+tagline)}"></head>`);
+  const facts = overview(product).map(([label, value]) => {
+    const content = Array.isArray(value) ? value.map(([name, href]) => `<a href="${escapeHtml(href)}">${escapeHtml(name)}</a>`).join(' ') : escapeHtml(value);
+    return `<div><dt>${label}</dt><dd>${content}</dd></div>`;
+  }).join('');
+  html = html.replace('<dl data-listing-facts></dl>', () => `<dl data-listing-facts>${facts}</dl>`);
   const similar = (related.similar || []).map(productLink).filter(Boolean);
   const maker = (related.maker || []).map(productLink).filter(Boolean);
   const day = String(product.launched_at || '').slice(0, 10);
@@ -108,8 +114,8 @@ export function renderArchivePage(html, date, snapshot) {
     });
   }
   const answer = ranked.length
-    ? `<p class="wall-note">On ${said} UTC, ${ranked.length} product${ranked.length === 1 ? '' : 's'} earned points on The Floor. The board below is the frozen Today LIVE ranking for that day, ordered by points gained that day. Ties went to the earlier listing. Read <a href="/how-the-floor-works">how The Floor works</a>, browse the <a href="/products">product directory</a>, or see <a href="/daily">every archived day</a>.</p>`
-    : `<p class="wall-note">No products earned points on ${said} UTC, so this finished day has no ranked products to list. That is the complete frozen result for the date, not a missing page. Points on The Floor come from upvotes, referred visitors, verified reviews, discovery activity, an optional verified badge, or points bought in the open. A day with no point activity therefore closes with an empty board.</p><p class="wall-note">Use the <a href="/daily">Daily Archive</a> to compare nearby finished days, browse the <a href="/products">product directory</a> for live listings, read <a href="/how-the-floor-works">how The Floor works</a>, or see <a href="/">today’s leaderboard</a> while it is still open.</p>`;
+    ? `<p class="wall-note">On ${said} UTC, ${ranked.length} product${ranked.length === 1 ? '' : 's'} earned points on The Floor. The board below is the frozen Today LIVE ranking for that day, ordered by points gained that day. Ties went to the earlier listing. Read <a href="/how-the-floor-works">how The Floor works</a>, browse the <a href="/categories">product directory</a>, or see <a href="/daily">every archived day</a>.</p>`
+    : `<p class="wall-note">No products earned points on ${said} UTC, so this finished day has no ranked products to list. That is the complete frozen result for the date, not a missing page. Points on The Floor come from upvotes, referred visitors, verified reviews, discovery activity, an optional verified badge, or points bought in the open. A day with no point activity therefore closes with an empty board.</p><p class="wall-note">Use the <a href="/daily">Daily Archive</a> to compare nearby finished days, browse the <a href="/categories">product directory</a> for live listings, read <a href="/how-the-floor-works">how The Floor works</a>, or see <a href="/">today’s leaderboard</a> while it is still open.</p>`;
   const list = answer + (ranked.length
     ? `<ol class="race-lanes">${ranked.map((item, index) => `<li class="wall-archive-row"><span class="race-place">${index + 1}</span><a href="/p/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a><strong>${Number(item.points) || 0} ${Number(item.points) === 1 ? 'pt' : 'pts'}</strong></li>`).join('')}</ol>`
     : '');
@@ -134,7 +140,16 @@ export function makeWallPageHandler(deps = {}) {
     const html = deps.template?.[kind] ?? await loaders[kind]();
     const env = deps.env || process.env;
     // Without the database (local previews) the browser loads everything itself.
-    if (!deps.db && !v2dbConfig(env)) { res.setHeader('Cache-Control', 'no-store'); res.statusCode = 200; res.end(req.method === 'HEAD' ? '' : html); return; }
+    if (!deps.db && !v2dbConfig(env)) {
+      let preview = html;
+      if (env.VERCEL_ENV === 'preview' && kind === 'product' && validSlug(target?.key)) {
+        try {
+          const result = await fetch('https://digivated.com/api/wall?view=product&slug=' + target.key, { signal: AbortSignal.timeout(6000) });
+          const item = result.ok && (await result.json()).product;
+          if (item?.status === 'active' && item.slug === target.key) preview = renderProductPage(html, item);
+        } catch { /* Client can still load the public listing. */ }
+      }
+      res.setHeader('Cache-Control', 'no-store'); res.statusCode = 200; res.end(req.method === 'HEAD' ? '' : preview); return; }
     let body, status = 200;
     try {
       const db = deps.db || v2db(env);

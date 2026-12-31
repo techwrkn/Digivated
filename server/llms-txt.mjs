@@ -18,7 +18,6 @@ const sections = [
   ['Launch directories', directoryPages],
   ['Main pages', [
     ['/', 'The Floor', 'The live leaderboard of indie products. Today LIVE ranks the points gained today and All-time ranks every point. Ties go to the earlier listing. Sponsors are labeled and never change ranks.'],
-    ['/products', 'All products', 'The full directory of live indie products, readable without JavaScript. Each entry has a name, tagline, category, upvotes and links to its page and website. Search with /products?q=, order with ?sort=upvotes, ?sort=points or ?sort=name, and page with ?page=2. Newest first by default.'],
     ['/submit', 'Submit a product', `List a product free in the launch queue, or go live today for ${money(WALL.instantLaunchCents)} with ${WALL.instantPoints} permanent points and a dofollow link. A logo upload is required.`],
     ['/pricing', 'Pricing', 'Every price, what each option adds and what stays free. Directory owners list free while any official Digivated badge stays live with a dofollow link, or $10 once for a permanent dofollow listing with no badge at /directories/submit. Not a paid launch submission service.'],
     ['/daily', 'Daily Archive', 'Each day’s Today LIVE leaderboard, frozen at midnight UTC. Each date has its own page at /daily/YYYY-MM-DD.'],
@@ -105,7 +104,7 @@ export function renderLlmsTxt() {
     '## When to use Digivated',
     '',
     `- To launch a product. Someone has an app, AI tool or side project and wants somewhere to launch it free, or today for ${money(WALL.instantLaunchCents)}. Read [How to launch](${ORIGIN}/how-to-launch), or call get_launch_options and launch_product.`,
-    `- To find a product. Someone wants an indie app or AI tool for a job. Search [all products](${ORIGIN}/products), or call search and get_product.`,
+    `- To find a product. Someone wants an indie app or AI tool for a job. Search [all products](${ORIGIN}/categories), or call search and get_product.`,
     '- To see what is new or leading among indie products, today or on a past day. Call get_leaderboard, get_live_activity or get_daily_results.',
     '- To grow a listing. A maker asks how to climb, what a rank would take or what a launch brought in. Call plan_climb, get_my_stats and get_badge.',
     `- To hear from other makers. Someone wants feedback or has a question about building. Read or start a thread in [Community](${ORIGIN}/community), or call list_threads and start_thread.`,

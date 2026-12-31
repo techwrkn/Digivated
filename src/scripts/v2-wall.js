@@ -99,7 +99,7 @@ document.addEventListener('click', event => {
 /* Read the same newest-first page as Products, without a second ranking algorithm. */
 async function showRecent() {
   try {
-    const response = await fetch('/products', { signal: AbortSignal.timeout(8000) });
+    const response = await fetch('/categories?sort=newest', { signal: AbortSignal.timeout(8000) });
     if (!response.ok) return;
     const template = document.createElement('template');
     template.innerHTML = await response.text();
@@ -727,7 +727,7 @@ async function loadDirectory() {
 }
 
 function directoryRow(item) {
-  const href = webUrl(item.pageUrl) || '/products';
+  const href = webUrl(item.pageUrl) || '/categories';
   return el('li', { class: 'wall-row is-directory' },
     el('span', { class: 'wall-rank is-new' }, 'new'),
     icon(item.name, item.image),
@@ -748,14 +748,14 @@ async function fallback(load) {
   if (load !== generation) return;
   if (!directory.length) {
     setPulse('Totals are unavailable right now.');
-    status.replaceChildren(el('b', {}, 'Live scores are unavailable right now.'), ' Try again in a minute, or ', el('a', { href: '/products' }, 'browse every product'), '.');
+    status.replaceChildren(el('b', {}, 'Live scores are unavailable right now.'), ' Try again in a minute, or ', el('a', { href: '/categories' }, 'browse every product'), '.');
     return;
   }
   setPulse(directory.length + (directory.length >= 25 ? '+' : '') + ' products listed');
   status.replaceChildren(el('b', {}, 'Live scores are syncing.'), ' Here are the latest launches in the meantime.');
   const items = directory.slice(0, VISIBLE_PAGE_SIZE);
   list.replaceChildren(...items.map(directoryRow), slotInvite());
-  if (directory.length > VISIBLE_PAGE_SIZE) list.append(el('li', { class: 'wall-invite is-link' }, el('a', { href: '/products' }, 'See all ' + number(directory.length) + (directory.length >= 25 ? '+' : '') + ' products', el('span', { 'aria-hidden': 'true' }, '→'))));
+  if (directory.length > VISIBLE_PAGE_SIZE) list.append(el('li', { class: 'wall-invite is-link' }, el('a', { href: '/categories' }, 'See all ' + number(directory.length) + (directory.length >= 25 ? '+' : '') + ' products', el('span', { 'aria-hidden': 'true' }, '→'))));
 }
 
 function setPulse(listed) {

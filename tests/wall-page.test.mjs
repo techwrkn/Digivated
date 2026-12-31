@@ -140,7 +140,7 @@ test('empty daily boards are noindex and archive pages explain themselves', () =
   assert.match(empty, /noindex/);
   assert.match(empty, /No products earned points on December 2, 2026 UTC/);
   assert.match(empty, /complete frozen result for the date, not a missing page/);
-  assert.match(empty, /href="\/products"/);
+  assert.match(empty, /href="\/categories"/);
   const emptyLocs = buildSitemapEntries({ wallDays: [{ snapshot_date: '2026-12-02', rankings: [] }] }).map(e => e.loc);
   assert.equal(emptyLocs.includes('https://digivated.com/daily/2026-12-02'), false);
   const html = renderArchivePage(archive, '2026-12-01', { rankings: [{ slug: 'fieldnotes', name: 'Fieldnotes', points: 12 }] });

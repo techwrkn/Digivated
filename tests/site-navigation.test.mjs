@@ -23,7 +23,7 @@ test('shared public destinations use canonical current routes without repeated f
  }
  const config=JSON.parse(await readFile(new URL('../vercel.json',import.meta.url),'utf8'));
  assert.equal(config.redirects.find(r=>r.source==='/pricing'),undefined,'/pricing is the shop page');
- for(const [source,destination] of [['/winners','/daily'],['/directory','/products'],['/discover','/products'],['/projects','/products'],['/points','/pricing']]){
+ for(const [source,destination] of [['/winners','/daily'],['/directory','/categories'],['/discover','/categories'],['/projects','/categories'],['/points','/pricing']]){
   assert.ok(![...header,...footer].some(([href])=>href===source));
   assert.deepEqual(config.redirects.find(r=>r.source===source),{source,destination,permanent:true});
  }

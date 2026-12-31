@@ -45,7 +45,7 @@ function address(path, { q = '', sort = 'newest', page = 1 } = {}) {
   if (q) params.set('q', q);
   if (sort !== (q ? 'match' : 'newest')) params.set('sort', sort);
   if (page > 1) params.set('page', page);
-  return path + (params.size ? '?' + params : '');
+  return path + (params.size ? '?' + params : path === '/categories' ? '?sort=newest' : '');
 }
 
 const text = item => words([item.name, item.tagline, categoryLabels[categoryKey(item.category_slug)], webUrl(item.url).replace(/^https?:\/\/(?:www\.)?([^/]+).*/, '$1')].join(' '));
@@ -90,7 +90,7 @@ function card(item, index, sort, now) {
 }
 
 function view(all, { key, q, sort, page }, shown, found, now) {
-  const path = key ? `/categories/${key}` : '/products';
+  const path = key ? `/categories/${key}` : '/categories';
   const category = browseCategory(key);
   const total = category ? found.filter(item => categoryIncludes(category, item)).length : found.length;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -99,7 +99,7 @@ function view(all, { key, q, sort, page }, shown, found, now) {
   const first = shown.length ? last - shown.length + 1 : 0;
   const choices = [...(q ? [['match', 'Best match']] : []), ...sorts].map(([value, label]) => `<option value="${value}"${value === sort ? ' selected' : ''}>${label}</option>`).join('');
   const nothing = q
-    ? `<h3>Nothing here matches “${escapeHtml(q)}”</h3><p>Try a shorter word${key && found.length ? `, or <a href="${escapeHtml(address('/products', { q }))}">search every category</a>` : ''}. You can also <a href="${path}">clear the search</a>.</p>`
+    ? `<h3>Nothing here matches “${escapeHtml(q)}”</h3><p>Try a shorter word${key && found.length ? `, or <a href="${escapeHtml(address('/categories', { q }))}">search every category</a>` : ''}. You can also <a href="${path}">clear the search</a>.</p>`
     : page > 1 ? `<h3>That page is empty</h3><p><a href="${path}">Go back to the first page</a>.</p>`
       : '<h3>Nothing live here yet</h3><p>The first product could be yours. <a href="/submit">Submit a product</a>.</p>';
   const more = page < pages && shown.length ? `<a class="wall-btn" href="${escapeHtml(address(path, { q, sort, page: page + 1 }))}" rel="next" data-more>Show more products</a>` : '';
@@ -173,9 +173,9 @@ export function renderProducts(html, { key = '', listings = [], query = productQ
   const shown = ordered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const front = !key && !q && page === 1;
 
-  const path = key ? `/categories/${key}` : '/products';
+  const path = key ? `/categories/${key}` : '/categories';
   // Orders of the same list share one address in search. Each further page is its own.
-  const canonical = origin + address(path, { page: q || !shown.length ? 1 : page });
+  const canonical = origin + (key || (!q && shown.length && page > 1) ? address(path, { page: q || !shown.length ? 1 : page }) : path);
   const heading = category?.products ? category.label : category ? `${category.noun[0].toUpperCase() + category.noun.slice(1)} launched by indie makers` : 'Products';
   const title = trimText((category ? heading : PRODUCTS_TITLE) + (page > 1 ? `, page ${page}` : ''), 70);
   const noun = amount => category ? many(amount, category.noun.replace(/s$/, ''), category.noun) : many(amount, 'app, AI tool or side project', 'apps, AI tools and side projects');
@@ -205,9 +205,9 @@ export function renderProducts(html, { key = '', listings = [], query = productQ
   let body = setHead(html, {
     title: `${title} | Digivated`, description, canonical, schema,
     // Searches stay out of the index, and so does a category too small to answer one on its own.
-    indexable: !q && shown.length > 0 && (!category || inside.length >= 5),
+    indexable: (!!key || page > 1) && !q && shown.length > 0 && (!category || inside.length >= 5),
   }).replace(/(<h1\b[^>]*>)[^<]*(<\/h1>)/, (_, open, close) => open + escapeHtml(category?.label || heading) + close);
-  body = fill(body, 'products-trail', categoryTrail(category?.label || 'All products'));
+  body = fill(body, 'products-trail', categoryTrail(category?.label || 'Search results'));
   body = fill(body, 'products-intro', live + (!category && fresh ? ` ${count(fresh)} launched today.` : ''));
   body = fill(body, 'products-view', view(all, { key, q, sort, page }, shown, found, now));
   body = fill(body, 'products-facts', !q && page === 1 ? renderFacts(inside, category, now) : '');
@@ -238,7 +238,14 @@ export function makeProductsHandler(deps = {}) {
     };
     if (!['GET', 'HEAD'].includes(req.method)) { res.setHeader('Allow', 'GET, HEAD'); return send(405, ''); }
     const url = new URL(req.url, origin);
-    if (/^\/categories\/?$/.test(url.pathname)) {
+    const directory = /^\/(products|categories)\/?$/.test(url.pathname);
+    if (directory) {
+      url.searchParams.delete('route');
+      const target = categoryDestination(url.searchParams);
+      if (target) return move(target);
+      if (url.pathname.startsWith('/products')) return move('/categories' + url.search);
+    }
+    if (directory && !['q', 'page', 'sort'].some(key => url.searchParams.has(key))) {
       const template = deps.categoryDirectoryTemplate ?? await readFile(new URL('./generated/categories.html', import.meta.url), 'utf8');
       const fetcher = deps.fetcher ?? (env.VERCEL_ENV === 'preview' ? fetch : undefined);
       const listings = await loadProducts({ env, db: deps.db, fetcher, includeVotes: false }).catch(() => null);
@@ -257,9 +264,9 @@ export function makeProductsHandler(deps = {}) {
     const template = deps.template ?? await loadTemplate();
     const query = productQuery(url.searchParams);
     if (asked && !browseCategory(asked)) {
-      const lost = setHead(template, { title: 'Category not found | Digivated', description: 'This category is not on Digivated.', canonical: `${origin}/products`, indexable: false })
+      const lost = setHead(template, { title: 'Category not found | Digivated', description: 'This category is not on Digivated.', canonical: `${origin}/categories`, indexable: false })
         .replace(/(<h1\b[^>]*>)[^<]*(<\/h1>)/, '$1Category not found$2');
-      return send(404, withoutAnswers(fill(fill(fill(lost, 'products-intro', 'That category isn’t one of ours.'), 'products-view', '<p><a class="wall-btn" href="/products">See all products</a></p>'), 'products-elsewhere', '')));
+      return send(404, withoutAnswers(fill(fill(fill(lost, 'products-intro', 'That category isn’t one of ours.'), 'products-view', '<p><a class="wall-btn" href="/categories">Browse categories</a></p>'), 'products-elsewhere', '')));
     }
     const fetcher = deps.fetcher ?? (env.VERCEL_ENV === 'preview' ? fetch : undefined);
     let listings = null;

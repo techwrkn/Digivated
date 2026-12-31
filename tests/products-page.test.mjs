@@ -6,7 +6,7 @@ import { loadProducts } from '../server/products-data.mjs';
 import { categoryDestination } from '../server/category-links.mjs';
 import { productAnswers } from '../src/data/public-answers.mjs';
 
-const template = '<!doctype html><html><head><title>x</title><meta name="description" content="x"><link rel="canonical" href="https://digivated.com/products"><script type="application/ld+json">{}</script></head><body><main><h1 id="top">All</h1><p><span data-products-intro>Words.</span></p><div data-products-view><p>The list didn’t load.</p></div><section class="product-answers" data-products-answers><h2>Good to know</h2></section><div data-products-facts></div><div data-products-elsewhere></div></main></body></html>';
+const template = '<!doctype html><html><head><title>x</title><meta name="description" content="x"><link rel="canonical" href="https://digivated.com/categories"><script type="application/ld+json">{}</script></head><body><main><h1 id="top">All</h1><p><span data-products-intro>Words.</span></p><div data-products-view><p>The list didn’t load.</p></div><section class="product-answers" data-products-answers><h2>Good to know</h2></section><div data-products-facts></div><div data-products-elsewhere></div></main></body></html>';
 const now = Date.parse('2026-12-28T12:00:00Z');
 const product = (index, more = {}) => ({
   id: `00000000-0000-4000-8000-${String(index).padStart(12, '0')}`, slug: `tool-${index}`, name: `Tool ${index}`, tagline: 'Does a thing', url: `https://tool-${index}.example/`,
@@ -43,10 +43,11 @@ test('the list opens newest first, with a page, a category, a date and a way out
   assert.match(html, /<time datetime="2026-12-27">Dec 27<\/time>/);
   assert.match(html, /href="\/api\/ref\/tool-0" target="_blank" rel="nofollow noopener"/);
   assert.match(html, /Showing 24 of 30/);
-  assert.match(html, /href="\/products\?page=2" rel="next" data-more/);
+  assert.match(html, /href="\/categories\?page=2" rel="next" data-more/);
   assert.match(html, /href="\/categories\/ai-tools"/);
   assert.doesNotMatch(html, /class="[^"]*product-topics/);
-  assert.doesNotMatch(html, /Marketing|noindex/);
+  assert.doesNotMatch(html, /Marketing/);
+  assert.match(html, /noindex/);
 });
 
 test('a paid dofollow link goes straight to the site; every other visit goes through the counter', () => {
@@ -82,21 +83,21 @@ test('every order works, and points show only when they decide the order', () =>
 });
 
 test('search engines get one address for each page of the list, not one for each order or search', () => {
-  assert.equal(canonical(renderProducts(template, { listings: many, query: ask('sort=name'), now })), 'https://digivated.com/products');
+  assert.equal(canonical(renderProducts(template, { listings: many, query: ask('sort=name'), now })), 'https://digivated.com/categories');
   const second = renderProducts(template, { listings: many, query: ask('page=2'), now });
-  assert.equal(canonical(second), 'https://digivated.com/products?page=2');
+  assert.equal(canonical(second), 'https://digivated.com/categories?page=2');
   assert.match(second, /<title>Indie product and AI startup directory, page 2 \| Digivated<\/title>/);
   assert.match(second, /Showing 25 to 30 of 30/);
-  assert.match(second, /<a href="\/products" aria-label="Page 1">1<\/a>/);
+  assert.match(second, /<a href="\/categories\?sort=newest" aria-label="Page 1">1<\/a>/);
   assert.doesNotMatch(second, /noindex|Good to know|"FAQPage"/);
   assert.equal(slugs(second).length, 6);
-  assert.equal(canonical(renderProducts(template, { listings: many, query: ask('q=tool&page=2'), now })), 'https://digivated.com/products');
+  assert.equal(canonical(renderProducts(template, { listings: many, query: ask('q=tool&page=2'), now })), 'https://digivated.com/categories');
 });
 
 test('every page of a long list is one link away from the first', () => {
   const html = renderProducts(template, { listings: Array.from({ length: 120 }, (_, index) => product(index)), now });
-  for (const page of [2, 3, 4, 5]) assert.ok(html.includes(`href="/products?page=${page}" aria-label="Page ${page}"`), `page ${page}`);
-  assert.match(renderProducts(template, { listings: many, query: ask('q=tool&sort=name'), now }), /href="\/products\?q=tool&amp;sort=name&amp;page=2" aria-label="Page 2"/);
+  for (const page of [2, 3, 4, 5]) assert.ok(html.includes(`href="/categories?page=${page}" aria-label="Page ${page}"`), `page ${page}`);
+  assert.match(renderProducts(template, { listings: many, query: ask('q=tool&sort=name'), now }), /href="\/categories\?q=tool&amp;sort=name&amp;page=2" aria-label="Page 2"/);
   assert.doesNotMatch(renderProducts(template, { listings: many.slice(0, 5), now }), /aria-label="Page/);
 });
 
@@ -124,14 +125,18 @@ test('structured data names the shown products, the questions and the newest dat
   assert.equal(graph(renderProducts(template, { listings: many, query: ask('page=2'), now })).find(node => node['@type'] === 'ItemList').itemListElement[0].position, 25);
   const questions = nodes.find(node => node['@type'] === 'FAQPage')?.mainEntity;
   assert.deepEqual(questions.map(item => item.name), productAnswers.map(item => item.question));
-  assert.deepEqual(nodes.find(node => node['@type'] === 'BreadcrumbList').itemListElement.map(item => item.name), ['Home', 'Categories', 'All products']);
+  assert.deepEqual(nodes.find(node => node['@type'] === 'BreadcrumbList').itemListElement.map(item => item.name), ['Home', 'Categories']);
   const source = readFileSync(new URL('../src/pages/products.astro', import.meta.url), 'utf8');
   assert.match(source, /productAnswers\.map/, 'the questions in the schema are shown on the page');
 });
 
 test('the handler serves lists, forwards old links and says so when something is missing', async () => {
   const get = handler(many);
-  const page = await call(get, '/products');
+  for (const suffix of ['', '?q=ledger&page=2', '?sort=points']) {
+    const moved = await call(get, '/products' + suffix);
+    assert.deepEqual([moved.status, moved.headers.location], [301, '/categories' + suffix]);
+  }
+  const page = await call(get, '/categories?sort=newest');
   assert.equal(page.status, 200);
   assert.match(page.headers['cache-control'], /s-maxage=120/);
   assert.equal(slugs(page.body).length, 24);
@@ -145,19 +150,19 @@ test('the handler serves lists, forwards old links and says so when something is
   const lost = await call(get, '/categories/nope');
   assert.equal(lost.status, 404);
   assert.match(lost.body, /Category not found/);
-  const beyond = await call(get, '/products?page=9');
+  const beyond = await call(get, '/categories?page=9');
   assert.equal(beyond.status, 404);
   assert.match(beyond.body, /That page is empty/);
-  assert.equal((await call(get, '/products?q=zzz')).status, 200);
-  assert.equal((await call(get, '/products', 'POST')).status, 405);
-  assert.equal((await call(get, '/products', 'HEAD')).body, '');
+  assert.equal((await call(get, '/categories?q=zzz')).status, 200);
+  assert.equal((await call(get, '/categories?sort=newest', 'POST')).status, 405);
+  assert.equal((await call(get, '/categories?sort=newest', 'HEAD')).body, '');
 });
 
 test('without the database the page stays up and stays out of search', async () => {
   const log = console.error; console.error = () => {};
   try {
     const broken = { from: () => { throw new Error('offline'); } };
-    const down = await call(handler([], { db: broken }), '/products');
+    const down = await call(handler([], { db: broken }), '/categories?sort=newest');
     assert.equal(down.status, 503);
     assert.equal(down.headers['cache-control'], 'no-store');
     assert.match(down.headers['x-robots-tag'], /noindex/);
@@ -248,5 +253,5 @@ test('the category browser counts the same products as the collection pages', as
   assert.match(shop.body, /noindex,follow/);
   const primary = await call(browse, '/categories/ai-tools');
   assert.deepEqual(slugs(primary.body), ['autopod']);
-  assert.equal(canonical((await call(browse, '/products?q=autopod')).body), 'https://digivated.com/products');
+  assert.equal(canonical((await call(browse, '/categories?q=autopod')).body), 'https://digivated.com/categories');
 });
