@@ -1,4 +1,4 @@
-import { overview } from '../lib/product-overview.mjs';
+import { cleanListingText, overview } from '../lib/product-overview.mjs';
 import { priceLabel } from '../lib/listing-price.mjs';
 import { shareLaunch } from './launch-share.js';
 import { keepDraft } from './keep-draft.js';
@@ -154,7 +154,7 @@ async function render() {
       item.rank ? listingStats(item) : null,
       item.maker?.url ? el('p', { class: 'wall-product-maker' }, el('span', {}, 'Made by ', el('a', { href: item.maker.url }, item.maker.name))) : null));
     // An older tagline that was cut short gives way to the full sentence it came from.
-    const full = (item.description || '').trim(), short = (item.tagline || '').trim();
+    const full = cleanListingText(item.description).trim(), short = cleanListingText(item.tagline).trim();
     const intro = /(…|\.\.\.)$/.test(short) && full.length <= 240 && full.startsWith(short.replace(/(…|\.\.\.)$/, '')) ? full : short;
     status.textContent = intro;
     get('[data-product-price]').textContent = priceLabel(item);

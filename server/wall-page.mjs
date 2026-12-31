@@ -1,4 +1,4 @@
-import { overview } from '../src/lib/product-overview.mjs';
+import { cleanListingText, overview } from '../src/lib/product-overview.mjs';
 import { readFile } from 'node:fs/promises';
 import { escapeHtml } from '../src/lib/news-story.mjs';
 import { siteSchema } from '../src/lib/site-schema.mjs';
@@ -86,9 +86,9 @@ export function renderProductPage(html, product, related = {}) {
   html = html.replace(/<nav\b[^>]*data-internal-links[^>]*><\/nav>/, () => `<nav class="internal-links" data-internal-links aria-label="More on The Floor">${links}</nav>`);
   return setHead(html, { title: `${title} | Digivated`, description, canonical, schema, indexable: true })
     .replace(/(<div\b[^>]*data-product-heading[^>]*>)\s*<h1\b[^>]*>[^<]*<\/h1>/, (_, open) => `${open}<h1>${escapeHtml(product.name)}</h1>`)
-    .replace(/(<p\b[^>]*data-product-status[^>]*>)[^<]*(<\/p>)/, (_, open, close) => open + escapeHtml(product.tagline) + close)
+    .replace(/(<p\b[^>]*data-product-status[^>]*>)[^<]*(<\/p>)/, (_, open, close) => open + escapeHtml(cleanListingText(product.tagline)) + close)
     .replace(/(<p\b[^>]*data-product-price\b[^>]*?)\shidden>[^<]*(<\/p>)/, (whole, open, close) => priceLabel(product) ? `${open}>${escapeHtml(priceLabel(product))}${close}` : whole)
-    .replace(/(<p\b[^>]*data-description[^>]*>)(<\/p>)/, (_, open, close) => open + escapeHtml(product.description || '') + close);
+    .replace(/(<p\b[^>]*data-description[^>]*>)(<\/p>)/, (_, open, close) => open + escapeHtml(cleanListingText(product.description)) + close);
 }
 
 /** 2026-12-26 as people write it. */

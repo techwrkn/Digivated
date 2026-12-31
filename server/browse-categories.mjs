@@ -21,11 +21,11 @@ export const collections = {
     'narva', 'fizzyfx', 'makefacelessvideo', 'loretry', 'orbit360-video', 'dictation-daddy',
   ] },
   'photo-image': { label: 'Photo & image', icon: 'image', products: ['lumadab', 'imagera', 'extractframes', 'zipora', 'fizzyfx', 'api-stable', 'orbit360-video', 'kirkify'] },
-  utilities: { label: 'Utilities', icon: 'tools', products: ['maczentra', 'tamefile', 'officekit', 'zipora', 'hanintools', 'notchnook-pro', 'workroomcalc', 'reclaim', 'fabrapid-3d', 'ev-battery-for-home-calculator', 'email-bounce-decoder', 'compressvid', 'extractframes'] },
+  utilities: { label: 'Utilities', icon: 'tools', products: ['maczentra', 'tamefile', 'officekit', 'zipora', 'hanintools', 'notchnook-pro', 'workroomcalc', 'reclaim', 'fabrapid-3d', 'ev-battery-for-home-calculator', 'email-bounce-decoder', 'compressvid', 'extractframes', 'skycotl-tools'] },
   directories: { label: 'Directories', icon: 'folder', products: [
     'indiepvp', 'what-did-you-make', 'ai-toolz', 'source-dir', 'startupsmap', 'tool-prism',
     'saas-dune', 'tool-networker', 'radarmakers', 'attoriva', 'privaspot', 'mymidlist-middle-east-business-directory', 'present-of-ai', 'solarxlist', 'barndopedia', 'buyorfry', 'sky-boardroom', 'hpt-firm-compare'] },
-  games: { label: 'Games', icon: 'game', products: ['the-daily-kick-off', 'skycotl-tools', 'fourworld-js', 'duodoodle-retro-drawing'] },
+  games: { label: 'Games', icon: 'game', products: ['the-daily-kick-off', 'fourworld-js', 'duodoodle-retro-drawing'] },
   education: { label: 'Education', icon: 'book', products: ['solidcraft-cad', 'sheng', 'mathnava', 'yapkin', 'project-hl', 'dronacharya', 'loretry'] },
   finance: { label: 'Finance', icon: 'wallet', products: ['stocklife-portfolio', 'bbx-stocks-crypto', 'maher-ledger', 'hpt-trade-lab', 'hpt-firm-compare', 'pack-to-reality'] },
   'seo-marketing': { label: 'SEO & marketing', icon: 'chart', products: [
@@ -88,7 +88,7 @@ const preferredCategories = {
   'happywan-api': 'developer-apis', 'maher-ledger': 'finance', 'fit-titans': 'health-fitness',
   loretry: 'video', 'dictation-daddy': 'audio', attoriva: 'directories', jobbit: 'website-building',
   'ai-model-tester': 'developer-apis', solarxlist: 'directories', shiprust: 'boilerplates',
-  aushealth: 'health-fitness', barndopedia: 'directories', 'skycotl-tools': 'games',
+  aushealth: 'health-fitness', barndopedia: 'directories', 'skycotl-tools': 'utilities',
   radarmakers: 'directories', buyorfry: 'directories', 'nexus-by-interoperia': 'e-commerce',
   'sky-boardroom': 'directories', 'hpt-trade-lab': 'finance', dmcrew: 'social-media',
   plumbdraft: '3d-cad', 'orbit360-video': 'video', workroomcalc: 'utilities', hanintools: 'utilities',

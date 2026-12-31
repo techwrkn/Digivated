@@ -12,6 +12,17 @@ const examples = new Map([
   ['indiepvp', [/matchup/i, 'People exploring new startups', 'Try both products in a matchup, vote for the one you would use and follow its place on the leaderboard']],
 ]);
 
+// Some makers' text arrives with HTML entities already encoded. Show the
+// characters they meant instead of the codes.
+export function cleanListingText(value) {
+  const decode = code => code <= 0x10ffff ? String.fromCodePoint(code) : '';
+  return String(value ?? '')
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => decode(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, number) => decode(Number(number)))
+    .replace(/&apos;/g, "'").replace(/&quot;/g, '"')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+}
+
 // Use only public listing fields. Missing details are omitted.
 export function overview(item) {
   const topics = Object.entries(collections).filter(([, group]) => !group.legacy && group.products.includes(item.slug))
