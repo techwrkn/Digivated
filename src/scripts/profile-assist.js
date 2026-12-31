@@ -30,14 +30,13 @@ export function profileAssist(form, { key, photo, links, repaint }) {
     ['Add your name', () => f.name.value.trim(), () => f.name],
     ['Add a photo', () => photo.has() || photo.get(), () => form.querySelector('input[type=file]')],
     ['Choose your @handle', () => !f.handle || f.handle.value.trim(), () => f.handle],
-    ['Write a short bio', () => f.bio.value.trim(), () => f.bio],
-    ['Add a link', () => links.get().length || ['website', 'social', 'github', 'linkedin'].some(name => f[name].value.trim()), () => f.website],
   ];
   function measure() {
     const missing = steps.filter(([, done]) => !done());
     const percent = Math.round((steps.length - missing.length) / steps.length * 100);
     document.dispatchEvent(new CustomEvent('digivated:profile-progress', { detail: percent }));
     if (!meter) return;
+    meter.hidden = !missing.length;
     meter.style.setProperty('--fill', percent + '%');
     meter.querySelector('[data-meter-value]').textContent = percent + '%';
     const next = meter.querySelector('[data-meter-next]');

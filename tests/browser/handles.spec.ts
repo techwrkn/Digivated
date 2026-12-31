@@ -104,7 +104,7 @@ test('makers who already have a handle are not asked again', async ({ page }) =>
   await expect(page.locator('[data-submit-form]')).toBeVisible();
   await page.getByLabel('Website URL').fill('https://example.com');
   await page.getByLabel('Product name').fill('Fieldnotes');
-  await page.getByLabel('Tagline').fill('Keep track of what you learn');
+  await page.locator('[data-submit-form]').getByLabel('Tagline').fill('Keep track of what you learn');
   await page.locator('[data-logo-input]').setInputFiles({
     name: 'logo.png', mimeType: 'image/png',
     buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64'),
