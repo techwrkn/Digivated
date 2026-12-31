@@ -11,15 +11,9 @@ import PriceFields from '../components/PriceFields.astro';
 ---
 <Wall title="Submit your product free or launch today" description="Join Digivated’s free daily queue with no badge required, or use Instant Launch for $1 to go live today with 10 permanent points and a dofollow link.">
   <PageHead title="Launch your product">List an app, AI tool or side project on Digivated. Join the free queue or choose Instant Launch.</PageHead>
-  <section class="submit-intro" data-submit-intro>
-    <h2>What you’ll need</h2>
-    <p>Bring your website, product name, tagline, category and logo. Paste your link to autofill the listing. Check your maker name, photo and handle before submitting.</p>
-    <p>Up to three active or queued projects can use the free queue, with no badge required. Up to ten free launches go live each day just after midnight UTC, one per maker per day, and stay listed for 30 days. Once you’re live, a <a href="/badges">verified site badge</a> adds 30 points and a free dofollow link. Instant Launch costs $1 for an included spot, goes live today with 10 permanent points and a dofollow link, and has no expiry. Each additional project costs $5 with Instant Launch included.</p>
-    <p><a href="/how-the-floor-works">How The Floor works</a>, <a href="/product-hunt-alternatives">Product Hunt alternatives</a>, <a href="/products">AI startup directory</a>, <a href="/tool-directory">AI tools directory</a>, or <a href="/pricing">compare pricing</a>. Listing an AI product? Read <a href="/how-to-launch-an-ai-tool">launching an AI tool step by step</a> first.</p>
-  </section>
   <style>
-    .submit-intro{margin-block:0 var(--panel-gap);padding:var(--panel-pad);border-radius:var(--r-card);background:var(--wall-soft-0);box-shadow:var(--surface-shadow)}
-    .submit-intro h2{margin:0;font-size:21px;letter-spacing:-.03em}
+    .submit-intro{margin-block:var(--panel-gap) 0;padding:var(--panel-pad);border-radius:var(--r-card);background:var(--wall-soft-0);box-shadow:var(--surface-shadow)}
+    .submit-intro summary{cursor:pointer;font-weight:650}
     .submit-intro p{max-width:72ch;line-height:1.6;margin:12px 0 0;color:var(--wall-ink-2)}
     .submit-intro a{color:var(--wall-accent);font-weight:560;text-decoration:none}
     .submit-intro a:hover{text-decoration:underline;text-underline-offset:3px}
@@ -87,6 +81,12 @@ import PriceFields from '../components/PriceFields.astro';
     </section>
   </div>
   <section class="wall-section" aria-labelledby="queued-title" data-listings-section hidden><h2 id="queued-title">Your listings</h2><ul class="wall-list" data-your-listings></ul></section>
+  <details class="submit-intro">
+    <summary>What you’ll need</summary>
+    <p>Bring your website, product name, tagline, category and logo. Paste your link to autofill the listing. Check your maker name, photo and handle before submitting.</p>
+    <p>Up to three active or queued projects can use the free queue, with no badge required. Up to ten free launches go live each day just after midnight UTC, one per maker per day, and stay listed for 30 days. Once you’re live, a <a href="/badges">verified site badge</a> adds 30 points and a free dofollow link. Instant Launch costs $1 for an included spot, goes live today with 10 permanent points and a dofollow link, and has no expiry. Each additional project costs $5 with Instant Launch included.</p>
+    <p><a href="/how-the-floor-works">How The Floor works</a>, <a href="/product-hunt-alternatives">Product Hunt alternatives</a>, <a href="/products">AI startup directory</a>, <a href="/tool-directory">AI tools directory</a>, or <a href="/pricing">compare pricing</a>. Listing an AI product? Read <a href="/how-to-launch-an-ai-tool">launching an AI tool step by step</a> first.</p>
+  </details>
   <EditListing/>
   <script>import '../scripts/v2-submit.js';</script>
 </Wall>

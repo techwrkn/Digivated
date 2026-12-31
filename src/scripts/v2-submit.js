@@ -74,7 +74,6 @@ function requireLogin() {
   plan.hidden = true;
   login.hidden = false;
   access.hidden = true;
-  document.querySelector('[data-submit-intro]').hidden = false;
   if (filled(linked) || ['url', 'launch', 'boost', 'payment'].some(key => query.has(key))) location.replace(login.href);
 }
 
@@ -125,7 +124,6 @@ function prepareDraft(id) {
 }
 
 function openForm() {
-  document.querySelector('[data-submit-intro]').hidden = true;
   const first = stage.hidden;
   stage.hidden = false;
   form.hidden = false;
@@ -141,7 +139,6 @@ function openForm() {
   // A form that was already filled in is left as they had it.
   else if (form.elements.name.value) { fillNote.textContent = 'Welcome back. Everything you typed is still here.'; document.querySelector('[data-draft-kept]').hidden = false; }
   else if (form.elements.url.value) void fill();
-  else form.elements.url.focus();
 }
 
 async function render() {
