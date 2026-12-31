@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { HOME_TITLE, SOCIAL_IMAGE_ALT, pageTitle } from '../src/lib/page-title.mjs';
+import { HOME_TITLE, SOCIAL_IMAGE, SOCIAL_IMAGE_ALT, pageTitle } from '../src/lib/page-title.mjs';
 
 test('professional pipe titles are shared and do not duplicate the brand', () => {
-  assert.equal(HOME_TITLE, 'Digivated | Launch Indie Apps and AI Tools Free or for \$1');
+  assert.equal(HOME_TITLE, 'Digivated | Startup Directory & Product Launches');
+  assert.equal(SOCIAL_IMAGE, 'https://digivated.com/digivated-x-card-new-logo-dec30-v2.png');
   assert.equal(pageTitle('/', 'anything'), HOME_TITLE);
   assert.equal(pageTitle('/pricing', 'Pricing: free, $1 launch, $0.10 points'), 'Pricing: free, $1 launch, $0.10 points | Digivated');
   assert.equal(pageTitle('/about', 'About Digivated and The Floor leaderboard'), 'About Digivated and The Floor leaderboard');
