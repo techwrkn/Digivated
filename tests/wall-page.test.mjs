@@ -217,3 +217,13 @@ test('retired category names permanently resolve to the matching topic', async (
     assert.equal(result.headers.location, '/categories/' + current);
   }
 });
+
+test('product overview uses public details, retains the date and omits missing facts', () => {
+  const layout = template.replace('</body>', '<dl data-listing-facts></dl></body>');
+  const page = renderProductPage(layout, { ...product, slug: 'autopod', description: 'Use Test Drive', launched_at: '2026-12-08T04:00:00Z', price_model: null });
+  assert.match(page, /data-launched="2026-12-08"/);
+  assert.match(page, /Try this/);
+  assert.match(page, /href="\/categories\/e-commerce"/);
+  assert.doesNotMatch(page, /<dt>Pricing/);
+  assert.doesNotMatch(renderProductPage(layout, { ...product, slug:'autopod', description:'Changed' }), /Try this/);
+});

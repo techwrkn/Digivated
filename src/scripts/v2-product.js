@@ -170,7 +170,7 @@ async function render() {
     const description = full.startsWith(intro) ? full.slice(intro.length).replace(/^[.\s]+/, '') : full;
     get('[data-description]').textContent = description;
     get('[data-description]').hidden = !description;
-    const facts = overview(item);
+    const facts = overview({ ...item, launched_at: item.launched_at || get('[data-listing-facts]').dataset.launched });
     get('[data-listing-facts]').replaceChildren(...facts.map(([label, value]) =>
       el('div', {}, el('dt', {}, label), el('dd', {}, ...(Array.isArray(value)
         ? value.map(([name, href]) => el('a', { href }, name)) : [value])))));

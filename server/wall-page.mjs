@@ -63,11 +63,14 @@ export function renderProductPage(html, product, related = {}) {
   const image = canonical + '?card=launch&v=4';
   html = html.replace(/<meta\b[^>]*(?:property|name)="(?:og:image[^"]*|twitter:image[^"]*|twitter:card)"[^>]*>/g, '')
     .replace('</head>', () => `<meta property="og:image" content="${image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${image}"><meta property="og:image:alt" content="${escapeHtml(name+' — '+tagline)}"></head>`);
+  if (validDate(String(product.launched_at || '').slice(0, 10))) {
+    html = html.replace('<dl data-listing-facts>', () => '<dl data-listing-facts data-launched="' + product.launched_at.slice(0, 10) + '">');
+  }
   const facts = overview(product).map(([label, value]) => {
     const content = Array.isArray(value) ? value.map(([name, href]) => `<a href="${escapeHtml(href)}">${escapeHtml(name)}</a>`).join(' ') : escapeHtml(value);
     return `<div><dt>${label}</dt><dd>${content}</dd></div>`;
   }).join('');
-  html = html.replace('<dl data-listing-facts></dl>', () => `<dl data-listing-facts>${facts}</dl>`);
+  html = html.replace(/(<dl data-listing-facts[^>]*>)<\/dl>/, (_, open) => open + facts + '</dl>');
   const similar = (related.similar || []).map(productLink).filter(Boolean);
   const maker = (related.maker || []).map(productLink).filter(Boolean);
   const day = String(product.launched_at || '').slice(0, 10);

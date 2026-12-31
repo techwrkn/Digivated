@@ -2,6 +2,17 @@ import { categoryLabels, floorCategoryPath } from '../../server/floor-categories
 import { collections } from '../../server/browse-categories.mjs';
 import { priceLabel } from './listing-price.mjs';
 
+// Short examples based on the public maker descriptions. Only show one while
+// the listing still describes the relevant feature.
+const examples = new Map([
+  ['autopod', [/test drive/i, 'Print-on-demand sellers', 'Enter a slogan in Test Drive and check how the design looks before listing it on Etsy or Shopify']],
+  ['kinetixseo', [/re-scans/i, 'Site owners and marketers', 'Choose one landing page, apply the suggested fix and scan it again to check the change']],
+  ['launchry', [/screenshots/i, 'Founders preparing a launch', 'Pick a video style and give your agent screenshots of one workflow, then adjust the timing in the editable project']],
+  ['speechzap', [/meeting notes/i, 'People who take notes by voice', 'Record a meeting recap and turn it into a follow-up email or a task list']],
+  ['riff', [/side panel/i, 'People writing replies in a browser', 'Draft a LinkedIn reply in the side panel, then review it before posting']],
+  ['indiepvp', [/matchup/i, 'People exploring new startups', 'Try both products in a matchup, vote for the one you would use and follow its place on the leaderboard']],
+]);
+
 // Use only public listing fields. Missing details are omitted.
 export function overview(item) {
   const topics = Object.entries(collections).filter(([, group]) => !group.legacy && group.products.includes(item.slug))
@@ -10,7 +21,11 @@ export function overview(item) {
   let domain = '';
   try { domain = new URL(item.url).hostname.replace(/^www\./, ''); } catch {}
   const date = Date.parse(item.launched_at || '');
+  const example = examples.get(item.slug);
+  const matched = example && example[0].test(item.description || '');
   return [
+    ['For', matched ? example[1] : ''],
+    ['Try this', matched ? example[2] : ''],
     ['Category', topics],
     ['Pricing', priceLabel(item)],
     ['Website', domain],

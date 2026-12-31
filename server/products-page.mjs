@@ -109,7 +109,7 @@ function view(all, { key, q, sort, page }, shown, found, now) {
   return `<form class="product-search" id="product-search" role="search" action="${path}" data-product-search>${glass}`
     + `<label class="sr-only" for="product-q">Search products</label><input type="search" id="product-q" name="q" value="${escapeHtml(q)}" placeholder="Search products" maxlength="80" autocomplete="off" enterkeyhint="search">`
     + `<a class="product-clear" href="${escapeHtml(address(path, { sort: sort === 'match' ? 'newest' : sort }))}" data-product-clear${q ? '' : ' hidden'}>Clear</a><button class="sr-only" type="submit">Search</button></form>`
-    + `<div class="product-bar"><p data-product-count role="status">${said}</p><label class="product-sort"><span>Sort by</span><select name="sort" form="product-search" data-product-sort data-native-touch-picker>${choices}</select></label></div>`
+    + `<div class="product-bar"><p data-product-count role="status">${said}</p><label class="product-sort"><span>Sort by</span><select aria-label="Sort by" name="sort" form="product-search" data-product-sort data-native-touch-picker>${choices}</select></label></div>`
     + `<section class="product-results" data-product-results aria-label="Products"><h2 class="sr-only">Products</h2>`
     + (shown.length ? `<ul class="product-grid">${shown.map((item, index) => card(item, index, sort, now)).join('')}</ul>` : `<div class="product-none">${nothing}</div>`)
     + `<nav class="product-more" aria-label="More products"${numbers ? '' : ' hidden'}><p data-first="${first}" data-last="${last}" data-total="${total}">Showing ${page > 1 ? `${count(first)} to ` : ''}${count(last)} of ${count(total)}</p>${more}${numbers}</nav></section>`;
