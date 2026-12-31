@@ -165,7 +165,8 @@ test('without scripts every filter, search and page is still a plain link or for
   await page.getByRole('link', { name: 'Show more products' }).click();
   await expect(page).toHaveURL(base + '/products?page=2');
   await expect(names(page).first()).toHaveText('Fixture 24');
-  await page.getByRole('navigation', { name: 'Product categories' }).getByRole('link', { name: /^AI tools/ }).click();
+  await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Categories' }).click();
+  await page.getByRole('list', { name: 'Product categories' }).getByRole('link', { name: /^AI tools/ }).click();
   await expect(page).toHaveURL(base + '/categories/ai-tools');
   await page.getByRole('searchbox').fill('ledger');
   await page.keyboard.press('Enter');
@@ -174,16 +175,16 @@ test('without scripts every filter, search and page is still a plain link or for
   await context.close();
 });
 
-test('Products is in the menu on a phone and on a computer', async ({ page }) => {
+test('Categories is in the menu on a phone and on a computer', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, '/products');
   await page.getByRole('button', { name: 'Open navigation' }).click();
   const menu = page.getByRole('navigation', { name: 'Mobile navigation' });
-  await expect(menu.getByRole('link', { name: 'Products', exact: true })).toHaveAttribute('href', '/products');
-  await expect(menu.getByRole('link', { name: 'Products', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(menu.getByRole('link', { name: 'Categories', exact: true })).toHaveAttribute('href', '/categories');
+  await expect(menu.getByRole('link', { name: 'Categories', exact: true })).toHaveAttribute('aria-current', 'page');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.reload();
-  await expect(page.locator('.wall-nav, .wall-side, header').getByRole('link', { name: 'Products', exact: true }).first()).toBeVisible();
+  await expect(page.locator('.wall-nav, .wall-side, header').getByRole('link', { name: 'Categories', exact: true }).first()).toBeVisible();
 });
 
 test('product sorting uses one native picker on touch screens', async ({ browser }) => {
