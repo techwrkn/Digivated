@@ -5,15 +5,29 @@ import Answer from '../components/Answer.astro';
 import { saasFaq } from '../data/guide-pages.mjs';
 ---
 <Platform title="Where to launch a SaaS product" description="Where solo founders should launch SaaS for first users, feedback and search. Digivated, Peerlist, Indie Hackers, SaaSHub and Product Hunt compared by fit." faq={saasFaq}>
-  <Reading title="Where to launch a SaaS product" titleId="where-to-launch-a-saas-title" sections={[['saas-answer', 'Short answer'], ['saas-order', 'A SaaS launch order'], ['where-to-launch-a-saas-faq', 'Questions']]}>
-    <Fragment slot="lede">If customers already compare your product with a familiar tool, start with a comparison directory. If you still need to learn why someone would switch, show the workflow to potential users first.</Fragment>
+  <Reading title="Where to launch a SaaS product" titleId="where-to-launch-a-saas-title" sections={[['saas-answer', 'Short answer'], ['saas-fit', 'Compare by goal'], ['saas-order', 'Launch sequence'], ['where-to-launch-a-saas-faq', 'Questions']]}>
+    <Fragment slot="lede">Choose a launch platform based on what you need this week. Check the actual queue if you have a deadline, and pick an audience that can try your product if you need feedback.</Fragment>
     <section aria-labelledby="saas-answer">
       <h2 id="saas-answer">Where should a solo founder launch SaaS?</h2>
-      <p>For example, a scheduling app for tutors could show how to reschedule one lesson without moving the entire series. Link directly to that example from your Digivated listing and ask whether the tutor could finish without help. <a href="/launch-readiness-checklist">Check your launch page</a> before sharing it.</p>
-      <p>Peerlist fits SaaS makers with a verified profile. Indie Hackers fits revenue, mistakes and build lessons. SaaSHub and AlternativeTo fit buyers searching for a replacement. Product Hunt fits the largest launch day once onboarding works.</p>
+      <p>Start with one platform and define what a successful launch would tell you. For a new SaaS product, five people completing the main workflow can tell you more about onboarding than a day of upvotes.</p>
+    </section>
+    <section aria-labelledby="saas-fit">
+      <h2 id="saas-fit">Compare launch routes by goal</h2>
+      <div class="guide-table-wrap">
+        <table class="guide-table">
+          <thead><tr><th scope="col">Your goal</th><th scope="col">Where to start</th><th scope="col">What to check first</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Publish by a deadline</th><td>Digivated</td><td><a href="/tools/launch-queue-tracker">Check the next free slot</a>. If it misses your deadline, check whether you qualify for the $1 Instant Launch on the <a href="/pricing">pricing page</a>.</td></tr>
+            <tr><th scope="row">Get technical feedback</th><td>Show HN</td><td>Give people a working demo they can try. Read the <a href="https://news.ycombinator.com/showhn.html">Show HN rules</a> before posting.</td></tr>
+            <tr><th scope="row">Reach people comparing tools</th><td>SaaSHub or AlternativeTo</td><td>Name the tool buyers already use and describe the workflow that makes yours a viable replacement.</td></tr>
+            <tr><th scope="row">Coordinate one launch day</th><td>Product Hunt</td><td>Test signup, have a demo ready and make time to answer questions. <a href="/product-hunt-alternatives">Compare other launch platforms</a> if the timing or audience is a poor fit.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Launch dates and submission rules can change. Digivated publishes this guide and operates its own launch platform.</p>
     </section>
     <section aria-labelledby="saas-order">
-      <h2 id="saas-order">A SaaS launch order</h2>
+      <h2 id="saas-order">A launch sequence you can reuse</h2>
       <ol><li>Join long free queues early.</li><li>Launch on Digivated and ask what stopped the first workflow.</li><li>Post the build story where founders talk.</li><li>Fix onboarding and pricing confusion.</li><li>Add SaaSHub and AlternativeTo with the same name, logo and tagline.</li><li>Launch on Product Hunt when support can handle a spike.</li></ol>
       <p>Read <a href="/get-feedback-before-product-hunt">feedback before Product Hunt</a>, <a href="/launch-readiness-checklist">launch readiness checklist</a> and <a href="/product-hunt-alternatives">Product Hunt alternatives</a>.</p>
       <p><a class="wall-btn wall-primary" href="/submit">Launch free on Digivated</a></p>

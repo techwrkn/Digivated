@@ -215,17 +215,7 @@ const ways = [
     <div>
       <p>{homeFaq[0].answer}</p>
       {homeFaq.slice(1).map(item => <Answer id={item.id} question={item.question}><p>{item.answer}</p></Answer>)}
-      <nav class="guide-index" aria-label="Launch resources">
-        <section><h3>Browse products</h3>
-          <a href="/products">Startup directory</a><a href="/tool-directory">AI tools</a><a href="/indie-launch-data">Indie launch data</a>
-        </section>
-        <section><h3>Plan a launch</h3>
-          <a href="/how-to-launch">How to launch</a><a href="/where-to-launch-an-indie-product">Where to launch</a><a href="/how-the-floor-works">How The Floor works</a>
-        </section>
-        <section><h3>Compare platforms</h3>
-          <a href="/product-hunt-alternatives">Product Hunt alternatives</a><a href="/launch-platforms-no-long-queue">Short launch queues</a>
-        </section>
-      </nav>
+      <p class="home-launch-help">Have a launch date in mind? <a href="/where-to-launch-a-saas">Choose a platform based on your deadline, budget and audience</a>.</p>
     </div>
   </section>
 
