@@ -52,3 +52,7 @@ for (const [i,size] of sizes.entries()) {
   offset+=buf.length;
 }
 await save('favicon.ico',Buffer.concat(frames));
+
+// Email clients need a raster version of the same still badge.
+const { renderFloorBadge } = await import('../server/floor-badges.mjs');
+await save('email/badge.png', await png(renderFloorBadge({style:'eyes',still:true}),572));

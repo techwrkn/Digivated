@@ -3,7 +3,6 @@ import Platform from '../layouts/Platform.astro';
 import Reading from '../components/Reading.astro';
 import Answer from '../components/Answer.astro';
 import { BRAND_VERSION, brandAssets, brandColors, brandFaq, brandImageSchema, brandWords } from '../data/brand-assets.mjs';
-import { mark } from '../lib/digi.mjs';
 import { contactEmail, contactEmailHref } from '../lib/contact.mjs';
 const shown = (['wordmark', 'white', 'logo', 'darkIcon', 'card'] as const).map(key => [key, brandAssets[key]] as const);
 const fresh = (src: string) => `${src}?v=${BRAND_VERSION}`;
@@ -27,10 +26,10 @@ const [same, ...questions] = brandFaq;
     <section aria-labelledby="brand-colors">
       <h2 id="brand-colors">Digivated colors</h2>
       <p>Choose a color to copy its hex code. The typeface is <a href="https://vercel.com/font">Geist</a>.</p>
-      <ul class="brand-colors">
+      <ul class="digi-palette">
         {brandColors.map(([name, hex, where]) => <li>
           <button type="button" data-copy={hex} aria-label={`Copy ${name}, ${hex}`}>
-            <svg viewBox="0 0 100 110" aria-hidden="true"><path fill={hex} fill-rule="evenodd" d={mark}/></svg>
+            <span class="swatch" style={{backgroundColor:hex}} aria-hidden="true"></span>
             <span><strong>{name}</strong><code data-copy-label>{hex.toUpperCase()}</code>{where}</span>
           </button>
         </li>)}
@@ -74,3 +73,18 @@ const [same, ...questions] = brandFaq;
   </Reading>
 </Platform>
 <script>import '../scripts/brand.js';</script>
+
+<style>
+  .is-brand ul.digi-palette, ul.digi-palette {
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));
+    gap:22px 16px;list-style:none;padding:0;margin:24px 0;
+  }
+  ul.digi-palette li {padding:0;margin:0;min-width:0}
+  ul.digi-palette li::before {display:none}
+  .digi-palette button {width:100%;display:grid;gap:10px;text-align:left;cursor:pointer;border:0;padding:0;background:none;color:var(--wall-muted);font:inherit;font-size:14px;line-height:1.5}
+  .digi-palette .swatch {display:block;height:48px;border-radius:10px;box-shadow:inset 0 0 0 1px var(--wall-line)}
+  .digi-palette button:is(:hover,:focus-visible) .swatch {outline:2px solid var(--wall-accent);outline-offset:2px}
+  .digi-palette button strong,.digi-palette button code {display:block;color:var(--wall-ink);background:none;padding:0;margin:0;font-size:15px}
+  .digi-palette button code {font:14px/1.7 var(--wall-mono)}
+  @media(max-width:600px){ul.digi-palette{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
