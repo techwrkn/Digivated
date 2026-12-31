@@ -1,0 +1,54 @@
+---
+import Wall from '../../layouts/Wall.astro';
+import PageHead from '../../components/PageHead.astro';
+import Icon from '../../components/UiIcon.astro';
+import { directories,checked } from '../../data/directories.mjs';
+import '../../styles/directories.css';
+const cents=(price:string)=>price==='Free'?0:Math.round(Number(price.slice(1))*100);
+const paid=directories.filter(d=>d.price!=='Free').length;
+---
+<Wall title="Startup directory launch cost calculator" canonicalPath="/tools/launch-cost" description="Plan a launch budget in USD. Add entry fees or choose instant publication and compare the total across startup directories." section="tools">
+ <div class="dirs">
+ <a class="dir-back" href="/directories"><Icon name="arrow-left"/>Startup directories</a>
+ <PageHead title="Launch cost calculator">Choose one option per site. Open a name to check its submission rules.</PageHead>
+ <form id="cost-plan" autocomplete="off">
+  <div class="total"><div><span>Estimated cost</span><output aria-live="polite">$0.00</output></div><span id="count">0 sites</span><button type="reset">Clear</button></div>
+  {directories.map(d=><div class="option">
+   <div><a href={d.path}>{d.name}</a><small>{d.timing}</small></div>
+   <select aria-label={d.name+' plan'}>
+    <option value="">Skip</option><option value={cents(d.price)}>Entry {d.price==='Free'?'free':d.price}</option>
+    {d.instant && <option value={cents(d.instant)}>Instant {d.instant}</option>}
+   </select>
+  </div>)}
+ </form>
+ <p>Prices in USD checked <time datetime={checked}>{new Date(checked).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})}</time>. {directories.length-paid} of {directories.length} sites offer free entry. Some require a badge or review. Taxes and optional promotions are excluded.</p>
+ <nav class="dir-links"><a href="/launch-statistics">Compare directory prices</a><a href="/directories/tracker">Track submissions</a><a href="/tools/launch-queue-tracker">Check launch dates</a></nav>
+ </div>
+</Wall>
+<script>
+ const form=document.querySelector<HTMLFormElement>('#cost-plan')!;
+ function total(){
+   const selected=Array.from(form.querySelectorAll('select')).filter(el=>el.value!=='');
+   const sum=selected.reduce((n,el)=>n+Number(el.value),0);
+   form.querySelector('output')!.value=(sum/100).toLocaleString('en-US',{style:'currency',currency:'USD'});
+   form.querySelector('#count')!.textContent=selected.length+(selected.length===1?' site':' sites');
+ }
+ form.addEventListener('change',total);
+ form.addEventListener('reset',()=>requestAnimationFrame(total));
+ window.addEventListener('pageshow',total);
+ total();
+</script>
+<style>
+.total,.option{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:15px 0;border-bottom:1px solid var(--wall-line)}
+.total{position:sticky;top:0;background:var(--wall-bg,var(--surface));z-index:2}
+@media(max-width:1100px){.total{top:58px}}
+.option{scroll-margin-block:155px}
+.total div{margin-right:auto}
+span,small{display:block;color:var(--wall-muted);font-size:14px}
+output{font-size:var(--section-heading);font-weight:650}
+button{background:none;border:0;color:var(--wall-accent);cursor:pointer;text-decoration:underline;text-underline-offset:4px;padding:10px}
+.option a{font-weight:600;overflow-wrap:anywhere}
+.option select{width:180px;max-width:52%;flex:none}
+small{margin-top:4px}
+p{line-height:1.6;font-size:14px;margin:24px 0}
+</style>

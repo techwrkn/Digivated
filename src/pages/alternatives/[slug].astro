@@ -1,0 +1,50 @@
+---
+import Wall from '../../layouts/Wall.astro';
+import PageHead from '../../components/PageHead.astro';
+import Icon from '../../components/UiIcon.astro';
+import { comparisons } from '../../data/launch-options.mjs';
+import { directories,checked } from '../../data/directories.mjs';
+import '../../styles/directories.css';
+export function getStaticPaths(){
+  return comparisons.map(group=>({params:{slug:group.slug},props:{group}}));
+}
+const {group}=Astro.props;
+const original=directories.find(d=>d.slug===group.slug)!;
+const rows=group.options.map(([slug,goal,reason])=>({site:directories.find(d=>d.slug===slug)!,goal,reason}));
+const schema={'@type':'ItemList',name:group.name+' alternatives',itemListOrder:'https://schema.org/ItemListUnordered',
+ itemListElement:rows.map(({site},i)=>({'@type':'ListItem',position:i+1,name:site.name,url:'https://digivated.com'+site.path}))};
+---
+<Wall title={group.name+' alternatives by cost and launch timing'} description={group.intro} canonicalPath={group.path} section="directories" schema={[schema]}>
+ <div class="dirs">
+  <a class="dir-back" href={original.path}><Icon name="arrow-left"/>{original.name} listing guide</a>
+  <PageHead title={group.name+' alternatives'}>{group.intro}</PageHead>
+  <p class="baseline"><strong>{original.name}</strong> {original.advice}</p>
+  {rows.map(({site,goal,reason})=><section>
+   <div><span>{goal}</span><h2><a href={site.path}>{site.name}</a></h2></div>
+   <div><p>{reason}</p><details><summary>Submission terms</summary><p>{site.advice}</p><a href={site.source} rel="noopener noreferrer">Publisher’s terms</a></details></div>
+   <div><strong>{site.price}</strong><span>{site.timing}</span></div>
+  </section>)}
+  <footer class="sources">
+   <p>Digivated publishes this comparison. We chose these sites by audience and timing. Entry prices are in USD. Review windows can change.</p>
+   <p>Checked <time datetime={checked}>{new Date(checked).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})}</time></p>
+   <nav class="dir-links"><a href="/tools/launch-cost">Estimate launch costs</a><a href="/tools/launch-queue-tracker">Check launch dates</a><a href="/directories/tracker">Track submissions</a></nav>
+  </footer>
+ </div>
+</Wall>
+<style>
+.baseline,.sources,section span,summary{font-size:14px;color:var(--wall-muted)}
+.baseline,.sources{padding-block:20px}
+.baseline strong{margin-right:8px}
+section{display:grid;grid-template-columns:1fr 2fr 1fr;gap:24px;border-block:1px solid var(--wall-line);padding-block:26px}
+section+section{border-top:none}
+section span{display:block}
+section div:last-child{text-align:right}
+h2{font-size:var(--section-heading);margin:4px 0}
+summary{cursor:pointer;margin-top:10px}
+p{margin:0;line-height:1.55}
+details p,.sources p{margin-bottom:10px}
+@container(max-width:700px){
+ section{grid-template-columns:1fr auto;gap:10px}
+ section div:nth-child(2){grid-row:2;grid-column:1/-1}
+}
+</style>

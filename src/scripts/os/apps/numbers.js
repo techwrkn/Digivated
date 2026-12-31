@@ -1,3 +1,4 @@
+import { discoverySources } from '../../../lib/discovery-sources.mjs';
 // Numbers: what the site's own records show each day, then what visitors do according to Google Analytics.
 import { act, api, ask, busy, data, day, el, empty, figure, head, money, num, panel, plural, say, waiting, watch, words } from '../core.js';
 import { bars, columns } from '../charts.js';
@@ -61,9 +62,16 @@ export function open(root, { params = {} } = {}) {
         found.replaceChildren(el('h3', null, `From ${item.label}`), el('div', { class: 'halves' }, el('div', null, el('h4', null, 'Pages they land on'), bars((detail.landingPages || []).map(page => ({ name: page.path, value: page.sessions })))), el('div', null, el('h4', null, 'What they do'), bars((detail.actions || []).map(action => ({ name: labels[action.name] || action.name, value: action.count }))))), act('Close', () => found.replaceChildren()));
       } catch (error) { found.replaceChildren(empty('This didn’t load', error.message)); }
     };
+    const discovery = discoverySources(report.sources);
+    const channels = (title, rows) => panel(title, rows.length
+      ? bars(rows.slice(0, 5).map(item => ({ name: item.label, value: item.sessions, note: quality(item), run: () => source(item) })))
+      : el('p', { class: 'quiet' }, 'No matching sources in this report.'));
     web.replaceChildren(
       el('div', { class: 'figures is-big' }, figure('People', num(totals.activeUsers), change(totals.activeUsers, before?.activeUsers)), figure('Visits', num(totals.sessions), change(totals.sessions, before?.sessions)), figure('Pages seen', num(totals.pageViews), change(totals.pageViews, before?.pageViews))),
       panel(null, columns('People each day', trend.map(item => ({ label: at(item.date), value: item.users, detail: `${plural(item.users, 'person', 'people')}, ${plural(item.sessions, 'visit')}` })))),
+      el('details', null, el('summary', null, 'Search and AI referrals'),
+        el('p', { class: 'quiet' }, 'Top sources by visits. Choose a source to see landing pages and actions. Mentions without a click are invisible here.'),
+        el('div', { class: 'halves' }, channels('Organic search', discovery.search), channels('AI referrals', discovery.ai))),
       el('div', { class: 'halves' }, panel('Where they come from', bars(report.sources.map(item => ({ name: item.label, value: item.sessions, note: quality(item), run: () => source(item) })))), panel('What they do', bars(report.actions.map(item => ({ name: labels[item.name] || item.name, value: item.count, note: change(item.count, item.previous) }))))), found,
       el('div', { class: 'halves' }, panel('Most seen pages', bars(report.pages.map(item => ({ name: item.path, value: item.views, note: change(item.views, item.previous) })))),
         panel('Campaigns', campaigns?.status === 'ready' ? bars((campaigns.campaigns || []).map(item => ({ name: item.campaign, value: item.sessions, note: [[item.source, item.medium, item.placement].filter(value => value && value !== '(not set)').join(', '), quality(item)].filter(Boolean).join('. ') })), { empty: 'No visits through tracked links yet.' }) : el('p', { class: 'quiet' }, 'Campaigns didn’t load.'))),

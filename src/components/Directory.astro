@@ -1,4 +1,5 @@
 ---
+import { comparisons } from '../data/launch-options.mjs';
 import Wall from '../layouts/Wall.astro';
 import PageHead from './PageHead.astro';
 import Icon from './UiIcon.astro';
@@ -60,6 +61,7 @@ const profileActions = ['Saved','Submitted','Live','Skipped'];
       {item.follow && <p><strong>Dofollow offer</strong> {item.follow}</p>}
       {item.instant && <p><strong>Instant option</strong> {item.instant}</p>}
       <Proof item={item}/>
+      <nav class="dir-links">{comparisons.filter(c=>c.slug===item.slug).map(c=><a href={c.path}>{c.name} alternatives</a>)}<a href="/tools/launch-cost">Estimate launch costs</a><a href="/launch-readiness-checklist">Prepare your launch</a></nav>
       <details><summary>Sources & updates</summary>
         <p>Pricing and Domain Rating checked <time datetime={checked}>Dec 29, 2026</time>.</p>
         <a href={'/directories/submit#site='+encodeURIComponent(new URL(item.url).origin)}>Claim or correct this listing</a>

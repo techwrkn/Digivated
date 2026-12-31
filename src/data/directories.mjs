@@ -1,3 +1,4 @@
+import { comparisons } from './launch-options.mjs';
 import { DOMAIN_RATING } from './domain-rating.mjs';
 // Editorial register. URL is the publisher's entry point. Empty fields mean unknown.
 // name | URL | focus | lowest listed USD | advertised follow conditions | timing | advice | evidence | instant USD
@@ -127,6 +128,8 @@ export function entries(view) {
 }
 export const viewPath = key => '/directories' + (key === 'all' ? '' : '/' + key);
 export const directoryPages = [
+  ...comparisons.map(c=>[c.path,c.name+' alternatives',c.intro]),
+  ['/tools/launch-cost','Launch cost calculator','Compare entry fees and instant publication prices across startup directories and total your launch budget.'],
   ...Object.entries(views).map(([key, [,title,desc]]) => [viewPath(key), title, desc]),
   ['/directories/guides','Directory launch guides','Find the official submission page, entry price, backlink conditions and Ahrefs Domain Rating for each verified launch directory.'],
   ['/directories/submit','List your directory','Directory owners list free while any official Digivated badge stays live on their site with a followed link, rechecked daily. Or $10 once through Stripe for a permanent followed listing with no badge. Owner listings are labeled and carry no Domain Rating until verified. The 33 verified entries keep checked prices and Ahrefs Domain Rating.'],

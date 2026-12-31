@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import Wall from '../layouts/Wall.astro';
 import PageHead from '../components/PageHead.astro';
-import { directories, entries } from '../data/directories.mjs';
+import { directories, entries, checked } from '../data/directories.mjs';
 import Icon from '../components/UiIcon.astro';
 import '../styles/directories.css';
 const csv='/data/directory-study-2026-12.csv';
@@ -15,6 +15,10 @@ const median=days.map(d=>d.ranked).sort((a,b)=>a-b)[Math.floor(days.length/2)];
 const title='Indie launch statistics';
 const description='Daily ranked products and winning scores on Digivated for December 16–28, 2026. Compare directory entry fees and published review windows.';
 const stats=[['Free routes',entries('free').length,'free'],['Dofollow offers',entries('dofollow').length,'dofollow'],['Instant options',entries('instant').length,'instant']];
+const instant=directories.filter(d=>d.instant).map(d=>Number(d.instant.slice(1))).sort((a,b)=>a-b);
+const midpoint=Math.floor(instant.length/2);
+const typical=instant.length?(instant[midpoint]+instant[Math.floor((instant.length-1)/2)])/2:0;
+const stamp=new Date(checked).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
 const dataset={'@type':'Dataset',name:title,description,url:'https://digivated.com/launch-statistics',temporalCoverage:'2026-12-16/2026-12-28',creator:{'@type':'Organization',name:'Digivated'},distribution:{'@type':'DataDownload',encodingFormat:'text/csv',contentUrl:'https://digivated.com'+csv}};
 ---
 <Wall title={title} description={description} section="tools" schema={[dataset]}>
@@ -31,8 +35,15 @@ const dataset={'@type':'Dataset',name:title,description,url:'https://digivated.c
     </div>
   </section>
   <h2>Directory snapshot</h2>
-  <p>{directories.length} sites checked on Dec 29, 2026</p>
+
+  <p>{directories.length} sites checked on {stamp}</p>
   <div class="study-counts">{stats.map(([label,n,key])=><a href={'/directories/'+key}><b>{n}</b>{label}</a>)}</div>
+  {instant.length>0 && <details>
+    <summary>How much does an instant launch cost?</summary>
+    <p>Across {instant.length} sites with a published instant option, the median was ${typical.toFixed(2)} USD on {stamp}. Prices ranged from ${instant[0].toFixed(2)} to ${instant[instant.length-1].toFixed(2)}.</p>
+    <p>We counted one listed instant price per site and excluded sites without a confirmed price. Some plans include promotion. The sample includes Digivated.</p>
+    <nav class="dir-links"><a href="/tools/launch-cost">Estimate launch costs</a><a href="/directories.csv" download>Download the source data</a></nav>
+  </details>}
   <details><summary>Prices and review windows</summary>
    {directories.filter(d=>d.instant || /hours|days/.test(d.timing)).map(d=><p class="study-row"><a href={d.path}>{d.name}</a><span>{d.price}</span><span>{d.timing}</span>{d.instant && <span>Instant {d.instant}</span>}</p>)}
   </details>

@@ -26,6 +26,7 @@ export const footerSections = [
     ['Product Hunt alternatives', '/product-hunt-alternatives'], ['Digivated vs Product Hunt', '/digivated-vs-product-hunt'],
     ['Digivated vs Uneed', '/digivated-vs-uneed'], ['Digivated vs Fazier', '/digivated-vs-fazier'],
     ['Digivated vs Peerlist', '/digivated-vs-peerlist'], ['Short launch queues', '/launch-platforms-no-long-queue'],
+    ['Launch cost calculator', '/tools/launch-cost'],
   ]],
   ['Developers & AI', [
     ['Developer hub', '/developers'], ['API reference', '/developers/api'], ['Connect via MCP', '/developers/mcp'],
