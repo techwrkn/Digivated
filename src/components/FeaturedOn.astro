@@ -29,7 +29,7 @@
       <a href="https://dododirectory.com/item/digivated" target="_blank" rel="noopener"><img src="https://dododirectory.com/badge-light.png" alt="Featured on DodoDirectory" width="200" height="54" loading="lazy" decoding="async"/></a>
       <a href="https://saasbison.com/item/digivated" target="_blank" rel="dofollow"><img src="https://saasbison.com/badge.png" alt="Featured on SaaSBison" width="200" height="54" loading="lazy" decoding="async"/></a>
       <a href="https://saaslineup.com/product/digivated?ref=badge" target="_blank" rel="dofollow"><img src="https://saaslineup.com/badge/digivated.svg" alt="Featured on SaaSLineup" width="160" height="44" loading="lazy" decoding="async"/></a>
-      <a href="https://tools.cafe/p/digivated" target="_blank" rel="noopener"><img src="https://tools.cafe/badge/digivated.svg" alt="Listed on tools.cafe" width="180" height="54" loading="lazy" decoding="async"/></a>
+      <a href="https://tools.cafe/p/digivated" target="_blank" rel="noopener"><img src="https://tools.cafe/b/light.svg" alt="Listed on tools.cafe" width="180" height="54" loading="lazy" decoding="async"/></a>
       <a href="https://indielineup.com/product/digivated?ref=badge" target="_blank" rel="dofollow"><img src="https://indielineup.com/badge/digivated.svg" alt="Featured on IndieLineup" width="160" height="44" loading="lazy" decoding="async"/></a>
       <a href="https://launchkiwi.com/p/digivated" target="_blank" rel="noopener"><img src="https://launchkiwi.com/badge-light.svg" alt="Featured on LaunchKiwi" width="198" height="62" loading="lazy" decoding="async"/></a>
       <a href="https://lemonlaunch.dev/saas/digivated" target="_blank" rel="noopener"><img src="https://lemonlaunch.dev/badge/lemonlaunch-badge-light.svg" alt="Featured on LemonLaunch" width="188" height="56" loading="lazy" decoding="async"/></a>
@@ -60,3 +60,18 @@
     }
   }
 </script>
+<style>
+  .featured-on{padding:28px 0 8px;overflow:hidden}
+  .featured-heading{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:18px}
+  .featured-heading h2{font-size:15px;font-weight:600;letter-spacing:.02em;margin:0}
+  .featured-heading button{background:none;border:0;cursor:pointer;color:inherit;padding:4px}
+  .featured-window{display:flex;gap:48px;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+  .wall-badges{display:flex;align-items:center;gap:48px;flex-shrink:0;min-width:max-content}
+  .featured-on.has-loop .wall-badges{animation:badge-scroll 90s linear infinite}
+  .featured-on.is-paused .wall-badges{animation-play-state:paused}
+  .wall-badges a{display:inline-flex;align-items:center;flex-shrink:0}
+  .wall-badges img{height:44px;width:auto;max-width:220px;object-fit:contain;display:block}
+  @keyframes badge-scroll{to{transform:translateX(calc(-100% - 48px))}}
+  @media(max-width:600px){.wall-badges{gap:32px}.featured-window{gap:32px}.wall-badges img{height:38px;max-width:180px}}
+  @media(prefers-reduced-motion:reduce){.featured-on.has-loop .wall-badges{animation:none}.featured-window{overflow-x:auto}}
+</style>
