@@ -7,6 +7,7 @@ import { readSocials } from '../lib/profile-networks.mjs';
 import { humanError } from '../lib/human-error.mjs';
 import { celebrate } from './celebrate.js';
 import { accountSession } from './account-session.js';
+import { productAddress } from './desk-analytics.js';
 import { showProjects } from './desk.js';
 import { cover } from './desk-flight.js';
 import { domain, icon } from './v2-common.js';
@@ -144,7 +145,7 @@ if(state){
   }
   function projectCard(item){
    const stage=projectStage(item);
-   const card=document.createElement('article');card.className='desk-product account-item';card.dataset.stage=stage.key;card.dataset.host=domain(item.url||'');card.id='project-'+item.id;
+   const card=document.createElement('article');card.className='desk-product account-item';card.dataset.stage=stage.key;card.dataset.host=productAddress(item.url);card.id='project-'+item.id;
    const head=document.createElement('header');head.className='fl-project-head';
    const title=document.createElement('h3');title.textContent=item.name;
    const label=document.createElement('strong');label.className='desk-wait';label.dataset.tone=stage.tone;label.setAttribute('data-submission-state','');label.textContent=stage.label;
@@ -355,6 +356,12 @@ if(state){
    q('[data-preview-bio]').textContent=f.bio.value.trim()||'A short bio tells people what you build.';
    const avatar=q('[data-preview-avatar]'),logo=logoPreview.querySelector('img');
    avatar.replaceChildren();if(logo){const image=document.createElement('img');image.src=logo.src;image.alt='';avatar.append(image);}else avatar.textContent=(f.name.value.trim()||'D').slice(0,1).toUpperCase();
+   const face=document.getElementById('desk-face'),handle=document.getElementById('desk-handle');
+   face.hidden=false;
+   face.replaceChildren(...Array.from(avatar.childNodes,node=>node.cloneNode(true)));
+   document.getElementById('dash-title').textContent=f.name.value.trim()||'Dashboard';
+   handle.hidden=!f.handle.value.trim();
+   handle.textContent='@'+f.handle.value.trim().replace(/^@/,'');
    const chips=q('[data-preview-chips]');chips.replaceChildren(...skillList(f.skills.value).map(skill=>Object.assign(document.createElement('span'),{textContent:skill})));
    const {byNetwork,extra}=readSocials({social:f.social.value,github:f.github.value,linkedin:f.linkedin.value,socialLinks:editor?.links()});
    q('[data-preview-links]').innerHTML=[...new Set([...Object.keys(byNetwork),...extra.map(href=>brandFor(href)?.id)])].map(id=>brandSvg(id,17)).join('');

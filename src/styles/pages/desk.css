@@ -477,3 +477,57 @@ p.desk-empty:not([hidden]){display:block}.desk-empty a:not(.button){color:var(--
  @keyframes point-enter {from{transform:scaleX(0)}}
 }
 .desk #account-signed-in:has(#account-panel-projects[hidden]) #account-submit-cta {display:none}
+
+/* Personal workspace */
+.wall-editorial .wall-main .page-intro.desk-intro .workspace-name {display:flex;align-items:center;gap:14px;min-width:0;flex-wrap:wrap}
+.workspace-name>div {min-width:0;overflow-wrap:anywhere}
+.wall-editorial .desk-intro .workspace-name #dash-title {font-size:clamp(22px,3vw,28px);line-height:1.2;letter-spacing:-.04em;margin:0}
+#desk-face:not([hidden]) {display:grid;place-items:center;width:44px;height:44px;flex:none;background:var(--wall-soft);color:var(--wall-accent);border-radius:50%;overflow:hidden;font-weight:700}
+#desk-face img {width:100%;height:100%;object-fit:cover}
+#desk-handle {font-size:14px;color:var(--wall-muted)}
+.wall-editorial .wall-main .page-intro.desk-intro:has(+ .desk #account-signed-in:not([hidden])) {display:flex;flex-direction:row;flex-wrap:wrap;margin-bottom:16px}
+.wall-editorial .wall-main .page-intro.desk-intro .desk-wallet:not([hidden]) {display:none}
+.desk #account-panel-projects .desk-section-title {font-size:24px;letter-spacing:-.04em;margin:22px 0 18px}
+#account-panel-projects .desk-products[data-wall-listings] {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:18px;align-items:start}
+#account-panel-projects .desk-products[data-wall-listings][hidden] {display:none}
+#account-panel-projects .desk-products .product-entry {display:flex;flex-direction:column;align-items:stretch;padding:22px;gap:0;border:1px solid var(--wall-line);border-radius:20px;min-width:0;box-shadow:0 3px 9px #10182905}
+#account-panel-projects .product-entry:has(details[open]) {grid-column:1/-1}
+.desk .product-entry>header h3 {font-size:20px;line-height:1.28;overflow-wrap:anywhere}
+.product-entry>header .wall-icon {width:48px;height:48px;border-radius:14px}
+.product-entry .entry-pitch {font-size:15px;line-height:1.55;margin:18px 0 0;color:var(--wall-muted);overflow-wrap:anywhere}
+.product-entry .entry-actions {display:grid;grid-template-columns:1fr 1.25fr 1.15fr;gap:10px;margin-top:22px}
+.desk .entry-actions .button {justify-content:center;background:var(--wall-soft);text-decoration:none;border:0;box-shadow:none;border-radius:11px;padding:0 6px;font-weight:600;min-width:0}
+.desk .entry-actions .button.primary {background:var(--wall-ink);color:var(--wall-card);padding:0 6px}
+.desk .product-entry .entry-ranking {border:0;padding:0;margin:14px 0 -6px}
+.desk .product-entry .entry-ranking>summary {font-size:14px;color:var(--wall-muted);min-height:36px}
+.report-sync {display:flex;align-items:center;justify-content:space-between;color:var(--wall-muted);font-size:14px;gap:12px}
+.report-sync button {font-size:14px;min-height:36px}
+.desk-report>div:empty {display:none}
+.desk-report .daily-report {grid-row:auto;min-width:0}
+.desk-report .chart-bars {mask:none;height:155px;gap:5px;background:repeating-linear-gradient(to top,var(--wall-line) 0 1px,transparent 1px 33.33%)}
+.desk-report .chart-bars i::before {height:calc(var(--h)*100%);background:var(--wall-accent);opacity:.64;border-radius:5px 5px 0 0}
+.desk-report .chart-bars i:is(.is-best,.is-on)::before {opacity:1}
+#account-panel-analytics .desk-report {grid-template-columns:minmax(0,1fr);gap:14px}
+.desk-report .chart-says {line-height:1.55}
+.desk-report .daily-report .desk-chart header {gap:12px}
+.desk-report .desk-standing .point-mix {margin-top:18px}
+@media(max-width:600px){
+ #account-panel-projects .desk-products .product-entry {padding:18px}
+ .product-entry .entry-actions {gap:7px}
+ .desk .entry-actions .button {font-size:14px}
+ .desk-report .chart-bars {gap:3px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .desk .entry-actions .button {transition:transform .18s, background .18s}
+ .desk .entry-actions .button:active {transform:scale(.96)}
+ .desk .entry-actions .button:hover {background:var(--wall-accent);color:white}
+}
+.desk-report .desk-standing .point-mix {margin:0;padding:12px 0 0}
+.desk-report .point-mix>summary {display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;cursor:pointer;min-height:36px}
+.desk-report .point-mix>summary b {margin-left:auto}
+.desk-report .point-mix>summary::after {content:'';width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.desk-report .point-mix[open]>summary::after {transform:rotate(225deg)}
+@media(max-width:600px) {
+ .desk #account-signed-in #account-submit-cta {display:none}
+ .desk #account-panel-projects .desk-section-title {margin-top:26px}
+}

@@ -31,6 +31,27 @@ function paint() {
   const frame = find('logo');
   if (logo) frame.replaceChildren(el('img', { src: logo, alt: '' }));
   else frame.replaceChildren(...icon(item.name, item.logo_url).childNodes);
+  const art = frame.cloneNode(true);
+  art.removeAttribute("data-editor-logo");
+  find("art").replaceChildren(art);
+  const values = fields();
+  const checks = [
+    [values.tagline, 'details', 'Add a tagline', form.elements.tagline],
+    [values.description, 'details', 'Describe the product', form.elements.description],
+    [values.category, 'details', 'Pick a category', form.elements.category],
+    [price.read().pricing && !readPrice(price.read()).error, 'pricing', 'Set pricing'],
+    [logo || item.logo_url, 'images', 'Upload a logo'],
+  ];
+  const missing = checks.filter(([ok]) => !ok);
+  find('total').textContent = (checks.length - missing.length) + ' / ' + checks.length;
+  find('progress').value = checks.length - missing.length;
+  const next = find('next');
+  next.hidden = !missing.length;
+  if (missing.length) {
+    const [,section,label,field] = missing[0];
+    next.textContent = label + ' →';
+    next.onclick = () => { pane(section); field?.focus(); };
+  }
   const left = 130 - form.elements.tagline.value.length;
   find('count').textContent = left < 40 ? left + ' left' : '';
 }
@@ -66,12 +87,15 @@ export function editListing(listing, onSaved) {
   paint();
   pane('details');
   dialog.showModal();
-  form.elements.tagline.focus();
+  dialog.scrollTop = 0;
+  find('form').querySelector('[data-section=details]').focus({preventScroll:true});
 }
 
 if (dialog) {
   for (const button of form.querySelectorAll('[data-section]')) button.onclick = () => pane(button.dataset.section);
+  find('replace').onclick = () => find('file').click();
   form.addEventListener('input', paint);
+  form.addEventListener('change', paint);
   find('discard').addEventListener('click', () => {
     pane('details');
     draft.clear();

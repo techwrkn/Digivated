@@ -169,3 +169,29 @@ for (const width of [320,390,1280]) test(`product management and analytics stay 
   await expect(editor).toBeHidden();
   expect(saved[0].body).toMatchObject({edit:listing.id,pricing:'free'});
 });
+
+test('fresh clicks update the selected range and failed refreshes retain the last good report', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await signedIn(page);
+  let count = 0;
+  await page.route('**/api/wall?view=analytics&id=*', route => {
+    expect(route.request().headers().authorization).toContain('Bearer ');
+    expect(new URL(route.request().url()).searchParams.get('id')).toBe(listing.id);
+    count++;
+    if (count === 3) return route.fulfill({status:503,json:{error:'Offline'}});
+    const history = Array.from({length:60}, (_,i) => ({date:new Date(Date.UTC(2026,10,2+i)).toISOString().slice(0,10),visits:i===59?count:1}));
+    return route.fulfill({json:{...listing,history,outbound_clicks:59+count,upvotes:5}});
+  });
+  await page.goto(base+'/dashboard?tab=analytics');
+  const chart = page.locator('.daily-report');
+  await expect(chart.locator('.chart-says')).toContainText('14 website clicks');
+  await chart.getByRole('button',{name:'7 days'}).click();
+  await expect(chart.locator('.chart-says')).toContainText('7 website clicks');
+  await expect(chart.locator('.chart-says')).toContainText('8 website clicks',{timeout:9000});
+  await page.locator('.report-sync button').click();
+  await expect(page.locator('.report-sync')).toContainText('update failed');
+  await expect(chart.locator('.chart-says')).toContainText('8 website clicks');
+  await page.locator('.report-sync button').click();
+  await expect(chart.locator('.chart-says')).toContainText('10 website clicks');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});

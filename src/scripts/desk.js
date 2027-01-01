@@ -4,7 +4,7 @@ import { accountData, api, busy, buy, domain, el, icon, number, price } from './
 import { cover, flight, pad } from './desk-flight.js';
 import { primaryBrowseCategory } from '../../server/browse-categories.mjs';
 import { editListing } from './listing-editor.js';
-import { pickProduct, renderAnalytics } from './desk-analytics.js';
+import { pickProduct, renderAnalytics, productAddress } from './desk-analytics.js';
 import { roll } from './text-motion.js';
 
 const panel = document.getElementById('dash-wall');
@@ -94,15 +94,16 @@ function product(item) {
   const live = item.status === 'active';
   const status = live ? 'Published' : item.queue_release_date ? 'Queued for ' + day(item.queue_release_date) : 'Queued';
   const action = (text, onclick, cls = '') => el('button', { type:'button', class:'button ' + cls, onclick }, text);
-  return el('li', { class: 'desk-product product-entry', 'data-key': item.id, 'data-host': domain(item.url), 'data-listing': item.id, 'data-slug': item.slug, 'data-rank': (live && item.rank) || '' },
+  return el('li', { class: 'desk-product product-entry', 'data-key': item.id, 'data-host': productAddress(item.url), 'data-listing': item.id, 'data-slug': item.slug, 'data-rank': (live && item.rank) || '' },
     el('header', {}, icon(item.name, item.logo_url), el('div', {},
       el('h3', {}, item.name),
-      el('p', {}, el('span', { class: live ? 'published' : '' }, status), el('span', {}, primaryBrowseCategory(item).label)))),
+      el('p', {}, el('span', {}, primaryBrowseCategory(item).label), el('span', { class: live ? 'published' : '' }, status)))),
+    item.tagline ? el('p',{class:'entry-pitch'},item.tagline) : null,
     el('div', { class:'entry-actions' },
       el('a', { class:'button', href: live ? '/p/' + item.slug : '/submit' }, live ? 'View' : 'Queue'),
-      action('Manage', () => editListing(item, refresh), 'primary'),
-      live ? action('Analytics', () => viewAnalytics(item)) : null),
-    live ? el('details', { class:'entry-ranking' }, el('summary', {}, item.rank ? 'Ranking #' + number(item.rank) : 'Ranking & sharing'),
+      live ? action('Analytics', () => viewAnalytics(item)) : null,
+      action('Manage', () => editListing(item, refresh), 'primary')),
+    live ? el('details', { class:'entry-ranking' }, el('summary', {}, 'Ranking & sharing'),
       cover(title(item, item.tagline || domain(item.url), '/p/' + item.slug), standing(item)), pass(item), copyLink(item)) : null,
     el('details', { class: 'desk-more', hidden: true }, el('summary', {}, 'Badge and directory page'), el('div', {})));
 }
@@ -130,7 +131,8 @@ addEventListener('hashchange', () => {
 function fold() {
   for (const card of loose.querySelectorAll(':scope > article[data-host]')) {
     if (!card.dataset.host || card.dataset.stage !== 'live') continue;
-    const row = [...list.children].find(node => node.dataset.host === card.dataset.host);
+    const matches = [...list.children].filter(node => node.dataset.host === card.dataset.host && node.dataset.rank);
+    const row = matches.length === 1 ? matches[0] : null;
     const drawer = row?.querySelector('.desk-more');
     if (!drawer) continue;
     card.hidden = false;

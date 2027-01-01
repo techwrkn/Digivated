@@ -61,7 +61,7 @@ export function ago(value) {
 /** Whole dollars when exact, otherwise cents: $1, $1.40, $12. */
 export const price = cents => '$' + (cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2));
 
-export async function api(path, { body, auth = false } = {}) {
+export async function api(path, { body, auth = false, signal } = {}) {
   const headers = new Headers();
   if (auth) {
     try {
@@ -71,7 +71,7 @@ export async function api(path, { body, auth = false } = {}) {
     } catch { /* The endpoint returns the signed-out response when session lookup fails. */ }
   }
   if (body) headers.set('Content-Type', 'application/json');
-  const response = await fetch(path, { headers, method: body ? 'POST' : 'GET', body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
+  const response = await fetch(path, { signal, headers, method: body ? 'POST' : 'GET', body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw Object.assign(new Error(data.error || 'Please try again in a moment.'), { status: response.status });
   return data;

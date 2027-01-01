@@ -95,6 +95,28 @@ export async function makerAccount(db, user) {
   return { pendingProjects, wallet: balance?.wallet_points || 0, listings: listings.map(x => scores.get(x.id) || x), streak, assigned };
 }
 
+// Only return a maker's own active listing. The ranked board includes imported votes.
+export async function listingReport(db, user, id, now = Date.now()) {
+  if (!UUID.test(id || '')) throw new V2Error(400, 'Choose a product.');
+  const own = await rows(db.from('listings').select('id,slug').eq('user_id', user.id)
+    .eq('id', id).eq('status', 'active').maybeSingle());
+  if (!own) throw new V2Error(404, 'Product unavailable');
+  const date = back => new Date(now - back * 86400000).toISOString().slice(0, 10);
+  const [[score], days] = await Promise.all([
+    rows(db.rpc('digivated_v2_board', { mode:'all', category:null, product_slug:own.slug, page_offset:0 })),
+    rows(db.from('digivated_v2_daily_clicks').select('click_date,clicks').eq('listing_id', id)
+      .gte('click_date', date(59)).lte('click_date', date(0))),
+  ]);
+  if (score?.id !== id || score.user_id !== user.id) throw new V2Error(404, 'Product unavailable');
+  const clicks = new Map(days.map(row => [row.click_date, row.clicks]));
+  const { today_points, total_points, rank, purchased, subscription, earned, badge, outbound_clicks, upvotes } = score;
+  return { id, today_points, total_points, rank, purchased, subscription, earned, badge, outbound_clicks, upvotes,
+    history: Array.from({length:60}, (_, i) => {
+      const day = date(59 - i);
+      return { date:day, visits:clicks.get(day) ?? 0 };
+    }) };
+}
+
 export const handleWall = endpoint('GET POST', async (req, res, url) => {
   const type = url.searchParams.get('view');
   if (req.method === 'POST') {
@@ -113,6 +135,7 @@ export const handleWall = endpoint('GET POST', async (req, res, url) => {
   }
   if (type === 'directory') return directory();
   const db = v2db();
+  if (type === 'analytics') return listingReport(db, await account(req), url.searchParams.get('id'));
   if (type === 'queue') {
     // Signed-in makers see their own next day; an expired session still gets the public quote.
     const user = await account(req, true).catch(() => null);

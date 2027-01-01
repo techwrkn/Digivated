@@ -12,9 +12,15 @@ const categories = [['ai', 'AI'], ['developer-tools', 'Developer tools'], ['prod
   </div>
   <p class="wall-editor-kept" data-editor-kept hidden><span>We kept your unsaved changes.</span> <button type="button" data-editor-discard>Discard them</button></p>
   <form class="wall-form" data-editor-form novalidate>
+    <div class="listing-progress">
+      <strong>Listing completeness</strong><span data-editor-total></span>
+      <progress max="5" value="0" aria-label="Listing completeness" data-editor-progress></progress>
+      <button type="button" data-editor-next></button>
+    </div>
     <div class="editor-switch" role="group" aria-label="Manage listing">
       <button type="button" data-section="details" aria-pressed="true">Details</button>
       <button type="button" data-section="pricing" aria-pressed="false">Pricing</button>
+      <button type="button" data-section="images" aria-pressed="false">Logo</button>
       <button type="button" data-section="preview" aria-pressed="false">Preview</button>
     </div>
     <div class="editor-section" data-pane="details">
@@ -24,6 +30,10 @@ const categories = [['ai', 'AI'], ['developer-tools', 'Developer tools'], ['prod
     <label>Category<select name="category">{categories.map(([value, label]) => <option value={value}>{label}</option>)}</select></label>
     </div>
     <div class="editor-section" data-pane="pricing" hidden><PriceFields/></div>
+    <section class="editor-section" data-pane="images" hidden>
+      <h3>Product logo</h3><div data-editor-art></div>
+      <button class="wall-text-btn" type="button" data-editor-replace>Choose image</button>
+    </section>
     <section class="editor-section" data-pane="preview" hidden>
       <h3 data-editor-preview-title></h3>
       <p data-editor-preview-tagline></p>
@@ -48,5 +58,25 @@ const categories = [['ai', 'AI'], ['developer-tools', 'Developer tools'], ['prod
 @media(prefers-reduced-motion:no-preference){
  #listing-editor .editor-section:not([hidden]) {animation:editor-in .18s ease-out}
  @keyframes editor-in {from{opacity:0;transform:translateY(4px)}}
+}
+
+#listing-editor .listing-progress {display:grid;grid-template-columns:1fr auto;gap:9px;font-size:14px;color:var(--wall-ink)}
+#listing-editor .listing-progress progress {grid-column:1/-1;width:100%;height:6px;border:0;appearance:none;background:var(--wall-soft);border-radius:8px;overflow:hidden;accent-color:var(--wall-ok)}
+.listing-progress progress::-webkit-progress-bar {background:var(--wall-soft)}
+.listing-progress progress::-webkit-progress-value {background:var(--wall-ok);transition:width .25s}
+#listing-editor [data-editor-next] {grid-column:1/-1;text-align:left;font:inherit;color:var(--wall-accent);border:0;background:none;cursor:pointer;padding:4px 0}
+#listing-editor .editor-switch {gap:6px;justify-content:space-between;border:0;background:var(--wall-soft);border-radius:14px;padding:4px}
+#listing-editor .editor-switch button {flex:1;font-size:14px;border:0;min-height:40px;padding:6px 2px;border-radius:10px}
+#listing-editor .editor-switch button[aria-pressed=true] {background:var(--wall-card);box-shadow:0 1px 4px #0002}
+#listing-editor [data-pane=images] {justify-items:start}
+#listing-editor [data-editor-art] .wall-icon {width:88px;height:88px}
+#listing-editor [data-pane=preview] h3 {font-size:24px}
+#listing-editor .wall-editor-ask {order:3}
+@media (prefers-reduced-motion:no-preference) {
+ #listing-editor .editor-section:not([hidden]) {animation:show-pane .2s ease-out}
+ @keyframes show-pane {from{opacity:.25;transform:translateY(5px)}}
+}
+@media (max-width:520px) {
+ body #listing-editor.wall-editor {width:100%;height:100dvh;max-height:100dvh;max-width:none;border-radius:0;padding:20px 20px calc(24px + env(safe-area-inset-bottom));margin:0}
 }
 </style>

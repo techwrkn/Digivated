@@ -12,7 +12,7 @@ import '../styles/pages/desk.css';
 ---
 <Platform width="wide" title="Maker dashboard" description="Your Digivated dashboard: your listings on The Floor, your wallet, your profile and your settings.">
   <header class="page-intro desk-intro">
-    <div><h1 id="dash-title">Dashboard</h1><p class="lede" id="dash-lede">Manage your products and public profile</p></div>
+    <div class="workspace-name"><span id="desk-face" hidden></span><div><h1 id="dash-title">Dashboard</h1><span id="desk-handle" hidden></span></div><p class="lede" id="dash-lede">Manage your products and public profile</p></div>
     <p class="desk-wallet" hidden><b data-wall-stat="wallet">0</b><span>points</span><button class="wall-text-btn" type="button" data-wall-topup>Top up</button></p>
   </header>
   <section class="desk" aria-label="Your account">
@@ -65,7 +65,7 @@ import '../styles/pages/desk.css';
       <section id="account-panel-analytics" role="tabpanel" aria-labelledby="account-tab-analytics" class="desk-panel" hidden>
         <h2 class="wall-sr">How your products are doing</h2>
         <div id="analytics-picker" class="desk-shelf" role="group" aria-label="Product" hidden></div>
-        <div id="analytics-result" aria-live="polite"><p class="fl-status dash-loading">Loading your numbers…</p></div>
+        <div id="analytics-result"><p class="fl-status dash-loading">Loading your numbers…</p></div>
       </section>
       <section id="account-panel-profile" role="tabpanel" aria-labelledby="account-tab-profile" class="desk-panel desk-profile" hidden>
         <section class="creator-profile-editor" aria-labelledby="creator-profile-title">

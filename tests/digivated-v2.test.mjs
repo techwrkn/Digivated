@@ -5,7 +5,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
-import { handleCron, handleListings, handleSnipe, handleWall } from '../server/v2-api.mjs';
+import { listingReport, handleCron, handleListings, handleSnipe, handleWall } from '../server/v2-api.mjs';
 import { checkoutOffer, handleCheckout, handlePayment } from '../server/v2-payments.mjs';
 import { hasBadge } from '../server/v2-badge.mjs';
 import { networkPrefix } from '../server/v2-store.mjs';
@@ -515,4 +515,43 @@ test('imported taglines end at a whole word', async () => {
   const cut = shortTagline(long);
   assert.ok(cut.length <= 130 && cut.endsWith('…'));
   assert.equal(cut, 'Block Reels, Shorts and short videos inside Instagram, YouTube, Facebook, X and other iPhone apps. Choose any app to block. Free…');
+});
+
+test('dashboard reports check ownership before reading scores and fill missing UTC days', async () => {
+  const id = '22222222-2222-4222-8222-222222222222', user = {id:'owner'};
+  let reads = 0;
+  const db = {
+    from(table) {
+      const filter = {};
+      return {
+        select() { return this; },
+        eq(k,v) { filter[k]=v; return this; },
+        maybeSingle() {
+          assert.equal(table,'listings');
+          assert.equal(filter.status,'active');
+          assert.equal(filter.id,id);
+          return {data:filter.user_id === user.id ? {id,slug:'first'} : null};
+        },
+        gte() { return this; },
+        lte() {
+          assert.equal(table,'digivated_v2_daily_clicks');
+          assert.equal(filter.listing_id,id);
+          return {data:[{click_date:'2026-12-31',clicks:3}]};
+        },
+      };
+    },
+    rpc(name, args) {
+      reads++;
+      assert.equal(name,'digivated_v2_board');
+      assert.equal(args.product_slug,'first');
+      return {data:[{id,user_id:user.id,rank:2,upvotes:5,outbound_clicks:3,total_points:10}]};
+    },
+  };
+  await assert.rejects(listingReport(db,{id:'another'},id), /unavailable/);
+  assert.equal(reads,0);
+  const result = await listingReport(db,user,id,Date.parse('2027-01-01T00:00:01Z'));
+  assert.equal(result.history.length,60);
+  assert.deepEqual(result.history.slice(-2),[{date:'2026-12-31',visits:3},{date:'2027-01-01',visits:0}]);
+  assert.equal(result.upvotes,5);
+  assert.equal(result.user_id,undefined);
 });
