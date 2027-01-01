@@ -223,4 +223,36 @@ export function showProjects(projects, session, failed = false) {
 
 
 document.querySelector('.desk-wallet [data-wall-topup]').addEventListener('click', () => document.getElementById('wall-wallet')?.showModal());
-void load();
+export const demo = document.documentElement.hasAttribute('data-preview') && new URLSearchParams(location.search).has('demo');
+if (demo) {
+  const make = (name, tagline, category, rank, votes) => {
+    const history = Array.from({length:60}, (_,i)=>({
+      date:new Date(Date.now()-(59-i)*86400000).toISOString().slice(0,10),
+      visits: Math.floor((i+1)/8) + (i*rank%11) + (i%4)*2
+    }));
+    return { id:'demo-'+rank, name, status:'active', tagline, description:tagline, rank, category_slug:category, price_model:'free',
+      url:'https://'+name.toLowerCase()+'.example',slug:name.toLowerCase(),history,upvotes:votes,
+      outbound_clicks:history.reduce((a,b)=>a+b.visits,0), purchased:10, earned:votes, total_points:10+votes,today_points:1,
+      created_at:history[0].date,launched_at:history[0].date };
+  };
+  state.account = {wallet:0,listings:[make('Fieldnotes','Collect notes offline and sync them when you get back','productivity',3,28),make('Pixelbook','Organize brand colors and share palettes with your team','design',8,14)]};
+  state.session = {user:{id:'sample'}};
+  loose.replaceChildren();
+  draw();
+  document.addEventListener('click', event=>{
+    const view = event.target.closest('.entry-actions a');
+    if(view) {
+      event.preventDefault();
+      view.parentElement.querySelector('.primary').click();
+      document.querySelector('[data-section=preview]').click();
+    }
+  });
+  const editor = document.querySelector('[data-listing-editor]');
+  const save = editor.querySelector('button[type=submit]');
+  save.textContent='Close preview';
+  save.type='button';
+  save.onclick=()=>editor.close();
+  editor.querySelector('form[data-editor-form]').addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation();},true);
+  editor.querySelector('.wall-editor-ask').remove();
+  document.documentElement.classList.add('demo-desk');
+} else void load();

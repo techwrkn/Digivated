@@ -531,3 +531,4 @@ p.desk-empty:not([hidden]){display:block}.desk-empty a:not(.button){color:var(--
  .desk #account-signed-in #account-submit-cta {display:none}
  .desk #account-panel-projects .desk-section-title {margin-top:26px}
 }
+.demo-desk :is(#dash-moves,.desk-foot,.desk-share,.desk-copy,.desk-wallet,#account-submit-cta,.entry-ranking) {display:none!important}

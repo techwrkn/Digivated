@@ -194,7 +194,7 @@ function draw() {
     request = controller;
     const options = {auth:true, signal:AbortSignal.any([controller.signal, AbortSignal.timeout(12000)])};
     const [floor, directory] = await Promise.allSettled([
-      item.listing ? api('/api/wall?view=analytics&id=' + encodeURIComponent(item.listing.id), options) : null,
+      item.listing?.history ? item.listing : item.listing ? api('/api/wall?view=analytics&id=' + encodeURIComponent(item.listing.id), options) : null,
       item.project ? api('/api/maker-stats?range=30&id=' + encodeURIComponent(item.project.id), options) : null,
     ]);
     if (controller.signal.aborted || drawn !== mark) return;

@@ -8,7 +8,7 @@ import { humanError } from '../lib/human-error.mjs';
 import { celebrate } from './celebrate.js';
 import { accountSession } from './account-session.js';
 import { productAddress } from './desk-analytics.js';
-import { showProjects } from './desk.js';
+import { showProjects, demo } from './desk.js';
 import { cover } from './desk-flight.js';
 import { domain, icon } from './v2-common.js';
 import { projectStage, trackerElement, badgeSteps, nextStepCopy, badgeLater } from './launch-tracker.js';
@@ -484,5 +484,14 @@ if(state){
   }catch{}
 
  }
- boot().catch(error=>{clearAuthFragment();form.hidden=false;show(humanError(error)||'Accounts are temporarily unavailable.');});
+ if(demo) {
+   panel.hidden=false;
+   show('');
+   document.querySelector('#desk-handle').hidden=false;
+   document.querySelector('#desk-handle').textContent='Sample products and analytics';
+   document.querySelector('#desk-face').hidden=false;
+   document.querySelector('#desk-face').textContent='D';
+   for(const name of ['settings','profile']) document.querySelector('#account-tab-'+name).remove();
+   setupTabs();
+ } else boot().catch(error=>{clearAuthFragment();form.hidden=false;show(humanError(error)||'Accounts are temporarily unavailable.');});
 }
