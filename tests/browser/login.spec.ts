@@ -75,7 +75,7 @@ test('verified account keeps notifications, menu, welcome, and sign-out usable a
   await expect(page.locator('#account-state')).toContainText(`You're logged in as ${email}.`);
   await expect(page.locator('#creator-profile-link')).toHaveAttribute('href', `/creator?id=${user.id}`);
   await expect(page.locator('#account-submissions')).toContainText('Submissions unavailable.');
-  await expect(page.locator('main').getByRole('link', { name: /How points work/ })).toHaveAttribute('href', '/pricing#price-points');
+  await expect(page.locator('main').getByRole('link', { name: /Points guide/ })).toHaveAttribute('href', '/pricing#price-points');
   await page.goto('http://127.0.0.1:4321/dashboard');
   await expect(page.getByRole('button', { name: 'Retry loading projects' })).toBeVisible();
   submissionsAvailable = true;
@@ -263,7 +263,7 @@ for (const width of [390, 1440]) test(`a maker can polish a scheduled launch wit
   await expect(card.locator('[data-submission-state]')).toHaveText('Scheduled');
 });
 
-for (const width of [390,1440]) test(`Take a spot is easy to reach and opens the claim form at ${width}px`,async({page})=>{
+for (const width of [390,1440]) test(`Launch product is easy to reach and opens the claim form at ${width}px`,async({page})=>{
   await page.setViewportSize({width,height:900});
   await page.goto('http://127.0.0.1:4321/community');
   const mobile=width<=640;
@@ -272,11 +272,11 @@ for (const width of [390,1440]) test(`Take a spot is easy to reach and opens the
     await expect(page.locator('.wall-top .wall-submit-link')).toBeHidden();
     await page.getByRole('button',{name:'Open navigation'}).click();
     const menu=page.getByRole('navigation',{name:'Mobile navigation'});
-    await expect(menu.getByRole('link',{name:'Take a spot'})).toHaveAttribute('href','/#claim');
-    await menu.getByRole('link',{name:'Take a spot'}).click();
+    await expect(menu.getByRole('link',{name:'Launch product'})).toHaveAttribute('href','/#claim');
+    await menu.getByRole('link',{name:'Launch product'}).click();
   } else {
     const button=page.locator('.wall-top .wall-submit-link');
-    await expect(button).toHaveAccessibleName('Take a spot');
+    await expect(button).toHaveAccessibleName('Launch product');
     await expect(button).toHaveAttribute('href','/#claim');
     await button.focus();
     await page.keyboard.press('Enter');

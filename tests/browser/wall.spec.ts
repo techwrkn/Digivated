@@ -653,6 +653,11 @@ for (const width of [390, 1280]) test(`reviews and rating precede related produc
   await stars.last().click();
   await expect(page.locator('[data-review-body]')).toBeVisible();
   const review = (await page.locator('#reviews').boundingBox())!;
-  expect(review.y + review.height).toBeLessThanOrEqual((await suggestions.boundingBox())!.y + 1);
+  const top = (await suggestions.boundingBox())!.y;
+  expect(review.y + review.height).toBeLessThanOrEqual(top + 1);
+  for (const selector of ['[data-launch-points]', '[data-share-link]']) {
+    const box = (await page.locator(selector).boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(top + 1);
+  }
   expect(await sideways(page)).toBeLessThanOrEqual(0);
 });

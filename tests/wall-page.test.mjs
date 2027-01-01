@@ -188,14 +188,15 @@ test('launch posts distinguish makers from visitors and keep the first sentence'
   assert.equal(launchCaption({name:'Daymark'}),'Daymark is live on Digivated!\n\nGive it an upvote here 👇');
 });
 
-test('launch tickets render the official horizontal wordmark with its blue flame', async () => {
+test('launch tickets render the current Digivated wordmark with the blue directory mark', async () => {
   const { launchCard } = await import('../server/launch-card.mjs');
-  const { rowBody } = await import('../src/lib/brand.mjs');
+  const { lockup } = await import('../src/lib/digi.mjs');
+  const { INK } = await import('../src/lib/brand.mjs');
   const { default: sharp } = await import('sharp');
   const card = await launchCard({ ...product, rank: 3, total_points: 128 });
-  const actual = await sharp(card).extract({left:556,top:50,width:220,height:40}).raw().toBuffer();
-  const expected = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="220" height="40"><rect width="220" height="40" fill="#edf0f5"/><g transform="scale(.316)">${rowBody()}</g></svg>`)).raw().toBuffer();
-  assert.deepEqual(actual, expected);
+  const actual = await sharp(card).extract({left:556,top:50,width:224,height:44}).raw().toBuffer();
+  const expected = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="224" height="44"><rect width="224" height="44" fill="#edf0f5"/><g transform="scale(.04)">${lockup('#2258dc', INK)}</g></svg>`)).raw().toBuffer();
+  assert.ok(actual.equals(expected), 'The launch ticket logo differs from the site wordmark');
 });
 
 test('product markup uses the listed category and never invents a daily board', () => {
