@@ -639,3 +639,20 @@ for (const [width, mode] of [[320, 'instant'], [1440, 'free']] as const) {
     expect(target.searchParams.get('boost')).toBe(mode === 'instant' ? '9989' : null);
   });
 }
+
+for (const width of [390, 1280]) test(`reviews and rating precede related products at ${width}px`, async ({page}) => {
+  await page.setViewportSize({width,height:844});
+  await openReview(page);
+  const suggestions = page.locator('[data-suggestions]');
+  await suggestions.evaluate(section => {
+    section.removeAttribute('hidden');
+    section.textContent = 'More in AI tools';
+  });
+  const stars = page.locator('#reviews .review-heads label');
+  await expect(stars).toHaveCount(5);
+  await stars.last().click();
+  await expect(page.locator('[data-review-body]')).toBeVisible();
+  const review = (await page.locator('#reviews').boundingBox())!;
+  expect(review.y + review.height).toBeLessThanOrEqual((await suggestions.boundingBox())!.y + 1);
+  expect(await sideways(page)).toBeLessThanOrEqual(0);
+});
