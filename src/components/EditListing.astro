@@ -25,8 +25,8 @@ const categories = [['ai', 'AI'], ['developer-tools', 'Developer tools'], ['prod
     </div>
     <div class="editor-section" data-pane="details">
     <div class="wall-editor-ask"><Rocket/><p>Draft from your website</p><button class="wall-btn" type="button" data-editor-ask>Rewrite</button></div>
-    <label><span>Tagline <span class="wall-count" data-editor-count></span></span><textarea name="tagline" rows="2" maxlength="130" required></textarea></label>
-    <label><span>Description <small>What it does, who it is for, what makes it different</small></span><textarea name="description" rows="4" maxlength="4000"></textarea></label>
+    <label><span>Tagline <span class="wall-count" data-editor-count></span></span><textarea name="tagline" rows="4" maxlength="130" required></textarea></label>
+    <label><span>Description <small>What it does, who it is for, what makes it different</small></span><textarea name="description" rows="9" maxlength="4000"></textarea></label>
     <label>Category<select name="category">{categories.map(([value, label]) => <option value={value}>{label}</option>)}</select></label>
     </div>
     <div class="editor-section" data-pane="pricing" hidden><PriceFields/></div>
@@ -50,6 +50,23 @@ const categories = [['ai', 'AI'], ['developer-tools', 'Developer tools'], ['prod
 #listing-editor .editor-switch button[aria-pressed=true] {border-color:var(--wall-accent);color:var(--wall-ink)}
 #listing-editor .editor-section:not([hidden]) {display:grid;gap:18px;min-width:0}
 #listing-editor .editor-section[hidden] {display:none}
+#listing-editor [data-pane=details] {gap:22px}
+#listing-editor [data-pane=details] label small {display:block;margin-top:4px;line-height:1.45}
+#listing-editor [data-pane=details] textarea {
+  box-sizing:border-box;
+  width:100%;
+  height:auto;
+  padding:14px;
+  font-size:16px;
+  font-weight:400;
+  line-height:1.6;
+  resize:vertical;
+}
+#listing-editor textarea[name=tagline] {min-height:8em}
+#listing-editor textarea[name=description] {min-height:16.5em}
+@media (min-width:641px) {
+  #listing-editor.wall-editor {width:min(600px,calc(100% - 20px))}
+}
 #listing-editor [data-pane=preview] :is(h3,p) {margin:0;white-space:pre-line;overflow-wrap:anywhere;line-height:1.55}
 #listing-editor [data-editor-preview-facts] {color:var(--wall-accent);font-size:14px}
 #listing-editor .wall-editor-foot {position:static;flex-wrap:wrap;margin:0;padding:0}

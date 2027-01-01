@@ -195,3 +195,37 @@ test('fresh clicks update the selected range and failed refreshes retain the las
   await expect(chart.locator('.chart-says')).toContainText('10 website clicks');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+for (const width of [320, 390, 1280]) test(`the submit page spaces listing actions and leaves room to write at ${width}px`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 820 });
+  const saved = await signedIn(page);
+  await page.goto(base + '/submit');
+  const row = page.locator('[data-your-listings] li').first();
+  const title = row.getByRole('link', { name: listing.name });
+  const status = row.getByText('Live, 12 pts');
+  const edit = row.getByRole('button', { name: 'Edit', exact: true });
+  const share = row.getByRole('button', { name: 'Share', exact: true });
+  await expect(title).toBeVisible();
+  const titleBox = (await title.boundingBox())!;
+  const statusBox = (await status.boundingBox())!;
+  const editBox = (await edit.boundingBox())!;
+  const shareBox = (await share.boundingBox())!;
+  expect(statusBox.y).toBeGreaterThanOrEqual(titleBox.y + titleBox.height + 3);
+  expect(shareBox.x).toBeGreaterThanOrEqual(editBox.x + editBox.width + 8);
+  if (width <= 540) expect(editBox.y).toBeGreaterThanOrEqual(statusBox.y + statusBox.height + 8);
+  await edit.click();
+
+  const editor = page.locator('[data-listing-editor]');
+  const tagline = editor.locator('[name=tagline]');
+  const description = editor.locator('[name=description]');
+  await expect(tagline).toBeVisible();
+  expect((await tagline.boundingBox())!.height).toBeGreaterThanOrEqual(128);
+  expect((await description.boundingBox())!.height).toBeGreaterThanOrEqual(264);
+  expect(await description.evaluate(field => getComputedStyle(field).fontSize)).toBe('16px');
+  const longCopy = 'Write project updates with room to see the previous sentence. '.repeat(6).trim();
+  await description.fill(longCopy);
+  await editor.getByRole('button', { name: 'Save changes' }).click();
+  await expect(editor).toBeHidden();
+  expect(saved.at(-1)?.body.description).toBe(longCopy);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+});

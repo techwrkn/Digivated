@@ -204,20 +204,21 @@ async function render() {
     }
   }
   list.replaceChildren(...listings.map(item => {
-    const instant = el('button', { class: 'dash-wall-manage', type: 'button' }, item.status === 'paused' ? 'Launch for $5' : 'Launch now for $1');
+    const instant = el('button', { class: 'wall-btn', type: 'button' }, item.status === 'paused' ? 'Launch for $5' : 'Launch now for $1');
     instant.addEventListener('click', () => busy(instant, message, () => buy('instant_launch', { listing: item.id, extraProject: item.status === 'paused' })));
     const boost = el('button', { class: 'wall-btn wall-primary', type: 'button' }, 'Add ' + number(extra) + ' points for ' + money(extra * 10));
     boost.addEventListener('click', () => busy(boost, message, async () => {
       try { sessionStorage.removeItem(BOOST_KEY); } catch { /* Ignore. */ }
       await buy('boost', { listing: item.id, points: extra });
     }));
-    return el('li', { class: 'dash-wall-row' },
-      el('span', { class: 'dash-wall-copy' },
+    return el('li', { class: 'submit-listing-row' },
+      el('div', { class: 'submit-listing-summary' },
         item.status === 'active' ? el('a', { href: '/p/' + item.slug }, item.name) : el('b', {}, item.name),
         el('small', {}, item.status === 'paused' ? 'Awaiting payment' : item.status === 'queued' ? 'Live on ' + day(item.queue_release_date) : 'Live, ' + number(item.total_points) + ' pts')),
-      item.status === 'paused' ? null : el('button', { class: 'dash-wall-manage', type: 'button', onclick: () => editListing(item, () => void render()) }, 'Edit'),
-      item.status === 'active' ? el('button',{type:'button',class:'dash-wall-manage',onclick:()=>shareLaunch(item)},'Share') : null,
-      item.status !== 'active' ? instant : item.status === 'active' && extra ? boost : null);
+      el('div', { class: 'submit-listing-actions' },
+        item.status === 'paused' ? null : el('button', { class: 'wall-btn', type: 'button', onclick: () => editListing(item, () => void render()) }, 'Edit'),
+        item.status === 'active' ? el('button', { class: 'wall-btn', type: 'button', onclick: () => shareLaunch(item) }, 'Share') : null,
+        item.status !== 'active' ? instant : extra ? boost : null));
   }));
 }
 
