@@ -69,6 +69,9 @@ function verifyButton(review) {
 
 function showReviews(reviews) {
   const total = reviews.length;
+  const jump = get('[data-jump-reviews]');
+  jump.textContent = total ? total + (total === 1 ? ' review' : ' reviews') : 'Reviews';
+  jump.hidden = false;
   get('[data-reviews]').replaceChildren(...(total ? reviews.map(review => reviewItem(review, { action: verifyButton(review) }))
     : [el('li', { class: 'review-none' }, item?.owned ? 'No reviews yet. Send your link to a few makers and ask what they think.' : `Be the first to review ${item?.name || 'this'}`)]));
   get('[data-review-score]').replaceChildren(...(total ? [ratingMarks(reviews.reduce((sum, review) => sum + review.rating, 0) / total,
@@ -89,7 +92,6 @@ async function showContact() {
 function listingStats(product) {
   return el('p', { class: 'wall-product-stats' },
     el('span', {}, el('b', {}, '#' + number(product.rank)), ' all-time'),
-    el('span', {}, el('b', {}, number(product.total_points)), ' pts in play'),
     Number.isSafeInteger(product.lifetime_points) ? el('span', {}, el('b', {}, number(product.lifetime_points)), ' lifetime pts') : null,
     el('span', {}, el('b', {}, number(product.outbound_clicks)), Number(product.outbound_clicks) === 1 ? ' click' : ' clicks'));
 }
@@ -119,6 +121,7 @@ async function refreshStats() {
   try {
     const { product } = await api(path, { auth: true });
     if (item !== previous || product?.status !== 'active' || !product.rank) return;
+    get('[data-points-summary]').textContent = number(product.total_points);
     get('.wall-product-stats')?.replaceWith(listingStats(product));
     if (['purchased', 'subscription', 'earned', 'badge'].some(key => previous[key] !== product[key])) {
       presentScore(product);
@@ -156,7 +159,9 @@ async function render() {
     get('[data-performance]').replaceChildren(...(item.rank ? [listingStats(item)] : []));
     // An older tagline that was cut short gives way to the full sentence it came from.
     const full = cleanListingText(item.description).trim(), short = cleanListingText(item.tagline).trim();
-    const intro = /(…|\.\.\.)$/.test(short) && full.length <= 240 && full.startsWith(short.replace(/(…|\.\.\.)$/, '')) ? full : short;
+    const clipped = /(…|\.\.\.)$/.test(short) && full.startsWith(short.replace(/(…|\.\.\.)$/, ''));
+    const sentence = full.match(/^.{12,195}?[.!?](?=\s|$)/u)?.[0];
+    const intro = clipped ? (sentence || (full.length <= 240 ? full : short)) : short;
     status.textContent = intro;
     get('[data-product-price]').textContent = priceLabel(item);
     get('[data-product-price]').hidden = true;
@@ -193,6 +198,7 @@ async function render() {
       history.replaceState(null,'',location.pathname+location.search);
       shareLaunch(item);
     }
+    get('[data-points-summary]').textContent = number(item.total_points);
     presentScore(item);
     get('[data-referral]').value = location.origin + '/api/ref/' + item.slug;
     get('[data-badge-section]').hidden = !item.owned;
