@@ -273,6 +273,8 @@ export async function createDirectoryCheckout(redis, id, token, { env = process.
       client_reference_id: listing.id,
       customer_email: listing.email,
       'payment_method_types[0]': 'card',
+      'payment_method_types[1]': 'link',
+      'payment_method_types[2]': 'cashapp',
       'line_items[0][price]': price,
       'line_items[0][quantity]': '1',
       'metadata[site]': 'digivated',

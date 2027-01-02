@@ -136,3 +136,12 @@ test('the check runs every hour', async () => {
   const { crons } = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url)));
   assert.equal(crons.find(item => item.path === '/api/cron/sync-payments').schedule, '25 * * * *');
 });
+
+test('Money shows recent failures separately from hourly reconciliation', async () => {
+  const at = new Date().toISOString();
+  const redis = async ([, key]) => key.endsWith(':paymentFailure') ? at : null;
+  const health = await lastSync(redis);
+  assert.equal(health.paymentFailure, at);
+  assert.equal(health.webhookFailure, undefined);
+  assert.equal(health.failed, false);
+});

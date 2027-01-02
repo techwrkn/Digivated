@@ -329,3 +329,38 @@ test('the Floor reuses the existing Stripe keys and Supabase project unless dedi
   assert.deepEqual(v2dbConfig({ COMMUNITY_SUPABASE_URL: 'https://abc.supabase.co', COMMUNITY_SUPABASE_SECRET_KEY: 'a',
     DIGIVATED_V2_SUPABASE_URL: 'https://own.supabase.co', DIGIVATED_V2_SUPABASE_SECRET_KEY: 'b' }), { url: 'https://own.supabase.co', key: 'b' });
 });
+
+test('signed payment alerts stay separate from fulfillment and IndiePvP', async () => {
+  const writes = [];
+  const handler = makeStripeWebhookHandler({ env, redis: async command => writes.push(command) });
+  for (const site of ['indiepvp', 'digivated']) {
+    const body = JSON.stringify({ type: 'payment_intent.payment_failed', data: { object: { metadata: { site } } } });
+    assert.equal((await invoke(handler, { headers: { 'stripe-signature': sign(body) }, body })).status, 200);
+  }
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0][1], 'digivated:admin:stripe:paymentFailure');
+  assert.deepEqual(writes[0].slice(3), ['EX', 86400]);
+});
+
+test('Digivated checkout labels payments and subscriptions without changing amounts', async () => {
+  const { openCheckout, checkoutOffer } = await import('../server/v2-payments.mjs');
+  const id = '0a000000-0000-4000-8000-00000000000a';
+  for (const [kind, amount, interval] of [['instant_launch',100],['instant_launch',500],['wallet_topup',200],['boost',100],['streak_freeze',50],['sponsor_slot',300,'week'],['always_on_today',300,'month']]) {
+    const offer = checkoutOffer({ kind, amount, points: 10, requestId: id, listing: id });
+    const db = { rpc: async () => ({ data: { id, amount_cents: amount, expires_at: new Date(Date.now()+3600000).toISOString() } }) };
+    const request = async (_, path, { form }) => {
+      const target = interval ? 'subscription_data' : 'payment_intent_data';
+      assert.equal(path, '/checkout/sessions');
+      assert.equal(form[target + '[metadata][site]'], 'digivated');
+      assert.equal(form[target + '[metadata][digivated_v2_checkout]'], id);
+      assert.equal(form['line_items[0][price_data][unit_amount]'], String(amount));
+      assert.equal(form['line_items[0][price_data][recurring][interval]'], interval);
+      assert.equal(form['payment_method_types[0]'], 'card');
+      assert.equal(form['payment_method_types[1]'], 'link');
+      assert.equal(form['payment_method_types[2]'], interval || amount < 100 ? undefined : 'cashapp');
+      if (kind === 'instant_launch') assert.equal(new URL(form.cancel_url).searchParams.get('launchId'), id);
+      return { status: 'open', url: 'https://checkout.stripe.com/c/pay/test' };
+    };
+    await openCheckout({ db, user: { id }, offer, origin: 'https://digivated.com', request });
+  }
+});

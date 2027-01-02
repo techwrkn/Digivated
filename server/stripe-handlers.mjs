@@ -83,6 +83,20 @@ export function makeStripeWebhookHandler(deps = {}) {
       if (!verifyStripeSignature(body, req.headers['stripe-signature'], secret, deps.now)) return send(400, { error: 'Invalid signature.' });
       let event;
       try { event = JSON.parse(body); } catch { return send(400, { error: 'Invalid payload.' }); }
+      // Only signed Digivated failures are shown in Money. Never persist buyer details.
+      const report = async kind => {
+        try {
+          await (deps.redis || redisClient(env))(['SET', 'digivated:admin:stripe:' + kind, new Date().toISOString(), 'EX', 86400]);
+        } catch { console.warn('Stripe health indicator unavailable'); }
+      };
+      if (['invoice.payment_failed', 'payment_intent.payment_failed', 'checkout.session.async_payment_failed'].includes(event?.type)) {
+        const metadata = event.data?.object?.metadata;
+        if (metadata?.site !== 'indiepvp' && (metadata?.site === 'digivated' || isWallEvent(event))) {
+          console.warn(JSON.stringify({ event: 'stripe_payment_failed', type: event.type }));
+          await report('paymentFailure');
+        }
+        return send(200, { received: true });
+      }
       // Directory owner listings: separate metadata, same signed endpoint.
       if (isDirectoryListingEvent(event) || ['charge.refunded','charge.dispute.created','charge.dispute.closed'].includes(event?.type)) {
         const directoryResult = await (deps.applyDirectoryListingEvent || applyDirectoryListingEvent)(event, deps.redis || redisClient(env));
@@ -98,6 +112,7 @@ export function makeStripeWebhookHandler(deps = {}) {
         } catch (error) {
           // 4xx means the event can never apply; anything else is retried by Stripe.
           const status = error instanceof V2Error && error.status < 500 ? error.status : 500;
+          await report('webhookFailure');
           console.warn(JSON.stringify({ event: 'stripe_webhook', wall: true, outcome: 'error', status }));
           return send(status, { error: status < 500 ? error.message : 'Temporary failure.' });
         }

@@ -67,9 +67,9 @@ export const WALL_MESSAGES = {
     const href = listing && ['instant_launch', 'boost', 'always_on_today', 'sponsor_slot'].includes(checkout.kind) ? page(listing) : '/dashboard';
     return {
       key: 'payment:' + checkout.id, verb: receipt.verb, href, name: checkout.kind === 'wallet_topup' || checkout.kind === 'streak_freeze' ? 'Payment received:' : name,
-      subject: `${receipt.title}, $${(checkout.amount_cents / 100).toFixed(2)}`,
+      subject: `Digivated · ${receipt.title}, $${(checkout.amount_cents / 100).toFixed(2)}`,
       title: receipt.title,
-      paragraphs: [receipt.body, `We received $${(checkout.amount_cents / 100).toFixed(2)}. Stripe emails your receipt separately.`],
+      paragraphs: [receipt.body, `Paid $${(checkout.amount_cents / 100).toFixed(2)} USD. ${['always_on_today', 'sponsor_slot'].includes(checkout.kind) ? 'Manage renewal in your Digivated dashboard.' : 'This is a one-time payment.'}`],
       cta: { label: href === '/dashboard' ? 'Open your dashboard' : 'View your listing', href: SITE + href },
     };
   },

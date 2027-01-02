@@ -69,7 +69,10 @@ export function open(root) {
       const result = await api('', { action: 'stripe-check' }, 60000);
       await load('pulse');
       say(result.missing ? 'Some payments couldn’t be matched.' : result.repaired ? 'Fixed. Your money matches Stripe again.' : 'Your money matches Stripe.', { bad: result.missing > 0 });
-    })), data.pulse.stripe?.cancels === false && [el('span', null, 'Makers have to email you to cancel a subscription, because Digivated’s Stripe key can’t change one. Edit the key and set Subscriptions to Write.'), link('Open Stripe keys', 'https://dashboard.stripe.com/apikeys')]);
+    })),
+    data.pulse.stripe?.paymentFailure && link('Payment attempt failed ' + ago(data.pulse.stripe.paymentFailure), 'https://dashboard.stripe.com/payments'),
+    data.pulse.stripe?.webhookFailure && link('Webhook processing failed ' + ago(data.pulse.stripe.webhookFailure), 'https://dashboard.stripe.com/webhooks'),
+    data.pulse.stripe?.cancels === false && [el('span', null, 'Makers have to email you to cancel a subscription, because Digivated’s Stripe key can’t change one. Edit the key and set Subscriptions to Write.'), link('Open Stripe keys', 'https://dashboard.stripe.com/apikeys')]);
     chart.replaceChildren(columns(`Money in · ${days.length} days`, days.map(item => ({ label: day(item.day), value: Number(item.cents), detail: money(item.cents) })), money));
     refill(slots, Array.from({ length: 10 }, (_, index) => slot(index + 1)));
     tabs.redraw(lists.map(([value, label]) => [value, label, { paid: payments, open: checkouts, subs: subscriptions, disputes }[value].length]), view);

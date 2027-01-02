@@ -11,7 +11,9 @@ const table = db => db.from('digivated_v2_payments');
 const FIELDS = 'source_ref,checkout_id,intent,amount_cents,held';
 
 // IndiePvP takes payments through the same Stripe account and marks each one as its own.
-const elsewhere = charge => charge.metadata?.site === 'indiepvp';
+const elsewhere = charge => charge.metadata?.site === 'indiepvp' ||
+  charge.invoice?.subscription_details?.metadata?.site === 'indiepvp' ||
+  charge.invoice?.parent?.subscription_details?.metadata?.site === 'indiepvp';
 
 async function paidCharges(config, now) {
   const found = [], since = Math.floor(now / 1000) - DAYS * 86400;
@@ -95,7 +97,14 @@ const saved = async redis => { try { return JSON.parse(await redis(['GET', KEY])
 /** The last check, for the Money screen. */
 export async function lastSync(redis) {
   const { at, stripe: taken, recorded, missing, failedAt, cancels } = await saved(redis);
-  return { at: at || null, stripe: taken || 0, recorded: recorded || 0, missing: missing || 0, failed: Boolean(failedAt), cancels: cancels ?? null };
+  const alerts = {};
+  for (const kind of ['paymentFailure', 'webhookFailure']) {
+    try {
+      const time = await redis(['GET', KEY + ':' + kind]);
+      if (time && Number.isFinite(Date.parse(time))) alerts[kind] = time;
+    } catch { /* Keep the reconciliation summary available. */ }
+  }
+  return { ...alerts, at: at || null, stripe: taken || 0, recorded: recorded || 0, missing: missing || 0, failed: Boolean(failedAt), cancels: cancels ?? null };
 }
 
 export async function runStripeSync(redis, options = {}) {
