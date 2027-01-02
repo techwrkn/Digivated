@@ -4,7 +4,8 @@ import { verifiedAccount } from './project-account.mjs';
 import { resolvePlan } from './plans.mjs';
 import { planRank } from '../src/lib/plans.mjs';
 import { BillingError, PAID_PLANS, applyStripeEvent, createCheckoutSession, stripeConfig, verifyStripeSignature } from './stripe-billing.mjs';
-import { applyWallEvent, isDisputeEvent, isWallEvent, paymentConfig } from './v2-payments.mjs';
+import { applyWallEvent, isDisputeEvent, isWallEvent, paymentConfig, stripe } from './v2-payments.mjs';
+import { checkoutCooledDown, recordPaymentFailure } from './checkout-guard.mjs';
 import { V2Error } from './v2-store.mjs';
 import { applyDirectoryListingEvent, isDirectoryListingEvent } from './directory-listings.mjs';
 
@@ -39,6 +40,7 @@ export function makeStripeCheckoutHandler(deps = {}) {
       const account = await (deps.verifyAccount || verifiedAccount)(req, env, deps.fetcher || fetch);
       if (!account) throw new BillingError(401, 'Sign in to your Digivated account, then choose a plan.');
       const redis = deps.redis || redisClient(env);
+      if (await checkoutCooledDown(redis, account.id)) throw new BillingError(429, 'Checkout is paused for this account after repeated declined attempts. Try again tomorrow or contact support@digivated.com.');
       const key = `digivated:stripe:checkout:${account.id}`;
       const attempts = Number(await redis(['INCR', key]));
       if (attempts === 1) await redis(['EXPIRE', key, 3600]);
@@ -94,6 +96,15 @@ export function makeStripeWebhookHandler(deps = {}) {
         if (metadata?.site !== 'indiepvp' && (metadata?.site === 'digivated' || isWallEvent(event))) {
           console.warn(JSON.stringify({ event: 'stripe_payment_failed', type: event.type }));
           await report('paymentFailure');
+          // Card-testing guard: count the failure, and after three in an
+          // hour expire the open session and cool the buyer down for a day.
+          if (event.type === 'payment_intent.payment_failed') {
+            try {
+              const result = await recordPaymentFailure(deps.redis || redisClient(env), event,
+                sessionId => stripe(paymentConfig(env), `/checkout/sessions/${encodeURIComponent(sessionId)}/expire`, { form: {} }));
+              if (result.cooledDown) console.warn(JSON.stringify({ event: 'checkout_cooldown', failures: result.failures, expired: result.expired }));
+            } catch (error) { console.warn('Checkout guard failure handling unavailable', error?.message); }
+          }
         }
         return send(200, { received: true });
       }

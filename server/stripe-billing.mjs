@@ -10,6 +10,7 @@
 // amount, status) and no email address; Stripe is the system of record.
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { PLANS, planOf, planRank } from '../src/lib/plans.mjs';
+import { DECLINE_HELP } from './checkout-guard.mjs';
 
 export const STRIPE_API = 'https://api.stripe.com/v1';
 export const PAID_PLANS = Object.freeze(['starter', 'member']);
@@ -74,9 +75,13 @@ export async function createCheckoutSession({ cfg, account, plan, fetcher = fetc
     'line_items[0][quantity]': 1,
     // Locks the email to the signed-in account and ties the sale to it.
     customer_email: account.email,
+    'payment_method_options[card][request_three_d_secure]': 'any',
+    billing_address_collection: 'required',
     client_reference_id: account.id,
+    'metadata[site]': 'digivated',
     'metadata[plan]': plan,
     'metadata[account_id]': account.id,
+    'payment_intent_data[metadata][site]': 'digivated',
     'payment_intent_data[metadata][plan]': plan,
     'payment_intent_data[metadata][account_id]': account.id,
     'payment_intent_data[description]': `Digivated ${name} plan (one-time). ${benefits}`,
@@ -84,9 +89,8 @@ export async function createCheckoutSession({ cfg, account, plan, fetcher = fetc
     'invoice_creation[enabled]': 'true',
     'invoice_creation[invoice_data][description]': `Digivated ${name} plan (one-time purchase). ${benefits}`,
     'invoice_creation[invoice_data][metadata][plan]': plan,
-    'custom_text[submit][message]': `${benefits} No badge required. One-time purchase. No subscription and no recurring charges.`,
+    'custom_text[submit][message]': `${benefits} No badge required. One-time purchase. No subscription and no recurring charges. ${DECLINE_HELP}`,
     allow_promotion_codes: 'true',
-    billing_address_collection: 'auto',
     success_url: `${cfg.origin}/checkout/success?plan=${plan}`,
     cancel_url: `${cfg.origin}/checkout/canceled`,
   });

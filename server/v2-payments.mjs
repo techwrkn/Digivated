@@ -1,6 +1,9 @@
 import { STRIPE_API, verifyStripeSignature } from './stripe-billing.mjs';
 import { account, action, endpoint, inputBody, requestOrigin, rows, UUID, V2Error, v2db, visitorHash } from './v2-store.mjs';
 import { notifyPayment } from './v2-notify.mjs';
+import { redisClient } from './submissions.mjs';
+import { cardGuardFields, guardCheckoutCreation, rememberCheckoutSession } from './checkout-guard.mjs';
+const safeRedis = () => { try { return redisClient(); } catch { return async () => { throw new Error('no redis'); }; } };
 
 const packs = new Map([[200, 20], [500, 55], [1000, 120]]);
 const offers = {
@@ -144,12 +147,16 @@ export const handleCheckout = endpoint('POST', async req => {
   const user = await account(req);
   const offer = checkoutOffer(body);
   if (offer.mode === 'instant_launch' && body.extraProject === true) offer.amount = 500;
-  const { url } = await openCheckout({ config, db: v2db(), user, offer, origin: requestOrigin(req), visitor: visitorHash(req) });
+  const visitor = visitorHash(req);
+  // Signed-in verified account is already required by account(); this adds
+  // velocity limits and the declined-attempt cooldown on top.
+  await guardCheckoutCreation(safeRedis(), { accountId: user.id, email: user.email, visitor });
+  const { url } = await openCheckout({ config, db: v2db(), user, offer, origin: requestOrigin(req), visitor });
   return { url };
 });
 
 /** Opens a Stripe payment page for an offer. Nothing is charged until the maker pays on it. */
-export async function openCheckout({ config, db, user, offer, origin, visitor = null, request = stripe }) {
+export async function openCheckout({ config, db, user, offer, origin, visitor = null, request = stripe, redis = null }) {
   // The database checks ownership, status and the exact price under its submission lock.
   const checkout = await action(db, 'checkout', user.id, { ...offer, visitor });
   const additional = offer.mode === 'instant_launch' && checkout.amount_cents === 500;
@@ -174,6 +181,7 @@ export async function openCheckout({ config, db, user, offer, origin, visitor = 
       mode: interval ? 'subscription' : 'payment',
       client_reference_id: user.id,
       customer_email: user.email,
+      ...cardGuardFields(detail),
       'payment_method_types[0]': 'card',
       'payment_method_types[1]': 'link',
       ...(!interval && checkout.amount_cents >= 100 ? { 'payment_method_types[2]': 'cashapp' } : {}),
@@ -200,6 +208,8 @@ export async function openCheckout({ config, db, user, offer, origin, visitor = 
   if (session.status !== 'open' || new URL(session.url || 'https://invalid.example').origin !== 'https://checkout.stripe.com') {
     throw new V2Error(409, 'This checkout has already finished. Refresh before trying again.');
   }
+  await rememberCheckoutSession(redis || safeRedis(), checkout.id,
+    { accountId: user.id, email: user.email, visitor, sessionId: session.id });
   return { url: session.url, cents: checkout.amount_cents, interval: interval || null, expiresAt: checkout.expires_at };
 }
 
