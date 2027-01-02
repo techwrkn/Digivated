@@ -17,6 +17,7 @@ import { readProjectSite, readPublicImage, siteDetails, siteExtras } from './pro
 import { logoImage, storeLogo, LISTING_BODY_LIMIT } from './v2-logo.mjs';
 import { v2db } from './v2-store.mjs';
 import { paymentConfig, stripe } from './v2-payments.mjs';
+import { cardGuardFields, guardCheckoutCreation, rememberCheckoutSession } from './checkout-guard.mjs';
 
 export const DIRECTORY_PRICE_CENTS = 1000;
 export const DIRECTORY_CATEGORIES = ['Launch', 'AI', 'SaaS', 'Developer', 'Design', 'Marketing', 'Other'];
@@ -263,6 +264,11 @@ export async function createDirectoryCheckout(redis, id, token, { env = process.
   const price = directoryPriceId(env);
   if (!price) fail(503, 'Directory checkout is being connected.');
   const config = paymentConfig(env);
+  try {
+    await guardCheckoutCreation(redis, { accountId: listing.id, email: listing.email });
+  } catch (error) {
+    fail(error.status || 429, error.message);
+  }
   listing.checkoutAttempts = Number(listing.checkoutAttempts || 0) + 1;
   if (listing.status === 'pending_badge') listing.status = 'pending_payment';
   await save(redis, listing);
@@ -272,6 +278,7 @@ export async function createDirectoryCheckout(redis, id, token, { env = process.
       mode: 'payment',
       client_reference_id: listing.id,
       customer_email: listing.email,
+      ...cardGuardFields('Permanent directory listing with a dofollow link. One-time payment.'),
       'payment_method_types[0]': 'card',
       'payment_method_types[1]': 'link',
       'payment_method_types[2]': 'cashapp',
@@ -293,6 +300,7 @@ export async function createDirectoryCheckout(redis, id, token, { env = process.
   if (!session?.id || !session?.url || new URL(session.url).origin !== 'https://checkout.stripe.com') {
     fail(503, 'Checkout is temporarily unavailable. Please try again shortly.');
   }
+  await rememberCheckoutSession(redis, listing.id, { accountId: listing.id, email: listing.email, sessionId: session.id });
   listing.stripeSessionId = session.id;
   listing.stripePriceId = price;
   await save(redis, listing);
