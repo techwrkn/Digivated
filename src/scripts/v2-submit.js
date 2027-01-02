@@ -206,6 +206,18 @@ async function render() {
   list.replaceChildren(...listings.map(item => {
     const instant = el('button', { class: 'wall-btn', type: 'button' }, item.status === 'paused' ? 'Launch for $5' : 'Launch now for $1');
     instant.addEventListener('click', () => busy(instant, message, () => buy('instant_launch', { listing: item.id, extraProject: item.status === 'paused' })));
+    if (query.get('payment') === 'canceled' && query.get('launchId') === item.id &&
+        ['paused', 'queued'].includes(item.status)) {
+      query.delete('launchId');
+      instant.classList.add('wall-primary');
+      instant.textContent = item.status === 'paused' ? 'Resume checkout · $5' : 'Resume checkout · $1';
+      instant.setAttribute('aria-label', instant.textContent + ' for ' + item.name);
+      requestAnimationFrame(() => {
+        if (!instant.isConnected) return;
+        instant.focus({ preventScroll: true });
+        instant.scrollIntoView({ block: 'center' });
+      });
+    }
     const boost = el('button', { class: 'wall-btn wall-primary', type: 'button' }, 'Add ' + number(extra) + ' points for ' + money(extra * 10));
     boost.addEventListener('click', () => busy(boost, message, async () => {
       try { sessionStorage.removeItem(BOOST_KEY); } catch { /* Ignore. */ }

@@ -155,7 +155,17 @@ export async function openCheckout({ config, db, user, offer, origin, visitor = 
   const additional = offer.mode === 'instant_launch' && checkout.amount_cents === 500;
   const interval = recurring.get(offer.mode);
   const successPath = offer.mode === 'instant_launch' ? '/submit' : '/';
-  const name = additional ? 'Digivated extra project · Instant Launch' : offers[offer.mode];
+  const kind = additional ? 'extra_project_instant_launch' : offer.mode;
+  const name = additional ? 'Digivated extra project · Instant Launch' : 'Digivated · ' + offers[offer.mode];
+  const detail = {
+    instant_launch: 'Permanent listing with 10 launch points. One-time payment.',
+    boost: offer.points + ' leaderboard points. One-time payment.',
+    wallet_topup: offer.points + ' prepaid points. One-time payment.',
+    always_on_today: 'One point every day. Renews monthly until canceled.',
+    sponsor_slot: 'Weekly sponsorship' + (offer.dofollow ? ' with a dofollow link' : '') + '. Renews until canceled.',
+    streak_freeze: 'Protect your discovery streak for 7 days. One-time payment.',
+  }[offer.mode];
+  const target = interval ? 'subscription_data' : 'payment_intent_data';
   // Preserve the return URL across retries even when the user opens the
   // branch alias and its immutable deployment URL in different tabs.
   const session = await request(config, '/checkout/sessions', {
@@ -165,18 +175,26 @@ export async function openCheckout({ config, db, user, offer, origin, visitor = 
       client_reference_id: user.id,
       customer_email: user.email,
       'payment_method_types[0]': 'card',
+      'payment_method_types[1]': 'link',
+      ...(!interval && checkout.amount_cents >= 100 ? { 'payment_method_types[2]': 'cashapp' } : {}),
       'line_items[0][quantity]': '1',
       'line_items[0][price_data][currency]': 'usd',
       'line_items[0][price_data][unit_amount]': String(checkout.amount_cents),
       'line_items[0][price_data][product_data][name]': name,
+      'line_items[0][price_data][product_data][description]': detail,
       'metadata[digivated_v2_checkout]': checkout.id,
+      'metadata[site]': 'digivated',
+      'metadata[kind]': kind,
+      [target + '[metadata][site]']: 'digivated',
+      [target + '[metadata][kind]']: kind,
+      [target + '[metadata][digivated_v2_checkout]']: checkout.id,
+      [target + '[description]']: name + ' · ' + detail,
       ...(interval ? {
         'line_items[0][price_data][recurring][interval]': interval,
-        'subscription_data[metadata][digivated_v2_checkout]': checkout.id,
       } : {}),
       expires_at: String(Math.floor(Date.parse(checkout.expires_at) / 1000)),
       success_url: origin + successPath + '?payment=success&session_id={CHECKOUT_SESSION_ID}' + (offer.mode === 'instant_launch' ? '&launchId=' + offer.listing : ''),
-      cancel_url: origin + successPath + '?payment=canceled',
+      cancel_url: origin + successPath + '?payment=canceled' + (offer.mode === 'instant_launch' ? '&launchId=' + offer.listing : ''),
     },
   });
   if (session.status !== 'open' || new URL(session.url || 'https://invalid.example').origin !== 'https://checkout.stripe.com') {
@@ -265,7 +283,7 @@ export async function applyWallEvent(event, config = paymentConfig(), open = v2d
     if (!object.payment_intent) throw new V2Error(400, 'Missing disputed payment intent.');
     const outcome = event.type === 'charge.dispute.created' ? 'open' : object.status === 'won' ? 'won' : 'lost';
     await action(open(), 'dispute', null, { intent: object.payment_intent, dispute: object.id, outcome });
-  } else if (event.type === 'checkout.session.completed' && object.mode === 'payment') {
+  } else if (['checkout.session.completed', 'checkout.session.async_payment_succeeded'].includes(event.type) && object.mode === 'payment') {
     const checkout = object.metadata?.digivated_v2_checkout;
     if (UUID.test(checkout || '') && object.payment_status === 'paid' && object.currency === 'usd') {
       const db = open();
