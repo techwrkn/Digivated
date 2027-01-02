@@ -96,3 +96,61 @@ test('only an address the provider can never accept counts as refused', async ()
   assert.equal(await answer(429, { name: 'rate_limit_exceeded', message: 'Too many requests' }), 'failed');
   assert.equal(await answer(500, {}), 'failed');
 });
+
+test('email.received to hello forwards to Outlook with reply_to sender, once', async () => {
+  const claims = new Map();
+  const redis = async ([cmd, key, value]) => {
+    if (cmd === 'SET' && value === 'pending') {
+      if (claims.has(key)) return null;
+      claims.set(key, value); return 'OK';
+    }
+    if (cmd === 'SET') { claims.set(key, value); return 'OK'; }
+    if (cmd === 'DEL') { claims.delete(key); return 1; }
+    return 1;
+  };
+  const calls = [];
+  const fetcher = async (url, init = {}) => {
+    calls.push({ url: String(url), init });
+    if (String(url).endsWith('/attachments?limit=100')) {
+      return Response.json({ data: [{ filename: 'a.txt', size: 3, content_type: 'text/plain', download_url: 'https://cdn.example/a' }] });
+    }
+    if (String(url) === 'https://cdn.example/a') return new Response('abc');
+    if (String(url).includes('/emails/receiving/')) {
+      return Response.json({ from: 'Maker <maker@example.com>', subject: 'Hello there', text: 'Body text', html: '<p>Body</p>', message_id: '<m1@example.com>', headers: {}, attachments: [{ id: '1' }] });
+    }
+    return Response.json({ id: 'sent_1' });
+  };
+  const handler = makeResendWebhookHandler({ env: { ...env, RESEND_INBOUND_API_KEY: 'full-key' }, redis, fetcher });
+  const event = { type: 'email.received', data: { email_id: 'in_1', from: 'Maker <maker@example.com>', to: ['hello@indiepvp.com'], subject: 'Hello there' } };
+  let res = response();
+  await handler(request(event), res);
+  assert.deepEqual(res.body, { ok: true, forwarded: 1, attachments: 1 });
+  const send = calls.find(call => call.url === 'https://api.resend.com/emails');
+  const payload = JSON.parse(send.init.body);
+  assert.equal(payload.from, 'IndiePvP <hello@indiepvp.com>');
+  assert.deepEqual(payload.to, ['techwrk@outlook.com']);
+  assert.equal(payload.reply_to, 'maker@example.com');
+  assert.equal(payload.subject, 'Hello there');
+  assert.match(payload.text, /Body text/);
+  assert.equal(payload.attachments[0].content, Buffer.from('abc').toString('base64'));
+  assert.equal(send.init.headers['Idempotency-Key'], 'inbound-forward-in_1');
+
+  res = response();
+  await handler(request(event), res);
+  assert.deepEqual(res.body, { ok: true, forwarded: 0, skipped: 'duplicate' });
+  assert.equal(calls.filter(call => call.url === 'https://api.resend.com/emails').length, 1);
+});
+
+test('email.received loop and non-hello mail are skipped', async () => {
+  const handler = makeResendWebhookHandler({
+    env: { ...env, RESEND_INBOUND_API_KEY: 'full-key' },
+    redis: async () => 'OK',
+    fetcher: async () => { throw new Error('must not fetch'); },
+  });
+  let res = response();
+  await handler(request({ type: 'email.received', data: { email_id: 'in_2', from: 'hello@digivated.com', to: ['hello@digivated.com'] } }), res);
+  assert.deepEqual(res.body, { ok: true, forwarded: 0, skipped: 'loop' });
+  res = response();
+  await handler(request({ type: 'email.received', data: { email_id: 'in_3', from: 'a@example.com', to: ['accounts@digivated.com'] } }), res);
+  assert.deepEqual(res.body, { ok: true, forwarded: 0, skipped: 'not-hello' });
+});
