@@ -96,9 +96,12 @@ function product(item) {
   const action = (text, onclick, cls = '') => el('button', { type:'button', class:'button ' + cls, onclick }, text);
   return el('li', { class: 'desk-product product-entry', 'data-key': item.id, 'data-host': productAddress(item.url), 'data-listing': item.id, 'data-slug': item.slug, 'data-rank': (live && item.rank) || '' },
     el('header', {}, icon(item.name, item.logo_url), el('div', {},
-      el('h3', {}, item.name),
+      el('h3', {}, live ? el('a', { href: '/p/' + item.slug }, item.name) : item.name),
       el('p', {}, el('span', {}, primaryBrowseCategory(item).label), el('span', { class: live ? 'published' : '' }, status)))),
     item.tagline ? el('p',{class:'entry-pitch'},item.tagline) : null,
+    live ? el('div', { class: 'entry-stats' },
+      el('div', {}, el('span', {}, 'Rank'), el('b', {}, item.rank ? '#' + number(item.rank) : '—')),
+      el('div', {}, el('span', {}, 'Points'), el('b', {}, number(total(item))))) : null,
     el('div', { class:'entry-actions' },
       el('a', { class:'button', href: live ? '/p/' + item.slug : '/submit' }, live ? 'View' : 'Queue'),
       live ? action('Analytics', () => viewAnalytics(item)) : null,

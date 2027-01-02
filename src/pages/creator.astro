@@ -8,6 +8,7 @@ import '../styles/pages/people.css';
 ---
 <Platform showBreadcrumb={false} title="Indie maker profiles and projects" description="Meet builders and explore their published projects on Digivated.">
   <section class="creator-public creator-public--v2" aria-labelledby="creator-title" data-creator-id="" data-creator-path="">
+    <a class="maker-back" href="/community?view=makers"><span aria-hidden="true">←</span> Makers</a>
     <div class="creator-hero">
       <div class="creator-cover" aria-hidden="true"><span></span></div>
       <div class="creator-public-intro">
@@ -97,40 +98,76 @@ import '../styles/pages/people.css';
     <div id="creator-projects" class="creator-projects" hidden></div>
     <ul id="creator-reviews" class="review-list" hidden></ul>
     <div id="creator-posts" class="creator-timeline"></div>
-    <nav class="creator-explore" aria-label="Explore Digivated"><a href="/categories">Categories</a> <a href="/community?view=makers">Makers</a> <a href="/how-to-launch">How to launch</a> <a href="/product-hunt-alternatives">Product Hunt alternatives</a></nav>
+    <nav class="creator-explore" aria-label="Explore Digivated"><a href="/categories">Categories</a> <a href="/how-to-launch">How to launch</a> <a href="/product-hunt-alternatives">Product Hunt alternatives</a></nav>
   </section>
   <script>import '../scripts/creator-profile.js';</script>
 </Platform>
 
 <style is:global>
-.creator-public.creator-public--v2 .creator-cover {display:none}
-.creator-public.creator-public--v2 .creator-avatar {margin-top:0;width:72px;height:72px;box-shadow:none;border:0}
-.creator-public.creator-public--v2 .creator-public-intro {align-items:center;gap:18px;padding-top:20px}
-.creator-public--v2 #creator-title {font-size:clamp(26px,4vw,36px);letter-spacing:-.035em;line-height:1.15}
-.creator-public--v2 #creator-bio {max-width:62ch;line-height:1.7;font-size:16px;margin-block:20px;overflow-wrap:anywhere}
-.creator-public--v2 #creator-details {gap:20px 28px}
-.creator-public--v2 #creator-details h2 {font-size:14px;font-weight:600;letter-spacing:normal;text-transform:none;margin-bottom:6px}
-.creator-public--v2 .creator-project-copy p {line-height:1.55;font-size:15px;overflow-wrap:anywhere}
-.creator-public--v2 .maker-topics {display:flex;flex-wrap:wrap;gap:8px 16px;margin:16px 0;font-size:14px}
-.creator-public--v2 .maker-topics a {text-decoration:none;font-weight:500}
-@media(max-width:480px){.creator-public.creator-public--v2 .creator-avatar {width:56px;height:56px}}
-</style>
-
-
-<style is:global>
-.creator-public.creator-public--v2 .creator-hero {padding:clamp(16px,3vw,30px);background:var(--wall-card);border:1px solid var(--wall-line);border-radius:var(--r-card)}
-.creator-public.creator-public--v2 .creator-public-intro {padding:0;grid-template-columns:auto minmax(0,1fr)}
-.creator-public.creator-public--v2 .creator-avatar {margin:0}
-.creator-public--v2 .creator-hero #creator-bio {margin:14px 0 0}
-.creator-public--v2 #creator-bio:empty {display:none}
-.creator-public--v2 #creator-links-card:not([hidden]) {margin-top:16px}
-.creator-public.creator-public--v2 .creator-sheet {display:flex;flex-direction:column-reverse;gap:12px;margin:16px 0 0;padding:0;border:0}
-.creator-public--v2 .creator-sheet .creator-stats {display:flex;flex-wrap:wrap;column-gap:22px;row-gap:8px;margin:0;padding:12px 0;border:0}
-.creator-public--v2 .creator-sheet .creator-stats>div:not([hidden]) {display:flex;align-items:center;gap:6px;border:0;padding:0}
-.creator-public--v2 .creator-stats dd {order:-1;margin:0}
-.creator-public--v2 .creator-about {border-top:1px solid var(--wall-line);padding-top:12px}
-.creator-public--v2 .creator-about summary {width:fit-content;cursor:pointer;font-weight:550}
-.creator-public.creator-public--v2 > .creator-tabs {margin-top:24px}
-.creator-public--v2 .creator-explore {display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:30px;font-size:13px;color:var(--wall-muted)}
-@media(max-width:560px){.creator-public--v2 .creator-profile-actions{gap:6px;flex-wrap:wrap}.creator-public--v2 .creator-profile-actions .wall-btn{min-height:40px}}
+.creator-public.creator-public--v2 {padding-top:12px;display:grid;grid-template-columns:minmax(0,1fr) 244px;column-gap:clamp(32px,5vw,72px)}
+.creator-public--v2 > :not(.creator-hero,.creator-sheet) {grid-column:1/-1;min-width:0}
+.creator-public--v2 .maker-back {display:inline-flex;align-items:center;min-height:42px;gap:8px;width:fit-content;font-size:14px;color:var(--wall-muted);text-decoration:none}
+.creator-public--v2 .maker-back:hover {color:var(--wall-accent)}
+.creator-public--v2 .creator-cover {display:none}
+.creator-public--v2 .creator-hero {min-width:0;padding-top:18px}
+.creator-public.creator-public--v2 .creator-public-intro {align-items:start;gap:16px;padding:0;grid-template-columns:auto minmax(0,1fr)}
+.creator-public--v2 #creator-avatar {margin:0;border:0;box-shadow:none}
+.creator-public--v2 .creator-identity-main {padding:0;align-items:center;gap:12px}
+.creator-public--v2 .creator-heading-copy {flex-basis:240px}
+.creator-public--v2 #creator-title {font-size:var(--page-heading);letter-spacing:var(--title-space);line-height:1.15}
+.creator-public--v2 .creator-byline {gap:4px 12px;font-size:14px}
+.creator-public--v2 #creator-bio {max-width:64ch;line-height:1.62;font-size:16px;margin:16px 0 0;overflow-wrap:anywhere;color:var(--wall-ink-2)}
+.creator-public--v2 #creator-bio:empty,.creator-public--v2 #creator-public-status:empty {display:none}
+.creator-public--v2 #creator-links-card:not([hidden]) {margin-top:14px}
+.creator-public--v2 .creator-profile-links {gap:4px 20px}
+.creator-public--v2 .creator-profile-links a {min-height:32px;font-size:14px}
+.creator-public--v2 .creator-profile-actions {padding:0;gap:8px 18px}
+.creator-public--v2 .creator-profile-actions .wall-btn {min-height:42px}
+.creator-public.creator-public--v2 .creator-sheet {display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:0;margin:12px 0 0;padding:0;border:0}
+.creator-public--v2 .creator-sheet .creator-stats {display:block;border:0;margin:0;padding:0}
+.creator-public--v2 .creator-stats>div:not([hidden]) {display:flex;flex-direction:row;align-items:center;gap:8px;border:0;border-bottom:1px solid var(--wall-hair);min-height:40px;padding:6px 0}
+.creator-public--v2 .creator-stats dt {order:0;font-size:14px}
+.creator-public--v2 .creator-stats dd {font-size:17px;font-weight:640;margin:0}
+.creator-public--v2 .creator-about summary {display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;cursor:pointer;font-weight:550;list-style:none}
+.creator-public--v2 .creator-about summary::-webkit-details-marker {display:none}
+.creator-public--v2 .creator-about summary::after {content:"";margin-left:auto;margin-right:4px;width:7px;height:7px;border:solid var(--wall-muted);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.creator-public--v2 .creator-about[open] summary::after {transform:rotate(225deg)}
+.creator-public--v2 #creator-details>div {grid-template-columns:1fr;padding-block:8px}
+.creator-public--v2 #creator-details h2 {font-size:13px;letter-spacing:normal;margin:0}
+.creator-public.creator-public--v2 > .creator-tabs {margin-top:26px}
+.creator-public--v2 .creator-project-main {width:100%;gap:16px}
+.creator-public--v2 .creator-project-copy {overflow-wrap:anywhere}
+.creator-public--v2 .creator-project-copy p {line-height:1.5;font-size:15px;max-width:66ch}
+.creator-public--v2 .creator-project-logo {width:42px;height:42px;border-radius:10px}
+.creator-public--v2 .maker-topics {display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:16px 0 0;font-size:14px;color:var(--wall-muted)}
+.creator-public--v2 .maker-topics a {text-decoration:none;color:var(--wall-accent);font-weight:520}
+.creator-public--v2 .maker-topics a:hover {text-decoration:underline}
+.creator-public--v2 .creator-explore {display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:30px;font-size:14px;color:var(--wall-muted)}
+@media(max-width:980px){
+ .creator-public.creator-public--v2 {grid-template-columns:minmax(0,1fr)}
+ .creator-public--v2 .creator-sheet .creator-stats {display:flex;flex-wrap:wrap;gap:0 20px;padding:8px 0;border-block:1px solid var(--wall-line)}
+ .creator-public--v2 .creator-sheet .creator-stats>div:not([hidden]) {border:0;gap:6px;min-height:34px;flex-direction:row-reverse}
+ .creator-public--v2 .creator-stats dt {flex:none;order:0}
+ .creator-public.creator-public--v2 > .creator-tabs {margin-top:12px}
+}
+@media(max-width:640px){
+ .creator-public--v2 .creator-hero {padding-top:8px}
+ .creator-public--v2 .creator-identity-main {display:contents}
+ .creator-public--v2 .creator-heading-copy {grid-column:1/-1;grid-row:2}
+ .creator-public--v2 .creator-profile-actions {grid-column:2;grid-row:1;justify-content:end;gap:6px 14px}
+ .creator-public--v2 .creator-profile-actions .wall-btn {font-size:14px}
+ .creator-public--v2 .creator-profile-actions .wall-primary {padding-inline:12px}
+ .creator-public--v2 .creator-profile-actions #creator-share {width:30px}
+ .creator-public--v2 .creator-profile-actions #creator-follow {min-width:0}
+ .creator-public--v2 .creator-public-intro .creator-avatar {align-self:start}
+ .creator-public--v2 .creator-project-main {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:8px 12px}
+ .creator-public--v2 .creator-wall-score {grid-column:2;display:flex;align-items:baseline;gap:12px}
+ .creator-public--v2 .creator-wall-score small {font-size:14px}
+ .creator-public--v2 .creator-project-logo {width:36px;height:36px}
+}
+@media(max-width:360px){
+ .creator-public.creator-public--v2 .creator-public-intro {gap:10px}
+ .creator-public--v2 .creator-profile-actions {column-gap:8px}
+ .creator-public--v2 .creator-profile-actions .wall-primary {padding-inline:10px}
+}
 </style>

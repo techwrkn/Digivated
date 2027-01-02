@@ -8,15 +8,51 @@ import { categoryRows, categoryTrail } from '../../server/category-directory.mjs
     <Fragment set:html={categoryTrail()}/>
     <PageHead title="Categories">Browse apps and tools by what they do
     </PageHead>
-    <ul class="category-browse-list" aria-label="Product categories"><!--CATEGORY_INDEX--><Fragment set:html={categoryRows(null)}/><!--/CATEGORY_INDEX--></ul>
+    <div class="category-filter" hidden>
+      <input type="search" placeholder="Find a category" aria-label="Find a category" aria-controls="category-results" autocomplete="off"/>
+      <span role="status"></span>
+    </div>
+    <ul id="category-results" class="category-browse-list" aria-label="Product categories"><!--CATEGORY_INDEX--><Fragment set:html={categoryRows(null)}/><!--/CATEGORY_INDEX--></ul>
   </section>
 </Wall>
+<script>
+  const filter = document.querySelector<HTMLElement>('.category-filter')!;
+  const input = filter.querySelector('input')!;
+  const status = filter.querySelector('span')!;
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('.category-browse-row'), row => ({
+    row, name: row.querySelector('.category-browse-name')!.textContent!.toLowerCase(),
+  }));
+  function matchCategories() {
+    const query = input.value.trim().toLowerCase();
+    let matches = 0;
+    for (const { row, name } of rows) {
+      row.hidden = !name.includes(query);
+      if (!row.hidden) matches++;
+    }
+    status.textContent = matches === 0 ? 'No matches' : matches + (matches === 1 ? ' category' : ' categories');
+  }
+  if (rows.length) {
+    filter.hidden = false;
+    input.addEventListener('input', matchCategories);
+    window.addEventListener('pageshow', matchCategories);
+    matchCategories();
+  }
+</script>
 <style is:global>
+.category-filter:not([hidden]) {display:flex;align-items:center;gap:14px;justify-content:space-between;margin:0 0 16px}
+.category-filter input {width:min(100%,400px);min-width:0;height:44px;padding:0 14px;color:var(--wall-ink);font:inherit;font-size:16px;border:1px solid var(--wall-line-2);border-radius:var(--r-d);background:var(--wall-card)}
+.category-filter span {flex:none;font-size:14px;color:var(--wall-muted);font-variant-numeric:tabular-nums}
+.category-browser .category-browse-list:not(:has(li:not([hidden]))) {display:none}
+@media(min-width:900px) {
+ .category-browser .category-browse-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--wall-line)}
+ .category-browser .category-browse-row {background:var(--wall-card)}
+ .category-browser .category-browse-row+.category-browse-row {border:0}
+}
+
 .category-browser .category-browse-list {
   list-style: none;
   margin: 0;
   padding: 0;
-  background: var(--wall-card);
   border: 1px solid var(--wall-line);
   border-radius: var(--r-card);
   overflow: hidden;

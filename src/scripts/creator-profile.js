@@ -305,6 +305,7 @@ else (async()=>{
  }
  if(topics.size){
    const nav=document.createElement('nav');nav.className='maker-topics';nav.setAttribute('aria-label','Product categories');
+   nav.append('Categories');
    for(const [href,label] of [...topics].slice(0,5)){
      const a=document.createElement('a');a.href=href;a.textContent=label;nav.append(a);
    }
@@ -334,7 +335,7 @@ else (async()=>{
      list.hidden = shown !== 'projects';
      reviewList.hidden = shown !== 'reviews';
      status.textContent = shown === 'projects'
-       ? (products.length ? `${products.length} product${products.length === 1 ? '' : 's'} on The Floor` : 'No products on The Floor yet.')
+       ? (products.length ? '' : 'No products on The Floor yet.')
        : shown === 'reviews'
          ? (reviews.length ? `${reviews.length} ${reviews.length === 1 ? 'review' : 'reviews'} from verified makers` : products.length ? 'No reviews yet. Try one of their products, then tell them what worked.' : 'No reviews yet.')
          : postsStatus;
